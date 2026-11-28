@@ -39,6 +39,8 @@ jobs:
         run: |
           npm audit --json > /tmp/colorist-npm-audit.json || true
           node --input-type=commonjs -e 'const report = require("/tmp/colorist-npm-audit.json"); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { const via = item.via.filter((entry) => typeof entry === "object").map((entry) => ({ title: entry.title, range: entry.range, url: entry.url })); console.log(JSON.stringify({ name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable, via })); }'
+      - name: Block high and critical dependency advisories
+        run: npm audit --audit-level=high
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
