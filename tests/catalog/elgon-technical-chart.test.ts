@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import chart from "../../data/elgon/italy/moda-styling.technical-chart.json" with { type: "json" };
 
+function matrixCell(rowIndex: number, columnIndex: number) {
+  const cell = chart.oxiCreamSelector.rows[rowIndex]?.cells[columnIndex];
+  if (!cell) {
+    throw new Error(`Missing Oxi-Cream matrix cell at row ${rowIndex}, column ${columnIndex}`);
+  }
+  return cell;
+}
+
+function whiteHairRow(index: number) {
+  const row = chart.whiteHairGrid.rows[index];
+  if (!row) {
+    throw new Error(`Missing white-hair row at index ${index}`);
+  }
+  return row;
+}
+
 describe("Elgon Moda&Styling technical chart transcription", () => {
   it("retains source provenance and blocks execution", () => {
     expect(chart.source.sha256).toBe("c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e");
@@ -15,11 +31,11 @@ describe("Elgon Moda&Styling technical chart transcription", () => {
       expect(row.cells).toHaveLength(9);
       expect(row.cells.map((cell) => cell.targetLift)).toEqual([1,2,3,4,5,6,7,8,9]);
     }
-    expect(chart.oxiCreamSelector.rows[0].cells[0]).toMatchObject({kind:"oxidant",concentration:"3%",volume:"10 Vol"});
-    expect(chart.oxiCreamSelector.rows[0].cells[3]).toMatchObject({kind:"marker",marker:"S"});
-    expect(chart.oxiCreamSelector.rows[0].cells[4]).toMatchObject({kind:"marker",marker:"D"});
-    expect(chart.oxiCreamSelector.rows[4].cells[0]).toMatchObject({kind:"marker",marker:"R"});
-    expect(chart.oxiCreamSelector.rows[8].cells[8]).toMatchObject({kind:"oxidant",concentration:"3-6%",volume:"10-20 Vol"});
+    expect(matrixCell(0,0)).toMatchObject({kind:"oxidant",concentration:"3%",volume:"10 Vol"});
+    expect(matrixCell(0,3)).toMatchObject({kind:"marker",marker:"S"});
+    expect(matrixCell(0,4)).toMatchObject({kind:"marker",marker:"D"});
+    expect(matrixCell(4,0)).toMatchObject({kind:"marker",marker:"R"});
+    expect(matrixCell(8,8)).toMatchObject({kind:"oxidant",concentration:"3-6%",volume:"10-20 Vol"});
   });
 
   it("preserves page 11 application timing and mixing labels verbatim", () => {
@@ -31,10 +47,10 @@ describe("Elgon Moda&Styling technical chart transcription", () => {
   });
 
   it("does not invent the missing natural-base fraction in the 0-40% white-hair row", () => {
-    expect(chart.whiteHairGrid.rows[0].naturalBaseFraction).toBeNull();
-    expect(chart.whiteHairGrid.rows[0].targetShadeFraction).toBe(0.25);
-    expect(chart.whiteHairGrid.rows[1]).toMatchObject({naturalBaseFraction:0.25,targetShadeFraction:0.75});
-    expect(chart.whiteHairGrid.rows[2]).toMatchObject({naturalBaseFraction:0.5,targetShadeFraction:0.5});
+    expect(whiteHairRow(0).naturalBaseFraction).toBeNull();
+    expect(whiteHairRow(0).targetShadeFraction).toBe(0.25);
+    expect(whiteHairRow(1)).toMatchObject({naturalBaseFraction:0.25,targetShadeFraction:0.75});
+    expect(whiteHairRow(2)).toMatchObject({naturalBaseFraction:0.5,targetShadeFraction:0.5});
     expect(chart.whiteHairGrid.executionEnabled).toBe(false);
   });
 
