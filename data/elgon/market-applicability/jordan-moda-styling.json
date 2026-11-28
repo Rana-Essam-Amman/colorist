@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "brandId": "elgon",
+  "productLineId": "moda-styling-125ml",
+  "sourceCatalogDatasetId": "elgon-moda-styling-italy-technical-chart",
+  "sourceMarket": "IT",
+  "targetMarket": "JO",
+  "equivalenceStatus": "owner_confirmed",
+  "attestation": {
+    "attestedBy": "project_owner",
+    "attestedOn": "2026-11-28",
+    "basis": "The project owner explicitly confirmed that the Elgon Moda&Styling material supplied for this project is the same product line supplied in Jordan by the parent company, and instructed the project to adopt that material for Jordan.",
+    "scope": [
+      "Use the supplied Elgon Moda&Styling catalog as the Jordan product-line baseline.",
+      "Do not block catalog ingestion solely because the source document is Italian.",
+      "Preserve the original Italian source market and exact page/table provenance."
+    ]
+  },
+  "limitations": [
+    "This is a project-owner attestation, not an independently obtained manufacturer letter or local regulatory certificate.",
+    "It does not resolve ambiguous chart cells, color-dot interpretation, or the printed corrector-number-to-swatch mapping.",
+    "It does not independently verify the current physical package label, batch, or local instructions.",
+    "It does not authorize formula generation or staff execution."
+  ],
+  "technicalRulePolicy": {
+    "jordanMarketMayBeSelectedForReview": true,
+    "manufacturerEvidenceStatusGranted": false,
+    "professionalReviewStillRequiredForChemicalRules": true,
+    "formulaGenerationEnabled": false,
+    "staffExecutionEnabled": false
+  }
+}
