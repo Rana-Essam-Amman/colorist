@@ -73,11 +73,14 @@ const isValidDate = (value: string): boolean => Number.isFinite(Date.parse(value
 const hasText = (value: string): boolean => value.trim().length > 0;
 const isService = (value: string): value is ServiceType =>
   (SERVICE_TYPES as readonly string[]).includes(value);
+const isStartingLevelBand = (value: string): value is StartingLevelBand =>
+  ["1-3", "4-6", "7-9", "10-12"].includes(value);
 
 const isContributionValid = (item: LearningContribution): boolean =>
   hasText(item.contributionId) &&
   item.eligibility === "eligible" &&
   isService(item.service) &&
+  isStartingLevelBand(item.startingLevelBand) &&
   hasText(item.catalogVersion) &&
   isValidDate(item.observedAt) &&
   (item.targetResult === null ||
@@ -109,6 +112,18 @@ export const assessDescriptiveLearningInsight = (
   contributions: readonly LearningContribution[],
   query: LearningInsightQuery
 ): LearningInsightAssessment => {
+  if (!isService(query.service) || !hasText(query.catalogVersion) || !isStartingLevelBand(query.startingLevelBand)) {
+    return {
+      status: "insufficient_evidence",
+      reason: "minimum_cohort_not_met",
+      minimumSampleSize: 20,
+      insight: null,
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false,
+      formulaRuleMutationAllowed: false
+    };
+  }
+
   const duplicateIds = new Set<string>();
   const seenIds = new Set<string>();
 
@@ -152,14 +167,14 @@ export const assessDescriptiveLearningInsight = (
     else evennessCounts[item.evenness] += 1;
   }
 
-  const sortedDates = eligible.map((item) => item.observedAt).sort();
+  const sortedDates = eligible.map((item) => Date.parse(item.observedAt)).sort((left, right) => left - right);
   const insight: DescriptiveLearningInsight = {
     status: "descriptive_only",
     sampleSize: eligible.length,
     population: query,
     observedDateRange: {
-      from: sortedDates[0].slice(0, 10),
-      to: sortedDates[sortedDates.length - 1].slice(0, 10)
+      from: new Date(sortedDates[0]).toISOString().slice(0, 10),
+      to: new Date(sortedDates[sortedDates.length - 1]).toISOString().slice(0, 10)
     },
     targetResultCounts,
     evennessCounts,
