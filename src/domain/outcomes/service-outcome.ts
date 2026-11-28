@@ -117,7 +117,7 @@ export interface OutcomeIssue {
 }
 
 export interface ServiceOutcomeAssessment {
-  readonly status: "invalid" | "recordable" | "recordable_without_learning_consent";
+  readonly status: "invalid" | "recordable" | "recordable_without_learning_consent" | "recordable_without_learning_assessment";
   readonly issues: readonly OutcomeIssue[];
   readonly eligibleForSecondaryLearning: boolean;
   readonly formulaGenerationAllowed: false;
@@ -227,10 +227,17 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
     !invalid &&
     record.consent.serviceRecord.status === "granted" &&
     record.consent.secondaryLearning.status === "granted" &&
-    record.outcome !== null;
+    record.outcome !== null &&
+    record.outcome.professionalAssessment !== "notAssessed";
 
   return {
-    status: invalid ? "invalid" : eligibleForSecondaryLearning ? "recordable" : "recordable_without_learning_consent",
+    status: invalid
+      ? "invalid"
+      : eligibleForSecondaryLearning
+        ? "recordable"
+        : record.consent.secondaryLearning.status !== "granted"
+          ? "recordable_without_learning_consent"
+          : "recordable_without_learning_assessment",
     issues,
     eligibleForSecondaryLearning,
     formulaGenerationAllowed: false,
