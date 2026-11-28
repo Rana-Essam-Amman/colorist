@@ -114,13 +114,14 @@ describe("service outcome ledger", () => {
     expect(assessServiceOutcome(invalid).issues.map((issue) => issue.code)).toContain("outcome_zone_not_worked");
   });
 
-  it("requires at least five consented complete cases before descriptive cohort analysis", () => {
-    const four = Array.from({ length: 4 }, (_, index) => completeRecord(`case-${index}`));
-    expect(assessLearningCohort(four).status).toBe("insufficient_sample");
-    const five = [...four, completeRecord("case-4")];
-    const cohort = assessLearningCohort(five);
+  it("requires twenty consented complete cases before descriptive cohort analysis", () => {
+    const nineteen = Array.from({ length: 19 }, (_, index) => completeRecord(`case-${index}`));
+    expect(assessLearningCohort(nineteen).status).toBe("insufficient_sample");
+    const twenty = [...nineteen, completeRecord("case-19")];
+    const cohort = assessLearningCohort(twenty);
     expect(cohort.status).toBe("descriptive_analysis_only");
-    expect(cohort.eligibleRecordIds).toHaveLength(5);
+    expect(cohort.minimumSampleSize).toBe(20);
+    expect(cohort.eligibleRecordIds).toHaveLength(20);
     expect(cohort.formulaRuleMutationAllowed).toBe(false);
   });
 

@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-outcome.js";
+import { buildLearningContributions } from "../../src/domain/learning/outcome-learning-adapter.js";
+
+const grant = (status: "granted" | "denied" | "revoked") => ({
+  status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
+} as const);
+
+const record = (recordId = "private-case-id"): ServiceOutcomeRecord => ({
+  schemaVersion: 1,
+  recordId,
+  subjectRef: "private-subject-ref",
+  service: "fullColor",
+  createdAt: "2026-11-28T12:00:00.000Z",
+  consent: {
+    serviceRecord: grant("granted"),
+    secondaryLearning: grant("granted"),
+    photography: grant("denied")
+  },
+  diagnosisId: "private-diagnosis-id",
+  planned: {
+    planId: "private-plan-id",
+    planVersion: "plan-v1",
+    diagnosisId: "private-diagnosis-id",
+    sourceRuleIds: ["manufacturer-rule-reference"],
+    zones: ["roots"],
+    summary: "private plan notes"
+  },
+  actual: {
+    recordedAt: "2026-11-28T13:00:00.000Z",
+    recordedBy: "private-staff-ref",
+    zones: [{
+      zone: "roots",
+      products: [{ productCode: "ELGON-REF", amountGrams: 28, purpose: "actual recorded use" }],
+      developerLabel: "recorded label",
+      processingMinutes: 30,
+      applicationOrder: 1,
+      notes: "private execution notes"
+    }],
+    deviationsFromPlan: []
+  },
+  outcome: {
+    observedAt: "2026-11-28T14:00:00.000Z",
+    zones: [{
+      zone: "roots",
+      observedShade: "private shade observation",
+      observedLevel: 6,
+      evenness: "even",
+      conditionAfterService: "unchanged",
+      notes: "private outcome notes"
+    }],
+    clientSatisfaction: "satisfied",
+    professionalAssessment: "metTarget",
+    notes: "private notes",
+    photoReferences: []
+  }
+});
+
+const approved = (item: ServiceOutcomeRecord) => ({
+  record: item,
+  catalogVersion: "moda-styling-it-v1",
+  startingLevelBand: "4-6" as const,
+  qualityApproved: true
+});
+
+describe("outcome-to-learning adapter", () => {
+  it("converts one eligible service record into one minimized contribution", () => {
+    const result = buildLearningContributions([approved(record())]);
+    expect(result).toEqual([{
+      contributionId: "private-case-id",
+      eligibility: "eligible",
+      service: "fullColor",
+      catalogVersion: "moda-styling-it-v1",
+      startingLevelBand: "4-6",
+      observedAt: "2026-11-28T14:00:00.000Z",
+      targetResult: "metTarget",
+      evenness: "even"
+    }]);
+    expect(JSON.stringify(result)).not.toContain("private-subject-ref");
+    expect(JSON.stringify(result)).not.toContain("private notes");
+    expect(JSON.stringify(result)).not.toContain("ELGON-REF");
+  });
+
+  it("excludes denied or revoked secondary-learning consent", () => {
+    const denied = record("denied-case");
+    const revoked = record("revoked-case");
+    const result = buildLearningContributions([
+      approved({ ...denied, consent: { ...denied.consent, secondaryLearning: grant("denied") } }),
+      approved({ ...revoked, consent: { ...revoked.consent, secondaryLearning: grant("revoked") } })
+    ]);
+    expect(result).toHaveLength(0);
+  });
+
+  it("requires trusted quality approval", () => {
+    expect(buildLearningContributions([{ ...approved(record()), qualityApproved: false }])).toHaveLength(0);
+  });
+
+  it("does not count hair zones as separate cases and withholds mixed-zone evenness", () => {
+    const source = record("multi-zone-case");
+    const roots = source.actual.zones[0]!;
+    const rootResult = source.outcome!.zones[0]!;
+    const multiZone: ServiceOutcomeRecord = {
+      ...source,
+      planned: { ...source.planned, zones: ["roots", "ends"] },
+      actual: { ...source.actual, zones: [roots, { ...roots, zone: "ends", applicationOrder: 2 }] },
+      outcome: { ...source.outcome!, zones: [rootResult, { ...rootResult, zone: "ends", evenness: "uneven" }] }
+    };
+    const result = buildLearningContributions([approved(multiZone)]);
+    expect(result).toHaveLength(1);
+    expect(result[0]?.evenness).toBe("notAssessed");
+  });
+
+  it("does not create a learning contribution without a professionally assessed target", () => {
+    const source = record();
+    const notAssessed: ServiceOutcomeRecord = {
+      ...source,
+      outcome: { ...source.outcome!, professionalAssessment: "notAssessed" }
+    };
+    expect(buildLearningContributions([approved(notAssessed)])).toHaveLength(0);
+  });
+});
