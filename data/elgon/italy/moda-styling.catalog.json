@@ -8,9 +8,1021 @@
     "colorChartPdf": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722",
     "retrievedAt": "2026-11-28",
     "revisionStatus": "unknown",
+    "sha256": "c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e",
     "publisherRevision": null
   },
   "declaredShadeCount": 101,
-  "verificationStatus": "pending",
-  "shades": []
+  "verificationStatus": "in_review",
+  "shades": [
+    {
+      "code": "1",
+      "displayName": "1",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 1,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "3",
+      "displayName": "3",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 3,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4",
+      "displayName": "4",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5",
+      "displayName": "5",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6",
+      "displayName": "6",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7",
+      "displayName": "7",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8",
+      "displayName": "8",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9",
+      "displayName": "9",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10",
+      "displayName": "10",
+      "family": "Naturals",
+      "sourceLocator": "PDF page 2, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/00",
+      "displayName": "5/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/00",
+      "displayName": "6/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/00",
+      "displayName": "7/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/00",
+      "displayName": "8/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/00",
+      "displayName": "9/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/00",
+      "displayName": "10/00",
+      "family": "Intense Naturals",
+      "sourceLocator": "PDF page 2–3, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/1",
+      "displayName": "5/1",
+      "family": "Ash",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/1",
+      "displayName": "6/1",
+      "family": "Ash",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/1",
+      "displayName": "7/1",
+      "family": "Ash",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/1",
+      "displayName": "8/1",
+      "family": "Ash",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/1",
+      "displayName": "9/1",
+      "family": "Ash",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/17",
+      "displayName": "8/17",
+      "family": "Ash Pearl",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/17",
+      "displayName": "9/17",
+      "family": "Ash Pearl",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/17",
+      "displayName": "10/17",
+      "family": "Ash Pearl",
+      "sourceLocator": "PDF page 3, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "1/11",
+      "displayName": "1/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 1,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/11",
+      "displayName": "5/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/11",
+      "displayName": "6/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/11",
+      "displayName": "7/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/11",
+      "displayName": "8/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/11",
+      "displayName": "9/11",
+      "family": "Intense Gray",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/9",
+      "displayName": "5/9",
+      "family": "Olive",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/9",
+      "displayName": "6/9",
+      "family": "Olive",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/9",
+      "displayName": "7/9",
+      "family": "Olive",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/9",
+      "displayName": "8/9",
+      "family": "Olive",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/9",
+      "displayName": "9/9",
+      "family": "Olive",
+      "sourceLocator": "PDF page 4, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/27",
+      "displayName": "8/27",
+      "family": "Pearl",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/27",
+      "displayName": "9/27",
+      "family": "Pearl",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/27",
+      "displayName": "10/27",
+      "family": "Pearl",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/38",
+      "displayName": "6/38",
+      "family": "Golden Blondes",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/38",
+      "displayName": "7/38",
+      "family": "Golden Blondes",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/38",
+      "displayName": "10/38",
+      "family": "Golden Blondes",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/31",
+      "displayName": "8/31",
+      "family": "Golden Ash",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/31",
+      "displayName": "9/31",
+      "family": "Golden Ash",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/31",
+      "displayName": "10/31",
+      "family": "Golden Ash",
+      "sourceLocator": "PDF page 5, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4/3",
+      "displayName": "4/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/3",
+      "displayName": "5/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/3",
+      "displayName": "6/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/3",
+      "displayName": "7/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/3",
+      "displayName": "8/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/3",
+      "displayName": "9/3",
+      "family": "Golden",
+      "sourceLocator": "PDF page 5–6, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/23",
+      "displayName": "10/23",
+      "family": "Sand",
+      "sourceLocator": "PDF page 6, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4/85",
+      "displayName": "4/85",
+      "family": "Brown",
+      "sourceLocator": "PDF page 6, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/85",
+      "displayName": "5/85",
+      "family": "Brown",
+      "sourceLocator": "PDF page 6, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/85",
+      "displayName": "6/85",
+      "family": "Brown",
+      "sourceLocator": "PDF page 6, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/85",
+      "displayName": "7/85",
+      "family": "Brown",
+      "sourceLocator": "PDF page 6, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/82",
+      "displayName": "5/82",
+      "family": "Beige Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/82",
+      "displayName": "7/82",
+      "family": "Beige Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4/88",
+      "displayName": "4/88",
+      "family": "Intense Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/88",
+      "displayName": "5/88",
+      "family": "Intense Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/88",
+      "displayName": "6/88",
+      "family": "Intense Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/88",
+      "displayName": "7/88",
+      "family": "Intense Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4/81",
+      "displayName": "4/81",
+      "family": "Ash Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/81",
+      "displayName": "5/81",
+      "family": "Ash Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/81",
+      "displayName": "6/81",
+      "family": "Ash Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/81",
+      "displayName": "7/81",
+      "family": "Ash Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/81",
+      "displayName": "9/81",
+      "family": "Ash Brown",
+      "sourceLocator": "PDF page 7, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/4",
+      "displayName": "6/4",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/44",
+      "displayName": "7/44",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/41",
+      "displayName": "6/41",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/43",
+      "displayName": "7/43",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "8/34",
+      "displayName": "8/34",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 8,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "9/42",
+      "displayName": "9/42",
+      "family": "Copper",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 9,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/5",
+      "displayName": "5/5",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/5",
+      "displayName": "6/5",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/555",
+      "displayName": "5/555",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/55",
+      "displayName": "6/55",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "7/55",
+      "displayName": "7/55",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 7,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/57",
+      "displayName": "6/57",
+      "family": "Red",
+      "sourceLocator": "PDF page 8, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/6",
+      "displayName": "5/6",
+      "family": "Mahogany and Violet",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "5/61",
+      "displayName": "5/61",
+      "family": "Mahogany and Violet",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 5,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "4/7",
+      "displayName": "4/7",
+      "family": "Mahogany and Violet",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 4,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "6/7",
+      "displayName": "6/7",
+      "family": "Mahogany and Violet",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 6,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/0",
+      "displayName": "12/0",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/1",
+      "displayName": "12/1",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/11",
+      "displayName": "12/11",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/13",
+      "displayName": "12/13",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/17",
+      "displayName": "12/17",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "12/72",
+      "displayName": "12/72",
+      "family": "Ultra Blondes",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": 12,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "901",
+      "displayName": "901",
+      "family": "Chroma",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "977",
+      "displayName": "977",
+      "family": "Chroma",
+      "sourceLocator": "PDF page 9, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/105",
+      "displayName": "10/105",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/107",
+      "displayName": "10/107",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/011",
+      "displayName": "10/011",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/112",
+      "displayName": "10/112",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/18",
+      "displayName": "10/18",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "10/71",
+      "displayName": "10/71",
+      "family": "Toners",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 10,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "0/0",
+      "displayName": "0/0",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": 0,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "BLUE",
+      "displayName": "BLUE",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "ANTI-RED",
+      "displayName": "ANTI-RED",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "ORANGE",
+      "displayName": "ORANGE",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "RED",
+      "displayName": "RED",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    },
+    {
+      "code": "VIOLET",
+      "displayName": "VIOLET",
+      "family": "Correctors",
+      "sourceLocator": "PDF page 10, swatch label",
+      "depth": null,
+      "reflection": null,
+      "swatchAsset": null,
+      "verificationStatus": "visually_checked"
+    }
+  ]
 }
