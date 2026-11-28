@@ -47,8 +47,11 @@ describe("staff work order output contract", () => {
   });
 
   it("blocks a mix when its technical rule is not authorized", () => {
-    const order = baseOrder();
-    order.ruleDecisions[0]!.decision = { executable: false, reason: "MARKET_NOT_APPROVED" };
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      ruleDecisions: [{ ruleId: "fixture-rule", decision: { executable: false, reason: "MARKET_NOT_APPROVED" } }]
+    };
     expect(assessStaffWorkOrder(order).status).toBe("blocked_unverified_rules");
   });
 
@@ -59,15 +62,27 @@ describe("staff work order output contract", () => {
   });
 
   it("checks that displayed oxidant grams match the explicit ratio", () => {
-    const order = baseOrder();
-    order.mixes[0]!.ingredients[1]!.massMg = 30_000;
-    order.mixes[0]!.oxidantMassMg = 30_000;
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      mixes: [{
+        ...base.mixes[0]!,
+        ingredients: [
+          base.mixes[0]!.ingredients[0]!,
+          { ...base.mixes[0]!.ingredients[1]!, massMg: 30_000 }
+        ],
+        oxidantMassMg: 30_000
+      }]
+    };
     expect(assessStaffWorkOrder(order).issues.some((issue) => issue.code === "ratio_mismatch")).toBe(true);
   });
 
   it("requires ordered, complete application stages", () => {
-    const order = baseOrder();
-    order.stages[0]!.order = 2;
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      stages: [{ ...base.stages[0]!, order: 2 }]
+    };
     expect(assessStaffWorkOrder(order).issues.some((issue) => issue.code === "stage_order_invalid")).toBe(true);
   });
 
