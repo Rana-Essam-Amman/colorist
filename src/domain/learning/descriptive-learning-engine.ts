@@ -88,14 +88,17 @@ const isContributionValid = (item: LearningContribution): boolean =>
   (item.evenness === null ||
     ["even", "slightlyUneven", "uneven", "notAssessed"].includes(item.evenness));
 
-const emptyOutcomeDistribution = (): OutcomeDistribution => ({
+type MutableOutcomeDistribution = { -readonly [Key in keyof OutcomeDistribution]: number };
+type MutableEvennessDistribution = { -readonly [Key in keyof EvennessDistribution]: number };
+
+const emptyOutcomeDistribution = (): MutableOutcomeDistribution => ({
   metTarget: 0,
   partiallyMetTarget: 0,
   missedTarget: 0,
   notAssessed: 0
 });
 
-const emptyEvennessDistribution = (): EvennessDistribution => ({
+const emptyEvennessDistribution = (): MutableEvennessDistribution => ({
   even: 0,
   slightlyUneven: 0,
   uneven: 0,
@@ -168,13 +171,27 @@ export const assessDescriptiveLearningInsight = (
   }
 
   const sortedDates = eligible.map((item) => Date.parse(item.observedAt)).sort((left, right) => left - right);
+  const firstObservedAt = sortedDates[0];
+  const lastObservedAt = sortedDates[sortedDates.length - 1];
+  if (firstObservedAt === undefined || lastObservedAt === undefined) {
+    return {
+      status: "insufficient_evidence",
+      reason: "minimum_cohort_not_met",
+      minimumSampleSize,
+      insight: null,
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false,
+      formulaRuleMutationAllowed: false
+    };
+  }
+
   const insight: DescriptiveLearningInsight = {
     status: "descriptive_only",
     sampleSize: eligible.length,
     population: query,
     observedDateRange: {
-      from: new Date(sortedDates[0]).toISOString().slice(0, 10),
-      to: new Date(sortedDates[sortedDates.length - 1]).toISOString().slice(0, 10)
+      from: new Date(firstObservedAt).toISOString().slice(0, 10),
+      to: new Date(lastObservedAt).toISOString().slice(0, 10)
     },
     targetResultCounts,
     evennessCounts,
