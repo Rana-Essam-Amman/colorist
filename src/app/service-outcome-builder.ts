@@ -1,4 +1,5 @@
 import type { ServiceOutcomeRecord } from "../domain/outcomes/service-outcome.js";
+import type { ConsentDecision } from "./ServiceOutcomeSections.js";
 
 import type { ServiceOutcomeDraft } from "./service-outcome-draft.js";
 
