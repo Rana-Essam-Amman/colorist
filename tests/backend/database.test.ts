@@ -47,7 +47,7 @@ describe.skipIf(!integrationEnabled)("database membership resolver integration",
   it("clears role and identity context before a pooled connection is reused", async () => {
     await resolveMemberships(runtimePool, "resolver-principal-a");
     const result = await runtimePool.query(
-      "SELECT current_user, session_user, current_setting('app.user_subject', true) AS subject, current_setting('app.tenant_id', true) AS tenant_id"
+      "SELECT current_user, session_user, coalesce(current_setting('app.user_subject', true), '') AS subject, coalesce(nullif(current_setting('app.tenant_id', true), ''), '') AS tenant_id"
     );
 
     expect(result.rows[0]).toEqual({

@@ -39,7 +39,7 @@ export function createApi(dependencies: ApiDependencies) {
     }
 
     if (context.req.method === "OPTIONS") {
-      return new Response(null, { status: 204 });
+      return context.body(null, 204);
     }
 
     await next();

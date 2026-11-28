@@ -101,4 +101,20 @@ describe("Colorist API boundary", () => {
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
     expect(response.headers.get("Access-Control-Allow-Credentials")).toBeNull();
   });
+
+  it("answers allowed preflight requests with the exact CORS policy", async () => {
+    const { app } = createTestApi();
+    const response = await app.request("/v1/me", {
+      method: "OPTIONS",
+      headers: {
+        Origin: "http://localhost:5173",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization"
+      }
+    });
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
+    expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type");
+  });
 });
