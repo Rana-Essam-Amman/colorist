@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import {
+  assessLearningCohort,
+  assessServiceOutcome,
+  type ServiceOutcomeRecord
+} from "../../src/domain/outcomes/service-outcome.js";
+
+const grant = (status: "granted" | "denied" | "revoked") => ({
+  status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
+} as const);
+
+const completeRecord = (recordId = "case-001"): ServiceOutcomeRecord => ({
+  schemaVersion: 1,
+  recordId,
+  subjectRef: "subject-pseudo-001",
+  service: "fullColor",
+  createdAt: "2026-11-28T12:00:00.000Z",
+  consent: {
+    serviceRecord: grant("granted"),
+    secondaryLearning: grant("granted"),
+    photography: grant("denied")
+  },
+  diagnosisId: "diagnosis-001",
+  planned: {
+    planId: "plan-001",
+    planVersion: "plan-v1",
+    diagnosisId: "diagnosis-001",
+    sourceRuleIds: ["elgon-rule-001"],
+    zones: ["roots", "midLengths"],
+    summary: "Professionally reviewed plan reference only"
+  },
+  actual: {
+    recordedAt: "2026-11-28T13:00:00.000Z",
+    recordedBy: "staff-pseudo-01",
+    zones: [{
+      zone: "roots",
+      products: [{ productCode: "ELGON-SHADE-REF", amountGrams: 30, purpose: "record of actual use" }],
+      developerLabel: "recorded label",
+      processingMinutes: 35,
+      applicationOrder: 1,
+      notes: ""
+    }],
+    deviationsFromPlan: ["Actual work is recorded separately"]
+  },
+  outcome: {
+    observedAt: "2026-11-28T14:00:00.000Z",
+    zones: [{
+      zone: "roots",
+      observedShade: "observed chart reference",
+      observedLevel: 6,
+      evenness: "even",
+      conditionAfterService: "unchanged",
+      notes: ""
+    }],
+    clientSatisfaction: "satisfied",
+    professionalAssessment: "metTarget",
+    notes: "",
+    photoReferences: []
+  }
+});
+
+describe("service outcome ledger", () => {
+  it("keeps planned work and actual work as separate versioned records", () => {
+    const result = assessServiceOutcome(completeRecord());
+    expect(result.status).toBe("recordable");
+    expect(result.eligibleForSecondaryLearning).toBe(true);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("does not include cases without explicit secondary-learning consent", () => {
+    const record = completeRecord();
+    const withoutLearning = {
+      ...record,
+      consent: { ...record.consent, secondaryLearning: grant("denied") }
+    };
+    const result = assessServiceOutcome(withoutLearning);
+    expect(result.status).toBe("recordable_without_learning_consent");
+    expect(result.eligibleForSecondaryLearning).toBe(false);
+  });
+
+  it("requires separate photography consent", () => {
+    const record = completeRecord();
+    const withPhoto = {
+      ...record,
+      outcome: { ...record.outcome!, photoReferences: ["opaque-photo-ref"] }
+    };
+    const result = assessServiceOutcome(withPhoto);
+    expect(result.issues.map((issue) => issue.code)).toContain("photo_consent_required");
+    expect(result.eligibleForSecondaryLearning).toBe(false);
+  });
+
+  it("rejects a plan linked to another diagnosis and missing source provenance", () => {
+    const record = completeRecord();
+    const mismatched = {
+      ...record,
+      planned: { ...record.planned, diagnosisId: "another-diagnosis", sourceRuleIds: [] }
+    };
+    const result = assessServiceOutcome(mismatched);
+    expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
+      "plan_diagnosis_mismatch", "plan_sources_missing"
+    ]));
+  });
+
+  it("requires observed zones to exist in the actual-work record", () => {
+    const record = completeRecord();
+    const invalid = {
+      ...record,
+      outcome: { ...record.outcome!, zones: [...record.outcome!.zones, {
+        zone: "ends" as const, observedShade: null, observedLevel: null,
+        evenness: "notAssessed" as const, conditionAfterService: "notAssessed" as const, notes: ""
+      }] }
+    };
+    expect(assessServiceOutcome(invalid).issues.map((issue) => issue.code)).toContain("outcome_zone_not_worked");
+  });
+
+  it("requires at least five consented complete cases before descriptive cohort analysis", () => {
+    const four = Array.from({ length: 4 }, (_, index) => completeRecord(`case-${index}`));
+    expect(assessLearningCohort(four).status).toBe("insufficient_sample");
+    const five = [...four, completeRecord("case-4")];
+    const cohort = assessLearningCohort(five);
+    expect(cohort.status).toBe("descriptive_analysis_only");
+    expect(cohort.eligibleRecordIds).toHaveLength(5);
+    expect(cohort.formulaRuleMutationAllowed).toBe(false);
+  });
+
+  it("excludes a record after consent is revoked", () => {
+    const record = completeRecord();
+    const revoked = {
+      ...record,
+      consent: { ...record.consent, secondaryLearning: grant("revoked") }
+    };
+    expect(assessLearningCohort([revoked]).eligibleRecordIds).toHaveLength(0);
+  });
+});
