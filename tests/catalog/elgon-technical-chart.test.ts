@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import chart from "../../data/elgon/italy/moda-styling.technical-chart.json" with { type: "json" };
+
+describe("Elgon Moda&Styling technical chart transcription", () => {
+  it("retains source provenance and blocks execution", () => {
+    expect(chart.source.sha256).toBe("c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e");
+    expect(chart.source.revisionStatus).toBe("unknown");
+    expect(chart.verificationStatus).toBe("in_review");
+    expect(chart.executionEnabled).toBe(false);
+  });
+
+  it("transcribes all 81 Oxi-Cream matrix cells with explicit row and column coordinates", () => {
+    expect(chart.oxiCreamSelector.rows).toHaveLength(9);
+    for (const row of chart.oxiCreamSelector.rows) {
+      expect(row.cells).toHaveLength(9);
+      expect(row.cells.map((cell) => cell.targetLift)).toEqual([1,2,3,4,5,6,7,8,9]);
+    }
+    expect(chart.oxiCreamSelector.rows[0].cells[0]).toMatchObject({kind:"oxidant",concentration:"3%",volume:"10 Vol"});
+    expect(chart.oxiCreamSelector.rows[0].cells[3]).toMatchObject({kind:"marker",marker:"S"});
+    expect(chart.oxiCreamSelector.rows[0].cells[4]).toMatchObject({kind:"marker",marker:"D"});
+    expect(chart.oxiCreamSelector.rows[4].cells[0]).toMatchObject({kind:"marker",marker:"R"});
+    expect(chart.oxiCreamSelector.rows[8].cells[8]).toMatchObject({kind:"oxidant",concentration:"3-6%",volume:"10-20 Vol"});
+  });
+
+  it("preserves page 11 application timing and mixing labels verbatim", () => {
+    expect(chart.applicationProtocols).toMatchObject([
+      {zone:"regrowth",timeMinutes:{min:35,max:45},mixRatio:"1:1"},
+      {zone:"lengths",timeMinutes:{min:5,max:20},mixRatio:"1:1"},
+      {zone:"global",timeMinutes:{min:45,max:60},mixRatio:"1:2",developer:"40 Vol",liftLevels:{max:4}}
+    ]);
+  });
+
+  it("does not invent the missing natural-base fraction in the 0-40% white-hair row", () => {
+    expect(chart.whiteHairGrid.rows[0].naturalBaseFraction).toBeNull();
+    expect(chart.whiteHairGrid.rows[0].targetShadeFraction).toBe(0.25);
+    expect(chart.whiteHairGrid.rows[1]).toMatchObject({naturalBaseFraction:0.25,targetShadeFraction:0.75});
+    expect(chart.whiteHairGrid.rows[2]).toMatchObject({naturalBaseFraction:0.5,targetShadeFraction:0.5});
+    expect(chart.whiteHairGrid.executionEnabled).toBe(false);
+  });
+
+  it("keeps neutralisation percentages separate from intensification gram totals", () => {
+    expect(chart.correctors.neutralisationPercentByPrintedShade.map((item) => item.percent)).toEqual([1,2,4,6,8,10]);
+    expect(chart.correctors.percentBasis).toBe("total_mixture");
+    expect(chart.correctors.intensificationTotalsByToneDepth).toEqual([
+      {toneDepth:"10-8",totalGrams:4},{toneDepth:"7-4",totalGrams:8},{toneDepth:"5",totalGrams:12}
+    ]);
+    expect(chart.correctors.executionEnabled).toBe(false);
+  });
+
+  it("does not infer undertone names from uncalibrated coloured dots", () => {
+    expect(chart.undertoneNeutralisingMatrix.status).toBe("not_machine_transcribed");
+  });
+});
