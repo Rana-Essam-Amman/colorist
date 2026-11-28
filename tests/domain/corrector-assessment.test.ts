@@ -27,20 +27,23 @@ const approvedMapping = (): CorrectorMappingEvidence => ({
 
 describe("evidence-gated corrector assessment", () => {
   it("blocks unclear hue or missing standardized lighting", () => {
-    const input = base();
-    input.unwantedReflect = { reflect: "unclear", intensity: "strong", lightingProtocolId: null };
+    const input: CorrectorAssessmentInput = {
+      ...base(),
+      unwantedReflect: { reflect: "unclear", intensity: "strong", lightingProtocolId: null }
+    };
     expect(assessCorrectorEvidence(input).status).toBe("blocked_insufficient_observation");
   });
 
   it("separates depth mismatch from hue neutralisation", () => {
-    const input = base();
-    input.targetDepth = 8;
+    const input: CorrectorAssessmentInput = { ...base(), targetDepth: 8 };
     expect(assessCorrectorEvidence(input).status).toBe("blocked_depth_mismatch");
   });
 
   it("does not recommend neutralisation for trace reflect", () => {
-    const input = base();
-    input.unwantedReflect = { reflect: "orange", intensity: "trace", lightingProtocolId: "neutral-light-v1" };
+    const input: CorrectorAssessmentInput = {
+      ...base(),
+      unwantedReflect: { reflect: "orange", intensity: "trace", lightingProtocolId: "neutral-light-v1" }
+    };
     expect(assessCorrectorEvidence(input).status).toBe("no_neutralisation_indicated");
   });
 
@@ -52,15 +55,16 @@ describe("evidence-gated corrector assessment", () => {
   });
 
   it("requires explicit market approval on the manufacturer mapping", () => {
-    const input = base();
-    input.mappingEvidence = [approvedMapping()];
-    input.market = "JO";
+    const input: CorrectorAssessmentInput = {
+      ...base(),
+      mappingEvidence: [approvedMapping()],
+      market: "JO"
+    };
     expect(assessCorrectorEvidence(input).status).toBe("blocked_no_verified_product_mapping");
   });
 
   it("returns a candidate only when mapping evidence is reviewed and market-approved", () => {
-    const input = base();
-    input.mappingEvidence = [approvedMapping()];
+    const input: CorrectorAssessmentInput = { ...base(), mappingEvidence: [approvedMapping()] };
     const result = assessCorrectorEvidence(input);
     expect(result.status).toBe("professional_review_required");
     expect(result.candidateProductCodes).toEqual(["ELGON-EXAMPLE"]);
