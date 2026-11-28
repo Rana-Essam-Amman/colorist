@@ -31,13 +31,14 @@ Migration `0002_membership_resolution.sql` introduces a dedicated PostgreSQL cap
 
 - `colorist_membership_resolver` is `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`.
 - It can SELECT only `app.tenants` and `app.tenant_memberships`; it has no grants on service cases, consent events, audit records, or learning contributions.
-- RLS permits this role to read active tenant and membership rows before `app.tenant_id` exists.
+- RLS scopes membership rows to the transaction-local `app.user_subject`; tenant rows are visible only where that subject has an active membership.
+- Before assuming the resolver role, the API must set `app.user_subject` transaction-locally from the subject claim of a cryptographically verified session. The resolver query must still be parameterized and filtered by that subject.
 - The API login role is not created by this migration. An operator must create a separate least-privilege API login and grant it membership in `colorist_membership_resolver`. Because the capability role is NOINHERIT, the API must explicitly use `SET LOCAL ROLE colorist_membership_resolver` in a short, dedicated resolver transaction.
-- The resolver query must be parameterized and filtered by the `principal.subject` extracted from a cryptographically verified session. The subject must never come from request JSON, query parameters, or a caller-selected header.
+- The subject must never come from request JSON, query parameters, or a caller-selected header.
 - Resolver output is limited to active `tenant_id`, tenant name, and membership role. The API must then authorize the requested tenant and open a separate transaction under its normal API role, setting `app.tenant_id` and `app.user_subject` transaction-locally.
 - The resolver role is not granted to browser clients. No API endpoint may return other users' memberships.
 
-This is a narrow server-side capability, not a cryptographic identity verifier. The API remains responsible for validating token signature, issuer, audience, expiry, and revocation before passing the subject to the parameterized lookup.
+This is a narrow server-side capability, not a cryptographic identity verifier. The API remains responsible for validating token signature, issuer, audience, expiry, and revocation before passing the subject to the parameterized lookup. PostgreSQL custom settings are not cryptographic; the trust anchor is the server-only API login and its verified-token handling.
 
 ## Tenant bootstrap
 
