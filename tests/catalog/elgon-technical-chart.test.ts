@@ -79,4 +79,52 @@ describe("Elgon Moda&Styling technical chart transcription", () => {
     expect(chart.correctors.executionEnabled).toBe(false);
   });
 
+
+  it("matches every Oxi-Cream cell against the page 12 visual audit", () => {
+    const expectedRows = [
+      ["3/10","6/20","9/30","S","D","D","D","D","D"],
+      ["3/10","3-6/10-20","6/20","9/30","S","D","D","D","D"],
+      ["3/10","3/10","3-6/10-20","6/20","9/30","S","D","D","D"],
+      ["3/10","3/10","3/10","3-6/10-20","6/20","9/30","S","D","D"],
+      ["R","3/10","3/10","3/10","3-6/10-20","6/20","9/30","S","D"],
+      ["R","R","3/10","3/10","3/10","3-6/10-20","6/20","9/30","S"],
+      ["R","R","R","3/10","3/10","3/10","3-6/10-20","6/20","9/30"],
+      ["R","R","R","R","3/10","3/10","3/10","3-6/10-20","6/20"],
+      ["R","R","R","R","R","3/10","3/10","3/10","3-6/10-20"]
+    ];
+
+    expect(expectedRows).toHaveLength(9);
+    expectedRows.forEach((expectedRow, rowIndex) => {
+      expect(expectedRow).toHaveLength(9);
+      expectedRow.forEach((expected, columnIndex) => {
+        const actual = matrixCell(rowIndex, columnIndex);
+        if (expected === "R" || expected === "S" || expected === "D") {
+          expect(actual).toEqual({
+            targetLift: columnIndex + 1,
+            kind: "marker",
+            marker: expected
+          });
+          return;
+        }
+
+        const [concentration, volume] = expected.split("/");
+        expect(actual).toEqual({
+          targetLift: columnIndex + 1,
+          kind: "oxidant",
+          concentration: concentration === "3-6" ? "3-6%" : `${concentration}%`,
+          volume: volume === "10-20" ? "10-20 Vol" : `${volume} Vol`
+        });
+      });
+    });
+  });
+
+  it("preserves the manufacturer's exact R, S, and D marker meanings", () => {
+    expect(chart.oxiCreamSelector.markers).toEqual({
+      R: "Re-pigment before applying color",
+      S: "Use highlift",
+      D: "Pre-lighten with bleach"
+    });
+    expect(chart.oxiCreamSelector.executionEnabled).toBe(false);
+  });
+
 });
