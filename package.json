@@ -3,7 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -12,7 +14,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "api:dev": "npx neon@latest dev",
-    "api:deploy": "npx neon@latest functions deploy coloristapi --src backend/api/src/index.ts --wait"
+    "api:deploy": "npx neon@latest functions deploy coloristapi --src backend/api/src/index.ts --wait",
+    "api:build": "node scripts/build-api.mjs"
   },
   "dependencies": {
     "@neon/functions": "^0.8.0",
@@ -31,6 +34,7 @@
     "typescript": "5.9.3",
     "vite": "7.3.8",
     "vite-plugin-pwa": "1.1.0",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "esbuild": "^0.25.12"
   }
 }
