@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Colorist zone color assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "zone",
+    "naturalDepth",
+    "artificialDepth",
+    "targetDepth",
+    "existingArtificialColor",
+    "pigmentObservation",
+    "porosity",
+    "condition"
+  ],
+  "properties": {
+    "zone": {
+      "enum": [
+        "roots",
+        "midLengths",
+        "ends"
+      ]
+    },
+    "naturalDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 10
+    },
+    "artificialDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 10
+    },
+    "targetDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 10
+    },
+    "existingArtificialColor": {
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "enum": [
+        true,
+        false,
+        "unknown"
+      ]
+    },
+    "pigmentObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dominantFamily",
+        "intensity"
+      ],
+      "properties": {
+        "dominantFamily": {
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "blue",
+            "violet",
+            "unclear"
+          ]
+        },
+        "intensity": {
+          "enum": [
+            "subtle",
+            "moderate",
+            "strong",
+            "unclear"
+          ]
+        }
+      }
+    },
+    "porosity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ]
+    },
+    "condition": {
+      "enum": [
+        "healthy",
+        "dry",
+        "porous",
+        "damaged",
+        "elasticityConcern",
+        "unknown"
+      ]
+    }
+  }
+}
