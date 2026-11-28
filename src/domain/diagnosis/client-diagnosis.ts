@@ -82,9 +82,11 @@ export type DiagnosisIssueCode =
   | "length_missing"
   | "density_missing"
   | "zone_level_missing"
+  | "zone_level_invalid"
   | "zone_porosity_unknown"
   | "zone_condition_unknown"
   | "grey_percent_missing"
+  | "grey_percent_invalid"
   | "chemical_history_incomplete"
   | "chemical_history_unknown"
   | "scalp_assessment_required"
@@ -130,6 +132,14 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
     const profile = diagnosis.zones[zone];
     if (profile.naturalLevel === null && profile.artificialLevel === null) {
       addIssue(issues, "zone_level_missing", `zones.${zone}`, "blocking", "Record a natural or artificial level for this zone.");
+    }
+    for (const [levelName, level] of [["naturalLevel", profile.naturalLevel], ["artificialLevel", profile.artificialLevel]] as const) {
+      if (level !== null && (!Number.isInteger(level) || level < 1 || level > 12)) {
+        addIssue(issues, "zone_level_invalid", `zones.${zone}.${levelName}`, "Hair level must be an integer from 1 to 12 or left unrecorded.");
+      }
+    }
+    if (profile.greyPercent !== null && (!Number.isInteger(profile.greyPercent) || profile.greyPercent < 0 || profile.greyPercent > 100)) {
+      addIssue(issues, "grey_percent_invalid", `zones.${zone}.greyPercent`, "Grey percentage must be a whole number from 0 to 100.");
     }
     if (profile.porosity === "unknown") {
       addIssue(issues, "zone_porosity_unknown", `zones.${zone}.porosity`, "blocking", "Assess porosity professionally for this zone.");
