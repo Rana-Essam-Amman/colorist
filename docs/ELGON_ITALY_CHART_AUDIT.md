@@ -1,61 +1,55 @@
-# Elgon Moda&Styling Italy chart — first-pass source audit
+# Elgon Moda&Styling Italy chart — visual inventory audit
 
 Audit date: 2026-11-28
 
-## Source identity
+## Source artifact
 
+- User-supplied PDF: `Moda_Styling__Cartella_Fotografica_digitale_low_copy.pdf`
+- Pages: 12
+- File size: 780,143 bytes
+- SHA-256: `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`
 - Manufacturer product page: https://elgoncosmetic.com/products/moda-e-styling
-- Linked photographic chart PDF: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722
-- PDF title as served: Moda&Styling_Cartella Colore Fotografica Digitale_new_03
-- PDF length: 1 page.
-- Manufacturer page states 101 nuances, 125 ml, 1:1 standard mixing, and 1:2 for super-lighteners.
-- The chart is a combined shade swatch sheet and technical selector, not merely a list of shade names.
+- Manufacturer chart URL: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722
+- Publisher revision/date: not identified in the supplied copy.
 
-## Important visual structure observed
+## Visual inventory
 
-The one-page chart visibly contains:
-- shade families and photographic swatches;
-- a corrector percentage table;
-- an undertone / neutralising-tone matrix;
-- a white-hair grid;
-- an Oxi-Cream selector by natural level and target shade;
-- regrowth, lengths, and ultra-blonde application/time blocks;
-- repigmentation markers (R), high-lift markers (S), and pre-lighten-with-bleach markers (D).
+The supplied 12-page PDF was inspected page by page. The visible swatch labels have been transcribed into `data/elgon/italy/moda-styling.catalog.json`, preserving the printed code (including natural-series labels `1`, `3` … `10`, numeric Chroma labels, and named correctors).
 
-These table relationships must be transcribed from the visual page with coordinates/row-column mapping. Plain text extraction destroys spatial relationships; do not turn a flat OCR text stream into a formula lookup table.
+| PDF pages | Content | Entries |
+|---|---|---:|
+| 2–3 | Naturals, Intense Naturals, Ash, Ash Pearl | 23 |
+| 4 | Intense Gray, Olive | 11 |
+| 5–6 | Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown | 20 |
+| 7 | Beige Brown, Intense Brown, Ash Brown | 11 |
+| 8 | Copper, Red | 12 |
+| 9 | Mahogany and Violet, Ultra Blondes, Chroma | 12 |
+| 10 | Toners, Correctors | 12 |
+| **Total** | | **101** |
 
-## First-pass shade count reconciliation
+All 101 entries are marked `visually_checked`, meaning their printed labels were transcribed from the visible swatches in the supplied file. This is not a second independent review and does not mean they are approved for formula execution. The catalog remains `in_review`.
 
-The PDF text layer exposed 92 distinct shade/code labels in the first-pass extraction. The manufacturer product page states 101 nuances. This is an unresolved discrepancy of 9 entries.
+## Technical pages — transcription boundaries
 
-This is not evidence that the product line contains only 92 shades. The chart contains multiple columns and some OCR labels can be missed or merged. The catalog therefore remains `pending`; no shade record is activated from this extraction alone.
+- Page 11: application timings and mixing labels; white-hair grid; undertone/neutralising-tone matrix; corrector percentages and intensifier quantities.
+- Page 12: Oxi-Cream selector indexed by natural level and desired lift, with R (repigment), S (highlift), and D (pre-lighten with bleach) markers.
 
-Required next work:
-1. Perform a full visual inventory across the entire chart image at sufficient resolution.
-2. Transcribe every swatch code and family using image coordinates.
-3. Cross-check each transcription against the text layer.
-4. Have a second reviewer independently reconcile all 101 claimed nuances.
-5. Record any non-shade items separately (correctors/toners) and document the counting convention.
-6. Archive the original PDF bytes and SHA-256 before calling the source artifact immutable.
+These technical tables are **not yet executable rules**. The cell relationships need a coordinate-preserving transcription and independent review. In particular, the flattened text layer must not be used as a row/column lookup.
 
-## Rules that must not be auto-enabled yet
+## Important limitations
 
-Although the chart image visibly contains technical tables, this audit does not certify their individual cell mappings. The OCR output has flattened the rows and columns. In particular, do not activate:
-- Oxi-Cream volume selection by starting/target level;
-- grey-coverage ratios;
-- corrector percentages;
-- repigmentation selection;
-- high-lift eligibility;
-- pre-lightening requirements;
-- processing times or zone-specific timing.
+- The PDF copy does not identify a publisher revision/date; `revisionStatus` remains `unknown`.
+- SHA-256 identifies the exact user-supplied bytes, not the manufacturer's publication revision.
+- Swatch photographs are not calibrated colorimetric targets.
+- A visual label inventory does not establish chemical compatibility, formula ratios beyond what the page explicitly states, or approval for use in Jordan.
+- No formula rule, Oxi-Cream cell, grey-coverage rule, corrector amount, or processing protocol is activated by this inventory.
 
-These need a coordinate-preserving transcription and a second-person verification against the chart. The chart alone may also need to be reconciled with current package instructions and current Elgon technical guidance for the product sold in Jordan.
+## Acceptance
 
-## Acceptance status
-
-- Source URL identified: yes.
-- PDF opened and page visually inspected: yes.
-- Shade catalog complete: no.
-- 101 count reconciled: no.
-- Technical tables transcribed and independently verified: no.
-- Formula rules approved for production: no.
+- 12-page source artifact archived by SHA-256: yes (hash recorded; original file remains user-provided).
+- 101 visible labels transcribed: yes.
+- Exact printed labels preserved: yes.
+- Second independent shade-code review: pending.
+- Technical table coordinate transcription: pending.
+- Jordan applicability review: pending.
+- Production formula execution: blocked pending the above.
