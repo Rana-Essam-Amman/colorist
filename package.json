@@ -10,19 +10,27 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "api:dev": "npx neon@latest dev",
+    "api:deploy": "npx neon@latest functions deploy coloristapi --src backend/api/src/index.ts --wait"
   },
   "dependencies": {
+    "@neon/functions": "^0.8.0",
+    "hono": "^4.10.6",
+    "jose": "^6.1.0",
+    "pg": "^8.16.3",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.15.5",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "@vitejs/plugin-react": "5.1.1",
     "typescript": "5.9.3",
-    "vite": "7.2.2",
+    "vite": "7.3.8",
     "vite-plugin-pwa": "1.1.0",
-    "vitest": "4.0.14"
+    "vitest": "4.1.12"
   }
 }

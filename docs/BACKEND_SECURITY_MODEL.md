@@ -2,12 +2,13 @@
 
 ## Status
 
-This is a staged backend foundation, not a production-ready API. The dedicated Neon project `colorist-global-hub` is separate from FOX/Catch and located in Frankfurt. Migrations are reviewed and applied independently; the default branch contains no customer records until an authenticated API is released.
+The independent Neon project `colorist-global-hub` is in Frankfurt and has migrations 0001–0003 applied. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The initial Hono API boundary is implemented in source and under CI review; it is not deployed yet. No customer data exists.
 
 ## Trust boundaries
 
-- Browser/PWA is an untrusted client. It never receives a database URL, owner credential, service token, or authority to approve learning.
-- The future API authenticates the principal, resolves active tenant memberships server-side, authorizes the operation, and sets transaction-local PostgreSQL context.
+- Browser/PWA is an untrusted client. It never receives a database URL, owner credential, server secret, or authority to approve learning.
+- Managed Better Auth issues identity tokens. The API verifies signatures and claims against JWKS before database access.
+- The API resolves active tenant memberships server-side and sets transaction-local PostgreSQL context.
 - Operational case data remains tenant-scoped in `app`.
 - Learning contributions live in a separate schema and deliberately omit tenant, client, and employee identifiers.
 - Ingestion receipts and audit events record minimal policy and outcome metadata, not copies of consultation notes or payloads.
@@ -18,11 +19,17 @@ This is a staged backend foundation, not a production-ready API. The dedicated N
 - Tenant tables use PostgreSQL RLS and `FORCE ROW LEVEL SECURITY`.
 - The API sets `app.tenant_id` and `app.user_subject` with transaction-local `set_config(..., true)` only after verifying identity and active membership.
 - Never trust tenant IDs, staff IDs, roles, consent approvals, jurisdiction, or quality approval supplied by the browser.
-- The Neon `colorist_owner` role is privileged and has `BYPASSRLS`. It is restricted to operator-controlled migrations and manual bootstrap. It must never be used by the API or exposed to the browser.
-- Runtime roles must be separate from the owner, non-superuser, and `NOBYPASSRLS`.
+- Neon `colorist_owner` is privileged and has `BYPASSRLS`. It is restricted to operator-controlled migrations and manual bootstrap. It must never be used by the API or exposed to the browser.
+- Runtime roles are separate from the owner, non-superuser, and `NOBYPASSRLS`.
 - API operations use one database transaction per request. Session-level tenant context is prohibited.
 - Consent and audit records are append-only at the privilege layer. Runtime grants do not include UPDATE or DELETE.
 - Learning contributions have RLS enabled, no policies, and no application runtime grants.
+
+## Identity provider
+
+Neon Managed Better Auth is enabled with the Better Auth provider. Email/password authentication requires OTP email verification; sessions are revoked on password reset. User registration is currently enabled for controlled testing, but registration alone grants no tenant access. Active `app.tenant_memberships` rows remain the only source of salon membership and role authorization.
+
+Production trusted origins are not yet configured. Do not enable a production frontend until its exact origin is added. Do not rely on social sign-in until its provider credentials and redirect origins are reviewed.
 
 ## Membership discovery before tenant context
 
@@ -30,8 +37,8 @@ Migration `0002_membership_resolution.sql` introduces `colorist_membership_resol
 
 - `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`.
 - SELECT only on `app.tenants` and `app.tenant_memberships`.
-- RLS scopes memberships to the transaction-local `app.user_subject`; tenant rows appear only for active memberships.
-- The API sets `app.user_subject` from the subject claim of a cryptographically verified token, then executes `SET LOCAL ROLE colorist_membership_resolver` in a short resolver transaction.
+- RLS scopes memberships to transaction-local `app.user_subject`; tenant rows appear only for active memberships.
+- The API sets `app.user_subject` from the subject claim of a cryptographically verified token, then executes `SET LOCAL ROLE colorist_api_runtime` followed by `SET LOCAL ROLE colorist_membership_resolver` in a short resolver transaction.
 - PostgreSQL custom settings are not cryptographic. The trust anchor is the server-only API login and verified-token handling. Never accept subject from request JSON, query parameters, or caller-selected headers.
 
 ## API runtime role
@@ -42,13 +49,13 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 - It may assume `colorist_membership_resolver` only for membership discovery.
 - It has narrowly scoped SELECT/INSERT grants for operational cases and consent events, and INSERT for audit events.
 - It has no UPDATE/DELETE, tenant bootstrap, ingestion-receipt, or `learning.contributions` privileges.
-- Tenant RLS predicates require both transaction-local tenant context and a matching active membership for the transaction-local subject.
-- No login role or password is created by the migration. Provision a dedicated login only after the identity provider and secret delivery are selected. Never use `colorist_owner` as the API connection.
+- No login role or password is committed to source control. The deployment login must be provisioned separately as `LOGIN NOINHERIT NOBYPASSRLS`, then granted membership in `colorist_api_runtime`. It must receive no direct table grants.
+- The API must use `COLORIST_API_DATABASE_URL`, never Neon's automatically injected owner `DATABASE_URL`.
 
 ## Tenant bootstrap
 
 - Initial tenant creation remains an operator-controlled database-owner operation, not a public signup or browser API.
-- The operator verifies the owner's identity subject against the selected identity provider and inserts the tenant plus initial active owner membership in one controlled transaction.
+- The operator verifies the owner's identity subject against Managed Better Auth and inserts the tenant plus initial active owner membership in one controlled transaction.
 - No API or resolver role receives INSERT on tenants or memberships.
 - Self-service tenant creation is out of scope until a separately reviewed provisioning workflow exists.
 
@@ -63,19 +70,19 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 ## Deliberately not enabled
 
-- Authentication provider and session issuance
-- API login credential or secret distribution
-- API deployment or public endpoint
-- Trusted learning ingestion or aggregate-reader access
-- Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation
-- Real customer data
+- API function deployment and public API URL.
+- Production database login credential and secret distribution.
+- Production frontend trusted origin.
+- Case persistence, consent mutation, trusted learning ingestion, or aggregate-reader access.
+- Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
+- Real customer data.
 
 ## Release gates
 
-1. Merge and validate the reviewed migrations on a disposable Neon branch.
-2. Apply migrations to the dedicated Colorist default branch only after CI and migration validation.
-3. Prove two-principal and two-tenant RLS behavior using the runtime role, including revoked membership and forged tenant context.
-4. Select a verified identity provider and establish secure API secret delivery.
-5. Implement and deploy the independent API with auth, persistence, consent, idempotency, audit, and request limits.
+1. Merge and validate the API boundary and its database integration tests.
+2. Provision the restricted API login and deploy the function using only its credential.
+3. Verify token rejection, membership discovery, revoked membership denial, and transaction-context reset on the deployed function.
+4. Connect the React client to Managed Better Auth and the API.
+5. Implement tenant-scoped service-case persistence and consent handling in a separate reviewed change.
 6. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
 7. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.

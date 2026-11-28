@@ -35,6 +35,12 @@ jobs:
         run: npm install --global npm@11.21.2
       - name: Install dependencies
         run: npm install
+      - name: Report dependency audit advisories
+        run: |
+          npm audit --json > /tmp/colorist-npm-audit.json || true
+          node --input-type=commonjs -e 'const report = require("/tmp/colorist-npm-audit.json"); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { const via = item.via.filter((entry) => typeof entry === "object").map((entry) => ({ title: entry.title, range: entry.range, url: entry.url })); console.log(JSON.stringify({ name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable, via })); }'
+      - name: Block high and critical dependency advisories
+        run: npm audit --audit-level=high
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -51,9 +57,17 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/runtime_roles_and_tenant_rls.sql
+      - name: Provision disposable API login for integration tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --command "CREATE ROLE colorist_api_login LOGIN NOINHERIT NOBYPASSRLS PASSWORD 'ci-only-colorist-runtime-password'; GRANT colorist_api_runtime TO colorist_api_login;"
       - name: Type check
         run: npm run typecheck
-      - name: Unit tests
+      - name: Unit and database integration tests
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
         run: npm test
       - name: Production build
         run: npm run build
