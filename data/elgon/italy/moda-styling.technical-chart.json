@@ -14,7 +14,8 @@
       "application": "PDF page 11",
       "whiteHair": "PDF page 11",
       "correctors": "PDF page 11",
-      "oxiCream": "PDF page 12"
+      "oxiCream": "PDF page 12",
+      "correctorSwatches": "PDF page 10, CORRETTORI / CORRECTORS"
     }
   },
   "verificationStatus": "in_review",
@@ -131,7 +132,40 @@
       }
     ],
     "executionEnabled": false,
-    "notes": "The chart states corrector percentage is calculated on the total mixture. The intensification block is transcribed separately; do not treat these gram totals as neutralisation amounts."
+    "notes": "The chart states corrector percentage is calculated on the total mixture. The intensification block is transcribed separately; do not treat these gram totals as neutralisation amounts.",
+    "manufacturerSwatches": [
+      {
+        "printedLabel": "0/0",
+        "row": 1,
+        "column": 1
+      },
+      {
+        "printedLabel": "BLUE",
+        "row": 1,
+        "column": 2
+      },
+      {
+        "printedLabel": "ANTI-RED",
+        "row": 1,
+        "column": 3
+      },
+      {
+        "printedLabel": "ORANGE",
+        "row": 2,
+        "column": 1
+      },
+      {
+        "printedLabel": "RED",
+        "row": 2,
+        "column": 2
+      },
+      {
+        "printedLabel": "VIOLET",
+        "row": 2,
+        "column": 3
+      }
+    ],
+    "numericNeutralisationMappingStatus": "unresolved"
   },
   "undertoneNeutralisingMatrix": {
     "sourceLocator": "PDF page 11, SOTTOTONI / UNDERTONE",
