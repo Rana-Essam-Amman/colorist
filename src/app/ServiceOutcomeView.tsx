@@ -62,8 +62,10 @@ export default function ServiceOutcomeView() {
     useState<"metTarget" | "partiallyMetTarget" | "missedTarget" | "notAssessed">("notAssessed");
   const [clientSatisfaction, setClientSatisfaction] =
     useState<"satisfied" | "partiallySatisfied" | "unsatisfied" | "notRecorded">("notRecorded");
-  const [recordConsent, setRecordConsent] = useState(false);
-  const [learningConsent, setLearningConsent] = useState(false);
+  const [recordedBy, setRecordedBy] = useState("");
+  const [recordConsent, setRecordConsent] = useState<{ status: "granted" | "denied"; recordedAt: string } | null>(null);
+  const [learningConsent, setLearningConsent] = useState<{ status: "granted" | "denied"; recordedAt: string } | null>(null);
+  const [consentError, setConsentError] = useState("");
   const [assessment, setAssessment] = useState<ServiceOutcomeAssessment | null>(null);
 
   const patchZone = (zone: ApplicationZone, patch: Partial<ZoneDraft>) => {
@@ -78,10 +80,15 @@ export default function ServiceOutcomeView() {
   };
 
   const validateRecord = () => {
+    if (recordConsent === null || learningConsent === null) {
+      setConsentError("اختاري نعم أو لا لكل نوع موافقة قبل فحص السجل.");
+      setAssessment(null);
+      return;
+    }
+    setConsentError("");
     const now = new Date().toISOString();
-    const consent = (granted: boolean) => ({
-      status: granted ? "granted" as const : "denied" as const,
-      recordedAt: now,
+    const consent = (decision: { status: "granted" | "denied"; recordedAt: string }) => ({
+      ...decision,
       policyVersion: "colorist-consent-v1"
     });
     const record: ServiceOutcomeRecord = {
@@ -93,7 +100,7 @@ export default function ServiceOutcomeView() {
       consent: {
         serviceRecord: consent(recordConsent),
         secondaryLearning: consent(learningConsent),
-        photography: consent(false)
+        photography: { status: "denied", recordedAt: now, policyVersion: "colorist-consent-v1" }
       },
       diagnosisId,
       planned: {
@@ -106,7 +113,7 @@ export default function ServiceOutcomeView() {
       },
       actual: {
         recordedAt: now,
-        recordedBy: "current-session-staff",
+        recordedBy,
         zones: selectedZones.map((zone, index) => ({
           zone,
           products: [{
@@ -154,6 +161,7 @@ export default function ServiceOutcomeView() {
         <div className="diagnosis-fields">
           <label>نوع الخدمة<select value={service} onChange={(event) => setService(event.target.value as ServiceType)}>{SERVICE_TYPES.map((item) => <option key={item} value={item}>{serviceLabels[item]}</option>)}</select></label>
           <label>مرجع الزبون المستعار<input value={subjectRef} onChange={(event) => setSubjectRef(event.target.value)} placeholder="معرّف غير كاشف للهوية" /></label>
+          <label>مرجع الموظفة المستعار<input value={recordedBy} onChange={(event) => setRecordedBy(event.target.value)} placeholder="معرّف موظفة غير كاشف للهوية" /></label>
           <label>معرّف التشخيص<input value={diagnosisId} onChange={(event) => setDiagnosisId(event.target.value)} /></label>
           <label>معرّف الخطة<input value={planId} onChange={(event) => setPlanId(event.target.value)} /></label>
           <label>إصدار الخطة<input value={planVersion} onChange={(event) => setPlanVersion(event.target.value)} placeholder="مثال: plan-v1" /></label>
@@ -188,9 +196,10 @@ export default function ServiceOutcomeView() {
           <label>رضا الزبونة<select value={clientSatisfaction} onChange={(event) => setClientSatisfaction(event.target.value as typeof clientSatisfaction)}><option value="notRecorded">غير مسجل</option><option value="satisfied">راضية</option><option value="partiallySatisfied">راضية جزئياً</option><option value="unsatisfied">غير راضية</option></select></label>
         </div>
         <div className="consent-options">
-          <label><input type="checkbox" checked={recordConsent} onChange={(event) => { setRecordConsent(event.target.checked); setAssessment(null); }} /> أوافق على الاحتفاظ بسجل الخدمة داخل مساحة الصالون.</label>
-          <label><input type="checkbox" checked={learningConsent} onChange={(event) => { setLearningConsent(event.target.checked); setAssessment(null); }} /> أوافق بشكل منفصل على استخدام الحالة في التعلّم المجمّع بعد المراجعة والاعتماد.</label>
+          <label>الاحتفاظ بسجل الخدمة داخل مساحة الصالون<select value={recordConsent?.status === "granted" ? "yes" : recordConsent?.status === "denied" ? "no" : ""} onChange={(event) => { const value = event.target.value; setRecordConsent(value ? { status: value === "yes" ? "granted" : "denied", recordedAt: new Date().toISOString() } : null); setAssessment(null); }}><option value="">لم تُحدد الموافقة</option><option value="yes">نعم، أوافق</option><option value="no">لا أوافق</option></select></label>
+          <label>استخدام الحالة في التعلّم المجمّع (موافقة منفصلة)<select value={learningConsent?.status === "granted" ? "yes" : learningConsent?.status === "denied" ? "no" : ""} onChange={(event) => { const value = event.target.value; setLearningConsent(value ? { status: value === "yes" ? "granted" : "denied", recordedAt: new Date().toISOString() } : null); setAssessment(null); }}><option value="">لم تُحدد الموافقة</option><option value="yes">نعم، أوافق</option><option value="no">لا أوافق</option></select></label>
         </div>
+        {consentError && <p className="privacy-warning" role="alert">{consentError}</p>}
         <p className="privacy-warning">لا تُدخلي اسم الزبونة أو هاتفها أو صوراً أو ملاحظات تكشف هويتها. هذه الشاشة لا تحفظ البيانات ولا ترسلها.</p>
         <button type="button" className="primary-button outcome-submit" onClick={validateRecord}>تحقّق من اكتمال سجل الخدمة</button>
         {assessment && <div className="assessment-panel" aria-live="polite">
