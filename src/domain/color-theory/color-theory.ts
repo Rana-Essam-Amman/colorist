@@ -14,9 +14,7 @@ export const COMPLEMENTARY_FAMILY: Readonly<Record<ColorFamily, ColorFamily>> = 
 };
 
 export type PigmentObservation = {
-  /** Observed dominant exposed warmth under standardized neutral lighting. */
   dominantFamily: ColorFamily | "unclear";
-  /** Visual observation only; not inferred from a shade code. */
   intensity: "subtle" | "moderate" | "strong" | "unclear";
 };
 
@@ -55,7 +53,8 @@ export interface ColorTheoryAssessment {
 
 /**
  * Educational color-theory assessment only.
- * It does not calculate a dye formula, developer, lift, timing or corrector dose.
+ * Depth scale increases toward lighter levels: e.g. 7 is lighter than 5.
+ * This module never calculates a dye formula, developer, lift, timing or corrector dose.
  */
 export const assessZoneColorTheory = (zone: ZoneColorAssessment): ColorTheoryAssessment => {
   const findings: ColorTheoryFinding[] = [];
@@ -71,7 +70,7 @@ export const assessZoneColorTheory = (zone: ZoneColorAssessment): ColorTheoryAss
   if (zone.existingArtificialColor === true &&
       zone.artificialDepth !== null &&
       zone.targetDepth !== null &&
-      zone.targetDepth < zone.artificialDepth) {
+      zone.targetDepth > zone.artificialDepth) {
     findings.push({
       code: "target_lighter_than_artificial_color",
       severity: "blocking",
@@ -87,11 +86,12 @@ export const assessZoneColorTheory = (zone: ZoneColorAssessment): ColorTheoryAss
       message: "The exposed underlying pigment is not sufficiently identified. Reassess under standardized neutral lighting."
     });
   } else {
+    const complementaryFamily = COMPLEMENTARY_FAMILY[zone.pigmentObservation.dominantFamily];
     findings.push({
       code: "complementary_family_reference",
       severity: "information",
-      message: `The complementary color-theory reference for observed ${zone.pigmentObservation.dominantFamily} is ${COMPLEMENTARY_FAMILY[zone.pigmentObservation.dominantFamily]}. This is a theory reference, not an instruction to add a named Elgon corrector.`,
-      complementaryFamily: COMPLEMENTARY_FAMILY[zone.pigmentObservation.dominantFamily]
+      message: `The complementary color-theory reference for observed ${zone.pigmentObservation.dominantFamily} is ${complementaryFamily}. This is a theory reference, not an instruction to add a named Elgon corrector.`,
+      complementaryFamily
     });
   }
 
