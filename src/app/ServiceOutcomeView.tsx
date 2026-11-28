@@ -3,8 +3,7 @@ import type { ApplicationZone } from "../domain/application/application-plan.js"
 import { SERVICE_TYPES, type ServiceType } from "../domain/diagnosis/client-diagnosis.js";
 import {
   assessServiceOutcome,
-  type ServiceOutcomeAssessment,
-  type ServiceOutcomeRecord
+  type ServiceOutcomeAssessment
 } from "../domain/outcomes/service-outcome.js";
 import {
   createZones,
@@ -14,6 +13,7 @@ import {
   type ConsentDecision,
   type ZoneDraftMap
 } from "./ServiceOutcomeSections.js";
+import { buildServiceOutcomeRecord } from "./service-outcome-builder.js";
 
 export default function ServiceOutcomeView() {
   const [service, setService] = useState<ServiceType>("fullColor");
@@ -55,63 +55,25 @@ export default function ServiceOutcomeView() {
     }
     setConsentError("");
     const now = new Date().toISOString();
-    const consent = (decision: { status: "granted" | "denied"; recordedAt: string }) => ({
-      ...decision,
-      policyVersion: "colorist-consent-v1"
-    });
-    const record: ServiceOutcomeRecord = {
-      schemaVersion: 1,
+    const record = buildServiceOutcomeRecord({
       recordId: crypto.randomUUID(),
-      subjectRef,
-      service,
       createdAt: now,
-      consent: {
-        serviceRecord: consent(recordConsent),
-        secondaryLearning: consent(learningConsent),
-        photography: { status: "denied", recordedAt: now, policyVersion: "colorist-consent-v1" }
-      },
+      service,
+      subjectRef,
+      recordedBy,
       diagnosisId,
-      planned: {
-        planId,
-        planVersion,
-        diagnosisId,
-        sourceRuleIds: sourceRuleIds.split(",").map((item) => item.trim()).filter(Boolean),
-        zones: selectedZones,
-        summary: planSummary
-      },
-      actual: {
-        recordedAt: now,
-        recordedBy,
-        zones: selectedZones.map((zone, index) => ({
-          zone,
-          products: [{
-            productCode: zones[zone].productCode,
-            amountGrams: Number(zones[zone].amountGrams),
-            purpose: "actual recorded use"
-          }],
-          developerLabel: zones[zone].developerLabel || null,
-          processingMinutes: zones[zone].processingMinutes === "" ? null : Number(zones[zone].processingMinutes),
-          applicationOrder: index + 1,
-          notes: ""
-        })),
-        deviationsFromPlan: deviations.split("\n").map((item) => item.trim()).filter(Boolean)
-      },
-      outcome: {
-        observedAt: now,
-        zones: selectedZones.map((zone) => ({
-          zone,
-          observedShade: zones[zone].observedShade || null,
-          observedLevel: zones[zone].observedLevel === "" ? null : Number(zones[zone].observedLevel),
-          evenness: zones[zone].evenness,
-          conditionAfterService: zones[zone].condition,
-          notes: ""
-        })),
-        clientSatisfaction,
-        professionalAssessment,
-        notes: "",
-        photoReferences: []
-      }
-    };
+      planId,
+      planVersion,
+      sourceRuleIds,
+      planSummary,
+      selectedZones,
+      zones,
+      deviations,
+      professionalAssessment,
+      clientSatisfaction,
+      recordConsent,
+      learningConsent
+    });
     setAssessment(assessServiceOutcome(record));
   };
 
