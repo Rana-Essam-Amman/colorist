@@ -16,35 +16,37 @@ const approvedMapping = (): CorrectorMappingEvidence => ({
   productDisplayName: "Example",
   neutralizes: "orange",
   sourceDocument: "Official Elgon technical document",
+  sourceUrl: "https://elgoncosmetic.com/example.pdf",
   sourceRevision: "2026-01",
   sourceLocator: "Page 10, verified mapping",
+  accessedOn: "2026-11-28",
   sourceMarket: "IT",
-  productLine: "Moda&Styling",
+  productLineId: "moda-styling-125ml",
   reviewer: "Qualified reviewer",
   approvedMarkets: ["IT"],
   reviewedAt: "2026-11-28"
 });
 
 describe("evidence-gated corrector assessment", () => {
-  it("blocks unclear hue or missing standardized lighting", () => {
-    const input: CorrectorAssessmentInput = {
+  it("blocks unclear hue, unclear desired reflect or missing standardized lighting", () => {
+    expect(assessCorrectorEvidence({
       ...base(),
       unwantedReflect: { reflect: "unclear", intensity: "strong", lightingProtocolId: null }
-    };
-    expect(assessCorrectorEvidence(input).status).toBe("blocked_insufficient_observation");
+    }).status).toBe("blocked_insufficient_observation");
+    expect(assessCorrectorEvidence({ ...base(), desiredReflect: "unclear" }).status)
+      .toBe("blocked_insufficient_observation");
   });
 
-  it("separates depth mismatch from hue neutralisation", () => {
-    const input: CorrectorAssessmentInput = { ...base(), targetDepth: 8 };
-    expect(assessCorrectorEvidence(input).status).toBe("blocked_depth_mismatch");
+  it("separates depth mismatch and invalid levels from hue neutralisation", () => {
+    expect(assessCorrectorEvidence({ ...base(), targetDepth: 8 }).status).toBe("blocked_depth_mismatch");
+    expect(assessCorrectorEvidence({ ...base(), observedDepth: 13 }).status).toBe("blocked_depth_mismatch");
   });
 
   it("does not recommend neutralisation for trace reflect", () => {
-    const input: CorrectorAssessmentInput = {
+    expect(assessCorrectorEvidence({
       ...base(),
       unwantedReflect: { reflect: "orange", intensity: "trace", lightingProtocolId: "neutral-light-v1" }
-    };
-    expect(assessCorrectorEvidence(input).status).toBe("no_neutralisation_indicated");
+    }).status).toBe("no_neutralisation_indicated");
   });
 
   it("never maps the complementary wheel to an Elgon product by assumption", () => {
@@ -55,17 +57,26 @@ describe("evidence-gated corrector assessment", () => {
   });
 
   it("requires explicit market approval on the manufacturer mapping", () => {
-    const input: CorrectorAssessmentInput = {
-      ...base(),
-      mappingEvidence: [approvedMapping()],
-      market: "JO"
-    };
-    expect(assessCorrectorEvidence(input).status).toBe("blocked_no_verified_product_mapping");
+    expect(assessCorrectorEvidence({
+      ...base(), mappingEvidence: [approvedMapping()], market: "JO"
+    }).status).toBe("blocked_no_verified_product_mapping");
   });
 
-  it("returns a candidate only when mapping evidence is reviewed and market-approved", () => {
-    const input: CorrectorAssessmentInput = { ...base(), mappingEvidence: [approvedMapping()] };
-    const result = assessCorrectorEvidence(input);
+  it("rejects malformed URLs, impossible dates and blank identifiers", () => {
+    const invalidMappings: CorrectorMappingEvidence[] = [
+      { ...approvedMapping(), sourceUrl: "http://elgoncosmetic.com/example.pdf" },
+      { ...approvedMapping(), accessedOn: "2026-02-31" },
+      { ...approvedMapping(), reviewedAt: "2026-99-99" },
+      { ...approvedMapping(), productCode: "   " }
+    ];
+    for (const mapping of invalidMappings) {
+      expect(assessCorrectorEvidence({ ...base(), mappingEvidence: [mapping] }).status)
+        .toBe("blocked_no_verified_product_mapping");
+    }
+  });
+
+  it("returns a candidate only when complete source provenance and market approval are present", () => {
+    const result = assessCorrectorEvidence({ ...base(), mappingEvidence: [approvedMapping()] });
     expect(result.status).toBe("professional_review_required");
     expect(result.candidateProductCodes).toEqual(["ELGON-EXAMPLE"]);
     expect(result.formulaGenerationAllowed).toBe(false);

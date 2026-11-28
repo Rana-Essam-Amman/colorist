@@ -1,5 +1,6 @@
 export const OBSERVED_REFLECTS = ["red", "orange", "yellow", "green", "blue", "violet", "neutral", "mixed", "unclear"] as const;
 export type ObservedReflect = (typeof OBSERVED_REFLECTS)[number];
+export type CorrectorHue = "red" | "orange" | "yellow" | "green" | "blue" | "violet";
 
 export type ReflectIntensity = "trace" | "low" | "moderate" | "strong" | "dominant" | "unclear";
 export type CorrectorReviewMarket = "IT" | "JO";
@@ -14,12 +15,14 @@ export interface ReflectObservation {
 export interface CorrectorMappingEvidence {
   readonly productCode: string;
   readonly productDisplayName: string;
-  readonly neutralizes: ObservedReflect;
+  readonly neutralizes: CorrectorHue;
   readonly sourceDocument: string;
+  readonly sourceUrl: string;
   readonly sourceRevision: string;
   readonly sourceLocator: string;
-  readonly sourceMarket: CorrectorReviewMarket;
-  readonly productLine: "Moda&Styling";
+  readonly accessedOn: string;
+  readonly sourceMarket: "IT";
+  readonly productLineId: "moda-styling-125ml";
   readonly reviewer: string;
   readonly approvedMarkets: readonly CorrectorReviewMarket[];
   readonly reviewedAt: string;
@@ -50,6 +53,32 @@ export interface CorrectorAssessment {
   readonly formulaGenerationAllowed: false;
 }
 
+const isCalendarDate = (value: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
+const isValidDepth = (value: number | null): value is number =>
+  value !== null && Number.isInteger(value) && value >= 1 && value <= 12;
+
+const hasVerifiedMapping = (
+  mapping: CorrectorMappingEvidence,
+  market: CorrectorReviewMarket
+): boolean =>
+  mapping.productCode.trim().length > 0 &&
+  mapping.productDisplayName.trim().length > 0 &&
+  mapping.sourceDocument.trim().length > 0 &&
+  mapping.sourceUrl.startsWith("https://") &&
+  mapping.sourceRevision.trim().length > 0 &&
+  mapping.sourceLocator.trim().length > 0 &&
+  isCalendarDate(mapping.accessedOn) &&
+  mapping.sourceMarket === "IT" &&
+  mapping.productLineId === "moda-styling-125ml" &&
+  mapping.reviewer.trim().length > 0 &&
+  isCalendarDate(mapping.reviewedAt) &&
+  mapping.approvedMarkets.includes(market);
+
 /**
  * Screens evidence for a possible correction review.
  * It does not calculate product quantities, formula percentages, developer or timing.
@@ -61,23 +90,29 @@ export const assessCorrectorEvidence = (input: CorrectorAssessmentInput): Correc
     observation.reflect === "unclear" ||
     observation.reflect === "mixed" ||
     observation.intensity === "unclear" ||
+    input.desiredReflect === "unclear" ||
+    input.desiredReflect === "mixed" ||
     !observation.lightingProtocolId?.trim()
   ) {
     return {
       zone: input.zone,
       status: "blocked_insufficient_observation",
       candidateProductCodes: [],
-      reasons: ["Identify the unwanted reflect and its intensity under a documented neutral-lighting protocol."],
+      reasons: ["Identify the unwanted and desired reflect under a documented neutral-lighting protocol."],
       formulaGenerationAllowed: false
     };
   }
 
-  if (input.targetDepth === null || input.observedDepth === null || input.targetDepth !== input.observedDepth) {
+  if (
+    !isValidDepth(input.targetDepth) ||
+    !isValidDepth(input.observedDepth) ||
+    input.targetDepth !== input.observedDepth
+  ) {
     return {
       zone: input.zone,
       status: "blocked_depth_mismatch",
       candidateProductCodes: [],
-      reasons: ["Assess depth correction separately; hue neutralisation must not conceal a depth mismatch."],
+      reasons: ["Assess depth correction separately; hue neutralisation must not conceal a depth mismatch or invalid level."],
       formulaGenerationAllowed: false
     };
   }
@@ -97,14 +132,7 @@ export const assessCorrectorEvidence = (input: CorrectorAssessmentInput): Correc
   }
 
   const verified = input.mappingEvidence.filter((mapping) =>
-    mapping.neutralizes === observation.reflect &&
-    mapping.productLine === "Moda&Styling" &&
-    mapping.sourceDocument.trim().length > 0 &&
-    mapping.sourceRevision.trim().length > 0 &&
-    mapping.sourceLocator.trim().length > 0 &&
-    mapping.reviewer.trim().length > 0 &&
-    /^\d{4}-\d{2}-\d{2}$/.test(mapping.reviewedAt) &&
-    mapping.approvedMarkets.includes(input.market)
+    mapping.neutralizes === observation.reflect && hasVerifiedMapping(mapping, input.market)
   );
 
   if (verified.length === 0) {
@@ -123,7 +151,7 @@ export const assessCorrectorEvidence = (input: CorrectorAssessmentInput): Correc
   return {
     zone: input.zone,
     status: "professional_review_required",
-    candidateProductCodes: [...new Set(verified.map((mapping) => mapping.productCode))].sort(),
+    candidateProductCodes: [...new Set(verified.map((mapping) => mapping.productCode.trim()))].sort(),
     reasons: ["A source-backed mapping exists; a qualified colorist must still approve suitability for this hair zone and service."],
     formulaGenerationAllowed: false
   };
