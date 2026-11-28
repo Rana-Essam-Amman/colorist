@@ -55,6 +55,7 @@ CREATE POLICY service_cases_member_scope ON app.service_cases
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
     )
+    AND created_by_user_subject = nullif(current_setting('app.user_subject', true), '')
   );
 
 DROP POLICY consent_events_tenant_scope ON app.case_consent_events;
@@ -79,6 +80,7 @@ CREATE POLICY consent_events_member_scope ON app.case_consent_events
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
     )
+    AND actor_user_subject = nullif(current_setting('app.user_subject', true), '')
   );
 
 DROP POLICY audit_events_tenant_scope ON audit.events;
@@ -93,6 +95,7 @@ CREATE POLICY audit_events_member_scope ON audit.events
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
     )
+    AND actor_user_subject = nullif(current_setting('app.user_subject', true), '')
   );
 
 -- Ingestion receipts remain closed to the API runtime until trusted ingestion is
