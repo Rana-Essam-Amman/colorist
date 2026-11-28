@@ -79,6 +79,18 @@ describe("service outcome ledger", () => {
     expect(result.eligibleForSecondaryLearning).toBe(false);
   });
 
+
+  it("keeps unassessed outcomes out of the learning cohort without invalidating the salon record", () => {
+    const record = completeRecord();
+    const unassessed = {
+      ...record,
+      outcome: { ...record.outcome!, professionalAssessment: "notAssessed" as const }
+    };
+    const result = assessServiceOutcome(unassessed);
+    expect(result.status).toBe("recordable_without_learning_assessment");
+    expect(result.eligibleForSecondaryLearning).toBe(false);
+  });
+
   it("requires separate photography consent", () => {
     const record = completeRecord();
     const withPhoto = {
