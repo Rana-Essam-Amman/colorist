@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.invalid/schemas/elgon-technical-chart.schema.json",
+  "title": "Elgon Moda&Styling Italy technical chart transcription",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "brand",
+    "productLine",
+    "sourceMarket",
+    "source",
+    "verificationStatus",
+    "executionEnabled",
+    "applicationProtocols",
+    "whiteHairGrid",
+    "correctors",
+    "undertoneNeutralisingMatrix",
+    "oxiCreamSelector",
+    "reviewRequirements"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "datasetId": {
+      "const": "elgon-moda-styling-italy-technical-chart"
+    },
+    "brand": {
+      "const": "Elgon"
+    },
+    "productLine": {
+      "const": "Moda&Styling"
+    },
+    "sourceMarket": {
+      "const": "IT"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "documentTitle",
+        "fileName",
+        "sha256",
+        "publisherRevision",
+        "revisionStatus",
+        "pageLocators"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "documentTitle": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "publisherRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisionStatus": {
+          "enum": [
+            "identified",
+            "unknown",
+            "superseded"
+          ]
+        },
+        "pageLocators": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verificationStatus": {
+      "enum": [
+        "pending",
+        "in_review",
+        "verified"
+      ]
+    },
+    "executionEnabled": {
+      "const": false
+    },
+    "applicationProtocols": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "zone",
+          "timeMinutes",
+          "mixRatio",
+          "sourceLocator"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "zone": {
+            "enum": [
+              "regrowth",
+              "lengths",
+              "global"
+            ]
+          },
+          "timeMinutes": {
+            "type": "object",
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            }
+          },
+          "mixRatio": {
+            "type": "string"
+          },
+          "developer": {
+            "type": "string"
+          },
+          "liftLevels": {
+            "type": "object",
+            "properties": {
+              "max": {
+                "type": "integer"
+              }
+            }
+          },
+          "sourceLocator": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "whiteHairGrid": {
+      "type": "object",
+      "required": [
+        "sourceLocator",
+        "interpretationStatus",
+        "rows",
+        "executionEnabled"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "interpretationStatus": {
+          "enum": [
+            "in_review",
+            "verified",
+            "ambiguous"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "executionEnabled": {
+          "const": false
+        }
+      }
+    },
+    "correctors": {
+      "type": "object",
+      "required": [
+        "sourceLocator",
+        "neutralisationPercentByPrintedShade",
+        "percentBasis",
+        "intensificationTotalsByToneDepth",
+        "executionEnabled"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "neutralisationPercentByPrintedShade": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "percentBasis": {
+          "const": "total_mixture"
+        },
+        "intensificationTotalsByToneDepth": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "executionEnabled": {
+          "const": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "undertoneNeutralisingMatrix": {
+      "type": "object",
+      "required": [
+        "sourceLocator",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "status": {
+          "const": "not_machine_transcribed"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "oxiCreamSelector": {
+      "type": "object",
+      "required": [
+        "sourceLocator",
+        "naturalLevels",
+        "targetLiftLevels",
+        "rows",
+        "markers",
+        "executionEnabled"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "naturalLevels": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "targetLiftLevels": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "markers": {
+          "type": "object",
+          "required": [
+            "R",
+            "S",
+            "D"
+          ]
+        },
+        "executionEnabled": {
+          "const": false
+        }
+      }
+    },
+    "reviewRequirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
