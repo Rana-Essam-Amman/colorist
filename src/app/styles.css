@@ -57,3 +57,5 @@
 .outcome-submit{margin:10px 0 16px}
 .outcome-page .assessment-panel{margin-top:12px}
 @media(max-width:650px){.zone-selector{display:grid;grid-template-columns:1fr 1fr}.zone-selector label,.consent-options label{font-size:10px;align-items:flex-start}}
+
+.consent-options select{width:100%;max-width:260px;border:1px solid #e5e3da;border-radius:7px;background:#fffefa;padding:9px 10px;color:#35463e;font:inherit;font-size:11px}
