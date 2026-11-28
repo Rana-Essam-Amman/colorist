@@ -56,8 +56,11 @@ describe("staff work order output contract", () => {
   });
 
   it("blocks missing source rules instead of inventing a recipe", () => {
-    const order = baseOrder();
-    order.mixes[0]!.sourceRuleIds = [];
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      mixes: [{ ...base.mixes[0]!, sourceRuleIds: [] }]
+    };
     expect(assessStaffWorkOrder(order).issues.some((issue) => issue.code === "mix_rule_missing")).toBe(true);
   });
 
