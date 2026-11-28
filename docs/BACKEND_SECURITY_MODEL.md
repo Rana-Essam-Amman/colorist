@@ -19,6 +19,7 @@ This is a staged backend foundation, not a production-ready API. The dedicated N
 - The API must set `app.tenant_id` and `app.user_subject` with transaction-local `set_config(..., true)` only after verifying identity and membership.
 - Never trust tenant IDs, staff IDs, roles, consent approvals, jurisdiction, or quality approval supplied by the browser.
 - The normal API database role must be separate from the owner, must not be superuser or BYPASSRLS, and must receive only required schema/table privileges.
+- The Neon `colorist_owner` role is a privileged database owner and currently has `BYPASSRLS`. It is restricted to operator-controlled migrations and manual bootstrap. It must never be used by the API or exposed to the browser.
 - The API must use a transaction per request and set context inside that transaction. Session-level tenant context is prohibited.
 - Learning contributions have RLS enabled and no client-facing policy. No runtime role is granted access until trusted ingestion and aggregate-reader design is reviewed.
 - Consent and audit records are append-only at the application privilege layer. Runtime grants must not include UPDATE or DELETE on these tables.
@@ -41,9 +42,9 @@ This is a narrow server-side capability, not a cryptographic identity verifier. 
 ## Tenant bootstrap
 
 - Initial tenant creation is an operator-controlled database-owner operation, not a public signup or browser API.
-- Migration `0002` permits the database owner role `colorist_owner` to insert a new active tenant and its initial active `owner` membership only.
+- The operator must use the privileged `colorist_owner` role only through a controlled administrative session, generate the tenant UUID, verify the owner's authenticated identity subject against the selected identity provider, and insert the tenant plus its initial active `owner` membership in one transaction.
+- The owner role currently has `BYPASSRLS`; therefore bootstrap is an operational trust boundary, not a restrictive RLS policy. Its credential must never be used by the API or browser.
 - No API or resolver role receives INSERT on tenants or memberships.
-- The operator must generate the tenant UUID, verify the owner's authenticated identity subject from the identity provider, and insert both rows in one transaction. No arbitrary client-supplied subject or role is accepted.
 - Automated self-service tenant creation is out of scope until a separately reviewed provisioning workflow exists.
 
 ## Data minimization
@@ -64,7 +65,7 @@ This is a narrow server-side capability, not a cryptographic identity verifier. 
 
 - Authentication provider and session issuance
 - API deployment or public endpoint
-- Runtime database credentials or secret distribution
+- Runtime API credentials or secret distribution
 - Live data persistence or uploads
 - Trusted ingestion, cross-salon pooling, or aggregate-reader access
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation
