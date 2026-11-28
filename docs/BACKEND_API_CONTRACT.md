@@ -22,12 +22,13 @@ Before tenant context exists, the API must:
 1. Verify the session token cryptographically and validate issuer, audience, expiry, and revocation policy.
 2. Extract `principal.subject` from the verified token claims. Never accept this value from browser-controlled request data.
 3. Start a short, dedicated database transaction using the server-only API login.
-4. Execute `SET LOCAL ROLE colorist_membership_resolver`.
-5. Run a parameterized SELECT joining `app.tenant_memberships` to `app.tenants`, filtered by the verified subject and active statuses.
-6. Commit. Transaction end resets the temporary role.
-7. Reject if the requested tenant is not among the returned active memberships. Do not reveal whether a different user's membership exists.
+4. Set `app.user_subject` transaction-locally from the verified principal subject using a parameterized `set_config('app.user_subject', $1, true)` call.
+5. Execute `SET LOCAL ROLE colorist_membership_resolver`.
+6. Run a parameterized SELECT joining `app.tenant_memberships` to `app.tenants`, filtered by the verified subject and active statuses.
+7. Commit. Transaction end resets the temporary role and subject context.
+8. Reject if the requested tenant is not among the returned active memberships. Do not reveal whether a different user's membership exists.
 
-The resolver role is `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`. It can read only active tenant and membership rows and has no access to service cases, consent, audit, or learning data. The API login must not inherit the resolver role; it may assume it only for the short resolver transaction. The database role is never exposed to the browser.
+The resolver role is `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`. Its RLS policies bind membership rows to the transaction-local verified subject and expose tenant rows only for those memberships. It can read only active tenant and membership rows and has no access to service cases, consent, audit, or learning data. The API login must not inherit the resolver role; it may assume it only for the short resolver transaction. The database role is never exposed to the browser.
 
 After membership resolution, the API starts a separate transaction under its normal least-privilege API role, sets `app.tenant_id` and `app.user_subject` using transaction-local `set_config(..., true)`, performs the authorized tenant-scoped operation, and commits or rolls back.
 
