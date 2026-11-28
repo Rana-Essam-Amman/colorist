@@ -7,11 +7,14 @@ import { resolveMemberships } from "./database.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
-const issuer = env.NEON_AUTH_ISSUER;
+const authBaseUrl = env.NEON_AUTH_BASE_URL;
 
-if (!databaseUrl || !jwksUrl || !issuer) {
+if (!databaseUrl || !jwksUrl || !authBaseUrl) {
   throw new Error("Colorist API configuration is incomplete");
 }
+
+// Neon Managed Better Auth uses the origin of NEON_AUTH_BASE_URL as the JWT issuer.
+const issuer = new URL(authBaseUrl).origin;
 
 const pool = new Pool({
   connectionString: databaseUrl,
