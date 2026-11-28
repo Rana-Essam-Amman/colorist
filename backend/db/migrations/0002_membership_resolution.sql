@@ -1,17 +1,7 @@
 -- Resolve memberships before a tenant context exists, without granting browser-facing
 -- or general API roles direct access to membership rows.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'colorist_membership_resolver') THEN
-    CREATE ROLE colorist_membership_resolver NOLOGIN NOINHERIT NOBYPASSRLS;
-  ELSE
-    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'colorist_membership_resolver'
-      AND (rolcanlogin OR rolbypassrls OR rolinherit)) THEN
-      RAISE EXCEPTION 'colorist_membership_resolver exists with unsafe role attributes';
-    END IF;
-  END IF;
-END
-$$;
+-- This is a versioned migration and is intentionally applied once.
+CREATE ROLE colorist_membership_resolver NOLOGIN NOINHERIT NOBYPASSRLS;
 
 GRANT USAGE ON SCHEMA app TO colorist_membership_resolver;
 GRANT SELECT ON app.tenants, app.tenant_memberships TO colorist_membership_resolver;
