@@ -95,9 +95,15 @@ export type OutcomeIssueCode =
   | "plan_diagnosis_mismatch"
   | "plan_sources_missing"
   | "actual_work_missing"
+  | "actual_recording_metadata_missing"
+  | "actual_application_order_duplicate"
+  | "actual_zone_products_missing"
+  | "actual_processing_duration_invalid"
   | "actual_zone_duplicate"
   | "actual_product_invalid"
   | "actual_application_order_invalid"
+  | "outcome_observation_missing"
+  | "outcome_timestamp_invalid"
   | "outcome_zone_duplicate"
   | "outcome_zone_not_worked"
   | "outcome_level_invalid"
@@ -157,7 +163,11 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
   if (record.actual.zones.length === 0) {
     addIssue(issues, "actual_work_missing", "actual.zones", "Record what was actually performed, independently of the planned work.");
   }
+  if (!validTimestamp(record.actual.recordedAt) || !hasText(record.actual.recordedBy)) {
+    addIssue(issues, "actual_recording_metadata_missing", "actual.recordedAt/recordedBy", "Record a valid execution timestamp and pseudonymous staff reference.");
+  }
   const workedZones = new Set<ApplicationZone>();
+  const applicationOrders = new Set<number>();
   for (const [index, zoneWork] of record.actual.zones.entries()) {
     if (workedZones.has(zoneWork.zone)) {
       addIssue(issues, "actual_zone_duplicate", `actual.zones.${index}.zone`, "Record each worked zone once per actual-work snapshot.");
@@ -165,6 +175,16 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
     workedZones.add(zoneWork.zone);
     if (!Number.isInteger(zoneWork.applicationOrder) || zoneWork.applicationOrder < 1) {
       addIssue(issues, "actual_application_order_invalid", `actual.zones.${index}.applicationOrder`, "Actual application order must be a positive integer.");
+    } else if (applicationOrders.has(zoneWork.applicationOrder)) {
+      addIssue(issues, "actual_application_order_duplicate", `actual.zones.${index}.applicationOrder`, "Actual application order values must be unique.");
+    }
+    applicationOrders.add(zoneWork.applicationOrder);
+    if (zoneWork.products.length === 0) {
+      addIssue(issues, "actual_zone_products_missing", `actual.zones.${index}.products`, "Record at least one product actually used in this zone.");
+    }
+    if (zoneWork.processingMinutes !== null &&
+        (!Number.isInteger(zoneWork.processingMinutes) || zoneWork.processingMinutes <= 0)) {
+      addIssue(issues, "actual_processing_duration_invalid", `actual.zones.${index}.processingMinutes`, "Processing duration must be a positive whole number of minutes or left unrecorded.");
     }
     for (const [productIndex, product] of zoneWork.products.entries()) {
       if (!hasText(product.productCode) || !Number.isFinite(product.amountGrams) || product.amountGrams <= 0) {
@@ -174,6 +194,12 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
   }
 
   if (record.outcome !== null) {
+    if (!validTimestamp(record.outcome.observedAt)) {
+      addIssue(issues, "outcome_timestamp_invalid", "outcome.observedAt", "Record a valid timestamp for the observed result.");
+    }
+    if (record.outcome.zones.length === 0) {
+      addIssue(issues, "outcome_observation_missing", "outcome.zones", "Record an observed result for at least one treated zone.");
+    }
     const observedZones = new Set<ApplicationZone>();
     for (const [index, observed] of record.outcome.zones.entries()) {
       if (observedZones.has(observed.zone)) {
