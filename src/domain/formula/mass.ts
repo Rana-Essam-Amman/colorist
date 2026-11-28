@@ -36,15 +36,15 @@ export class FormulaMathError extends Error {
   }
 }
 
-/** Round a non-negative rational value to the nearest integer, ties upward. */
-function divideRoundHalfUp(numerator: number, denominator: number): number {
-  const quotient = Math.floor(numerator / denominator);
-  const remainder = numerator % denominator;
-  return remainder * 2 >= denominator ? quotient + 1 : quotient;
-}
-
 function assertSafePositiveInteger(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
+}
+
+/** Round a non-negative rational value to the nearest integer, ties upward. */
+function divideRoundHalfUp(numerator: bigint, denominator: bigint): bigint {
+  const quotient = numerator / denominator;
+  const remainder = numerator % denominator;
+  return remainder * 2n >= denominator ? quotient + 1n : quotient;
 }
 
 /**
@@ -72,18 +72,15 @@ export function calculateMixtureMass(
     );
   }
 
-  const numerator = colorMassMg * ratio.oxidantParts;
-  if (!Number.isSafeInteger(numerator)) {
-    throw new FormulaMathError(
-      "RESULT_OUT_OF_RANGE",
-      "The requested calculation exceeds safe integer precision."
-    );
-  }
+  const numerator = BigInt(colorMassMg) * BigInt(ratio.oxidantParts);
+  const denominator = BigInt(ratio.colorParts);
+  const oxidantMassBigInt = divideRoundHalfUp(numerator, denominator);
+  const totalMassBigInt = BigInt(colorMassMg) + oxidantMassBigInt;
 
-  const oxidantMassMg = divideRoundHalfUp(numerator, ratio.colorParts);
-  const totalMassMg = colorMassMg + oxidantMassMg;
-
-  if (!Number.isSafeInteger(totalMassMg)) {
+  if (
+    oxidantMassBigInt > BigInt(Number.MAX_SAFE_INTEGER) ||
+    totalMassBigInt > BigInt(Number.MAX_SAFE_INTEGER)
+  ) {
     throw new FormulaMathError(
       "RESULT_OUT_OF_RANGE",
       "The resulting mixture mass exceeds safe integer precision."
@@ -92,8 +89,8 @@ export function calculateMixtureMass(
 
   return {
     colorMassMg,
-    oxidantMassMg,
-    totalMassMg,
+    oxidantMassMg: Number(oxidantMassBigInt),
+    totalMassMg: Number(totalMassBigInt),
     ratio: { ...ratio }
   };
 }
