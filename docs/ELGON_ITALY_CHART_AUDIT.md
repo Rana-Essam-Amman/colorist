@@ -20,7 +20,7 @@ The supplied 12-page PDF was inspected page by page. The visible swatch labels h
 |---|---|---:|
 | 2–3 | Naturals, Intense Naturals, Ash, Ash Pearl | 23 |
 | 4 | Intense Gray, Olive | 11 |
-| 5–6 | Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown | 25 |
+| 5–6 | Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown | 20 |
 | 7 | Beige Brown, Intense Brown, Ash Brown | 11 |
 | 8 | Copper, Red | 12 |
 | 9 | Mahogany and Violet, Ultra Blondes, Chroma | 12 |
