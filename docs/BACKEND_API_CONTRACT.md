@@ -45,7 +45,7 @@ After membership resolution, the API starts a separate transaction under its nor
 
 ## Tenant bootstrap
 
-Initial tenant creation is not exposed as a public endpoint. A database operator creates the tenant and its initial owner membership in one transaction using the dedicated owner-only INSERT policies. The subject must be verified against the selected identity provider. No browser-supplied role, subject, or tenant ID is authoritative.
+Initial tenant creation is not exposed as a public endpoint. A database operator uses the privileged `colorist_owner` role in a controlled administrative session to create the tenant and its initial owner membership in one transaction. That role currently has `BYPASSRLS`, so it must never be used by the API or browser. The subject must be verified against the selected identity provider. No browser-supplied role, subject, or tenant ID is authoritative.
 
 ## Error behavior
 
