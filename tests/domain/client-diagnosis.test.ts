@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { assessDiagnosis, type ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosis.js";
+
+const completeDiagnosis = (): ClientDiagnosis => ({
+  schemaVersion: 1,
+  service: "fullColor",
+  currentSwatchId: "elgon-5",
+  targetSwatchId: "elgon-7.1",
+  length: "medium",
+  density: "medium",
+  zones: {
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+  },
+  chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
+  strandTest: "passed",
+  scalpAssessment: "normal",
+  assessmentLighting: "standardized",
+  notes: ""
+});
+
+describe("client diagnosis assessment", () => {
+  it("marks a complete profile ready only for professional review, never formula execution", () => {
+    const result = assessDiagnosis(completeDiagnosis());
+    expect(result.status).toBe("ready_for_professional_review");
+    expect(result.formulaExecutionAllowed).toBe(false);
+    expect(result.issues).toHaveLength(0);
+  });
+
+  it("blocks missing zone-specific diagnosis and incomplete chemical history", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.ends.porosity = "unknown";
+    diagnosis.zones.roots.greyPercent = null;
+    diagnosis.chemicalHistory.completeness = "incomplete";
+    const result = assessDiagnosis(diagnosis);
+    expect(result.status).toBe("needs_input");
+    expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
+      "zone_porosity_unknown", "grey_percent_missing", "chemical_history_incomplete"
+    ]));
+  });
+
+  it("holds high-risk chemical history for an in-person assessment", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.chemicalHistory.entries.push({ treatment: "henna", occurredAt: null, details: "Unknown product" });
+    const result = assessDiagnosis(diagnosis);
+    expect(result.status).toBe("hold_for_professional_assessment");
+    expect(result.issues.some((issue) => issue.code === "high_risk_chemical_history")).toBe(true);
+    expect(result.formulaExecutionAllowed).toBe(false);
+  });
+
+  it("holds irritated scalp and failed strand test", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.scalpAssessment = "irritated";
+    diagnosis.strandTest = "failed";
+    expect(assessDiagnosis(diagnosis).status).toBe("hold_for_professional_assessment");
+  });
+
+  it("does not treat non-standard lighting as reliable shade selection", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.assessmentLighting = "nonStandardized";
+    expect(assessDiagnosis(diagnosis).issues.some((issue) => issue.code === "lighting_not_standardized")).toBe(true);
+  });
+});
