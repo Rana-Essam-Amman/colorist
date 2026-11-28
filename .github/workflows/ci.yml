@@ -18,6 +18,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Upgrade npm to avoid Node 22 bundled npm 10 Arborist bug
+        run: npm install --global npm@11.21.2
       - name: Install dependencies
         run: npm install
       - name: Type check
