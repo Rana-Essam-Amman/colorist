@@ -1,0 +1,127 @@
+import type { RuleStatus } from "./provenance.js";
+
+export type ElgonMarket = "IT";
+export type HairZone = "roots" | "mid_lengths" | "ends" | "global" | "highlights";
+export type ServiceType =
+  | "full_color"
+  | "root_retouch"
+  | "grey_coverage"
+  | "color_unification"
+  | "highlights"
+  | "babylights"
+  | "balayage"
+  | "lowlights"
+  | "toning"
+  | "color_correction"
+  | "lightening"
+  | "repigmentation";
+
+export interface TechnicalRuleEvidence {
+  readonly documentTitle: string;
+  readonly sourceUrl: string;
+  readonly sourceRevision: string;
+  readonly locator: string;
+  readonly accessedOn: string;
+  readonly market: ElgonMarket;
+  readonly productLineId: "moda-styling-125ml";
+}
+
+export interface TechnicalRule<TPayload> {
+  readonly id: string;
+  readonly brandId: "elgon";
+  readonly productLineId: "moda-styling-125ml";
+  readonly status: RuleStatus;
+  readonly evidence: TechnicalRuleEvidence;
+  readonly reviewer?: string;
+  readonly services: readonly ServiceType[];
+  readonly zones: readonly HairZone[];
+  readonly requiredInputs: readonly string[];
+  readonly payload: TPayload;
+}
+
+export interface TechnicalRuleContext {
+  readonly market: ElgonMarket;
+  readonly productLineId: "moda-styling-125ml";
+  readonly service: ServiceType;
+  readonly zone: HairZone;
+  readonly suppliedInputs: Readonly<Record<string, unknown>>;
+}
+
+export type TechnicalRuleDecision =
+  | { readonly executable: true; readonly reason: "MANUFACTURER_EVIDENCE" | "PROFESSIONAL_REVIEW" }
+  | {
+      readonly executable: false;
+      readonly reason:
+        | "RETIRED_RULE"
+        | "EXPERIMENTAL_RULE"
+        | "MISSING_EVIDENCE"
+        | "MISSING_REVIEWER"
+        | "MARKET_MISMATCH"
+        | "PRODUCT_LINE_MISMATCH"
+        | "SERVICE_NOT_SUPPORTED"
+        | "ZONE_NOT_SUPPORTED"
+        | "MISSING_REQUIRED_INPUT";
+      readonly detail?: string;
+    };
+
+/**
+ * Checks whether an evidence-governed rule applies to this exact consultation.
+ * This gate does not decide chemistry or calculate a formula.
+ */
+export function evaluateTechnicalRule<TPayload>(
+  rule: TechnicalRule<TPayload>,
+  context: TechnicalRuleContext
+): TechnicalRuleDecision {
+  if (rule.status === "retired") {
+    return { executable: false, reason: "RETIRED_RULE" };
+  }
+  if (rule.status === "experimental") {
+    return { executable: false, reason: "EXPERIMENTAL_RULE" };
+  }
+
+  const evidence = rule.evidence;
+  if (
+    !evidence?.documentTitle.trim() ||
+    !evidence.sourceUrl.startsWith("https://") ||
+    !evidence.sourceRevision.trim() ||
+    !evidence.locator.trim() ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(evidence.accessedOn)
+  ) {
+    return { executable: false, reason: "MISSING_EVIDENCE" };
+  }
+
+  if (rule.status === "professionally_reviewed" && !rule.reviewer?.trim()) {
+    return { executable: false, reason: "MISSING_REVIEWER" };
+  }
+  if (evidence.market !== context.market) {
+    return { executable: false, reason: "MARKET_MISMATCH" };
+  }
+  if (
+    evidence.productLineId !== context.productLineId ||
+    rule.productLineId !== context.productLineId
+  ) {
+    return { executable: false, reason: "PRODUCT_LINE_MISMATCH" };
+  }
+  if (!rule.services.includes(context.service)) {
+    return { executable: false, reason: "SERVICE_NOT_SUPPORTED" };
+  }
+  if (!rule.zones.includes(context.zone)) {
+    return { executable: false, reason: "ZONE_NOT_SUPPORTED" };
+  }
+
+  const missingInput = rule.requiredInputs.find(
+    (input) => !(input in context.suppliedInputs) || context.suppliedInputs[input] === null ||
+      context.suppliedInputs[input] === undefined
+  );
+  if (missingInput) {
+    return {
+      executable: false,
+      reason: "MISSING_REQUIRED_INPUT",
+      detail: missingInput
+    };
+  }
+
+  return rule.status === "manufacturer_verified"
+    ? { executable: true, reason: "MANUFACTURER_EVIDENCE" }
+    : { executable: true, reason: "PROFESSIONAL_REVIEW" };
+}
