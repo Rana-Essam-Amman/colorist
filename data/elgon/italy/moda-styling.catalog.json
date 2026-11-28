@@ -969,7 +969,7 @@
       "displayName": "0/0",
       "family": "Correctors",
       "sourceLocator": "PDF page 10, swatch label",
-      "depth": 0,
+      "depth": null,
       "reflection": null,
       "swatchAsset": null,
       "verificationStatus": "visually_checked"
