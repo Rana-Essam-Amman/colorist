@@ -6,7 +6,7 @@ The API is a separate deployable service. It must not be imported into the Vite 
 
 ## Required request context
 
-The API derives the following values from a verified identity session and database membership lookup:
+The API derives the following values from a verified identity session and server-side database lookup:
 
 - `principal.subject`
 - `tenant.id`
@@ -14,6 +14,22 @@ The API derives the following values from a verified identity session and databa
 - `jurisdiction`
 
 A request body may identify a resource, but it may never establish the caller identity, tenant membership, role, consent validity, quality approval, or learning eligibility.
+
+## Membership resolution sequence
+
+Before tenant context exists, the API must:
+
+1. Verify the session token cryptographically and validate issuer, audience, expiry, and revocation policy.
+2. Extract `principal.subject` from the verified token claims. Never accept this value from browser-controlled request data.
+3. Start a short, dedicated database transaction using the server-only API login.
+4. Execute `SET LOCAL ROLE colorist_membership_resolver`.
+5. Run a parameterized SELECT joining `app.tenant_memberships` to `app.tenants`, filtered by the verified subject and active statuses.
+6. Commit. Transaction end resets the temporary role.
+7. Reject if the requested tenant is not among the returned active memberships. Do not reveal whether a different user's membership exists.
+
+The resolver role is `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`. It can read only active tenant and membership rows and has no access to service cases, consent, audit, or learning data. The API login must not inherit the resolver role; it may assume it only for the short resolver transaction. The database role is never exposed to the browser.
+
+After membership resolution, the API starts a separate transaction under its normal least-privilege API role, sets `app.tenant_id` and `app.user_subject` using transaction-local `set_config(..., true)`, performs the authorized tenant-scoped operation, and commits or rolls back.
 
 ## Planned endpoints
 
@@ -27,6 +43,10 @@ A request body may identify a resource, but it may never establish the caller id
 | POST | `/v1/cases/:id/consents` | Append consent decision/revocation | Auth + explicit decision + idempotency |
 | POST | `/v1/learning/contributions:ingest` | Trusted server-side learning ingestion | Internal policy gates only; never browser approval |
 
+## Tenant bootstrap
+
+Initial tenant creation is not exposed as a public endpoint. A database operator creates the tenant and its initial owner membership in one transaction using the dedicated owner-only INSERT policies. The subject must be verified against the selected identity provider. No browser-supplied role, subject, or tenant ID is authoritative.
+
 ## Error behavior
 
 - Use generic 401/403 responses without disclosing whether another tenant's resource exists.
@@ -39,11 +59,10 @@ A request body may identify a resource, but it may never establish the caller id
 
 For each tenant-scoped request:
 
-1. Verify the bearer/session token cryptographically and validate issuer, audience, expiry, and revocation policy.
-2. Resolve the requested tenant against server-side membership; reject if absent or revoked.
-3. Begin a database transaction.
-4. Set `app.tenant_id` and `app.user_subject` transaction-locally.
-5. Perform only the authorized operation and commit.
-6. Roll back on any failure and clear context automatically by ending the transaction.
+1. Verify identity and resolve active membership as described above.
+2. Begin a new database transaction under the normal API role.
+3. Set `app.tenant_id` and `app.user_subject` transaction-locally.
+4. Perform only the authorized operation and commit.
+5. Roll back on any failure; transaction end clears context automatically.
 
 The runtime role must not own tables, be superuser, or have BYPASSRLS. No production endpoint is enabled by this contract alone.
