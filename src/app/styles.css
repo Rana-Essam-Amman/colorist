@@ -45,3 +45,17 @@
 .secondary-button{border:1px solid #d9d4c7;border-radius:7px;background:#fffefa;color:#5d675f;padding:9px 13px;font-size:10px;font-weight:600}
 .secondary-button:hover{background:#f1eee5}
 @media(max-width:650px){.consultation-intro h2{font-size:19px}.diagnosis-card{padding:16px}.diagnosis-fields{grid-template-columns:1fr;gap:11px}.diagnosis-zone{padding:12px}.assessment-panel{padding:16px}.assessment-heading h3{font-size:14px}}
+
+
+/* Temporary service outcome capture workspace */
+.outcome-page{max-width:1100px;margin:0 auto}
+.zone-selector{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.zone-selector label,.consent-options label{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #e8e5da;border-radius:8px;background:#faf9f4;color:#59665d;font-size:11px}
+.zone-selector input,.consent-options input{accent-color:#647b69}
+.consent-options{display:grid;gap:9px;margin:17px 0}
+.privacy-warning{font-size:10px;line-height:1.9;color:#896c4e;background:#f3eee2;padding:10px 12px;border-radius:8px}
+.outcome-submit{margin:10px 0 16px}
+.outcome-page .assessment-panel{margin-top:12px}
+@media(max-width:650px){.zone-selector{display:grid;grid-template-columns:1fr 1fr}.zone-selector label,.consent-options label{font-size:10px;align-items:flex-start}}
+
+.consent-options select{width:100%;max-width:260px;border:1px solid #e5e3da;border-radius:7px;background:#fffefa;padding:9px 10px;color:#35463e;font:inherit;font-size:11px}

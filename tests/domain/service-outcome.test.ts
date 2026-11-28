@@ -79,6 +79,18 @@ describe("service outcome ledger", () => {
     expect(result.eligibleForSecondaryLearning).toBe(false);
   });
 
+
+  it("keeps unassessed outcomes out of the learning cohort without invalidating the salon record", () => {
+    const record = completeRecord();
+    const unassessed = {
+      ...record,
+      outcome: { ...record.outcome!, professionalAssessment: "notAssessed" as const }
+    };
+    const result = assessServiceOutcome(unassessed);
+    expect(result.status).toBe("recordable_without_learning_assessment");
+    expect(result.eligibleForSecondaryLearning).toBe(false);
+  });
+
   it("requires separate photography consent", () => {
     const record = completeRecord();
     const withPhoto = {
@@ -112,6 +124,51 @@ describe("service outcome ledger", () => {
       }] }
     };
     expect(assessServiceOutcome(invalid).issues.map((issue) => issue.code)).toContain("outcome_zone_not_worked");
+  });
+
+
+  it("requires real staff metadata and a product for every worked zone", () => {
+    const record = completeRecord();
+    const invalid = {
+      ...record,
+      actual: {
+        ...record.actual,
+        recordedBy: "",
+        zones: [{ ...record.actual.zones[0]!, products: [] }]
+      }
+    };
+    const codes = assessServiceOutcome(invalid).issues.map((issue) => issue.code);
+    expect(codes).toEqual(expect.arrayContaining([
+      "actual_recording_metadata_missing", "actual_zone_products_missing"
+    ]));
+  });
+
+  it("rejects duplicate application order and invalid processing duration", () => {
+    const record = completeRecord();
+    const invalid = {
+      ...record,
+      actual: {
+        ...record.actual,
+        zones: [
+          ...record.actual.zones,
+          { ...record.actual.zones[0]!, zone: "midLengths" as const, applicationOrder: 1, processingMinutes: 0 }
+        ]
+      }
+    };
+    const codes = assessServiceOutcome(invalid).issues.map((issue) => issue.code);
+    expect(codes).toContain("actual_application_order_duplicate");
+    expect(codes).toContain("actual_processing_duration_invalid");
+  });
+
+  it("requires an observed result for at least one zone and a valid observation time", () => {
+    const record = completeRecord();
+    const invalid = {
+      ...record,
+      outcome: { ...record.outcome!, observedAt: "not-a-date", zones: [] }
+    };
+    const codes = assessServiceOutcome(invalid).issues.map((issue) => issue.code);
+    expect(codes).toContain("outcome_timestamp_invalid");
+    expect(codes).toContain("outcome_observation_missing");
   });
 
   it("requires twenty consented complete cases before descriptive cohort analysis", () => {

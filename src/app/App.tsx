@@ -1,18 +1,19 @@
 import { useState } from "react";
 import ConsultationView from "./ConsultationView.js";
+import ServiceOutcomeView from "./ServiceOutcomeView.js";
 
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "home", label: "الرئيسية", icon: "⌂" },
   { id: "clients", label: "الزبائن", icon: "♙" },
   { id: "consultation", label: "تشخيص جديد", icon: "＋" },
-  { id: "services", label: "الخدمات", icon: "✳" },
+  { id: "services", label: "توثيق الخدمة", icon: "✳" },
   { id: "history", label: "سجل النتائج", icon: "◷" },
   { id: "learning", label: "تعلّم Colorist", icon: "⌁" }
 ];
 const sectionTitles: Record<SectionId, string> = {
   home: "مساحة العمل", clients: "ملفات الزبائن", consultation: "استشارة وتشخيص جديد",
-  services: "خدمات الصالون", history: "سجل النتائج", learning: "تعلّم Colorist"
+  services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist"
 };
 
 function HomeView({ onNavigate }: { onNavigate: (section: SectionId) => void }) {
@@ -59,11 +60,9 @@ function LearningView() {
   </section>;
 }
 
-function PlaceholderView({ section }: { section: "clients" | "consultation" | "services" | "history" }) {
+function PlaceholderView({ section }: { section: "clients" | "history" }) {
   const messages = {
     clients: "سيُبنى ملف الزبونة بحيث يحفظ تاريخ الشعر والخدمات والنتائج دون خلط بيانات الخطة بالتنفيذ.",
-    consultation: "سيبدأ التشخيص بتقييم الجذور والأطوال والأطراف، والتاريخ الكيميائي، والشيب، والمسامية وحالة الشعر.",
-    services: "ستظهر هنا قوالب الخدمات وتقسيم المناطق وخطوات التطبيق المعتمدة.",
     history: "ستظهر هنا الخدمات السابقة والنتائج الفعلية والتعديلات الموثّقة."
   };
   return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
@@ -81,7 +80,7 @@ export default function App() {
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side"><span className="online-indicator"><i/> وضع تجريبي</span><div className="avatar">R</div></div></header>
-      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:<PlaceholderView section={active}/>}</div>
+      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:<PlaceholderView section={active}/>}</div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
   </div>;
