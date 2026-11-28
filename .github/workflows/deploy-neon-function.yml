@@ -1,0 +1,64 @@
+name: Deploy Neon Function
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: "Confirm deployment to the Colorist main branch"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colorist-neon-function-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      COLORIST_API_DATABASE_URL: ${{ secrets.COLORIST_API_DATABASE_URL }}
+    steps:
+      - name: Checkout the reviewed main commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build the deployable API bundle
+        run: npm run api:build
+
+      - name: Validate deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${NEON_API_KEY:?Missing GitHub Actions secret NEON_API_KEY}"
+          : "${COLORIST_API_DATABASE_URL:?Missing GitHub Actions secret COLORIST_API_DATABASE_URL}"
+
+      - name: Deploy the reviewed bundle to Neon
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes neon@8.11.0 functions deploy coloristapi \
+            --src dist/neon/coloristapi/index.mjs \
+            --no-bundle \
+            --runtime nodejs24 \
+            --project-id odd-butterfly-57417805 \
+            --branch main \
+            --env "COLORIST_API_DATABASE_URL=${COLORIST_API_DATABASE_URL}" \
+            --env "COLORIST_ALLOWED_ORIGINS=http://localhost:5173" \
+            --wait
