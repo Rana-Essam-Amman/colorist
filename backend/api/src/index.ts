@@ -1,0 +1,39 @@
+import { env } from "node:process";
+import { attachDatabasePool } from "@neon/functions";
+import { Pool } from "pg";
+import { createApi } from "./app.js";
+import { createNeonAuthVerifier } from "./auth.js";
+import { resolveMemberships } from "./database.js";
+
+const databaseUrl = env.COLORIST_API_DATABASE_URL;
+const jwksUrl = env.NEON_AUTH_JWKS_URL;
+const issuer = env.NEON_AUTH_ISSUER;
+
+if (!databaseUrl || !jwksUrl || !issuer) {
+  throw new Error("Colorist API configuration is incomplete");
+}
+
+const pool = new Pool({
+  connectionString: databaseUrl,
+  max: 5,
+  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: 30000
+});
+
+attachDatabasePool(pool);
+
+const allowedOrigins = (env.COLORIST_ALLOWED_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0);
+
+const app = createApi({
+  verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
+  resolveMemberships: (subject) => resolveMemberships(pool, subject),
+  checkDatabase: async () => {
+    await pool.query("SELECT 1");
+  },
+  allowedOrigins
+});
+
+export default app;
