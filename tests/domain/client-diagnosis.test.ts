@@ -61,4 +61,15 @@ describe("client diagnosis assessment", () => {
     diagnosis.assessmentLighting = "nonStandardized";
     expect(assessDiagnosis(diagnosis).issues.some((issue) => issue.code === "lighting_not_standardized")).toBe(true);
   });
+
+  it("rejects out-of-range hair levels and grey percentages", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.roots.naturalLevel = 13;
+    diagnosis.zones.midLengths.greyPercent = 101;
+    const result = assessDiagnosis(diagnosis);
+    expect(result.status).toBe("needs_input");
+    expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
+      "zone_level_invalid", "grey_percent_invalid"
+    ]));
+  });
 });

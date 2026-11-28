@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ConsultationView from "./ConsultationView.js";
 
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
@@ -80,7 +81,7 @@ export default function App() {
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side"><span className="online-indicator"><i/> وضع تجريبي</span><div className="avatar">R</div></div></header>
-      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:<PlaceholderView section={active}/>}</div>
+      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:<PlaceholderView section={active}/>}</div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
   </div>;

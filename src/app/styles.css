@@ -10,3 +10,38 @@
 .app-footer{border-top:1px solid #e8e6de;padding:15px clamp(20px,4vw,58px);display:flex;justify-content:space-between;color:#9b9a8f;font-size:9px}.app-footer span:first-child{font:700 9px Manrope,sans-serif;letter-spacing:1.5px}.learning-page{padding:clamp(23px,4vw,42px);max-width:900px}.learning-page h2,.placeholder-view h2{font-size:23px;line-height:1.6;margin:10px 0;color:#2c3c35}.intro-copy,.placeholder-view>p{font-size:12px;line-height:2;color:#7b8178;max-width:700px}.learning-stages{display:grid;gap:10px;margin:27px 0}.learning-stages article{display:flex;gap:17px;padding:15px 17px;background:#f8f7f1;border:1px solid #eeece3;border-radius:10px}.learning-stages article>span{font:700 12px Manrope,sans-serif;color:#ad9062;padding-top:3px}.learning-stages h3{font-size:13px;margin:0 0 4px}.learning-stages p,.learning-rule p{font-size:11px;line-height:1.9;color:#777f76;margin:0}.learning-rule{border-right:3px solid #b89968;background:#f4f0e7;padding:14px 16px}.learning-rule strong{font-size:12px;color:#5c4d39}.privacy-line{font-size:10px;line-height:1.9;color:#888b81;margin-top:18px}.placeholder-view{min-height:300px;padding:36px}.coming-soon{display:inline-block;margin-top:20px;border-radius:30px;padding:7px 13px;background:#f1eee5;color:#8a7b61;font-size:10px}
 @media(max-width:900px){.sidebar{width:225px;flex-basis:225px}.welcome-panel{padding:28px}.welcome-orbit{transform:scale(.8);margin-left:-15px}.content-grid{grid-template-columns:1fr}.learning-card{min-height:230px}}
 @media(max-width:650px){.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;transform:translateX(-105%);transition:transform .22s;box-shadow:12px 0 35px #0002}.sidebar-open{transform:translateX(0)}.menu-button{display:block}.topbar{height:76px;padding:0 17px;gap:12px;justify-content:flex-start}.topbar>div:nth-child(2){flex:1}.topbar h1{font-size:16px}.topbar-side{gap:9px}.online-indicator{font-size:0}.online-indicator i{width:8px;height:8px}.page-content{padding:19px 15px 30px}.welcome-panel{padding:25px 21px;min-height:235px}.welcome-panel h2{font-size:21px}.welcome-panel p{font-size:11px;max-width:100%}.welcome-orbit{position:absolute;left:-67px;bottom:-65px;opacity:.25;transform:scale(.8)}.section-heading{align-items:start;gap:8px}.section-heading h3{font-size:15px}.date-chip{font-size:8px;margin-top:12px}.metric-grid{grid-template-columns:1fr;gap:8px}.metric-card{min-height:78px;padding:11px 14px}.content-grid{margin-top:12px}.surface-card{padding:17px}.workflow-step{gap:9px}.workflow-step p{font-size:10px}.workflow-step i{font-size:8px}.app-footer{padding:13px 15px;gap:12px}.app-footer span:last-child{text-align:left}.learning-page h2{font-size:19px}}
+
+
+/* Consultation diagnosis workspace */
+.consultation-page{max-width:1100px;margin:0 auto}
+.consultation-intro{margin:0 0 18px}
+.consultation-intro h2{font-size:22px;line-height:1.5;margin:7px 0;color:#2c3c35}
+.consultation-intro p{font-size:12px;color:#7b8178;line-height:1.9;margin:0 0 10px}
+.temporary-note{display:inline-block;padding:7px 11px;border-radius:7px;background:#f2eee3;color:#806d4e;font-size:10px}
+.diagnosis-form{display:grid;gap:14px}
+.diagnosis-card{background:#fffefa;border:1px solid #ebe9e0;border-radius:13px;padding:21px}
+.diagnosis-card-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.diagnosis-card-heading>span{font:700 12px Manrope,sans-serif;color:#ad9062;background:#f4efe4;border-radius:8px;padding:8px 9px}
+.diagnosis-card-heading h3{font-size:14px;margin:1px 0 4px;color:#35463e}
+.diagnosis-card-heading p{font-size:10px;color:#8a8d83;margin:0;line-height:1.8}
+.diagnosis-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.diagnosis-fields label,.diagnosis-notes{display:grid;gap:6px;font-size:10px;color:#68736b;font-weight:600}
+.diagnosis-fields input,.diagnosis-fields select,.diagnosis-notes textarea{width:100%;min-width:0;border:1px solid #e5e3da;border-radius:7px;background:#fffefa;padding:10px 11px;color:#35463e;font:inherit;font-size:12px;outline:none}
+.diagnosis-fields input:focus,.diagnosis-fields select:focus,.diagnosis-notes textarea:focus{border-color:#b99d6c;box-shadow:0 0 0 2px #b99d6c22}
+.diagnosis-zone{border:1px solid #eeece4;border-radius:10px;padding:14px;margin:12px 0 0;min-width:0}
+.diagnosis-zone legend{font-size:11px;font-weight:700;color:#526258;padding:0 7px}
+.diagnosis-notes{margin-top:15px}
+.diagnosis-notes textarea{resize:vertical;line-height:1.8}
+.assessment-panel{background:#f7f5ee;border:1px solid #e8e4d8;border-radius:13px;padding:20px}
+.assessment-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.assessment-heading h3{font-size:16px;margin:5px 0;color:#35463e}
+.assessment-count{font-size:10px;color:#8c5d4f;background:#f2e6df;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.assessment-count.ready{color:#55745f;background:#e7eee7}
+.assessment-panel ul{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.assessment-panel li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid #e9e5da;padding-top:8px;font-size:11px;line-height:1.8;color:#606a61}
+.assessment-panel li strong{font-size:9px;color:#986b56;white-space:nowrap}
+.assessment-clear{font-size:11px;color:#58705d;line-height:1.8}
+.assessment-boundary{font-size:10px;line-height:1.8;color:#866d4e;background:#eee9dc;border-radius:7px;padding:10px 12px;margin:12px 0}
+.secondary-button{border:1px solid #d9d4c7;border-radius:7px;background:#fffefa;color:#5d675f;padding:9px 13px;font-size:10px;font-weight:600}
+.secondary-button:hover{background:#f1eee5}
+@media(max-width:650px){.consultation-intro h2{font-size:19px}.diagnosis-card{padding:16px}.diagnosis-fields{grid-template-columns:1fr;gap:11px}.diagnosis-zone{padding:12px}.assessment-panel{padding:16px}.assessment-heading h3{font-size:14px}}
