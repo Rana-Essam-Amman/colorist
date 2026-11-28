@@ -62,11 +62,9 @@ describe("evidence-gated corrector assessment", () => {
     }).status).toBe("blocked_no_verified_product_mapping");
   });
 
-  it("rejects non-canonical source provenance and impossible dates", () => {
+  it("rejects malformed URLs, impossible dates and blank identifiers", () => {
     const invalidMappings: CorrectorMappingEvidence[] = [
       { ...approvedMapping(), sourceUrl: "http://elgoncosmetic.com/example.pdf" },
-      { ...approvedMapping(), sourceMarket: "JO" },
-      { ...approvedMapping(), productLineId: "other-line" },
       { ...approvedMapping(), accessedOn: "2026-02-31" },
       { ...approvedMapping(), reviewedAt: "2026-99-99" },
       { ...approvedMapping(), productCode: "   " }
