@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Elgon Corrector Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "zone",
+    "unwantedReflect",
+    "desiredReflect",
+    "targetDepth",
+    "observedDepth",
+    "mappingEvidence",
+    "market"
+  ],
+  "properties": {
+    "zone": {
+      "enum": [
+        "roots",
+        "midLengths",
+        "ends"
+      ]
+    },
+    "unwantedReflect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reflect",
+        "intensity",
+        "lightingProtocolId"
+      ],
+      "properties": {
+        "reflect": {
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "blue",
+            "violet",
+            "neutral",
+            "mixed",
+            "unclear"
+          ]
+        },
+        "intensity": {
+          "enum": [
+            "trace",
+            "low",
+            "moderate",
+            "strong",
+            "dominant",
+            "unclear"
+          ]
+        },
+        "lightingProtocolId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "desiredReflect": {
+      "enum": [
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "violet",
+        "neutral",
+        "mixed",
+        "unclear"
+      ]
+    },
+    "targetDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12
+    },
+    "observedDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12
+    },
+    "market": {
+      "enum": [
+        "IT",
+        "JO"
+      ]
+    },
+    "mappingEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productCode",
+          "productDisplayName",
+          "neutralizes",
+          "sourceDocument",
+          "sourceRevision",
+          "sourceLocator",
+          "sourceMarket",
+          "productLine",
+          "reviewer",
+          "approvedMarkets",
+          "reviewedAt"
+        ],
+        "properties": {
+          "productCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "productDisplayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "neutralizes": {
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "violet"
+            ]
+          },
+          "sourceDocument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceRevision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceLocator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceMarket": {
+            "enum": [
+              "IT",
+              "JO"
+            ]
+          },
+          "productLine": {
+            "const": "Moda&Styling"
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "approvedMarkets": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "IT",
+                "JO"
+              ]
+            }
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}
