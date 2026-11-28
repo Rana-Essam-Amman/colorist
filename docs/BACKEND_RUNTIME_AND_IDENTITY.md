@@ -1,6 +1,6 @@
 # Colorist identity and API runtime
 
-**Status:** Foundation provisioned; API implementation in review  
+**Status:** Backend foundation and guarded deployment workflow prepared; API not yet deployed  
 **Date:** 2026-11-28
 
 ## Provider decisions
@@ -11,7 +11,7 @@
 - **Database access:** a dedicated server-only login role that may assume the existing `colorist_api_runtime` capability role. The API must never use the automatically injected owner `DATABASE_URL`.
 - **Frontend:** React/Vite remains a separate client. It will obtain a short-lived access token from Managed Better Auth and send it as a Bearer token to the API.
 
-Neon currently documents Managed Better Auth as included in its Free plan up to 60,000 monthly active users. Neon Functions Free allowances are documented separately and can change; this is a prototype/pilot budget, not an uptime or production-capacity guarantee.
+Neon currently documents Managed Better Auth and Neon Functions free allowances separately. Limits can change; this is a prototype/pilot budget, not an uptime or production-capacity guarantee.
 
 ## Provisioned identity settings
 
@@ -28,29 +28,34 @@ Neon currently documents Managed Better Auth as included in its Free plan up to 
 
 The public Auth base URL and JWKS URL are configuration values, not database credentials. No server secret or database credential belongs in the Vite bundle or Git repository.
 
-## API boundary implemented in this change
+## API boundary implemented
 
 - `GET /health/live`: process liveness only.
 - `GET /health/ready`: database readiness without returning connection details.
 - `GET /v1/me`: validates the Managed Better Auth JWT against the configured JWKS and issuer, then returns active tenant memberships resolved by PostgreSQL RLS.
 
+Neon injects `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL` into the function when Managed Better Auth is enabled. The API uses the origin of `NEON_AUTH_BASE_URL` as the JWT issuer, matching Neon's documented token issuer contract. It does not construct an issuer from an assumed path.
+
 The resolver transaction sets `app.user_subject` from the verified JWT subject, assumes `colorist_api_runtime`, then `colorist_membership_resolver`, and queries active memberships. Transaction-local role and subject context must reset before the pooled connection is reused.
 
 ## Runtime secret contract
 
-The function requires these environment variables:
-
 - `COLORIST_API_DATABASE_URL`: connection string for the restricted `colorist_api_login` role. Never substitute the platform-injected owner `DATABASE_URL`.
-- `NEON_AUTH_JWKS_URL`: the Managed Better Auth JWKS endpoint.
-- `NEON_AUTH_ISSUER`: the expected token issuer.
+- `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL`: injected by Neon Managed Better Auth; do not duplicate them as manually maintained secrets.
 - `COLORIST_ALLOWED_ORIGINS`: comma-separated exact browser origins; no wildcard.
 
-The API login is not created by migrations and must be provisioned separately with `LOGIN NOINHERIT NOBYPASSRLS`, then granted membership in `colorist_api_runtime`. It must have no direct table grants. The database owner credential is never used by the API.
+The API login must remain `LOGIN NOINHERIT NOBYPASSRLS`, be a member only of `colorist_api_runtime`, and have no direct table grants. The database owner credential is never used by the API.
+
+## Deployment gate
+
+The manual-only GitHub Actions workflow is documented in [NEON_FUNCTION_DEPLOYMENT.md](./NEON_FUNCTION_DEPLOYMENT.md). It requires a Neon API key and the restricted API database URL as repository secrets, checks out `main`, rebuilds the API bundle, and deploys to the explicitly pinned project and branch. It cannot run from a feature branch and requires an explicit confirmation input.
+
+The initial CORS allowlist is localhost-only for controlled integration. Replace it with the exact production frontend origin before enabling browser access from a deployed frontend.
 
 ## Not enabled yet
 
 - API function deployment and public URL.
-- API login role / production database credential.
+- API login password / deployable database connection secret.
 - Production frontend trusted origin.
 - Frontend sign-in UI and authenticated API client.
 - Tenant bootstrap endpoint or self-service tenant creation.
@@ -61,9 +66,9 @@ No API route accepts case payloads yet. No learning contribution can be written 
 
 ## Release sequence
 
-1. Merge and validate the API boundary and its CI integration tests.
-2. Provision the restricted login role without granting table privileges directly.
-3. Deploy the function with only the restricted connection string and public identity configuration.
+1. Merge and validate the API boundary and guarded deployment workflow.
+2. Set the restricted login credential and store its connection string only as a GitHub Actions secret.
+3. Deploy the function using the manual confirmed workflow.
 4. Verify JWT rejection, active membership discovery, revoked membership denial, and database connection reset on the deployed function.
 5. Connect the React client to Managed Better Auth and the API.
 6. Implement tenant-scoped service-case persistence and consent handling in a separate reviewed change.
@@ -72,7 +77,6 @@ No API route accepts case payloads yet. No learning contribution can be written 
 ## References
 
 - Neon Managed Better Auth: https://neon.com/docs/auth/overview
-- Neon React + Hono + Managed Better Auth pattern: https://neon.com/guides/react-neon-auth-hono
-- Neon Functions: https://neon.com/docs/compute/functions/overview
+- Neon Functions authentication: https://neon.com/docs/compute/functions/authentication
+- Neon CLI Functions: https://neon.com/docs/cli/functions
 - Neon Functions deployment: https://neon.com/docs/compute/functions/deploy
-- Neon Free plan: https://neon.com/pricing
