@@ -128,12 +128,12 @@ export default function ConsultationView() {
   const patchZone = (zone: HairZone, patch: Partial<ZoneDiagnosis>) => {
     setDiagnosis((current) => ({ ...current, zones: { ...current.zones, [zone]: { ...current.zones[zone], ...patch } } }));
   };
-  const updateTreatment = (treatment: ChemicalTreatment) => {
+  const updateTreatment = (treatment: ChemicalTreatment | "") => {
     setDiagnosis((current) => ({
       ...current,
       chemicalHistory: {
-        completeness: treatment === "unknown" ? "unknown" : "complete",
-        entries: treatment === "none" ? [] : [{ treatment, occurredAt: null, details: null }]
+        completeness: treatment === "" ? "incomplete" : treatment === "unknown" ? "unknown" : "complete",
+        entries: treatment === "" || treatment === "none" || treatment === "unknown" ? [] : [{ treatment, occurredAt: null, details: null }]
       }
     }));
   };
@@ -187,10 +187,18 @@ export default function ConsultationView() {
         <div className="diagnosis-card-heading"><span>03</span><div><h3>التاريخ الكيميائي واختبارات السلامة</h3><p>هذه البيانات قد توقف الخدمة لحين التقييم الحضوري.</p></div></div>
         <div className="diagnosis-fields">
           <label>التاريخ الكيميائي
-            <select value={diagnosis.chemicalHistory.entries[0]?.treatment ?? (diagnosis.chemicalHistory.completeness === "unknown" ? "unknown" : "")} onChange={(event) => updateTreatment(event.target.value as ChemicalTreatment)}>
+            <select value={diagnosis.chemicalHistory.entries[0]?.treatment ?? (diagnosis.chemicalHistory.completeness === "unknown" ? "unknown" : diagnosis.chemicalHistory.completeness === "complete" ? "none" : "")} onChange={(event) => updateTreatment(event.target.value as ChemicalTreatment | "")}>
               <option value="">لم يكتمل التقييم</option>{Object.entries(treatmentLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
+          {diagnosis.chemicalHistory.entries.length > 0 && <>
+            <label>تاريخ آخر معالجة معروف
+              <input type="date" value={diagnosis.chemicalHistory.entries[0]?.occurredAt ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, occurredAt: event.target.value || null } : entry) } }))} />
+            </label>
+            <label>تفاصيل المنتج أو المعالجة
+              <input value={diagnosis.chemicalHistory.entries[0]?.details ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, details: event.target.value || null } : entry) } }))} placeholder="المنتج أو ملاحظات التاريخ الكيميائي" />
+            </label>
+          </>}
           <label>اختبار الخصلة
             <select value={diagnosis.strandTest} onChange={(event) => setDiagnosis((current) => ({ ...current, strandTest: event.target.value as ClientDiagnosis["strandTest"] }))}>
               <option value="notDone">لم يُجرَ</option><option value="passed">اجتاز الاختبار</option><option value="failed">فشل الاختبار</option><option value="notApplicable">غير منطبق</option>
