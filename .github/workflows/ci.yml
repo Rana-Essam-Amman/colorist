@@ -64,6 +64,13 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --command "CREATE ROLE colorist_api_login LOGIN NOINHERIT NOBYPASSRLS PASSWORD 'ci-only-colorist-runtime-password'; GRANT colorist_api_runtime TO colorist_api_login;"
       - name: Build deployable Neon Function bundle
         run: npm run api:build
+      - name: Publish deployable Neon Function bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: coloristapi-bundle
+          path: dist/neon/coloristapi/index.mjs
+          if-no-files-found: error
+          retention-days: 1
       - name: Type check
         run: npm run typecheck
       - name: Unit and database integration tests
