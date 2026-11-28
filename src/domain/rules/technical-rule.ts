@@ -1,6 +1,6 @@
 import type { RuleStatus } from "./provenance.js";
 
-export type ElgonMarket = "IT";
+export type ElgonMarket = "IT" | "JO";
 export type HairZone = "roots" | "mid_lengths" | "ends" | "global" | "highlights";
 export type ServiceType =
   | "full_color"
@@ -22,7 +22,8 @@ export interface TechnicalRuleEvidence {
   readonly sourceRevision: string;
   readonly locator: string;
   readonly accessedOn: string;
-  readonly market: ElgonMarket;
+  /** Market of the source document; this is not the salon's market. */
+  readonly sourceMarket: "IT";
   readonly productLineId: "moda-styling-125ml";
 }
 
@@ -32,6 +33,8 @@ export interface TechnicalRule<TPayload> {
   readonly productLineId: "moda-styling-125ml";
   readonly status: RuleStatus;
   readonly evidence: TechnicalRuleEvidence;
+  /** Markets explicitly approved after source and product-equivalence review. */
+  readonly applicableMarkets: readonly ElgonMarket[];
   readonly reviewer?: string;
   readonly services: readonly ServiceType[];
   readonly zones: readonly HairZone[];
@@ -56,7 +59,7 @@ export type TechnicalRuleDecision =
         | "EXPERIMENTAL_RULE"
         | "MISSING_EVIDENCE"
         | "MISSING_REVIEWER"
-        | "MARKET_MISMATCH"
+        | "MARKET_NOT_APPROVED"
         | "PRODUCT_LINE_MISMATCH"
         | "SERVICE_NOT_SUPPORTED"
         | "ZONE_NOT_SUPPORTED"
@@ -66,6 +69,7 @@ export type TechnicalRuleDecision =
 
 /**
  * Checks whether an evidence-governed rule applies to this exact consultation.
+ * Italian source evidence does not automatically authorize use in Jordan.
  * This gate does not decide chemistry or calculate a formula.
  */
 export function evaluateTechnicalRule<TPayload>(
@@ -85,7 +89,8 @@ export function evaluateTechnicalRule<TPayload>(
     !evidence.sourceUrl.startsWith("https://") ||
     !evidence.sourceRevision.trim() ||
     !evidence.locator.trim() ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(evidence.accessedOn)
+    !/^\d{4}-\d{2}-\d{2}$/.test(evidence.accessedOn) ||
+    evidence.sourceMarket !== "IT"
   ) {
     return { executable: false, reason: "MISSING_EVIDENCE" };
   }
@@ -93,8 +98,8 @@ export function evaluateTechnicalRule<TPayload>(
   if (rule.status === "professionally_reviewed" && !rule.reviewer?.trim()) {
     return { executable: false, reason: "MISSING_REVIEWER" };
   }
-  if (evidence.market !== context.market) {
-    return { executable: false, reason: "MARKET_MISMATCH" };
+  if (!rule.applicableMarkets.includes(context.market)) {
+    return { executable: false, reason: "MARKET_NOT_APPROVED" };
   }
   if (
     evidence.productLineId !== context.productLineId ||
@@ -110,7 +115,8 @@ export function evaluateTechnicalRule<TPayload>(
   }
 
   const missingInput = rule.requiredInputs.find(
-    (input) => !(input in context.suppliedInputs) || context.suppliedInputs[input] === null ||
+    (input) => !(input in context.suppliedInputs) ||
+      context.suppliedInputs[input] === null ||
       context.suppliedInputs[input] === undefined
   );
   if (missingInput) {
