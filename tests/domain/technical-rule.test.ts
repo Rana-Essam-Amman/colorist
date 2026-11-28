@@ -5,8 +5,8 @@ import {
   type TechnicalRuleContext
 } from "../../src/domain/rules/technical-rule.js";
 
-const baseRule: TechnicalRule<{ readonly ratio: string }> = {
-  id: "example-rule-not-a-chemical-recommendation",
+const baseRule: TechnicalRule<{ readonly fixture: true }> = {
+  id: "fixture-only-not-a-chemical-rule",
   brandId: "elgon",
   productLineId: "moda-styling-125ml",
   status: "manufacturer_verified",
@@ -16,13 +16,14 @@ const baseRule: TechnicalRule<{ readonly ratio: string }> = {
     sourceRevision: "revision-1",
     locator: "Page 1, illustrative test fixture",
     accessedOn: "2026-11-28",
-    market: "IT",
+    sourceMarket: "IT",
     productLineId: "moda-styling-125ml"
   },
+  applicableMarkets: ["IT"],
   services: ["full_color"],
   zones: ["roots"],
   requiredInputs: ["startingLevel", "targetLevel"],
-  payload: { ratio: "fixture-only" }
+  payload: { fixture: true }
 };
 
 const baseContext: TechnicalRuleContext = {
@@ -34,21 +35,31 @@ const baseContext: TechnicalRuleContext = {
 };
 
 describe("evaluateTechnicalRule", () => {
-  it("allows a manufacturer-evidenced rule only for its declared context", () => {
+  it("allows a manufacturer-evidenced rule only for an explicitly approved market", () => {
     expect(evaluateTechnicalRule(baseRule, baseContext)).toEqual({
       executable: true,
       reason: "MANUFACTURER_EVIDENCE"
     });
   });
 
-  it("rejects rules whose market differs from the consultation", () => {
-    expect(evaluateTechnicalRule({
+  it("does not assume Italian source evidence is automatically valid in Jordan", () => {
+    expect(evaluateTechnicalRule(baseRule, {
+      ...baseContext,
+      market: "JO"
+    })).toEqual({ executable: false, reason: "MARKET_NOT_APPROVED" });
+  });
+
+  it("requires a named professional reviewer before an Italian source rule is used in Jordan", () => {
+    const jordanReviewedRule: TechnicalRule<{ readonly fixture: true }> = {
       ...baseRule,
-      evidence: { ...baseRule.evidence, market: "IT" }
-    }, { ...baseContext, market: "IT" })).toEqual({
-      executable: true,
-      reason: "MANUFACTURER_EVIDENCE"
-    });
+      status: "professionally_reviewed",
+      applicableMarkets: ["JO"],
+      reviewer: "Qualified color professional"
+    };
+    expect(evaluateTechnicalRule(jordanReviewedRule, {
+      ...baseContext,
+      market: "JO"
+    })).toEqual({ executable: true, reason: "PROFESSIONAL_REVIEW" });
   });
 
   it("rejects an unsupported service or hair zone", () => {
@@ -91,15 +102,6 @@ describe("evaluateTechnicalRule", () => {
       ...baseRule,
       status: "professionally_reviewed"
     }, baseContext)).toMatchObject({ executable: false, reason: "MISSING_REVIEWER" });
-
-    expect(evaluateTechnicalRule({
-      ...baseRule,
-      status: "professionally_reviewed",
-      reviewer: "Qualified color professional"
-    }, baseContext)).toEqual({
-      executable: true,
-      reason: "PROFESSIONAL_REVIEW"
-    });
   });
 
   it("rejects incomplete evidence", () => {
