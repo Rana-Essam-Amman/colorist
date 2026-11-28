@@ -11,6 +11,7 @@ import {
   OutcomeZonesFields,
   serviceLabels,
   type ConsentDecision,
+  type ZoneDraft,
   type ZoneDraftMap
 } from "./ServiceOutcomeSections.js";
 import { buildServiceOutcomeRecord } from "./service-outcome-builder.js";
