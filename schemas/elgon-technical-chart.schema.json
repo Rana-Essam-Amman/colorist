@@ -208,6 +208,46 @@
         },
         "notes": {
           "type": "string"
+        },
+        "manufacturerSwatches": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "printedLabel",
+              "row",
+              "column"
+            ],
+            "properties": {
+              "printedLabel": {
+                "type": "string",
+                "enum": [
+                  "0/0",
+                  "BLUE",
+                  "ANTI-RED",
+                  "ORANGE",
+                  "RED",
+                  "VIOLET"
+                ]
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              }
+            }
+          }
+        },
+        "numericNeutralisationMappingStatus": {
+          "const": "unresolved"
         }
       }
     },

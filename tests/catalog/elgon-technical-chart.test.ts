@@ -66,4 +66,17 @@ describe("Elgon Moda&Styling technical chart transcription", () => {
   it("does not infer undertone names from uncalibrated coloured dots", () => {
     expect(chart.undertoneNeutralisingMatrix.status).toBe("not_machine_transcribed");
   });
+  it("transcribes the six manufacturer corrector swatch labels without guessing their numeric dose-code mapping", () => {
+    expect(chart.correctors.manufacturerSwatches).toEqual([
+      {printedLabel:"0/0",row:1,column:1},
+      {printedLabel:"BLUE",row:1,column:2},
+      {printedLabel:"ANTI-RED",row:1,column:3},
+      {printedLabel:"ORANGE",row:2,column:1},
+      {printedLabel:"RED",row:2,column:2},
+      {printedLabel:"VIOLET",row:2,column:3}
+    ]);
+    expect(chart.correctors.numericNeutralisationMappingStatus).toBe("unresolved");
+    expect(chart.correctors.executionEnabled).toBe(false);
+  });
+
 });

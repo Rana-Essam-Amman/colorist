@@ -25,3 +25,9 @@ Locators: PDF pages 11–12
 
 `verificationStatus` is `in_review`; `executionEnabled` is always false in this PR.
 Before activation, require independent cell-by-cell review, current package/instruction equivalence, resolution of ambiguous cells, and explicit professional approval for the intended market.
+
+## Page 10 corrector swatch inventory
+
+The six manufacturer labels are transcribed in their printed 2-by-3 layout: `0/0`, `BLUE`, `ANTI-RED`, `ORANGE`, `RED`, and `VIOLET`.
+
+The page 11 neutralisation table separately uses numeric printed shades `1` through `6` with percentages. The source does not explicitly connect those numeric labels to the six named page 10 swatches. Therefore `numericNeutralisationMappingStatus` remains `unresolved`; no positional or colour-theory mapping is inferred. This inventory is descriptive only and does not enable formula execution.
