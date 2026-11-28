@@ -14,6 +14,10 @@ Locators: PDF pages 11–12
 - Page 11 intensification block is represented separately: tone depth 10–8 = 4 g; 7–4 = 8 g; 5 = 12 g. These are not conflated with neutralisation percentages.
 - Page 12 Oxi-Cream selector: all 81 intersections are stored with explicit natural-level row and desired-lift column. R, S, and D remain categorical markers as printed.
 
+## Page 12 visual audit
+
+The 9×9 Oxi-Cream selector was visually checked against the supplied PDF page 12 image. The transcription matches all 81 row/column intersections, including the 3% / 10 Vol, 3–6% / 10–20 Vol, 6% / 20 Vol, and 9% / 30 Vol entries and every R/S/D marker position. The regression suite now asserts every cell rather than a small sample. This is a first-pass visual audit, not independent second-person approval or confirmation that the current Jordan-market packaging is equivalent.
+
 ## Important non-inferences
 
 - The undertone/neutralising-tone chart uses coloured dots without textual labels. No colour names or corrector mapping are invented from those dots.
