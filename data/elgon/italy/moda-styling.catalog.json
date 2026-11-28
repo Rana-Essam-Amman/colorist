@@ -1,0 +1,16 @@
+{
+  "catalogId": "elgon-moda-styling-italy",
+  "brand": "Elgon",
+  "productLine": "Moda&Styling",
+  "market": "IT",
+  "source": {
+    "manufacturerPage": "https://elgoncosmetic.com/products/moda-e-styling",
+    "colorChartPdf": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722",
+    "retrievedAt": "2026-11-28",
+    "revisionStatus": "unknown",
+    "publisherRevision": null
+  },
+  "declaredShadeCount": 101,
+  "verificationStatus": "pending",
+  "shades": []
+}
