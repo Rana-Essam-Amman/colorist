@@ -32,4 +32,4 @@ CREATE POLICY tenants_membership_resolver_read ON app.tenants
   );
 
 COMMENT ON ROLE colorist_membership_resolver IS
-  'NOLOGIN, NOINHERIT, NOBYPASSRLS capability role; server-only subject-scoped membership resolution before tenant context.';
+  'NOLOGIN, NOINHERIT, NOBYPASSRLS capability role for server-only subject-scoped membership resolution before tenant context.';
