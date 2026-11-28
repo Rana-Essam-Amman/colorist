@@ -105,10 +105,12 @@
           "productDisplayName",
           "neutralizes",
           "sourceDocument",
+          "sourceUrl",
           "sourceRevision",
           "sourceLocator",
+          "accessedOn",
           "sourceMarket",
-          "productLine",
+          "productLineId",
           "reviewer",
           "approvedMarkets",
           "reviewedAt"
@@ -116,11 +118,13 @@
         "properties": {
           "productCode": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
           },
           "productDisplayName": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
           },
           "neutralizes": {
             "enum": [
@@ -134,31 +138,42 @@
           },
           "sourceDocument": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
           },
           "sourceRevision": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
           },
           "sourceLocator": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "accessedOn": {
+            "type": "string",
+            "format": "date"
           },
           "sourceMarket": {
-            "enum": [
-              "IT",
-              "JO"
-            ]
+            "const": "IT"
           },
-          "productLine": {
-            "const": "Moda&Styling"
+          "productLineId": {
+            "const": "moda-styling-125ml"
           },
           "reviewer": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\\\S"
           },
           "approvedMarkets": {
             "type": "array",
+            "minItems": 1,
             "uniqueItems": true,
             "items": {
               "enum": [
