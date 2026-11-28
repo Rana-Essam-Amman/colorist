@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "elgon-moda-styling-italy-technical-chart",
+  "brand": "Elgon",
+  "productLine": "Moda&Styling",
+  "sourceMarket": "IT",
+  "source": {
+    "documentTitle": "Moda&Styling Cartella Fotografica Digitale",
+    "fileName": "Moda_Styling__Cartella_Fotografica_digitale_low_copy.pdf",
+    "sha256": "c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e",
+    "publisherRevision": null,
+    "revisionStatus": "unknown",
+    "pageLocators": {
+      "application": "PDF page 11",
+      "whiteHair": "PDF page 11",
+      "correctors": "PDF page 11",
+      "oxiCream": "PDF page 12"
+    }
+  },
+  "verificationStatus": "in_review",
+  "executionEnabled": false,
+  "applicationProtocols": [
+    {
+      "id": "moda-styling-regrowth",
+      "zone": "regrowth",
+      "timeMinutes": {
+        "min": 35,
+        "max": 45
+      },
+      "mixRatio": "1:1",
+      "sourceLocator": "PDF page 11, Ricrescita / Regrowth"
+    },
+    {
+      "id": "moda-styling-lengths",
+      "zone": "lengths",
+      "timeMinutes": {
+        "min": 5,
+        "max": 20
+      },
+      "mixRatio": "1:1",
+      "sourceLocator": "PDF page 11, Lunghezze / Lengths"
+    },
+    {
+      "id": "moda-styling-ultra-blondes",
+      "zone": "global",
+      "liftLevels": {
+        "max": 4
+      },
+      "timeMinutes": {
+        "min": 45,
+        "max": 60
+      },
+      "mixRatio": "1:2",
+      "developer": "40 Vol",
+      "sourceLocator": "PDF page 11, ULTRABIONDI / ULTRA BLONDE"
+    }
+  ],
+  "whiteHairGrid": {
+    "sourceLocator": "PDF page 11, COPRIRE I CAPELLI BIANCHI / WHITE HAIR GRID",
+    "interpretationStatus": "in_review",
+    "rows": [
+      {
+        "whiteHairPercent": {
+          "min": 0,
+          "max": 40
+        },
+        "naturalBaseFraction": null,
+        "targetShadeFraction": 0.25,
+        "notes": "The natural-base cell appears blank in the supplied chart; the target-shade cell displays 1/4. Do not infer the missing fraction."
+      },
+      {
+        "whiteHairPercent": {
+          "min": 40,
+          "max": 70
+        },
+        "naturalBaseFraction": 0.25,
+        "targetShadeFraction": 0.75
+      },
+      {
+        "whiteHairPercent": {
+          "min": 70,
+          "max": 100
+        },
+        "naturalBaseFraction": 0.5,
+        "targetShadeFraction": 0.5
+      }
+    ],
+    "executionEnabled": false
+  },
+  "correctors": {
+    "sourceLocator": "PDF page 11, CORRETTORI / CORRECTORS",
+    "neutralisationPercentByPrintedShade": [
+      {
+        "printedShade": "1",
+        "percent": 1
+      },
+      {
+        "printedShade": "2",
+        "percent": 2
+      },
+      {
+        "printedShade": "3",
+        "percent": 4
+      },
+      {
+        "printedShade": "4",
+        "percent": 6
+      },
+      {
+        "printedShade": "5",
+        "percent": 8
+      },
+      {
+        "printedShade": "6",
+        "percent": 10
+      }
+    ],
+    "percentBasis": "total_mixture",
+    "intensificationTotalsByToneDepth": [
+      {
+        "toneDepth": "10-8",
+        "totalGrams": 4
+      },
+      {
+        "toneDepth": "7-4",
+        "totalGrams": 8
+      },
+      {
+        "toneDepth": "5",
+        "totalGrams": 12
+      }
+    ],
+    "executionEnabled": false,
+    "notes": "The chart states corrector percentage is calculated on the total mixture. The intensification block is transcribed separately; do not treat these gram totals as neutralisation amounts."
+  },
+  "undertoneNeutralisingMatrix": {
+    "sourceLocator": "PDF page 11, SOTTOTONI / UNDERTONE",
+    "status": "not_machine_transcribed",
+    "reason": "The supplied chart uses coloured dots without textual colour names or calibrated colour values. No undertone-to-corrector mapping is inferred."
+  },
+  "oxiCreamSelector": {
+    "sourceLocator": "PDF page 12, TABELLA OXI-CREAM / OXI-CREAM SELECTOR",
+    "naturalLevels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "targetLiftLevels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "rows": [
+      {
+        "naturalLevel": 1,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 2,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "marker",
+            "marker": "S"
+          },
+          {
+            "targetLift": 5,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 6,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 7,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 8,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "D"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 2,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 2,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "marker",
+            "marker": "S"
+          },
+          {
+            "targetLift": 6,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 7,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 8,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "D"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 3,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 2,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "marker",
+            "marker": "S"
+          },
+          {
+            "targetLift": 7,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 8,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "D"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 4,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 2,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "marker",
+            "marker": "S"
+          },
+          {
+            "targetLift": 8,
+            "kind": "marker",
+            "marker": "D"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "D"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 5,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 2,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 8,
+            "kind": "marker",
+            "marker": "S"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "D"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 6,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 2,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 3,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 8,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          },
+          {
+            "targetLift": 9,
+            "kind": "marker",
+            "marker": "S"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 7,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 2,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 3,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 4,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 8,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          },
+          {
+            "targetLift": 9,
+            "kind": "oxidant",
+            "concentration": "9%",
+            "volume": "30 Vol"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 8,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 2,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 3,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 4,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 5,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 8,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          },
+          {
+            "targetLift": 9,
+            "kind": "oxidant",
+            "concentration": "6%",
+            "volume": "20 Vol"
+          }
+        ]
+      },
+      {
+        "naturalLevel": 9,
+        "cells": [
+          {
+            "targetLift": 1,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 2,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 3,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 4,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 5,
+            "kind": "marker",
+            "marker": "R"
+          },
+          {
+            "targetLift": 6,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 7,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 8,
+            "kind": "oxidant",
+            "concentration": "3%",
+            "volume": "10 Vol"
+          },
+          {
+            "targetLift": 9,
+            "kind": "oxidant",
+            "concentration": "3-6%",
+            "volume": "10-20 Vol"
+          }
+        ]
+      }
+    ],
+    "markers": {
+      "R": "Re-pigment before applying color",
+      "S": "Use highlift",
+      "D": "Pre-lighten with bleach"
+    },
+    "executionEnabled": false
+  },
+  "reviewRequirements": [
+    "Independent second-person cell-by-cell verification against the page image",
+    "Confirm current Elgon package instructions and product equivalence for the intended market",
+    "Resolve the 0-40% white-hair row's blank natural-base cell without inference",
+    "Professional review and explicit Jordan applicability approval before any Jordan execution",
+    "Keep all imported tables non-executable until the above gates pass"
+  ]
+}
