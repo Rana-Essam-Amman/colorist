@@ -27,6 +27,8 @@
     "verificationStatus": { "enum": ["pending", "in_review", "verified"] },
     "shades": {
       "type": "array",
+      "minItems": 101,
+      "maxItems": 101,
       "items": {
         "type": "object",
         "additionalProperties": false,
