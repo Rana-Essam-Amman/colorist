@@ -77,6 +77,7 @@ function hasSafeJsonShape(value: unknown, depth = 0): boolean {
 }
 
 async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return null;
   const raw = await request.text();
   if (new TextEncoder().encode(raw).byteLength > maxBodyBytes) return null;
   try {
@@ -169,10 +170,6 @@ function readIdempotencyKey(header: string | undefined): string | null {
   return header;
 }
 
-function casesUnavailable(context: { json: (body: unknown, status?: 503) => Response }) {
-  return context.json({ error: "case_storage_disabled" }, 503);
-}
-
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
 
@@ -238,7 +235,7 @@ export function createApi(dependencies: ApiDependencies) {
     if (!principal) return context.json({ error: "unauthorized" }, 401);
     const tenantId = context.req.param("tenantId");
     if (!tenantIdPattern.test(tenantId)) return context.json({ error: "invalid_tenant_id" }, 400);
-    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return casesUnavailable(context);
+    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return context.json({ error: "case_storage_disabled" }, 503);
 
     const idempotencyKey = readIdempotencyKey(context.req.header("Idempotency-Key"));
     if (!idempotencyKey) return context.json({ error: "idempotency_key_required" }, 400);
@@ -269,7 +266,7 @@ export function createApi(dependencies: ApiDependencies) {
     if (!tenantIdPattern.test(tenantId) || !caseIdPattern.test(caseId)) {
       return context.json({ error: "invalid_resource_id" }, 400);
     }
-    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return casesUnavailable(context);
+    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return context.json({ error: "case_storage_disabled" }, 503);
     try {
       const record = await dependencies.getServiceCase(principal.subject, tenantId, caseId);
       context.header("Cache-Control", "no-store");
@@ -289,7 +286,7 @@ export function createApi(dependencies: ApiDependencies) {
     if (!tenantIdPattern.test(tenantId) || !caseIdPattern.test(caseId)) {
       return context.json({ error: "invalid_resource_id" }, 400);
     }
-    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return casesUnavailable(context);
+    if (!dependencies.casesEnabled || !dependencies.consentPolicyVersion) return context.json({ error: "case_storage_disabled" }, 503);
 
     const idempotencyKey = readIdempotencyKey(context.req.header("Idempotency-Key"));
     if (!idempotencyKey) return context.json({ error: "idempotency_key_required" }, 400);
