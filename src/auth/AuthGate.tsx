@@ -26,10 +26,10 @@ export default function AuthGate() {
     ].filter(Boolean).join(" ")} />;
   }
 
-  return <ConfiguredAuthGate authUrl={result.config.authUrl} apiUrl={result.config.apiUrl} />;
+  return <ConfiguredAuthGate authUrl={result.config.authUrl} apiUrl={result.config.apiUrl} submissionEnabled={import.meta.env.VITE_COLORIST_CASE_SUBMISSION_ENABLED === "true"} />;
 }
 
-function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: string }) {
+function ConfiguredAuthGate({ authUrl, apiUrl, submissionEnabled }: { authUrl: string; apiUrl: string; submissionEnabled: boolean }) {
   const neonAuth = useMemo(() => createColoristAuthClient(authUrl), [authUrl]);
   const client = neonAuth.adapter;
   const { data: session, isPending, error: sessionError } = client.useSession();
@@ -67,13 +67,14 @@ function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: stri
     return <GateMessage title="الحساب غير مرتبط بصالون" detail="تم التحقق من الهوية، لكن لا توجد عضوية صالون مفعّلة لهذا الحساب. اطلب دعوة من مسؤول الصالون." onSignOut={() => void client.signOut()} />;
   }
 
-  return <TenantWorkspace user={gate.user} api={api} onSignOut={() => void client.signOut()} />;
+  return <TenantWorkspace user={gate.user} api={api} submissionEnabled={submissionEnabled} onSignOut={() => void client.signOut()} />;
 }
 
-function TenantWorkspace({ user, api, onSignOut }: {
+function TenantWorkspace({ user, api, onSignOut, submissionEnabled }: {
   user: CurrentUser;
   api: ColoristApi;
   onSignOut: () => void;
+  submissionEnabled: boolean;
 }) {
   const [selectedTenantId, setSelectedTenantId] = useState(
     user.memberships.length === 1 ? user.memberships[0]?.tenantId ?? "" : ""
@@ -93,7 +94,7 @@ function TenantWorkspace({ user, api, onSignOut }: {
     </section></main>;
   }
 
-  return <App key={selectedTenant.tenantId} user={user} tenant={selectedTenant} api={api} onTenantChange={setSelectedTenantId} onSignOut={onSignOut} />;
+  return <App key={selectedTenant.tenantId} user={user} tenant={selectedTenant} api={api} onTenantChange={setSelectedTenantId} onSignOut={onSignOut} submissionEnabled={submissionEnabled} />;
 }
 
 function roleLabel(role: string): string {
