@@ -111,7 +111,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     const decision = parseConsentDecision(body);
     if (!decision) return context.json({ error: "invalid_consent_decision" }, 400);
     if (decision.scope === "salon_record" && decision.decision === "revoked") {
-      return context.json({ error: "retention_revocation_requires_deletion_workflow" }, 409);
+      return context.json({ error: "salon_record_revocation_requires_retention_endpoint" }, 409);
     }
 
     try {
