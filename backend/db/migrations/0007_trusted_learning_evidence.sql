@@ -373,5 +373,3 @@ COMMENT ON FUNCTION app.read_case_learning_evidence(uuid, uuid) IS
   'Returns minimal current consent and trusted learning governance evidence for one case after active tenant membership verification.';
 COMMENT ON FUNCTION app.record_case_learning_quality_review(uuid, uuid, text, text, text, text) IS
   'Records an idempotent post-outcome professional quality review by an active owner, admin, or colorist using transaction-local verified identity.';
-);
-
