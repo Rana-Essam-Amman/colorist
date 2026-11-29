@@ -34,3 +34,8 @@ export function mapStringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is string => typeof item === "string");
 }
+
+export function timestamp(value: Date | string | null): string {
+  if (value === null) return "";
+  return value instanceof Date ? value.toISOString() : value;
+}
