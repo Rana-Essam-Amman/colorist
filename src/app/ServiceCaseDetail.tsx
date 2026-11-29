@@ -15,7 +15,7 @@ function number(value: unknown): string {
 }
 function grams(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
-    ? new Intl.NumberFormat("ar", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
+    ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
     : "—";
 }
 function list(value: unknown): unknown[] {
