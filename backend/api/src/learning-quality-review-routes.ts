@@ -29,7 +29,7 @@ export function registerLearningQualityReviewRoutes(
         return context.json({ error: "invalid_resource_id" }, 400);
       }
       const reviewVersion = dependencies.learningQualityReviewVersion;
-      if (!dependencies.learningQualityReviewEnabled || !reviewVersion) {
+      if (!dependencies.casesEnabled || !dependencies.learningQualityReviewEnabled || !reviewVersion) {
         return context.json({ error: "learning_quality_review_disabled" }, 503);
       }
 
