@@ -31,6 +31,7 @@ DECLARE
   policy_count integer;
   function_oid regprocedure;
   function_config text[];
+  function_security_definer boolean;
 BEGIN
   FOREACH table_name IN ARRAY ARRAY[
     'app.tenant_learning_participation_events',
@@ -84,8 +85,9 @@ BEGIN
     'app.record_tenant_learning_participation(uuid,text,text,text,text)'::regprocedure,
     'app.record_tenant_learning_jurisdiction(uuid,text,text,text)'::regprocedure
   ] LOOP
-    SELECT proconfig INTO function_config FROM pg_proc WHERE oid = function_oid;
-    IF NOT (function_config @> ARRAY['search_path=pg_catalog']) THEN
+    SELECT prosecdef, proconfig INTO function_security_definer, function_config
+    FROM pg_proc WHERE oid = function_oid;
+    IF NOT function_security_definer OR NOT (function_config @> ARRAY['search_path=pg_catalog']) THEN
       RAISE EXCEPTION 'security-definer function % must pin search_path', function_oid;
     END IF;
   END LOOP;
