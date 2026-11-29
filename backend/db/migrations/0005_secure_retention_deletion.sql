@@ -153,6 +153,11 @@ BEGIN
   DELETE FROM app.case_consent_events
     WHERE tenant_id = p_tenant_id AND case_id = p_case_id;
 
+  DELETE FROM audit.events
+    WHERE tenant_id = p_tenant_id
+      AND object_type = 'service_case'
+      AND object_ref = p_case_id::text;
+
   DELETE FROM app.service_cases
     WHERE tenant_id = p_tenant_id AND id = p_case_id;
 
