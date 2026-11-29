@@ -6,6 +6,7 @@ import { createNeonAuthVerifier } from "./auth.js";
 import { resolveMemberships, resolveTenantMembership } from "./database.js";
 import { createServiceCase } from "./case-write.js";
 import { getServiceCase } from "./case-read.js";
+import { listServiceCases } from "./case-list.js";
 import { appendConsentEvent } from "./consent-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
@@ -46,6 +47,8 @@ const app = createApi({
     createServiceCase(pool, subject, tenantId, input, key, fingerprint, policyVersion),
   getServiceCase: (subject, tenantId, caseId) =>
     getServiceCase(pool, subject, tenantId, caseId),
+  listServiceCases: (subject, tenantId, limit, cursor) =>
+    listServiceCases(pool, subject, tenantId, limit, cursor),
   appendConsentEvent: (subject, tenantId, caseId, decision, key, fingerprint, policyVersion) =>
     appendConsentEvent(pool, subject, tenantId, caseId, decision, key, fingerprint, policyVersion),
   casesEnabled,
