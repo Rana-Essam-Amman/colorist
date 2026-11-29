@@ -571,6 +571,37 @@ describe("Colorist API boundary", () => {
     expect(ingestServiceCase).not.toHaveBeenCalled();
   });
 
+  it("rejects browser-supplied ingestion authorization or candidate data", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-ingestion-key-forged"
+        },
+        body: JSON.stringify({
+          consent: "granted",
+          qualityApproved: true,
+          jurisdictionCode: "JO",
+          catalogVersion: "forged",
+          contribution: { targetResult: "metTarget" }
+        })
+      }
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "request_body_not_allowed" });
+    expect(ingestServiceCase).not.toHaveBeenCalled();
+  });
+
   it("submits only tenant/case scope and idempotency to the trusted ingestion service", async () => {
     const { app, ingestServiceCase } = createTestApi({
       casesEnabled: true,
