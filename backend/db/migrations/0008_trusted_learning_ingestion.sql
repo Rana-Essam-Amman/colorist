@@ -227,9 +227,7 @@ BEGIN
         ) AS jurisdiction
   WHERE receipt.tenant_id = service_case.tenant_id
     AND receipt.case_id = service_case.id
-    AND jurisdiction.tenant_id = service_case.tenant_id
     AND jurisdiction.jurisdiction_code = NEW.jurisdiction_code
-    AND jurisdiction.event_kind = 'set'
     AND service_case.created_at < GREATEST(NEW.effective_at, NEW.recorded_at)
     AND receipt.contribution_id = contribution.id;
   RETURN NEW;
