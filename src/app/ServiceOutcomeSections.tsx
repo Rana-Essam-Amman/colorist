@@ -99,7 +99,7 @@ export function OutcomeReviewFields({
       <label>استخدام الحالة في التعلّم المجمّع (موافقة منفصلة)<select value={learningConsent?.status === "granted" ? "yes" : learningConsent?.status === "denied" ? "no" : ""} onChange={(event) => onLearningConsentChange(event.target.value)}><option value="">لم تُحدد الموافقة</option><option value="yes">نعم، أوافق</option><option value="no">لا أوافق</option></select></label>
     </div>
     {consentError && <p className="privacy-warning" role="alert">{consentError}</p>}
-    <p className="privacy-warning">لا تُدخلي اسم الزبونة أو هاتفها أو صوراً أو ملاحظات تكشف هويتها. هذه الشاشة لا تحفظ البيانات ولا ترسلها.</p>
+    <p className="privacy-warning">لا تُدخلي اسم الزبونة أو هاتفها أو صوراً أو ملاحظات تكشف هويتها. لا تُرسل البيانات إلا بعد مراجعة السجل وتفعيل بوابة الإصدار المعتمدة؛ لا تستخدمي أسماء أو بيانات تعريفية.</p>
     <button type="button" className="primary-button outcome-submit" onClick={onValidate}>تحقّق من اكتمال سجل الخدمة</button>
     {assessment && <div className="assessment-panel" aria-live="polite">
       <div className="assessment-heading"><div><span className="eyebrow">فحص سجل الخدمة</span><h3>{assessment.status === "invalid" ? "السجل غير مكتمل" : assessment.eligibleForSecondaryLearning ? "مكتمل مبدئياً — يحتاج اعتماداً خادمياً" : "قابل للتوثيق دون تعلّم ثانوي"}</h3></div><span className="assessment-count">{assessment.issues.length} ملاحظة</span></div>
