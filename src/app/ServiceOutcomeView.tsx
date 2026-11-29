@@ -107,9 +107,18 @@ export default function ServiceOutcomeView({
       return;
     }
     const sourceReferences = sourceRuleIds.split(",").map((item) => item.trim()).filter(Boolean);
+    const technicalLabelPattern = /^[A-Za-z0-9 ._:/+-]{1,80}$/;
+    const validZoneCodes = selectedZones.every((zone) => {
+      const draft = zones[zone];
+      const productCode = draft.productCode.trim();
+      const developerLabel = draft.developerLabel.trim();
+      return technicalLabelPattern.test(productCode) && /\\d/.test(productCode) &&
+        (!developerLabel || (technicalLabelPattern.test(developerLabel) && /\\d/.test(developerLabel)));
+    });
     if (!opaqueReferencePattern.test(subjectRef) || !opaqueReferencePattern.test(recordedBy) ||
-        !opaqueReferencePattern.test(planId) || sourceReferences.length === 0 ||
-        sourceReferences.some((reference) => !opaqueReferencePattern.test(reference))) {
+        !opaqueReferencePattern.test(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
+        sourceReferences.length === 0 || sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
+        !validZoneCodes) {
       setConsentError("استخدمي مراجع مستعارة ثابتة من 8 إلى 120 حرفاً للزبونة والموظفة والخطة وكل قاعدة مصدرية؛ لا تكتبي أسماء أو بيانات تعريفية.");
       setAssessment(null);
       return;
