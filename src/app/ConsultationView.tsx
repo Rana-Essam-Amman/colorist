@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   HAIR_ZONES,
@@ -62,7 +62,7 @@ const createZone = (): ZoneDiagnosis => ({
   resistantOrCoarse: null
 });
 
-const createEmptyDiagnosis = (): ClientDiagnosis => ({
+export const createEmptyDiagnosis = (): ClientDiagnosis => ({
   schemaVersion: 1,
   service: null,
   currentSwatchId: null,
@@ -122,8 +122,16 @@ function ZoneFields({ zone, profile, onPatch }: {
   </fieldset>;
 }
 
-export default function ConsultationView() {
-  const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
+export default function ConsultationView({
+  diagnosis,
+  onDiagnosisChange,
+  onReset
+}: {
+  diagnosis: ClientDiagnosis;
+  onDiagnosisChange: (update: (current: ClientDiagnosis) => ClientDiagnosis) => void;
+  onReset: () => void;
+}) {
+  const setDiagnosis = onDiagnosisChange;
   const assessment = useMemo(() => assessDiagnosis(diagnosis), [diagnosis]);
   const patchZone = (zone: HairZone, patch: Partial<ZoneDiagnosis>) => {
     setDiagnosis((current) => ({ ...current, zones: { ...current.zones, [zone]: { ...current.zones[zone], ...patch } } }));
@@ -224,7 +232,7 @@ export default function ConsultationView() {
         <div className="assessment-heading"><div><span className="eyebrow">نتيجة التقييم الآلي للمدخلات</span><h3>{assessment.status === "ready_for_professional_review" ? "مكتمل للمراجعة المهنية" : assessment.status === "hold_for_professional_assessment" ? "توقّف — يلزم تقييم مهني حضوري" : "التشخيص غير مكتمل"}</h3></div><span className={assessment.status === "ready_for_professional_review" ? "assessment-count ready" : "assessment-count"}>{assessment.issues.length} ملاحظة</span></div>
         {assessment.issues.length > 0 ? <ul>{assessment.issues.map((issue, index) => <li key={index}><strong>{issue.severity === "blocking" ? "مانع" : "تنبيه"}</strong>{issue.message}</li>)}</ul> : <p className="assessment-clear">لا توجد نواقص في الحقول المطلوبة. هذا لا يعني اعتماد الخلطة أو السماح بالتنفيذ.</p>}
         <div className="assessment-boundary">توليد الخلطة: معطّل · تنفيذ الصبغة: غير مسموح · يلزم اعتماد المختصة ومراجعة أدلة الشركة.</div>
-        <button type="button" className="secondary-button" onClick={() => setDiagnosis(createEmptyDiagnosis())}>مسح التشخيص المؤقت</button>
+        <button type="button" className="secondary-button" onClick={onReset}>مسح التشخيص المؤقت</button>
       </section>
     </form>
   </section>;

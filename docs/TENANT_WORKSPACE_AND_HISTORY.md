@@ -24,3 +24,14 @@ The UI renders only the pseudonymous case reference, service key, timestamp, cas
 ## Release boundary
 
 This frontend is compatible with the merged tenant case-history API source, but the currently deployed Neon Function must be updated before the screen can load history from the live service. Case storage remains disabled by default until the consent policy, retention/deletion workflow, live migration review, and valid-token tenant integration checks are completed.
+
+
+## Shared consultation-to-service session
+
+The workspace owns the current diagnosis in React memory and passes the same typed diagnosis and session reference to the consultation and service-outcome screens. Both screens remain mounted while navigating between workspace sections, so switching from diagnosis to service capture does not discard the in-progress diagnosis or service form.
+
+- The service-outcome screen reads the service type and diagnosis reference from the active diagnosis; staff cannot independently type a different diagnosis reference.
+- Outcome validation is blocked unless the linked diagnosis is complete for professional review. A hold or incomplete diagnosis cannot be treated as a completed consultation.
+- Starting a new consultation creates a new session reference and clears the previous diagnosis. Changing the active tenant remounts the workspace and discards all in-memory diagnosis and outcome drafts, preventing cross-tenant carry-over.
+- Reloading or closing the page still clears these drafts. No browser storage, API write, or offline cache is introduced by this workflow slice.
+- The service plan remains a separately identified professional artifact; this change does not invent a plan, source-rule ID, formula, or chemical instruction.
