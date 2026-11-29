@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } from "./case-contracts.js";
 import { mapStoredCase, readConsents } from "./case-read.js";
@@ -27,9 +27,25 @@ export async function createServiceCase(
   idempotencyKey: string,
   requestFingerprint: string,
   policyVersion: string
-): Promise<{ kind: "created" | "replayed" | "conflict"; record: StoredServiceCase | null }> {
+): Promise<{ kind: "created" | "replayed" | "conflict" | "retired"; record: StoredServiceCase | null }> {
   const client = await beginTenantTransaction(pool, subject, tenantId);
   try {
+    const caseKeyHash = createHash("sha256").update(idempotencyKey).digest("hex");
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+      [`${tenantId}:case:${caseKeyHash}`]
+    );
+    const retired = await client.query(
+      `SELECT 1 FROM audit.retention_tombstones
+       WHERE tenant_id = $1::uuid AND case_key_hash = $2
+       LIMIT 1`,
+      [tenantId, caseKeyHash]
+    );
+    if (retired.rows.length > 0) {
+      await client.query("COMMIT");
+      return { kind: "retired", record: null };
+    }
+
     const caseId = randomUUID();
     const inserted = await client.query<InsertedCaseRow>(
       `INSERT INTO app.service_cases (
