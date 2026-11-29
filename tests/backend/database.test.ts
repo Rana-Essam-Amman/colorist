@@ -197,11 +197,11 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
 
     await ownerPool.query(`
       CREATE OR REPLACE FUNCTION public.fail_colorist_case_delete()
-      RETURNS trigger LANGUAGE plpgsql AS $
+      RETURNS trigger LANGUAGE plpgsql AS $test_trigger$
       BEGIN
         RAISE EXCEPTION 'injected retention deletion failure';
       END;
-      $`);
+      $test_trigger$`);
     await ownerPool.query(`
       CREATE TRIGGER fail_colorist_case_delete
       BEFORE DELETE ON app.service_cases
