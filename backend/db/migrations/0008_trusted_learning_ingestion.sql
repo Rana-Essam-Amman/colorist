@@ -134,6 +134,7 @@ AS $function$
 DECLARE
   v_created_at timestamptz;
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   IF NEW.scope NOT IN ('salon_record', 'secondary_learning') THEN
     RETURN NEW;
   END IF;
@@ -166,6 +167,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   PERFORM app.withdraw_old_tenant_learning_contributions(
     NEW.tenant_id, NEW.decided_at, 'salon_participation_changed'
   );
@@ -184,6 +186,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   PERFORM app.withdraw_old_tenant_learning_contributions(
     NEW.tenant_id, NEW.recorded_at, 'tenant_jurisdiction_changed'
   );
@@ -202,6 +205,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   UPDATE audit.ingestion_receipts AS receipt
   SET withdrawn_at = clock_timestamp(), withdrawal_reason = 'jurisdiction_approval_changed'
   FROM app.service_cases AS service_case
@@ -245,6 +249,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   UPDATE audit.ingestion_receipts AS receipt
   SET withdrawn_at = clock_timestamp(), withdrawal_reason = 'staff_governance_changed'
   FROM app.service_cases AS service_case
@@ -274,6 +279,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   PERFORM app.withdraw_old_cohort_learning_contributions(
     NEW.service_key, NEW.catalog_version,
     GREATEST(NEW.effective_at, NEW.recorded_at), 'catalog_approval_changed'
@@ -295,6 +301,7 @@ AS $function$
 DECLARE
   v_observed_at timestamptz;
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   SELECT CASE
     WHEN pg_input_is_valid(observed_result ->> 'observedAt', 'timestamptz')
       THEN (observed_result ->> 'observedAt')::timestamptz
@@ -370,6 +377,7 @@ DECLARE
   v_eligible boolean := false;
   v_rejection_code text := 'trusted_eligibility_not_met';
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   IF v_subject IS NULL OR v_context_tenant IS NULL
      OR v_context_tenant::uuid IS DISTINCT FROM p_tenant_id
      OR NOT EXISTS (
