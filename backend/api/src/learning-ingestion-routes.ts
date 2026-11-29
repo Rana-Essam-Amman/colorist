@@ -23,6 +23,9 @@ export function registerLearningIngestionRoutes(
       if (!tenantIdPattern.test(tenantId) || !caseIdPattern.test(caseId)) {
         return context.json({ error: "invalid_resource_id" }, 400);
       }
+      if (context.req.raw.body !== null) {
+        return context.json({ error: "request_body_not_allowed" }, 400);
+      }
       if (!dependencies.casesEnabled ||
           !dependencies.learningGovernanceEnabled ||
           !dependencies.learningQualityReviewEnabled ||
