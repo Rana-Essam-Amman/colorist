@@ -203,7 +203,7 @@ export const assessDescriptiveLearningInsight = (
     missingEvennessCount,
     limitations: [
       "Describes recorded outcomes; it does not establish causation.",
-      "Applies only to the exact service, catalog version, and starting-level band shown.",
+      "Applies only to the exact jurisdiction, service, catalog version, and starting-level band shown.",
       "Does not authorize or recommend a formula, developer, corrector, ratio, or processing time.",
       "The cohort threshold alone does not guarantee anonymity."
     ],
