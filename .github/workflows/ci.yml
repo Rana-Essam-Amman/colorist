@@ -52,6 +52,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0001_core_foundation.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0002_membership_resolution.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0003_runtime_roles_and_tenant_rls.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0004_case_idempotency_and_write_policy.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
