@@ -205,10 +205,12 @@ BEGIN
   UPDATE audit.ingestion_receipts AS receipt
   SET withdrawn_at = clock_timestamp(), withdrawal_reason = 'jurisdiction_approval_changed'
   FROM app.service_cases AS service_case
-  JOIN app.tenant_jurisdiction_events AS jurisdiction
-    ON jurisdiction.tenant_id = service_case.tenant_id
-   AND jurisdiction.jurisdiction_code = NEW.jurisdiction_code
-   AND jurisdiction.event_kind = 'set'
+  JOIN LATERAL (
+    SELECT event.jurisdiction_code
+    FROM app.tenant_jurisdiction_events AS event
+    WHERE event.tenant_id = service_case.tenant_id
+    ORDER BY event.event_sequence DESC LIMIT 1
+  ) AS jurisdiction ON jurisdiction.jurisdiction_code = NEW.jurisdiction_code
   WHERE receipt.tenant_id = service_case.tenant_id
     AND receipt.case_id = service_case.id
     AND service_case.created_at < GREATEST(NEW.effective_at, NEW.recorded_at)
@@ -217,7 +219,12 @@ BEGIN
   DELETE FROM learning.contributions AS contribution
   USING audit.ingestion_receipts AS receipt,
         app.service_cases AS service_case,
-        app.tenant_jurisdiction_events AS jurisdiction
+        LATERAL (
+          SELECT event.jurisdiction_code
+          FROM app.tenant_jurisdiction_events AS event
+          WHERE event.tenant_id = service_case.tenant_id
+          ORDER BY event.event_sequence DESC LIMIT 1
+        ) AS jurisdiction
   WHERE receipt.tenant_id = service_case.tenant_id
     AND receipt.case_id = service_case.id
     AND jurisdiction.tenant_id = service_case.tenant_id
@@ -530,7 +537,7 @@ BEGIN
     p_candidate IS NOT NULL
     AND jsonb_typeof(p_candidate) = 'object'
     AND CASE WHEN jsonb_typeof(p_candidate) = 'object'
-      THEN jsonb_object_length(p_candidate) = 7 AND p_candidate ?& ARRAY[
+      THEN (SELECT count(*) FROM jsonb_object_keys(p_candidate)) = 7 AND p_candidate ?& ARRAY[
       'jurisdictionCode', 'serviceKey', 'catalogVersion', 'startingLevelBand',
       'observedMonth', 'targetResult', 'evenness'
     ] ELSE false END
