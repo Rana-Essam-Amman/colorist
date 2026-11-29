@@ -40,7 +40,7 @@ const storedCase: StoredServiceCase = {
   ]
 };
 
-function createTestApi(options: { casesEnabled?: boolean } = {}) {
+function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabled?: boolean } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
   ]);
@@ -49,7 +49,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
   const createServiceCase = vi.fn(async (): Promise<{
-    kind: "created" | "replayed" | "conflict";
+    kind: "created" | "replayed" | "conflict" | "retired";
     record: StoredServiceCase | null;
   }> => ({
     kind: "created",
@@ -59,6 +59,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     requestedTenantId === tenantId && requestedCaseId === caseId ? storedCase : null
   );
   const appendConsentEvent = vi.fn(async () => "created" as const);
+  const deleteServiceCaseForRetention = vi.fn(async () => "deleted" as const);
   const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
 
   const app = createApi({
@@ -72,7 +73,9 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     getServiceCase,
     listServiceCases,
     appendConsentEvent,
+    deleteServiceCaseForRetention,
     casesEnabled: options.casesEnabled ?? false,
+    retentionDeletionEnabled: options.retentionDeletionEnabled ?? false,
     consentPolicyVersion: "test-v1",
     checkDatabase: async () => undefined,
     allowedOrigins: ["http://localhost:5173"]
@@ -80,7 +83,8 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
 
   return {
     app, resolveMemberships, resolveTenantMembership,
-    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent
+    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
+    deleteServiceCaseForRetention
   };
 }
 
@@ -114,7 +118,9 @@ describe("Colorist API boundary", () => {
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
+      deleteServiceCaseForRetention: async () => "not_found",
       casesEnabled: false,
+      retentionDeletionEnabled: false,
       consentPolicyVersion: null,
       checkDatabase: async () => { throw new Error("private connection detail"); },
       allowedOrigins: []
