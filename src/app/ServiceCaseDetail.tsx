@@ -22,10 +22,13 @@ function date(value: unknown): string {
 }
 function entries(value: unknown): [string, JsonObject][] {
   const source = object(value);
-  return source ? Object.entries(source).flatMap(([key, item]) => {
+  const result: [string, JsonObject][] = [];
+  if (!source) return result;
+  for (const [key, item] of Object.entries(source)) {
     const parsed = object(item);
-    return parsed ? [[key, parsed]] : [];
-  }) : [];
+    if (parsed) result.push([key, parsed]);
+  }
+  return result;
 }
 
 export default function ServiceCaseDetail({
