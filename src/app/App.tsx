@@ -107,7 +107,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
         </div>
         <div hidden={active !== "services"}>
-          <ServiceOutcomeView diagnosis={diagnosis} diagnosisId={diagnosisId} />
+          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
         {(active === "clients") && <PlaceholderView section={active} />}
