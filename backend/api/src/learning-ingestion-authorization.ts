@@ -39,9 +39,9 @@ export function deriveStartingLevelBand(
     if (typeof zoneName !== "string") return null;
     const profile = readObject(diagnosisZones[zoneName]);
     if (!profile) return null;
-    const level = typeof profile.artificialLevel === "number"
-      ? profile.artificialLevel
-      : profile.naturalLevel;
+    if (profile.artificialLevel !== null && typeof profile.artificialLevel !== "number") return null;
+    if (profile.naturalLevel !== null && typeof profile.naturalLevel !== "number") return null;
+    const level = profile.artificialLevel === null ? profile.naturalLevel : profile.artificialLevel;
     return typeof level === "number" && Number.isInteger(level) ? levelBand(level) : null;
   });
   if (bands.some((band) => band === null) || new Set(bands).size !== 1) return null;
