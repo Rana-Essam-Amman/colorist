@@ -19,6 +19,7 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/me` | Verified principal and active memberships | Valid Bearer token |
 | GET | `/v1/tenants/{tenantId}/access` | Resolve one selected active tenant membership | Valid Bearer token; forced RLS |
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy version; release gate |
+| GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; release gate |
 
@@ -36,6 +37,10 @@ The initial `salon_record` decision must be `granted`. The other scopes must sti
 The server rejects common direct-identifier field names recursively, unknown top-level fields, unsafe object shapes, oversized payloads, and malformed pseudonymous references. This is a minimization guard, not a guarantee that free text cannot contain identifying information. Staff instructions must prohibit names, contact details, addresses, identifying notes, and photo bytes/URLs. Photo storage is not implemented.
 
 Every create request requires an `Idempotency-Key`. A tenant-scoped unique key plus SHA-256 canonical request fingerprint makes identical retries safe and conflicting key reuse return 409. The case and all three initial consent events plus the audit event are committed in one database transaction.
+
+## Case history pagination
+
+The tenant case-history endpoint defaults to 20 records and accepts a maximum page size of 50. Results are ordered by `created_at DESC, id DESC`. The opaque URL-safe cursor contains only the last row's timestamp and UUID; it is validated before use and is not an authorization credential. Each page is read in one tenant-scoped transaction, and current consent state is fetched in a single bounded query for the page. Responses are marked `Cache-Control: no-store`. The API never accepts a tenant identity from the cursor; tenant scope comes exclusively from the path plus verified subject and forced RLS.
 
 ## Consent behavior
 
