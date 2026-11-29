@@ -33,7 +33,10 @@ const allowedOrigins = (env.COLORIST_ALLOWED_ORIGINS ?? "http://localhost:5173")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
 
-const consentPolicyVersion = env.COLORIST_CONSENT_POLICY_VERSION?.trim() || null;
+const configuredPolicyVersion = env.COLORIST_CONSENT_POLICY_VERSION?.trim() || "";
+const consentPolicyVersion = /^[A-Za-z0-9._:-]{1,80}$/.test(configuredPolicyVersion)
+  ? configuredPolicyVersion
+  : null;
 const casesEnabled =
   env.COLORIST_CASES_ENABLED === "true" && consentPolicyVersion !== null;
 
