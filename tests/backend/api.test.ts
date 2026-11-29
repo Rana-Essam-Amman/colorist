@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
 import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
+import type { TenantLearningGovernance } from "../../backend/api/src/learning-governance.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -40,7 +41,12 @@ const storedCase: StoredServiceCase = {
   ]
 };
 
-function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabled?: boolean } = {}) {
+function createTestApi(options: {
+  casesEnabled?: boolean;
+  retentionDeletionEnabled?: boolean;
+  learningGovernanceEnabled?: boolean;
+  learningParticipationAgreementVersion?: string | null;
+} = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
   ]);
@@ -61,6 +67,25 @@ function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabl
   const appendConsentEvent = vi.fn(async () => "created" as const);
   const deleteServiceCaseForRetention = vi.fn(async (): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found"> => "deleted");
   const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
+  const governance: TenantLearningGovernance = {
+    participation: {
+      decision: "granted",
+      agreementVersion: "agreement-test-v1",
+      decidedAt: "2026-11-29T12:00:00.000Z"
+    },
+    jurisdiction: {
+      code: "JO",
+      declaredAt: "2026-11-29T12:05:00.000Z",
+      approval: null
+    }
+  };
+  const readTenantLearningGovernance = vi.fn(async (
+    _subject: string, requestedTenantId: string
+  ): Promise<TenantLearningGovernance | null> =>
+    requestedTenantId === tenantId ? governance : null
+  );
+  const recordTenantLearningParticipation = vi.fn(async () => "created" as const);
+  const recordTenantLearningJurisdiction = vi.fn(async () => "created" as const);
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -74,6 +99,14 @@ function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabl
     listServiceCases,
     appendConsentEvent,
     deleteServiceCaseForRetention,
+    readTenantLearningGovernance,
+    recordTenantLearningParticipation,
+    recordTenantLearningJurisdiction,
+    learningGovernanceEnabled: options.learningGovernanceEnabled ?? false,
+    learningParticipationAgreementVersion:
+      options.learningParticipationAgreementVersion === undefined
+        ? "agreement-test-v1"
+        : options.learningParticipationAgreementVersion,
     casesEnabled: options.casesEnabled ?? false,
     retentionDeletionEnabled: options.retentionDeletionEnabled ?? false,
     consentPolicyVersion: "test-v1",
@@ -84,7 +117,8 @@ function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabl
   return {
     app, resolveMemberships, resolveTenantMembership,
     createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
-    deleteServiceCaseForRetention
+    deleteServiceCaseForRetention, readTenantLearningGovernance,
+    recordTenantLearningParticipation, recordTenantLearningJurisdiction
   };
 }
 
@@ -119,6 +153,11 @@ describe("Colorist API boundary", () => {
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
       deleteServiceCaseForRetention: async () => "not_found",
+      readTenantLearningGovernance: async () => null,
+      recordTenantLearningParticipation: async () => "not_found",
+      recordTenantLearningJurisdiction: async () => "not_found",
+      learningGovernanceEnabled: false,
+      learningParticipationAgreementVersion: null,
       casesEnabled: false,
       retentionDeletionEnabled: false,
       consentPolicyVersion: null,
@@ -518,6 +557,223 @@ describe("Colorist API boundary", () => {
     const response = await app.request(caseRequest());
     expect(response.status).toBe(410);
     expect(await response.json()).toEqual({ error: "case_retention_deleted" });
+  });
+
+
+  it("keeps all learning governance routes disabled by default", async () => {
+    const { app, readTenantLearningGovernance, recordTenantLearningParticipation } = createTestApi();
+    const read = await app.request(`/v1/tenants/${tenantId}/learning-governance`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    const write = await app.request(`/v1/tenants/${tenantId}/learning-participation`, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer valid-token",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "learning-participation-01"
+      },
+      body: JSON.stringify({ decision: "granted" })
+    });
+    expect(read.status).toBe(503);
+    expect(write.status).toBe(503);
+    expect(readTenantLearningGovernance).not.toHaveBeenCalled();
+    expect(recordTenantLearningParticipation).not.toHaveBeenCalled();
+  });
+
+  it("reads only the minimal tenant governance projection and disables caching", async () => {
+    const { app, readTenantLearningGovernance } = createTestApi({ learningGovernanceEnabled: true });
+    const response = await app.request(`/v1/tenants/${tenantId}/learning-governance`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      governance: {
+        participation: {
+          decision: "granted",
+          agreementVersion: "agreement-test-v1",
+          decidedAt: "2026-11-29T12:00:00.000Z"
+        },
+        jurisdiction: {
+          code: "JO",
+          declaredAt: "2026-11-29T12:05:00.000Z",
+          approval: null
+        }
+      }
+    });
+    expect(readTenantLearningGovernance).toHaveBeenCalledWith("principal-1", tenantId);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects governance reads without identity and hides inaccessible tenants", async () => {
+    const { app, readTenantLearningGovernance } = createTestApi({ learningGovernanceEnabled: true });
+    const unauthenticated = await app.request(`/v1/tenants/${tenantId}/learning-governance`);
+    readTenantLearningGovernance.mockResolvedValueOnce(null);
+    const inaccessible = await app.request(`/v1/tenants/${tenantId}/learning-governance`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(unauthenticated.status).toBe(401);
+    expect(inaccessible.status).toBe(404);
+    expect(await inaccessible.json()).toEqual({ error: "tenant_not_found" });
+  });
+
+  it("requires server-configured agreement version and rejects browser-selected versions", async () => {
+    const missingVersion = createTestApi({
+      learningGovernanceEnabled: true,
+      learningParticipationAgreementVersion: null
+    });
+    const missing = await missingVersion.app.request(
+      `/v1/tenants/${tenantId}/learning-participation`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-participation-02"
+        },
+        body: JSON.stringify({ decision: "granted" })
+      }
+    );
+    const { app, recordTenantLearningParticipation } = createTestApi({
+      learningGovernanceEnabled: true
+    });
+    const clientVersion = await app.request(
+      `/v1/tenants/${tenantId}/learning-participation`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-participation-03"
+        },
+        body: JSON.stringify({ decision: "granted", agreementVersion: "client-v99" })
+      }
+    );
+    expect(missing.status).toBe(503);
+    expect(clientVersion.status).toBe(400);
+    expect(recordTenantLearningParticipation).not.toHaveBeenCalled();
+  });
+
+  it("records owner/admin participation through the database boundary with server agreement and idempotency", async () => {
+    const { app, recordTenantLearningParticipation } = createTestApi({
+      learningGovernanceEnabled: true,
+      learningParticipationAgreementVersion: "agreement-v7"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/learning-participation`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-participation-04"
+        },
+        body: JSON.stringify({ decision: "granted" })
+      }
+    );
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ status: "recorded" });
+    expect(recordTenantLearningParticipation).toHaveBeenCalledWith(
+      "principal-1", tenantId, "granted", "agreement-v7",
+      "learning-participation-04", expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("maps participation idempotency conflict and unauthorized tenant results", async () => {
+    const { app, recordTenantLearningParticipation } = createTestApi({
+      learningGovernanceEnabled: true
+    });
+    recordTenantLearningParticipation.mockResolvedValueOnce("conflict");
+    const conflict = await app.request(
+      `/v1/tenants/${tenantId}/learning-participation`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-participation-05"
+        },
+        body: JSON.stringify({ decision: "denied" })
+      }
+    );
+    recordTenantLearningParticipation.mockResolvedValueOnce("not_found");
+    const notFound = await app.request(
+      `/v1/tenants/${tenantId}/learning-participation`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-participation-06"
+        },
+        body: JSON.stringify({ decision: "denied" })
+      }
+    );
+    expect(conflict.status).toBe(409);
+    expect(notFound.status).toBe(404);
+  });
+
+  it("records or clears a jurisdiction declaration without granting legal approval", async () => {
+    const { app, recordTenantLearningJurisdiction } = createTestApi({
+      learningGovernanceEnabled: true
+    });
+    const request = (jurisdictionCode: string | null, key: string) => app.request(
+      `/v1/tenants/${tenantId}/learning-jurisdiction`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": key
+        },
+        body: JSON.stringify({ jurisdictionCode })
+      }
+    );
+    const set = await request("JO", "learning-jurisdiction-01");
+    const clear = await request(null, "learning-jurisdiction-02");
+    expect(set.status).toBe(201);
+    expect(clear.status).toBe(201);
+    expect(recordTenantLearningJurisdiction).toHaveBeenNthCalledWith(
+      1, "principal-1", tenantId, "JO", "learning-jurisdiction-01",
+      expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+    expect(recordTenantLearningJurisdiction).toHaveBeenNthCalledWith(
+      2, "principal-1", tenantId, null, "learning-jurisdiction-02",
+      expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+  });
+
+  it("rejects invalid jurisdiction codes and unknown governance fields", async () => {
+    const { app, recordTenantLearningJurisdiction } = createTestApi({
+      learningGovernanceEnabled: true
+    });
+    const invalid = await app.request(
+      `/v1/tenants/${tenantId}/learning-jurisdiction`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-jurisdiction-03"
+        },
+        body: JSON.stringify({ jurisdictionCode: "jo" })
+      }
+    );
+    const forgedApproval = await app.request(
+      `/v1/tenants/${tenantId}/learning-jurisdiction`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "learning-jurisdiction-04"
+        },
+        body: JSON.stringify({ jurisdictionCode: "JO", approvalVersion: "approved-v1" })
+      }
+    );
+    expect(invalid.status).toBe(400);
+    expect(forgedApproval.status).toBe(400);
+    expect(recordTenantLearningJurisdiction).not.toHaveBeenCalled();
   });
 
 });
