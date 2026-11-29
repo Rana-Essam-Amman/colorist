@@ -107,6 +107,11 @@ function createTestApi(options: {
     readTenantLearningGovernance,
     recordTenantLearningParticipation,
     recordTenantLearningJurisdiction,
+    recordCaseLearningQualityReview,
+    serviceCatalogVersions: options.serviceCatalogVersions === undefined
+      ? { "hair-color": "elgon-catalog-v1" } : options.serviceCatalogVersions,
+    learningQualityReviewEnabled: options.learningQualityReviewEnabled ?? false,
+    learningQualityReviewVersion: options.learningQualityReviewVersion ?? null,
     learningGovernanceEnabled: options.learningGovernanceEnabled ?? false,
     learningParticipationAgreementVersion:
       options.learningParticipationAgreementVersion === undefined
