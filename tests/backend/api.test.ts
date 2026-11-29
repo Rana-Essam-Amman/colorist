@@ -120,6 +120,9 @@ function createTestApi(options: {
     recordTenantLearningParticipation,
     recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview,
+    ingestServiceCase,
+    learningIngestionEnabled: options.learningIngestionEnabled ?? false,
+    learningIngestionPolicyVersion: options.learningIngestionPolicyVersion ?? null,
     serviceCatalogVersions: options.serviceCatalogVersions === undefined
       ? { "hair-color": "elgon-catalog-v1" } : options.serviceCatalogVersions,
     learningQualityReviewEnabled: options.learningQualityReviewEnabled ?? false,
