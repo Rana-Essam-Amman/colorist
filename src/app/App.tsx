@@ -72,11 +72,12 @@ function PlaceholderView({ section }: { section: "clients" | "history" }) {
   return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
 }
 
-export default function App({ user, tenant, api, onTenantChange }: {
+export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
   user: CurrentUser;
   tenant: TenantMembership;
   api: ColoristApi;
   onTenantChange: (tenantId: string) => void;
+  onSignOut: () => void;
 }) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
@@ -90,7 +91,7 @@ export default function App({ user, tenant, api, onTenantChange }: {
     <main className="main-area">
       <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side">
         {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} onChange={(event) => onTenantChange(event.target.value)}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
-        <span className="online-indicator"><i/> مساحة محمية</span><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
+        <span className="online-indicator"><i/> مساحة محمية</span><button className="workspace-signout" onClick={onSignOut}>خروج</button><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
       </div></header>
       <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:active==="history"?<ServiceHistoryView api={api} tenant={tenant}/>:<PlaceholderView section={active}/>}</div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
