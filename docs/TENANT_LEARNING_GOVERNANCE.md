@@ -16,7 +16,7 @@ Neither fact is inferred from a browser payload or a tenant signup.
 `app.tenant_learning_participation_events` is append-only. Each event records:
 - tenant scope;
 - explicit `granted`, `denied`, or `revoked` decision;
-- exact agreement version;
+- exact agreement version supplied by server configuration (never chosen by the browser);
 - actor subject derived from the verified transaction-local identity;
 - server-assigned decision and record timestamps;
 - SHA-256 idempotency-key hash and request fingerprint.
