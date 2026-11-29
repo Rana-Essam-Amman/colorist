@@ -1,0 +1,238 @@
+-- Regression checks for trusted learning ingestion and automatic withdrawal.
+-- Run after migrations 0001-0008 on disposable PostgreSQL 17. All fixtures roll back.
+
+BEGIN;
+
+INSERT INTO app.tenants (id, name)
+VALUES ('81111111-1111-4111-8111-111111111111', 'Ingestion Test Salon');
+
+INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status)
+VALUES
+  ('81111111-1111-4111-8111-111111111111', 'ingestion-owner', 'owner', 'active'),
+  ('81111111-1111-4111-8111-111111111111', 'ingestion-colorist', 'colorist', 'active'),
+  ('81111111-1111-4111-8111-111111111111', 'ingestion-viewer', 'viewer', 'active');
+
+-- Operator approvals are inserted before the case and stamped by database triggers.
+INSERT INTO app.learning_jurisdiction_approval_events (
+  jurisdiction_code, decision, approval_version, approval_reference, effective_at
+) VALUES (
+  'JO', 'approved', 'jo-transfer-v1', 'legal-review:jo-v1', '2026-11-01T00:00:00Z'
+);
+INSERT INTO app.learning_staff_governance_approval_events (
+  decision, policy_version, approval_reference, effective_at
+) VALUES (
+  'approved', 'staff-policy-v1', 'staff-governance:v1', '2026-11-01T00:00:00Z'
+);
+INSERT INTO app.learning_catalog_approval_events (
+  service_key, catalog_version, decision, approval_version, approval_reference, effective_at
+) VALUES (
+  'fullColor', 'elgon-catalog-v1', 'approved', 'elgon-approval-v1',
+  'catalog-approval:elgon-v1', '2026-11-01T00:00:00Z'
+);
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-owner', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT app.record_tenant_learning_participation(
+  '81111111-1111-4111-8111-111111111111',
+  'granted', 'salon-agreement-v1', 'ingestion-participation-key-0001', repeat('a', 64)
+);
+SELECT app.record_tenant_learning_jurisdiction(
+  '81111111-1111-4111-8111-111111111111',
+  'JO', 'ingestion-jurisdiction-key-0001', repeat('b', 64)
+);
+COMMIT;
+
+-- Case and consent are created in one transaction so the consent decision time
+-- equals the case creation transaction time and cannot be backfilled later.
+BEGIN;
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+
+INSERT INTO app.service_cases (
+  id, tenant_id, client_ref, service_key, schema_version, catalog_version,
+  diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
+  idempotency_key, request_fingerprint
+) VALUES (
+  '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  '81111111-1111-4111-8111-111111111111',
+  'pseudonymous-ingestion-case', 'fullColor', 1, 'elgon-catalog-v1',
+  '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
+  '{"planId":"plan-1","planVersion":"1","diagnosisId":"diagnosis-1","sourceRuleIds":["rule-1"],"zones":["roots"]}',
+  '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref-1","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
+  '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"satisfied","professionalAssessment":"metTarget"}',
+  'ingestion-colorist', 'ingestion-case-create-key-0001', repeat('c', 64)
+);
+
+INSERT INTO app.case_consent_events (
+  id, tenant_id, case_id, scope, decision, policy_version,
+  actor_user_subject, decided_at, idempotency_key, request_fingerprint
+) VALUES
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'salon_record', 'granted',
+    'consent-v1', 'ingestion-colorist', now(), 'ingestion-salon-consent-0001', repeat('d', 64)
+  ),
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'granted',
+    'consent-v1', 'ingestion-colorist', now(), 'ingestion-learning-consent-0001', repeat('e', 64)
+  ),
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'photography', 'denied',
+    'consent-v1', 'ingestion-colorist', now(), 'ingestion-photo-consent-0001', repeat('f', 64)
+  );
+COMMIT;
+
+BEGIN;
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+
+DO $quality$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'approved', 'quality-review-v1',
+    'ingestion-quality-review-key-0001', repeat('1', 64)
+  );
+  IF result <> 'created' THEN
+    RAISE EXCEPTION 'expected quality review created, got %', result;
+  END IF;
+END;
+$quality$;
+
+DO $ingestion$
+DECLARE
+  result text;
+  candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'metTarget',
+    'evenness', 'even'
+  );
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'accepted' THEN
+    RAISE EXCEPTION 'expected accepted ingestion, got %', result;
+  END IF;
+
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'replayed_accepted' THEN
+    RAISE EXCEPTION 'expected accepted replay, got %', result;
+  END IF;
+
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('4', 64), repeat('5', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'already_processed' THEN
+    RAISE EXCEPTION 'expected one-case guard, got %', result;
+  END IF;
+END;
+$ingestion$;
+
+RESET ROLE;
+DO $assert$
+BEGIN
+  IF (SELECT count(*) FROM learning.contributions
+      WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 1 THEN
+    RAISE EXCEPTION 'accepted ingestion must create exactly one contribution';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM audit.ingestion_receipts
+    WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND result = 'accepted' AND contribution_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  ) THEN
+    RAISE EXCEPTION 'accepted receipt must reference the minimized contribution';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM learning.contributions
+    WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND jurisdiction_code = 'JO' AND service_key = 'fullColor'
+      AND catalog_version = 'elgon-catalog-v1'
+      AND starting_level_band_label = '4-6'
+      AND observed_month = '2026-11' AND target_result = 'metTarget'
+      AND evenness = 'even' AND target_level_band IS NULL
+  ) THEN
+    RAISE EXCEPTION 'contribution must persist only the governed minimized projection';
+  END IF;
+  IF has_table_privilege('colorist_api_runtime', 'learning.contributions', 'SELECT')
+     OR has_table_privilege('colorist_api_runtime', 'learning.contributions', 'INSERT')
+     OR has_table_privilege('colorist_api_runtime', 'audit.ingestion_receipts', 'SELECT')
+     OR has_table_privilege('colorist_api_runtime', 'audit.ingestion_receipts', 'INSERT')
+     OR has_function_privilege(
+       'colorist_membership_resolver',
+       'app.ingest_case_learning_contribution(uuid,uuid,jsonb,text,text,text)', 'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'ingestion must remain a narrow SECURITY DEFINER capability';
+  END IF;
+END;
+$assert$;
+
+-- A later client learning-consent change atomically withdraws the contribution.
+BEGIN;
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+INSERT INTO app.case_consent_events (
+  id, tenant_id, case_id, scope, decision, policy_version,
+  actor_user_subject, decided_at, idempotency_key, request_fingerprint
+) VALUES (
+  gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+  '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'revoked',
+  'consent-v2', 'ingestion-colorist', clock_timestamp(),
+  'ingestion-learning-revocation-0001', repeat('6', 64)
+);
+COMMIT;
+
+RESET ROLE;
+DO $withdrawal$
+DECLARE
+  result text;
+BEGIN
+  IF (SELECT count(*) FROM learning.contributions
+      WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 0 THEN
+    RAISE EXCEPTION 'revoked learning consent must delete the contribution';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM audit.ingestion_receipts
+    WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND result = 'accepted' AND contribution_id IS NULL
+      AND withdrawn_at IS NOT NULL
+      AND withdrawal_reason = 'client_consent_changed'
+  ) THEN
+    RAISE EXCEPTION 'withdrawal must preserve a minimized audit receipt';
+  END IF;
+
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    NULL, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'replayed_withdrawn' THEN
+    RAISE EXCEPTION 'withdrawn receipt replay must not recreate contribution, got %', result;
+  END IF;
+END;
+$withdrawal$;
+
+ROLLBACK;
