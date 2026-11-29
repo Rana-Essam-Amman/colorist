@@ -76,6 +76,7 @@ export async function createServiceCase(
     }
 
     const row = inserted.rows[0];
+    if (!row) throw new Error("case_insert_returned_no_row");
     for (const consent of input.consents) {
       await client.query(
         `INSERT INTO app.case_consent_events (
