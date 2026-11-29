@@ -63,7 +63,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - No client name, phone, email, photo, photo reference, raw consultation notes, or cross-salon subject identifier belongs in `learning.contributions`.
 - Private salon operational data is not automatically eligible for learning. Migration 0006 adds versioned salon participation events and tenant jurisdiction declarations, but does not approve any jurisdiction. The tenant governance API exposes these records without granting legal approval.
-- Migration 0007 adds operator-only staff-policy and exact service/catalog approval histories plus tenant-scoped professional quality-review events. The runtime can read a minimized per-case evidence projection and append a quality review only through a constrained SECURITY DEFINER function; direct table access remains denied.
+- Migration 0007 adds operator-only staff-policy and exact service/catalog approval histories plus tenant-scoped professional quality-review events. The runtime can read a minimized per-case evidence projection and append a quality review only through a constrained SECURITY DEFINER function; direct table access remains denied. PR #57 adds a separately gated HTTP route and stamps new case catalog versions from server-only configuration.
 - Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server. Approval time is the later of legal/policy effective time and database-recorded time; later approvals must never backfill earlier cases.
 - Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and retracts the linked learning contribution. Migration 0005 enforces a one-to-one contribution-to-receipt relationship, and the deletion function checks for any other reference before removal. A minimal tombstone stores tenant scope, SHA-256 request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
 - Aggregate output remains descriptive, minimum cohort 20, with rare subgroup suppression and anti-differencing. This threshold is not an anonymity guarantee.
@@ -73,7 +73,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, paginated history, and tenant learning governance routes are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0007 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, paginated history, tenant learning governance routes, server-owned catalog stamping, and the quality-review API are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0007 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
