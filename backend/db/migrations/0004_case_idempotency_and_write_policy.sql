@@ -18,7 +18,9 @@ CREATE UNIQUE INDEX service_cases_tenant_idempotency_idx
   WHERE idempotency_key IS NOT NULL;
 
 ALTER TABLE app.case_consent_events
-  ADD COLUMN request_fingerprint text;
+  ADD COLUMN request_fingerprint text,
+  ADD COLUMN capture_method text NOT NULL DEFAULT 'staff_attested'
+    CHECK (capture_method IN ('staff_attested'));
 
 ALTER TABLE app.case_consent_events
   ADD CONSTRAINT consent_request_fingerprint_format
