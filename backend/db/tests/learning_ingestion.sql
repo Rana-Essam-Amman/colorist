@@ -502,6 +502,9 @@ $replay$;
 
 -- Exercise every automatic withdrawal trigger on a fresh accepted contribution.
 RESET ROLE;
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
 CREATE TEMP TABLE learning_ingestion_test_scope (id integer) ON COMMIT DROP;
 
 CREATE FUNCTION pg_temp.create_accepted_learning_case(p_case_id uuid, p_suffix text)
@@ -576,6 +579,7 @@ BEGIN
 END;
 $function$;
 
+RESET ROLE;
 CREATE FUNCTION pg_temp.assert_learning_withdrawn(p_case_id uuid, p_reason text)
 RETURNS void
 LANGUAGE plpgsql
