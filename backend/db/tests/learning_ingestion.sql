@@ -180,31 +180,113 @@ BEGIN
 END;
 $ingestion$;
 
+-- Missing secondary-learning consent must be withheld, never accepted by SQL NULL semantics.
+INSERT INTO app.service_cases (
+  id, tenant_id, client_ref, service_key, schema_version, catalog_version,
+  diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
+  idempotency_key, request_fingerprint, created_at
+) VALUES (
+  '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  '81111111-1111-4111-8111-111111111111',
+  'pseudonymous-no-learning-consent', 'fullColor', 1, 'elgon-catalog-v1',
+  '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
+  '{"planId":"plan-2","planVersion":"1","diagnosisId":"diagnosis-2","sourceRuleIds":["rule-1"],"zones":["roots"]}',
+  '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref-2","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
+  '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"satisfied","professionalAssessment":"metTarget"}',
+  'ingestion-colorist', 'ingestion-case-create-key-0002', repeat('7', 64), clock_timestamp()
+);
+
+INSERT INTO app.case_consent_events (
+  id, tenant_id, case_id, scope, decision, policy_version,
+  actor_user_subject, decided_at, idempotency_key, request_fingerprint
+) VALUES (
+  gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+  '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'salon_record', 'granted',
+  'consent-v1', 'ingestion-colorist',
+  (SELECT created_at FROM app.service_cases WHERE id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+  'ingestion-salon-consent-0002', repeat('8', 64)
+);
+
+DO $missing_consent$
+DECLARE
+  result text;
+  candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'metTarget',
+    'evenness', 'even'
+  );
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    candidate, repeat('9', 64), repeat('a', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'withheld' THEN
+    RAISE EXCEPTION 'missing learning consent must be withheld, got %', result;
+  END IF;
+END;
+$missing_consent$;
+
 RESET ROLE;
 DO $assert$
 BEGIN
-  IF (SELECT count(*) FROM learning.contributions
-      WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 1 THEN
+  IF (
+    SELECT count(*)
+    FROM learning.contributions AS contribution
+    JOIN audit.ingestion_receipts AS receipt
+      ON receipt.contribution_id = contribution.id
+    WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND receipt.result = 'accepted'
+  ) <> 1 THEN
     RAISE EXCEPTION 'accepted ingestion must create exactly one contribution';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM audit.ingestion_receipts
     WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
       AND case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-      AND result = 'accepted' AND contribution_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND result = 'accepted' AND contribution_id IS NOT NULL
+      AND contribution_id <> '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   ) THEN
     RAISE EXCEPTION 'accepted receipt must reference the minimized contribution';
   END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM learning.contributions
-    WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-      AND jurisdiction_code = 'JO' AND service_key = 'fullColor'
-      AND catalog_version = 'elgon-catalog-v1'
-      AND starting_level_band_label = '4-6'
-      AND observed_month = '2026-11' AND target_result = 'metTarget'
-      AND evenness = 'even' AND target_level_band IS NULL
+    SELECT 1
+    FROM learning.contributions AS contribution
+    JOIN audit.ingestion_receipts AS receipt
+      ON receipt.contribution_id = contribution.id
+    WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND contribution.jurisdiction_code = 'JO'
+      AND contribution.service_key = 'fullColor'
+      AND contribution.catalog_version = 'elgon-catalog-v1'
+      AND contribution.starting_level_band_label = '4-6'
+      AND contribution.observed_month = '2026-11'
+      AND contribution.target_result = 'metTarget'
+      AND contribution.evenness = 'even'
+      AND contribution.target_level_band IS NULL
+      AND contribution.created_at = '2026-11-01T00:00:00Z'::timestamptz
   ) THEN
     RAISE EXCEPTION 'contribution must persist only the governed minimized projection';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM audit.ingestion_receipts
+    WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND case_id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+      AND result = 'withheld' AND contribution_id IS NULL
+  ) OR EXISTS (
+    SELECT 1
+    FROM learning.contributions AS contribution
+    JOIN audit.ingestion_receipts AS receipt
+      ON receipt.contribution_id = contribution.id
+    WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND receipt.case_id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  ) THEN
+    RAISE EXCEPTION 'missing consent must never create a learning contribution';
   END IF;
   IF has_table_privilege('colorist_api_runtime', 'learning.contributions', 'SELECT')
      OR has_table_privilege('colorist_api_runtime', 'learning.contributions', 'INSERT')
@@ -236,8 +318,14 @@ INSERT INTO app.case_consent_events (
 RESET ROLE;
 DO $withdrawal$
 BEGIN
-  IF (SELECT count(*) FROM learning.contributions
-      WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 0 THEN
+  IF (
+    SELECT count(*)
+    FROM learning.contributions AS contribution
+    JOIN audit.ingestion_receipts AS receipt
+      ON receipt.contribution_id = contribution.id
+    WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  ) <> 0 THEN
     RAISE EXCEPTION 'revoked learning consent must delete the contribution';
   END IF;
   IF NOT EXISTS (
