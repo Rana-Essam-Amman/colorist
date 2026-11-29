@@ -29,7 +29,8 @@ const decisions = ["granted", "denied", "revoked"] as const;
 const sensitiveKeys = new Set([
   "name", "fullname", "firstname", "lastname", "email", "phone", "mobile",
   "address", "birthdate", "nationalid", "passport", "photo", "photourl",
-  "photoreferences", "imageurl", "contactdetails"
+  "photoreferences", "imageurl", "contactdetails", "clientname", "staffname",
+  "subjectname", "clientcontact", "staffcontact"
 ]);
 const maxBodyBytes = 512 * 1024;
 
