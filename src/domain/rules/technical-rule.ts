@@ -1,4 +1,10 @@
 import type { RuleStatus } from "./provenance.js";
+import {
+  isOfficialElgonSource,
+  isUsableRuleInput,
+  isValidCalendarDate,
+  isValidHttpsSource
+} from "./technical-rule-evidence.js";
 
 export type ElgonMarket = "IT" | "JO";
 export type HairZone = "roots" | "mid_lengths" | "ends" | "global" | "highlights";
@@ -63,13 +69,19 @@ export type TechnicalRuleDecision =
         | "PRODUCT_LINE_MISMATCH"
         | "SERVICE_NOT_SUPPORTED"
         | "ZONE_NOT_SUPPORTED"
-        | "MISSING_REQUIRED_INPUT";
+        | "MISSING_REQUIRED_INPUT"
+        | "INVALID_REQUIRED_INPUT"
+        | "INVALID_RULE_SCOPE";
       readonly detail?: string;
     };
 
+const isKnownRevision = (revision: string): boolean =>
+  revision.trim().length > 0 && !["unknown", "unidentified", "n/a", "not available"].includes(revision.trim().toLowerCase());
+
 /**
  * Checks whether an evidence-governed rule applies to this exact consultation.
- * Italian source evidence does not automatically authorize use in Jordan.
+ * Manufacturer-verified rules require an official Elgon source; Italian source
+ * evidence does not automatically authorize execution in Jordan.
  * This gate does not decide chemistry or calculate a formula.
  */
 export function evaluateTechnicalRule<TPayload>(
@@ -83,16 +95,36 @@ export function evaluateTechnicalRule<TPayload>(
     return { executable: false, reason: "EXPERIMENTAL_RULE" };
   }
 
+  if (
+    !rule.id.trim() ||
+    rule.brandId !== "elgon" ||
+    !Array.isArray(rule.applicableMarkets) ||
+    !Array.isArray(rule.services) ||
+    !Array.isArray(rule.zones) ||
+    !Array.isArray(rule.requiredInputs) ||
+    rule.applicableMarkets.length === 0 ||
+    rule.services.length === 0 ||
+    rule.zones.length === 0 ||
+    rule.requiredInputs.some((input) => typeof input !== "string" || input.trim().length === 0)
+  ) {
+    return { executable: false, reason: "INVALID_RULE_SCOPE" };
+  }
+
   const evidence = rule.evidence;
   if (
-    !evidence?.documentTitle.trim() ||
-    !evidence.sourceUrl.startsWith("https://") ||
-    !evidence.sourceRevision.trim() ||
-    !evidence.locator.trim() ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(evidence.accessedOn) ||
-    evidence.sourceMarket !== "IT"
+    !evidence?.documentTitle?.trim() ||
+    !isValidHttpsSource(evidence.sourceUrl) ||
+    !isKnownRevision(evidence.sourceRevision) ||
+    !evidence.locator?.trim() ||
+    !isValidCalendarDate(evidence.accessedOn) ||
+    evidence.sourceMarket !== "IT" ||
+    evidence.productLineId !== rule.productLineId
   ) {
     return { executable: false, reason: "MISSING_EVIDENCE" };
+  }
+
+  if (rule.status === "manufacturer_verified" && !isOfficialElgonSource(evidence.sourceUrl)) {
+    return { executable: false, reason: "MISSING_EVIDENCE", detail: "manufacturer_source_not_official" };
   }
 
   if (rule.status === "professionally_reviewed" && !rule.reviewer?.trim()) {
@@ -114,17 +146,15 @@ export function evaluateTechnicalRule<TPayload>(
     return { executable: false, reason: "ZONE_NOT_SUPPORTED" };
   }
 
-  const missingInput = rule.requiredInputs.find(
-    (input) => !(input in context.suppliedInputs) ||
-      context.suppliedInputs[input] === null ||
-      context.suppliedInputs[input] === undefined
-  );
-  if (missingInput) {
-    return {
-      executable: false,
-      reason: "MISSING_REQUIRED_INPUT",
-      detail: missingInput
-    };
+  for (const input of rule.requiredInputs) {
+    if (!Object.hasOwn(context.suppliedInputs, input) ||
+        context.suppliedInputs[input] === null ||
+        context.suppliedInputs[input] === undefined) {
+      return { executable: false, reason: "MISSING_REQUIRED_INPUT", detail: input };
+    }
+    if (!isUsableRuleInput(context.suppliedInputs[input])) {
+      return { executable: false, reason: "INVALID_REQUIRED_INPUT", detail: input };
+    }
   }
 
   return rule.status === "manufacturer_verified"
