@@ -93,7 +93,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
         {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} onChange={(event) => onTenantChange(event.target.value)}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
         <span className="online-indicator"><i/> مساحة محمية</span><button className="workspace-signout" onClick={onSignOut}>خروج</button><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
       </div></header>
-      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:active==="history"?<ServiceHistoryView api={api} tenant={tenant}/>:<PlaceholderView section={active}/>}</div>
+      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:active==="history"?<ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant}/>:<PlaceholderView section={active}/>}</div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
   </div>;
