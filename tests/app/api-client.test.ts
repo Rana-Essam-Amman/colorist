@@ -392,4 +392,62 @@ describe("Colorist API client", () => {
     )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
 
+  it("requests salon-record revocation and deletion with a stable idempotency key", async () => {
+    const payload = {
+      status: "deleted",
+      consent: { scope: "salon_record", decision: "revoked" }
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.deleteServiceCaseForRetention(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "retention-delete-key-0001"
+    )).resolves.toEqual({ status: "deleted", consentRevoked: true });
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    const headers = new Headers(init?.headers);
+    expect(String(url)).toBe("https://api.example.test/v1/tenants/11111111-1111-4111-8111-111111111111/cases/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/retention-deletion");
+    expect(init?.method).toBe("POST");
+    expect(init?.body).toBeUndefined();
+    expect(init?.cache).toBe("no-store");
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+    expect(headers.get("Authorization")).toBe("Bearer token");
+    expect(headers.get("Idempotency-Key")).toBe("retention-delete-key-0001");
+  });
+
+  it("rejects malformed retention deletion responses and identifiers before network access", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.deleteServiceCaseForRetention(
+      "not-a-tenant", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "retention-delete-key-0001"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_tenant_id" });
+    await expect(client.deleteServiceCaseForRetention(
+      "11111111-1111-4111-8111-111111111111", "not-a-case", "retention-delete-key-0001"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_case_id" });
+    await expect(client.deleteServiceCaseForRetention(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "short"
+    )).rejects.toMatchObject({ status: 400, code: "idempotency_key_required" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects a deletion response that does not confirm salon-record revocation", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({
+        status: "deleted",
+        consent: { scope: "secondary_learning", decision: "revoked" }
+      }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.deleteServiceCaseForRetention(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "retention-delete-key-0001"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
 });
