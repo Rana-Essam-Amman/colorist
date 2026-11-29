@@ -19,7 +19,7 @@ The UI renders only the pseudonymous case reference, service key, timestamp, cas
 - A tenant switch can select only a membership from the verified membership response.
 - A disabled case-storage API returns a visible disabled state; the frontend does not fall back to local persistence or fabricate records.
 - API errors do not cause the frontend to write data elsewhere.
-- No case creation, consent mutation, photo upload, learning ingestion, or formula execution is enabled by this change.
+- Case creation is wired behind a public build-time gate that is false by default; while closed, the frontend makes no case-write request. Consent mutation, photo upload, learning ingestion, and formula execution remain unavailable.
 
 ## Release boundary
 
