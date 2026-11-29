@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0006 are merged to `main` but remain unapplied to the live database pending explicit operator approval. Migration 0007 is proposed in PR #56 and is not merged or applied live. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0007 are merged to `main` but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -73,7 +73,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, paginated history, and tenant learning governance routes are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0006 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, paginated history, and tenant learning governance routes are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0007 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
@@ -83,7 +83,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and explicitly authorize applying migrations 0004–0006 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
+5. Review and explicitly authorize applying migrations 0004–0007 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
 6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
 7. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
