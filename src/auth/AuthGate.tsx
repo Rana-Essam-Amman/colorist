@@ -4,7 +4,6 @@ import { resolveFrontendAuthConfig } from "./config.js";
 import { createColoristAuthClient } from "./client.js";
 import AuthScreen from "./AuthScreen.js";
 import App from "../app/App.js";
-import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 import "./auth.css";
 
@@ -113,14 +112,3 @@ function GateMessage({ title, detail, onSignOut }: { title: string; detail: stri
   </section></main>;
 }
 
-function MembershipNotice({ user, onSignOut }: { user: CurrentUser; onSignOut: () => void }) {
-  const roles: Record<string, string> = { owner: "مالك", admin: "مدير", colorist: "مختص ألوان", assistant: "مساعد", viewer: "مشاهد" };
-  return <main className="auth-page" dir="rtl"><section className="auth-card auth-status">
-    <div className="auth-brand"><span>C.</span><div><strong>COLORIST</strong><small>PROFESSIONAL COLOR INTELLIGENCE</small></div></div>
-    <span className="auth-eyebrow">تم التحقق من الهوية والعضوية</span><h1>أهلاً بك في Colorist</h1>
-    <p className="auth-description">تم التحقق من عضويتك. مساحة العمل ستُفتح بعد اكتمال ربط العمليات بسياق الصالون والتحقق من صلاحيات البيانات على الخادم.</p>
-    <div className="membership-list">{user.memberships.map((membership) => <div key={membership.tenantId}><strong>{membership.tenantName}</strong><span>{roles[membership.role] ?? membership.role}</span></div>)}</div>
-    <p className="auth-footnote">حمايةً لبيانات الصالون، لا يمكن حالياً إدخال أو عرض بيانات الزبائن من هذه المرحلة.</p>
-    <button className="auth-submit" onClick={onSignOut}>تسجيل الخروج</button>
-  </section></main>;
-}
