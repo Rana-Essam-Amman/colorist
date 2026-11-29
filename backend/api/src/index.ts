@@ -13,6 +13,8 @@ import { readTenantLearningGovernance } from "./learning-governance-read.js";
 import {
   recordTenantLearningParticipation, recordTenantLearningJurisdiction
 } from "./learning-governance-write.js";
+import { recordCaseLearningQualityReview } from "./learning-quality-review-write.js";
+import { parseLearningQualityReviewVersion, parseServiceCatalogVersions } from "./catalog-config.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
