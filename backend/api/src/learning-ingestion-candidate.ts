@@ -1,4 +1,5 @@
-import { buildLearningContributions } from "../../../src/domain/learning/outcome-learning-adapter.js";
+import { assessServiceOutcome } from "../../../src/domain/outcomes/service-outcome.js";
+import { buildLearningContributionProjection } from "../../../src/domain/learning/outcome-learning-adapter.js";
 import type {
   IngestionCandidatePayload, IngestionCaseRow, IngestionEvidenceRow
 } from "./learning-ingestion-contracts.js";
@@ -11,16 +12,19 @@ export function buildServerLearningCandidate(
 ): IngestionCandidatePayload | null {
   const record = mapIngestionCaseRecord(row, evidence);
   const authorization = mapTrustedLearningAuthorization(row, evidence);
-  if (!record || !authorization) return null;
-  const contribution = buildLearningContributions([{ record, authorization }])[0];
-  if (!contribution) return null;
+  if (!record || !authorization || assessServiceOutcome(record).status === "invalid") {
+    return null;
+  }
+
+  const projection = buildLearningContributionProjection(record, authorization);
+  if (!projection) return null;
   return {
-    jurisdictionCode: contribution.jurisdictionCode,
-    serviceKey: contribution.service,
-    catalogVersion: contribution.catalogVersion,
-    startingLevelBand: contribution.startingLevelBand,
-    observedMonth: contribution.observedMonth,
-    targetResult: contribution.targetResult,
-    evenness: contribution.evenness
+    jurisdictionCode: projection.jurisdictionCode,
+    serviceKey: projection.service,
+    catalogVersion: projection.catalogVersion,
+    startingLevelBand: projection.startingLevelBand,
+    observedMonth: projection.observedMonth,
+    targetResult: projection.targetResult,
+    evenness: projection.evenness
   };
 }
