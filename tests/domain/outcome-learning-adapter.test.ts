@@ -41,7 +41,7 @@ const record = (recordId = "private-case-id"): ServiceOutcomeRecord => ({
     deviationsFromPlan: []
   },
   outcome: {
-    observedAt: "2026-11-28T14:00:00.000Z",
+    observedMonth: "2026-11",
     zones: [{
       zone: "roots",
       observedShade: "private shade observation",
