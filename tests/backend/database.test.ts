@@ -6,6 +6,8 @@ import { resolveMemberships } from "../../backend/api/src/database.js";
 import { createServiceCase } from "../../backend/api/src/case-write.js";
 import { getServiceCase } from "../../backend/api/src/case-read.js";
 import { appendConsentEvent } from "../../backend/api/src/consent-write.js";
+import { deleteServiceCaseForRetention } from "../../backend/api/src/retention-deletion.js";
+import { listServiceCases } from "../../backend/api/src/case-list.js";
 import type { CreateServiceCaseInput } from "../../backend/api/src/case-contracts.js";
 
 const ownerUrl = env.COLORIST_TEST_OWNER_DATABASE_URL;
@@ -33,7 +35,12 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
   };
   const fingerprint = "a".repeat(64);
   const caseKey = "db-case-idempotency-0001";
+  const secondCaseKey = "db-case-idempotency-0002";
+  const deletionKey = "db-retention-delete-0001";
+  const deletionFingerprint = "e".repeat(64);
+  const contributionIds = [randomUUID(), randomUUID()];
   let createdCaseId = "";
+  let secondCaseId = "";
 
   beforeAll(async () => {
     await ownerPool.query(
@@ -51,6 +58,9 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
   });
 
   afterAll(async () => {
+    await ownerPool.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+    await ownerPool.query("DELETE FROM learning.contributions WHERE id = ANY($1::uuid[])", [contributionIds]);
+    await ownerPool.query("DELETE FROM audit.retention_tombstones WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
     await ownerPool.query("DELETE FROM audit.events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
     await ownerPool.query("DELETE FROM app.case_consent_events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
     await ownerPool.query("DELETE FROM app.service_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
