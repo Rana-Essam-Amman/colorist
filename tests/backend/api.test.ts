@@ -379,7 +379,7 @@ describe("Colorist API boundary", () => {
     );
   });
 
-  it("does not accept salon-record revocation until the deletion workflow exists", async () => {
+  it("routes salon-record revocation through the dedicated retention endpoint", async () => {
     const { app, appendConsentEvent } = createTestApi({ casesEnabled: true });
     const response = await app.request(
       `http://localhost/v1/tenants/${tenantId}/cases/${caseId}/consents`,
