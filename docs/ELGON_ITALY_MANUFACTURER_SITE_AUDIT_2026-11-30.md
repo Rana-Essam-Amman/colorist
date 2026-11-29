@@ -37,7 +37,7 @@ The official Italian Haircolor collection lists eight products: the six oxidativ
 |---|---|---|
 | OXI-CREAM | Professional oxidant cream; listed volumes: 5, 10, 20, 25, 30, 35, 40 Vol | Its page says it is mixed with cream colours or lightening powders according to each product's specific instructions and mixing ratios. This is not a complete per-line/per-shade compatibility matrix. Product pages for Moda&Styling, Get The Color, Get The Color Dolce, and Luminuance refer to Oxi-Cream; 10 MIN says to use it exclusively and prefers 20 Vol for coverage. Do not infer that every Oxi-Cream strength is valid for every line or service. |
 | TONACTIVATOR | Professional oxidant cream; 7 Vol and 13 Vol; 1000 ml | The page says it is calibrated for Tonalight and must be mixed exclusively with Tonalight. This is a product-specific exclusivity statement, not a general-purpose developer. |
-| I | LIGHT | The product page says no activation is required | Do not pair it with Oxi-Cream or Tonactivator based on this snapshot. |
+| I \\| LIGHT | The product page says no activation is required | Do not pair it with Oxi-Cream or Tonactivator based on this snapshot. |
 
 Developer strengths are captured as page-stated product variants only. The exact allowed strength by shade, service, zone, or result remains dependent on the relevant current technical chart/manual.
 
