@@ -530,7 +530,12 @@ BEGIN
     p_case_id, '81111111-1111-4111-8111-111111111111',
     'pseudonymous-' || p_suffix, 'fullColor', 1, 'elgon-catalog-v1',
     '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
-    '{"planId":"plan-' || p_suffix || '","planVersion":"1","diagnosisId":"diagnosis-' || p_suffix || '","sourceRuleIds":["rule-1"],"zones":["roots"]}',
+    jsonb_build_object(
+      'planId', 'plan-' || p_suffix, 'planVersion', '1',
+      'diagnosisId', 'diagnosis-' || p_suffix,
+      'sourceRuleIds', jsonb_build_array('rule-1'),
+      'zones', jsonb_build_array('roots')
+    ),
     '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
     '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"satisfied","professionalAssessment":"metTarget"}',
     'ingestion-colorist', 'case-create-key-' || p_suffix, repeat('1', 64), clock_timestamp()
