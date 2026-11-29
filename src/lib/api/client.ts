@@ -13,6 +13,22 @@ export interface CurrentUser {
 
 export type AccessTokenProvider = () => Promise<string | null>;
 
+export interface CaseConsentDecision {
+  scope: "salon_record" | "secondary_learning" | "photography";
+  decision: "granted" | "denied";
+}
+
+export interface CreateServiceCaseInput {
+  clientRef: string;
+  serviceKey: string;
+  schemaVersion: number;
+  diagnosis: Record<string, unknown>;
+  plannedSnapshot: Record<string, unknown>;
+  actualWork: Record<string, unknown>;
+  observedResult: Record<string, unknown>;
+  consents: readonly CaseConsentDecision[];
+}
+
 export interface StoredServiceCase {
   id: string;
   tenantId: string;
@@ -92,53 +108,91 @@ function parseCurrentUser(value: unknown): CurrentUser {
   return { subject: value.subject, memberships };
 }
 
+function parseStoredServiceCase(value: unknown, expectedTenantId: string): StoredServiceCase {
+  if (!isRecord(value) || typeof value.id !== "string" ||
+      value.tenantId !== expectedTenantId || typeof value.clientRef !== "string" ||
+      typeof value.serviceKey !== "string" ||
+      typeof value.schemaVersion !== "number" || !Number.isInteger(value.schemaVersion) ||
+      typeof value.caseVersion !== "number" || !Number.isInteger(value.caseVersion) ||
+      !isRecord(value.diagnosis) || !isRecord(value.plannedSnapshot) ||
+      !isRecord(value.actualWork) || !isRecord(value.observedResult) ||
+      typeof value.createdAt !== "string" || !Number.isFinite(Date.parse(value.createdAt)) ||
+      !Array.isArray(value.consents)) {
+    throw new ApiClientError("Invalid API response", 502, "invalid_response");
+  }
+  const consents = value.consents.map((consent) => {
+    if (!isRecord(consent) ||
+        !["salon_record", "secondary_learning", "photography"].includes(String(consent.scope)) ||
+        !["granted", "denied", "revoked"].includes(String(consent.decision)) ||
+        typeof consent.policyVersion !== "string" ||
+        typeof consent.decidedAt !== "string" || !Number.isFinite(Date.parse(consent.decidedAt))) {
+      throw new ApiClientError("Invalid API response", 502, "invalid_response");
+    }
+    return {
+      scope: consent.scope as StoredServiceCase["consents"][number]["scope"],
+      decision: consent.decision as StoredServiceCase["consents"][number]["decision"],
+      policyVersion: consent.policyVersion,
+      decidedAt: consent.decidedAt
+    };
+  });
+  return {
+    id: value.id,
+    tenantId: value.tenantId,
+    clientRef: value.clientRef,
+    serviceKey: value.serviceKey,
+    schemaVersion: value.schemaVersion,
+    caseVersion: value.caseVersion,
+    diagnosis: value.diagnosis,
+    plannedSnapshot: value.plannedSnapshot,
+    actualWork: value.actualWork,
+    observedResult: value.observedResult,
+    createdAt: value.createdAt,
+    consents
+  };
+}
+
 function parseServiceCasePage(value: unknown, expectedTenantId: string): ServiceCasePage {
   if (!isRecord(value) || !Array.isArray(value.cases) ||
       !(value.nextCursor === null || typeof value.nextCursor === "string")) {
     throw new ApiClientError("Invalid API response", 502, "invalid_response");
   }
-  const cases = value.cases.map((item): StoredServiceCase => {
-    if (!isRecord(item) || typeof item.id !== "string" ||
-        item.tenantId !== expectedTenantId || typeof item.clientRef !== "string" ||
-        typeof item.serviceKey !== "string" ||
-        typeof item.schemaVersion !== "number" || typeof item.caseVersion !== "number" ||
-        !isRecord(item.diagnosis) || !isRecord(item.plannedSnapshot) ||
-        !isRecord(item.actualWork) || !isRecord(item.observedResult) ||
-        typeof item.createdAt !== "string" || !Number.isFinite(Date.parse(item.createdAt)) ||
-        !Array.isArray(item.consents)) {
-      throw new ApiClientError("Invalid API response", 502, "invalid_response");
-    }
-    const consents = item.consents.map((consent) => {
-      if (!isRecord(consent) ||
-          !["salon_record", "secondary_learning", "photography"].includes(String(consent.scope)) ||
-          !["granted", "denied", "revoked"].includes(String(consent.decision)) ||
-          typeof consent.policyVersion !== "string" ||
-          typeof consent.decidedAt !== "string" || !Number.isFinite(Date.parse(consent.decidedAt))) {
-        throw new ApiClientError("Invalid API response", 502, "invalid_response");
-      }
-      return {
-        scope: consent.scope as StoredServiceCase["consents"][number]["scope"],
-        decision: consent.decision as StoredServiceCase["consents"][number]["decision"],
-        policyVersion: consent.policyVersion,
-        decidedAt: consent.decidedAt
-      };
-    });
-    return {
-      id: item.id,
-      tenantId: item.tenantId,
-      clientRef: item.clientRef,
-      serviceKey: item.serviceKey,
-      schemaVersion: item.schemaVersion,
-      caseVersion: item.caseVersion,
-      diagnosis: item.diagnosis,
-      plannedSnapshot: item.plannedSnapshot,
-      actualWork: item.actualWork,
-      observedResult: item.observedResult,
-      createdAt: item.createdAt,
-      consents
-    };
-  });
-  return { cases, nextCursor: value.nextCursor };
+  return {
+    cases: value.cases.map((item) => parseStoredServiceCase(item, expectedTenantId)),
+    nextCursor: value.nextCursor
+  };
+}
+
+function parseCreatedServiceCase(value: unknown, expectedTenantId: string): StoredServiceCase {
+  if (!isRecord(value) || !("case" in value)) {
+    throw new ApiClientError("Invalid API response", 502, "invalid_response");
+  }
+  return parseStoredServiceCase(value.case, expectedTenantId);
+}
+
+function validateCreateServiceCaseInput(value: CreateServiceCaseInput): void {
+  if (!isRecord(value) || typeof value.clientRef !== "string" ||
+      !/^[A-Za-z0-9._:-]{8,120}$/.test(value.clientRef) ||
+      typeof value.serviceKey !== "string" || value.serviceKey.trim().length < 1 ||
+      value.serviceKey.length > 100 || typeof value.schemaVersion !== "number" ||
+      !Number.isInteger(value.schemaVersion) || value.schemaVersion < 1 ||
+      !isRecord(value.diagnosis) || !isRecord(value.plannedSnapshot) ||
+      !isRecord(value.actualWork) || !isRecord(value.observedResult) ||
+      !Array.isArray(value.consents) || value.consents.length !== 3) {
+    throw new ApiClientError("Invalid service case", 400, "invalid_service_case");
+  }
+  const validConsents = value.consents.every((consent) =>
+    isRecord(consent) &&
+    ["salon_record", "secondary_learning", "photography"].includes(String(consent.scope)) &&
+    ["granted", "denied"].includes(String(consent.decision))
+  );
+  if (!validConsents) {
+    throw new ApiClientError("Invalid service case consent", 400, "invalid_service_case");
+  }
+  const scopes = new Set(value.consents.map((consent) => consent.scope));
+  if (scopes.size !== 3 ||
+      !value.consents.some((consent) => consent.scope === "salon_record" && consent.decision === "granted")) {
+    throw new ApiClientError("Invalid service case consent", 400, "invalid_service_case");
+  }
 }
 
 export function createColoristApiClient(
@@ -148,13 +202,24 @@ export function createColoristApiClient(
 ) {
   const baseUrl = resolveApiBaseUrl(apiBaseUrl);
 
-  async function request<T>(path: string, parse: (value: unknown) => T): Promise<T> {
+  async function request<T>(
+    path: string,
+    parse: (value: unknown) => T,
+    init: RequestInit = {}
+  ): Promise<T> {
     const token = await getAccessToken();
     if (!token) throw new ApiClientError("Authentication required", 401, "unauthorized");
 
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
+    headers.set("Authorization", `Bearer ${token}`);
+    if (init.body !== undefined && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
     const response = await fetchImplementation(new URL(path, baseUrl), {
-      method: "GET",
-      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      ...init,
+      method: init.method ?? "GET",
+      headers,
       cache: "no-store",
       credentials: "omit",
       redirect: "error"
@@ -198,8 +263,32 @@ export function createColoristApiClient(
     );
   }
 
+  async function createServiceCase(
+    tenantId: string,
+    input: CreateServiceCaseInput,
+    idempotencyKey: string
+  ): Promise<StoredServiceCase> {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!/^[A-Za-z0-9._:-]{16,160}$/.test(idempotencyKey)) {
+      throw new ApiClientError("Invalid idempotency key", 400, "idempotency_key_required");
+    }
+    validateCreateServiceCaseInput(input);
+    return request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/cases`,
+      (value) => parseCreatedServiceCase(value, tenantId),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify(input)
+      }
+    );
+  }
+
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
-    getServiceCaseHistory
+    getServiceCaseHistory,
+    createServiceCase
   };
 }

@@ -112,6 +112,147 @@ describe("Colorist API client", () => {
     )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
 
+  it("creates a tenant-scoped service case with an idempotency key and no browser credentials", async () => {
+    const input = {
+      clientRef: "client-ref-000001",
+      serviceKey: "fullColor",
+      schemaVersion: 1,
+      diagnosis: { schemaVersion: 1 },
+      plannedSnapshot: { planId: "plan-000001" },
+      actualWork: { zones: [] },
+      observedResult: { zones: [] },
+      consents: [
+        { scope: "salon_record", decision: "granted" },
+        { scope: "secondary_learning", decision: "denied" },
+        { scope: "photography", decision: "denied" }
+      ]
+    } as const;
+    const storedCase = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      tenantId: "11111111-1111-4111-8111-111111111111",
+      clientRef: input.clientRef,
+      serviceKey: input.serviceKey,
+      schemaVersion: 1,
+      caseVersion: 1,
+      diagnosis: input.diagnosis,
+      plannedSnapshot: input.plannedSnapshot,
+      actualWork: input.actualWork,
+      observedResult: input.observedResult,
+      createdAt: "2026-11-29T12:00:00.000Z",
+      consents: input.consents.map((consent) => ({
+        ...consent, policyVersion: "policy-v1", decidedAt: "2026-11-29T12:00:00.000Z"
+      }))
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: storedCase }), { status: 201 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.createServiceCase(
+      "11111111-1111-4111-8111-111111111111", input, "service-case-create-0001"
+    )).resolves.toEqual(storedCase);
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    const headers = new Headers(init?.headers);
+    expect(String(url)).toBe("https://api.example.test/v1/tenants/11111111-1111-4111-8111-111111111111/cases");
+    expect(init?.method).toBe("POST");
+    expect(init?.cache).toBe("no-store");
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+    expect(headers.get("Authorization")).toBe("Bearer token");
+    expect(headers.get("Content-Type")).toBe("application/json");
+    expect(headers.get("Idempotency-Key")).toBe("service-case-create-0001");
+    expect(JSON.parse(String(init?.body))).toEqual(input);
+  });
+
+  it("rejects invalid tenant IDs, idempotency keys, and missing salon-record consent before network access", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    const input = {
+      clientRef: "client-ref-000001",
+      serviceKey: "fullColor",
+      schemaVersion: 1,
+      diagnosis: {},
+      plannedSnapshot: {},
+      actualWork: {},
+      observedResult: {},
+      consents: [
+        { scope: "salon_record", decision: "denied" },
+        { scope: "secondary_learning", decision: "denied" },
+        { scope: "photography", decision: "denied" }
+      ]
+    } as const;
+    await expect(client.createServiceCase("not-a-tenant", input, "service-case-create-0001"))
+      .rejects.toMatchObject({ status: 400, code: "invalid_tenant_id" });
+    await expect(client.createServiceCase(
+      "11111111-1111-4111-8111-111111111111", input, "short"
+    )).rejects.toMatchObject({ status: 400, code: "idempotency_key_required" });
+    await expect(client.createServiceCase(
+      "11111111-1111-4111-8111-111111111111", input, "service-case-create-0001"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_service_case" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects a created case response that claims a different tenant", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: {
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        tenantId: "22222222-2222-4222-8222-222222222222",
+        clientRef: "client-ref-000001",
+        serviceKey: "fullColor",
+        schemaVersion: 1,
+        caseVersion: 1,
+        diagnosis: {},
+        plannedSnapshot: {},
+        actualWork: {},
+        observedResult: {},
+        createdAt: "2026-11-29T12:00:00.000Z",
+        consents: []
+      } }), { status: 201 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    const input = {
+      clientRef: "client-ref-000001",
+      serviceKey: "fullColor",
+      schemaVersion: 1,
+      diagnosis: {},
+      plannedSnapshot: {},
+      actualWork: {},
+      observedResult: {},
+      consents: [
+        { scope: "salon_record", decision: "granted" },
+        { scope: "secondary_learning", decision: "denied" },
+        { scope: "photography", decision: "denied" }
+      ]
+    } as const;
+    await expect(client.createServiceCase(
+      "11111111-1111-4111-8111-111111111111", input, "service-case-create-0001"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
+  it("surfaces the server-side disabled case-storage gate without fallback", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ error: "case_storage_disabled" }), { status: 503 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    const input = {
+      clientRef: "client-ref-000001",
+      serviceKey: "fullColor",
+      schemaVersion: 1,
+      diagnosis: {},
+      plannedSnapshot: {},
+      actualWork: {},
+      observedResult: {},
+      consents: [
+        { scope: "salon_record", decision: "granted" },
+        { scope: "secondary_learning", decision: "denied" },
+        { scope: "photography", decision: "denied" }
+      ]
+    } as const;
+    await expect(client.createServiceCase(
+      "11111111-1111-4111-8111-111111111111", input, "service-case-create-0001"
+    )).rejects.toMatchObject({ status: 503, code: "case_storage_disabled" });
+  });
+
   it("does not make a network request without a token", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const client = createColoristApiClient(
