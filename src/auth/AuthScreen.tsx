@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import type { ColoristAuthClient } from "./client.js";
+import type { ColoristAuthAdapter } from "./client.js";
+import { resendEmailVerificationOtp, verifyEmailOtp } from "./client.js";
 import "./auth.css";
 
 type AuthMode = "sign-in" | "sign-up" | "verify-email";
 
-export default function AuthScreen({ client }: { client: ColoristAuthClient }) {
+export default function AuthScreen({ client }: { client: ColoristAuthAdapter }) {
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,8 +27,7 @@ export default function AuthScreen({ client }: { client: ColoristAuthClient }) {
         setMode("verify-email");
         setNotice("أرسلنا رمز تحقق إلى بريدك الإلكتروني. أدخله لإكمال إنشاء الحساب.");
       } else if (mode === "verify-email") {
-        const result = await client.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
-        if (result.error) throw result.error;
+        await verifyEmailOtp(client, { email: email.trim(), otp: otp.trim() });
         setMode("sign-in");
         setOtp("");
         setPassword("");
@@ -47,11 +47,7 @@ export default function AuthScreen({ client }: { client: ColoristAuthClient }) {
     setError("");
     setNotice("");
     try {
-      const result = await client.emailOtp.sendVerificationOtp({
-        email: email.trim(),
-        type: "email-verification"
-      });
-      if (result.error) throw result.error;
+      await resendEmailVerificationOtp(client, { email: email.trim() });
       setNotice("تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "تعذّر إرسال رمز جديد. حاول لاحقاً.");
