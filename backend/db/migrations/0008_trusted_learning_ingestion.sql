@@ -646,7 +646,7 @@ BEGIN
     id, tenant_id, case_id, contribution_id, idempotency_key,
     request_fingerprint, policy_version, result, rejection_code
   ) VALUES (
-    gen_random_uuid(), p_tenant_id, p_case_id, p_case_id, p_idempotency_key_hash,
+    gen_random_uuid(), p_tenant_id, p_case_id, v_contribution_id, p_idempotency_key_hash,
     p_request_fingerprint, p_policy_version, 'accepted', NULL
   );
 
