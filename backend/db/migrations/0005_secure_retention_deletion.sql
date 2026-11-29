@@ -51,7 +51,7 @@ DECLARE
   v_existing_fingerprint text;
   v_deleted_count integer;
 BEGIN
-  IF v_subject IS NULL OR v_context_tenant IS DISTINCT FROM p_tenant_id::text THEN
+  IF v_subject IS NULL OR (v_context_tenant IS NULL OR v_context_tenant::uuid IS DISTINCT FROM p_tenant_id) THEN
     RETURN 'not_found';
   END IF;
 
