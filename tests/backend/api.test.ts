@@ -70,6 +70,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     resolveTenantMembership,
     createServiceCase,
     getServiceCase,
+    listServiceCases,
     appendConsentEvent,
     casesEnabled: options.casesEnabled ?? false,
     consentPolicyVersion: "test-v1",
