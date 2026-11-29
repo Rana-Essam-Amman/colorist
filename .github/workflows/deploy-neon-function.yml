@@ -64,3 +64,38 @@ jobs:
             --env "COLORIST_API_DATABASE_URL=${COLORIST_API_DATABASE_URL}" \
             --env "COLORIST_ALLOWED_ORIGINS=http://localhost:5173" \
             --wait
+
+      - name: Verify deployed API health and authentication boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://br-long-haze-bh60p0s9-coloristapi.compute.c-10.eu-central-1.aws.neon.tech"
+
+          curl --retry 5 --retry-delay 2 --retry-all-errors --fail --silent --show-error \
+            "$base_url/health/live" --output /tmp/colorist-live.json
+          node -e 'const v = require("/tmp/colorist-live.json"); if (v.status !== "ok") process.exit(1);'
+
+          curl --retry 5 --retry-delay 2 --retry-all-errors --fail --silent --show-error \
+            "$base_url/health/ready" --output /tmp/colorist-ready.json
+          node -e 'const v = require("/tmp/colorist-ready.json"); if (v.status !== "ready") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /tmp/colorist-me.json \
+            --write-out "%{http_code}" "$base_url/v1/me")"
+          test "$status" = "401"
+          node -e 'const v = require("/tmp/colorist-me.json"); if (v.error !== "unauthorized") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /tmp/colorist-invalid-token.json \
+            --write-out "%{http_code}" \
+            --header "Authorization: Bearer deliberately-invalid-token" "$base_url/v1/me")"
+          test "$status" = "401"
+          node -e 'const v = require("/tmp/colorist-invalid-token.json"); if (v.error !== "unauthorized") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --request OPTIONS \
+            --header "Origin: http://localhost:5173" \
+            --header "Access-Control-Request-Method: GET" "$base_url/v1/me")"
+          test "$status" = "204"
+
+          status="$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --header "Origin: https://untrusted.invalid" "$base_url/health/live")"
+          test "$status" = "403"
