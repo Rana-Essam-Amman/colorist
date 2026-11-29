@@ -42,6 +42,35 @@ describe("evaluateTechnicalRule", () => {
     });
   });
 
+  it("accepts the exact official Elgon Moda&Styling chart URL, including its version query", () => {
+    const chartRule: TechnicalRule<{ readonly fixture: true }> = {
+      ...baseRule,
+      evidence: {
+        ...baseRule.evidence,
+        sourceUrl: "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722"
+      }
+    };
+    expect(evaluateTechnicalRule(chartRule, baseContext)).toEqual({
+      executable: true,
+      reason: "MANUFACTURER_EVIDENCE"
+    });
+  });
+
+  it("rejects a different Shopify-hosted PDF even when it uses the approved CDN host", () => {
+    const unrelatedChart: TechnicalRule<{ readonly fixture: true }> = {
+      ...baseRule,
+      evidence: {
+        ...baseRule.evidence,
+        sourceUrl: "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/another-chart.pdf"
+      }
+    };
+    expect(evaluateTechnicalRule(unrelatedChart, baseContext)).toMatchObject({
+      executable: false,
+      reason: "MISSING_EVIDENCE",
+      detail: "manufacturer_source_not_official"
+    });
+  });
+
   it("does not assume Italian source evidence is automatically valid in Jordan", () => {
     expect(evaluateTechnicalRule(baseRule, {
       ...baseContext,
