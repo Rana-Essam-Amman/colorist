@@ -67,7 +67,10 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     if (!tenantIdPattern.test(tenantId) || !caseIdPattern.test(caseId)) {
       return context.json({ error: "invalid_resource_id" }, 400);
     }
-    if (!validStorageConfig(dependencies)) return storageDisabled(context);
+    const policyVersion = dependencies.consentPolicyVersion;
+    if (!dependencies.casesEnabled || !policyVersion) {
+      return context.json({ error: "case_storage_disabled" }, 503);
+    }
 
     const idempotencyKey = readIdempotencyKey(context.req.header("Idempotency-Key"));
     if (!idempotencyKey) return context.json({ error: "idempotency_key_required" }, 400);
