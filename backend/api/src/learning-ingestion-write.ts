@@ -7,7 +7,7 @@ import type {
 import { buildServerLearningCandidate } from "./learning-ingestion-candidate.js";
 
 const results: readonly LearningIngestionResult[] = [
-  "accepted", "withheld", "replayed_accepted", "replayed_withheld",
+  "accepted", "withheld", "awaiting_review", "replayed_accepted", "replayed_withheld",
   "replayed_withdrawn", "already_processed", "conflict", "not_found"
 ];
 
