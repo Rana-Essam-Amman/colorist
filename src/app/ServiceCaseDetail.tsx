@@ -1,5 +1,5 @@
 import type { StoredServiceCase } from "../lib/api/client.js";
-import { date, entries, grams, list, number, object, text } from "./service-case-detail-formatters.js";
+import { date, entries, grams, list, number, object, text, type JsonObject } from "./service-case-detail-formatters.js";
 
 export default function ServiceCaseDetail({
   record,
