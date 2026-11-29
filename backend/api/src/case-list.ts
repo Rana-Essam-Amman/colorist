@@ -20,6 +20,7 @@ interface CaseRow {
   actual_work: Record<string, unknown>;
   observed_result: Record<string, unknown>;
   created_at: Date | string;
+  created_at_cursor: string;
 }
 
 interface ConsentRow {
@@ -39,8 +40,9 @@ export function parseServiceCaseCursor(value: string): ServiceCaseCursor | null 
     if (separator < 1) return null;
     const createdAt = decoded.slice(0, separator);
     const id = decoded.slice(separator + 1);
-    const parsedDate = new Date(createdAt);
-    if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString() !== createdAt ||
+    const parsedDate = new Date(`${createdAt.slice(0, 23)}Z`);
+    if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$/.test(createdAt) ||
+        !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString() !== `${createdAt.slice(0, 23)}Z` ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
       return null;
     }
@@ -51,7 +53,7 @@ export function parseServiceCaseCursor(value: string): ServiceCaseCursor | null 
 }
 
 function encodeCursor(row: CaseRow): string {
-  return Buffer.from(`${new Date(row.created_at).toISOString()}|${row.id}`, "utf8").toString("base64url");
+  return Buffer.from(`${row.created_at_cursor}|${row.id}`, "utf8").toString("base64url");
 }
 
 export async function listServiceCases(
@@ -65,7 +67,8 @@ export async function listServiceCases(
   try {
     const result = await client.query<CaseRow>(
       `SELECT id::text, tenant_id::text, client_ref, service_key, schema_version,
-         case_version, diagnosis, planned_snapshot, actual_work, observed_result, created_at
+         case_version, diagnosis, planned_snapshot, actual_work, observed_result, created_at,
+         to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at_cursor
        FROM app.service_cases
        WHERE tenant_id = $1::uuid
          AND ($2::timestamptz IS NULL OR (created_at, id) < ($2::timestamptz, $3::uuid))
