@@ -93,7 +93,6 @@ export type OutcomeIssueCode =
   | "consent_metadata_missing"
   | "plan_identity_missing"
   | "plan_diagnosis_mismatch"
-  | "plan_sources_missing"
   | "actual_work_missing"
   | "actual_recording_metadata_missing"
   | "actual_application_order_duplicate"
@@ -117,7 +116,7 @@ export interface OutcomeIssue {
 }
 
 export interface ServiceOutcomeAssessment {
-  readonly status: "invalid" | "recordable" | "recordable_without_learning_consent" | "recordable_without_learning_assessment";
+  readonly status: "invalid" | "recordable" | "recordable_without_learning_consent" | "recordable_without_learning_assessment" | "recordable_without_learning_provenance";
   readonly issues: readonly OutcomeIssue[];
   readonly eligibleForSecondaryLearning: boolean;
   readonly formulaGenerationAllowed: false;
@@ -156,10 +155,6 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
   if (record.planned.diagnosisId !== record.diagnosisId) {
     addIssue(issues, "plan_diagnosis_mismatch", "planned.diagnosisId", "The planned snapshot must reference this exact diagnosis.");
   }
-  if (record.planned.sourceRuleIds.length === 0) {
-    addIssue(issues, "plan_sources_missing", "planned.sourceRuleIds", "Preserve the source-rule provenance used during professional review.");
-  }
-
   if (record.actual.zones.length === 0) {
     addIssue(issues, "actual_work_missing", "actual.zones", "Record what was actually performed, independently of the planned work.");
   }
@@ -228,7 +223,9 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
     record.consent.serviceRecord.status === "granted" &&
     record.consent.secondaryLearning.status === "granted" &&
     record.outcome !== null &&
-    record.outcome.professionalAssessment !== "notAssessed";
+    record.outcome.professionalAssessment !== "notAssessed" &&
+    record.planned.sourceRuleIds.length > 0 &&
+    record.planned.sourceRuleIds.every(hasText);
 
   return {
     status: invalid
@@ -237,7 +234,9 @@ export const assessServiceOutcome = (record: ServiceOutcomeRecord): ServiceOutco
         ? "recordable"
         : record.consent.secondaryLearning.status !== "granted"
           ? "recordable_without_learning_consent"
-          : "recordable_without_learning_assessment",
+          : record.outcome === null || record.outcome.professionalAssessment === "notAssessed"
+            ? "recordable_without_learning_assessment"
+            : "recordable_without_learning_provenance",
     issues,
     eligibleForSecondaryLearning,
     formulaGenerationAllowed: false,

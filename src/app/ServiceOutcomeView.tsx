@@ -134,9 +134,9 @@ export default function ServiceOutcomeView({
     });
     if (!opaqueReferencePattern.test(subjectRef) || !opaqueReferencePattern.test(recordedBy) ||
         !opaqueReferencePattern.test(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
-        sourceReferences.length === 0 || sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
+        sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
         !validZoneCodes) {
-      setConsentError("استخدمي مراجع مستعارة ثابتة من 8 إلى 120 حرفاً للزبونة والموظفة والخطة وكل قاعدة مصدرية؛ لا تكتبي أسماء أو بيانات تعريفية.");
+      setConsentError("استخدمي مراجع مستعارة صحيحة للزبونة والموظفة والخطة؛ وإذا أضفت مراجع قواعد فيجب أن تكون حقيقية وموثقة. لا تكتبي أسماء أو بيانات تعريفية.");
       setAssessment(null);
       return;
     }
@@ -223,7 +223,7 @@ export default function ServiceOutcomeView({
     <fieldset className="outcome-form-lock" style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }} disabled={validatedRecord !== null}>
       <div className="diagnosis-form">
         <section className="diagnosis-card">
-          <div className="diagnosis-card-heading"><span>01</span><div><h3>ربط الخدمة بالخطة</h3><p>استخدمي المعرّفات الحقيقية للخطة ومراجع قواعدها المعتمدة؛ لا تختلقي مراجع.</p></div></div>
+          <div className="diagnosis-card-heading"><span>01</span><div><h3>ربط الخدمة بالخطة</h3><p>أدخلي مراجع القواعد إذا كانت متاحة وموثقة؛ لا تختلقي مراجع. غيابها لا يمنع حفظ سجل الصالون، لكنه يستبعد الحالة من التعلّم العالمي.</p></div></div>
           <div className="diagnosis-fields">
             <label>نوع الخدمة<input readOnly value={diagnosis.service ? serviceLabels[diagnosis.service] : "لم تُحدد في التشخيص"} /></label>
             <label>مرجع التشخيص<input readOnly value={diagnosisId} /></label>
@@ -232,9 +232,9 @@ export default function ServiceOutcomeView({
             <label>مرجع الموظفة المستعار<input value={recordedBy} onChange={(event) => setRecordedBy(event.target.value)} placeholder="معرّف موظفة غير كاشف للهوية" /></label>
             <label>معرّف الخطة<input value={planId} onChange={(event) => setPlanId(event.target.value)} /></label>
             <label>إصدار الخطة<input value={planVersion} onChange={(event) => setPlanVersion(event.target.value)} placeholder="مثال: plan-v1" /></label>
-            <label>مراجع القواعد المصدرية<input value={sourceRuleIds} onChange={(event) => setSourceRuleIds(event.target.value)} placeholder="معرّف، معرّف (منفصلة بفاصلة)" /></label>
+            <label>مراجع القواعد المصدرية (اختيارية للتوثيق)<input value={sourceRuleIds} onChange={(event) => setSourceRuleIds(event.target.value)} placeholder="معرّف، معرّف (منفصلة بفاصلة)" /></label>
           </div>
-          <label className="diagnosis-notes">ملخص الخطة المعتمدة<textarea rows={2} value={planSummary} onChange={(event) => setPlanSummary(event.target.value)} /></label>
+          <label className="diagnosis-notes">ملخص الخطة<textarea rows={2} value={planSummary} onChange={(event) => setPlanSummary(event.target.value)} /></label>
         </section>
 
         <OutcomeZonesFields

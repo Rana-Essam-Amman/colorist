@@ -38,6 +38,8 @@ The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,tex
 
 The API runtime receives EXECUTE on this single SECURITY DEFINER function only. It receives no direct SELECT/INSERT/UPDATE/DELETE privilege on `learning.contributions` or `audit.ingestion_receipts`. The membership resolver receives no function grant.
 
+The server candidate builder also requires non-empty, non-blank source-rule references. A private case without that provenance remains recordable in the salon ledger but cannot produce a learning candidate; missing references are never synthesized.
+
 ## Pending review and retry behavior
 
 If all non-quality gates and the source record are valid but no professional quality review exists, ingestion returns `awaiting_review` without creating a receipt. After a professional review is recorded, the same idempotency key may be retried.

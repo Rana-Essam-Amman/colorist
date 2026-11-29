@@ -12,7 +12,9 @@ export function buildServerLearningCandidate(
 ): IngestionCandidatePayload | null {
   const record = mapIngestionCaseRecord(row, evidence);
   const authorization = mapTrustedLearningAuthorization(row, evidence);
-  if (!record || !authorization || assessServiceOutcome(record).status === "invalid") {
+  if (!record || !authorization || assessServiceOutcome(record).status === "invalid" ||
+      record.planned.sourceRuleIds.length === 0 ||
+      record.planned.sourceRuleIds.some((reference) => !reference.trim())) {
     return null;
   }
 
