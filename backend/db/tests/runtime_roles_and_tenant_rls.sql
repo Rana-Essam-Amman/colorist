@@ -7,13 +7,15 @@ BEGIN;
 
 INSERT INTO app.tenants (id, name, status) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Colorist Test Salon A', 'active'),
-  ('22222222-2222-4222-8222-222222222222', 'Colorist Test Salon B', 'active');
+  ('22222222-2222-4222-8222-222222222222', 'Colorist Test Salon B', 'active'),
+  ('33333333-3333-4333-8333-333333333333', 'Colorist Suspended Salon', 'suspended');
 
 INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUES
   ('11111111-1111-4111-8111-111111111111', 'principal-a', 'owner', 'active'),
   ('22222222-2222-4222-8222-222222222222', 'principal-b', 'owner', 'active'),
   ('11111111-1111-4111-8111-111111111111', 'principal-revoked', 'owner', 'revoked'),
-  ('11111111-1111-4111-8111-111111111111', 'principal-viewer', 'viewer', 'active');
+  ('11111111-1111-4111-8111-111111111111', 'principal-viewer', 'viewer', 'active'),
+  ('33333333-3333-4333-8333-333333333333', 'principal-suspended', 'owner', 'active');
 
 INSERT INTO app.service_cases (
   id, tenant_id, client_ref, service_key, schema_version,
@@ -22,7 +24,9 @@ INSERT INTO app.service_cases (
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111',
    'fixture-a', 'color', 1, '{}', '{}', '{}', '{}', 'principal-a'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '22222222-2222-4222-8222-222222222222',
-   'fixture-b', 'color', 1, '{}', '{}', '{}', '{}', 'principal-b');
+   'fixture-b', 'color', 1, '{}', '{}', '{}', '{}', 'principal-b'),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '33333333-3333-4333-8333-333333333333',
+   'fixture-suspended', 'color', 1, '{}', '{}', '{}', '{}', 'principal-suspended');
 
 DO $$
 DECLARE
@@ -103,6 +107,16 @@ BEGIN
     RAISE EXCEPTION 'revoked membership retained tenant access';
   END IF;
 END $$;
+
+-- An active membership must not bypass a suspended tenant status.
+SELECT set_config('app.tenant_id', '33333333-3333-4333-8333-333333333333', true);
+SELECT set_config('app.user_subject', 'principal-suspended', true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM app.service_cases) <> 0 THEN
+    RAISE EXCEPTION 'suspended tenant retained case access';
+  END IF;
+END $;
 
 -- Restore principal A and verify caller identity cannot be forged in inserted rows.
 SELECT set_config('app.user_subject', 'principal-a', true);
