@@ -89,9 +89,11 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
 }) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
+  const [diagnosisLocked, setDiagnosisLocked] = useState(false);
   const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
   const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
   const resetDiagnosis = () => {
+    setDiagnosisLocked(false);
     setDiagnosis(createEmptyDiagnosis());
     setDiagnosisId(crypto.randomUUID());
   };
@@ -113,11 +115,11 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
           setActive("consultation");
         }} />}
         {active === "learning" && <LearningView />}
-        <div hidden={active !== "consultation"}>
+        <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
-        </div>
+        </fieldset>
         <div hidden={active !== "services"}>
-          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} />
+          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
         {(active === "clients") && <PlaceholderView section={active} />}
