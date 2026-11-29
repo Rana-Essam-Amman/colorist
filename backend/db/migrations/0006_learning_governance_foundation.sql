@@ -111,7 +111,7 @@ RETURNS TABLE (
   jurisdiction_approval_decision text,
   jurisdiction_approval_version text,
   jurisdiction_approval_effective_at timestamptz,
-  jurisdiction_approval_recorded_at timestamptz,
+  jurisdiction_approval_recorded_at timestamptz
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
