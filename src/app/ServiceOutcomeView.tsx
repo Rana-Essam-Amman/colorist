@@ -136,7 +136,7 @@ export default function ServiceOutcomeView({
         !opaqueReferencePattern.test(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
         sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
         !validZoneCodes) {
-      setConsentError("استخدمي مراجع مستعارة ثابتة من 8 إلى 120 حرفاً للزبونة والموظفة والخطة وكل قاعدة مصدرية؛ لا تكتبي أسماء أو بيانات تعريفية.");
+      setConsentError("استخدمي مراجع مستعارة صحيحة للزبونة والموظفة والخطة؛ وإذا أضفت مراجع قواعد فيجب أن تكون حقيقية وموثقة. لا تكتبي أسماء أو بيانات تعريفية.");
       setAssessment(null);
       return;
     }
@@ -234,7 +234,7 @@ export default function ServiceOutcomeView({
             <label>إصدار الخطة<input value={planVersion} onChange={(event) => setPlanVersion(event.target.value)} placeholder="مثال: plan-v1" /></label>
             <label>مراجع القواعد المصدرية (اختيارية للتوثيق)<input value={sourceRuleIds} onChange={(event) => setSourceRuleIds(event.target.value)} placeholder="معرّف، معرّف (منفصلة بفاصلة)" /></label>
           </div>
-          <label className="diagnosis-notes">ملخص الخطة المعتمدة<textarea rows={2} value={planSummary} onChange={(event) => setPlanSummary(event.target.value)} /></label>
+          <label className="diagnosis-notes">ملخص الخطة<textarea rows={2} value={planSummary} onChange={(event) => setPlanSummary(event.target.value)} /></label>
         </section>
 
         <OutcomeZonesFields
