@@ -341,6 +341,20 @@ describe("Colorist API boundary", () => {
     expect(firstFingerprint).not.toBe(secondFingerprint);
   });
 
+  it("does not treat inherited object properties as catalog configuration", async () => {
+    const { app, createServiceCase } = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: {}
+    });
+    const response = await app.request(caseRequest({
+      ...caseInput,
+      serviceKey: "toString"
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "service_catalog_unconfigured" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
   it("rejects a client-supplied catalog version instead of trusting it", async () => {
     const { app, createServiceCase } = createTestApi({ casesEnabled: true });
     const response = await app.request(caseRequest({
