@@ -3,6 +3,7 @@ import { createApi } from "../../backend/api/src/app.js";
 import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
+import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -50,6 +51,8 @@ function createTestApi(options: {
   serviceCatalogVersions?: Readonly<Record<string, string>> | null;
   learningQualityReviewEnabled?: boolean;
   learningQualityReviewVersion?: string | null;
+  learningIngestionEnabled?: boolean;
+  learningIngestionPolicyVersion?: string | null;
 } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
@@ -99,6 +102,7 @@ function createTestApi(options: {
   const recordTenantLearningParticipation = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
   const recordTenantLearningJurisdiction = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
   const recordCaseLearningQualityReview = vi.fn(async (): Promise<LearningQualityReviewResult> => "created");
+  const ingestServiceCase = vi.fn(async (): Promise<LearningIngestionResult> => "accepted");
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -137,7 +141,7 @@ function createTestApi(options: {
     createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
-    recordCaseLearningQualityReview
+    recordCaseLearningQualityReview, ingestServiceCase
   };
 }
 
@@ -176,6 +180,9 @@ describe("Colorist API boundary", () => {
       recordTenantLearningParticipation: async () => "not_found",
       recordTenantLearningJurisdiction: async () => "not_found",
       recordCaseLearningQualityReview: async () => "not_found",
+      ingestServiceCase: async () => "not_found",
+      learningIngestionEnabled: false,
+      learningIngestionPolicyVersion: null,
       serviceCatalogVersions: {},
       learningQualityReviewEnabled: false,
       learningQualityReviewVersion: null,
@@ -516,6 +523,128 @@ describe("Colorist API boundary", () => {
     expect(replayed.status).toBe(200);
     expect(conflict.status).toBe(409);
     expect(missing.status).toBe(404);
+  });
+
+  it("keeps trusted learning ingestion disabled by default", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-01"
+        }
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "learning_ingestion_disabled" });
+    expect(ingestServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("requires governance, quality review, and case-storage gates before ingestion", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: false,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-02"
+        }
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(ingestServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("submits only tenant/case scope and idempotency to the trusted ingestion service", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-03"
+        }
+      }
+    );
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ status: "accepted" });
+    expect(ingestServiceCase).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseId, "learning-ingestion-key-03",
+      expect.stringMatching(/^[0-9a-f]{64}$/), "learning-ingestion-v1"
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("returns a generic withheld status without disclosing eligibility reasons", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    ingestServiceCase.mockResolvedValueOnce("withheld");
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-04"
+        }
+      }
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "withheld" });
+  });
+
+  it("maps ingestion conflicts, prior receipts, and withdrawn replay safely", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    const request = () => app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-05"
+        }
+      }
+    );
+    ingestServiceCase.mockResolvedValueOnce("conflict");
+    const conflict = await request();
+    ingestServiceCase.mockResolvedValueOnce("already_processed");
+    const alreadyProcessed = await request();
+    ingestServiceCase.mockResolvedValueOnce("replayed_withdrawn");
+    const withdrawn = await request();
+    expect(conflict.status).toBe(409);
+    expect(alreadyProcessed.status).toBe(409);
+    expect(await withdrawn.json()).toEqual({ status: "withdrawn" });
   });
 
   it("rejects direct-identifier fields from stored service payloads", async () => {
