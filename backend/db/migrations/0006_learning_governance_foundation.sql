@@ -4,6 +4,7 @@
 
 CREATE TABLE app.tenant_learning_participation_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_sequence bigint GENERATED ALWAYS AS IDENTITY UNIQUE NOT NULL,
   tenant_id uuid NOT NULL REFERENCES app.tenants(id) ON DELETE RESTRICT,
   decision text NOT NULL CHECK (decision IN ('granted', 'denied', 'revoked')),
   agreement_version text NOT NULL CHECK (agreement_version ~ '^[A-Za-z0-9._:-]{1,80}$'),
@@ -15,10 +16,11 @@ CREATE TABLE app.tenant_learning_participation_events (
   UNIQUE (tenant_id, idempotency_key_hash)
 );
 CREATE INDEX tenant_learning_participation_latest_idx
-  ON app.tenant_learning_participation_events (tenant_id, recorded_at DESC, id DESC);
+  ON app.tenant_learning_participation_events (tenant_id, event_sequence DESC);
 
 CREATE TABLE app.tenant_jurisdiction_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_sequence bigint GENERATED ALWAYS AS IDENTITY UNIQUE NOT NULL,
   tenant_id uuid NOT NULL REFERENCES app.tenants(id) ON DELETE RESTRICT,
   event_kind text NOT NULL CHECK (event_kind IN ('set', 'cleared')),
   jurisdiction_code text,
@@ -40,6 +42,7 @@ CREATE INDEX tenant_jurisdiction_latest_idx
 -- all application runtime roles.
 CREATE TABLE app.learning_jurisdiction_approval_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_sequence bigint GENERATED ALWAYS AS IDENTITY UNIQUE NOT NULL,
   jurisdiction_code text NOT NULL CHECK (jurisdiction_code ~ '^[A-Z]{2}$'),
   decision text NOT NULL CHECK (decision IN ('approved', 'suspended', 'revoked')),
   approval_version text NOT NULL CHECK (approval_version ~ '^[A-Za-z0-9._:-]{1,80}$'),
@@ -49,7 +52,7 @@ CREATE TABLE app.learning_jurisdiction_approval_events (
   UNIQUE (jurisdiction_code, approval_version)
 );
 CREATE INDEX learning_jurisdiction_approval_latest_idx
-  ON app.learning_jurisdiction_approval_events (jurisdiction_code, recorded_at DESC, id DESC);
+  ON app.learning_jurisdiction_approval_events (jurisdiction_code, event_sequence DESC);
 
 ALTER TABLE app.tenant_learning_participation_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.tenant_learning_participation_events FORCE ROW LEVEL SECURITY;
@@ -122,21 +125,21 @@ BEGIN
     SELECT event.decision, event.agreement_version, event.decided_at
     FROM app.tenant_learning_participation_events AS event
     WHERE event.tenant_id = p_tenant_id
-    ORDER BY event.recorded_at DESC, event.id DESC
+    ORDER BY event.event_sequence DESC
     LIMIT 1
   ),
   jurisdiction AS (
     SELECT event.jurisdiction_code
     FROM app.tenant_jurisdiction_events AS event
     WHERE event.tenant_id = p_tenant_id
-    ORDER BY event.recorded_at DESC, event.id DESC
+    ORDER BY event.event_sequence DESC
     LIMIT 1
   ),
   approval AS (
     SELECT event.decision, event.approval_version, event.effective_at, event.approval_reference
     FROM app.learning_jurisdiction_approval_events AS event
     WHERE event.jurisdiction_code = (SELECT jurisdiction.jurisdiction_code FROM jurisdiction)
-    ORDER BY event.recorded_at DESC, event.id DESC
+    ORDER BY event.event_sequence DESC
     LIMIT 1
   )
   SELECT participation.decision,
@@ -172,7 +175,7 @@ DECLARE
   v_key_hash text;
   v_existing_fingerprint text;
 BEGIN
-  IF p_decision NOT IN ('granted', 'denied', 'revoked')
+  IF p_decision IS NULL OR p_decision NOT IN ('granted', 'denied', 'revoked')
      OR p_agreement_version IS NULL
      OR p_agreement_version !~ '^[A-Za-z0-9._:-]{1,80}$'
      OR p_idempotency_key IS NULL
@@ -217,7 +220,7 @@ BEGIN
     decided_at, recorded_at, idempotency_key_hash, request_fingerprint
   ) VALUES (
     p_tenant_id, p_decision, p_agreement_version, v_subject,
-    transaction_timestamp(), transaction_timestamp(), v_key_hash, p_request_fingerprint
+    clock_timestamp(), clock_timestamp(), v_key_hash, p_request_fingerprint
   );
 
   INSERT INTO audit.events (
@@ -294,7 +297,7 @@ BEGIN
     recorded_at, idempotency_key_hash, request_fingerprint
   ) VALUES (
     p_tenant_id, v_event_kind, p_jurisdiction_code, v_subject,
-    transaction_timestamp(), v_key_hash, p_request_fingerprint
+    clock_timestamp(), v_key_hash, p_request_fingerprint
   );
 
   INSERT INTO audit.events (
