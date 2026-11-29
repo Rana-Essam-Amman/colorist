@@ -97,7 +97,12 @@ export async function listServiceCases(
     }
     const cases = pageRows.map((row) => mapStoredCase(
       row,
-      (byCase.get(row.id) ?? []).map(({ case_id: _caseId, ...consent }) => consent)
+      (byCase.get(row.id) ?? []).map((consent) => ({
+        scope: consent.scope,
+        decision: consent.decision,
+        policy_version: consent.policy_version,
+        decided_at: consent.decided_at
+      }))
     ));
     const lastRow = pageRows[pageRows.length - 1];
     await client.query("COMMIT");
