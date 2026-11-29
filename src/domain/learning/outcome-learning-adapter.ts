@@ -10,7 +10,7 @@ import type { LearningContribution } from "./descriptive-learning-engine.js";
  * consent, salon participation, jurisdiction, catalog and quality records.
  * Never accept this envelope or its approvals from a browser request.
  */
-export interface ApprovedLearningCase {
+export interface LearningIngestionCandidate {
   readonly record: ServiceOutcomeRecord;
   readonly authorization: TrustedLearningAuthorization;
 }
@@ -44,24 +44,24 @@ const mapTargetResult = (
  * the cohort. The result contains no case, tenant, client or staff identifiers.
  */
 export const buildLearningContributions = (
-  approvedCases: readonly ApprovedLearningCase[]
+  candidates: readonly LearningIngestionCandidate[]
 ): LearningContribution[] => {
   const contributions: LearningContribution[] = [];
 
-  for (const approved of approvedCases) {
-    const eligibility = assessTrustedLearningEligibility(approved.record, approved.authorization);
-    if (eligibility.status !== "eligible" || approved.record.outcome === null) continue;
+  for (const candidate of candidates) {
+    const eligibility = assessTrustedLearningEligibility(candidate.record, candidate.authorization);
+    if (eligibility.status !== "eligible" || candidate.record.outcome === null) continue;
 
     contributions.push({
-      contributionId: approved.record.recordId,
+      contributionId: candidate.record.recordId,
       eligibility: "eligible",
       jurisdictionCode: eligibility.jurisdictionCode,
-      service: approved.record.service,
+      service: candidate.record.service,
       catalogVersion: eligibility.catalogVersion,
       startingLevelBand: eligibility.startingLevelBand,
       observedAt: approved.record.outcome.observedAt,
-      targetResult: mapTargetResult(approved.record),
-      evenness: mapEvenness(approved.record)
+      targetResult: mapTargetResult(candidate.record),
+      evenness: mapEvenness(candidate.record)
     });
   }
 
