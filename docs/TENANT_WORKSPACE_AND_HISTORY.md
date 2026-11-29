@@ -8,7 +8,7 @@ The workspace header allows switching only among memberships returned by the aut
 
 ## Service history
 
-The history screen calls `GET /v1/tenants/{tenantId}/cases` with a page size of 20 and the opaque keyset cursor returned by the API. The frontend caps page size at 50, validates the response shape, does not cache the response, and clears the displayed page when the active tenant changes.
+The history screen calls `GET /v1/tenants/{tenantId}/cases` with a page size of 20 and the opaque keyset cursor returned by the API. The frontend caps page size at 50, validates the response shape and tenant identity, does not cache the response, and clears the displayed page when the active tenant changes. The server cursor preserves PostgreSQL timestamp microseconds as text so JavaScript millisecond date precision cannot skip rows between pages.
 
 The UI renders only the pseudonymous case reference, service key, timestamp, case version, and consent decisions. It does not expose raw diagnosis, notes, product usage or outcome payloads in the summary view.
 
