@@ -1,6 +1,6 @@
 # Persistent Tenant Learning Governance
 
-Status: migrations 0006–0007, gated tenant governance APIs, server-owned case catalog stamping, and a gated professional quality-review route are implemented in source. No frontend controls, live migration, API deployment, jurisdiction/catalog/staff-policy approval, or learning activation is included.
+Status: migrations 0006–0007, gated tenant governance APIs, server-owned case catalog stamping, and a gated professional quality-review route are implemented in source. PR #58 proposes migration 0008 and a default-off trusted ingestion route. No frontend controls, live migration, API deployment, jurisdiction/catalog/staff-policy approval, or learning activation is included.
 
 ## Purpose
 
@@ -87,6 +87,14 @@ Case creation now resolves each service key through the server-only `COLORIST_SE
 
 The quality-review route accepts only an exact one-field decision body and a required idempotency key. The review version is supplied by server configuration, and the migration 0007 database function remains authoritative for active membership, role, observed-outcome presence, timestamp validity, and append-only persistence. The feature gate is off by default.
 
+## Trusted learning ingestion (proposed PR #58)
+
+Migration 0008 and `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion` implement the next server-owned boundary. The caller supplies only the tenant/case path and an idempotency key; any request body is rejected. The API builds a minimized candidate from the stored case and current evidence, while the database function independently rechecks current consent, salon participation, jurisdiction, legal approval, staff governance, exact catalog approval, quality review, and tenant membership.
+
+The database persists at most one contribution per case. Missing professional review remains retryable without a receipt; other missing or invalid gates create a withheld receipt and cannot be backfilled by later approvals. Accepted contributions are withdrawn transactionally when relevant consent or governance evidence changes. Contribution IDs are newly generated rather than copied from case IDs, and timestamps are reduced to the observed month bucket.
+
+The ingestion route requires case storage, governance, quality-review, and ingestion gates; all remain disabled by default. Runtime has no direct learning-table or ingestion-receipt access. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md) for the full contract and withdrawal rules.
+
 ## Not included
 
 - Frontend controls or client-side governance decisions.
@@ -99,7 +107,7 @@ The quality-review route accepts only an exact one-field decision body and a req
 
 ## Verification
 
-The CI migration suite applies migrations 0001–0007 to disposable PostgreSQL 17 and checks:
+The CI migration suite applies migrations 0001–0008 to disposable PostgreSQL 17 and checks:
 - RLS is forced with no direct policies;
 - no runtime/resolver table grants;
 - only the intended runtime function grants exist;

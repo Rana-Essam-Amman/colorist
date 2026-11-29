@@ -4,6 +4,7 @@ import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
 import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
 import type { LearningQualityReviewDecision, LearningQualityReviewResult } from "./learning-quality-review-contracts.js";
+import type { LearningIngestionResult } from "./learning-ingestion-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
@@ -36,6 +37,10 @@ export interface ApiDependencies {
     subject: string, tenantId: string, jurisdictionCode: string | null,
     idempotencyKey: string, fingerprint: string
   ): Promise<GovernanceWriteResult>;
+  ingestServiceCase(
+    subject: string, tenantId: string, caseId: string, idempotencyKey: string,
+    fingerprint: string, policyVersion: string
+  ): Promise<LearningIngestionResult>;
   recordCaseLearningQualityReview(
     subject: string, tenantId: string, caseId: string, decision: LearningQualityReviewDecision,
     reviewVersion: string, idempotencyKey: string, fingerprint: string
@@ -43,6 +48,8 @@ export interface ApiDependencies {
   serviceCatalogVersions: Readonly<Record<string, string>> | null;
   learningQualityReviewEnabled: boolean;
   learningQualityReviewVersion: string | null;
+  learningIngestionEnabled: boolean;
+  learningIngestionPolicyVersion: string | null;
   learningGovernanceEnabled: boolean;
   learningParticipationAgreementVersion: string | null;
   casesEnabled: boolean;
