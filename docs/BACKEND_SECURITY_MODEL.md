@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0007 are merged to `main` but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; PR #57 adds server-owned catalog stamping and a separately gated professional quality-review route. `COLORIST_LEARNING_GOVERNANCE_ENABLED` and `COLORIST_LEARNING_QUALITY_REVIEW_ENABLED` remain false by default; agreement/review versions and catalog mappings are unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0007 are merged to `main` but remain unapplied to the live database pending explicit operator approval. PR #58 proposes migration 0008 and a default-off trusted learning ingestion route; it is not yet merged or applied live. PR #55 adds gated tenant learning governance API routes; PR #57 adds server-owned catalog stamping and a separately gated professional quality-review route. `COLORIST_LEARNING_GOVERNANCE_ENABLED` and `COLORIST_LEARNING_QUALITY_REVIEW_ENABLED` remain false by default; agreement/review versions and catalog mappings are unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -24,6 +24,16 @@ The independent Neon project `colorist-global-hub` is in Frankfurt and migration
 - API operations use one database transaction per request. Session-level tenant context is prohibited.
 - Consent and audit records are append-only at the privilege layer. Runtime grants do not include UPDATE or DELETE. Migration 0006 adds append-only salon learning participation and tenant jurisdiction event histories; direct runtime table access is denied and writes are available only through narrowly scoped SECURITY DEFINER functions that re-check active owner/admin membership.
 - Learning contributions have RLS enabled, no policies, and no application runtime grants.
+
+## Trusted learning ingestion boundary (proposed PR #58)
+
+Migration 0008 introduces one SECURITY DEFINER ingestion function. The API runtime receives EXECUTE on that function only; it receives no direct learning contribution or ingestion receipt table privileges. The membership resolver receives no execute grant. The function pins its search path, checks active tenant membership and transaction-local identity/tenant context, and rechecks all current evidence before writing.
+
+The endpoint accepts only tenant/case path parameters and an idempotency key. It rejects a request body. The server builds a seven-field minimized candidate from persisted case data; no client-supplied consent, jurisdiction, approval, quality review, or contribution fields are accepted. Database-side checks remain authoritative and serialize ingestion against consent/governance changes.
+
+At most one contribution is stored per case. A missing quality review is retryable without consuming a receipt only when all other evidence and source data are valid. Missing/denied/revoked/late non-quality evidence is withheld and cannot be historically backfilled. Accepted contributions are deleted transactionally when consent or governance changes invalidate them, while the restricted receipt retains minimal withdrawal metadata.
+
+Contribution IDs are independent random UUIDs; contribution timestamps are reduced to a UTC month bucket. Raw notes, photos, photo references, product codes, grams, developer labels, case/client/staff identifiers, and exact event timestamps do not enter the learning contribution. The route and migration remain source-only, with gates disabled by default. No live migration or deployment is included. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
 
 ## Identity provider
 
