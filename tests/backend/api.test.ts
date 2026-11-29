@@ -245,6 +245,14 @@ describe("Colorist API boundary", () => {
     expect(createServiceCase).not.toHaveBeenCalled();
   });
 
+  it("rejects email addresses embedded in free-text service payloads", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const body = { ...caseInput, diagnosis: { note: "Contact: client@example.com" } };
+    const response = await app.request(caseRequest(body));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
   it("requires a scoped idempotency key for case creation", async () => {
     const { app, createServiceCase } = createTestApi({ casesEnabled: true });
     const response = await app.request(caseRequest(caseInput, { "Idempotency-Key": "short" }));
