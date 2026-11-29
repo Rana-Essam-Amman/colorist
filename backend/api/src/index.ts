@@ -3,13 +3,10 @@ import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createNeonAuthVerifier } from "./auth.js";
-import {
-  appendConsentEvent,
-  createServiceCase,
-  getServiceCase,
-  resolveMemberships,
-  resolveTenantMembership
-} from "./database.js";
+import { resolveMemberships, resolveTenantMembership } from "./database.js";
+import { createServiceCase } from "./case-write.js";
+import { getServiceCase } from "./case-read.js";
+import { appendConsentEvent } from "./consent-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
