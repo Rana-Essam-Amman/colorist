@@ -93,7 +93,7 @@ function TenantWorkspace({ user, api, onSignOut }: {
     </section></main>;
   }
 
-  return <App user={user} tenant={selectedTenant} api={api} onTenantChange={setSelectedTenantId} onSignOut={onSignOut} />;
+  return <App key={selectedTenant.tenantId} user={user} tenant={selectedTenant} api={api} onTenantChange={setSelectedTenantId} onSignOut={onSignOut} />;
 }
 
 function roleLabel(role: string): string {
