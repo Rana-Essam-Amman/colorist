@@ -1,5 +1,5 @@
--- Integration regression tests for migrations 0001-0004.
--- Run after applying all four migrations to an empty PostgreSQL 17 database:
+-- Integration regression tests for migrations 0001-0005.
+-- Run after applying all five migrations to an empty PostgreSQL 17 database:
 -- psql -v ON_ERROR_STOP=1 -f backend/db/tests/runtime_roles_and_tenant_rls.sql
 -- All fixtures are rolled back; this script never leaves test rows behind.
 
@@ -34,6 +34,11 @@ DECLARE
   contribution_policy_count integer;
   contribution_rls boolean;
   contribution_force_rls boolean;
+  retention_policy_count integer;
+  retention_rls boolean;
+  retention_force_rls boolean;
+  retention_function_security_definer boolean;
+  retention_function_config text[];
 BEGIN
   SELECT rolcanlogin, rolinherit, rolbypassrls
     INTO runtime_role
@@ -53,6 +58,35 @@ BEGIN
 
   IF NOT contribution_rls OR NOT contribution_force_rls OR contribution_policy_count <> 0 THEN
     RAISE EXCEPTION 'learning contributions must have forced RLS and no policies';
+  END IF;
+
+  SELECT relrowsecurity, relforcerowsecurity
+    INTO retention_rls, retention_force_rls
+    FROM pg_class WHERE oid = 'audit.retention_tombstones'::regclass;
+  SELECT count(*) INTO retention_policy_count
+    FROM pg_policies
+    WHERE schemaname = 'audit' AND tablename = 'retention_tombstones';
+  SELECT prosecdef, proconfig
+    INTO retention_function_security_definer, retention_function_config
+    FROM pg_proc
+    WHERE oid = 'app.delete_service_case_for_retention(uuid,uuid,text,text)'::regprocedure;
+
+  IF NOT retention_rls OR NOT retention_force_rls OR retention_policy_count <> 1
+     OR NOT retention_function_security_definer
+     OR NOT (retention_function_config @> ARRAY['search_path=pg_catalog']) THEN
+    RAISE EXCEPTION 'retention tombstones or constrained security-definer function are not hardened';
+  END IF;
+
+  IF NOT has_table_privilege('colorist_api_runtime', 'audit.retention_tombstones', 'SELECT')
+     OR has_table_privilege('colorist_api_runtime', 'audit.retention_tombstones', 'INSERT')
+     OR has_table_privilege('colorist_api_runtime', 'audit.retention_tombstones', 'UPDATE')
+     OR has_table_privilege('colorist_api_runtime', 'audit.retention_tombstones', 'DELETE')
+     OR NOT has_function_privilege(
+       'colorist_api_runtime',
+       'app.delete_service_case_for_retention(uuid,uuid,text,text)',
+       'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'runtime retention access must be read-only plus one constrained function';
   END IF;
 
   IF has_table_privilege('colorist_api_runtime', 'app.service_cases', 'UPDATE')
