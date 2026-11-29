@@ -113,3 +113,8 @@ Initial tenant creation is not exposed as a public endpoint. A database operator
 - Never log request bodies, raw notes, tokens, cookies, connection strings, or client identifiers.
 
 No production data endpoint is enabled by this change.
+
+
+## Trusted learning ingestion status
+
+The domain-level eligibility contract is implemented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. The endpoint `POST /v1/learning/contributions:ingest` remains planned and is not implemented. The browser cannot submit contributions. The API runtime has no access to `learning.contributions` or `audit.ingestion_receipts`; do not grant it broad access. A future ingestion implementation must load current consent and salon participation from the database, enforce jurisdiction and catalog approval, validate quality server-side, write contribution plus idempotency receipt atomically through a narrowly scoped server-only capability, and remain independently disabled until legal/privacy approval.

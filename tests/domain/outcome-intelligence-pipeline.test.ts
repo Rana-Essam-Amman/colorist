@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-outcome.js";
 import { buildOutcomeIntelligence } from "../../src/domain/learning/outcome-intelligence-pipeline.js";
-import type { ApprovedLearningCase } from "../../src/domain/learning/outcome-learning-adapter.js";
+import type { LearningIngestionCandidate } from "../../src/domain/learning/outcome-learning-adapter.js";
 
 const grant = (status: "granted" | "denied" | "revoked") => ({
   status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
 } as const);
 
-const makeCase = (index: number): ApprovedLearningCase => {
+const makeCase = (index: number): LearningIngestionCandidate => {
   const record: ServiceOutcomeRecord = {
     schemaVersion: 1,
     recordId: `private-record-${index}`,
@@ -59,13 +59,41 @@ const makeCase = (index: number): ApprovedLearningCase => {
   };
   return {
     record,
-    catalogVersion: "moda-styling-it-v1",
-    startingLevelBand: "4-6",
-    qualityApproved: true
+    authorization: {
+      salonParticipation: {
+        decision: "granted" as const, version: "salon-agreement-v1",
+        decidedAt: "2026-11-28T11:00:00.000Z"
+      },
+      clientConsent: {
+        salonRecord: {
+          decision: "granted" as const, version: "privacy-v1",
+          decidedAt: "2026-11-28T11:00:00.000Z"
+        },
+        secondaryLearning: {
+          decision: "granted" as const, version: "privacy-v1",
+          decidedAt: "2026-11-28T11:00:00.000Z"
+        }
+      },
+      jurisdiction: {
+        status: "approved" as const, version: "transfer-v1",
+        approvedAt: "2026-11-27T11:00:00.000Z", jurisdictionCode: "JO"
+      },
+      staffGovernance: {
+        status: "approved" as const, version: "staff-governance-v1",
+        approvedAt: "2026-11-27T11:00:00.000Z"
+      },
+      catalog: {
+        status: "approved" as const, version: "catalog-review-v1",
+        approvedAt: "2026-11-27T11:00:00.000Z", catalogVersion: "moda-styling-it-v1"
+      },
+      quality: { status: "approved" as const, reviewedAt: "2026-11-28T15:00:00.000Z" },
+      startingLevelBand: "4-6" as const
+    }
   };
 };
 
 const query = {
+  jurisdictionCode: "JO",
   service: "fullColor",
   catalogVersion: "moda-styling-it-v1",
   startingLevelBand: "4-6"
@@ -100,18 +128,49 @@ describe("outcome intelligence pipeline", () => {
       eligible,
       {
         ...denied,
-        record: {
-          ...denied.record,
-          consent: { ...denied.record.consent, secondaryLearning: grant("revoked") }
+        authorization: {
+          ...denied.authorization,
+          clientConsent: {
+            ...denied.authorization.clientConsent,
+            secondaryLearning: {
+              decision: "revoked" as const,
+              version: "privacy-v1",
+              decidedAt: "2026-11-28T11:00:00.000Z"
+            }
+          }
         }
       },
-      { ...rejected, qualityApproved: false },
+      {
+        ...rejected,
+        authorization: {
+          ...rejected.authorization,
+          quality: { status: "blocked" as const, reviewedAt: "2026-11-28T15:00:00.000Z" }
+        }
+      },
       ...Array.from({ length: 18 }, (_, index) => makeCase(index + 4))
     ];
     const result = buildOutcomeIntelligence(cases, query);
     expect(result.inputCaseCount).toBe(21);
     expect(result.eligibleContributionCount).toBe(19);
     expect(result.assessment.status).toBe("insufficient_evidence");
+  });
+
+  it("does not combine cases from different jurisdictions into one cohort", () => {
+    const cases = Array.from({ length: 20 }, (_, index) => {
+      const item = makeCase(index);
+      if (index !== 19) return item;
+      return {
+        ...item,
+        authorization: {
+          ...item.authorization,
+          jurisdiction: { ...item.authorization.jurisdiction, jurisdictionCode: "SA" }
+        }
+      };
+    });
+    const result = buildOutcomeIntelligence(cases, query);
+    expect(result.eligibleContributionCount).toBe(20);
+    expect(result.assessment.status).toBe("insufficient_evidence");
+    expect(result.assessment.insight).toBeNull();
   });
 
   it("does not expose raw record, subject, staff, product, or note data in the insight", () => {

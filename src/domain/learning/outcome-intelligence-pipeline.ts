@@ -5,13 +5,13 @@ import type {
 import { assessDescriptiveLearningInsight } from "./descriptive-learning-engine.js";
 import {
   buildLearningContributions,
-  type ApprovedLearningCase
+  type LearningIngestionCandidate
 } from "./outcome-learning-adapter.js";
 
 /**
- * Runs the complete in-process outcome -> minimized contribution -> aggregate
- * insight path. The caller must provide cases only after trusted server-side
- * authorization, consent re-check, jurisdiction and quality review.
+ * Runs the in-process outcome -> minimized contribution -> aggregate insight
+ * path. Candidate authorization must be assembled from trusted server-side
+ * consent, participation, jurisdiction, catalog and quality records.
  *
  * This is an orchestration boundary, not an ingestion endpoint or persistence
  * layer. Never call it with browser-supplied approval metadata.
@@ -26,12 +26,12 @@ export interface OutcomeIntelligencePipelineResult {
 }
 
 export const buildOutcomeIntelligence = (
-  approvedCases: readonly ApprovedLearningCase[],
+  candidates: readonly LearningIngestionCandidate[],
   query: LearningInsightQuery
 ): OutcomeIntelligencePipelineResult => {
-  const contributions = buildLearningContributions(approvedCases);
+  const contributions = buildLearningContributions(candidates);
   return {
-    inputCaseCount: approvedCases.length,
+    inputCaseCount: candidates.length,
     eligibleContributionCount: contributions.length,
     assessment: assessDescriptiveLearningInsight(contributions, query),
     formulaGenerationAllowed: false,

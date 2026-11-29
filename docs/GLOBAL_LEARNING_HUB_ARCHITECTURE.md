@@ -179,3 +179,13 @@ No backend vendor or region is selected by this document. Supabase is one candid
 7. Build aggregate descriptive insights only after enough valid, opted-in cases exist.
 
 Until these gates are satisfied, the application must present global learning as a future capability and must not imply that user data is already being pooled or that the system is learning across salons.
+
+
+## Implementation status — trusted eligibility evaluator
+
+The domain-level trusted eligibility evaluator is implemented in `src/domain/learning/trusted-learning-eligibility.ts` and documented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. It requires current case-scoped consent, pre-existing salon participation, approved jurisdiction and staff-governance decisions, approved catalog provenance, and professional quality review. It rejects later opt-ins for historical cases and excludes photography. Descriptive cohorts now include an exact jurisdiction dimension.
+
+This is not a trusted ingestion service. No tenant participation records, jurisdiction approvals, database ingestion function, contribution writes, ingestion receipts, or global insight endpoint are implemented. The runtime remains denied access to the learning schema and ingestion receipts. The current Elgon catalog is still in review. Do not claim global learning is active.
+
+
+Initial contribution time is minimized to a calendar-month bucket; exact observation timestamps are not part of the learning contribution or insight period range.

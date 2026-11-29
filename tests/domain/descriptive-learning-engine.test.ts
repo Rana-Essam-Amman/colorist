@@ -6,6 +6,7 @@ import {
 } from "../../src/domain/learning/descriptive-learning-engine.js";
 
 const query: LearningInsightQuery = {
+  jurisdictionCode: "JO",
   service: "fullColor",
   catalogVersion: "moda-styling-it-v1",
   startingLevelBand: "4-6"
@@ -14,10 +15,11 @@ const query: LearningInsightQuery = {
 const contribution = (index: number, patch: Partial<LearningContribution> = {}): LearningContribution => ({
   contributionId: `opaque-${index}`,
   eligibility: "eligible",
+  jurisdictionCode: "JO",
   service: "fullColor",
   catalogVersion: "moda-styling-it-v1",
   startingLevelBand: "4-6",
-  observedAt: `2026-11-${String((index % 28) + 1).padStart(2, "0")}T12:00:00.000Z`,
+  observedMonth: `2026-${String(11 + Math.floor(index / 20)).padStart(2, "0")}`,
   targetResult: index % 3 === 0 ? "metTarget" : "partiallyMetTarget",
   evenness: index % 2 === 0 ? "even" : "slightlyUneven",
   ...patch
@@ -66,6 +68,13 @@ describe("descriptive learning engine", () => {
     expect(assessDescriptiveLearningInsight(records, query).status).toBe("insufficient_evidence");
   });
 
+  it("does not mix contributions from different jurisdictions", () => {
+    const records = Array.from({ length: 20 }, (_, index) =>
+      contribution(index, index === 19 ? { jurisdictionCode: "SA" } : {})
+    );
+    expect(assessDescriptiveLearningInsight(records, query).status).toBe("insufficient_evidence");
+  });
+
   it("excludes every occurrence of a duplicated contribution identifier", () => {
     const records = Array.from({ length: 20 }, (_, index) => contribution(index));
     records[19] = contribution(0);
@@ -80,6 +89,7 @@ describe("descriptive learning engine", () => {
     expect(result.insight?.missingTargetResultCount).toBe(20);
     expect(result.insight?.missingEvennessCount).toBe(20);
     expect(result.insight?.targetResultCounts.metTarget).toBe(0);
+    expect(result.insight?.observedPeriodRange).toEqual({ fromMonth: "2026-11", toMonth: "2026-11" });
   });
 
   it("does not expose contribution identifiers or permit chemical decisions", () => {

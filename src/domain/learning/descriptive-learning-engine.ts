@@ -16,15 +16,17 @@ export type ObservedEvenness = "even" | "slightlyUneven" | "uneven" | "notAssess
 export interface LearningContribution {
   readonly contributionId: string;
   readonly eligibility: LearningEligibility;
+  readonly jurisdictionCode: string;
   readonly service: ServiceType;
   readonly catalogVersion: string;
   readonly startingLevelBand: StartingLevelBand;
-  readonly observedAt: string;
+  readonly observedMonth: string;
   readonly targetResult: ObservedTargetResult | null;
   readonly evenness: ObservedEvenness | null;
 }
 
 export interface LearningInsightQuery {
+  readonly jurisdictionCode: string;
   readonly service: ServiceType;
   readonly catalogVersion: string;
   readonly startingLevelBand: StartingLevelBand;
@@ -48,7 +50,7 @@ export interface DescriptiveLearningInsight {
   readonly status: "descriptive_only";
   readonly sampleSize: number;
   readonly population: LearningInsightQuery;
-  readonly observedDateRange: { readonly from: string; readonly to: string };
+  readonly observedPeriodRange: { readonly fromMonth: string; readonly toMonth: string };
   readonly targetResultCounts: OutcomeDistribution;
   readonly evennessCounts: EvennessDistribution;
   readonly missingTargetResultCount: number;
@@ -69,7 +71,7 @@ export interface LearningInsightAssessment {
   readonly formulaRuleMutationAllowed: false;
 }
 
-const isValidDate = (value: string): boolean => Number.isFinite(Date.parse(value));
+const isValidObservedMonth = (value: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 const hasText = (value: string): boolean => value.trim().length > 0;
 const isService = (value: string): value is ServiceType =>
   (SERVICE_TYPES as readonly string[]).includes(value);
@@ -78,11 +80,12 @@ const isStartingLevelBand = (value: string): value is StartingLevelBand =>
 
 const isContributionValid = (item: LearningContribution): boolean =>
   hasText(item.contributionId) &&
+  /^[A-Z]{2}$/.test(item.jurisdictionCode) &&
   item.eligibility === "eligible" &&
   isService(item.service) &&
   isStartingLevelBand(item.startingLevelBand) &&
   hasText(item.catalogVersion) &&
-  isValidDate(item.observedAt) &&
+  isValidObservedMonth(item.observedMonth) &&
   (item.targetResult === null ||
     ["metTarget", "partiallyMetTarget", "missedTarget", "notAssessed"].includes(item.targetResult)) &&
   (item.evenness === null ||
@@ -115,7 +118,7 @@ export const assessDescriptiveLearningInsight = (
   contributions: readonly LearningContribution[],
   query: LearningInsightQuery
 ): LearningInsightAssessment => {
-  if (!isService(query.service) || !hasText(query.catalogVersion) || !isStartingLevelBand(query.startingLevelBand)) {
+  if (!/^[A-Z]{2}$/.test(query.jurisdictionCode) || !isService(query.service) || !hasText(query.catalogVersion) || !isStartingLevelBand(query.startingLevelBand)) {
     return {
       status: "insufficient_evidence",
       reason: "minimum_cohort_not_met",
@@ -139,6 +142,7 @@ export const assessDescriptiveLearningInsight = (
   const eligible = contributions.filter((item) =>
     !duplicateIds.has(item.contributionId) &&
     isContributionValid(item) &&
+    item.jurisdictionCode === query.jurisdictionCode &&
     item.service === query.service &&
     item.catalogVersion === query.catalogVersion &&
     item.startingLevelBand === query.startingLevelBand
@@ -170,10 +174,10 @@ export const assessDescriptiveLearningInsight = (
     else evennessCounts[item.evenness] += 1;
   }
 
-  const sortedDates = eligible.map((item) => Date.parse(item.observedAt)).sort((left, right) => left - right);
-  const firstObservedAt = sortedDates[0];
-  const lastObservedAt = sortedDates[sortedDates.length - 1];
-  if (firstObservedAt === undefined || lastObservedAt === undefined) {
+  const sortedMonths = eligible.map((item) => item.observedMonth).sort();
+  const firstObservedMonth = sortedMonths[0];
+  const lastObservedMonth = sortedMonths[sortedMonths.length - 1];
+  if (firstObservedMonth === undefined || lastObservedMonth === undefined) {
     return {
       status: "insufficient_evidence",
       reason: "minimum_cohort_not_met",
@@ -189,9 +193,9 @@ export const assessDescriptiveLearningInsight = (
     status: "descriptive_only",
     sampleSize: eligible.length,
     population: query,
-    observedDateRange: {
-      from: new Date(firstObservedAt).toISOString().slice(0, 10),
-      to: new Date(lastObservedAt).toISOString().slice(0, 10)
+    observedPeriodRange: {
+      fromMonth: firstObservedMonth,
+      toMonth: lastObservedMonth
     },
     targetResultCounts,
     evennessCounts,
@@ -199,7 +203,8 @@ export const assessDescriptiveLearningInsight = (
     missingEvennessCount,
     limitations: [
       "Describes recorded outcomes; it does not establish causation.",
-      "Applies only to the exact service, catalog version, and starting-level band shown.",
+      "Applies only to the exact jurisdiction, service, catalog version, and starting-level band shown.",
+      "Observation time is reduced to calendar-month buckets; exact timestamps are not part of the contribution.",
       "Does not authorize or recommend a formula, developer, corrector, ratio, or processing time.",
       "The cohort threshold alone does not guarantee anonymity."
     ],
