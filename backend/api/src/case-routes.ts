@@ -46,7 +46,10 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     if (!tenantIdPattern.test(tenantId) || !caseIdPattern.test(caseId)) {
       return context.json({ error: "invalid_resource_id" }, 400);
     }
-    if (!validStorageConfig(dependencies)) return storageDisabled(context);
+    const policyVersion = dependencies.consentPolicyVersion;
+    if (!dependencies.casesEnabled || !policyVersion) {
+      return context.json({ error: "case_storage_disabled" }, 503);
+    }
     try {
       const record = await dependencies.getServiceCase(principal.subject, tenantId, caseId);
       context.header("Cache-Control", "no-store");
