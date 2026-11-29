@@ -316,7 +316,7 @@ BEGIN
 
   v_key_hash := encode(sha256(convert_to(p_idempotency_key, 'UTF8')), 'hex');
   PERFORM pg_advisory_xact_lock(
-    hashtextextended(p_tenant_id::text || ':learning-quality:' || p_case_id::text, 0)
+    hashtextextended(p_tenant_id::text || ':learning-quality:' || v_key_hash, 0)
   );
 
   SELECT event.request_fingerprint INTO v_existing_fingerprint
