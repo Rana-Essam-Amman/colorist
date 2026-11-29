@@ -157,13 +157,13 @@ INSERT INTO app.case_consent_events (
   'salon_record', 'granted', 'test-v1', 'principal-a',
   now(), 'test-consent-key-0001'
 );
-DO $
+DO $$
 BEGIN
   IF (SELECT capture_method FROM app.case_consent_events
       WHERE id = 'ffffffff-ffff-4fff-8fff-ffffffffffff') <> 'staff_attested' THEN
     RAISE EXCEPTION 'consent capture provenance must default to staff_attested';
   END IF;
-END $;
+END $$;
 
 
 DO $$
