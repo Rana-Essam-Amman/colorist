@@ -9,10 +9,10 @@ import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
 import { appendConsentEvent } from "./consent-write.js";
 import { deleteServiceCaseForRetention } from "./retention-deletion.js";
+import { readTenantLearningGovernance } from "./learning-governance-read.js";
 import {
-  readTenantLearningGovernance, recordTenantLearningParticipation,
-  recordTenantLearningJurisdiction
-} from "./learning-governance.js";
+  recordTenantLearningParticipation, recordTenantLearningJurisdiction
+} from "./learning-governance-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
