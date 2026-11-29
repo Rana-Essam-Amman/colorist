@@ -6,9 +6,9 @@ The React application uses the official `@neon/auth` client with the
 `BetterAuthReactAdapter`. The client is pinned to `0.8.2`; do not use
 the deprecated `@neondatabase/auth` package.
 
-The browser obtains a short-lived JWT through the SDK's `token()` method
-(`data.token`) and passes it to the existing fail-closed Colorist API client.
-The React adapter explicitly includes credentials for cross-origin auth requests. Do not
+The browser uses Neon Auth's typed JWT bridge (`createInternalNeonAuth().getJWTToken()`)
+and passes a fresh token to the existing fail-closed Colorist API client. The
+React adapter explicitly includes credentials for cross-origin auth requests. Do not
 use the session cookie identifier as an API bearer token, read cookies
 manually, persist tokens in local storage, or add database credentials to
 Vite environment variables.
@@ -44,8 +44,9 @@ the only approved development origin until the domain is selected.
 The current Neon Auth branch requires email verification at sign-up and uses
 one-time verification codes (`email_verification_method: otp`). The UI
 therefore submits the six-digit code through
-`authClient.emailOtp.verifyEmail()` and supports resending it through
-`authClient.emailOtp.sendVerificationOtp()`. Codes are time-limited and
+the Better Auth email-OTP endpoints through the SDK client's typed `$fetch`
+transport (`/email-otp/verify-email` and `/email-otp/send-verification-otp`).
+Codes are time-limited and
 rate-limited by Neon Auth. The configured shared Neon email sender is suitable
 for development only; configure a dedicated SMTP provider before production
 onboarding.
