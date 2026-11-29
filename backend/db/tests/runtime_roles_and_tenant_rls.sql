@@ -71,11 +71,13 @@ DO $$
 DECLARE
   visible_cases integer;
   visible_tenants integer;
+  visible_memberships integer;
 BEGIN
   SELECT count(*) INTO visible_cases FROM app.service_cases;
   SELECT count(*) INTO visible_tenants FROM app.tenants;
-  IF visible_cases <> 1 OR visible_tenants <> 1 THEN
-    RAISE EXCEPTION 'principal A should see exactly its own tenant and case';
+  SELECT count(*) INTO visible_memberships FROM app.tenant_memberships;
+  IF visible_cases <> 1 OR visible_tenants <> 1 OR visible_memberships <> 1 THEN
+    RAISE EXCEPTION 'principal A should see exactly its own tenant, membership, and case';
   END IF;
 END $$;
 
@@ -84,7 +86,8 @@ SELECT set_config('app.tenant_id', '22222222-2222-4222-8222-222222222222', true)
 DO $$
 BEGIN
   IF (SELECT count(*) FROM app.service_cases) <> 0
-     OR (SELECT count(*) FROM app.tenants) <> 0 THEN
+     OR (SELECT count(*) FROM app.tenants) <> 0
+     OR (SELECT count(*) FROM app.tenant_memberships) <> 0 THEN
     RAISE EXCEPTION 'forged tenant context leaked cross-tenant rows';
   END IF;
 END $$;
