@@ -367,4 +367,29 @@ describe("Colorist API client", () => {
     )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
 
+
+  it("rejects a detail response with a different case ID", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: {
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        tenantId: "11111111-1111-4111-8111-111111111111",
+        clientRef: "client-ref-000001",
+        serviceKey: "fullColor",
+        schemaVersion: 1,
+        caseVersion: 1,
+        diagnosis: {},
+        plannedSnapshot: {},
+        actualWork: {},
+        observedResult: {},
+        createdAt: "2026-11-29T12:00:00.000Z",
+        consents: []
+      } }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCase(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
 });
