@@ -8,7 +8,7 @@ const hasText = (value: string | null): boolean =>
   value !== null && value.trim().length > 0;
 
 const approvedBeforeCase = (value: string | null, caseCreatedAt: number | null): boolean => {
-  if (!hasText(value) || caseCreatedAt === null) return false;
+  if (value === null || value.trim().length === 0 || caseCreatedAt === null) return false;
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) && parsed <= caseCreatedAt;
 };
