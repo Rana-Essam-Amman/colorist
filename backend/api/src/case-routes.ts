@@ -6,21 +6,16 @@ import {
   readIdempotencyKey, readJsonObject, tenantIdPattern
 } from "./request-validation.js";
 
-function storageDisabled(context: { json: (body: unknown, status: 503) => Response }) {
-  return context.json({ error: "case_storage_disabled" }, 503);
-}
-
-function validStorageConfig(dependencies: ApiDependencies): boolean {
-  return dependencies.casesEnabled && dependencies.consentPolicyVersion !== null;
-}
-
 export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): void {
   app.post("/v1/tenants/:tenantId/cases", async (context) => {
     const principal = await authenticate(context.req.header("Authorization"), dependencies.verifyAccessToken);
     if (!principal) return context.json({ error: "unauthorized" }, 401);
     const tenantId = context.req.param("tenantId");
     if (!tenantIdPattern.test(tenantId)) return context.json({ error: "invalid_tenant_id" }, 400);
-    if (!validStorageConfig(dependencies)) return storageDisabled(context);
+    const policyVersion = dependencies.consentPolicyVersion;
+    if (!dependencies.casesEnabled || !policyVersion) {
+      return context.json({ error: "case_storage_disabled" }, 503);
+    }
 
     const idempotencyKey = readIdempotencyKey(context.req.header("Idempotency-Key"));
     if (!idempotencyKey) return context.json({ error: "idempotency_key_required" }, 400);
@@ -32,7 +27,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     try {
       const result = await dependencies.createServiceCase(
         principal.subject, tenantId, input, idempotencyKey, fingerprint(input),
-        dependencies.consentPolicyVersion as string
+        policyVersion
       );
       context.header("Cache-Control", "no-store");
       if (result.kind === "conflict") return context.json({ error: "idempotency_conflict" }, 409);
@@ -84,7 +79,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     try {
       const result = await dependencies.appendConsentEvent(
         principal.subject, tenantId, caseId, decision, idempotencyKey,
-        fingerprint({ caseId, decision }), dependencies.consentPolicyVersion as string
+        fingerprint({ caseId, decision }), policyVersion
       );
       context.header("Cache-Control", "no-store");
       if (result === "conflict") return context.json({ error: "idempotency_conflict" }, 409);
