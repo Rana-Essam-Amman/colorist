@@ -122,15 +122,37 @@ describe("server-built learning ingestion candidate", () => {
     expect(buildServerLearningCandidate(mixed, evidence)).toBeNull();
   });
 
-  it("excludes post-case consent, pre-outcome quality review, and photo references", () => {
+  it("builds a projection while quality review is pending for database-side gating", () => {
+    const candidate = buildServerLearningCandidate(caseRow, {
+      ...evidence,
+      quality_review_decision: null,
+      quality_review_version: null,
+      quality_reviewed_at: null
+    });
+    expect(candidate).toEqual({
+      jurisdictionCode: "JO",
+      serviceKey: "fullColor",
+      catalogVersion: "elgon-catalog-v1",
+      startingLevelBand: "4-6",
+      observedMonth: "2026-11",
+      targetResult: "metTarget",
+      evenness: "even"
+    });
+  });
+
+  it("does not treat browser-independent projection as an authorization decision", () => {
     expect(buildServerLearningCandidate(caseRow, {
       ...evidence,
       secondary_learning_decided_at: "2026-11-29T09:00:00.000Z"
-    })).toBeNull();
+    })).not.toBeNull();
     expect(buildServerLearningCandidate(caseRow, {
       ...evidence,
       quality_reviewed_at: "2026-11-29T09:30:00.000Z"
-    })).toBeNull();
+    })).not.toBeNull();
+    expect(buildServerLearningCandidate(caseRow, {
+      ...evidence,
+      secondary_learning_decision: "denied"
+    })).not.toBeNull();
     expect(buildServerLearningCandidate(caseRow, {
       ...evidence,
       has_photo_references: true
