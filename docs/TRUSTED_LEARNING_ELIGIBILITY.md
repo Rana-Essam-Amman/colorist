@@ -34,9 +34,9 @@ The adapter produces one contribution per eligible service case, never one per h
 - coarse starting-level band;
 - observed professional target-result category;
 - observed evenness category;
-- observed date.
+- coarse observed calendar month.
 
-It excludes case IDs, tenant IDs, client/staff references, product codes, grams, developer labels, notes, photos, and arbitrary free text.
+It excludes exact observation timestamps, case IDs, tenant IDs, client/staff references, product codes, grams, developer labels, notes, photos, and arbitrary free text.
 
 Descriptive insight queries now require an exact jurisdiction match in addition to service, catalog version, and starting-level band. Cases from different jurisdictions cannot be combined to satisfy the minimum cohort of 20.
 
