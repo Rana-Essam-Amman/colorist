@@ -59,6 +59,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     requestedTenantId === tenantId && requestedCaseId === caseId ? storedCase : null
   );
   const appendConsentEvent = vi.fn(async () => "created" as const);
+  const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -78,7 +79,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
 
   return {
     app, resolveMemberships, resolveTenantMembership,
-    createServiceCase, getServiceCase, appendConsentEvent
+    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent
   };
 }
 
@@ -110,6 +111,7 @@ describe("Colorist API boundary", () => {
       resolveTenantMembership: async () => null,
       createServiceCase: async () => ({ kind: "conflict", record: null }),
       getServiceCase: async () => null,
+      listServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
       casesEnabled: false,
       consentPolicyVersion: null,
@@ -309,6 +311,42 @@ describe("Colorist API boundary", () => {
     });
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "case_not_found" });
+  });
+
+  it("lists cases through the authenticated tenant-scoped adapter", async () => {
+    const { app, listServiceCases } = createTestApi({ casesEnabled: true });
+    const response = await app.request(`/v1/tenants/${tenantId}/cases?limit=1`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ cases: [storedCase], nextCursor: null });
+    expect(listServiceCases).toHaveBeenCalledWith("principal-1", tenantId, 1, null);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects invalid case-history page sizes and cursors before database access", async () => {
+    const { app, listServiceCases } = createTestApi({ casesEnabled: true });
+    const badSize = await app.request(`/v1/tenants/${tenantId}/cases?limit=1000`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    const badCursor = await app.request(`/v1/tenants/${tenantId}/cases?cursor=bad`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(badSize.status).toBe(400);
+    expect(await badSize.json()).toEqual({ error: "invalid_page_size" });
+    expect(badCursor.status).toBe(400);
+    expect(await badCursor.json()).toEqual({ error: "invalid_page_cursor" });
+    expect(listServiceCases).not.toHaveBeenCalled();
+  });
+
+  it("keeps case history disabled behind the server-side release gate", async () => {
+    const { app, listServiceCases } = createTestApi();
+    const response = await app.request(`/v1/tenants/${tenantId}/cases`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "case_storage_disabled" });
+    expect(listServiceCases).not.toHaveBeenCalled();
   });
 
   it("records consent revocation as a new event, never an update", async () => {
