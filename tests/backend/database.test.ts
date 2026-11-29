@@ -117,6 +117,19 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
     )).rejects.toBeDefined();
   });
 
+  it("prevents viewer memberships from appending consent events", async () => {
+    await expect(appendConsentEvent(
+      runtimePool,
+      "case-viewer-a",
+      tenantA,
+      createdCaseId,
+      { scope: "secondary_learning", decision: "revoked" },
+      "db-viewer-consent-0001",
+      "f".repeat(64),
+      "test-policy-v1"
+    )).rejects.toBeDefined();
+  });
+
   it("appends consent revocation with idempotent retry semantics", async () => {
     const decision = { scope: "secondary_learning" as const, decision: "revoked" as const };
     const key = "db-consent-idempotency-0001";
