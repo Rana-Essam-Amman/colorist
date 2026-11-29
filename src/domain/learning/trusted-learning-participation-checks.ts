@@ -8,7 +8,7 @@ const hasText = (value: string | null): boolean =>
   value !== null && value.trim().length > 0;
 
 const timestamp = (value: string | null): number | null => {
-  if (!hasText(value)) return null;
+  if (value === null || value.trim().length === 0) return null;
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
