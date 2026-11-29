@@ -2,7 +2,7 @@ import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } f
 import type { ServiceCaseCursor } from "./case-list.js";
 import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
-import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance.js";
+import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
