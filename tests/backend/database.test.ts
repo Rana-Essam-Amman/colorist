@@ -81,7 +81,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
 
   it("creates a case and all three initial consent events atomically", async () => {
     const result = await createServiceCase(
-      runtimePool, "case-owner-a", tenantA, caseInput, caseKey, fingerprint, "test-policy-v1"
+      runtimePool, "case-owner-a", tenantA, caseInput, "elgon-catalog-v1", caseKey, fingerprint, "test-policy-v1"
     );
     expect(result.kind).toBe("created");
     expect(result.record).not.toBeNull();
@@ -97,13 +97,13 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
 
   it("returns the same case for an identical retry and rejects conflicting key reuse", async () => {
     const replay = await createServiceCase(
-      runtimePool, "case-owner-a", tenantA, caseInput, caseKey, fingerprint, "test-policy-v1"
+      runtimePool, "case-owner-a", tenantA, caseInput, "elgon-catalog-v1", caseKey, fingerprint, "test-policy-v1"
     );
     expect(replay.kind).toBe("replayed");
     expect(replay.record?.id).toBe(createdCaseId);
 
     const conflict = await createServiceCase(
-      runtimePool, "case-owner-a", tenantA, caseInput, caseKey, "b".repeat(64), "test-policy-v1"
+      runtimePool, "case-owner-a", tenantA, caseInput, "elgon-catalog-v1", caseKey, "b".repeat(64), "test-policy-v1"
     );
     expect(conflict).toEqual({ kind: "conflict", record: null });
   });
@@ -120,7 +120,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
     expect(visible?.id).toBe(createdCaseId);
 
     await expect(createServiceCase(
-      runtimePool, "case-viewer-a", tenantA, caseInput,
+      runtimePool, "case-viewer-a", tenantA, caseInput, "elgon-catalog-v1",
       "db-viewer-idempotency-0001", "c".repeat(64), "test-policy-v1"
     )).rejects.toBeDefined();
   });
@@ -166,6 +166,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       "case-owner-a",
       tenantA,
       { ...caseInput, clientRef: "client-ref-test-0002" },
+      "elgon-catalog-v1",
       secondCaseKey,
       "b".repeat(64),
       "test-policy-v1"
@@ -253,7 +254,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
         runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, deletionFingerprint
       ),
       createServiceCase(
-        runtimePool, "case-owner-a", tenantA, caseInput, caseKey, fingerprint, "test-policy-v1"
+        runtimePool, "case-owner-a", tenantA, caseInput, "elgon-catalog-v1", caseKey, fingerprint, "test-policy-v1"
       )
     ]);
     expect([firstDelete, secondDelete].sort()).toEqual(["deleted", "replayed"]);
@@ -301,7 +302,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, "d".repeat(64)
     )).resolves.toBe("conflict");
     const retiredReplay = await createServiceCase(
-      runtimePool, "case-owner-a", tenantA, caseInput, caseKey, fingerprint, "test-policy-v1"
+      runtimePool, "case-owner-a", tenantA, caseInput, "elgon-catalog-v1", caseKey, fingerprint, "test-policy-v1"
     );
     expect(retiredReplay).toEqual({ kind: "retired", record: null });
 
