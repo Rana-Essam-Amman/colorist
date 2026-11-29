@@ -564,7 +564,7 @@ BEGIN
       CASE WHEN v_observed_at IS NOT NULL
         THEN to_char(v_observed_at AT TIME ZONE 'UTC', 'YYYY-MM') ELSE NULL END
     AND p_candidate ->> 'targetResult' = v_case.observed_result ->> 'professionalAssessment'
-    AND p_candidate ->> 'targetResult' IN ('metTarget', 'partiallyMetTarget', 'missedTarget', 'notAssessed')
+    AND p_candidate ->> 'targetResult' IN ('metTarget', 'partiallyMetTarget', 'missedTarget')
     AND ((p_candidate ->> 'evenness') IS NULL OR
       p_candidate ->> 'evenness' IN ('even', 'slightlyUneven', 'uneven', 'notAssessed'))
     AND (p_candidate ->> 'evenness') IS NOT DISTINCT FROM v_evenness
