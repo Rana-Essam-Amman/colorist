@@ -3,13 +3,14 @@ import type { ServiceCaseCursor } from "./case-list.js";
 import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
 import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
+import type { LearningQualityReviewDecision, LearningQualityReviewResult } from "./learning-quality-review-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
   resolveMemberships(subject: string): Promise<TenantMembership[]>;
   resolveTenantMembership(subject: string, tenantId: string): Promise<TenantMembership | null>;
   createServiceCase(
-    subject: string, tenantId: string, input: CreateServiceCaseInput,
+    subject: string, tenantId: string, input: CreateServiceCaseInput, catalogVersion: string,
     idempotencyKey: string, fingerprint: string, policyVersion: string
   ): Promise<{ kind: "created" | "replayed" | "conflict" | "retired"; record: StoredServiceCase | null }>;
   getServiceCase(subject: string, tenantId: string, caseId: string): Promise<StoredServiceCase | null>;
@@ -35,6 +36,13 @@ export interface ApiDependencies {
     subject: string, tenantId: string, jurisdictionCode: string | null,
     idempotencyKey: string, fingerprint: string
   ): Promise<GovernanceWriteResult>;
+  recordCaseLearningQualityReview(
+    subject: string, tenantId: string, caseId: string, decision: LearningQualityReviewDecision,
+    reviewVersion: string, idempotencyKey: string, fingerprint: string
+  ): Promise<LearningQualityReviewResult>;
+  serviceCatalogVersions: Readonly<Record<string, string>> | null;
+  learningQualityReviewEnabled: boolean;
+  learningQualityReviewVersion: string | null;
   learningGovernanceEnabled: boolean;
   learningParticipationAgreementVersion: string | null;
   casesEnabled: boolean;
