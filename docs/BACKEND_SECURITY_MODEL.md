@@ -82,7 +82,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and apply migration 0004 only after the API PR is merged and the migration is verified on disposable PostgreSQL.
+5. Review and explicitly authorize applying migration 0004 to the live database only after the API changes are merged and the migration is verified on disposable PostgreSQL.
 6. Keep case persistence disabled until the consent policy version is approved and the retention/deletion workflow exists.
 7. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
