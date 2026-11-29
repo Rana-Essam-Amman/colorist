@@ -79,18 +79,22 @@ function PlaceholderView({ section }: { section: "clients" | "history" }) {
   return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
 }
 
-export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
+export default function App({ user, tenant, api, onTenantChange, onSignOut, submissionEnabled }: {
   user: CurrentUser;
   tenant: TenantMembership;
   api: ColoristApi;
   onTenantChange: (tenantId: string) => void;
   onSignOut: () => void;
+  submissionEnabled: boolean;
 }) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
+  const [diagnosisLocked, setDiagnosisLocked] = useState(false);
   const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
   const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
   const resetDiagnosis = () => {
+    if (diagnosisLocked) return;
+    setDiagnosisLocked(false);
     setDiagnosis(createEmptyDiagnosis());
     setDiagnosisId(crypto.randomUUID());
   };
@@ -112,11 +116,11 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
           setActive("consultation");
         }} />}
         {active === "learning" && <LearningView />}
-        <div hidden={active !== "consultation"}>
+        <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
-        </div>
+        </fieldset>
         <div hidden={active !== "services"}>
-          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} />
+          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
         {(active === "clients") && <PlaceholderView section={active} />}

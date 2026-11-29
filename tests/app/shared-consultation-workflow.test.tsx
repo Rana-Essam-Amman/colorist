@@ -5,6 +5,13 @@ import ConsultationView, { createEmptyDiagnosis } from "../../src/app/Consultati
 import ServiceOutcomeView from "../../src/app/ServiceOutcomeView.js";
 import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosis.js";
 
+const serviceViewProps = {
+  api: { createServiceCase: async () => { throw new Error("unexpected submission in SSR test"); } },
+  tenant: { tenantId: "11111111-1111-4111-8111-111111111111", tenantName: "Test Salon", role: "owner" as const },
+  submissionEnabled: false,
+  onSubmissionLockChange: () => undefined
+};
+
 const readyDiagnosis: ClientDiagnosis = {
   schemaVersion: 1,
   service: "fullColor",
@@ -37,7 +44,8 @@ describe("shared consultation-to-service workflow", () => {
   it("renders the same diagnosis reference and service in outcome capture", () => {
     const html = renderToStaticMarkup(createElement(ServiceOutcomeView, {
       diagnosis: readyDiagnosis,
-      diagnosisId: "diagnosis-session-0001"
+      diagnosisId: "diagnosis-session-0001",
+      ...serviceViewProps
     }));
 
     expect(html).toContain("diagnosis-session-0001");
@@ -48,7 +56,8 @@ describe("shared consultation-to-service workflow", () => {
   it("does not present an incomplete diagnosis as ready for outcome capture", () => {
     const html = renderToStaticMarkup(createElement(ServiceOutcomeView, {
       diagnosis: createEmptyDiagnosis(),
-      diagnosisId: "diagnosis-session-0002"
+      diagnosisId: "diagnosis-session-0002",
+      ...serviceViewProps
     }));
 
     expect(html).toContain("غير مكتمل");
