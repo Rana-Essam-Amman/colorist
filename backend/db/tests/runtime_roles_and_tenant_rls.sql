@@ -1,5 +1,5 @@
--- Integration regression tests for migrations 0001-0005.
--- Run after applying all five migrations to an empty PostgreSQL 17 database:
+-- Integration regression tests for migrations 0001-0006.
+-- Run after applying all six migrations to an empty PostgreSQL 17 database:
 -- psql -v ON_ERROR_STOP=1 -f backend/db/tests/runtime_roles_and_tenant_rls.sql
 -- All fixtures are rolled back; this script never leaves test rows behind.
 
