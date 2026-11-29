@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0007 are merged in source but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0006 are merged to `main` but remain unapplied to the live database pending explicit operator approval. Migration 0007 is proposed in PR #56 and is not merged or applied live. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
