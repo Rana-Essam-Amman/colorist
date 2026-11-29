@@ -1,0 +1,79 @@
+# Persistent Tenant Learning Governance
+
+Status: database foundation and server-only PostgreSQL capabilities are implemented in source. No HTTP route, frontend control, live migration, or learning activation is included.
+
+## Purpose
+
+This foundation persists the two governance facts that must exist before a salon case can be considered for global descriptive learning:
+
+1. The salon's own versioned participation decision.
+2. The tenant's declared jurisdiction, evaluated separately from legal/transfer approval.
+
+Neither fact is inferred from a browser payload or a tenant signup.
+
+## Salon participation history
+
+`app.tenant_learning_participation_events` is append-only. Each event records:
+- tenant scope;
+- explicit `granted`, `denied`, or `revoked` decision;
+- exact agreement version;
+- actor subject derived from the verified transaction-local identity;
+- server-assigned decision and record timestamps;
+- SHA-256 idempotency-key hash and request fingerprint.
+
+The latest event by immutable event sequence is the current participation state. A later grant never changes the historical decision for an earlier case; the eligibility evaluator still checks the grant's server-assigned time against case creation. Revocation/denial becomes the current state immediately.
+
+Only active tenant owners and admins may append participation events. An active membership may read the minimal governance projection. Viewer/colorist/assistant roles cannot change participation.
+
+## Tenant jurisdiction and legal approval
+
+`app.tenant_jurisdiction_events` is an append-only history of tenant jurisdiction declarations and explicit clears. The API/database function accepts an uppercase two-letter code shape; this shape check is not a full ISO registry validation.
+
+A tenant declaration is not a legal approval.
+
+`app.learning_jurisdiction_approval_events` is a separate operator-managed append-only approval history. It records `approved`, `suspended`, or `revoked`, an approval version, effective time, and an internal review reference. The migration inserts no rows. Therefore every jurisdiction is unapproved by default.
+
+Only the database operator may add jurisdiction approval events. The API runtime has no direct table grants and no function to alter this legal/transfer allow-list. A later approval does not backdate eligibility for cases created before its effective time.
+
+## Database access boundary
+
+All three event tables:
+- have RLS enabled and forced;
+- have no RLS policies;
+- grant no direct table privileges to `colorist_api_runtime` or `colorist_membership_resolver`;
+- reject UPDATE and DELETE through append-only triggers.
+
+The API runtime receives EXECUTE only on three SECURITY DEFINER functions, each with a pinned `pg_catalog` search path:
+
+- `app.read_tenant_learning_governance(uuid)`
+- `app.record_tenant_learning_participation(uuid,text,text,text,text)`
+- `app.record_tenant_learning_jurisdiction(uuid,text,text,text)`
+
+The functions require transaction-local tenant and subject context. Read access rechecks active membership and tenant status. Write access additionally requires active owner/admin membership. The actor is never accepted as a function argument; it is derived from the verified server-set subject context.
+
+Writes serialize idempotency checks with transaction advisory locks. Raw idempotency keys are not stored; only SHA-256 hashes and request fingerprints are retained. Each successful governance change emits a minimal tenant audit event.
+
+## Not included
+
+- HTTP API routes or frontend controls (planned for a separate integration phase).
+- Legal review or jurisdiction approval for any country.
+- Catalog approval; the current Elgon catalog remains `in_review`.
+- Staff governance policy approval or professional quality-review workflow.
+- Reading current case consent and constructing the trusted learning authorization envelope.
+- Learning contribution ingestion, receipt creation, aggregate insight retrieval, or model training.
+- Formula generation, chemical execution, prediction, or manufacturer-rule mutation.
+
+## Verification
+
+The CI migration suite applies migrations 0001–0006 to disposable PostgreSQL 17 and checks:
+- RLS is forced with no direct policies;
+- no runtime/resolver table grants;
+- only the intended runtime function grants exist;
+- security-definer search paths are pinned;
+- owner/admin writes and viewer/revoked/cross-tenant denials;
+- idempotent replay and conflicting key reuse;
+- current-state projection by immutable event sequence;
+- jurisdiction remains unapproved until an operator event exists;
+- append-only enforcement and actor audit provenance.
+
+No migration is applied to the live Neon branch by this PR. No deployment or production data write is performed.
