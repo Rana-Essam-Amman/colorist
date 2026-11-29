@@ -181,3 +181,10 @@ Until those controls are implemented and explicitly approved, the current PWA re
 - New-case interpretation can abstain and explains why.
 - Manufacturer technical rules are immutable to the learning pipeline.
 - Tests prove the above invariants; CI and security review pass before release.
+
+
+## Jurisdiction isolation and trusted authorization
+
+Every descriptive cohort is scoped to an exact approved jurisdiction code in addition to service, catalog version, and starting-level band. The trusted eligibility evaluator is documented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. It requires server-sourced salon participation, current case-scoped client consent, jurisdiction approval, staff governance approval, catalog approval, and professional quality review. A later opt-in never backfills an older case; current denial or revocation excludes it.
+
+The evaluator and domain adapter do not constitute a server ingestion boundary. Database-backed authorization, ingestion receipts, contribution persistence, withdrawal propagation, and aggregate-only retrieval remain unimplemented and gated. No production learning is active.
