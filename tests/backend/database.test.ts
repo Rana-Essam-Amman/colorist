@@ -188,11 +188,17 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
          id, tenant_id, case_id, contribution_id, idempotency_key, policy_version, result
        ) VALUES
          ($1, $2, $3, $4, 'db-ingestion-case-a-0001', 'test-policy-v1', 'accepted'),
-         ($5, $2, $3, $6, 'db-ingestion-case-a-0002', 'test-policy-v1', 'accepted'),
-         ($7, $2, $8, $6, 'db-ingestion-case-b-0001', 'test-policy-v1', 'accepted')`,
+         ($5, $2, $6, $7, 'db-ingestion-case-b-0001', 'test-policy-v1', 'accepted')`,
       [randomUUID(), tenantA, createdCaseId, contributionIds[0],
-       randomUUID(), contributionIds[1], randomUUID(), secondCaseId]
+       randomUUID(), secondCaseId, contributionIds[1]]
     );
+
+    await expect(ownerPool.query(
+      `INSERT INTO audit.ingestion_receipts (
+         id, tenant_id, case_id, contribution_id, idempotency_key, policy_version, result
+       ) VALUES ($1, $2, $3, $4, 'db-ingestion-duplicate-0001', 'test-policy-v1', 'accepted')`,
+      [randomUUID(), tenantA, secondCaseId, contributionIds[0]]
+    )).rejects.toBeDefined();
 
 
     await ownerPool.query(`
@@ -222,7 +228,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       [tenantA, createdCaseId, contributionIds]
     );
     expect(rolledBack.rows[0]).toEqual({
-      cases: 1, consents: 4, receipts: 2, contributions: 2, tombstones: 0
+      cases: 1, consents: 4, receipts: 1, contributions: 2, tombstones: 0
     });
 
     await expect(deleteServiceCaseForRetention(
@@ -264,12 +270,12 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
          (SELECT count(*)::int FROM audit.ingestion_receipts WHERE tenant_id = $1 AND case_id = $2) AS receipts,
          (SELECT count(*)::int FROM audit.events WHERE tenant_id = $1 AND object_type = 'service_case' AND object_ref = $2::text) AS audit_events,
          (SELECT count(*)::int FROM learning.contributions WHERE id = $3) AS unshared_contributions,
-         (SELECT count(*)::int FROM learning.contributions WHERE id = $4) AS shared_contributions`,
+         (SELECT count(*)::int FROM learning.contributions WHERE id = $4) AS other_case_contributions`,
       [tenantA, createdCaseId, contributionIds[0], contributionIds[1]]
     );
     expect(counts.rows[0]).toEqual({
       cases: 0, consents: 0, receipts: 0, audit_events: 0,
-      unshared_contributions: 0, shared_contributions: 1
+      unshared_contributions: 0, other_case_contributions: 1
     });
 
     const tombstone = await ownerPool.query(
