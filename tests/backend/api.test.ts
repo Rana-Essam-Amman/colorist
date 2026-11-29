@@ -58,7 +58,15 @@ function createTestApi(options: {
     if (subject !== "principal-1" || requestedTenantId !== tenantId) return null;
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
-  const createServiceCase = vi.fn(async (): Promise<{
+  const createServiceCase = vi.fn(async (
+    _subject: string,
+    _tenantId: string,
+    _input: CreateServiceCaseInput,
+    _catalogVersion: string,
+    _idempotencyKey: string,
+    _fingerprint: string,
+    _policyVersion: string
+  ): Promise<{
     kind: "created" | "replayed" | "conflict" | "retired";
     record: StoredServiceCase | null;
   }> => ({
