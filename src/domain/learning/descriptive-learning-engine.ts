@@ -16,6 +16,7 @@ export type ObservedEvenness = "even" | "slightlyUneven" | "uneven" | "notAssess
 export interface LearningContribution {
   readonly contributionId: string;
   readonly eligibility: LearningEligibility;
+  readonly jurisdictionCode: string;
   readonly service: ServiceType;
   readonly catalogVersion: string;
   readonly startingLevelBand: StartingLevelBand;
@@ -25,6 +26,7 @@ export interface LearningContribution {
 }
 
 export interface LearningInsightQuery {
+  readonly jurisdictionCode: string;
   readonly service: ServiceType;
   readonly catalogVersion: string;
   readonly startingLevelBand: StartingLevelBand;
@@ -78,6 +80,7 @@ const isStartingLevelBand = (value: string): value is StartingLevelBand =>
 
 const isContributionValid = (item: LearningContribution): boolean =>
   hasText(item.contributionId) &&
+  /^[A-Z]{2}$/.test(item.jurisdictionCode) &&
   item.eligibility === "eligible" &&
   isService(item.service) &&
   isStartingLevelBand(item.startingLevelBand) &&
@@ -115,7 +118,7 @@ export const assessDescriptiveLearningInsight = (
   contributions: readonly LearningContribution[],
   query: LearningInsightQuery
 ): LearningInsightAssessment => {
-  if (!isService(query.service) || !hasText(query.catalogVersion) || !isStartingLevelBand(query.startingLevelBand)) {
+  if (!/^[A-Z]{2}$/.test(query.jurisdictionCode) || !isService(query.service) || !hasText(query.catalogVersion) || !isStartingLevelBand(query.startingLevelBand)) {
     return {
       status: "insufficient_evidence",
       reason: "minimum_cohort_not_met",
@@ -139,6 +142,7 @@ export const assessDescriptiveLearningInsight = (
   const eligible = contributions.filter((item) =>
     !duplicateIds.has(item.contributionId) &&
     isContributionValid(item) &&
+    item.jurisdictionCode === query.jurisdictionCode &&
     item.service === query.service &&
     item.catalogVersion === query.catalogVersion &&
     item.startingLevelBand === query.startingLevelBand
