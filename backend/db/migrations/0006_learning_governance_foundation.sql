@@ -202,7 +202,7 @@ BEGIN
 
   v_key_hash := encode(sha256(convert_to(p_idempotency_key, 'UTF8')), 'hex');
   PERFORM pg_advisory_xact_lock(
-    hashtextextended(p_tenant_id::text || ':learning-participation:' || v_key_hash, 0)
+    hashtextextended(p_tenant_id::text || ':learning-participation', 0)
   );
 
   SELECT event.request_fingerprint INTO v_existing_fingerprint
@@ -278,7 +278,7 @@ BEGIN
 
   v_key_hash := encode(sha256(convert_to(p_idempotency_key, 'UTF8')), 'hex');
   PERFORM pg_advisory_xact_lock(
-    hashtextextended(p_tenant_id::text || ':learning-jurisdiction:' || v_key_hash, 0)
+    hashtextextended(p_tenant_id::text || ':learning-jurisdiction', 0)
   );
 
   SELECT event.request_fingerprint INTO v_existing_fingerprint
