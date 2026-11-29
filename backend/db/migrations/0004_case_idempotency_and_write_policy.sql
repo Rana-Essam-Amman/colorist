@@ -38,6 +38,10 @@ CREATE POLICY service_cases_member_read ON app.service_cases
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
     )
+    AND EXISTS (
+      SELECT 1 FROM app.tenants AS tenant
+      WHERE tenant.id = service_cases.tenant_id AND tenant.status = 'active'
+    )
   );
 
 CREATE POLICY service_cases_member_insert ON app.service_cases
@@ -52,6 +56,10 @@ CREATE POLICY service_cases_member_insert ON app.service_cases
         AND membership.status = 'active'
         AND membership.role IN ('owner', 'admin', 'colorist', 'assistant')
     )
+    AND EXISTS (
+      SELECT 1 FROM app.tenants AS tenant
+      WHERE tenant.id = service_cases.tenant_id AND tenant.status = 'active'
+    )
   );
 
 DROP POLICY consent_events_member_scope ON app.case_consent_events;
@@ -64,6 +72,10 @@ CREATE POLICY consent_events_member_read ON app.case_consent_events
       WHERE membership.tenant_id = case_consent_events.tenant_id
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
+    )
+    AND EXISTS (
+      SELECT 1 FROM app.tenants AS tenant
+      WHERE tenant.id = case_consent_events.tenant_id AND tenant.status = 'active'
     )
   );
 
@@ -78,6 +90,10 @@ CREATE POLICY consent_events_member_insert ON app.case_consent_events
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
         AND membership.role IN ('owner', 'admin', 'colorist', 'assistant')
+    )
+    AND EXISTS (
+      SELECT 1 FROM app.tenants AS tenant
+      WHERE tenant.id = case_consent_events.tenant_id AND tenant.status = 'active'
     )
   );
 
@@ -94,6 +110,10 @@ CREATE POLICY audit_events_member_insert ON audit.events
         AND membership.user_subject = nullif(current_setting('app.user_subject', true), '')
         AND membership.status = 'active'
         AND membership.role IN ('owner', 'admin', 'colorist', 'assistant')
+    )
+    AND EXISTS (
+      SELECT 1 FROM app.tenants AS tenant
+      WHERE tenant.id = audit.events.tenant_id AND tenant.status = 'active'
     )
   );
 
