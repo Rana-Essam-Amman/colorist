@@ -301,7 +301,7 @@ export function createApi(dependencies: ApiDependencies) {
     try {
       const result = await dependencies.appendConsentEvent(
         principal.subject, tenantId, caseId, decision, idempotencyKey,
-        fingerprint(decision), dependencies.consentPolicyVersion
+        fingerprint({ caseId, decision }), dependencies.consentPolicyVersion
       );
       context.header("Cache-Control", "no-store");
       if (result === "conflict") return context.json({ error: "idempotency_conflict" }, 409);
