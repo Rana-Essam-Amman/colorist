@@ -35,3 +35,16 @@ The workspace owns the current diagnosis in React memory and passes the same typ
 - Starting a new consultation creates a new session reference and clears the previous diagnosis. Changing the active tenant remounts the workspace and discards all in-memory diagnosis and outcome drafts, preventing cross-tenant carry-over.
 - Reloading or closing the page still clears these drafts. No browser storage, API write, or offline cache is introduced by this workflow slice.
 - The service plan remains a separately identified professional artifact; this change does not invent a plan, source-rule ID, formula, or chemical instruction.
+
+
+## Gated service-case submission
+
+The service-outcome screen now prepares a tenant-scoped create request through the existing authenticated API client. The submission path is controlled by the public build-time flag `VITE_COLORIST_CASE_SUBMISSION_ENABLED`, which is absent/false by default. A viewer role is blocked in the UI; the API independently enforces staff roles and forced tenant RLS.
+
+Before a request can be prepared, the linked diagnosis must be ready for professional review, all service-record validation must pass, and the salon-record plus secondary-learning choices must be explicit. Salon-record consent must be granted to create a case. Photography is explicitly sent as denied; no photo bytes or references are included.
+
+The frontend projection is an allow-list. It keeps structured diagnosis, plan identifiers/provenance, measured actual product use, observed levels/evenness/condition, and consent decisions. It excludes free-text diagnosis notes/history details, plan summaries, execution deviations, observed shade descriptions, outcome notes, and photo references. This minimizes exposure but does not guarantee that every structured code entered by a person is anonymous; staff must use opaque references and never enter names, contact details, or identifying text.
+
+A validated record is frozen for review before submission. The request body and idempotency key remain unchanged during retries. Editing unlocks the form and requires a new validation/request key. The frontend does not write to browser storage or cache API responses. No learning ingestion is performed.
+
+**Release gate remains closed.** The build flag is false in `.env.example`. The current Neon Function deployment predates the case API implementation, migration `0004` has not been applied to the live Neon main branch, and the legal/privacy policy, retention/deletion workflow, and real valid-token tenant integration checks remain incomplete. Do not set the frontend flag to true or deploy/enable server-side case storage until those gates are independently completed and explicitly approved. The server-side `COLORIST_CASES_ENABLED` and `COLORIST_CONSENT_POLICY_VERSION` checks remain authoritative.
