@@ -33,7 +33,7 @@ export async function createServiceCase(
     const caseKeyHash = createHash("sha256").update(idempotencyKey).digest("hex");
     await client.query(
       "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
-      [`${tenantId}:case:${caseKeyHash}`]
+      [`${tenantId.toLowerCase()}:case:${caseKeyHash}`]
     );
     const retired = await client.query(
       `SELECT 1 FROM audit.retention_tombstones
