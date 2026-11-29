@@ -112,7 +112,6 @@ RETURNS TABLE (
   jurisdiction_approval_version text,
   jurisdiction_approval_effective_at timestamptz,
   jurisdiction_approval_recorded_at timestamptz,
-  jurisdiction_approval_reference text
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -156,7 +155,7 @@ BEGIN
   ),
   approval AS (
     SELECT event.decision, event.approval_version, event.effective_at,
-           event.recorded_at, event.approval_reference
+           event.recorded_at
     FROM app.learning_jurisdiction_approval_events AS event
     WHERE event.jurisdiction_code = (SELECT jurisdiction.jurisdiction_code FROM jurisdiction)
     ORDER BY event.event_sequence DESC
@@ -170,8 +169,7 @@ BEGIN
          approval.decision,
          approval.approval_version,
          approval.effective_at,
-         approval.recorded_at,
-         approval.approval_reference
+         approval.recorded_at
   FROM (SELECT 1) AS singleton
   LEFT JOIN participation ON true
   LEFT JOIN jurisdiction ON true
