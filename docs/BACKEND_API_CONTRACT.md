@@ -134,3 +134,19 @@ No production data endpoint is enabled by this change.
 ## Trusted learning ingestion status
 
 The domain-level eligibility contract is implemented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. The endpoint `POST /v1/learning/contributions:ingest` remains planned and is not implemented. Professional quality reviews are available through the tenant-scoped route above, but remain disabled unless `COLORIST_LEARNING_QUALITY_REVIEW_ENABLED=true` and a valid server-only `COLORIST_LEARNING_QUALITY_REVIEW_VERSION` are configured. The browser cannot submit contributions. The API runtime has no access to `learning.contributions` or `audit.ingestion_receipts`; do not grant it broad access. A future ingestion implementation must load current consent and salon participation from the database, enforce jurisdiction and catalog approval, validate quality server-side, write contribution plus idempotency receipt atomically through a narrowly scoped server-only capability, and remain independently disabled until legal/privacy approval.
+
+
+## Trusted learning ingestion (proposed PR #58)
+
+`POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion`
+
+- Authentication: verified Bearer token.
+- Request: no body; the API rejects any request body. Caller supplies only tenant/case path identifiers and a required `Idempotency-Key`.
+- Gates: case storage, tenant learning governance, professional quality review, and learning ingestion must all be enabled. `COLORIST_LEARNING_INGESTION_ENABLED` defaults false; `COLORIST_LEARNING_INGESTION_POLICY_VERSION` must be server-configured.
+- Processing: server loads the tenant-scoped immutable case and minimal current-evidence projection, builds a seven-field minimized candidate, and calls the database's single SECURITY DEFINER ingestion function. The database independently rechecks all eligibility evidence and serializes against governance changes.
+- Responses: `201 accepted`; `200 awaiting_quality_review`, `withheld`, or replay statuses; `404 case_not_found`; `409 idempotency_conflict` or `case_already_processed`; `503 learning_ingestion_disabled` or temporary failure.
+- Pending review: only when every non-quality gate and source-data check passes, the database returns `awaiting_review` without consuming an ingestion receipt. The same key may be retried after review.
+- Withdrawal: later consent/governance/quality changes withdraw the contribution transactionally. A withdrawn receipt cannot be replayed into a new contribution.
+- Privacy: no case/client/staff IDs, product codes, measured grams, developer labels, free text, photos, or exact timestamps enter `learning.contributions`. Contribution IDs are random and observation/creation time is month-bucketed.
+
+This route is source-only in PR #58. It does not enable learning, expose raw contribution reads, or add aggregate insights. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
