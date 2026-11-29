@@ -2,12 +2,13 @@
 
 ## Scope
 
-The React application uses the official `@neondatabase/auth` client with the
-`BetterAuthReactAdapter`. The client is pinned to `0.7.0-beta`; do not use
+The React application uses the official `@neon/auth` client with the
+`BetterAuthReactAdapter`. The client is pinned to `0.8.2`; do not use
 the deprecated `@neondatabase/neon-auth` package.
 
-The browser obtains a short-lived JWT through the SDK's `getJWTToken()`
-method and passes it to the existing fail-closed Colorist API client. Do not
+The browser obtains a short-lived JWT through the SDK's `token()` method
+(`data.token`) and passes it to the existing fail-closed Colorist API client.
+The React adapter explicitly includes credentials for cross-origin auth requests. Do not
 use the session cookie identifier as an API bearer token, read cookies
 manually, persist tokens in local storage, or add database credentials to
 Vite environment variables.
