@@ -170,20 +170,27 @@ function parseCreatedServiceCase(value: unknown, expectedTenantId: string): Stor
 }
 
 function validateCreateServiceCaseInput(value: CreateServiceCaseInput): void {
-  if (!/^[A-Za-z0-9._:-]{8,120}$/.test(value.clientRef) ||
+  if (!isRecord(value) || typeof value.clientRef !== "string" ||
+      !/^[A-Za-z0-9._:-]{8,120}$/.test(value.clientRef) ||
       typeof value.serviceKey !== "string" || value.serviceKey.trim().length < 1 ||
-      value.serviceKey.length > 100 || !Number.isInteger(value.schemaVersion) ||
-      value.schemaVersion < 1 || !isRecord(value.diagnosis) ||
-      !isRecord(value.plannedSnapshot) || !isRecord(value.actualWork) ||
-      !isRecord(value.observedResult) || value.consents.length !== 3) {
+      value.serviceKey.length > 100 || typeof value.schemaVersion !== "number" ||
+      !Number.isInteger(value.schemaVersion) || value.schemaVersion < 1 ||
+      !isRecord(value.diagnosis) || !isRecord(value.plannedSnapshot) ||
+      !isRecord(value.actualWork) || !isRecord(value.observedResult) ||
+      !Array.isArray(value.consents) || value.consents.length !== 3) {
     throw new ApiClientError("Invalid service case", 400, "invalid_service_case");
+  }
+  const validConsents = value.consents.every((consent) =>
+    isRecord(consent) &&
+    ["salon_record", "secondary_learning", "photography"].includes(String(consent.scope)) &&
+    ["granted", "denied"].includes(String(consent.decision))
+  );
+  if (!validConsents) {
+    throw new ApiClientError("Invalid service case consent", 400, "invalid_service_case");
   }
   const scopes = new Set(value.consents.map((consent) => consent.scope));
   if (scopes.size !== 3 ||
-      !value.consents.some((consent) => consent.scope === "salon_record" && consent.decision === "granted") ||
-      value.consents.some((consent) =>
-        !["salon_record", "secondary_learning", "photography"].includes(consent.scope) ||
-        !["granted", "denied"].includes(consent.decision))) {
+      !value.consents.some((consent) => consent.scope === "salon_record" && consent.decision === "granted")) {
     throw new ApiClientError("Invalid service case consent", 400, "invalid_service_case");
   }
 }
