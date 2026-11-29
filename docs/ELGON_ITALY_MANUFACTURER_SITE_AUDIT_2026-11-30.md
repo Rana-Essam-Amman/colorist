@@ -27,7 +27,7 @@ Counts below are the counts **stated by the individual product pages**. They are
 | Get The Color | Permanent professional cream; 74 nuances; 100 ml | 1:1.5 with Oxi-Cream; 1:2 for super-lighteners; dry, unwashed hair | PPD claim conflict below blocks any PPD-free classification |
 | Get The Color Dolce | Permanent oxidative cream, described as ammonia-free; 54 nuances; 100 ml | 1:1.5 with Oxi-Cream; dry, unwashed hair | Separate product line; no cross-line rule reuse |
 | Luminuance | Permanent oil colour, described as ammonia-free and PPD-free; 50 nuances; 60 ml x 3 | 1:1 with Oxi-Cream; 1:2 for super-lighteners; dry, unwashed hair | Separate product line; PPD claim requires ingredient/label interpretation; no activation |
-| I | LIGHT | Direct colour; 13 colour shades + 3 filters (16 total); 100 ml and 200 ml | Ready to use/no activator; apply to wet, towel-dried hair; 5–30 minutes depending on shade; page states gradual fading within 3–15 washes | Direct-colour family; page was accessed in the official English locale; preserve locale metadata |
+| I \\| LIGHT | Direct colour; 13 colour shades + 3 filters (16 total); 100 ml and 200 ml | Ready to use/no activator; apply to wet, towel-dried hair; 5–30 minutes depending on shade; page states gradual fading within 3–15 washes | Direct-colour family; page was accessed in the official English locale; preserve locale metadata |
 
 ### Source URLs
 
