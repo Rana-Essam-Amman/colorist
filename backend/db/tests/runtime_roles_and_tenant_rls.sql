@@ -219,7 +219,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
-END $;
+END $$;
 
 
 -- The API runtime may assume the resolver role only for the subject-scoped lookup.
