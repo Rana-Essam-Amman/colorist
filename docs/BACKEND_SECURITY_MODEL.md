@@ -64,7 +64,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 - No client name, phone, email, photo, photo reference, raw consultation notes, or cross-salon subject identifier belongs in `learning.contributions`.
 - Private salon operational data is not automatically eligible for learning.
 - Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server.
-- Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and deletes a learning contribution only when no other receipt references it. A minimal tombstone stores tenant scope, irreversible request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
+- Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and deletes a learning contribution only when no other receipt references it. A minimal tombstone stores tenant scope, SHA-256 request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
 - Aggregate output remains descriptive, minimum cohort 20, with rare subgroup suppression and anti-differencing. This threshold is not an anonymity guarantee.
 - No salon/employee rankings, individual case retrieval, small-cohort inference, prediction, or technical formula recommendations.
 
