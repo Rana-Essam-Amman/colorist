@@ -184,7 +184,7 @@ INSERT INTO audit.events (
 
 -- Viewer memberships remain read-only even though they are active tenant members.
 SELECT set_config('app.user_subject', 'principal-viewer', true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM app.service_cases) <> 2 THEN
     RAISE EXCEPTION 'viewer should be able to read tenant cases';
@@ -227,7 +227,7 @@ SELECT set_config('app.tenant_id', '', true);
 SET LOCAL ROLE colorist_membership_resolver;
 SELECT set_config('app.user_subject', 'principal-a', true);
 
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM app.tenant_memberships) <> 1
      OR (SELECT count(*) FROM app.tenants) <> 1 THEN
