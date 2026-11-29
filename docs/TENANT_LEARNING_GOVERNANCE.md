@@ -1,6 +1,6 @@
 # Persistent Tenant Learning Governance
 
-Status: database foundation and server-only PostgreSQL capabilities are implemented in source. No HTTP route, frontend control, live migration, or learning activation is included.
+Status: database foundation, server-only PostgreSQL capabilities, and gated HTTP API routes are implemented in source. No frontend controls, live migration, API deployment, jurisdiction approval, or learning activation is included.
 
 ## Purpose
 
@@ -55,7 +55,7 @@ Writes serialize idempotency checks with transaction advisory locks. Raw idempot
 
 ## Not included
 
-- HTTP API routes or frontend controls (planned for a separate integration phase).
+- Frontend controls or client-side governance decisions.
 - Legal review or jurisdiction approval for any country.
 - Catalog approval; the current Elgon catalog remains `in_review`.
 - Staff governance policy approval or professional quality-review workflow.
