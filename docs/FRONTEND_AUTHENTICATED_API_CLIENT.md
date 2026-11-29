@@ -1,6 +1,6 @@
 # Frontend authenticated API client
 
-**Status:** Managed Better Auth session integration, verified membership loading, in-memory active-tenant selection, and tenant-scoped paginated history transport are implemented. Live case history remains dependent on deploying the matching API; case storage remains disabled by default.
+**Status:** Managed Better Auth session integration, verified membership loading, in-memory active-tenant selection, tenant-scoped paginated history transport, and an idempotent case-creation transport contract are implemented. The service workflow UI is not yet wired to submit cases. Live case history and writes depend on deploying the matching API; case storage remains disabled by default.
 
 ## Contract
 
@@ -13,6 +13,7 @@
 - The API remains authoritative for subject verification and active tenant membership. Client state is presentation only and never grants access.
 - The workspace requires at least one active membership. Multiple memberships require an explicit in-session tenant choice; the selection is not persisted in browser storage.
 - The history client validates the complete response shape, caps pages at 50, sends no cookies, and disables HTTP caching.
+- Case creation uses `POST /v1/tenants/{tenantId}/cases`, requires a caller-owned `Idempotency-Key`, validates the tenant-scoped response, and never retries automatically. A retry must reuse the same key and identical payload.
 
 ## Configuration
 
@@ -22,4 +23,4 @@ The token provider remains injected and is wired to the official Neon Managed Be
 
 ## Explicit non-goals
 
-This client does not add case creation, consent mutation, learning ingestion, local token storage, or offline caching. Tenant switching is in-memory presentation state only. A successful `/v1/me` response does not itself authorize a case operation; every future data route must independently enforce tenant membership and RLS on the server.
+This client does not automatically submit cases, mutate consent after creation, ingest learning contributions, persist tokens locally, or cache data offline. The UI workflow must still collect explicit consent, create a stable idempotency key per unchanged submission, and surface the server's disabled-storage response without local fallback. Tenant switching is in-memory presentation state only. A successful `/v1/me` response does not itself authorize a case operation; every future data route must independently enforce tenant membership and RLS on the server.
