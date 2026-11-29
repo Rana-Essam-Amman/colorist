@@ -62,6 +62,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
       );
       context.header("Cache-Control", "no-store");
       if (result.kind === "conflict") return context.json({ error: "idempotency_conflict" }, 409);
+      if (result.kind === "retired") return context.json({ error: "case_retention_deleted" }, 410);
       if (!result.record) return context.json({ error: "temporarily_unavailable" }, 503);
       return context.json({ case: result.record }, result.kind === "created" ? 201 : 200);
     } catch {
