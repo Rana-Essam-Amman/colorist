@@ -65,6 +65,22 @@ Both write routes require a valid `Idempotency-Key`. The API fingerprints the va
 
 All routes return `503` unless `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`. Participation writes also return `503` unless the server agreement version is configured and matches the allowed version syntax. Both settings are off/unset by default. Do not enable them until migration 0006 is applied to the intended database and the operator has reviewed the agreement and jurisdiction process.
 
+## Trusted evidence foundation (migration 0007)
+
+Migration 0007 adds three evidence stores:
+
+- `app.learning_staff_governance_approval_events`: operator-managed global policy decisions, versioned and append-only.
+- `app.learning_catalog_approval_events`: operator-managed approvals for an exact service key and catalog version; no approval is inferred from a schema version.
+- `app.case_learning_quality_review_events`: tenant-scoped professional review decisions, with reviewer subject derived from the verified transaction context.
+
+Operator approval rows require an evidence reference. The database stamps the recording time and database role; this records the authenticated database principal, not a claim that a particular human identity was independently verified. The API runtime has no direct table grants and no route to create or alter operator approvals.
+
+The quality-review function is callable only through the restricted API runtime function grant. It rechecks active tenant membership and requires an owner, admin, or colorist role, a matching tenant/case context, and a non-empty observed-result object with a valid, non-future `observedAt` timestamp. Review timestamps and reviewer subject are database/server derived. Writes are idempotent and immutable to runtime roles. Explicit retention deletion of the parent case cascades its quality-review rows; the runtime has no direct delete privilege.
+
+The read function returns only current case evidence: latest salon-record and secondary-learning consent events, latest salon participation and jurisdiction, matching jurisdiction approval, current staff-policy approval, exact service/catalog approval, quality review, and a boolean indicating whether photo references exist. It does not return approval reference text, raw case JSON, or direct customer/staff identifiers.
+
+Catalog approval matches the immutable `service_cases.catalog_version` exactly. Migration 0007 adds this nullable column so legacy cases remain explicitly unversioned; the case-creation API must stamp it from server-controlled catalog configuration, never from browser-supplied approval metadata. If the field is null or has no matching operator approval, catalog evidence is null and eligibility must fail closed. For eligibility, the consuming server must use the later of each approval's `effective_at` and database-stamped `recorded_at`, and must still compare it with case creation time. No learning ingestion or contribution write is enabled by this migration.
+
 ## Not included
 
 - Frontend controls or client-side governance decisions.
