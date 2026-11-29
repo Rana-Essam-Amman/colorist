@@ -17,7 +17,8 @@ INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUE
 
 INSERT INTO app.service_cases (
   id, tenant_id, client_ref, service_key, schema_version, catalog_version,
-  diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject
+  diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
+  idempotency_key, request_fingerprint
 ) VALUES
   (
     '7aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -25,7 +26,7 @@ INSERT INTO app.service_cases (
     'pseudonymous-case-a', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z","photoReferences":[]}',
-    'evidence-colorist'
+    'evidence-colorist', 'case-create-idempotency-a1', repeat('f', 64)
   ),
   (
     '7bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
@@ -290,19 +291,51 @@ $block$;
 
 RESET ROLE;
 
--- Explicit retention deletion of a case cascades only its quality-review evidence.
--- The runtime cannot directly delete quality-review events.
+-- Runtime cannot directly delete quality-review evidence.
 DO $block$
 BEGIN
-  IF NOT has_table_privilege(
+  IF has_table_privilege(
     'colorist_api_runtime', 'app.case_learning_quality_review_events', 'DELETE'
   ) THEN
-    NULL;
-  ELSE
     RAISE EXCEPTION 'runtime must not have direct quality-review delete privilege';
   END IF;
 END;
 $block$;
+
+-- The existing retention function remains the only runtime deletion path.
+-- Its parent-case DELETE must cascade the new quality-review evidence.
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'evidence-colorist', true);
+SELECT set_config('app.tenant_id', '71111111-1111-4111-8111-111111111111', true);
+DO $block$
+DECLARE
+  result text;
+BEGIN
+  result := app.delete_service_case_for_retention(
+    '71111111-1111-4111-8111-111111111111',
+    '7aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    repeat('1', 64),
+    repeat('2', 64)
+  );
+  IF result <> 'deleted' THEN
+    RAISE EXCEPTION 'retention deletion should remove the reviewed case, got %', result;
+  END IF;
+END;
+$block$;
+RESET ROLE;
+
+DO $block$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM app.case_learning_quality_review_events
+    WHERE tenant_id = '71111111-1111-4111-8111-111111111111'
+      AND case_id = '7aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  ) THEN
+    RAISE EXCEPTION 'retention deletion must cascade the case quality review';
+  END IF;
+END;
+$block$;
+
 
 ROLLBACK;
 
