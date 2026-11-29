@@ -53,7 +53,12 @@ export async function readConsents(client: PoolClient, tenantId: string, caseId:
      ORDER BY scope, recorded_at DESC, id DESC`,
     [tenantId, caseId]
   );
-  return result.rows;
+  const order: Record<CaseConsentDecision["scope"], number> = {
+    salon_record: 0,
+    secondary_learning: 1,
+    photography: 2
+  };
+  return result.rows.sort((left, right) => order[left.scope] - order[right.scope]);
 }
 
 export async function getServiceCase(
