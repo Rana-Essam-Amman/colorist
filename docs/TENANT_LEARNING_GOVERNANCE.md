@@ -92,7 +92,7 @@ The quality-review route accepts only an exact one-field decision body and a req
 - Frontend controls or client-side governance decisions.
 - Legal review or jurisdiction approval for any country.
 - Catalog approval; the current Elgon catalog remains `in_review`.
-- Staff governance policy approval or professional quality-review workflow.
+- Operator staff-governance/catalog approval, quality-review frontend workflow, and independent reviewer operations.
 - Reading current case consent and constructing the trusted learning authorization envelope.
 - Learning contribution ingestion, receipt creation, aggregate insight retrieval, or model training.
 - Formula generation, chemical execution, prediction, or manufacturer-rule mutation.
