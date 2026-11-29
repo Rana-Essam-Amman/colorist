@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-outcome.js";
 import { buildOutcomeIntelligence } from "../../src/domain/learning/outcome-intelligence-pipeline.js";
-import type { ApprovedLearningCase } from "../../src/domain/learning/outcome-learning-adapter.js";
+import type { LearningIngestionCandidate } from "../../src/domain/learning/outcome-learning-adapter.js";
 
 const grant = (status: "granted" | "denied" | "revoked") => ({
   status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
