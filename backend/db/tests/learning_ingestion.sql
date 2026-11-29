@@ -12,7 +12,7 @@ VALUES
   ('81111111-1111-4111-8111-111111111111', 'ingestion-colorist', 'colorist', 'active'),
   ('81111111-1111-4111-8111-111111111111', 'ingestion-viewer', 'viewer', 'active');
 
--- Operator approvals are inserted before the case and stamped by database triggers.
+-- Operator approvals are recorded before the case; database triggers stamp recorded_at.
 INSERT INTO app.learning_jurisdiction_approval_events (
   jurisdiction_code, decision, approval_version, approval_reference, effective_at
 ) VALUES (
@@ -33,19 +33,26 @@ INSERT INTO app.learning_catalog_approval_events (
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'ingestion-owner', true);
 SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
-SELECT app.record_tenant_learning_participation(
-  '81111111-1111-4111-8111-111111111111',
-  'granted', 'salon-agreement-v1', 'ingestion-participation-key-0001', repeat('a', 64)
-);
-SELECT app.record_tenant_learning_jurisdiction(
-  '81111111-1111-4111-8111-111111111111',
-  'JO', 'ingestion-jurisdiction-key-0001', repeat('b', 64)
-);
-COMMIT;
+DO $governance$
+DECLARE
+  participation text;
+  jurisdiction text;
+BEGIN
+  participation := app.record_tenant_learning_participation(
+    '81111111-1111-4111-8111-111111111111',
+    'granted', 'salon-agreement-v1', 'ingestion-participation-key-0001', repeat('a', 64)
+  );
+  jurisdiction := app.record_tenant_learning_jurisdiction(
+    '81111111-1111-4111-8111-111111111111',
+    'JO', 'ingestion-jurisdiction-key-0001', repeat('b', 64)
+  );
+  IF participation <> 'created' OR jurisdiction <> 'created' THEN
+    RAISE EXCEPTION 'tenant governance setup failed: %, %', participation, jurisdiction;
+  END IF;
+END;
+$governance$;
 
--- Case and consent are created in one transaction so the consent decision time
--- equals the case creation transaction time and cannot be backfilled later.
-BEGIN;
+RESET ROLE;
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'ingestion-colorist', true);
 SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
@@ -53,7 +60,7 @@ SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true)
 INSERT INTO app.service_cases (
   id, tenant_id, client_ref, service_key, schema_version, catalog_version,
   diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
-  idempotency_key, request_fingerprint
+  idempotency_key, request_fingerprint, created_at
 ) VALUES (
   '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   '81111111-1111-4111-8111-111111111111',
@@ -62,7 +69,7 @@ INSERT INTO app.service_cases (
   '{"planId":"plan-1","planVersion":"1","diagnosisId":"diagnosis-1","sourceRuleIds":["rule-1"],"zones":["roots"]}',
   '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref-1","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
   '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"satisfied","professionalAssessment":"metTarget"}',
-  'ingestion-colorist', 'ingestion-case-create-key-0001', repeat('c', 64)
+  'ingestion-colorist', 'ingestion-case-create-key-0001', repeat('c', 64), clock_timestamp()
 );
 
 INSERT INTO app.case_consent_events (
@@ -72,24 +79,64 @@ INSERT INTO app.case_consent_events (
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
     '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'salon_record', 'granted',
-    'consent-v1', 'ingestion-colorist', now(), 'ingestion-salon-consent-0001', repeat('d', 64)
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    'ingestion-salon-consent-0001', repeat('d', 64)
   ),
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
     '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'granted',
-    'consent-v1', 'ingestion-colorist', now(), 'ingestion-learning-consent-0001', repeat('e', 64)
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    'ingestion-learning-consent-0001', repeat('e', 64)
   ),
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
     '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'photography', 'denied',
-    'consent-v1', 'ingestion-colorist', now(), 'ingestion-photo-consent-0001', repeat('f', 64)
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    'ingestion-photo-consent-0001', repeat('f', 64)
   );
-COMMIT;
 
-BEGIN;
-SET LOCAL ROLE colorist_api_runtime;
-SELECT set_config('app.user_subject', 'ingestion-colorist', true);
-SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+DO $pending$
+DECLARE
+  result text;
+  candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'metTarget',
+    'evenness', 'even'
+  );
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'awaiting_review' THEN
+    RAISE EXCEPTION 'missing quality review must remain retryable, got %', result;
+  END IF;
+END;
+$pending$;
+
+DO $quality$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'approved', 'quality-review-v1',
+    'ingestion-quality-review-key-0001', repeat('1', 64)
+  );
+  IF result <> 'created' THEN
+    RAISE EXCEPTION 'expected quality review created, got %', result;
+  END IF;
+END;
+$quality$;
 
 DO $ingestion$
 DECLARE
@@ -133,48 +180,6 @@ BEGIN
 END;
 $ingestion$;
 
-DO $pending$
-DECLARE
-  result text;
-  candidate jsonb := jsonb_build_object(
-    'jurisdictionCode', 'JO',
-    'serviceKey', 'fullColor',
-    'catalogVersion', 'elgon-catalog-v1',
-    'startingLevelBand', '4-6',
-    'observedMonth', '2026-11',
-    'targetResult', 'metTarget',
-    'evenness', 'even'
-  );
-BEGIN
-  result := app.ingest_case_learning_contribution(
-    '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
-  );
-  IF result <> 'awaiting_review' THEN
-    RAISE EXCEPTION 'missing quality review must remain retryable, got %', result;
-  END IF;
-END;
-$pending$;
-
-DO $quality$
-DECLARE
-  result text;
-BEGIN
-  result := app.record_case_learning_quality_review(
-    '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    'approved', 'quality-review-v1',
-    'ingestion-quality-review-key-0001', repeat('1', 64)
-  );
-  IF result <> 'created' THEN
-    RAISE EXCEPTION 'expected quality review created, got %', result;
-  END IF;
-END;
-$quality$;
-
-
-
 RESET ROLE;
 DO $assert$
 BEGIN
@@ -215,7 +220,6 @@ END;
 $assert$;
 
 -- A later client learning-consent change atomically withdraws the contribution.
-BEGIN;
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'ingestion-colorist', true);
 SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
@@ -228,12 +232,9 @@ INSERT INTO app.case_consent_events (
   'consent-v2', 'ingestion-colorist', clock_timestamp(),
   'ingestion-learning-revocation-0001', repeat('6', 64)
 );
-COMMIT;
 
 RESET ROLE;
 DO $withdrawal$
-DECLARE
-  result text;
 BEGIN
   IF (SELECT count(*) FROM learning.contributions
       WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 0 THEN
@@ -249,11 +250,9 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'withdrawal must preserve a minimized audit receipt';
   END IF;
-
 END;
 $withdrawal$;
 
-BEGIN;
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'ingestion-colorist', true);
 SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
