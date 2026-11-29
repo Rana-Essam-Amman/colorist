@@ -39,6 +39,7 @@ DECLARE
   retention_force_rls boolean;
   retention_function_security_definer boolean;
   retention_function_config text[];
+  contribution_receipt_index boolean;
 BEGIN
   SELECT rolcanlogin, rolinherit, rolbypassrls
     INTO runtime_role
@@ -66,12 +67,19 @@ BEGIN
   SELECT count(*) INTO retention_policy_count
     FROM pg_policies
     WHERE schemaname = 'audit' AND tablename = 'retention_tombstones';
+  SELECT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'audit' AND tablename = 'ingestion_receipts'
+      AND indexname = 'ingestion_receipts_contribution_unique'
+  ) INTO contribution_receipt_index;
+
   SELECT prosecdef, proconfig
     INTO retention_function_security_definer, retention_function_config
     FROM pg_proc
     WHERE oid = 'app.delete_service_case_for_retention(uuid,uuid,text,text)'::regprocedure;
 
   IF NOT retention_rls OR NOT retention_force_rls OR retention_policy_count <> 1
+     OR NOT contribution_receipt_index
      OR NOT retention_function_security_definer
      OR NOT (retention_function_config @> ARRAY['search_path=pg_catalog']) THEN
     RAISE EXCEPTION 'retention tombstones or constrained security-definer function are not hardened';
