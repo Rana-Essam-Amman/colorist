@@ -29,6 +29,63 @@ describe("Colorist API client", () => {
       .toBe("Bearer signed-access-token");
   });
 
+  it("loads tenant-scoped service history with bounded pagination and no caching", async () => {
+    const payload = {
+      cases: [{
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        tenantId: "11111111-1111-4111-8111-111111111111",
+        clientRef: "client-ref-000001",
+        serviceKey: "fullColor",
+        schemaVersion: 1,
+        caseVersion: 1,
+        diagnosis: {},
+        plannedSnapshot: {},
+        actualWork: {},
+        observedResult: {},
+        createdAt: "2026-11-29T12:00:00.000Z",
+        consents: [{
+          scope: "salon_record", decision: "granted",
+          policyVersion: "policy-v1", decidedAt: "2026-11-29T12:00:00.000Z"
+        }]
+      }],
+      nextCursor: "opaque-cursor"
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCaseHistory(
+      "11111111-1111-4111-8111-111111111111", 20, "opaque-cursor"
+    )).resolves.toEqual(payload);
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(String(url)).toBe("https://api.example.test/v1/tenants/11111111-1111-4111-8111-111111111111/cases?limit=20&cursor=opaque-cursor");
+    expect(init?.method).toBe("GET");
+    expect(init?.cache).toBe("no-store");
+    expect(init?.credentials).toBe("omit");
+  });
+
+  it("rejects invalid tenant IDs and page sizes before making a request", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCaseHistory("not-a-tenant")).rejects.toMatchObject({
+      status: 400, code: "invalid_tenant_id"
+    });
+    await expect(client.getServiceCaseHistory(
+      "11111111-1111-4111-8111-111111111111", 51
+    )).rejects.toMatchObject({ status: 400, code: "invalid_page_size" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the history payload is malformed", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ cases: [{ id: "incomplete" }], nextCursor: null }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCaseHistory(
+      "11111111-1111-4111-8111-111111111111"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
   it("does not make a network request without a token", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const client = createColoristApiClient(
