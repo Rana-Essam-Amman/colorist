@@ -172,6 +172,15 @@ BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
     '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('2', 64), repeat('4', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'conflict' THEN
+    RAISE EXCEPTION 'same key with a different fingerprint must conflict, got %', result;
+  END IF;
+
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     candidate, repeat('4', 64), repeat('5', 64), 'ingestion-policy-v1'
   );
   IF result <> 'already_processed' THEN
@@ -227,6 +236,15 @@ BEGIN
   );
   IF result <> 'withheld' THEN
     RAISE EXCEPTION 'missing learning consent must be withheld, got %', result;
+  END IF;
+
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    candidate, repeat('9', 64), repeat('a', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'replayed_withheld' THEN
+    RAISE EXCEPTION 'withheld receipt must replay without a contribution, got %', result;
   END IF;
 END;
 $missing_consent$;
@@ -312,6 +330,39 @@ BEGIN
   END IF;
 END;
 $unassessed_ingestion$;
+
+SELECT set_config('app.user_subject', 'ingestion-viewer', true);
+DO $viewer_denied$
+DECLARE
+  result text;
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    NULL, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'not_found' THEN
+    RAISE EXCEPTION 'viewer must not ingest learning, got %', result;
+  END IF;
+END;
+$viewer_denied$;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '82222222-2222-4222-8222-222222222222', true);
+DO $tenant_context_denied$
+DECLARE
+  result text;
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    NULL, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'not_found' THEN
+    RAISE EXCEPTION 'mismatched tenant context must not ingest learning, got %', result;
+  END IF;
+END;
+$tenant_context_denied$;
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
 
 RESET ROLE;
 DO $assert$
@@ -448,5 +499,197 @@ BEGIN
   END IF;
 END;
 $replay$;
+
+-- Exercise every automatic withdrawal trigger on a fresh accepted contribution.
+RESET ROLE;
+
+CREATE FUNCTION pg_temp.create_accepted_learning_case(p_case_id uuid, p_suffix text)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  v_created_at timestamptz;
+  v_result text;
+  v_candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'metTarget',
+    'evenness', 'even'
+  );
+BEGIN
+  INSERT INTO app.service_cases (
+    id, tenant_id, client_ref, service_key, schema_version, catalog_version,
+    diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
+    idempotency_key, request_fingerprint, created_at
+  ) VALUES (
+    p_case_id, '81111111-1111-4111-8111-111111111111',
+    'pseudonymous-' || p_suffix, 'fullColor', 1, 'elgon-catalog-v1',
+    '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
+    '{"planId":"plan-' || p_suffix || '","planVersion":"1","diagnosisId":"diagnosis-' || p_suffix || '","sourceRuleIds":["rule-1"],"zones":["roots"]}',
+    '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
+    '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"satisfied","professionalAssessment":"metTarget"}',
+    'ingestion-colorist', 'case-create-key-' || p_suffix, repeat('1', 64), clock_timestamp()
+  ) RETURNING created_at INTO v_created_at;
+
+  INSERT INTO app.case_consent_events (
+    id, tenant_id, case_id, scope, decision, policy_version,
+    actor_user_subject, decided_at, idempotency_key, request_fingerprint
+  ) VALUES
+    (gen_random_uuid(), '81111111-1111-4111-8111-111111111111', p_case_id,
+      'salon_record', 'granted', 'consent-v1', 'ingestion-colorist', v_created_at,
+      'consent-salon-' || p_suffix, repeat('2', 64)),
+    (gen_random_uuid(), '81111111-1111-4111-8111-111111111111', p_case_id,
+      'secondary_learning', 'granted', 'consent-v1', 'ingestion-colorist', v_created_at,
+      'consent-learning-' || p_suffix, repeat('3', 64)),
+    (gen_random_uuid(), '81111111-1111-4111-8111-111111111111', p_case_id,
+      'photography', 'denied', 'consent-v1', 'ingestion-colorist', v_created_at,
+      'consent-photo-' || p_suffix, repeat('4', 64));
+
+  v_result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111', p_case_id,
+    'approved', 'quality-review-v1', 'quality-review-key-' || p_suffix, repeat('5', 64)
+  );
+  IF v_result <> 'created' THEN
+    RAISE EXCEPTION 'test case quality review failed: %', v_result;
+  END IF;
+
+  v_result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111', p_case_id, v_candidate,
+    encode(sha256(convert_to('learning-ingestion-key-' || p_suffix, 'UTF8')), 'hex'),
+    encode(sha256(convert_to('learning-ingestion-fingerprint-' || p_suffix, 'UTF8')), 'hex'),
+    'ingestion-policy-v1'
+  );
+  IF v_result <> 'accepted' THEN
+    RAISE EXCEPTION 'test case ingestion failed: %', v_result;
+  END IF;
+  RETURN v_result;
+END;
+$function$;
+
+CREATE FUNCTION pg_temp.assert_learning_withdrawn(p_case_id uuid, p_reason text)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = pg_catalog
+AS $function$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM audit.ingestion_receipts
+    WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND case_id = p_case_id AND result = 'accepted'
+      AND contribution_id IS NULL AND withdrawn_at IS NOT NULL
+      AND withdrawal_reason = p_reason
+  ) THEN
+    RAISE EXCEPTION 'expected case % withdrawal reason %, not found', p_case_id, p_reason;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM learning.contributions AS contribution
+    JOIN audit.ingestion_receipts AS receipt ON receipt.contribution_id = contribution.id
+    WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND receipt.case_id = p_case_id
+  ) THEN
+    RAISE EXCEPTION 'withdrawn case % still has a learning contribution', p_case_id;
+  END IF;
+END;
+$function$;
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('8ddddddd-dddd-4ddd-8ddd-dddddddddddd', 'participation');
+SELECT set_config('app.user_subject', 'ingestion-owner', true);
+DO $participation_withdrawal$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_tenant_learning_participation(
+    '81111111-1111-4111-8111-111111111111',
+    'granted', 'salon-agreement-v2', 'ingestion-participation-key-0002', repeat('6', 64)
+  );
+  IF result <> 'created' THEN RAISE EXCEPTION 'participation update failed: %', result; END IF;
+END;
+$participation_withdrawal$;
+RESET ROLE;
+SELECT pg_temp.assert_learning_withdrawn('8ddddddd-dddd-4ddd-8ddd-dddddddddddd', 'salon_participation_changed');
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('8eeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'jurisdiction');
+SELECT set_config('app.user_subject', 'ingestion-owner', true);
+DO $jurisdiction_withdrawal$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_tenant_learning_jurisdiction(
+    '81111111-1111-4111-8111-111111111111',
+    'JO', 'ingestion-jurisdiction-key-0002', repeat('7', 64)
+  );
+  IF result <> 'created' THEN RAISE EXCEPTION 'jurisdiction update failed: %', result; END IF;
+END;
+$jurisdiction_withdrawal$;
+RESET ROLE;
+SELECT pg_temp.assert_learning_withdrawn('8eeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'tenant_jurisdiction_changed');
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('8fffffff-ffff-4fff-8fff-ffffffffffff', 'legal-approval');
+RESET ROLE;
+INSERT INTO app.learning_jurisdiction_approval_events (
+  jurisdiction_code, decision, approval_version, approval_reference, effective_at
+) VALUES (
+  'JO', 'approved', 'jo-transfer-v2', 'legal-review:jo-v2', clock_timestamp()
+);
+SELECT pg_temp.assert_learning_withdrawn('8fffffff-ffff-4fff-8fff-ffffffffffff', 'jurisdiction_approval_changed');
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('87777777-7777-4777-8777-777777777777', 'staff-governance');
+RESET ROLE;
+INSERT INTO app.learning_staff_governance_approval_events (
+  decision, policy_version, approval_reference, effective_at
+) VALUES (
+  'approved', 'staff-policy-v2', 'staff-governance:v2', clock_timestamp()
+);
+SELECT pg_temp.assert_learning_withdrawn('87777777-7777-4777-8777-777777777777', 'staff_governance_changed');
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('88888888-8888-4888-8888-888888888888', 'catalog-approval');
+RESET ROLE;
+INSERT INTO app.learning_catalog_approval_events (
+  service_key, catalog_version, decision, approval_version, approval_reference, effective_at
+) VALUES (
+  'fullColor', 'elgon-catalog-v1', 'approved', 'elgon-approval-v2',
+  'catalog-approval:elgon-v2', clock_timestamp()
+);
+SELECT pg_temp.assert_learning_withdrawn('88888888-8888-4888-8888-888888888888', 'catalog_approval_changed');
+
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+SELECT pg_temp.create_accepted_learning_case('89999999-9999-4999-8999-999999999999', 'quality-review');
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+DO $quality_withdrawal$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111',
+    '89999999-9999-4999-8999-999999999999',
+    'blocked', 'quality-review-v2',
+    'quality-review-blocked-key-quality-review', repeat('8', 64)
+  );
+  IF result <> 'created' THEN RAISE EXCEPTION 'quality block failed: %', result; END IF;
+END;
+$quality_withdrawal$;
+RESET ROLE;
+SELECT pg_temp.assert_learning_withdrawn('89999999-9999-4999-8999-999999999999', 'quality_review_blocked');
 
 ROLLBACK;
