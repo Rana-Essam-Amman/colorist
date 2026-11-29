@@ -368,6 +368,7 @@ describe("Colorist API boundary", () => {
 
   it("records quality review with server-owned version and idempotency fingerprint", async () => {
     const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
       learningQualityReviewEnabled: true,
       learningQualityReviewVersion: "quality-review-v4"
     });
