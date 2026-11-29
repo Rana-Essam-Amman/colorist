@@ -7,7 +7,7 @@ const grant = (status: "granted" | "denied" | "revoked") => ({
   status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
 } as const);
 
-const makeCase = (index: number): ApprovedLearningCase => {
+const makeCase = (index: number): LearningIngestionCandidate => {
   const record: ServiceOutcomeRecord = {
     schemaVersion: 1,
     recordId: `private-record-${index}`,
