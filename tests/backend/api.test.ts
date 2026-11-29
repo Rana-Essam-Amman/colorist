@@ -395,6 +395,7 @@ describe("Colorist API boundary", () => {
 
   it("rejects client review-version metadata and invalid decisions", async () => {
     const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
       learningQualityReviewEnabled: true,
       learningQualityReviewVersion: "quality-review-v4"
     });
@@ -429,6 +430,7 @@ describe("Colorist API boundary", () => {
 
   it("maps quality-review replay, conflict, and inaccessible cases", async () => {
     const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
       learningQualityReviewEnabled: true,
       learningQualityReviewVersion: "quality-review-v4"
     });
