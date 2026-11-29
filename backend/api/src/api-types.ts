@@ -2,6 +2,7 @@ import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } f
 import type { ServiceCaseCursor } from "./case-list.js";
 import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
+import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
@@ -23,6 +24,19 @@ export interface ApiDependencies {
     subject: string, tenantId: string, caseId: string,
     idempotencyKey: string, fingerprint: string
   ): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found">;
+  readTenantLearningGovernance(
+    subject: string, tenantId: string
+  ): Promise<TenantLearningGovernance | null>;
+  recordTenantLearningParticipation(
+    subject: string, tenantId: string, decision: LearningDecision,
+    agreementVersion: string, idempotencyKey: string, fingerprint: string
+  ): Promise<GovernanceWriteResult>;
+  recordTenantLearningJurisdiction(
+    subject: string, tenantId: string, jurisdictionCode: string | null,
+    idempotencyKey: string, fingerprint: string
+  ): Promise<GovernanceWriteResult>;
+  learningGovernanceEnabled: boolean;
+  learningParticipationAgreementVersion: string | null;
   casesEnabled: boolean;
   retentionDeletionEnabled: boolean;
   consentPolicyVersion: string | null;
