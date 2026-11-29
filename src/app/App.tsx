@@ -93,6 +93,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
   const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
   const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
   const resetDiagnosis = () => {
+    if (diagnosisLocked) return;
     setDiagnosisLocked(false);
     setDiagnosis(createEmptyDiagnosis());
     setDiagnosisId(crypto.randomUUID());
