@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-outcome.js";
+import type { TrustedLearningAuthorization } from "../../src/domain/learning/trusted-learning-eligibility.js";
 import { buildLearningContributions } from "../../src/domain/learning/outcome-learning-adapter.js";
 import { assessTrustedLearningEligibility } from "../../src/domain/learning/trusted-learning-eligibility.js";
 
@@ -41,7 +42,7 @@ const record = (recordId = "private-case-id"): ServiceOutcomeRecord => ({
     deviationsFromPlan: []
   },
   outcome: {
-    observedMonth: "2026-11",
+    observedAt: "2026-11-28T14:00:00.000Z",
     zones: [{
       zone: "roots",
       observedShade: "private shade observation",
@@ -57,7 +58,7 @@ const record = (recordId = "private-case-id"): ServiceOutcomeRecord => ({
   }
 });
 
-const authorization = {
+const authorization: TrustedLearningAuthorization = {
   salonParticipation: {
     decision: "granted" as const, version: "salon-agreement-v1",
     decidedAt: "2026-11-28T11:00:00.000Z"
@@ -90,7 +91,7 @@ const authorization = {
 
 const approved = (
   item: ServiceOutcomeRecord,
-  overrides: Partial<typeof authorization> = {}
+  overrides: Partial<TrustedLearningAuthorization> = {}
 ) => ({ record: item, authorization: { ...authorization, ...overrides } });
 
 describe("outcome-to-learning adapter", () => {
