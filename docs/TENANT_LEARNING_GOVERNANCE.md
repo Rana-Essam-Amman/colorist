@@ -53,6 +53,18 @@ The functions require transaction-local tenant and subject context. Read access 
 
 Writes serialize idempotency checks with transaction advisory locks. Raw idempotency keys are not stored; only SHA-256 hashes and request fingerprints are retained. Each successful governance change emits a minimal tenant audit event.
 
+## HTTP API contract
+
+The API exposes three tenant-scoped routes, all authenticated with a verified Bearer token and marked `Cache-Control: no-store`:
+
+- `GET /v1/tenants/{tenantId}/learning-governance` returns the minimal participation and jurisdiction/approval projection for an active tenant member. Inaccessible tenants return the same 404.
+- `POST /v1/tenants/{tenantId}/learning-participation` accepts exactly `{ "decision": "granted" | "denied" | "revoked" }`. The agreement version is read only from `COLORIST_LEARNING_PARTICIPATION_AGREEMENT_VERSION`; client-supplied versions and extra fields are rejected.
+- `POST /v1/tenants/{tenantId}/learning-jurisdiction` accepts exactly `{ "jurisdictionCode": "JO" }` or `{ "jurisdictionCode": null }` to append a clear event. It validates only the uppercase two-letter shape and never creates legal approval.
+
+Both write routes require a valid `Idempotency-Key`. The API fingerprints the validated operation server-side and calls only the migration 0006 SECURITY DEFINER functions inside a short transaction with verified transaction-local subject and tenant context. The database functions remain authoritative for owner/admin writes; the API does not trust a role or actor in the request.
+
+All routes return `503` unless `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`. Participation writes also return `503` unless the server agreement version is configured and matches the allowed version syntax. Both settings are off/unset by default. Do not enable them until migration 0006 is applied to the intended database and the operator has reviewed the agreement and jurisdiction process.
+
 ## Not included
 
 - Frontend controls or client-side governance decisions.
