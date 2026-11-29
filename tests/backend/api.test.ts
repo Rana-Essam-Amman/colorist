@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
 import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
+import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -46,6 +47,9 @@ function createTestApi(options: {
   retentionDeletionEnabled?: boolean;
   learningGovernanceEnabled?: boolean;
   learningParticipationAgreementVersion?: string | null;
+  serviceCatalogVersions?: Readonly<Record<string, string>> | null;
+  learningQualityReviewEnabled?: boolean;
+  learningQualityReviewVersion?: string | null;
 } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
@@ -54,7 +58,15 @@ function createTestApi(options: {
     if (subject !== "principal-1" || requestedTenantId !== tenantId) return null;
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
-  const createServiceCase = vi.fn(async (): Promise<{
+  const createServiceCase = vi.fn(async (
+    _subject: string,
+    _tenantId: string,
+    _input: CreateServiceCaseInput,
+    _catalogVersion: string,
+    _idempotencyKey: string,
+    _fingerprint: string,
+    _policyVersion: string
+  ): Promise<{
     kind: "created" | "replayed" | "conflict" | "retired";
     record: StoredServiceCase | null;
   }> => ({
@@ -86,6 +98,7 @@ function createTestApi(options: {
   );
   const recordTenantLearningParticipation = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
   const recordTenantLearningJurisdiction = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
+  const recordCaseLearningQualityReview = vi.fn(async (): Promise<LearningQualityReviewResult> => "created");
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -102,6 +115,11 @@ function createTestApi(options: {
     readTenantLearningGovernance,
     recordTenantLearningParticipation,
     recordTenantLearningJurisdiction,
+    recordCaseLearningQualityReview,
+    serviceCatalogVersions: options.serviceCatalogVersions === undefined
+      ? { "hair-color": "elgon-catalog-v1" } : options.serviceCatalogVersions,
+    learningQualityReviewEnabled: options.learningQualityReviewEnabled ?? false,
+    learningQualityReviewVersion: options.learningQualityReviewVersion ?? null,
     learningGovernanceEnabled: options.learningGovernanceEnabled ?? false,
     learningParticipationAgreementVersion:
       options.learningParticipationAgreementVersion === undefined
@@ -118,7 +136,8 @@ function createTestApi(options: {
     app, resolveMemberships, resolveTenantMembership,
     createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
-    recordTenantLearningParticipation, recordTenantLearningJurisdiction
+    recordTenantLearningParticipation, recordTenantLearningJurisdiction,
+    recordCaseLearningQualityReview
   };
 }
 
@@ -156,6 +175,10 @@ describe("Colorist API boundary", () => {
       readTenantLearningGovernance: async () => null,
       recordTenantLearningParticipation: async () => "not_found",
       recordTenantLearningJurisdiction: async () => "not_found",
+      recordCaseLearningQualityReview: async () => "not_found",
+      serviceCatalogVersions: {},
+      learningQualityReviewEnabled: false,
+      learningQualityReviewVersion: null,
       learningGovernanceEnabled: false,
       learningParticipationAgreementVersion: null,
       casesEnabled: false,
@@ -268,7 +291,8 @@ describe("Colorist API boundary", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ case: storedCase });
     expect(createServiceCase).toHaveBeenCalledWith(
-      "principal-1", tenantId, caseInput, idempotencyKey, expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
+      "principal-1", tenantId, caseInput, "elgon-catalog-v1", idempotencyKey,
+      expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
     );
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
@@ -286,6 +310,212 @@ describe("Colorist API boundary", () => {
     const response = await app.request(caseRequest(body));
     expect(response.status).toBe(400);
     expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when a service has no server-owned catalog version", async () => {
+    const { app, createServiceCase } = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: {}
+    });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "service_catalog_unconfigured" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("binds the case idempotency fingerprint to the server-selected catalog version", async () => {
+    const first = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: { "hair-color": "elgon-catalog-v1" }
+    });
+    const second = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: { "hair-color": "elgon-catalog-v2" }
+    });
+    await first.app.request(caseRequest());
+    await second.app.request(caseRequest());
+    const firstFingerprint = first.createServiceCase.mock.calls[0]?.[5];
+    const secondFingerprint = second.createServiceCase.mock.calls[0]?.[5];
+    expect(firstFingerprint).toMatch(/^[0-9a-f]{64}$/);
+    expect(secondFingerprint).toMatch(/^[0-9a-f]{64}$/);
+    expect(firstFingerprint).not.toBe(secondFingerprint);
+  });
+
+  it("does not treat inherited object properties as catalog configuration", async () => {
+    const { app, createServiceCase } = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: {}
+    });
+    const response = await app.request(caseRequest({
+      ...caseInput,
+      serviceKey: "toString"
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "service_catalog_unconfigured" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("rejects a client-supplied catalog version instead of trusting it", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const response = await app.request(caseRequest({
+      ...caseInput,
+      catalogVersion: "forged-catalog-v99"
+    }));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("keeps quality review disabled unless the server gate and version are configured", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi();
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0001"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "learning_quality_review_disabled" });
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
+  it("does not allow quality review while case storage is disabled", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: false,
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0008"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
+  it("records quality review with server-owned version and idempotency fingerprint", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0002"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ status: "recorded" });
+    expect(recordCaseLearningQualityReview).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseId, "approved", "quality-review-v4",
+      "quality-review-key-0002", expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects client review-version metadata and invalid decisions", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const forged = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0003"
+        },
+        body: JSON.stringify({ decision: "approved", reviewVersion: "client-v99" })
+      }
+    );
+    const invalid = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0004"
+        },
+        body: JSON.stringify({ decision: "pending" })
+      }
+    );
+    expect(forged.status).toBe(400);
+    expect(invalid.status).toBe(400);
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
+  it("maps quality-review replay, conflict, and inaccessible cases", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    recordCaseLearningQualityReview.mockResolvedValueOnce("replayed");
+    const replayed = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0005"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    recordCaseLearningQualityReview.mockResolvedValueOnce("conflict");
+    const conflict = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0006"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    recordCaseLearningQualityReview.mockResolvedValueOnce("not_found");
+    const missing = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0007"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    expect(replayed.status).toBe(200);
+    expect(conflict.status).toBe(409);
+    expect(missing.status).toBe(404);
   });
 
   it("rejects direct-identifier fields from stored service payloads", async () => {

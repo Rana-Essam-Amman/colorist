@@ -13,6 +13,8 @@ import { readTenantLearningGovernance } from "./learning-governance-read.js";
 import {
   recordTenantLearningParticipation, recordTenantLearningJurisdiction
 } from "./learning-governance-write.js";
+import { recordCaseLearningQualityReview } from "./learning-quality-review-write.js";
+import { parseLearningQualityReviewVersion, parseServiceCatalogVersions } from "./catalog-config.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -44,6 +46,15 @@ const casesEnabled =
   env.COLORIST_CASES_ENABLED === "true" && consentPolicyVersion !== null;
 const retentionDeletionEnabled =
   env.COLORIST_RETENTION_DELETION_ENABLED === "true";
+const serviceCatalogVersions = parseServiceCatalogVersions(
+  env.COLORIST_SERVICE_CATALOG_VERSIONS
+);
+const learningQualityReviewVersion = parseLearningQualityReviewVersion(
+  env.COLORIST_LEARNING_QUALITY_REVIEW_VERSION
+);
+const learningQualityReviewEnabled =
+  env.COLORIST_LEARNING_QUALITY_REVIEW_ENABLED === "true" &&
+  learningQualityReviewVersion !== null;
 
 const learningGovernanceEnabled =
   env.COLORIST_LEARNING_GOVERNANCE_ENABLED === "true";
@@ -59,8 +70,8 @@ const app = createApi({
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
   resolveTenantMembership: (subject, tenantId) =>
     resolveTenantMembership(pool, subject, tenantId),
-  createServiceCase: (subject, tenantId, input, key, fingerprint, policyVersion) =>
-    createServiceCase(pool, subject, tenantId, input, key, fingerprint, policyVersion),
+  createServiceCase: (subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion) =>
+    createServiceCase(pool, subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion),
   getServiceCase: (subject, tenantId, caseId) =>
     getServiceCase(pool, subject, tenantId, caseId),
   listServiceCases: (subject, tenantId, limit, cursor) =>
@@ -75,6 +86,11 @@ const app = createApi({
     recordTenantLearningParticipation(pool, subject, tenantId, decision, version, key, fingerprint),
   recordTenantLearningJurisdiction: (subject, tenantId, code, key, fingerprint) =>
     recordTenantLearningJurisdiction(pool, subject, tenantId, code, key, fingerprint),
+  recordCaseLearningQualityReview: (subject, tenantId, caseId, decision, version, key, fingerprint) =>
+    recordCaseLearningQualityReview(pool, subject, tenantId, caseId, decision, version, key, fingerprint),
+  serviceCatalogVersions,
+  learningQualityReviewEnabled,
+  learningQualityReviewVersion,
   casesEnabled,
   retentionDeletionEnabled,
   learningGovernanceEnabled,
