@@ -315,6 +315,24 @@ describe("Colorist API boundary", () => {
     expect(createServiceCase).not.toHaveBeenCalled();
   });
 
+  it("binds the case idempotency fingerprint to the server-selected catalog version", async () => {
+    const first = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: { "hair-color": "elgon-catalog-v1" }
+    });
+    const second = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: { "hair-color": "elgon-catalog-v2" }
+    });
+    await first.app.request(caseRequest());
+    await second.app.request(caseRequest());
+    const firstFingerprint = first.createServiceCase.mock.calls[0]?.[5];
+    const secondFingerprint = second.createServiceCase.mock.calls[0]?.[5];
+    expect(firstFingerprint).toMatch(/^[0-9a-f]{64}$/);
+    expect(secondFingerprint).toMatch(/^[0-9a-f]{64}$/);
+    expect(firstFingerprint).not.toBe(secondFingerprint);
+  });
+
   it("rejects a client-supplied catalog version instead of trusting it", async () => {
     const { app, createServiceCase } = createTestApi({ casesEnabled: true });
     const response = await app.request(caseRequest({
