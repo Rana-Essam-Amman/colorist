@@ -111,12 +111,12 @@ END $$;
 -- An active membership must not bypass a suspended tenant status.
 SELECT set_config('app.tenant_id', '33333333-3333-4333-8333-333333333333', true);
 SELECT set_config('app.user_subject', 'principal-suspended', true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM app.service_cases) <> 0 THEN
     RAISE EXCEPTION 'suspended tenant retained case access';
   END IF;
-END $;
+END $$;
 
 -- Restore principal A and verify caller identity cannot be forged in inserted rows.
 SELECT set_config('app.user_subject', 'principal-a', true);
