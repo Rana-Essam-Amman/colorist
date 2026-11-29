@@ -10,12 +10,16 @@ function iso(value: Date | string | null): string | null {
 
 function latestApprovalTime(
   effective: Date | string | null,
-  recorded: Date | string | null
+  recorded: Date | string | null,
+  declaredAt?: Date | string | null
 ): string | null {
   const effectiveAt = iso(effective);
   const recordedAt = iso(recorded);
-  if (!effectiveAt || !recordedAt) return null;
-  return new Date(Math.max(Date.parse(effectiveAt), Date.parse(recordedAt))).toISOString();
+  const declarationAt = declaredAt === undefined ? null : iso(declaredAt);
+  if (!effectiveAt || !recordedAt || declaredAt !== undefined && !declarationAt) return null;
+  const times = [Date.parse(effectiveAt), Date.parse(recordedAt)];
+  if (declarationAt !== null) times.push(Date.parse(declarationAt));
+  return new Date(Math.max(...times)).toISOString();
 }
 
 function levelBand(level: number): TrustedLearningAuthorization["startingLevelBand"] | null {
@@ -64,12 +68,13 @@ function approval(
   value: "approved" | "blocked" | "suspended" | "revoked" | null,
   version: string | null,
   effective: Date | string | null,
-  recorded: Date | string | null
+  recorded: Date | string | null,
+  declaredAt?: Date | string | null
 ): { status: "approved" | "blocked" | "unreviewed"; version: string | null; approvedAt: string | null } {
   return {
     status: value === "approved" ? "approved" : value === null ? "unreviewed" : "blocked",
     version,
-    approvedAt: latestApprovalTime(effective, recorded)
+    approvedAt: latestApprovalTime(effective, recorded, declaredAt)
   };
 }
 
@@ -102,7 +107,8 @@ export function mapTrustedLearningAuthorization(
         evidence.jurisdiction_approval_decision,
         evidence.jurisdiction_approval_version,
         evidence.jurisdiction_approval_effective_at,
-        evidence.jurisdiction_approval_recorded_at
+        evidence.jurisdiction_approval_recorded_at,
+        evidence.jurisdiction_declared_at
       ),
       jurisdictionCode: evidence.jurisdiction_code
     },
