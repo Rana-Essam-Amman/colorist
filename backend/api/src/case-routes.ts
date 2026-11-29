@@ -4,7 +4,7 @@ import { authenticate } from "./request-auth.js";
 import { registerCaseCreateRoute } from "./case-create-route.js";
 import { parseServiceCaseCursor } from "./case-list.js";
 import {
-  caseIdPattern, fingerprint, parseCaseInput, parseConsentDecision,
+  caseIdPattern, fingerprint, parseConsentDecision,
   readIdempotencyKey, readJsonObject, tenantIdPattern
 } from "./request-validation.js";
 
