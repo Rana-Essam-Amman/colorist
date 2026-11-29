@@ -103,7 +103,7 @@ describe("outcome-to-learning adapter", () => {
       service: "fullColor",
       catalogVersion: "moda-styling-it-v1",
       startingLevelBand: "4-6",
-      observedAt: "2026-11-28T14:00:00.000Z",
+      observedMonth: "2026-11",
       targetResult: "metTarget",
       evenness: "even"
     }]);
