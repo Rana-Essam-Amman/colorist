@@ -2,7 +2,6 @@ import type { TrustedLearningAuthorization } from "../../../src/domain/learning/
 import type { IngestionCaseRow, IngestionEvidenceRow } from "./learning-ingestion-contracts.js";
 import { deriveStartingLevelBand } from "./learning-ingestion-starting-band.js";
 import { mapApproval, mapParticipationDecision } from "./learning-ingestion-authorization-mappers.js";
-import { latestApprovalTime } from "./learning-ingestion-authorization-time.js";
 
 export { deriveStartingLevelBand } from "./learning-ingestion-starting-band.js";
 
