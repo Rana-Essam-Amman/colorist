@@ -24,6 +24,7 @@ export async function createServiceCase(
   subject: string,
   tenantId: string,
   input: CreateServiceCaseInput,
+  catalogVersion: string,
   idempotencyKey: string,
   requestFingerprint: string,
   policyVersion: string
@@ -49,13 +50,13 @@ export async function createServiceCase(
     const caseId = randomUUID();
     const inserted = await client.query<InsertedCaseRow>(
       `INSERT INTO app.service_cases (
-         id, tenant_id, client_ref, service_key, schema_version, case_version,
+         id, tenant_id, client_ref, service_key, schema_version, catalog_version, case_version,
          diagnosis, planned_snapshot, actual_work, observed_result,
          created_by_user_subject, idempotency_key, request_fingerprint
        ) VALUES (
-         $1::uuid, $2::uuid, $3, $4, $5, 1,
-         $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb,
-         $10, $11, $12
+         $1::uuid, $2::uuid, $3, $4, $5, $6, 1,
+         $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb,
+         $11, $12, $13
        )
        ON CONFLICT (tenant_id, idempotency_key)
          WHERE idempotency_key IS NOT NULL
@@ -63,7 +64,7 @@ export async function createServiceCase(
        RETURNING id::text, tenant_id::text, client_ref, service_key, schema_version,
          case_version, diagnosis, planned_snapshot, actual_work, observed_result, created_at`,
       [
-        caseId, tenantId, input.clientRef, input.serviceKey, input.schemaVersion,
+        caseId, tenantId, input.clientRef, input.serviceKey, input.schemaVersion, catalogVersion,
         JSON.stringify(input.diagnosis), JSON.stringify(input.plannedSnapshot),
         JSON.stringify(input.actualWork), JSON.stringify(input.observedResult),
         subject, idempotencyKey, requestFingerprint
