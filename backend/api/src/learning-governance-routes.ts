@@ -116,19 +116,20 @@ export function registerLearningGovernanceRoutes(
       return context.json({ error: "idempotency_key_required" }, 400);
     }
     const body = await readJsonObject(context.req.raw);
+    const jurisdictionCode = body?.jurisdictionCode;
     if (!body || !hasExactKeys(body, ["jurisdictionCode"]) ||
-        !(body.jurisdictionCode === null ||
-          (typeof body.jurisdictionCode === "string" && /^[A-Z]{2}$/.test(body.jurisdictionCode)))) {
+        !(jurisdictionCode === null ||
+          (typeof jurisdictionCode === "string" && /^[A-Z]{2}$/.test(jurisdictionCode)))) {
       return context.json({ error: "invalid_learning_jurisdiction" }, 400);
     }
 
     const requestFingerprint = fingerprint({
       action: "learning_jurisdiction",
-      jurisdictionCode: body.jurisdictionCode
+      jurisdictionCode
     });
     try {
       const result = await dependencies.recordTenantLearningJurisdiction(
-        principal.subject, tenantId, body.jurisdictionCode,
+        principal.subject, tenantId, jurisdictionCode,
         idempotencyKey, requestFingerprint
       );
       if (result === "not_found") return context.json({ error: "tenant_not_found" }, 404);
