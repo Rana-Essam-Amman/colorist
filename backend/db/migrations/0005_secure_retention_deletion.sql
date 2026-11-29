@@ -55,7 +55,8 @@ BEGIN
     RETURN 'not_found';
   END IF;
 
-  IF p_deletion_key_hash IS NULL OR p_deletion_key_hash !~ '^[0-9a-f]{64}
+  IF p_deletion_key_hash IS NULL OR p_deletion_key_hash !~ '^[0-9a-f]{64}$'
+     OR p_deletion_fingerprint IS NULL OR p_deletion_fingerprint !~ '^[0-9a-f]{64}$' THEN
     RAISE EXCEPTION 'invalid_retention_request' USING ERRCODE = '22023';
   END IF;
 
