@@ -32,7 +32,10 @@ export function registerCaseCreateRoute(
     const input = parseCaseInput(body);
     if (!input) return context.json({ error: "invalid_service_case" }, 400);
 
-    const catalogVersion = dependencies.serviceCatalogVersions?.[input.serviceKey];
+    const catalogVersions = dependencies.serviceCatalogVersions;
+    const catalogVersion = catalogVersions && Object.hasOwn(catalogVersions, input.serviceKey)
+      ? catalogVersions[input.serviceKey]
+      : undefined;
     if (!catalogVersion) {
       return context.json({ error: "service_catalog_unconfigured" }, 503);
     }
