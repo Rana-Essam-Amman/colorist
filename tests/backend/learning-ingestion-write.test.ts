@@ -73,7 +73,7 @@ const evidence: IngestionEvidenceRow = {
   has_photo_references: false
 };
 
-function createPool(resultStatus: string) {
+function createPool(resultStatus: string, evidenceValue: IngestionEvidenceRow = evidence) {
   const calls: { query: string; values: readonly unknown[] | undefined }[] = [];
   const release = vi.fn();
   const client = {
@@ -83,7 +83,7 @@ function createPool(resultStatus: string) {
     ): Promise<{ rows: Row[] }> => {
       calls.push({ query, values });
       if (query.includes("FROM app.service_cases")) return { rows: [caseRow as unknown as Row] };
-      if (query.includes("app.read_case_learning_evidence")) return { rows: [evidence as unknown as Row] };
+      if (query.includes("app.read_case_learning_evidence")) return { rows: [evidenceValue as unknown as Row] };
       if (query.includes("app.ingest_case_learning_contribution")) {
         return { rows: [{ status: resultStatus } as unknown as Row] };
       }
@@ -131,10 +131,11 @@ describe("trusted learning ingestion transaction", () => {
   });
 
   it("records a withheld outcome when domain validation cannot build a candidate", async () => {
-    const mock = createPool("withheld");
+    const mock = createPool("withheld", { ...evidence, has_photo_references: true });
     await expect(ingestServiceCase(
       mock.pool, "verified-subject", tenantId, caseId,
       "learning-ingestion-key-0002", "b".repeat(64), "learning-ingestion-v1"
     )).resolves.toBe("withheld");
+    expect(mock.calls[6]?.values?.[2]).toBeNull();
   });
 });
