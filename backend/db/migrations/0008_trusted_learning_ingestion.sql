@@ -343,6 +343,7 @@ DECLARE
   v_subject text := nullif(current_setting('app.user_subject', true), '');
   v_context_tenant text := nullif(current_setting('app.tenant_id', true), '');
   v_case app.service_cases%ROWTYPE;
+  v_contribution_id uuid := gen_random_uuid();
   v_existing_fingerprint text;
   v_existing_result text;
   v_existing_withdrawn_at timestamptz;
@@ -377,6 +378,7 @@ DECLARE
   v_evenness_value text;
   v_evenness text;
   v_candidate_valid boolean := false;
+  v_pre_quality_eligible boolean := false;
   v_eligible boolean := false;
   v_rejection_code text := 'trusted_eligibility_not_met';
 BEGIN
@@ -543,7 +545,7 @@ BEGIN
       THEN v_evenness_value ELSE 'notAssessed' END;
   END IF;
 
-  v_candidate_valid :=
+  v_candidate_valid := COALESCE((
     p_candidate IS NOT NULL
     AND jsonb_typeof(p_candidate) = 'object'
     AND CASE WHEN jsonb_typeof(p_candidate) = 'object'
@@ -577,12 +579,14 @@ BEGIN
     AND p_candidate ->> 'observedMonth' ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'
     AND p_candidate ->> 'startingLevelBand' IN ('1-3', '4-6', '7-9', '10-12')
     AND p_candidate ->> 'jurisdictionCode' ~ '^[A-Z]{2}$'
-    AND NOT (
-      jsonb_typeof(v_case.observed_result -> 'photoReferences') = 'array'
-      AND jsonb_array_length(v_case.observed_result -> 'photoReferences') > 0
-    );
+    AND NOT CASE
+      WHEN jsonb_typeof(v_case.observed_result -> 'photoReferences') = 'array'
+        THEN jsonb_array_length(v_case.observed_result -> 'photoReferences') > 0
+      ELSE false
+    END
+  ), false);
 
-  v_eligible :=
+  v_pre_quality_eligible := COALESCE(
     v_candidate_valid
     AND v_salon_decision = 'granted' AND v_salon_decided_at <= v_case.created_at
     AND v_learning_decision = 'granted' AND v_learning_decided_at <= v_case.created_at
@@ -596,12 +600,19 @@ BEGIN
     AND GREATEST(v_staff_effective_at, v_staff_recorded_at) <= v_case.created_at
     AND v_catalog_decision = 'approved'
     AND GREATEST(v_catalog_effective_at, v_catalog_recorded_at) <= v_case.created_at
-    AND v_quality_decision = 'approved'
     AND v_observed_at IS NOT NULL
-    AND v_quality_reviewed_at >= v_observed_at
-    AND v_observed_at <= clock_timestamp();
+    AND v_observed_at <= clock_timestamp(),
+    false
+  );
 
-  IF NOT v_eligible AND v_quality_decision IS NULL THEN
+  v_eligible := COALESCE(
+    v_pre_quality_eligible
+    AND v_quality_decision = 'approved'
+    AND v_quality_reviewed_at >= v_observed_at,
+    false
+  );
+
+  IF NOT v_eligible AND v_pre_quality_eligible AND v_quality_decision IS NULL THEN
     RETURN 'awaiting_review';
   END IF;
 
@@ -619,14 +630,16 @@ BEGIN
   INSERT INTO learning.contributions (
     id, jurisdiction_code, service_key, catalog_version,
     starting_level_band, starting_level_band_label, target_level_band,
-    evenness, quality_band, contribution_version, observed_month, target_result
+    evenness, quality_band, contribution_version, observed_month, target_result,
+    created_at
   ) VALUES (
-    p_case_id, v_jurisdiction_code, v_case.service_key, v_case.catalog_version,
+    v_contribution_id, v_jurisdiction_code, v_case.service_key, v_case.catalog_version,
     CASE v_starting_band WHEN '1-3' THEN 1 WHEN '4-6' THEN 4
       WHEN '7-9' THEN 7 ELSE 10 END,
     v_starting_band, NULL,
     v_evenness, 'accepted', 1,
-    p_candidate ->> 'observedMonth', p_candidate ->> 'targetResult'
+    p_candidate ->> 'observedMonth', p_candidate ->> 'targetResult',
+    date_trunc('month', v_observed_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
   );
 
   INSERT INTO audit.ingestion_receipts (
@@ -662,3 +675,6 @@ COMMENT ON COLUMN audit.ingestion_receipts.withdrawn_at IS
   'Server-stamped time when a later consent/governance/quality event invalidated an accepted contribution; the receipt remains as an audit record.';
 COMMENT ON COLUMN audit.ingestion_receipts.withdrawal_reason IS
   'Stable non-identifying reason why an accepted contribution was withdrawn.';
+
+COMMENT ON COLUMN learning.contributions.created_at IS
+  'UTC month bucket derived from observed_month; intentionally not an exact ingestion or service timestamp.';
