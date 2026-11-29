@@ -21,7 +21,8 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy version; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
-| POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; release gate |
+| POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a non-retention consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; case-storage gate |
+| POST | `/v1/tenants/{tenantId}/cases/{caseId}/retention-deletion` | Revoke `salon_record` retention and atomically delete the case and dependent evidence | Valid Bearer token; active staff membership; idempotency; separate `COLORIST_RETENTION_DELETION_ENABLED` gate; migration 0005 |
 
 ## Case persistence contract
 
@@ -47,10 +48,28 @@ The tenant case-history endpoint defaults to 20 records and accepts a maximum pa
 Consent decisions are append-only events. Current state is projected from the latest event for each scope; historical decisions are not overwritten.
 
 - `secondary_learning` and `photography` can be explicitly denied or later revoked.
-- A `salon_record` revocation is deliberately rejected until a reviewed retention/deletion workflow exists. Merely appending a revocation while leaving retained data accessible would be unsafe.
+- A `salon_record` revocation is handled only by the retention-deletion endpoint below. It is never appended as a standalone event while the underlying case remains retained.
 - Consent writes require their own idempotency key and canonical request fingerprint.
 - The API stamps the event time and policy version server-side.
 - No learning contribution is created by a consent grant or by case creation.
+
+## Salon-record retention revocation and deletion
+
+The dedicated retention endpoint does not accept a request body. It requires a tenant-scoped `Idempotency-Key` and is independently controlled by `COLORIST_RETENTION_DELETION_ENABLED=true`. It remains disabled when the variable is absent or false, even if ordinary case storage is enabled.
+
+A successful operation runs in one PostgreSQL transaction and:
+
+1. Verifies the transaction-local tenant and subject against an active owner/admin/colorist/assistant membership.
+2. Serializes deletion retries and case creation/replay using transaction-scoped advisory locks.
+3. Writes a minimal replay tombstone containing the tenant ID, SHA-256 request-key hashes, a request fingerprint, the fixed `salon_record` scope, and deletion time. It does not retain the case ID, client reference, staff subject, notes, or service payload.
+4. Deletes ingestion receipts for the case and removes its learning contribution. Migration 0005 enforces a one-to-one contribution-to-receipt relationship and the delete function also checks for any other reference before removal.
+5. Deletes all consent events, case-referencing audit events, and the operational service case in the same transaction.
+
+The runtime role receives no direct INSERT/UPDATE/DELETE grants on the tombstone or any operational/learning table. It can read its tenant-scoped tombstones and execute one fixed SECURITY DEFINER function. The function uses a pinned `pg_catalog` search path and rechecks membership explicitly because its owner bypasses RLS.
+
+Identical deletion retries return `already_deleted`; reuse of a deletion key with a different request returns 409. A new case-create request using the original deleted case key returns 410 and cannot recreate the case. Inaccessible cases return the same 404. Any failed delete rolls back the tombstone and all dependent deletes.
+
+The tombstone is deliberately retained to prevent a delayed/replayed create request from resurrecting deleted data. Its retention period and the broader legal retention policy still require owner/privacy approval. This endpoint is a backend contract and typed API-client method only; no delete button or production workflow is exposed in this change.
 
 ## Release gate
 
@@ -59,7 +78,7 @@ Case endpoints return `503 case_storage_disabled` unless both server-side condit
 - `COLORIST_CASES_ENABLED=true`
 - `COLORIST_CONSENT_POLICY_VERSION` is set to the reviewed policy version.
 
-The deployment workflow does not set either variable, so this PR cannot activate production case storage. A legal/privacy-reviewed consent policy and explicit controlled activation are required before real salon data.
+The deployment workflow does not set the case-storage or retention-deletion gates. This PR cannot activate either path. Migration 0005 is not applied to the live Neon database and the deployed Function is not updated. A legal/privacy-reviewed consent and tombstone-retention policy plus explicit migration/deployment approval are required before real salon data.
 
 ## Tenant authorization and database transactions
 
@@ -73,7 +92,7 @@ For every tenant-scoped read/write:
 6. Rely on forced RLS to enforce active membership and selected-tenant isolation.
 7. Commit or roll back before releasing the pooled connection.
 
-The migration separates read policies from insert policies. Only active `owner`, `admin`, `colorist`, and `assistant` memberships may create cases, append consent events, or write audit events. `viewer` remains read-only. Database grants remain append-only: no UPDATE or DELETE is granted to the API runtime.
+The migration separates read policies from insert policies. Only active `owner`, `admin`, `colorist`, and `assistant` memberships may create cases, append consent events, or write audit events. `viewer` remains read-only. Database grants remain append-only for ordinary operations: no direct UPDATE or DELETE is granted to the API runtime. Retention deletion is limited to the single reviewed SECURITY DEFINER function; the runtime cannot issue table DELETE statements.
 
 ## Planned endpoints (not implemented)
 
@@ -89,7 +108,7 @@ Initial tenant creation is not exposed as a public endpoint. A database operator
 ## Error and logging behavior
 
 - Generic 401 responses; use 404 for inaccessible tenant-scoped resources to prevent enumeration.
-- 409 for conflicting idempotency reuse or a retention revocation that lacks a deletion workflow.
+- 409 for conflicting idempotency reuse; 410 when a create key has already been retired by deletion.
 - 503 responses do not disclose SQL errors, database details, or private records.
 - Never log request bodies, raw notes, tokens, cookies, connection strings, or client identifiers.
 

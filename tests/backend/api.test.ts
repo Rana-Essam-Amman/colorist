@@ -40,7 +40,7 @@ const storedCase: StoredServiceCase = {
   ]
 };
 
-function createTestApi(options: { casesEnabled?: boolean } = {}) {
+function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabled?: boolean } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
   ]);
@@ -49,7 +49,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
   const createServiceCase = vi.fn(async (): Promise<{
-    kind: "created" | "replayed" | "conflict";
+    kind: "created" | "replayed" | "conflict" | "retired";
     record: StoredServiceCase | null;
   }> => ({
     kind: "created",
@@ -59,6 +59,7 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     requestedTenantId === tenantId && requestedCaseId === caseId ? storedCase : null
   );
   const appendConsentEvent = vi.fn(async () => "created" as const);
+  const deleteServiceCaseForRetention = vi.fn(async (): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found"> => "deleted");
   const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
 
   const app = createApi({
@@ -72,7 +73,9 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
     getServiceCase,
     listServiceCases,
     appendConsentEvent,
+    deleteServiceCaseForRetention,
     casesEnabled: options.casesEnabled ?? false,
+    retentionDeletionEnabled: options.retentionDeletionEnabled ?? false,
     consentPolicyVersion: "test-v1",
     checkDatabase: async () => undefined,
     allowedOrigins: ["http://localhost:5173"]
@@ -80,7 +83,8 @@ function createTestApi(options: { casesEnabled?: boolean } = {}) {
 
   return {
     app, resolveMemberships, resolveTenantMembership,
-    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent
+    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
+    deleteServiceCaseForRetention
   };
 }
 
@@ -114,7 +118,9 @@ describe("Colorist API boundary", () => {
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
+      deleteServiceCaseForRetention: async () => "not_found",
       casesEnabled: false,
+      retentionDeletionEnabled: false,
       consentPolicyVersion: null,
       checkDatabase: async () => { throw new Error("private connection detail"); },
       allowedOrigins: []
@@ -373,7 +379,7 @@ describe("Colorist API boundary", () => {
     );
   });
 
-  it("does not accept salon-record revocation until the deletion workflow exists", async () => {
+  it("routes salon-record revocation through the dedicated retention endpoint", async () => {
     const { app, appendConsentEvent } = createTestApi({ casesEnabled: true });
     const response = await app.request(
       `http://localhost/v1/tenants/${tenantId}/cases/${caseId}/consents`,
@@ -389,7 +395,7 @@ describe("Colorist API boundary", () => {
     );
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({
-      error: "retention_revocation_requires_deletion_workflow"
+      error: "salon_record_revocation_requires_retention_endpoint"
     });
     expect(appendConsentEvent).not.toHaveBeenCalled();
   });
@@ -428,4 +434,90 @@ describe("Colorist API boundary", () => {
     expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET, POST, OPTIONS");
     expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type, Idempotency-Key");
   });
+  it("keeps retention deletion independently gated from case storage", async () => {
+    const { app, deleteServiceCaseForRetention } = createTestApi({ casesEnabled: false });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/retention-deletion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "retention-delete-key-01"
+        }
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "retention_deletion_disabled" });
+    expect(deleteServiceCaseForRetention).not.toHaveBeenCalled();
+  });
+
+  it("revokes salon-record consent and deletes through the gated idempotent boundary", async () => {
+    const { app, deleteServiceCaseForRetention } = createTestApi({
+      casesEnabled: false,
+      retentionDeletionEnabled: true
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/retention-deletion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "retention-delete-key-01"
+        }
+      }
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      status: "deleted",
+      consent: { scope: "salon_record", decision: "revoked" }
+    });
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(deleteServiceCaseForRetention).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseId, "retention-delete-key-01",
+      expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+  });
+
+  it("rejects conflicting retention deletion retries", async () => {
+    const { app, deleteServiceCaseForRetention } = createTestApi({ retentionDeletionEnabled: true });
+    deleteServiceCaseForRetention.mockResolvedValueOnce("conflict");
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/retention-deletion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "retention-delete-key-02"
+        }
+      }
+    );
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "idempotency_conflict" });
+  });
+
+  it("does not reveal an inaccessible retention target", async () => {
+    const { app, deleteServiceCaseForRetention } = createTestApi({ retentionDeletionEnabled: true });
+    deleteServiceCaseForRetention.mockResolvedValueOnce("not_found");
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/retention-deletion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "retention-delete-key-03"
+        }
+      }
+    );
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "case_not_found" });
+  });
+
+  it("rejects a create replay after retention deletion", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    createServiceCase.mockResolvedValueOnce({ kind: "retired", record: null });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(410);
+    expect(await response.json()).toEqual({ error: "case_retention_deleted" });
+  });
+
 });

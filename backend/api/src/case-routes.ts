@@ -62,6 +62,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
       );
       context.header("Cache-Control", "no-store");
       if (result.kind === "conflict") return context.json({ error: "idempotency_conflict" }, 409);
+      if (result.kind === "retired") return context.json({ error: "case_retention_deleted" }, 410);
       if (!result.record) return context.json({ error: "temporarily_unavailable" }, 503);
       return context.json({ case: result.record }, result.kind === "created" ? 201 : 200);
     } catch {
@@ -110,7 +111,7 @@ export function registerCaseRoutes(app: Hono, dependencies: ApiDependencies): vo
     const decision = parseConsentDecision(body);
     if (!decision) return context.json({ error: "invalid_consent_decision" }, 400);
     if (decision.scope === "salon_record" && decision.decision === "revoked") {
-      return context.json({ error: "retention_revocation_requires_deletion_workflow" }, 409);
+      return context.json({ error: "salon_record_revocation_requires_retention_endpoint" }, 409);
     }
 
     try {

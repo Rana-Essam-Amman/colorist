@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migration 0004 was merged in PR #44 and remains unapplied to the live database pending explicit operator approval. PR #45 added tenant-scoped paginated case history. The deployed Neon Function still predates the case, consent, and history endpoints; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004 and 0005 are merged in source but remain unapplied to the live database pending explicit operator approval. PR #45 added tenant-scoped paginated case history. The deployed Neon Function still predates the case, consent, and history endpoints; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -48,7 +48,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 - `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS`; it is a capability role, not a connection credential.
 - It may assume `colorist_membership_resolver` only for membership discovery.
 - It has narrowly scoped SELECT/INSERT grants for operational cases and consent events, and INSERT for audit events.
-- It has no UPDATE/DELETE, tenant bootstrap, ingestion-receipt, or `learning.contributions` privileges.
+- It has no direct UPDATE/DELETE, tenant bootstrap, ingestion-receipt, or `learning.contributions` privileges. Migration 0005 adds only tenant-scoped SELECT on minimal retention tombstones and EXECUTE on one constrained SECURITY DEFINER deletion function.
 - No login role or password is committed to source control. The deployment login must be provisioned separately as `LOGIN NOINHERIT NOBYPASSRLS`, then granted membership in `colorist_api_runtime`. It must receive no direct table grants.
 - The API must use `COLORIST_API_DATABASE_URL`, never Neon's automatically injected owner `DATABASE_URL`.
 
@@ -64,7 +64,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 - No client name, phone, email, photo, photo reference, raw consultation notes, or cross-salon subject identifier belongs in `learning.contributions`.
 - Private salon operational data is not automatically eligible for learning.
 - Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server.
-- Revocation must prevent future contribution and trigger a reviewed withdrawal/deletion procedure for previously contributed evidence.
+- Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and retracts the linked learning contribution. Migration 0005 enforces a one-to-one contribution-to-receipt relationship, and the deletion function checks for any other reference before removal. A minimal tombstone stores tenant scope, SHA-256 request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
 - Aggregate output remains descriptive, minimum cohort 20, with rare subgroup suppression and anti-differencing. This threshold is not an anonymity guarantee.
 - No salon/employee rankings, individual case retrieval, small-cohort inference, prediction, or technical formula recommendations.
 
@@ -72,7 +72,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, and paginated history are implemented in source behind a server-side disabled-by-default release gate; the updated API is not deployed and storage is not enabled. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, and paginated history are implemented in source behind a server-side disabled-by-default release gate; the updated API is not deployed and storage is not enabled. Retention deletion is also implemented in source behind its own disabled-by-default server gate; migration 0005 is not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
@@ -82,7 +82,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and explicitly authorize applying migration 0004 to the live database only after the API changes are merged and the migration is verified on disposable PostgreSQL.
-6. Keep case persistence disabled until the consent policy version is approved and the retention/deletion workflow exists.
+5. Review and explicitly authorize applying migrations 0004 and 0005 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
+6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
 7. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.

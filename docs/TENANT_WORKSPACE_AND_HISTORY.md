@@ -57,3 +57,9 @@ Each service-history row can request one case through the existing tenant-scoped
 Details are fetched only after a staff member opens a history row. The UI renders structured diagnosis levels, chart swatch references, plan provenance, actual product codes and measured grams, developer labels, processing durations, observed levels/evenness/condition, and server-stamped consent provenance. It deliberately does not render free-text notes, diagnosis history details, plan summaries, execution deviations, observed shade descriptions, or photo references. The detail component does not write to browser storage.
 
 A tenant change remounts the workspace and discards the prior detail state. In-flight detail requests are ignored after the component effect is cleaned up; no response is reused across tenant contexts. Server-side membership resolution and forced RLS remain the authorization boundary.
+
+## Gated retention deletion API
+
+The authenticated API client now exposes a typed `deleteServiceCaseForRetention(tenantId, caseId, idempotencyKey)` method. It sends a bodyless POST with a stable idempotency key, a fresh bearer token, `credentials: omit`, `cache: no-store`, and `redirect: error`. It validates the server confirmation that `salon_record` was revoked.
+
+This is not yet wired to a history/detail-screen delete control. The server-side `COLORIST_RETENTION_DELETION_ENABLED` gate defaults to false. The endpoint remains unavailable until migration 0005 is separately approved/applied and the updated Neon Function is explicitly deployed. No frontend or server release gate is enabled by this PR.

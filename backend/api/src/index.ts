@@ -8,6 +8,7 @@ import { createServiceCase } from "./case-write.js";
 import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
 import { appendConsentEvent } from "./consent-write.js";
+import { deleteServiceCaseForRetention } from "./retention-deletion.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -37,6 +38,8 @@ const consentPolicyVersion = /^[A-Za-z0-9._:-]{1,80}$/.test(configuredPolicyVers
   : null;
 const casesEnabled =
   env.COLORIST_CASES_ENABLED === "true" && consentPolicyVersion !== null;
+const retentionDeletionEnabled =
+  env.COLORIST_RETENTION_DELETION_ENABLED === "true";
 
 const app = createApi({
   verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
@@ -51,7 +54,10 @@ const app = createApi({
     listServiceCases(pool, subject, tenantId, limit, cursor),
   appendConsentEvent: (subject, tenantId, caseId, decision, key, fingerprint, policyVersion) =>
     appendConsentEvent(pool, subject, tenantId, caseId, decision, key, fingerprint, policyVersion),
+  deleteServiceCaseForRetention: (subject, tenantId, caseId, key, fingerprint) =>
+    deleteServiceCaseForRetention(pool, subject, tenantId, caseId, key, fingerprint),
   casesEnabled,
+  retentionDeletionEnabled,
   consentPolicyVersion,
   checkDatabase: async () => {
     await pool.query("SELECT 1");
