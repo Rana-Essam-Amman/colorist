@@ -52,5 +52,5 @@ export type IngestionCandidatePayload = Pick<
 > & { readonly serviceKey: ServiceType };
 
 export type LearningIngestionResult =
-  | "accepted" | "withheld" | "replayed_accepted" | "replayed_withheld"
+  | "accepted" | "withheld" | "awaiting_review" | "replayed_accepted" | "replayed_withheld"
   | "replayed_withdrawn" | "already_processed" | "conflict" | "not_found";
