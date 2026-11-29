@@ -1,6 +1,7 @@
 import { useState } from "react";
-import ConsultationView from "./ConsultationView.js";
+import ConsultationView, { createEmptyDiagnosis } from "./ConsultationView.js";
 import ServiceOutcomeView from "./ServiceOutcomeView.js";
+import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import ServiceHistoryView from "./ServiceHistoryView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
@@ -81,6 +82,12 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
 }) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
+  const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
+  const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
+  const resetDiagnosis = () => {
+    setDiagnosis(createEmptyDiagnosis());
+    setDiagnosisId(crypto.randomUUID());
+  };
   return <div className="app-shell">
     <aside className={menuOpen?"sidebar sidebar-open":"sidebar"}>
       <div className="brand-lockup"><div className="brand-symbol">C<span>.</span></div><div><strong>COLORIST</strong><small>PROFESSIONAL COLOR STUDIO</small></div></div>
@@ -93,7 +100,18 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
         {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} onChange={(event) => onTenantChange(event.target.value)}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
         <span className="online-indicator"><i/> مساحة محمية</span><button className="workspace-signout" onClick={onSignOut}>خروج</button><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
       </div></header>
-      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:active==="history"?<ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant}/>:<PlaceholderView section={active}/>}</div>
+      <div className="page-content">
+        {active === "home" && <HomeView onNavigate={setActive} />}
+        {active === "learning" && <LearningView />}
+        <div hidden={active !== "consultation"}>
+          <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
+        </div>
+        <div hidden={active !== "services"}>
+          <ServiceOutcomeView diagnosis={diagnosis} diagnosisId={diagnosisId} />
+        </div>
+        {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
+        {(active === "clients") && <PlaceholderView section={active} />}
+      </div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
   </div>;
