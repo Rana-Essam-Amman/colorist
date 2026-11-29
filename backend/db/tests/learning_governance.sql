@@ -4,12 +4,13 @@
 
 BEGIN;
 
-DO $$
+DO $block$
 BEGIN
   IF EXISTS (SELECT 1 FROM app.learning_jurisdiction_approval_events) THEN
     RAISE EXCEPTION 'new environments must start with an empty jurisdiction approval allow-list';
   END IF;
-END $$;
+END;
+$block$;
 
 INSERT INTO app.tenants (id, name) VALUES
   ('61111111-1111-4111-8111-111111111111', 'Learning Governance Salon A'),
@@ -22,7 +23,7 @@ INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUE
   ('61111111-1111-4111-8111-111111111111', 'learning-revoked-a', 'owner', 'revoked'),
   ('62222222-2222-4222-8222-222222222222', 'learning-owner-b', 'owner', 'active');
 
-DO $$
+DO $block$
 DECLARE
   table_name text;
   rls_enabled boolean;
@@ -88,13 +89,14 @@ BEGIN
       RAISE EXCEPTION 'security-definer function % must pin search_path', function_oid;
     END IF;
   END LOOP;
-END $$;
+END;
+$block$;
 
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'learning-owner-a', true);
 SELECT set_config('app.tenant_id', '61111111-1111-4111-8111-111111111111', true);
 
-DO $$
+DO $block$
 DECLARE
   result text;
   governance record;
@@ -140,41 +142,32 @@ BEGIN
   );
   IF result <> 'created' THEN RAISE EXCEPTION 'expected new version grant, got %', result; END IF;
 
-  result := app.record_tenant_learning_participation(
-    '61111111-1111-4111-8111-111111111111',
-    NULL, 'salon-agreement-v2',
-    'learning-participation-null-001', repeat('9', 64)
-  );
-  RAISE EXCEPTION 'NULL participation decision unexpectedly succeeded';
-EXCEPTION WHEN SQLSTATE '22023' THEN
-  NULL;
-END $;
+  BEGIN
+    PERFORM app.record_tenant_learning_participation(
+      '61111111-1111-4111-8111-111111111111',
+      NULL, 'salon-agreement-v2',
+      'learning-participation-null-001', repeat('9', 64)
+    );
+    RAISE EXCEPTION 'NULL participation decision unexpectedly succeeded';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
 
-SELECT set_config('app.user_subject', 'learning-admin-a', true);
-DO $
-DECLARE
-  result text;
-BEGIN
+  PERFORM set_config('app.user_subject', 'learning-admin-a', true);
   result := app.record_tenant_learning_participation(
     '61111111-1111-4111-8111-111111111111',
     'denied', 'salon-agreement-v2',
     'learning-admin-participation-01', repeat('8', 64)
   );
   IF result <> 'created' THEN RAISE EXCEPTION 'active admin should append participation, got %', result; END IF;
-END $;
 
-SELECT set_config('app.user_subject', 'learning-owner-a', true);
-DO $
-DECLARE
-  result text;
-BEGIN
+  PERFORM set_config('app.user_subject', 'learning-owner-a', true);
   result := app.record_tenant_learning_participation(
     '61111111-1111-4111-8111-111111111111',
     'granted', 'salon-agreement-v3',
     'learning-owner-participation-04', repeat('7', 64)
   );
   IF result <> 'created' THEN RAISE EXCEPTION 'owner should append later grant, got %', result; END IF;
-END $;
 
   result := app.record_tenant_learning_jurisdiction(
     '61111111-1111-4111-8111-111111111111',
@@ -197,13 +190,14 @@ END $;
   SELECT * INTO governance
   FROM app.read_tenant_learning_governance('61111111-1111-4111-8111-111111111111');
   IF governance.participation_decision <> 'granted'
-     OR governance.participation_agreement_version <> 'salon-agreement-v2'
+     OR governance.participation_agreement_version <> 'salon-agreement-v3'
      OR governance.participation_decided_at IS NULL
      OR governance.jurisdiction_code <> 'JO'
      OR governance.jurisdiction_approval_decision IS NOT NULL THEN
     RAISE EXCEPTION 'latest participation/jurisdiction or closed-by-default approval state is incorrect';
   END IF;
 
+  PERFORM set_config('app.tenant_id', '62222222-2222-4222-8222-222222222222', true);
   IF (SELECT count(*) FROM app.read_tenant_learning_governance(
     '62222222-2222-4222-8222-222222222222'
   )) <> 0 THEN
@@ -216,11 +210,13 @@ END $;
     'learning-cross-tenant-0001', repeat('2', 64)
   );
   IF result <> 'not_found' THEN RAISE EXCEPTION 'cross-tenant write must be hidden'; END IF;
-END $$;
+END;
+$block$;
 
 -- A viewer may read the minimal governance projection but cannot change it.
+SELECT set_config('app.tenant_id', '61111111-1111-4111-8111-111111111111', true);
 SELECT set_config('app.user_subject', 'learning-viewer-a', true);
-DO $$
+DO $block$
 DECLARE
   result text;
 BEGIN
@@ -235,17 +231,19 @@ BEGIN
     'learning-viewer-write-0001', repeat('3', 64)
   );
   IF result <> 'not_found' THEN RAISE EXCEPTION 'viewer participation write must be denied'; END IF;
-END $$;
+END;
+$block$;
 
 SELECT set_config('app.user_subject', 'learning-revoked-a', true);
-DO $$
+DO $block$
 BEGIN
   IF (SELECT count(*) FROM app.read_tenant_learning_governance(
     '61111111-1111-4111-8111-111111111111'
   )) <> 0 THEN
     RAISE EXCEPTION 'revoked membership must not read governance';
   END IF;
-END $$;
+END;
+$block$;
 
 RESET ROLE;
 
@@ -257,7 +255,7 @@ INSERT INTO app.learning_jurisdiction_approval_events (
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'learning-owner-a', true);
 SELECT set_config('app.tenant_id', '61111111-1111-4111-8111-111111111111', true);
-DO $$
+DO $block$
 DECLARE
   governance record;
 BEGIN
@@ -268,12 +266,13 @@ BEGIN
      OR governance.jurisdiction_approval_effective_at IS NULL THEN
     RAISE EXCEPTION 'operator approval history was not projected for the matching jurisdiction';
   END IF;
-END $$;
+END;
+$block$;
 
 RESET ROLE;
 
 -- Append-only triggers reject updates/deletes even in an owner context.
-DO $$
+DO $block$
 BEGIN
   BEGIN
     UPDATE app.tenant_learning_participation_events
@@ -300,10 +299,10 @@ BEGIN
   EXCEPTION WHEN SQLSTATE '55000' THEN
     NULL;
   END;
-END $$;
+END;
+$block$;
 
--- Function-derived audit events must use the verified actor, not caller input.
-DO $$
+DO $block$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM audit.events
@@ -318,7 +317,8 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'governance writes must create minimal audit events with verified actor';
   END IF;
-END $$;
+END;
+$block$;
 
 ROLLBACK;
 
