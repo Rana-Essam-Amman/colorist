@@ -2,13 +2,11 @@ import { env } from "node:process";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  appendConsentEvent,
-  createServiceCase,
-  getServiceCase,
-  resolveMemberships
-} from "../../backend/api/src/database.js";
-import type { CreateServiceCaseInput } from "../../backend/api/src/database.js";
+import { resolveMemberships } from "../../backend/api/src/database.js";
+import { createServiceCase } from "../../backend/api/src/case-write.js";
+import { getServiceCase } from "../../backend/api/src/case-read.js";
+import { appendConsentEvent } from "../../backend/api/src/consent-write.js";
+import type { CreateServiceCaseInput } from "../../backend/api/src/case-contracts.js";
 
 const ownerUrl = env.COLORIST_TEST_OWNER_DATABASE_URL;
 const runtimeUrl = env.COLORIST_API_DATABASE_URL;
