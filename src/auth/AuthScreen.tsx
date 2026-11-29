@@ -22,7 +22,7 @@ export default function AuthScreen({ client }: { client: ColoristAuthClient }) {
     try {
       if (mode === "sign-up") {
         await client.signUp.email({ name: name.trim(), email: email.trim(), password });
-        setNotice("تم إنشاء الحساب. افحص بريدك الإلكتروني لإكمال التحقق، ثم سجّل الدخول.");
+        setNotice("تم إنشاء الحساب. افحص بريدك لإكمال التحقق، ثم ارجع إلى التطبيق. إذا لم يتم تسجيل الدخول تلقائياً، سجّل الدخول.");
         setMode("sign-in");
         setPassword("");
       } else {
