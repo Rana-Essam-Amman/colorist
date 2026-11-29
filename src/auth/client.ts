@@ -1,9 +1,11 @@
-import { createAuthClient } from "@neondatabase/auth";
-import { BetterAuthReactAdapter } from "@neondatabase/auth/react/adapters";
+import { createAuthClient } from "@neon/auth";
+import { BetterAuthReactAdapter } from "@neon/auth/react/adapters";
 
 export function createColoristAuthClient(authUrl: string) {
   return createAuthClient(authUrl, {
-    adapter: BetterAuthReactAdapter()
+    adapter: BetterAuthReactAdapter({
+      fetchOptions: { credentials: "include" }
+    })
   });
 }
 
