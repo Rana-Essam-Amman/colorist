@@ -33,7 +33,7 @@ A tenant declaration is not a legal approval.
 
 `app.learning_jurisdiction_approval_events` is a separate operator-managed append-only approval history. It records `approved`, `suspended`, or `revoked`, an approval version, effective time, and an internal review reference. The migration inserts no rows. Therefore every jurisdiction is unapproved by default.
 
-Only the database operator may add jurisdiction approval events. The API runtime has no direct table grants and no function to alter this legal/transfer allow-list. A later approval does not backdate eligibility for cases created before its effective time.
+Only the database operator may add jurisdiction approval events. The API runtime has no direct table grants and no function to alter this legal/transfer allow-list. The database stamps the approval's recorded time even if an operator supplies a historical effective date. The trusted API must derive the domain gate's `approvedAt` conservatively from the latest tenant jurisdiction declaration time, the legal approval's `effective_at`, and its database-stamped `recorded_at` (the latest of the three). This prevents retroactively entered approvals or later tenant jurisdiction declarations from backfilling older cases.
 
 ## Database access boundary
 
