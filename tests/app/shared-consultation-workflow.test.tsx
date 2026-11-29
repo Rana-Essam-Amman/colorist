@@ -1,0 +1,69 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import ConsultationView, { createEmptyDiagnosis } from "../../src/app/ConsultationView.js";
+import ServiceOutcomeView from "../../src/app/ServiceOutcomeView.js";
+import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosis.js";
+
+const readyDiagnosis: ClientDiagnosis = {
+  schemaVersion: 1,
+  service: "fullColor",
+  currentSwatchId: "5/0",
+  targetSwatchId: "6/0",
+  length: "medium",
+  density: "medium",
+  zones: {
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    midLengths: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    ends: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false }
+  },
+  chemicalHistory: { entries: [], completeness: "complete" },
+  strandTest: "passed",
+  scalpAssessment: "normal",
+  assessmentLighting: "standardized",
+  notes: ""
+};
+
+describe("shared consultation-to-service workflow", () => {
+  it("creates independent empty diagnosis drafts", () => {
+    const first = createEmptyDiagnosis();
+    const second = createEmptyDiagnosis();
+
+    expect(first.service).toBeNull();
+    expect(first.zones.roots).not.toBe(second.zones.roots);
+    expect(first.chemicalHistory.entries).not.toBe(second.chemicalHistory.entries);
+  });
+
+  it("renders the same diagnosis reference and service in outcome capture", () => {
+    const html = renderToStaticMarkup(createElement(ServiceOutcomeView, {
+      diagnosis: readyDiagnosis,
+      diagnosisId: "diagnosis-session-0001"
+    }));
+
+    expect(html).toContain("diagnosis-session-0001");
+    expect(html).toContain("صبغة كاملة");
+    expect(html).toContain("مكتمل للمراجعة المهنية");
+  });
+
+  it("does not present an incomplete diagnosis as ready for outcome capture", () => {
+    const html = renderToStaticMarkup(createElement(ServiceOutcomeView, {
+      diagnosis: createEmptyDiagnosis(),
+      diagnosisId: "diagnosis-session-0002"
+    }));
+
+    expect(html).toContain("غير مكتمل");
+    expect(html).toContain("لم تُحدد في التشخيص");
+  });
+
+  it("keeps the consultation form controlled by the workspace diagnosis", () => {
+    const html = renderToStaticMarkup(createElement(ConsultationView, {
+      diagnosis: readyDiagnosis,
+      onDiagnosisChange: () => undefined,
+      onReset: () => undefined
+    }));
+
+    expect(html).toContain("تشخيص المناطق الثلاث");
+    expect(html).toContain("اللون المستهدف");
+    expect(html).toContain("مكتمل للمراجعة المهنية");
+  });
+});
