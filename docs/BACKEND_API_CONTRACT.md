@@ -100,6 +100,9 @@ The migration separates read policies from insert policies. Only active `owner`,
 |---|---|---|---|
 | POST | `/v1/learning/contributions:ingest` | Trusted server-side learning ingestion | Internal policy gates only; never browser approval |
 | GET | `/v1/learning/insights` | Aggregate-only descriptive insights | Minimum cohort, suppression, separate reader role |
+| GET | `/v1/tenants/{tenantId}/learning-governance` | Read current salon participation, tenant jurisdiction, and matching jurisdiction approval state | Active tenant membership; server-derived governance projection |
+| POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Owner/admin membership; idempotency; explicit agreement version |
+| POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Owner/admin membership; idempotency; country approval remains separate and operator-only |
 
 ## Tenant bootstrap
 
