@@ -62,7 +62,7 @@ INSERT INTO app.service_cases (
   diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
   idempotency_key, request_fingerprint, created_at
 ) VALUES (
-  '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   '81111111-1111-4111-8111-111111111111',
   'pseudonymous-ingestion-case', 'fullColor', 1, 'elgon-catalog-v1',
   '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
@@ -78,23 +78,23 @@ INSERT INTO app.case_consent_events (
 ) VALUES
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'salon_record', 'granted',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'salon_record', 'granted',
     'consent-v1', 'ingestion-colorist',
-    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     'ingestion-salon-consent-0001', repeat('d', 64)
   ),
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'granted',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'granted',
     'consent-v1', 'ingestion-colorist',
-    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     'ingestion-learning-consent-0001', repeat('e', 64)
   ),
   (
     gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'photography', 'denied',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'photography', 'denied',
     'consent-v1', 'ingestion-colorist',
-    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    (SELECT created_at FROM app.service_cases WHERE id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
     'ingestion-photo-consent-0001', repeat('f', 64)
   );
 
@@ -113,7 +113,7 @@ DECLARE
 BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
   );
   IF result <> 'awaiting_review' THEN
@@ -128,7 +128,7 @@ DECLARE
 BEGIN
   result := app.record_case_learning_quality_review(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     'approved', 'quality-review-v1',
     'ingestion-quality-review-key-0001', repeat('1', 64)
   );
@@ -153,7 +153,7 @@ DECLARE
 BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
   );
   IF result <> 'accepted' THEN
@@ -162,7 +162,7 @@ BEGIN
 
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
   );
   IF result <> 'replayed_accepted' THEN
@@ -171,7 +171,7 @@ BEGIN
 
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     candidate, repeat('4', 64), repeat('5', 64), 'ingestion-policy-v1'
   );
   IF result <> 'already_processed' THEN
@@ -186,7 +186,7 @@ INSERT INTO app.service_cases (
   diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
   idempotency_key, request_fingerprint, created_at
 ) VALUES (
-  '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
   '81111111-1111-4111-8111-111111111111',
   'pseudonymous-no-learning-consent', 'fullColor', 1, 'elgon-catalog-v1',
   '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
@@ -201,9 +201,9 @@ INSERT INTO app.case_consent_events (
   actor_user_subject, decided_at, idempotency_key, request_fingerprint
 ) VALUES (
   gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
-  '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'salon_record', 'granted',
+  '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'salon_record', 'granted',
   'consent-v1', 'ingestion-colorist',
-  (SELECT created_at FROM app.service_cases WHERE id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+  (SELECT created_at FROM app.service_cases WHERE id = '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
   'ingestion-salon-consent-0002', repeat('8', 64)
 );
 
@@ -222,7 +222,7 @@ DECLARE
 BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
     candidate, repeat('9', 64), repeat('a', 64), 'ingestion-policy-v1'
   );
   IF result <> 'withheld' THEN
@@ -322,7 +322,7 @@ BEGIN
     JOIN audit.ingestion_receipts AS receipt
       ON receipt.contribution_id = contribution.id
     WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND receipt.case_id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND receipt.result = 'accepted'
   ) <> 1 THEN
     RAISE EXCEPTION 'accepted ingestion must create exactly one contribution';
@@ -330,9 +330,9 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM audit.ingestion_receipts
     WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND case_id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND result = 'accepted' AND contribution_id IS NOT NULL
-      AND contribution_id <> '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND contribution_id <> '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   ) THEN
     RAISE EXCEPTION 'accepted receipt must reference the minimized contribution';
   END IF;
@@ -342,7 +342,7 @@ BEGIN
     JOIN audit.ingestion_receipts AS receipt
       ON receipt.contribution_id = contribution.id
     WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND receipt.case_id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND contribution.jurisdiction_code = 'JO'
       AND contribution.service_key = 'fullColor'
       AND contribution.catalog_version = 'elgon-catalog-v1'
@@ -358,7 +358,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM audit.ingestion_receipts
     WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND case_id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+      AND case_id = '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
       AND result = 'withheld' AND contribution_id IS NULL
   ) OR EXISTS (
     SELECT 1
@@ -366,7 +366,7 @@ BEGIN
     JOIN audit.ingestion_receipts AS receipt
       ON receipt.contribution_id = contribution.id
     WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND receipt.case_id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+      AND receipt.case_id = '8bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   ) THEN
     RAISE EXCEPTION 'missing consent must never create a learning contribution';
   END IF;
@@ -400,7 +400,7 @@ INSERT INTO app.case_consent_events (
   actor_user_subject, decided_at, idempotency_key, request_fingerprint
 ) VALUES (
   gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
-  '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'revoked',
+  '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'secondary_learning', 'revoked',
   'consent-v2', 'ingestion-colorist', clock_timestamp(),
   'ingestion-learning-revocation-0001', repeat('6', 64)
 );
@@ -414,14 +414,14 @@ BEGIN
     JOIN audit.ingestion_receipts AS receipt
       ON receipt.contribution_id = contribution.id
     WHERE receipt.tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND receipt.case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND receipt.case_id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   ) <> 0 THEN
     RAISE EXCEPTION 'revoked learning consent must delete the contribution';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM audit.ingestion_receipts
     WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
-      AND case_id = '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND case_id = '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND result = 'accepted' AND contribution_id IS NULL
       AND withdrawn_at IS NOT NULL
       AND withdrawal_reason = 'client_consent_changed'
@@ -440,7 +440,7 @@ DECLARE
 BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     NULL, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
   );
   IF result <> 'replayed_withdrawn' THEN
