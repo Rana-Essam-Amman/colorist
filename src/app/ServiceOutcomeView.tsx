@@ -27,7 +27,7 @@ import { toCreateServiceCaseInput } from "./service-case-api-adapter.js";
 
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
 type PendingSubmission = { input: CreateServiceCaseInput; idempotencyKey: string };
-const opaqueReferencePattern = /^[A-Za-z0-9._:-]{8,120}$/;
+const opaqueReferencePattern = /^(?=.*[0-9])(?=.*[-._:])[A-Za-z0-9._:-]{8,120}$/;
 
 export default function ServiceOutcomeView({
   diagnosis,
