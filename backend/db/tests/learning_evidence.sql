@@ -43,6 +43,14 @@ INSERT INTO app.service_cases (
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z"}',
     'evidence-other-owner', 'case-create-idempotency-c1', repeat('c', 64)
+  ),
+  (
+    '7ddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    '71111111-1111-4111-8111-111111111111',
+    'pseudonymous-case-d', 'color', 1, 'elgon-catalog-v1',
+    '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
+    '{"observedAt":"2026-11-29T10:00:00Z"}',
+    'evidence-colorist', 'case-create-idempotency-d1', repeat('d', 64)
   );
 
 INSERT INTO app.case_consent_events (
@@ -202,7 +210,7 @@ BEGIN
 
   result := app.record_case_learning_quality_review(
     '71111111-1111-4111-8111-111111111111',
-    '7bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    '7ddddddd-dddd-4ddd-8ddd-dddddddddddd',
     'approved', 'quality-review-v1',
     'quality-review-idempotency-0001', repeat('f', 64)
   );
