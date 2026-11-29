@@ -4,7 +4,7 @@
 
 The React application uses the official `@neon/auth` client with the
 `BetterAuthReactAdapter`. The client is pinned to `0.8.2`; do not use
-the deprecated `@neondatabase/neon-auth` package.
+the deprecated `@neondatabase/auth` package.
 
 The browser obtains a short-lived JWT through the SDK's `token()` method
 (`data.token`) and passes it to the existing fail-closed Colorist API client.
