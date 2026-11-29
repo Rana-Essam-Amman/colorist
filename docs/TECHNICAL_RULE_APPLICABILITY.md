@@ -23,3 +23,17 @@ The rule model therefore separates:
 ## Current state
 
 No Elgon chemistry rule is loaded into the executable registry by this change. Test fixtures are illustrative and are not manufacturer rules. The rule contract exists to prevent future imported tables from becoming executable without explicit scope and review.
+
+
+## Runtime evidence integrity hardening
+
+The executable rule gate applies additional checks before considering any active rule:
+
+- A `manufacturer_verified` rule must cite an HTTPS source on the official Elgon manufacturer domain, or the exact Elgon Moda&Styling chart PDF hosted on the approved Shopify CDN path. A syntactically valid third-party URL is not manufacturer evidence.
+- Every active rule must carry a known, non-placeholder source revision, a real calendar access date, a document title, and an exact page/table/section locator.
+- A `professionally_reviewed` rule still requires a named reviewer and an explicitly approved target market.
+- Rule scope arrays must be non-empty and well-formed. An empty required-input contract is rejected.
+- Required inputs must be present as own properties and contain a non-blank string, finite number, or explicit boolean. Empty strings, NaN/infinity, arrays, objects, null, and missing properties are rejected.
+- These checks are evidence and input-integrity controls. They do not validate the chemistry inside a rule payload and do not authorize formula execution.
+
+Synthetic unit-test fixtures are clearly labelled and must never be copied into the production rule registry.
