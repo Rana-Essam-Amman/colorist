@@ -59,3 +59,8 @@ The one-case/one-contribution rule prevents zones from inflating cohort size. Ag
 - Manufacturer catalog and technical rules remain authoritative and immutable.
 - Learning output remains descriptive only; it cannot generate formulas, execute chemistry, predict outcomes, or mutate manufacturer rules.
 - No live Neon migration, deployment, gate activation, customer data, or paid service is included.
+
+
+## Regression coverage
+
+The PostgreSQL 17 integration suite exercises every withdrawal trigger with fresh accepted contributions: client consent, salon participation, tenant jurisdiction, legal jurisdiction approval, staff governance, exact catalog approval, and professional quality review. Each case asserts that the contribution row is deleted, the receipt is retained with the expected stable reason, and a withdrawn idempotency replay cannot recreate the contribution.
