@@ -1,5 +1,6 @@
 import type { RuleStatus } from "./provenance.js";
 import {
+  isNonBlankString,
   isOfficialElgonSource,
   isUsableRuleInput,
   isValidCalendarDate,
@@ -75,8 +76,9 @@ export type TechnicalRuleDecision =
       readonly detail?: string;
     };
 
-const isKnownRevision = (revision: string): boolean =>
-  revision.trim().length > 0 && !["unknown", "unidentified", "n/a", "not available"].includes(revision.trim().toLowerCase());
+const isKnownRevision = (revision: unknown): boolean =>
+  isNonBlankString(revision) &&
+  !["unknown", "unidentified", "n/a", "not available"].includes(revision.trim().toLowerCase());
 
 /**
  * Checks whether an evidence-governed rule applies to this exact consultation.
@@ -96,7 +98,7 @@ export function evaluateTechnicalRule<TPayload>(
   }
 
   if (
-    !rule.id.trim() ||
+    !isNonBlankString(rule.id) ||
     !["manufacturer_verified", "professionally_reviewed", "experimental", "retired"].includes(rule.status) ||
     rule.brandId !== "elgon" ||
     !Array.isArray(rule.applicableMarkets) ||
@@ -117,10 +119,10 @@ export function evaluateTechnicalRule<TPayload>(
 
   const evidence = rule.evidence;
   if (
-    !evidence?.documentTitle?.trim() ||
+    !isNonBlankString(evidence?.documentTitle) ||
     !isValidHttpsSource(evidence.sourceUrl) ||
     !isKnownRevision(evidence.sourceRevision) ||
-    !evidence.locator?.trim() ||
+    !isNonBlankString(evidence.locator) ||
     !isValidCalendarDate(evidence.accessedOn) ||
     evidence.sourceMarket !== "IT" ||
     evidence.productLineId !== rule.productLineId
@@ -132,7 +134,7 @@ export function evaluateTechnicalRule<TPayload>(
     return { executable: false, reason: "MISSING_EVIDENCE", detail: "manufacturer_source_not_official" };
   }
 
-  if (rule.status === "professionally_reviewed" && !rule.reviewer?.trim()) {
+  if (rule.status === "professionally_reviewed" && !isNonBlankString(rule.reviewer)) {
     return { executable: false, reason: "MISSING_REVIEWER" };
   }
   if (!rule.applicableMarkets.includes(context.market)) {
