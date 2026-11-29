@@ -101,7 +101,7 @@ async function recordGovernanceEvent(
   subject: string,
   tenantId: string,
   query: string,
-  values: readonly (string | null)[]
+  values: (string | null)[]
 ): Promise<GovernanceWriteResult> {
   const client = await beginTenantTransaction(pool, subject, tenantId);
   try {
