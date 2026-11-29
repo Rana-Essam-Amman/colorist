@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ApiClientError, createColoristApiClient, type CurrentUser } from "../lib/api/client.js";
 import { resolveFrontendAuthConfig } from "./config.js";
 import { createColoristAuthClient } from "./client.js";
@@ -10,22 +10,24 @@ type GateState =
   | { status: "ready"; user: CurrentUser }
   | { status: "error"; message: string };
 
-export default function AuthGate({ children }: { children: ReactNode }) {
+export default function AuthGate() {
   const result = resolveFrontendAuthConfig(
     import.meta.env.VITE_NEON_AUTH_URL,
     import.meta.env.VITE_COLORIST_API_URL
   );
 
   if (!result.ok) {
-    return <ConfigurationNotice missing={result.missing} invalid={result.invalid} />;
+    return <GateMessage title="يلزم إعداد اتصال Colorist" detail={[
+      result.missing.length ? `متغيرات الإعداد الناقصة: ${result.missing.join("، ")}.` : "",
+      result.invalid.length ? `تحقق من عناوين الاتصال: ${result.invalid.join("، ")}.` : "",
+      "راجع docs/FRONTEND_AUTHENTICATION.md. لا توجد أسرار مطلوبة داخل واجهة المتصفح."
+    ].filter(Boolean).join(" ")} />;
   }
 
-  return <ConfiguredAuthGate authUrl={result.config.authUrl} apiUrl={result.config.apiUrl}>
-    {children}
-  </ConfiguredAuthGate>;
+  return <ConfiguredAuthGate authUrl={result.config.authUrl} apiUrl={result.config.apiUrl} />;
 }
 
-function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: string; children: ReactNode }) {
+function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: string }) {
   const client = useMemo(() => createColoristAuthClient(authUrl), [authUrl]);
   const { data: session, isPending, error: sessionError } = client.useSession();
   const api = useMemo(() => createColoristApiClient(apiUrl, () => client.getJWTToken()), [apiUrl, client]);
@@ -59,18 +61,10 @@ function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: stri
   if (gate.status === "loading") return <GateMessage title="جارٍ التحقق من الصلاحيات" detail="يتم التحقق من عضوية الصالون من الخادم." />;
   if (gate.status === "error") return <GateMessage title="الوصول غير متاح" detail={gate.message} onSignOut={() => void client.signOut()} />;
   if (gate.user.memberships.length === 0) {
-    return <GateMessage title="الحساب غير مرتبط ب祠الون" detail="تم التحقق من الهوية، لكن لا توجد عضوية صالون مفعّلة لهذا الحساب. اطلب دعوة من مسؤول الصالون." onSignOut={() => void client.signOut()} />;
+    return <GateMessage title="الحساب غير مرتبط بصالون" detail="تم التحقق من الهوية، لكن لا توجد عضوية صالون مفعّلة لهذا الحساب. اطلب دعوة من مسؤول الصالون." onSignOut={() => void client.signOut()} />;
   }
 
   return <MembershipNotice user={gate.user} onSignOut={() => void client.signOut()} />;
-}
-
-function ConfigurationNotice({ missing, invalid }: { missing: string[]; invalid: string[] }) {
-  return <GateMessage title="يلزم إعداد اتصال Colorist" detail={[
-    missing.length ? `متغيرات الإعداد الناقصة: ${missing.join("، ")}.` : "",
-    invalid.length ? `تحقق من عناوين الاتصال: ${invalid.join("، ")}.` : "",
-    "راجع docs/FRONTEND_AUTHENTICATION.md. لا توجد أسرار مطلوبة داخل واجهة المتصفح."
-  ].filter(Boolean).join(" ")} />;
 }
 
 function GateMessage({ title, detail, onSignOut }: { title: string; detail: string; onSignOut?: () => void }) {
