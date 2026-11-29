@@ -195,6 +195,7 @@ BEGIN
      OR governance.participation_agreement_version <> 'salon-agreement-v3'
      OR governance.participation_decided_at IS NULL
      OR governance.jurisdiction_code <> 'JO'
+     OR governance.jurisdiction_declared_at IS NULL
      OR governance.jurisdiction_approval_decision IS NOT NULL THEN
     RAISE EXCEPTION 'latest participation/jurisdiction or closed-by-default approval state is incorrect';
   END IF;
@@ -251,8 +252,9 @@ RESET ROLE;
 
 -- Only an operator-controlled owner context can append legal/transfer approval.
 INSERT INTO app.learning_jurisdiction_approval_events (
-  jurisdiction_code, decision, approval_version, approval_reference, effective_at
-) VALUES ('JO', 'approved', 'jo-review-v1', 'legal-review:jo-v1', clock_timestamp());
+  jurisdiction_code, decision, approval_version, approval_reference, effective_at, recorded_at
+) VALUES ('JO', 'approved', 'jo-review-v1', 'legal-review:jo-v1',
+          clock_timestamp() - interval '10 years', '2000-01-01T00:00:00Z');
 
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'learning-owner-a', true);
@@ -265,7 +267,9 @@ BEGIN
   FROM app.read_tenant_learning_governance('61111111-1111-4111-8111-111111111111');
   IF governance.jurisdiction_approval_decision <> 'approved'
      OR governance.jurisdiction_approval_version <> 'jo-review-v1'
-     OR governance.jurisdiction_approval_effective_at IS NULL THEN
+     OR governance.jurisdiction_approval_effective_at IS NULL
+     OR governance.jurisdiction_approval_recorded_at <= transaction_timestamp() - interval '1 minute'
+     OR governance.jurisdiction_approval_effective_at >= governance.jurisdiction_approval_recorded_at THEN
     RAISE EXCEPTION 'operator approval history was not projected for the matching jurisdiction';
   END IF;
 END;
