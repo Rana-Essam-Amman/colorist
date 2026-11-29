@@ -1,9 +1,9 @@
 import type { Pool } from "pg";
 import { describe, expect, it, vi } from "vitest";
+import { readTenantLearningGovernance } from "../../backend/api/src/learning-governance-read.js";
 import {
-  readTenantLearningGovernance, recordTenantLearningJurisdiction,
-  recordTenantLearningParticipation
-} from "../../backend/api/src/learning-governance.js";
+  recordTenantLearningJurisdiction, recordTenantLearningParticipation
+} from "../../backend/api/src/learning-governance-write.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 
