@@ -28,7 +28,9 @@ export function toCreateServiceCaseInput(
         Object.entries(zones).map(([zone, profile]) => [zone, {
           naturalLevel: profile.naturalLevel,
           artificialLevel: profile.artificialLevel,
-          shadeCode: profile.shadeCode,
+          shadeCode: profile.shadeCode && /^[0-9]{1,2}(?:[./-][0-9A-Za-z]{1,4})?$/.test(profile.shadeCode)
+            ? profile.shadeCode
+            : null,
           greyPercent: profile.greyPercent,
           porosity: profile.porosity,
           condition: profile.condition,
