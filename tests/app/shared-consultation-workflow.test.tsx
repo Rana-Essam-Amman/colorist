@@ -8,7 +8,8 @@ import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosi
 const serviceViewProps = {
   api: { createServiceCase: async () => { throw new Error("unexpected submission in SSR test"); } },
   tenant: { tenantId: "11111111-1111-4111-8111-111111111111", tenantName: "Test Salon", role: "owner" as const },
-  submissionEnabled: false
+  submissionEnabled: false,
+  onSubmissionLockChange: () => undefined
 };
 
 const readyDiagnosis: ClientDiagnosis = {
