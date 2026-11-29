@@ -28,13 +28,10 @@ export default function AuthGate() {
 }
 
 function ConfiguredAuthGate({ authUrl, apiUrl }: { authUrl: string; apiUrl: string }) {
-  const client = useMemo(() => createColoristAuthClient(authUrl), [authUrl]);
+  const neonAuth = useMemo(() => createColoristAuthClient(authUrl), [authUrl]);
+  const client = neonAuth.adapter;
   const { data: session, isPending, error: sessionError } = client.useSession();
-  const api = useMemo(() => createColoristApiClient(apiUrl, async () => {
-    const result = await client.token();
-    if (result.error) throw result.error;
-    return result.data?.token ?? null;
-  }), [apiUrl, client]);
+  const api = useMemo(() => createColoristApiClient(apiUrl, () => neonAuth.getJWTToken()), [apiUrl, neonAuth]);
   const [gate, setGate] = useState<GateState>({ status: "loading" });
 
   useEffect(() => {
