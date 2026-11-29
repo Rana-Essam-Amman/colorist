@@ -7,19 +7,23 @@ function createTestApi() {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
   ]);
+
   const resolveTenantMembership = vi.fn(async (subject: string, requestedTenantId: string) => {
     if (subject !== "principal-1" || requestedTenantId !== tenantId) return null;
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
+
   const app = createApi({
     verifyAccessToken: async (token) => {
       if (token !== "valid-token") throw new Error("invalid_token");
       return { subject: "principal-1" };
     },
-    resolveMemberships, resolveTenantMembership,
+    resolveMemberships,
+    resolveTenantMembership,
     checkDatabase: async () => undefined,
     allowedOrigins: ["http://localhost:5173"]
   });
+
   return { app, resolveMemberships, resolveTenantMembership };
 }
 
@@ -36,9 +40,12 @@ describe("Colorist API boundary", () => {
       verifyAccessToken: async () => ({ subject: "principal-1" }),
       resolveMemberships: async () => [],
       resolveTenantMembership: async () => null,
-      checkDatabase: async () => { throw new Error("private connection detail"); },
+      checkDatabase: async () => {
+        throw new Error("private connection detail");
+      },
       allowedOrigins: []
     });
+
     const response = await app.request("/health/ready");
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "not_ready" });
@@ -46,12 +53,14 @@ describe("Colorist API boundary", () => {
 
   it("rejects missing and malformed bearer tokens", async () => {
     const { app, resolveMemberships, resolveTenantMembership } = createTestApi();
+
     for (const authorization of [undefined, "Basic token", "Bearer", "Bearer one two"]) {
       const response = await app.request("/v1/me", {
         headers: authorization ? { Authorization: authorization } : {}
       });
       expect(response.status).toBe(401);
     }
+
     expect(resolveMemberships).not.toHaveBeenCalled();
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -61,6 +70,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/me", {
       headers: { Authorization: "Bearer invalid-token" }
     });
+
     expect(response.status).toBe(401);
     expect(resolveMemberships).not.toHaveBeenCalled();
   });
@@ -70,10 +80,13 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/me", {
       headers: { Authorization: "Bearer valid-token" }
     });
+
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       subject: "principal-1",
-      memberships: [{ tenantId, tenantName: "Salon One", role: "owner" }]
+      memberships: [
+        { tenantId, tenantName: "Salon One", role: "owner" }
+      ]
     });
     expect(resolveMemberships).toHaveBeenCalledWith("principal-1");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -84,6 +97,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
+
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       tenant: { id: tenantId, name: "Salon One" },
@@ -99,6 +113,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
+
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "tenant_not_found" });
   });
@@ -108,6 +123,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/tenants/not-a-uuid/access", {
       headers: { Authorization: "Bearer valid-token" }
     });
+
     expect(response.status).toBe(400);
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -115,6 +131,7 @@ describe("Colorist API boundary", () => {
   it("rejects tenant access without a valid bearer token", async () => {
     const { app, resolveTenantMembership } = createTestApi();
     const response = await app.request(`/v1/tenants/${tenantId}/access`);
+
     expect(response.status).toBe(401);
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -125,6 +142,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
+
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "temporarily_unavailable" });
   });
@@ -134,6 +152,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/health/live", {
       headers: { Origin: "https://untrusted.example" }
     });
+
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: "origin_not_allowed" });
   });
@@ -143,6 +162,7 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/health/live", {
       headers: { Origin: "http://localhost:5173" }
     });
+
     expect(response.status).toBe(200);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
     expect(response.headers.get("Access-Control-Allow-Credentials")).toBeNull();
@@ -158,6 +178,7 @@ describe("Colorist API boundary", () => {
         "Access-Control-Request-Headers": "authorization"
       }
     });
+
     expect(response.status).toBe(204);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
     expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type");
