@@ -133,6 +133,30 @@ BEGIN
 END;
 $ingestion$;
 
+DO $pending$
+DECLARE
+  result text;
+  candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'metTarget',
+    'evenness', 'even'
+  );
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    candidate, repeat('2', 64), repeat('3', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'awaiting_review' THEN
+    RAISE EXCEPTION 'missing quality review must remain retryable, got %', result;
+  END IF;
+END;
+$pending$;
+
 DO $quality$
 DECLARE
   result text;
