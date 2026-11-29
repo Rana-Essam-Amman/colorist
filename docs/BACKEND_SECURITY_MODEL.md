@@ -72,7 +72,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, and paginated history are implemented in source behind disabled-by-default gates; retention deletion is also implemented behind its own gate. PR #54 proposes the learning governance database foundation and its server-only functions. The updated API is not deployed and storage is not enabled. Migrations 0004–0006 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, paginated history, and tenant learning governance routes are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0006 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
