@@ -54,6 +54,7 @@ export function registerLearningIngestionRoutes(
         }
         if (result === "accepted") return context.json({ status: "accepted" }, 201);
         if (result === "withheld") return context.json({ status: "withheld" }, 200);
+        if (result === "awaiting_review") return context.json({ status: "awaiting_quality_review" }, 200);
         if (result === "replayed_withdrawn") return context.json({ status: "withdrawn" }, 200);
         if (result === "replayed_withheld") return context.json({ status: "already_withheld" }, 200);
         return context.json({ status: "already_accepted" }, 200);
