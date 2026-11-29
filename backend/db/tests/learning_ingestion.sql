@@ -502,6 +502,7 @@ $replay$;
 
 -- Exercise every automatic withdrawal trigger on a fresh accepted contribution.
 RESET ROLE;
+CREATE TEMP TABLE learning_ingestion_test_scope (id integer) ON COMMIT DROP;
 
 CREATE FUNCTION pg_temp.create_accepted_learning_case(p_case_id uuid, p_suffix text)
 RETURNS text
