@@ -130,6 +130,16 @@ describe("trusted learning ingestion transaction", () => {
     expect(mock.release).toHaveBeenCalledOnce();
   });
 
+  it("preserves a retryable pending-quality-review result from the database", async () => {
+    const mock = createPool("awaiting_review");
+    await expect(ingestServiceCase(
+      mock.pool, "verified-subject", tenantId, caseId,
+      "learning-ingestion-key-pending", "c".repeat(64), "learning-ingestion-v1"
+    )).resolves.toBe("awaiting_review");
+    expect(mock.calls[6]?.query).toContain("app.ingest_case_learning_contribution");
+    expect(mock.release).toHaveBeenCalledOnce();
+  });
+
   it("records a withheld outcome when domain validation cannot build a candidate", async () => {
     const mock = createPool("withheld", { ...evidence, has_photo_references: true });
     await expect(ingestServiceCase(
