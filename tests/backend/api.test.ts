@@ -256,6 +256,18 @@ describe("Colorist API boundary", () => {
     expect(createServiceCase).not.toHaveBeenCalled();
   });
 
+  it("rejects oversized JSON before parsing or persistence", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const body = {
+      ...caseInput,
+      diagnosis: { values: Array.from({ length: 200 }, () => "x".repeat(5000)) }
+    };
+    const response = await app.request(caseRequest(body));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_request_body" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
   it("requires a scoped idempotency key for case creation", async () => {
     const { app, createServiceCase } = createTestApi({ casesEnabled: true });
     const response = await app.request(caseRequest(caseInput, { "Idempotency-Key": "short" }));
