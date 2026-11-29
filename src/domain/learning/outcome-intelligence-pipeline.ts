@@ -9,9 +9,9 @@ import {
 } from "./outcome-learning-adapter.js";
 
 /**
- * Runs the complete in-process outcome -> minimized contribution -> aggregate
- * insight path. The caller must provide cases only after trusted server-side
- * authorization, consent re-check, jurisdiction and quality review.
+ * Runs the in-process outcome -> minimized contribution -> aggregate insight
+ * path. Candidate authorization must be assembled from trusted server-side
+ * consent, participation, jurisdiction, catalog and quality records.
  *
  * This is an orchestration boundary, not an ingestion endpoint or persistence
  * layer. Never call it with browser-supplied approval metadata.
