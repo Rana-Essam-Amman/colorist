@@ -9,7 +9,7 @@ const tenantId = "11111111-1111-4111-8111-111111111111";
 
 interface QueryCall {
   query: string;
-  values?: readonly unknown[];
+  values: readonly unknown[] | undefined;
 }
 
 function createPool(rows: Record<string, unknown>[], failOn?: string) {
