@@ -29,6 +29,18 @@ Counts below are the counts **stated by the individual product pages**. They are
 | Luminuance | Permanent oil colour, described as ammonia-free and PPD-free; 50 nuances; 60 ml x 3 | 1:1 with Oxi-Cream; 1:2 for super-lighteners; dry, unwashed hair | Separate product line; PPD claim requires ingredient/label interpretation; no activation |
 | I \\| LIGHT | Direct colour; 13 colour shades + 3 filters (16 total); 100 ml and 200 ml | Ready to use/no activator; apply to wet, towel-dried hair; 5–30 minutes depending on shade; page states gradual fading within 3–15 washes | Direct-colour family; page was accessed in the official English locale; preserve locale metadata |
 
+### Oxidant products and explicit compatibility claims
+
+The official Italian Haircolor collection lists eight products: the six oxidative colour families above plus OXI-CREAM and TONACTIVATOR. I | LIGHT is a direct-colour product listed separately from the Haircolor collection.
+
+| Oxidant product | First-party page claims | Explicit compatibility boundary captured |
+|---|---|---|
+| OXI-CREAM | Professional oxidant cream; listed volumes: 5, 10, 20, 25, 30, 35, 40 Vol | Its page says it is mixed with cream colours or lightening powders according to each product's specific instructions and mixing ratios. This is not a complete per-line/per-shade compatibility matrix. Product pages for Moda&Styling, Get The Color, Get The Color Dolce, and Luminuance refer to Oxi-Cream; 10 MIN says to use it exclusively and prefers 20 Vol for coverage. Do not infer that every Oxi-Cream strength is valid for every line or service. |
+| TONACTIVATOR | Professional oxidant cream; 7 Vol and 13 Vol; 1000 ml | The page says it is calibrated for Tonalight and must be mixed exclusively with Tonalight. This is a product-specific exclusivity statement, not a general-purpose developer. |
+| I | LIGHT | The product page says no activation is required | Do not pair it with Oxi-Cream or Tonactivator based on this snapshot. |
+
+Developer strengths are captured as page-stated product variants only. The exact allowed strength by shade, service, zone, or result remains dependent on the relevant current technical chart/manual.
+
 ### Source URLs
 
 - Moda&Styling: https://elgoncosmetic.com/products/moda-e-styling
@@ -38,6 +50,9 @@ Counts below are the counts **stated by the individual product pages**. They are
 - Get The Color Dolce: https://elgoncosmetic.com/products/get-the-color-dolce
 - Luminuance: https://elgoncosmetic.com/products/luminuance
 - I | LIGHT (official English locale): https://elgoncosmetic.com/en/products/i-light
+- OXI-CREAM: https://elgoncosmetic.com/products/oxi-cream-1
+- TONACTIVATOR: https://elgoncosmetic.com/products/tonactivator
+- Haircolor collection: https://elgoncosmetic.com/collections/haircolor
 
 ## Critical source conflict: Get The Color / PPD
 
