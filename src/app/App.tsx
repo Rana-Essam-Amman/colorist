@@ -79,12 +79,13 @@ function PlaceholderView({ section }: { section: "clients" | "history" }) {
   return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
 }
 
-export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
+export default function App({ user, tenant, api, onTenantChange, onSignOut, submissionEnabled }: {
   user: CurrentUser;
   tenant: TenantMembership;
   api: ColoristApi;
   onTenantChange: (tenantId: string) => void;
   onSignOut: () => void;
+  submissionEnabled: boolean;
 }) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
@@ -116,7 +117,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
         </div>
         <div hidden={active !== "services"}>
-          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} />
+          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
         {(active === "clients") && <PlaceholderView section={active} />}
