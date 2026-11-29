@@ -99,7 +99,7 @@ describe("server-built learning ingestion candidate", () => {
     const draftCase: IngestionCaseRow = {
       ...caseRow,
       planned_snapshot: {
-        ...(caseRow.planned_snapshot as Record<string, unknown>),
+        ...caseRow.planned_snapshot,
         sourceRuleIds: []
       }
     };
