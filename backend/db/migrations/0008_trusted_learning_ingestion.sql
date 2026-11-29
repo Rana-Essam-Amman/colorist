@@ -587,6 +587,10 @@ BEGIN
     AND v_quality_reviewed_at >= v_observed_at
     AND v_observed_at <= clock_timestamp();
 
+  IF NOT v_eligible AND v_quality_decision IS NULL THEN
+    RETURN 'awaiting_review';
+  END IF;
+
   IF NOT v_eligible THEN
     INSERT INTO audit.ingestion_receipts (
       id, tenant_id, case_id, contribution_id, idempotency_key,
