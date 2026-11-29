@@ -10,7 +10,7 @@ export interface ApiDependencies {
   createServiceCase(
     subject: string, tenantId: string, input: CreateServiceCaseInput,
     idempotencyKey: string, fingerprint: string, policyVersion: string
-  ): Promise<{ kind: "created" | "replayed" | "conflict"; record: StoredServiceCase | null }>;
+  ): Promise<{ kind: "created" | "replayed" | "conflict" | "retired"; record: StoredServiceCase | null }>;
   getServiceCase(subject: string, tenantId: string, caseId: string): Promise<StoredServiceCase | null>;
   listServiceCases(
     subject: string, tenantId: string, limit: number, cursor: ServiceCaseCursor | null
@@ -19,7 +19,12 @@ export interface ApiDependencies {
     subject: string, tenantId: string, caseId: string, decision: CaseConsentDecision,
     idempotencyKey: string, fingerprint: string, policyVersion: string
   ): Promise<"created" | "replayed" | "conflict">;
+  deleteServiceCaseForRetention(
+    subject: string, tenantId: string, caseId: string,
+    idempotencyKey: string, fingerprint: string
+  ): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found">;
   casesEnabled: boolean;
+  retentionDeletionEnabled: boolean;
   consentPolicyVersion: string | null;
   checkDatabase(): Promise<void>;
   allowedOrigins: readonly string[];
