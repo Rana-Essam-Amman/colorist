@@ -43,7 +43,7 @@ describe("service case catalog provenance", () => {
             actual_work: input.actualWork,
             observed_result: input.observedResult,
             created_at: "2026-11-29T12:00:00.000Z"
-          } as Row];
+          } as unknown as Row];
         }
         if (query.includes("SELECT DISTINCT ON (scope)")) {
           return input.consents.map((consent) => ({
@@ -51,7 +51,7 @@ describe("service case catalog provenance", () => {
             decision: consent.decision,
             policy_version: "consent-v1",
             decided_at: "2026-11-29T12:00:00.000Z"
-          })) as Row[];
+          })) as unknown as Row[];
         }
         return [];
       },
