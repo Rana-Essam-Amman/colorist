@@ -76,6 +76,32 @@ describe("Colorist API client", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("rejects history rows that claim a different tenant", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({
+        cases: [{
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          tenantId: "22222222-2222-4222-8222-222222222222",
+          clientRef: "client-ref-000001",
+          serviceKey: "fullColor",
+          schemaVersion: 1,
+          caseVersion: 1,
+          diagnosis: {},
+          plannedSnapshot: {},
+          actualWork: {},
+          observedResult: {},
+          createdAt: "2026-11-29T12:00:00.000Z",
+          consents: []
+        }],
+        nextCursor: null
+      }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCaseHistory(
+      "11111111-1111-4111-8111-111111111111"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
   it("fails closed when the history payload is malformed", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(JSON.stringify({ cases: [{ id: "incomplete" }], nextCursor: null }), { status: 200 })
