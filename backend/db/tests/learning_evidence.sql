@@ -33,7 +33,7 @@ INSERT INTO app.service_cases (
     '71111111-1111-4111-8111-111111111111',
     'pseudonymous-case-b', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
-    '{"observedAt":"2026-11-29T10:00:00Z"}',
+    '{}',
     'evidence-colorist', 'case-create-idempotency-b1', repeat('b', 64)
   ),
   (
