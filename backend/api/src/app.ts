@@ -3,6 +3,7 @@ import type { ApiDependencies } from "./api-types.js";
 import { registerAuthRoutes } from "./auth-routes.js";
 import { registerCaseRoutes } from "./case-routes.js";
 import { registerRetentionRoutes } from "./retention-routes.js";
+import { registerLearningGovernanceRoutes } from "./learning-governance-routes.js";
 
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
@@ -26,6 +27,7 @@ export function createApi(dependencies: ApiDependencies) {
   registerAuthRoutes(app, dependencies);
   registerCaseRoutes(app, dependencies);
   registerRetentionRoutes(app, dependencies);
+  registerLearningGovernanceRoutes(app, dependencies);
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
   app.onError((error, context) => {
