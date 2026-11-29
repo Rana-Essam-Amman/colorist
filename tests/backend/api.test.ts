@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
 import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
+import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -46,6 +47,9 @@ function createTestApi(options: {
   retentionDeletionEnabled?: boolean;
   learningGovernanceEnabled?: boolean;
   learningParticipationAgreementVersion?: string | null;
+  serviceCatalogVersions?: Readonly<Record<string, string>> | null;
+  learningQualityReviewEnabled?: boolean;
+  learningQualityReviewVersion?: string | null;
 } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
@@ -86,6 +90,7 @@ function createTestApi(options: {
   );
   const recordTenantLearningParticipation = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
   const recordTenantLearningJurisdiction = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
+  const recordCaseLearningQualityReview = vi.fn(async (): Promise<LearningQualityReviewResult> => "created");
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -118,7 +123,8 @@ function createTestApi(options: {
     app, resolveMemberships, resolveTenantMembership,
     createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
-    recordTenantLearningParticipation, recordTenantLearningJurisdiction
+    recordTenantLearningParticipation, recordTenantLearningJurisdiction,
+    recordCaseLearningQualityReview
   };
 }
 
@@ -156,6 +162,10 @@ describe("Colorist API boundary", () => {
       readTenantLearningGovernance: async () => null,
       recordTenantLearningParticipation: async () => "not_found",
       recordTenantLearningJurisdiction: async () => "not_found",
+      recordCaseLearningQualityReview: async () => "not_found",
+      serviceCatalogVersions: {},
+      learningQualityReviewEnabled: false,
+      learningQualityReviewVersion: null,
       learningGovernanceEnabled: false,
       learningParticipationAgreementVersion: null,
       casesEnabled: false,
@@ -268,7 +278,8 @@ describe("Colorist API boundary", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ case: storedCase });
     expect(createServiceCase).toHaveBeenCalledWith(
-      "principal-1", tenantId, caseInput, idempotencyKey, expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
+      "principal-1", tenantId, caseInput, "elgon-catalog-v1", idempotencyKey,
+      expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
     );
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
