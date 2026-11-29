@@ -59,7 +59,7 @@ export const buildLearningContributions = (
       service: candidate.record.service,
       catalogVersion: eligibility.catalogVersion,
       startingLevelBand: eligibility.startingLevelBand,
-      observedAt: approved.record.outcome.observedAt,
+      observedAt: candidate.record.outcome.observedAt,
       targetResult: mapTargetResult(candidate.record),
       evenness: mapEvenness(candidate.record)
     });
