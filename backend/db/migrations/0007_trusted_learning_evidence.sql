@@ -6,7 +6,7 @@
 -- catalog configuration, never from an untrusted browser assertion.
 ALTER TABLE app.service_cases
   ADD COLUMN catalog_version text
-    CHECK (catalog_version IS NULL OR catalog_version ~ '^[A-Za-z0-9._:-]+
+    CHECK (catalog_version IS NULL OR length(catalog_version) BETWEEN 1 AND 120);
 CREATE TABLE app.learning_staff_governance_approval_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   event_sequence bigint GENERATED ALWAYS AS IDENTITY UNIQUE NOT NULL,
