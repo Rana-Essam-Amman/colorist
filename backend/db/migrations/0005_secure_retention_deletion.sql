@@ -33,6 +33,11 @@ CREATE POLICY retention_tombstones_member_read
 
 GRANT SELECT ON audit.retention_tombstones TO colorist_api_runtime;
 
+-- A minimized learning contribution belongs to exactly one case receipt.
+CREATE UNIQUE INDEX ingestion_receipts_contribution_unique
+  ON audit.ingestion_receipts (contribution_id)
+  WHERE contribution_id IS NOT NULL;
+
 CREATE FUNCTION app.delete_service_case_for_retention(
   p_tenant_id uuid,
   p_case_id uuid,
