@@ -31,7 +31,7 @@ INSERT INTO app.service_cases (
   (
     '7bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
     '71111111-1111-4111-8111-111111111111',
-    'pseudonymous-case-b', 'color', 1, 'elgon-catalog-v1',
+    'pseudonymous-case-b', 'color', 1, 'elgon-catalog-v2',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{}',
     'evidence-colorist', 'case-create-idempotency-b1', repeat('b', 64)
@@ -208,6 +208,22 @@ BEGIN
   );
   IF result <> 'conflict' THEN
     RAISE EXCEPTION 'idempotency keys are tenant-scoped and must conflict across cases, got %', result;
+  END IF;
+
+  SELECT * INTO evidence
+  FROM app.read_case_learning_evidence(
+    '71111111-1111-4111-8111-111111111111',
+    '7aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  );
+
+  SELECT * INTO evidence
+  FROM app.read_case_learning_evidence(
+    '71111111-1111-4111-8111-111111111111',
+    '7bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  );
+  IF evidence.catalog_version <> 'elgon-catalog-v2'
+     OR evidence.catalog_approval_decision IS NOT NULL THEN
+    RAISE EXCEPTION 'catalog approval must match the immutable case catalog version, not client snapshot metadata';
   END IF;
 
   SELECT * INTO evidence
