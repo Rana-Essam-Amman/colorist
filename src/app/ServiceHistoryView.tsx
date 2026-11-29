@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ApiClientError, type ServiceCasePage } from "../lib/api/client.js";
+import { ApiClientError, type ServiceCasePage, type StoredServiceCase } from "../lib/api/client.js";
+import ServiceCaseDetail from "./ServiceCaseDetail.js";
 import type { TenantMembership } from "../lib/api/client.js";
 
 type Api = ReturnType<typeof import("../lib/api/client.js").createColoristApiClient>;
@@ -16,12 +17,20 @@ export default function ServiceHistoryView({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [selectedCase, setSelectedCase] = useState<StoredServiceCase | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [detailRefreshVersion, setDetailRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
     setPage({ cases: [], nextCursor: null });
+    setSelectedCaseId(null);
+    setSelectedCase(null);
+    setDetailError(null);
     void api.getServiceCaseHistory(tenant.tenantId).then((result) => {
       if (active) setPage(result);
     }).catch((cause: unknown) => {
@@ -31,6 +40,27 @@ export default function ServiceHistoryView({
     });
     return () => { active = false; };
   }, [api, tenant.tenantId, refreshVersion]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedCaseId) {
+      setSelectedCase(null);
+      setDetailError(null);
+      setDetailLoading(false);
+      return () => { active = false; };
+    }
+    setDetailLoading(true);
+    setDetailError(null);
+    setSelectedCase(null);
+    void api.getServiceCase(tenant.tenantId, selectedCaseId).then((record) => {
+      if (active) setSelectedCase(record);
+    }).catch((cause: unknown) => {
+      if (active) setDetailError(readableError(cause));
+    }).finally(() => {
+      if (active) setDetailLoading(false);
+    });
+    return () => { active = false; };
+  }, [api, tenant.tenantId, selectedCaseId, detailRefreshVersion]);
 
   const loadMore = async () => {
     if (!page.nextCursor || loadingMore) return;
@@ -80,6 +110,15 @@ export default function ServiceHistoryView({
           <div><dt>موافقة حفظ السجل</dt><dd>{consentLabel(item.consents.find((consent) => consent.scope === "salon_record")?.decision)}</dd></div>
           <div><dt>موافقة التعلّم</dt><dd>{consentLabel(item.consents.find((consent) => consent.scope === "secondary_learning")?.decision)}</dd></div>
         </dl>
+        <button type="button" className="secondary-button" onClick={() => setSelectedCaseId(item.id)} disabled={detailLoading && selectedCaseId === item.id} aria-expanded={selectedCaseId === item.id}>
+          {selectedCaseId === item.id && detailLoading ? "جارٍ تحميل التفاصيل…" : "عرض تفاصيل الخدمة"}
+        </button>
+        {selectedCaseId === item.id && detailLoading && <p role="status">جارٍ تحميل التفاصيل من الخادم…</p>}
+        {selectedCaseId === item.id && detailError && <div className="history-state history-error" role="alert">
+          <p>{detailError}</p>
+          <button type="button" className="secondary-button" onClick={() => setDetailRefreshVersion((value) => value + 1)}>إعادة تحميل التفاصيل</button>
+        </div>}
+        {selectedCaseId === item.id && selectedCase && <ServiceCaseDetail record={selectedCase} onClose={() => setSelectedCaseId(null)} />}
       </article>)}</div>
       {page.nextCursor && <button className="primary-button history-more" disabled={loadingMore} onClick={() => void loadMore()}>
         {loadingMore ? "جارٍ تحميل المزيد…" : "تحميل خدمات أقدم"}
@@ -99,6 +138,7 @@ function readableError(cause: unknown): string {
   if (cause instanceof ApiClientError) {
     if (cause.code === "case_storage_disabled") return "الحفظ الدائم مغلق حالياً بقرار أمان. لم يتم حفظ أو عرض بيانات الزبائن.";
     if (cause.status === 401) return "انتهت جلسة الدخول أو لم يعد التوكن صالحاً. أعيدي تسجيل الدخول.";
+    if (cause.code === "case_not_found") return "السجل غير موجود أو غير متاح ضمن مساحة هذا الصالون.";
     if (cause.status === 404) return "واجهة سجل الخدمات غير موجودة على نسخة الخادم الحالية. يلزم نشر إصدار API المطابق.";
   }
   return "الخادم غير متاح حالياً. لم يتم تغيير أي بيانات؛ حاولي مجدداً لاحقاً.";

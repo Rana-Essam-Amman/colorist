@@ -48,3 +48,12 @@ The frontend projection is an allow-list. It keeps structured diagnosis, plan id
 A validated record is frozen for review before submission. The request body and idempotency key remain unchanged during retries. Editing unlocks the form and requires a new validation/request key. The frontend does not write to browser storage or cache API responses. No learning ingestion is performed.
 
 **Release gate remains closed.** The build flag is false in `.env.example`. The current Neon Function deployment predates the case API implementation, migration `0004` has not been applied to the live Neon main branch, and the legal/privacy policy, retention/deletion workflow, and real valid-token tenant integration checks remain incomplete. Do not set the frontend flag to true or deploy/enable server-side case storage until those gates are independently completed and explicitly approved. The server-side `COLORIST_CASES_ENABLED` and `COLORIST_CONSENT_POLICY_VERSION` checks remain authoritative.
+
+
+## On-demand service case details
+
+Each service-history row can request one case through the existing tenant-scoped `GET /v1/tenants/{tenantId}/cases/{caseId}` endpoint. The browser validates both UUID path identifiers and validates that the returned case belongs to the selected tenant. The request uses a fresh bearer token, `credentials: omit`, `cache: no-store`, and `redirect: error`.
+
+Details are fetched only after a staff member opens a history row. The UI renders structured diagnosis levels, chart swatch references, plan provenance, actual product codes and measured grams, developer labels, processing durations, observed levels/evenness/condition, and server-stamped consent provenance. It deliberately does not render free-text notes, diagnosis history details, plan summaries, execution deviations, observed shade descriptions, or photo references. The detail component does not write to browser storage.
+
+A tenant change remounts the workspace and discards the prior detail state. In-flight detail requests are ignored after the component effect is cleaned up; no response is reused across tenant contexts. Server-side membership resolution and forced RLS remain the authorization boundary.

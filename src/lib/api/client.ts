@@ -263,6 +263,27 @@ export function createColoristApiClient(
     );
   }
 
+  async function getServiceCase(
+    tenantId: string,
+    caseId: string
+  ): Promise<StoredServiceCase> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!uuidPattern.test(caseId)) {
+      throw new ApiClientError("Invalid case", 400, "invalid_case_id");
+    }
+    const record = await request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/cases/${encodeURIComponent(caseId)}`,
+      (value) => parseCreatedServiceCase(value, tenantId)
+    );
+    if (record.id !== caseId) {
+      throw new ApiClientError("Invalid API response", 502, "invalid_response");
+    }
+    return record;
+  }
+
   async function createServiceCase(
     tenantId: string,
     input: CreateServiceCaseInput,
@@ -289,6 +310,7 @@ export function createColoristApiClient(
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
     getServiceCaseHistory,
+    getServiceCase,
     createServiceCase
   };
 }

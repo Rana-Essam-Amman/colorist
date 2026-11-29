@@ -295,4 +295,101 @@ describe("Colorist API client", () => {
       status: 401, code: "unauthorized", message: "Authentication required"
     });
   });
+
+  it("loads one tenant-scoped service case without caching or cookies", async () => {
+    const storedCase = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      tenantId: "11111111-1111-4111-8111-111111111111",
+      clientRef: "client-ref-000001",
+      serviceKey: "fullColor",
+      schemaVersion: 1,
+      caseVersion: 1,
+      diagnosis: { service: "fullColor" },
+      plannedSnapshot: { planId: "plan-000001" },
+      actualWork: { zones: [] },
+      observedResult: { zones: [] },
+      createdAt: "2026-11-29T12:00:00.000Z",
+      consents: [{
+        scope: "salon_record", decision: "granted",
+        policyVersion: "policy-v1", decidedAt: "2026-11-29T12:00:00.000Z"
+      }]
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: storedCase }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCase(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    )).resolves.toEqual(storedCase);
+
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(String(url)).toBe("https://api.example.test/v1/tenants/11111111-1111-4111-8111-111111111111/cases/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    expect(init?.method).toBe("GET");
+    expect(init?.cache).toBe("no-store");
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+  });
+
+  it("rejects malformed tenant and case identifiers before network access", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCase(
+      "not-a-tenant", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_tenant_id" });
+    await expect(client.getServiceCase(
+      "11111111-1111-4111-8111-111111111111", "not-a-case"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_case_id" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects a detail response belonging to another tenant", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: {
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        tenantId: "22222222-2222-4222-8222-222222222222",
+        clientRef: "client-ref-000001",
+        serviceKey: "fullColor",
+        schemaVersion: 1,
+        caseVersion: 1,
+        diagnosis: {},
+        plannedSnapshot: {},
+        actualWork: {},
+        observedResult: {},
+        createdAt: "2026-11-29T12:00:00.000Z",
+        consents: []
+      } }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCase(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
+
+  it("rejects a detail response with a different case ID", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ case: {
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        tenantId: "11111111-1111-4111-8111-111111111111",
+        clientRef: "client-ref-000001",
+        serviceKey: "fullColor",
+        schemaVersion: 1,
+        caseVersion: 1,
+        diagnosis: {},
+        plannedSnapshot: {},
+        actualWork: {},
+        observedResult: {},
+        createdAt: "2026-11-29T12:00:00.000Z",
+        consents: []
+      } }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCase(
+      "11111111-1111-4111-8111-111111111111",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
+
 });

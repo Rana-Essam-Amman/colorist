@@ -79,7 +79,6 @@ The migration separates read policies from insert policies. Only active `owner`,
 
 | Method | Path | Purpose | Gate |
 |---|---|---|---|
-| GET | `/v1/tenants/{tenantId}/cases` | Paginated case history | Auth + tenant RLS + privacy-reviewed pagination |
 | POST | `/v1/learning/contributions:ingest` | Trusted server-side learning ingestion | Internal policy gates only; never browser approval |
 | GET | `/v1/learning/insights` | Aggregate-only descriptive insights | Minimum cohort, suppression, separate reader role |
 
