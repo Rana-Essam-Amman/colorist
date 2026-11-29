@@ -1,4 +1,5 @@
 import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } from "./case-contracts.js";
+import type { ServiceCaseCursor } from "./case-list.js";
 import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
 
@@ -11,6 +12,9 @@ export interface ApiDependencies {
     idempotencyKey: string, fingerprint: string, policyVersion: string
   ): Promise<{ kind: "created" | "replayed" | "conflict"; record: StoredServiceCase | null }>;
   getServiceCase(subject: string, tenantId: string, caseId: string): Promise<StoredServiceCase | null>;
+  listServiceCases(
+    subject: string, tenantId: string, limit: number, cursor: ServiceCaseCursor | null
+  ): Promise<{ cases: StoredServiceCase[]; nextCursor: string | null }>;
   appendConsentEvent(
     subject: string, tenantId: string, caseId: string, decision: CaseConsentDecision,
     idempotencyKey: string, fingerprint: string, policyVersion: string
