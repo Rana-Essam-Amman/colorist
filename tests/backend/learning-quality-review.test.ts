@@ -16,7 +16,7 @@ function createPool(status: string, failOn?: string) {
       calls.push({ query, values });
       if (failOn && query.includes(failOn)) throw new Error("database failure");
       return { rows: query.includes("record_case_learning_quality_review")
-        ? [{ status } as Row] : [] };
+        ? [{ status } as unknown as Row] : [] };
     },
     release
   };
