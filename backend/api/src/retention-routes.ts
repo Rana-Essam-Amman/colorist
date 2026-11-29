@@ -7,6 +7,7 @@ import {
 
 export function registerRetentionRoutes(app: Hono, dependencies: ApiDependencies): void {
   app.post("/v1/tenants/:tenantId/cases/:caseId/retention-deletion", async (context) => {
+    context.header("Cache-Control", "no-store");
     const principal = await authenticate(
       context.req.header("Authorization"), dependencies.verifyAccessToken
     );
@@ -32,7 +33,6 @@ export function registerRetentionRoutes(app: Hono, dependencies: ApiDependencies
         idempotencyKey,
         fingerprint({ action: "revoke_salon_record_and_delete", caseId, tenantId })
       );
-      context.header("Cache-Control", "no-store");
       if (result === "conflict") {
         return context.json({ error: "idempotency_conflict" }, 409);
       }
