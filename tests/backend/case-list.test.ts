@@ -5,15 +5,17 @@ import { listServiceCases, parseServiceCaseCursor } from "../../backend/api/src/
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const firstId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const secondId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const createdAt = "2026-11-29T12:00:00.000Z";
+const createdAt = "2026-11-29T12:00:00.123Z";
+const cursorCreatedAt = "2026-11-29T12:00:00.123456Z";
 
 const firstRow = {
   id: firstId, tenant_id: tenantId, client_ref: "client-ref-000001",
   service_key: "hair-color", schema_version: 1, case_version: 1,
   diagnosis: { currentLevel: 6 }, planned_snapshot: { planId: "plan-1" },
-  actual_work: { zones: [] }, observed_result: { zones: [] }, created_at: createdAt
+  actual_work: { zones: [] }, observed_result: { zones: [] }, created_at: createdAt,
+  created_at_cursor: cursorCreatedAt
 };
-const secondRow = { ...firstRow, id: secondId, created_at: "2026-11-28T12:00:00.000Z" };
+const secondRow = { ...firstRow, id: secondId, created_at: "2026-11-28T12:00:00.000Z", created_at_cursor: "2026-11-28T12:00:00.000000Z" };
 
 describe("tenant case history query", () => {
   it("uses tenant-scoped keyset pagination and returns a next cursor", async () => {
@@ -43,7 +45,7 @@ describe("tenant case history query", () => {
         policyVersion: "test-v1", decidedAt: createdAt
       }]
     });
-    expect(result.nextCursor).toBe(Buffer.from(`${createdAt}|${firstId}`).toString("base64url"));
+    expect(result.nextCursor).toBe(Buffer.from(`${cursorCreatedAt}|${firstId}`).toString("base64url"));
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("ORDER BY created_at DESC, id DESC"),
       [tenantId, null, null, 2]
@@ -57,9 +59,11 @@ describe("tenant case history query", () => {
   });
 
   it("accepts only canonical timestamp and UUID cursors", () => {
-    const valid = Buffer.from(`${createdAt}|${firstId}`).toString("base64url");
-    expect(parseServiceCaseCursor(valid)).toEqual({ createdAt, id: firstId });
+    const valid = Buffer.from(`${cursorCreatedAt}|${firstId}`).toString("base64url");
+    expect(parseServiceCaseCursor(valid)).toEqual({ createdAt: cursorCreatedAt, id: firstId });
     expect(parseServiceCaseCursor("not-a-cursor")).toBeNull();
+    const millisecondCursor = Buffer.from(`${createdAt}|${firstId}`).toString("base64url");
+    expect(parseServiceCaseCursor(millisecondCursor)).toBeNull();
     expect(parseServiceCaseCursor(Buffer.from("yesterday|not-a-uuid").toString("base64url"))).toBeNull();
     expect(parseServiceCaseCursor(`${valid}=`)).toBeNull();
   });

@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migration 0004 is proposed in the current review and has not been applied to the live database. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The currently deployed Hono API predates the case/consent endpoints in this branch. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migration 0004 was merged in PR #44 and remains unapplied to the live database pending explicit operator approval. PR #45 added tenant-scoped paginated case history. The deployed Neon Function still predates the case, consent, and history endpoints; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -72,7 +72,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence and consent mutation are implemented in source behind a server-side disabled-by-default release gate; they are not deployed or enabled. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, and paginated history are implemented in source behind a server-side disabled-by-default release gate; the updated API is not deployed and storage is not enabled. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
