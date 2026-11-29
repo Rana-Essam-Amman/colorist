@@ -1,6 +1,6 @@
 # Persistent Tenant Learning Governance
 
-Status: database foundation, server-only PostgreSQL capabilities, and gated HTTP API routes are implemented in source. No frontend controls, live migration, API deployment, jurisdiction approval, or learning activation is included.
+Status: migrations 0006–0007, gated tenant governance APIs, server-owned case catalog stamping, and a gated professional quality-review route are implemented in source. No frontend controls, live migration, API deployment, jurisdiction/catalog/staff-policy approval, or learning activation is included.
 
 ## Purpose
 
@@ -75,11 +75,17 @@ Migration 0007 adds three evidence stores:
 
 Operator approval rows require an evidence reference. The database stamps the recording time and database role; this records the authenticated database principal, not a claim that a particular human identity was independently verified. The API runtime has no direct table grants and no route to create or alter operator approvals.
 
-The quality-review function is callable only through the restricted API runtime function grant. It rechecks active tenant membership and requires an owner, admin, or colorist role, a matching tenant/case context, and a non-empty observed-result object with a valid, non-future `observedAt` timestamp. Review timestamps and reviewer subject are database/server derived. Writes are idempotent and immutable to runtime roles. Explicit retention deletion of the parent case cascades its quality-review rows; the runtime has no direct delete privilege.
+The quality-review function is callable only through the restricted API runtime function grant. PR #57 exposes it through `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review`; the request supplies only `approved` or `blocked`, while the review version is server-configured. The route is disabled unless `COLORIST_LEARNING_QUALITY_REVIEW_ENABLED=true` and a valid `COLORIST_LEARNING_QUALITY_REVIEW_VERSION` are present. It rechecks active tenant membership and requires an owner, admin, or colorist role, a matching tenant/case context, and a non-empty observed-result object with a valid, non-future `observedAt` timestamp. Review timestamps and reviewer subject are database/server derived. Writes are idempotent and immutable to runtime roles. Explicit retention deletion of the parent case cascades its quality-review rows; the runtime has no direct delete privilege.
 
 The read function returns only current case evidence: latest salon-record and secondary-learning consent events, latest salon participation and jurisdiction, matching jurisdiction approval, current staff-policy approval, exact service/catalog approval, quality review, and a boolean indicating whether photo references exist. It does not return approval reference text, raw case JSON, or direct customer/staff identifiers.
 
-Catalog approval matches the immutable `service_cases.catalog_version` exactly. Migration 0007 adds this nullable column so legacy cases remain explicitly unversioned; the case-creation API must stamp it from server-controlled catalog configuration, never from browser-supplied approval metadata. If the field is null or has no matching operator approval, catalog evidence is null and eligibility must fail closed. For eligibility, the consuming server must use the later of each approval's `effective_at` and database-stamped `recorded_at`, and must still compare it with case creation time. No learning ingestion or contribution write is enabled by this migration.
+Catalog approval matches the immutable `service_cases.catalog_version` exactly. Migration 0007 adds this nullable column so legacy cases remain explicitly unversioned. PR #57 makes new case creation resolve the version from the server-only `COLORIST_SERVICE_CATALOG_VERSIONS` map; the browser cannot supply or override it. Missing configuration fails closed with 503. If the field is null or has no matching operator approval, catalog evidence is null and eligibility must fail closed. For eligibility, the consuming server must use the later of each approval's `effective_at` and database-stamped `recorded_at`, and must still compare it with case creation time. No learning ingestion or contribution write is enabled by this migration.
+
+## Server-owned catalog stamping and quality-review API
+
+Case creation now resolves each service key through the server-only `COLORIST_SERVICE_CATALOG_VERSIONS` JSON map. The selected version is included in the idempotency fingerprint and persisted to `service_cases.catalog_version`; a configuration change under a reused idempotency key therefore conflicts instead of silently replaying a case under different catalog provenance. No default catalog approval is inferred from this mapping. Operator approval remains a separate, manual governance action.
+
+The quality-review route accepts only an exact one-field decision body and a required idempotency key. The review version is supplied by server configuration, and the migration 0007 database function remains authoritative for active membership, role, observed-outcome presence, timestamp validity, and append-only persistence. The feature gate is off by default.
 
 ## Not included
 
@@ -93,7 +99,7 @@ Catalog approval matches the immutable `service_cases.catalog_version` exactly. 
 
 ## Verification
 
-The CI migration suite applies migrations 0001–0006 to disposable PostgreSQL 17 and checks:
+The CI migration suite applies migrations 0001–0007 to disposable PostgreSQL 17 and checks:
 - RLS is forced with no direct policies;
 - no runtime/resolver table grants;
 - only the intended runtime function grants exist;
