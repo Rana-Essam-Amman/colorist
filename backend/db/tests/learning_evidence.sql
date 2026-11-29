@@ -34,7 +34,7 @@ INSERT INTO app.service_cases (
     'pseudonymous-case-b', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z"}',
-    'evidence-colorist'
+    'evidence-colorist', 'case-create-idempotency-b1', repeat('b', 64)
   ),
   (
     '7ccccccc-cccc-4ccc-8ccc-cccccccccccc',
@@ -42,7 +42,7 @@ INSERT INTO app.service_cases (
     'pseudonymous-case-c', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z"}',
-    'evidence-other-owner'
+    'evidence-other-owner', 'case-create-idempotency-c1', repeat('c', 64)
   );
 
 INSERT INTO app.case_consent_events (
