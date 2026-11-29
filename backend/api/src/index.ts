@@ -4,6 +4,9 @@ import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createNeonAuthVerifier } from "./auth.js";
 import { resolveMemberships, resolveTenantMembership } from "./database.js";
+import { createServiceCase } from "./case-write.js";
+import { getServiceCase } from "./case-read.js";
+import { appendConsentEvent } from "./consent-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -13,16 +16,13 @@ if (!databaseUrl || !jwksUrl || !authBaseUrl) {
   throw new Error("Colorist API configuration is incomplete");
 }
 
-// Neon Managed Better Auth uses the origin of NEON_AUTH_BASE_URL as the JWT issuer.
 const issuer = new URL(authBaseUrl).origin;
-
 const pool = new Pool({
   connectionString: databaseUrl,
   max: 5,
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000
 });
-
 attachDatabasePool(pool);
 
 const allowedOrigins = (env.COLORIST_ALLOWED_ORIGINS ?? "http://localhost:5173")
@@ -30,11 +30,26 @@ const allowedOrigins = (env.COLORIST_ALLOWED_ORIGINS ?? "http://localhost:5173")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
 
+const configuredPolicyVersion = env.COLORIST_CONSENT_POLICY_VERSION?.trim() || "";
+const consentPolicyVersion = /^[A-Za-z0-9._:-]{1,80}$/.test(configuredPolicyVersion)
+  ? configuredPolicyVersion
+  : null;
+const casesEnabled =
+  env.COLORIST_CASES_ENABLED === "true" && consentPolicyVersion !== null;
+
 const app = createApi({
   verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
   resolveTenantMembership: (subject, tenantId) =>
     resolveTenantMembership(pool, subject, tenantId),
+  createServiceCase: (subject, tenantId, input, key, fingerprint, policyVersion) =>
+    createServiceCase(pool, subject, tenantId, input, key, fingerprint, policyVersion),
+  getServiceCase: (subject, tenantId, caseId) =>
+    getServiceCase(pool, subject, tenantId, caseId),
+  appendConsentEvent: (subject, tenantId, caseId, decision, key, fingerprint, policyVersion) =>
+    appendConsentEvent(pool, subject, tenantId, caseId, decision, key, fingerprint, policyVersion),
+  casesEnabled,
+  consentPolicyVersion,
   checkDatabase: async () => {
     await pool.query("SELECT 1");
   },

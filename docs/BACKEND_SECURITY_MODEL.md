@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and has migrations 0001–0003 applied. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The Hono API function is deployed using the restricted API login. Deployment completion was confirmed; the latest post-audience-validation deployment still needs a fresh authenticated membership smoke test. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migration 0004 is proposed in the current review and has not been applied to the live database. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The currently deployed Hono API predates the case/consent endpoints in this branch. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -72,7 +72,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, trusted learning ingestion, or aggregate-reader access.
+- Case persistence and consent mutation are implemented in source behind a server-side disabled-by-default release gate; they are not deployed or enabled. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
@@ -82,6 +82,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Implement tenant-scoped service-case persistence and consent handling behind a disabled-by-default release gate.
-6. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
-7. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
+5. Review and apply migration 0004 only after the API PR is merged and the migration is verified on disposable PostgreSQL.
+6. Keep case persistence disabled until the consent policy version is approved and the retention/deletion workflow exists.
+7. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
+8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.

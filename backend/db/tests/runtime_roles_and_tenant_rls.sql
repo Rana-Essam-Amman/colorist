@@ -1,5 +1,5 @@
--- Integration regression tests for migrations 0001-0003.
--- Run after applying all three migrations to an empty PostgreSQL 17 database:
+-- Integration regression tests for migrations 0001-0004.
+-- Run after applying all four migrations to an empty PostgreSQL 17 database:
 -- psql -v ON_ERROR_STOP=1 -f backend/db/tests/runtime_roles_and_tenant_rls.sql
 -- All fixtures are rolled back; this script never leaves test rows behind.
 
@@ -7,12 +7,15 @@ BEGIN;
 
 INSERT INTO app.tenants (id, name, status) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Colorist Test Salon A', 'active'),
-  ('22222222-2222-4222-8222-222222222222', 'Colorist Test Salon B', 'active');
+  ('22222222-2222-4222-8222-222222222222', 'Colorist Test Salon B', 'active'),
+  ('33333333-3333-4333-8333-333333333333', 'Colorist Suspended Salon', 'suspended');
 
 INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUES
   ('11111111-1111-4111-8111-111111111111', 'principal-a', 'owner', 'active'),
   ('22222222-2222-4222-8222-222222222222', 'principal-b', 'owner', 'active'),
-  ('11111111-1111-4111-8111-111111111111', 'principal-revoked', 'owner', 'revoked');
+  ('11111111-1111-4111-8111-111111111111', 'principal-revoked', 'owner', 'revoked'),
+  ('11111111-1111-4111-8111-111111111111', 'principal-viewer', 'viewer', 'active'),
+  ('33333333-3333-4333-8333-333333333333', 'principal-suspended', 'owner', 'active');
 
 INSERT INTO app.service_cases (
   id, tenant_id, client_ref, service_key, schema_version,
@@ -21,7 +24,9 @@ INSERT INTO app.service_cases (
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111',
    'fixture-a', 'color', 1, '{}', '{}', '{}', '{}', 'principal-a'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '22222222-2222-4222-8222-222222222222',
-   'fixture-b', 'color', 1, '{}', '{}', '{}', '{}', 'principal-b');
+   'fixture-b', 'color', 1, '{}', '{}', '{}', '{}', 'principal-b'),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '33333333-3333-4333-8333-333333333333',
+   'fixture-suspended', 'color', 1, '{}', '{}', '{}', '{}', 'principal-suspended');
 
 DO $$
 DECLARE
@@ -103,7 +108,18 @@ BEGIN
   END IF;
 END $$;
 
+-- An active membership must not bypass a suspended tenant status.
+SELECT set_config('app.tenant_id', '33333333-3333-4333-8333-333333333333', true);
+SELECT set_config('app.user_subject', 'principal-suspended', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM app.service_cases) <> 0 THEN
+    RAISE EXCEPTION 'suspended tenant retained case access';
+  END IF;
+END $$;
+
 -- Restore principal A and verify caller identity cannot be forged in inserted rows.
+SELECT set_config('app.tenant_id', '11111111-1111-4111-8111-111111111111', true);
 SELECT set_config('app.user_subject', 'principal-a', true);
 DO $$
 BEGIN
@@ -156,6 +172,14 @@ INSERT INTO app.case_consent_events (
   'salon_record', 'granted', 'test-v1', 'principal-a',
   now(), 'test-consent-key-0001'
 );
+DO $$
+BEGIN
+  IF (SELECT capture_method FROM app.case_consent_events
+      WHERE id = 'ffffffff-ffff-4fff-8fff-ffffffffffff') <> 'staff_attested' THEN
+    RAISE EXCEPTION 'consent capture provenance must default to staff_attested';
+  END IF;
+END $$;
+
 
 DO $$
 BEGIN
@@ -180,6 +204,46 @@ INSERT INTO audit.events (
   '11111111-1111-4111-8111-111111111111',
   'principal-a', 'create', 'case', 'valid-case', 'success'
 );
+
+-- Viewer memberships remain read-only even though they are active tenant members.
+SELECT set_config('app.user_subject', 'principal-viewer', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM app.service_cases) <> 2 THEN
+    RAISE EXCEPTION 'viewer should be able to read tenant cases';
+  END IF;
+
+  BEGIN
+    INSERT INTO app.service_cases (
+      id, tenant_id, client_ref, service_key, schema_version,
+      diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject
+    ) VALUES (
+      '14141414-1414-4414-8414-141414141414',
+      '11111111-1111-4111-8111-111111111111',
+      'viewer-write', 'color', 1, '{}', '{}', '{}', '{}', 'principal-viewer'
+    );
+    RAISE EXCEPTION 'viewer case insert was accepted';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO app.case_consent_events (
+      id, tenant_id, case_id, scope, decision, policy_version,
+      actor_user_subject, decided_at, idempotency_key
+    ) VALUES (
+      '15151515-1515-4515-8515-151515151515',
+      '11111111-1111-4111-8111-111111111111',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      'secondary_learning', 'revoked', 'test-v1', 'principal-viewer',
+      now(), 'viewer-consent-key-0001'
+    );
+    RAISE EXCEPTION 'viewer consent insert was accepted';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END $$;
+
 
 -- The API runtime may assume the resolver role only for the subject-scoped lookup.
 SELECT set_config('app.tenant_id', '', true);
