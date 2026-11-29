@@ -34,13 +34,15 @@ export default function ServiceOutcomeView({
   diagnosisId,
   api,
   tenant,
-  submissionEnabled
+  submissionEnabled,
+  onSubmissionLockChange
 }: {
   diagnosis: ClientDiagnosis;
   diagnosisId: string;
   api: ServiceCaseWriter;
   tenant: TenantMembership;
   submissionEnabled: boolean;
+  onSubmissionLockChange: (locked: boolean) => void;
 }) {
   const diagnosisAssessment = useMemo(() => assessDiagnosis(diagnosis), [diagnosis]);
   const service = diagnosis.service ?? "fullColor";
@@ -77,7 +79,8 @@ export default function ServiceOutcomeView({
     setSubmissionStatus("idle");
     setSubmissionMessage("");
     setSavedCase(null);
-  }, [diagnosis]);
+    onSubmissionLockChange(false);
+  }, [diagnosis, onSubmissionLockChange]);
 
   const patchZone = (zone: ApplicationZone, patch: Partial<ZoneDraft>) => {
     setZones((current) => ({ ...current, [zone]: { ...current[zone], ...patch } }));
@@ -156,6 +159,7 @@ export default function ServiceOutcomeView({
       idempotencyKey: `service-case-${validatedRecord.recordId}`
     };
     setPendingSubmission(pending);
+    onSubmissionLockChange(true);
     setSubmissionStatus("submitting");
     setSubmissionMessage("");
     try {
@@ -163,14 +167,18 @@ export default function ServiceOutcomeView({
       setSavedCase(created);
       setSubmissionStatus("saved");
       setSubmissionMessage("تم حفظ سجل الخدمة في مساحة الصالون. لم يتم إرسال الحالة إلى التعلّم العالمي.");
+      onSubmissionLockChange(false);
     } catch (error) {
       setSubmissionStatus("error");
       if (error instanceof ApiClientError && error.code === "case_storage_disabled") {
         setSubmissionMessage("التخزين غير مفعّل على الخادم حالياً. بقيت البيانات في هذه الجلسة فقط، ويمكن إعادة المحاولة بعد تفعيل الخادم رسمياً.");
+        onSubmissionLockChange(false);
       } else if (error instanceof ApiClientError && error.status === 401) {
         setSubmissionMessage("انتهت جلسة الدخول أو رُفض التوكن. سجّلي الدخول مجدداً قبل إعادة المحاولة.");
+        onSubmissionLockChange(false);
       } else if (error instanceof ApiClientError && error.status === 403) {
         setSubmissionMessage("هذا الحساب لا يملك صلاحية إنشاء سجل خدمة في هذا الصالون.");
+        onSubmissionLockChange(false);
       } else {
         setSubmissionMessage("تعذّر تأكيد حفظ السجل. يمكنك إعادة المحاولة بالمفتاح نفسه دون إنشاء سجل مكرر.");
       }
@@ -184,6 +192,7 @@ export default function ServiceOutcomeView({
     setSubmissionStatus("idle");
     setSubmissionMessage("");
     setSavedCase(null);
+    onSubmissionLockChange(false);
   };
 
   return <section className="outcome-page">
