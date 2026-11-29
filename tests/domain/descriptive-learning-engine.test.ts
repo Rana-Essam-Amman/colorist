@@ -6,6 +6,7 @@ import {
 } from "../../src/domain/learning/descriptive-learning-engine.js";
 
 const query: LearningInsightQuery = {
+  jurisdictionCode: "JO",
   service: "fullColor",
   catalogVersion: "moda-styling-it-v1",
   startingLevelBand: "4-6"
@@ -14,6 +15,7 @@ const query: LearningInsightQuery = {
 const contribution = (index: number, patch: Partial<LearningContribution> = {}): LearningContribution => ({
   contributionId: `opaque-${index}`,
   eligibility: "eligible",
+  jurisdictionCode: "JO",
   service: "fullColor",
   catalogVersion: "moda-styling-it-v1",
   startingLevelBand: "4-6",
@@ -59,9 +61,9 @@ describe("descriptive learning engine", () => {
     expect(result.status).toBe("insufficient_evidence");
   });
 
-  it("does not mix services, catalog versions, or starting-level bands", () => {
+  it("does not mix jurisdictions, services, catalog versions, or starting-level bands", () => {
     const records = Array.from({ length: 20 }, (_, index) =>
-      contribution(index, index === 19 ? { catalogVersion: "different-version" } : {})
+      contribution(index, index === 19 ? { jurisdictionCode: "SA" } : {})
     );
     expect(assessDescriptiveLearningInsight(records, query).status).toBe("insufficient_evidence");
   });
