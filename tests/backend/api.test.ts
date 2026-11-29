@@ -344,6 +344,28 @@ describe("Colorist API boundary", () => {
     expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
   });
 
+  it("does not allow quality review while case storage is disabled", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      casesEnabled: false,
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0008"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
   it("records quality review with server-owned version and idempotency fingerprint", async () => {
     const { app, recordCaseLearningQualityReview } = createTestApi({
       learningQualityReviewEnabled: true,
