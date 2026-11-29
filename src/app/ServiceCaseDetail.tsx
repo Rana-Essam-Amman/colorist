@@ -13,6 +13,11 @@ function text(value: unknown): string {
 function number(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value) ? String(value) : "—";
 }
+function grams(value: unknown): string {
+  return typeof value === "number" && Number.isFinite(value)
+    ? new Intl.NumberFormat("ar", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
+    : "—";
+}
 function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -43,6 +48,7 @@ export default function ServiceCaseDetail({
   const actual = object(record.actualWork) ?? {};
   const observed = object(record.observedResult) ?? {};
   const diagnosisZones = entries(diagnosis.zones);
+  const chemicalHistory = object(diagnosis.chemicalHistory) ?? {};
   const actualZones = list(actual.zones).map(object).filter((item): item is JsonObject => item !== null);
   const observedZones = list(observed.zones).map(object).filter((item): item is JsonObject => item !== null);
 
@@ -63,7 +69,17 @@ export default function ServiceCaseDetail({
       <label>اللون المستهدف<input readOnly value={text(diagnosis.targetSwatchId)} /></label>
       <label>الطول<input readOnly value={text(diagnosis.length)} /></label>
       <label>الكثافة<input readOnly value={text(diagnosis.density)} /></label>
+      <label>اختبار الخصلة<input readOnly value={text(diagnosis.strandTest)} /></label>
+      <label>تقييم فروة الرأس<input readOnly value={text(diagnosis.scalpAssessment)} /></label>
+      <label>الإضاءة<input readOnly value={text(diagnosis.assessmentLighting)} /></label>
     </div>
+    <h4>التاريخ الكيميائي المسجل</h4>
+    {list(chemicalHistory.entries).map((item, index) => {
+      const entry = object(item) ?? {};
+      return <article className="history-detail-row" key={index}>
+        <strong>{text(entry.treatment)}</strong><span>التاريخ: {date(entry.occurredAt)}</span>
+      </article>;
+    })}
     {diagnosisZones.map(([zone, profile]) => <article className="history-detail-row" key={zone}>
       <strong>{zone}</strong><span>طبيعي: {number(profile.naturalLevel)} · صناعي: {number(profile.artificialLevel)} · شيب: {number(profile.greyPercent)}%</span>
       <span>المسامية: {text(profile.porosity)} · الحالة: {text(profile.condition)} · كود اللون: {text(profile.shadeCode)}</span>
@@ -84,7 +100,7 @@ export default function ServiceCaseDetail({
       <strong>{text(zone.zone)}</strong>
       {list(zone.products).map((item, productIndex) => {
         const product = object(item) ?? {};
-        return <span key={productIndex}>المنتج: {text(product.productCode)} · الكمية: {number(product.amountGrams)} غ</span>;
+        return <span key={productIndex}>المنتج: {text(product.productCode)} · الكمية: {grams(product.amountGrams)} غ</span>;
       })}
       <span>الأوكسجين: {text(zone.developerLabel)} · المعالجة: {number(zone.processingMinutes)} دقيقة · ترتيب التطبيق: {number(zone.applicationOrder)}</span>
     </article>)}
