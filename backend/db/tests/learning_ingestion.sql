@@ -91,22 +91,6 @@ SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'ingestion-colorist', true);
 SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
 
-DO $quality$
-DECLARE
-  result text;
-BEGIN
-  result := app.record_case_learning_quality_review(
-    '81111111-1111-4111-8111-111111111111',
-    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    'approved', 'quality-review-v1',
-    'ingestion-quality-review-key-0001', repeat('1', 64)
-  );
-  IF result <> 'created' THEN
-    RAISE EXCEPTION 'expected quality review created, got %', result;
-  END IF;
-END;
-$quality$;
-
 DO $ingestion$
 DECLARE
   result text;
@@ -148,6 +132,24 @@ BEGIN
   END IF;
 END;
 $ingestion$;
+
+DO $quality$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111',
+    '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'approved', 'quality-review-v1',
+    'ingestion-quality-review-key-0001', repeat('1', 64)
+  );
+  IF result <> 'created' THEN
+    RAISE EXCEPTION 'expected quality review created, got %', result;
+  END IF;
+END;
+$quality$;
+
+
 
 RESET ROLE;
 DO $assert$
