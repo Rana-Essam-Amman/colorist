@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } from "./case-contracts.js";
-import { getServiceCase } from "./case-read.js";
+import { mapStoredCase, readConsents } from "./case-read.js";
 import { beginTenantTransaction } from "./tenant-transaction.js";
 
 interface InsertedCaseRow {
@@ -69,8 +69,9 @@ export async function createServiceCase(
         await client.query("COMMIT");
         return { kind: "conflict", record: null };
       }
+      const consents = await readConsents(client, tenantId, row.id);
+      const record = mapStoredCase(row, consents);
       await client.query("COMMIT");
-      const record = await getServiceCase(pool, subject, tenantId, row.id);
       return { kind: "replayed", record };
     }
 
@@ -94,8 +95,9 @@ export async function createServiceCase(
        ) VALUES ($1::uuid, $2::uuid, $3, 'service_case.created', 'service_case', $4, 'success')`,
       [randomUUID(), tenantId, subject, row.id]
     );
+    const consents = await readConsents(client, tenantId, row.id);
+    const record = mapStoredCase(row, consents);
     await client.query("COMMIT");
-    const record = await getServiceCase(pool, subject, tenantId, row.id);
     return { kind: "created", record };
   } catch (error) {
     try {
