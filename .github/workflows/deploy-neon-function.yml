@@ -34,13 +34,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Upgrade npm to the CI-validated version
         run: npm install --global npm@11.21.2
 
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies (repository has no lockfile)
+        run: npm install
 
       - name: Build the deployable API bundle
         run: npm run api:build
