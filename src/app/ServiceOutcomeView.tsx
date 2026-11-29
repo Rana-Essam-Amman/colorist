@@ -73,6 +73,20 @@ export default function ServiceOutcomeView({
   const canSubmit = submissionEnabled && canCreateCase;
 
   useEffect(() => {
+    setSubjectRef("");
+    setPlanId("");
+    setPlanVersion("");
+    setSourceRuleIds("");
+    setPlanSummary("");
+    setSelectedZones(["roots", "midLengths", "ends"]);
+    setZones(createZones());
+    setDeviations("");
+    setProfessionalAssessment("notAssessed");
+    setClientSatisfaction("notRecorded");
+    setRecordedBy("");
+    setRecordConsent(null);
+    setLearningConsent(null);
+    setConsentError("");
     setAssessment(null);
     setValidatedRecord(null);
     setPendingSubmission(null);
