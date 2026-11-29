@@ -598,6 +598,29 @@ describe("Colorist API boundary", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
+  it("reports pending professional review without consuming the case receipt", async () => {
+    const { app, ingestServiceCase } = createTestApi({
+      casesEnabled: true,
+      learningGovernanceEnabled: true,
+      learningQualityReviewEnabled: true,
+      learningIngestionEnabled: true,
+      learningIngestionPolicyVersion: "learning-ingestion-v1"
+    });
+    ingestServiceCase.mockResolvedValueOnce("awaiting_review");
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-ingestion`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Idempotency-Key": "learning-ingestion-key-06"
+        }
+      }
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "awaiting_quality_review" });
+  });
+
   it("returns a generic withheld status without disclosing eligibility reasons", async () => {
     const { app, ingestServiceCase } = createTestApi({
       casesEnabled: true,
