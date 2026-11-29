@@ -92,14 +92,14 @@ function parseCurrentUser(value: unknown): CurrentUser {
   return { subject: value.subject, memberships };
 }
 
-function parseServiceCasePage(value: unknown): ServiceCasePage {
+function parseServiceCasePage(value: unknown, expectedTenantId: string): ServiceCasePage {
   if (!isRecord(value) || !Array.isArray(value.cases) ||
       !(value.nextCursor === null || typeof value.nextCursor === "string")) {
     throw new ApiClientError("Invalid API response", 502, "invalid_response");
   }
   const cases = value.cases.map((item): StoredServiceCase => {
     if (!isRecord(item) || typeof item.id !== "string" ||
-        typeof item.tenantId !== "string" || typeof item.clientRef !== "string" ||
+        item.tenantId !== expectedTenantId || typeof item.clientRef !== "string" ||
         typeof item.serviceKey !== "string" ||
         typeof item.schemaVersion !== "number" || typeof item.caseVersion !== "number" ||
         !isRecord(item.diagnosis) || !isRecord(item.plannedSnapshot) ||
@@ -194,7 +194,7 @@ export function createColoristApiClient(
     if (cursor !== null) query.set("cursor", cursor);
     return request(
       `/v1/tenants/${encodeURIComponent(tenantId)}/cases?${query.toString()}`,
-      parseServiceCasePage
+      (value) => parseServiceCasePage(value, tenantId)
     );
   }
 
