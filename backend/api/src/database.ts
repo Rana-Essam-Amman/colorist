@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 export type MembershipRole = "owner" | "admin" | "colorist" | "assistant" | "viewer";
 
@@ -171,7 +171,7 @@ function mapStoredCase(row: CaseRow, consents: ConsentRow[]): StoredServiceCase 
   };
 }
 
-async function readConsents(client: Awaited<ReturnType<Pool["connect"]>>, tenantId: string, caseId: string) {
+async function readConsents(client: PoolClient, tenantId: string, caseId: string) {
   const result = await client.query<ConsentRow>(
     `SELECT DISTINCT ON (scope) scope, decision, policy_version, decided_at
      FROM app.case_consent_events
