@@ -61,9 +61,9 @@ A successful operation runs in one PostgreSQL transaction and:
 
 1. Verifies the transaction-local tenant and subject against an active owner/admin/colorist/assistant membership.
 2. Serializes deletion retries and case creation/replay using transaction-scoped advisory locks.
-3. Writes a minimal replay tombstone containing the tenant ID, irreversible SHA-256 request-key hashes, a request fingerprint, the fixed `salon_record` scope, and deletion time. It does not retain the case ID, client reference, staff subject, notes, or service payload.
+3. Writes a minimal replay tombstone containing the tenant ID, SHA-256 request-key hashes, a request fingerprint, the fixed `salon_record` scope, and deletion time. It does not retain the case ID, client reference, staff subject, notes, or service payload.
 4. Deletes ingestion receipts for the case and removes a learning contribution only when no other receipt references it.
-5. Deletes all consent events and the operational service case in the same transaction.
+5. Deletes all consent events, case-referencing audit events, and the operational service case in the same transaction.
 
 The runtime role receives no direct INSERT/UPDATE/DELETE grants on the tombstone or any operational/learning table. It can read its tenant-scoped tombstones and execute one fixed SECURITY DEFINER function. The function uses a pinned `pg_catalog` search path and rechecks membership explicitly because its owner bypasses RLS.
 
