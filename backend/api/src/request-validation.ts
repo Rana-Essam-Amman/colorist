@@ -41,9 +41,43 @@ function hasSafeJsonShape(value: unknown, depth = 0): boolean {
 
 export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return null;
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > maxBodyBytes) return null;
+
+  const declaredLength = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) return null;
+
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
   try {
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+      totalBytes += result.value.byteLength;
+      if (totalBytes > maxBodyBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(result.value);
+    }
+  } catch {
+    try {
+      await reader.cancel();
+    } catch {
+      // Preserve the fail-closed invalid-body result.
+    }
+    return null;
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const value: unknown = JSON.parse(raw);
     return isObject(value) ? value : null;
   } catch {
