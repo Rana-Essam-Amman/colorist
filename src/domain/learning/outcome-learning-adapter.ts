@@ -5,15 +5,16 @@ import {
 } from "./trusted-learning-eligibility.js";
 import type { LearningContribution } from "./descriptive-learning-engine.js";
 
-/**
- * Server-only input assembled from a tenant-scoped case read plus current
- * consent, salon participation, jurisdiction, catalog and quality records.
- * Never accept this envelope or its approvals from a browser request.
- */
 export interface LearningIngestionCandidate {
   readonly record: ServiceOutcomeRecord;
   readonly authorization: TrustedLearningAuthorization;
 }
+
+export type LearningContributionProjection = Pick<
+  LearningContribution,
+  "jurisdictionCode" | "service" | "catalogVersion" | "startingLevelBand" |
+  "observedMonth" | "targetResult" | "evenness"
+>;
 
 const mapEvenness = (
   record: ServiceOutcomeRecord
@@ -31,17 +32,36 @@ const mapEvenness = (
   return value === undefined ? null : value;
 };
 
-const mapTargetResult = (
-  record: ServiceOutcomeRecord
-): LearningContribution["targetResult"] => {
-  if (record.outcome === null) return null;
-  return record.outcome.professionalAssessment;
+/**
+ * Builds only the minimized case-outcome projection. It is not an eligibility
+ * decision: the database ingestion function must re-check every current consent,
+ * governance, jurisdiction, catalog and quality gate before persistence.
+ */
+export const buildLearningContributionProjection = (
+  record: ServiceOutcomeRecord,
+  authorization: TrustedLearningAuthorization
+): LearningContributionProjection | null => {
+  if (
+    record.outcome === null ||
+    authorization.jurisdiction.jurisdictionCode === null ||
+    authorization.catalog.catalogVersion === null
+  ) return null;
+
+  return {
+    jurisdictionCode: authorization.jurisdiction.jurisdictionCode,
+    service: record.service,
+    catalogVersion: authorization.catalog.catalogVersion,
+    startingLevelBand: authorization.startingLevelBand,
+    observedMonth: new Date(record.outcome.observedAt).toISOString().slice(0, 7),
+    targetResult: record.outcome.professionalAssessment,
+    evenness: mapEvenness(record)
+  };
 };
 
 /**
- * Converts one case into at most one minimized contribution, and only after
- * the complete trusted authorization envelope passes. Zones never inflate
- * the cohort. The result contains no case, tenant, client or staff identifiers.
+ * Pure domain aggregation helper. Unlike the server projection helper above,
+ * this only returns contributions after the full trusted authorization envelope
+ * passes. One case contributes at most once; zones never inflate cohort size.
  */
 export const buildLearningContributions = (
   candidates: readonly LearningIngestionCandidate[]
@@ -50,18 +70,14 @@ export const buildLearningContributions = (
 
   for (const candidate of candidates) {
     const eligibility = assessTrustedLearningEligibility(candidate.record, candidate.authorization);
-    if (eligibility.status !== "eligible" || candidate.record.outcome === null) continue;
+    if (eligibility.status !== "eligible") continue;
+    const projection = buildLearningContributionProjection(candidate.record, candidate.authorization);
+    if (!projection) continue;
 
     contributions.push({
       contributionId: candidate.record.recordId,
       eligibility: "eligible",
-      jurisdictionCode: eligibility.jurisdictionCode,
-      service: candidate.record.service,
-      catalogVersion: eligibility.catalogVersion,
-      startingLevelBand: eligibility.startingLevelBand,
-      observedMonth: new Date(candidate.record.outcome.observedAt).toISOString().slice(0, 7),
-      targetResult: mapTargetResult(candidate.record),
-      evenness: mapEvenness(candidate.record)
+      ...projection
     });
   }
 
