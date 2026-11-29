@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0005 are merged in source; migration 0006 is proposed in PR #54. All remain unapplied to the live database pending explicit operator approval. PR #45 added tenant-scoped paginated case history. The deployed Neon Function still predates the case, consent, and history endpoints; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0006 are merged in source but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -62,7 +62,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 ## Data minimization and global learning
 
 - No client name, phone, email, photo, photo reference, raw consultation notes, or cross-salon subject identifier belongs in `learning.contributions`.
-- Private salon operational data is not automatically eligible for learning. Migration 0006 adds versioned salon participation events and tenant jurisdiction declarations, but does not approve any jurisdiction. The operator-managed jurisdiction approval history starts empty and remains inaccessible to application roles.
+- Private salon operational data is not automatically eligible for learning. Migration 0006 adds versioned salon participation events and tenant jurisdiction declarations, but does not approve any jurisdiction. The tenant governance API exposes these records without granting legal approval.
 - Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server.
 - Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and retracts the linked learning contribution. Migration 0005 enforces a one-to-one contribution-to-receipt relationship, and the deletion function checks for any other reference before removal. A minimal tombstone stores tenant scope, SHA-256 request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
 - Aggregate output remains descriptive, minimum cohort 20, with rare subgroup suppression and anti-differencing. This threshold is not an anonymity guarantee.
@@ -72,7 +72,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, and paginated history are implemented in source behind disabled-by-default gates; retention deletion is also implemented behind its own gate. PR #54 proposes the learning governance database foundation and its server-only functions. The updated API is not deployed and storage is not enabled. Migrations 0004–0006 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
+- Case persistence, consent mutation, paginated history, and tenant learning governance routes are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0006 are not applied live. Trusted learning ingestion and aggregate-reader access remain unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 

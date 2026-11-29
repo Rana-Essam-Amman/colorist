@@ -9,6 +9,10 @@ import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
 import { appendConsentEvent } from "./consent-write.js";
 import { deleteServiceCaseForRetention } from "./retention-deletion.js";
+import { readTenantLearningGovernance } from "./learning-governance-read.js";
+import {
+  recordTenantLearningParticipation, recordTenantLearningJurisdiction
+} from "./learning-governance-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -41,6 +45,15 @@ const casesEnabled =
 const retentionDeletionEnabled =
   env.COLORIST_RETENTION_DELETION_ENABLED === "true";
 
+const learningGovernanceEnabled =
+  env.COLORIST_LEARNING_GOVERNANCE_ENABLED === "true";
+const configuredLearningAgreementVersion =
+  env.COLORIST_LEARNING_PARTICIPATION_AGREEMENT_VERSION?.trim() || "";
+const learningParticipationAgreementVersion =
+  /^[A-Za-z0-9._:-]{1,80}$/.test(configuredLearningAgreementVersion)
+    ? configuredLearningAgreementVersion
+    : null;
+
 const app = createApi({
   verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
@@ -56,8 +69,16 @@ const app = createApi({
     appendConsentEvent(pool, subject, tenantId, caseId, decision, key, fingerprint, policyVersion),
   deleteServiceCaseForRetention: (subject, tenantId, caseId, key, fingerprint) =>
     deleteServiceCaseForRetention(pool, subject, tenantId, caseId, key, fingerprint),
+  readTenantLearningGovernance: (subject, tenantId) =>
+    readTenantLearningGovernance(pool, subject, tenantId),
+  recordTenantLearningParticipation: (subject, tenantId, decision, version, key, fingerprint) =>
+    recordTenantLearningParticipation(pool, subject, tenantId, decision, version, key, fingerprint),
+  recordTenantLearningJurisdiction: (subject, tenantId, code, key, fingerprint) =>
+    recordTenantLearningJurisdiction(pool, subject, tenantId, code, key, fingerprint),
   casesEnabled,
   retentionDeletionEnabled,
+  learningGovernanceEnabled,
+  learningParticipationAgreementVersion,
   consentPolicyVersion,
   checkDatabase: async () => {
     await pool.query("SELECT 1");

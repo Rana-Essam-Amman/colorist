@@ -23,6 +23,9 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a non-retention consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; case-storage gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/retention-deletion` | Revoke `salon_record` retention and atomically delete the case and dependent evidence | Valid Bearer token; active staff membership; idempotency; separate `COLORIST_RETENTION_DELETION_ENABLED` gate; migration 0005 |
+| GET | `/v1/tenants/{tenantId}/learning-governance` | Read current salon participation, tenant jurisdiction, and matching jurisdiction approval projection | Valid Bearer token; active tenant membership; `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`; migration 0006 |
+| POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Valid Bearer token; owner/admin enforced by database function; idempotency; server-configured agreement version; learning governance gate; migration 0006 |
+| POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Valid Bearer token; owner/admin enforced by database function; idempotency; learning governance gate; migration 0006; does not grant legal approval |
 
 ## Case persistence contract
 
@@ -100,9 +103,18 @@ The migration separates read policies from insert policies. Only active `owner`,
 |---|---|---|---|
 | POST | `/v1/learning/contributions:ingest` | Trusted server-side learning ingestion | Internal policy gates only; never browser approval |
 | GET | `/v1/learning/insights` | Aggregate-only descriptive insights | Minimum cohort, suppression, separate reader role |
-| GET | `/v1/tenants/{tenantId}/learning-governance` | Read current salon participation, tenant jurisdiction, and matching jurisdiction approval state | Active tenant membership; server-derived governance projection |
-| POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Owner/admin membership; idempotency; explicit agreement version |
-| POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Owner/admin membership; idempotency; country approval remains separate and operator-only |
+
+## Tenant learning governance API
+
+All three routes require a verified Bearer token and return `Cache-Control: no-store`. They return `503 learning_governance_disabled` unless `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`; the setting is false by default.
+
+- `GET /v1/tenants/{tenantId}/learning-governance` returns the minimal participation decision/version/time and tenant jurisdiction declaration plus the matching operator approval decision/version/effective/recorded times. It does not expose the internal approval reference. Inaccessible tenants return the same 404.
+- `POST /v1/tenants/{tenantId}/learning-participation` accepts exactly `{ "decision": "granted" | "denied" | "revoked" }`. The agreement version is read only from `COLORIST_LEARNING_PARTICIPATION_AGREEMENT_VERSION`; a missing/invalid version disables this write and client-supplied version fields are rejected.
+- `POST /v1/tenants/{tenantId}/learning-jurisdiction` accepts exactly `{ "jurisdictionCode": "JO" }` or `{ "jurisdictionCode": null }` to append a clear event. Only the uppercase two-letter shape is validated; this is not full ISO registry validation and does not imply legal approval.
+
+Both writes require an `Idempotency-Key`. The API computes a SHA-256 request fingerprint from the validated operation and server-controlled agreement version where applicable. It passes the verified subject and tenant into a transaction-local context and calls only the migration 0006 SECURITY DEFINER functions. Those functions independently enforce active membership, owner/admin write authority, and idempotent append-only persistence. The browser cannot supply actor identity, role, agreement version, or legal approval.
+
+The agreement version and governance feature gate must remain unset/disabled until the agreement text and operational jurisdiction process are reviewed and migration 0006 has been applied to the intended database. PR merge alone does not authorize either live migration or gate activation.
 
 ## Tenant bootstrap
 
