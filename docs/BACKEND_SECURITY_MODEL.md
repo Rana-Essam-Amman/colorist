@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and has migrations 0001–0003 applied. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The initial Hono API boundary is implemented in source and under CI review; it is not deployed yet. No customer data exists.
+The independent Neon project `colorist-global-hub` is in Frankfurt and has migrations 0001–0003 applied. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. The Hono API function is deployed using the restricted API login. Deployment completion was confirmed; the latest post-audience-validation deployment still needs a fresh authenticated membership smoke test. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -70,19 +70,18 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 ## Deliberately not enabled
 
-- API function deployment and public API URL.
-- Production database login credential and secret distribution.
-- Production frontend trusted origin.
+- Production frontend trusted origin and production CORS allow-list.
+- Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
 - Case persistence, consent mutation, trusted learning ingestion, or aggregate-reader access.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
 ## Release gates
 
-1. Merge and validate the API boundary and its database integration tests.
-2. Provision the restricted API login and deploy the function using only its credential.
-3. Verify token rejection, membership discovery, revoked membership denial, and transaction-context reset on the deployed function.
-4. Connect the React client to Managed Better Auth and the API.
-5. Implement tenant-scoped service-case persistence and consent handling in a separate reviewed change.
+1. Keep the merged API boundary and PostgreSQL role/RLS integration tests green.
+2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
+3. Complete the selected-tenant RLS authorization boundary and its regression tests.
+4. Configure the exact production frontend trusted origin only after the domain is selected.
+5. Implement tenant-scoped service-case persistence and consent handling behind a disabled-by-default release gate.
 6. Implement trusted learning ingestion and aggregate-only retrieval in a separately reviewed phase.
 7. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.

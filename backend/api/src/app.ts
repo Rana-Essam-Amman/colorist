@@ -5,6 +5,7 @@ import type { VerifiedPrincipal } from "./auth.js";
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
   resolveMemberships(subject: string): Promise<TenantMembership[]>;
+  resolveTenantMembership(subject: string, tenantId: string): Promise<TenantMembership | null>;
   checkDatabase(): Promise<void>;
   allowedOrigins: readonly string[];
 }
@@ -19,6 +20,8 @@ function readBearerToken(header: string | undefined): string | null {
   }
   return token;
 }
+
+const tenantIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
@@ -79,9 +82,53 @@ export function createApi(dependencies: ApiDependencies) {
 
     try {
       const memberships = await dependencies.resolveMemberships(principal.subject);
+      context.header("Cache-Control", "no-store");
       return context.json({
         subject: principal.subject,
         memberships
+      });
+    } catch {
+      return context.json({ error: "temporarily_unavailable" }, 503);
+    }
+  });
+
+  app.get("/v1/tenants/:tenantId/access", async (context) => {
+    const token = readBearerToken(context.req.header("Authorization"));
+    if (!token) {
+      return context.json({ error: "unauthorized" }, 401);
+    }
+
+    let principal: VerifiedPrincipal;
+    try {
+      principal = await dependencies.verifyAccessToken(token);
+    } catch {
+      return context.json({ error: "unauthorized" }, 401);
+    }
+
+    if (
+      typeof principal.subject !== "string" ||
+      principal.subject.length < 1 ||
+      principal.subject.length > 200
+    ) {
+      return context.json({ error: "unauthorized" }, 401);
+    }
+
+    const tenantId = context.req.param("tenantId");
+    if (!tenantIdPattern.test(tenantId)) {
+      return context.json({ error: "invalid_tenant_id" }, 400);
+    }
+
+    try {
+      const membership = await dependencies.resolveTenantMembership(principal.subject, tenantId);
+      context.header("Cache-Control", "no-store");
+      if (!membership) {
+        // Do not disclose whether an inaccessible tenant exists.
+        return context.json({ error: "tenant_not_found" }, 404);
+      }
+
+      return context.json({
+        tenant: { id: membership.tenantId, name: membership.tenantName },
+        membership: { role: membership.role }
       });
     } catch {
       return context.json({ error: "temporarily_unavailable" }, 503);

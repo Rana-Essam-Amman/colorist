@@ -3,7 +3,7 @@ import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createNeonAuthVerifier } from "./auth.js";
-import { resolveMemberships } from "./database.js";
+import { resolveMemberships, resolveTenantMembership } from "./database.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -33,6 +33,8 @@ const allowedOrigins = (env.COLORIST_ALLOWED_ORIGINS ?? "http://localhost:5173")
 const app = createApi({
   verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
+  resolveTenantMembership: (subject, tenantId) =>
+    resolveTenantMembership(pool, subject, tenantId),
   checkDatabase: async () => {
     await pool.query("SELECT 1");
   },
