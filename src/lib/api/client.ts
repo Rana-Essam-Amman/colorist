@@ -274,10 +274,14 @@ export function createColoristApiClient(
     if (!uuidPattern.test(caseId)) {
       throw new ApiClientError("Invalid case", 400, "invalid_case_id");
     }
-    return request(
+    const record = await request(
       `/v1/tenants/${encodeURIComponent(tenantId)}/cases/${encodeURIComponent(caseId)}`,
       (value) => parseCreatedServiceCase(value, tenantId)
     );
+    if (record.id !== caseId) {
+      throw new ApiClientError("Invalid API response", 502, "invalid_response");
+    }
+    return record;
   }
 
   async function createServiceCase(
