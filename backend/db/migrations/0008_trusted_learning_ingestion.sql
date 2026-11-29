@@ -442,7 +442,7 @@ BEGIN
 
   SELECT jurisdiction_code, recorded_at INTO v_jurisdiction_code, v_jurisdiction_declared_at
   FROM app.tenant_jurisdiction_events
-  WHERE tenant_id = p_tenant_id AND event_kind = 'set'
+  WHERE tenant_id = p_tenant_id
   ORDER BY event_sequence DESC LIMIT 1;
 
   SELECT decision, effective_at, recorded_at
