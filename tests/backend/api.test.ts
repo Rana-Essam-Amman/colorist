@@ -59,7 +59,7 @@ function createTestApi(options: { casesEnabled?: boolean; retentionDeletionEnabl
     requestedTenantId === tenantId && requestedCaseId === caseId ? storedCase : null
   );
   const appendConsentEvent = vi.fn(async () => "created" as const);
-  const deleteServiceCaseForRetention = vi.fn(async () => "deleted" as const);
+  const deleteServiceCaseForRetention = vi.fn(async (): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found"> => "deleted");
   const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
 
   const app = createApi({
