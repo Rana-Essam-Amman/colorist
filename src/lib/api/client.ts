@@ -218,6 +218,7 @@ export function createColoristApiClient(
     }
     const response = await fetchImplementation(new URL(path, baseUrl), {
       ...init,
+      method: init.method ?? "GET",
       headers,
       cache: "no-store",
       credentials: "omit",
