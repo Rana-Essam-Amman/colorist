@@ -26,7 +26,7 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/tenants/{tenantId}/learning-governance` | Read current salon participation, tenant jurisdiction, and matching jurisdiction approval projection | Valid Bearer token; active tenant membership; `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Valid Bearer token; owner/admin enforced by database function; idempotency; server-configured agreement version; learning governance gate; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Valid Bearer token; owner/admin enforced by database function; idempotency; learning governance gate; migration 0006; does not grant legal approval |
-| POST | `/v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review` | Append an idempotent professional quality decision | Valid Bearer token; owner/admin/colorist enforced by migration 0007 function; server-configured review version; separate default-off gate |
+| POST | `/v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review` | Append an idempotent professional quality decision | Valid Bearer token; active owner/admin/colorist enforced by migration 0007 function; case-storage gate plus separate default-off review gate; server-configured review version; idempotency |
 
 ## Case persistence contract
 
