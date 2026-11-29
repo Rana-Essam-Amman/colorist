@@ -377,7 +377,6 @@ DECLARE
   v_eligible boolean := false;
   v_rejection_code text := 'trusted_eligibility_not_met';
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
   IF v_subject IS NULL OR v_context_tenant IS NULL
      OR v_context_tenant::uuid IS DISTINCT FROM p_tenant_id
      OR NOT EXISTS (
@@ -397,6 +396,8 @@ BEGIN
      OR p_policy_version IS NULL OR p_policy_version !~ '^[A-Za-z0-9._:-]{1,80}$' THEN
     RAISE EXCEPTION 'invalid_learning_ingestion_request' USING ERRCODE = '22023';
   END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('colorist:learning-ingestion-governance', 0));
 
   PERFORM pg_advisory_xact_lock(
     hashtextextended(p_tenant_id::text || ':learning-ingestion:' || p_case_id::text, 0)
