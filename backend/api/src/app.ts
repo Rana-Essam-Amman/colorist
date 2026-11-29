@@ -27,10 +27,15 @@ const caseIdPattern = tenantIdPattern;
 const scopes = ["salon_record", "secondary_learning", "photography"] as const;
 const decisions = ["granted", "denied", "revoked"] as const;
 const sensitiveKeys = new Set([
-  "name", "fullname", "firstname", "lastname", "email", "phone", "mobile",
-  "address", "birthdate", "nationalid", "passport", "photo", "photourl",
-  "photoreferences", "imageurl", "contactdetails", "clientname", "staffname",
-  "subjectname", "clientcontact", "staffcontact"
+  "name", "fullname", "firstname", "lastname", "givenname", "familyname",
+  "email", "emailaddress", "phone", "phonenumber", "mobile", "telephone", "tel",
+  "whatsapp", "address", "streetaddress", "birthdate", "dob", "nationalid",
+  "idnumber", "passport", "photo", "photos", "photourl", "photoreference",
+  "photoreferences", "photorefs", "image", "images", "imageurl", "imageurls",
+  "contactdetails", "socialhandle", "username", "clientname", "customername",
+  "staffname", "clientfullname", "stafffullname", "clientemail", "customeremail",
+  "staffemail", "clientphone", "customerphone", "staffphone", "clientcontact",
+  "staffcontact", "subjectname"
 ]);
 const maxBodyBytes = 512 * 1024;
 
@@ -63,7 +68,8 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function hasSafeJsonShape(value: unknown, depth = 0): boolean {
   if (depth > 20) return false;
-  if (typeof value === "string") return value.length <= 5000;
+  if (typeof value === "string") return value.length <= 5000 &&
+    !/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(value);
   if (typeof value === "number") return Number.isFinite(value);
   if (value === null || typeof value === "boolean") return true;
   if (Array.isArray(value)) return value.length <= 200 && value.every((item) => hasSafeJsonShape(item, depth + 1));
