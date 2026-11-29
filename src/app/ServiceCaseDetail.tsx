@@ -1,40 +1,5 @@
 import type { StoredServiceCase } from "../lib/api/client.js";
-
-type JsonObject = Record<string, unknown>;
-
-function object(value: unknown): JsonObject | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? value as JsonObject
-    : null;
-}
-function text(value: unknown): string {
-  return typeof value === "string" && value.trim() ? value : "—";
-}
-function number(value: unknown): string {
-  return typeof value === "number" && Number.isFinite(value) ? String(value) : "—";
-}
-function grams(value: unknown): string {
-  return typeof value === "number" && Number.isFinite(value)
-    ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
-    : "—";
-}
-function list(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
-}
-function date(value: unknown): string {
-  if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) return "—";
-  return new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-}
-function entries(value: unknown): [string, JsonObject][] {
-  const source = object(value);
-  const result: [string, JsonObject][] = [];
-  if (!source) return result;
-  for (const [key, item] of Object.entries(source)) {
-    const parsed = object(item);
-    if (parsed) result.push([key, parsed]);
-  }
-  return result;
-}
+import { date, entries, grams, list, number, object, text } from "./service-case-detail-formatters.js";
 
 export default function ServiceCaseDetail({
   record,
