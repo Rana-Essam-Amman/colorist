@@ -42,7 +42,7 @@ export function registerRetentionRoutes(app: Hono, dependencies: ApiDependencies
       return context.json({
         status: result === "deleted" ? "deleted" : "already_deleted",
         consent: { scope: "salon_record", decision: "revoked" }
-      }, result === "deleted" ? 200 : 200);
+      }, 200);
     } catch {
       return context.json({ error: "temporarily_unavailable" }, 503);
     }
