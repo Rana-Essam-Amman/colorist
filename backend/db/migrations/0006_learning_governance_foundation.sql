@@ -35,7 +35,7 @@ CREATE TABLE app.tenant_jurisdiction_events (
   UNIQUE (tenant_id, idempotency_key_hash)
 );
 CREATE INDEX tenant_jurisdiction_latest_idx
-  ON app.tenant_jurisdiction_events (tenant_id, recorded_at DESC, id DESC);
+  ON app.tenant_jurisdiction_events (tenant_id, event_sequence DESC);
 
 -- This is an operator-managed legal/transfer approval history, not a country
 -- auto-allowlist. It is intentionally empty after migration and inaccessible to
