@@ -1,4 +1,4 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import type { CaseConsentDecision, StoredServiceCase } from "./case-contracts.js";
 import { beginTenantTransaction } from "./tenant-transaction.js";
 
@@ -23,7 +23,7 @@ interface ConsentRow {
   decided_at: Date | string;
 }
 
-function mapStoredCase(row: CaseRow, consents: ConsentRow[]): StoredServiceCase {
+export function mapStoredCase(row: CaseRow, consents: ConsentRow[]): StoredServiceCase {
   return {
     id: row.id,
     tenantId: row.tenant_id,
@@ -45,7 +45,7 @@ function mapStoredCase(row: CaseRow, consents: ConsentRow[]): StoredServiceCase 
   };
 }
 
-async function readConsents(client: import("pg").PoolClient, tenantId: string, caseId: string) {
+export async function readConsents(client: PoolClient, tenantId: string, caseId: string) {
   const result = await client.query<ConsentRow>(
     `SELECT DISTINCT ON (scope) scope, decision, policy_version, decided_at
      FROM app.case_consent_events
