@@ -1,17 +1,61 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
+import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/database.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
+const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const idempotencyKey = "request-key-00000001";
 
-function createTestApi() {
+const caseInput: CreateServiceCaseInput = {
+  clientRef: "client-ref-000001",
+  serviceKey: "hair-color",
+  schemaVersion: 1,
+  diagnosis: { currentLevel: 6, zones: ["roots", "midLengths"] },
+  plannedSnapshot: { planId: "plan-1", planVersion: "1", sourceRuleIds: ["rule-1"] },
+  actualWork: { zones: [{ zone: "roots", products: [{ code: "ELGON-1", grams: 30 }] }] },
+  observedResult: { zones: [{ zone: "roots", level: 7, evenness: "even" }] },
+  consents: [
+    { scope: "salon_record", decision: "granted" },
+    { scope: "secondary_learning", decision: "denied" },
+    { scope: "photography", decision: "denied" }
+  ]
+};
+
+const storedCase: StoredServiceCase = {
+  id: caseId,
+  tenantId,
+  clientRef: caseInput.clientRef,
+  serviceKey: caseInput.serviceKey,
+  schemaVersion: 1,
+  caseVersion: 1,
+  diagnosis: caseInput.diagnosis,
+  plannedSnapshot: caseInput.plannedSnapshot,
+  actualWork: caseInput.actualWork,
+  observedResult: caseInput.observedResult,
+  createdAt: "2026-11-29T12:00:00.000Z",
+  consents: [
+    { scope: "salon_record", decision: "granted", policyVersion: "test-v1", decidedAt: "2026-11-29T12:00:00.000Z" },
+    { scope: "secondary_learning", decision: "denied", policyVersion: "test-v1", decidedAt: "2026-11-29T12:00:00.000Z" },
+    { scope: "photography", decision: "denied", policyVersion: "test-v1", decidedAt: "2026-11-29T12:00:00.000Z" }
+  ]
+};
+
+function createTestApi(options: { casesEnabled?: boolean } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
   ]);
-
   const resolveTenantMembership = vi.fn(async (subject: string, requestedTenantId: string) => {
     if (subject !== "principal-1" || requestedTenantId !== tenantId) return null;
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
+  const createServiceCase = vi.fn(async () => ({
+    kind: "created" as const,
+    record: storedCase
+  }));
+  const getServiceCase = vi.fn(async (_subject: string, requestedTenantId: string, requestedCaseId: string) =>
+    requestedTenantId === tenantId && requestedCaseId === caseId ? storedCase : null
+  );
+  const appendConsentEvent = vi.fn(async () => "created" as const);
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -20,11 +64,32 @@ function createTestApi() {
     },
     resolveMemberships,
     resolveTenantMembership,
+    createServiceCase,
+    getServiceCase,
+    appendConsentEvent,
+    casesEnabled: options.casesEnabled ?? false,
+    consentPolicyVersion: "test-v1",
     checkDatabase: async () => undefined,
     allowedOrigins: ["http://localhost:5173"]
   });
 
-  return { app, resolveMemberships, resolveTenantMembership };
+  return {
+    app, resolveMemberships, resolveTenantMembership,
+    createServiceCase, getServiceCase, appendConsentEvent
+  };
+}
+
+function caseRequest(body: unknown = caseInput, headers: Record<string, string> = {}) {
+  return new Request(`http://localhost/v1/tenants/${tenantId}/cases`, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer valid-token",
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+      ...headers
+    },
+    body: JSON.stringify(body)
+  });
 }
 
 describe("Colorist API boundary", () => {
@@ -40,12 +105,14 @@ describe("Colorist API boundary", () => {
       verifyAccessToken: async () => ({ subject: "principal-1" }),
       resolveMemberships: async () => [],
       resolveTenantMembership: async () => null,
-      checkDatabase: async () => {
-        throw new Error("private connection detail");
-      },
+      createServiceCase: async () => ({ kind: "conflict", record: null }),
+      getServiceCase: async () => null,
+      appendConsentEvent: async () => "conflict",
+      casesEnabled: false,
+      consentPolicyVersion: null,
+      checkDatabase: async () => { throw new Error("private connection detail"); },
       allowedOrigins: []
     });
-
     const response = await app.request("/health/ready");
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "not_ready" });
@@ -53,14 +120,12 @@ describe("Colorist API boundary", () => {
 
   it("rejects missing and malformed bearer tokens", async () => {
     const { app, resolveMemberships, resolveTenantMembership } = createTestApi();
-
     for (const authorization of [undefined, "Basic token", "Bearer", "Bearer one two"]) {
       const response = await app.request("/v1/me", {
         headers: authorization ? { Authorization: authorization } : {}
       });
       expect(response.status).toBe(401);
     }
-
     expect(resolveMemberships).not.toHaveBeenCalled();
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -70,7 +135,6 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/me", {
       headers: { Authorization: "Bearer invalid-token" }
     });
-
     expect(response.status).toBe(401);
     expect(resolveMemberships).not.toHaveBeenCalled();
   });
@@ -80,13 +144,10 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/me", {
       headers: { Authorization: "Bearer valid-token" }
     });
-
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       subject: "principal-1",
-      memberships: [
-        { tenantId, tenantName: "Salon One", role: "owner" }
-      ]
+      memberships: [{ tenantId, tenantName: "Salon One", role: "owner" }]
     });
     expect(resolveMemberships).toHaveBeenCalledWith("principal-1");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -97,7 +158,6 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
-
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       tenant: { id: tenantId, name: "Salon One" },
@@ -113,7 +173,6 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
-
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "tenant_not_found" });
   });
@@ -123,7 +182,6 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/v1/tenants/not-a-uuid/access", {
       headers: { Authorization: "Bearer valid-token" }
     });
-
     expect(response.status).toBe(400);
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -131,7 +189,6 @@ describe("Colorist API boundary", () => {
   it("rejects tenant access without a valid bearer token", async () => {
     const { app, resolveTenantMembership } = createTestApi();
     const response = await app.request(`/v1/tenants/${tenantId}/access`);
-
     expect(response.status).toBe(401);
     expect(resolveTenantMembership).not.toHaveBeenCalled();
   });
@@ -142,9 +199,137 @@ describe("Colorist API boundary", () => {
     const response = await app.request(`/v1/tenants/${tenantId}/access`, {
       headers: { Authorization: "Bearer valid-token" }
     });
-
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "temporarily_unavailable" });
+  });
+
+  it("keeps case storage disabled unless the server-side release gate is enabled", async () => {
+    const { app, createServiceCase } = createTestApi();
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "case_storage_disabled" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("creates a case and its consent snapshot through one authenticated request", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ case: storedCase });
+    expect(createServiceCase).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseInput, idempotencyKey, expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects case writes without the explicit salon-record consent grant", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const body = {
+      ...caseInput,
+      consents: [
+        { scope: "salon_record", decision: "denied" },
+        { scope: "secondary_learning", decision: "denied" },
+        { scope: "photography", decision: "denied" }
+      ]
+    };
+    const response = await app.request(caseRequest(body));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("rejects direct-identifier fields from stored service payloads", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const body = { ...caseInput, diagnosis: { currentLevel: 6, clientName: "Not allowed" } };
+    const response = await app.request(caseRequest(body));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("requires a scoped idempotency key for case creation", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const response = await app.request(caseRequest(caseInput, { "Idempotency-Key": "short" }));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("returns the existing case for an identical idempotent retry", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    createServiceCase.mockResolvedValueOnce({ kind: "replayed", record: storedCase });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ case: storedCase });
+  });
+
+  it("rejects a conflicting reuse of a case idempotency key", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    createServiceCase.mockResolvedValueOnce({ kind: "conflict", record: null });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "idempotency_conflict" });
+  });
+
+  it("reads a case only through the tenant-scoped data adapter", async () => {
+    const { app, getServiceCase } = createTestApi({ casesEnabled: true });
+    const response = await app.request(`/v1/tenants/${tenantId}/cases/${caseId}`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ case: storedCase });
+    expect(getServiceCase).toHaveBeenCalledWith("principal-1", tenantId, caseId);
+  });
+
+  it("returns the same 404 for an inaccessible case", async () => {
+    const { app, getServiceCase } = createTestApi({ casesEnabled: true });
+    getServiceCase.mockResolvedValueOnce(null);
+    const response = await app.request(`/v1/tenants/${tenantId}/cases/${caseId}`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "case_not_found" });
+  });
+
+  it("records consent revocation as a new event, never an update", async () => {
+    const { app, appendConsentEvent } = createTestApi({ casesEnabled: true });
+    const response = await app.request(
+      `http://localhost/v1/tenants/${tenantId}/cases/${caseId}/consents`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "consent-key-000001"
+        },
+        body: JSON.stringify({ scope: "secondary_learning", decision: "revoked" })
+      }
+    );
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ status: "recorded" });
+    expect(appendConsentEvent).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseId,
+      { scope: "secondary_learning", decision: "revoked" },
+      "consent-key-000001", expect.stringMatching(/^[0-9a-f]{64}$/), "test-v1"
+    );
+  });
+
+  it("does not accept salon-record revocation until the deletion workflow exists", async () => {
+    const { app, appendConsentEvent } = createTestApi({ casesEnabled: true });
+    const response = await app.request(
+      `http://localhost/v1/tenants/${tenantId}/cases/${caseId}/consents`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "consent-key-000002"
+        },
+        body: JSON.stringify({ scope: "salon_record", decision: "revoked" })
+      }
+    );
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      error: "retention_revocation_requires_deletion_workflow"
+    });
+    expect(appendConsentEvent).not.toHaveBeenCalled();
   });
 
   it("rejects browser origins outside the explicit allow-list", async () => {
@@ -152,7 +337,6 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/health/live", {
       headers: { Origin: "https://untrusted.example" }
     });
-
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: "origin_not_allowed" });
   });
@@ -162,25 +346,24 @@ describe("Colorist API boundary", () => {
     const response = await app.request("/health/live", {
       headers: { Origin: "http://localhost:5173" }
     });
-
     expect(response.status).toBe(200);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
     expect(response.headers.get("Access-Control-Allow-Credentials")).toBeNull();
   });
 
-  it("answers allowed preflight requests with the exact CORS policy", async () => {
+  it("allows only explicit request headers during preflight", async () => {
     const { app } = createTestApi();
     const response = await app.request("/v1/me", {
       method: "OPTIONS",
       headers: {
         Origin: "http://localhost:5173",
-        "Access-Control-Request-Method": "GET",
-        "Access-Control-Request-Headers": "authorization"
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "authorization, idempotency-key"
       }
     });
-
     expect(response.status).toBe(204);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
-    expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type");
+    expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET, POST, OPTIONS");
+    expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type, Idempotency-Key");
   });
 });
