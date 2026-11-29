@@ -1,6 +1,10 @@
 import { useState } from "react";
 import ConsultationView from "./ConsultationView.js";
 import ServiceOutcomeView from "./ServiceOutcomeView.js";
+import ServiceHistoryView from "./ServiceHistoryView.js";
+import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
+import type { createColoristApiClient } from "../lib/api/client.js";
+type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
@@ -68,7 +72,12 @@ function PlaceholderView({ section }: { section: "clients" | "history" }) {
   return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
 }
 
-export default function App() {
+export default function App({ user, tenant, api, onTenantChange }: {
+  user: CurrentUser;
+  tenant: TenantMembership;
+  api: ColoristApi;
+  onTenantChange: (tenantId: string) => void;
+}) {
   const [active,setActive] = useState<SectionId>("home");
   const [menuOpen,setMenuOpen] = useState(false);
   return <div className="app-shell">
@@ -79,8 +88,11 @@ export default function App() {
       <div className="sidebar-footer"><span className="status-dot"/> النسخة التأسيسية <small>v0.2 · PWA</small></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side"><span className="online-indicator"><i/> وضع تجريبي</span><div className="avatar">R</div></div></header>
-      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:<PlaceholderView section={active}/>}</div>
+      <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side">
+        {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} onChange={(event) => onTenantChange(event.target.value)}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
+        <span className="online-indicator"><i/> مساحة محمية</span><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
+      </div></header>
+      <div className="page-content">{active==="home"?<HomeView onNavigate={setActive}/>:active==="learning"?<LearningView/>:active==="consultation"?<ConsultationView/>:active==="services"?<ServiceOutcomeView/>:active==="history"?<ServiceHistoryView api={api} tenant={tenant}/>:<PlaceholderView section={active}/>}</div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
   </div>;
