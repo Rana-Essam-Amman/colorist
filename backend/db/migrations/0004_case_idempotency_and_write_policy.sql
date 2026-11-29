@@ -26,6 +26,17 @@ ALTER TABLE app.case_consent_events
   ADD CONSTRAINT consent_request_fingerprint_format
     CHECK (request_fingerprint IS NULL OR request_fingerprint ~ '^[0-9a-f]{64}$');
 
+-- Tenant-scoped RLS predicates query memberships while the API runtime role is active.
+-- The pre-tenant resolver policy is intentionally insufficient here: PostgreSQL evaluates
+-- membership-table RLS as colorist_api_runtime during these subqueries.
+CREATE POLICY memberships_runtime_tenant_read ON app.tenant_memberships
+  FOR SELECT TO colorist_api_runtime
+  USING (
+    tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid
+    AND user_subject = nullif(current_setting('app.user_subject', true), '')
+    AND status = 'active'
+  );
+
 -- Replace broad member-write policies with explicit read and role-gated insert policies.
 DROP POLICY service_cases_member_scope ON app.service_cases;
 CREATE POLICY service_cases_member_read ON app.service_cases
