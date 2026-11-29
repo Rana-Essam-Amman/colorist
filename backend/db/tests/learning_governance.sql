@@ -140,6 +140,42 @@ BEGIN
   );
   IF result <> 'created' THEN RAISE EXCEPTION 'expected new version grant, got %', result; END IF;
 
+  result := app.record_tenant_learning_participation(
+    '61111111-1111-4111-8111-111111111111',
+    NULL, 'salon-agreement-v2',
+    'learning-participation-null-001', repeat('9', 64)
+  );
+  RAISE EXCEPTION 'NULL participation decision unexpectedly succeeded';
+EXCEPTION WHEN SQLSTATE '22023' THEN
+  NULL;
+END $;
+
+SELECT set_config('app.user_subject', 'learning-admin-a', true);
+DO $
+DECLARE
+  result text;
+BEGIN
+  result := app.record_tenant_learning_participation(
+    '61111111-1111-4111-8111-111111111111',
+    'denied', 'salon-agreement-v2',
+    'learning-admin-participation-01', repeat('8', 64)
+  );
+  IF result <> 'created' THEN RAISE EXCEPTION 'active admin should append participation, got %', result; END IF;
+END $;
+
+SELECT set_config('app.user_subject', 'learning-owner-a', true);
+DO $
+DECLARE
+  result text;
+BEGIN
+  result := app.record_tenant_learning_participation(
+    '61111111-1111-4111-8111-111111111111',
+    'granted', 'salon-agreement-v3',
+    'learning-owner-participation-04', repeat('7', 64)
+  );
+  IF result <> 'created' THEN RAISE EXCEPTION 'owner should append later grant, got %', result; END IF;
+END $;
+
   result := app.record_tenant_learning_jurisdiction(
     '61111111-1111-4111-8111-111111111111',
     'JO', 'learning-jurisdiction-test-001', repeat('e', 64)
