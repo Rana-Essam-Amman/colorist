@@ -1,5 +1,5 @@
 -- Regression checks for trusted learning evidence persistence.
--- Run after migrations 0001-0007 on disposable PostgreSQL 17.
+-- Run after applying migrations 0001-0007 to a disposable PostgreSQL 17 database.
 -- All fixture data is rolled back.
 
 BEGIN;
