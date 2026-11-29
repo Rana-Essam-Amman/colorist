@@ -79,7 +79,7 @@ The quality-review function is callable only through the restricted API runtime 
 
 The read function returns only current case evidence: latest salon-record and secondary-learning consent events, latest salon participation and jurisdiction, matching jurisdiction approval, current staff-policy approval, exact service/catalog approval, quality review, and a boolean indicating whether photo references exist. It does not return approval reference text, raw case JSON, or direct customer/staff identifiers.
 
-Catalog approval matches `service_cases.planned_snapshot.catalogVersion` exactly. If that field is absent or has no matching operator approval, the catalog evidence is null and eligibility must fail closed. For eligibility, the consuming server must use the later of each approval's `effective_at` and database-stamped `recorded_at`, and must still compare it with case creation time. No learning ingestion or contribution write is enabled by this migration.
+Catalog approval matches the immutable `service_cases.catalog_version` exactly. Migration 0007 adds this nullable column so legacy cases remain explicitly unversioned; the case-creation API must stamp it from server-controlled catalog configuration, never from browser-supplied approval metadata. If the field is null or has no matching operator approval, catalog evidence is null and eligibility must fail closed. For eligibility, the consuming server must use the later of each approval's `effective_at` and database-stamped `recorded_at`, and must still compare it with case creation time. No learning ingestion or contribution write is enabled by this migration.
 
 ## Not included
 
