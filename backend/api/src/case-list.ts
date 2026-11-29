@@ -41,7 +41,7 @@ export function parseServiceCaseCursor(value: string): ServiceCaseCursor | null 
     const createdAt = decoded.slice(0, separator);
     const id = decoded.slice(separator + 1);
     const parsedDate = new Date(`${createdAt.slice(0, 23)}Z`);
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\\.\d{6}Z$/.test(createdAt) ||
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(createdAt) ||
         !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString() !== `${createdAt.slice(0, 23)}Z` ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
       return null;
