@@ -7,7 +7,7 @@ const issuer = "https://colorist-auth.example";
 async function createSignedToken(options: {
   issuer?: string;
   audience?: string;
-  expiresAt?: string;
+  expiresAt?: string | number;
 } = {}) {
   const { privateKey, publicKey } = await generateKeyPair("EdDSA");
   const jwk = await exportJWK(publicKey);
@@ -20,15 +20,13 @@ async function createSignedToken(options: {
     { status: 200, headers: { "content-type": "application/json" } }
   )));
 
-  const token = await new SignJWT({})
+  return new SignJWT({})
     .setProtectedHeader({ alg: "EdDSA", kid: keyId })
     .setSubject("test-principal")
     .setIssuer(options.issuer ?? issuer)
     .setAudience(options.audience ?? issuer)
     .setExpirationTime(options.expiresAt ?? "5m")
     .sign(privateKey);
-
-  return token;
 }
 
 afterEach(() => {
@@ -67,7 +65,7 @@ describe("Neon Managed Better Auth token verification", () => {
   });
 
   it("rejects an expired token", async () => {
-    const token = await createSignedToken({ expiresAt: "0s" });
+    const token = await createSignedToken({ expiresAt: 1 });
     const verify = createNeonAuthVerifier(
       "https://colorist-auth.example/.well-known/jwks.json",
       issuer
