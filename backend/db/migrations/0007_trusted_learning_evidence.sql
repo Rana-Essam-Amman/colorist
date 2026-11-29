@@ -244,7 +244,7 @@ BEGIN
     SELECT event.decision, event.approval_version, event.effective_at, event.recorded_at
     FROM app.learning_catalog_approval_events AS event
     WHERE event.service_key = service_case.service_key
-      AND event.catalog_version = nullif(service_case.planned_snapshot ->> 'catalogVersion', '')
+      AND event.catalog_version = service_case.catalog_version
     ORDER BY event.event_sequence DESC
     LIMIT 1
   ) AS catalog_approval ON true
