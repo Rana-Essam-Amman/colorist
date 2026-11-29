@@ -160,6 +160,127 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
     expect(current?.consents.find((item) => item.scope === "secondary_learning")?.decision).toBe("revoked");
   });
 
+  it("atomically revokes retention, retracts unshared learning, and prevents case replay", async () => {
+    const second = await createServiceCase(
+      runtimePool,
+      "case-owner-a",
+      tenantA,
+      { ...caseInput, clientRef: "client-ref-test-0002" },
+      secondCaseKey,
+      "b".repeat(64),
+      "test-policy-v1"
+    );
+    expect(second.kind).toBe("created");
+    secondCaseId = second.record?.id ?? "";
+    expect(secondCaseId).toMatch(/^[0-9a-f-]{36}$/i);
+
+    await ownerPool.query(
+      `INSERT INTO learning.contributions (
+         id, jurisdiction_code, service_key, catalog_version,
+         starting_level_band, target_level_band, evenness, quality_band, contribution_version
+       ) VALUES
+         ($1, 'JO', 'hair-color', 'test-v1', 6, 7, 'even', 'accepted', 1),
+         ($2, 'JO', 'hair-color', 'test-v1', 6, 7, 'even', 'accepted', 1)`,
+      contributionIds
+    );
+    await ownerPool.query(
+      `INSERT INTO audit.ingestion_receipts (
+         id, tenant_id, case_id, contribution_id, idempotency_key, policy_version, result
+       ) VALUES
+         ($1, $2, $3, $4, 'db-ingestion-case-a-0001', 'test-policy-v1', 'accepted'),
+         ($5, $2, $3, $6, 'db-ingestion-case-a-0002', 'test-policy-v1', 'accepted'),
+         ($7, $2, $8, $6, 'db-ingestion-case-b-0001', 'test-policy-v1', 'accepted')`,
+      [randomUUID(), tenantA, createdCaseId, contributionIds[0],
+       randomUUID(), contributionIds[1], randomUUID(), secondCaseId]
+    );
+
+    await expect(deleteServiceCaseForRetention(
+      runtimePool, "case-owner-a", tenantB, createdCaseId,
+      "db-retention-cross-tenant-01", "c".repeat(64)
+    )).resolves.toBe("not_found");
+    await expect(deleteServiceCaseForRetention(
+      runtimePool, "case-viewer-a", tenantA, createdCaseId,
+      "db-retention-viewer-0001", "c".repeat(64)
+    )).resolves.toBe("not_found");
+    await expect(deleteServiceCaseForRetention(
+      runtimePool, "case-revoked-a", tenantA, createdCaseId,
+      "db-retention-revoked-001", "c".repeat(64)
+    )).resolves.toBe("not_found");
+
+    const concurrentResults = await Promise.all([
+      deleteServiceCaseForRetention(
+        runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, deletionFingerprint
+      ),
+      deleteServiceCaseForRetention(
+        runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, deletionFingerprint
+      )
+    ]);
+    expect(concurrentResults.sort()).toEqual(["deleted", "replayed"]);
+
+    await expect(getServiceCase(runtimePool, "case-owner-a", tenantA, createdCaseId))
+      .resolves.toBeNull();
+    const history = await listServiceCases(runtimePool, "case-owner-a", tenantA, 50, null);
+    expect(history.cases.some((item) => item.id === createdCaseId)).toBe(false);
+
+    const counts = await ownerPool.query(
+      `SELECT
+         (SELECT count(*)::int FROM app.service_cases WHERE tenant_id = $1 AND id = $2) AS cases,
+         (SELECT count(*)::int FROM app.case_consent_events WHERE tenant_id = $1 AND case_id = $2) AS consents,
+         (SELECT count(*)::int FROM audit.ingestion_receipts WHERE tenant_id = $1 AND case_id = $2) AS receipts,
+         (SELECT count(*)::int FROM audit.events WHERE tenant_id = $1 AND object_type = 'service_case' AND object_ref = $2::text) AS audit_events,
+         (SELECT count(*)::int FROM learning.contributions WHERE id = $3) AS unshared_contributions,
+         (SELECT count(*)::int FROM learning.contributions WHERE id = $4) AS shared_contributions`,
+      [tenantA, createdCaseId, contributionIds[0], contributionIds[1]]
+    );
+    expect(counts.rows[0]).toEqual({
+      cases: 0, consents: 0, receipts: 0, audit_events: 0,
+      unshared_contributions: 0, shared_contributions: 1
+    });
+
+    const tombstone = await ownerPool.query(
+      `SELECT revoked_scope, deleted_at, deletion_key_hash, case_key_hash
+       FROM audit.retention_tombstones
+       WHERE tenant_id = $1 AND deletion_key_hash = encode(sha256(convert_to($2, 'UTF8')), 'hex')`,
+      [tenantA, deletionKey]
+    );
+    expect(tombstone.rows).toHaveLength(1);
+    expect(tombstone.rows[0]?.revoked_scope).toBe("salon_record");
+    expect(tombstone.rows[0]?.deleted_at).toBeTruthy();
+    const expectedCaseKeyHash = await ownerPool.query(
+      "SELECT encode(sha256(convert_to($1, 'UTF8')), 'hex') AS value",
+      [caseKey]
+    );
+    expect(tombstone.rows[0]?.case_key_hash).toBe(expectedCaseKeyHash.rows[0]?.value);
+
+    await expect(deleteServiceCaseForRetention(
+      runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, deletionFingerprint
+    )).resolves.toBe("replayed");
+    await expect(deleteServiceCaseForRetention(
+      runtimePool, "case-owner-a", tenantA, createdCaseId, deletionKey, "d".repeat(64)
+    )).resolves.toBe("conflict");
+    const retiredReplay = await createServiceCase(
+      runtimePool, "case-owner-a", tenantA, caseInput, caseKey, fingerprint, "test-policy-v1"
+    );
+    expect(retiredReplay).toEqual({ kind: "retired", record: null });
+
+    const secondDeletion = await deleteServiceCaseForRetention(
+      runtimePool, "case-owner-a", tenantA, secondCaseId,
+      "db-retention-delete-0002", "f".repeat(64)
+    );
+    expect(secondDeletion).toBe("deleted");
+    const remaining = await ownerPool.query(
+      "SELECT count(*)::int AS count FROM learning.contributions WHERE id = $1",
+      [contributionIds[1]]
+    );
+    expect(remaining.rows[0]?.count).toBe(0);
+    const secondReplay = await createServiceCase(
+      runtimePool, "case-owner-a", tenantA,
+      { ...caseInput, clientRef: "client-ref-test-0002" },
+      secondCaseKey, "b".repeat(64), "test-policy-v1"
+    );
+    expect(secondReplay).toEqual({ kind: "retired", record: null });
+  });
+
   it("clears role and identity context before a pooled connection is reused", async () => {
     await resolveMemberships(runtimePool, "case-owner-a");
     const result = await runtimePool.query(
