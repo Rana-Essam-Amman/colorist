@@ -119,6 +119,7 @@ BEGIN
 END $$;
 
 -- Restore principal A and verify caller identity cannot be forged in inserted rows.
+SELECT set_config('app.tenant_id', '11111111-1111-4111-8111-111111111111', true);
 SELECT set_config('app.user_subject', 'principal-a', true);
 DO $$
 BEGIN
