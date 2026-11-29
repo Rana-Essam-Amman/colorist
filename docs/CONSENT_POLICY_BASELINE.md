@@ -35,7 +35,8 @@ This document is an engineering/product draft, not legal advice and not an appro
 - Each scope is decided independently: `salon_record`, `secondary_learning`, and `photography`.
 - Decisions are append-only events: `granted`, `denied`, or `revoked`.
 - The server assigns the policy version and decision timestamp when it accepts the decision. Client-supplied policy versions and timestamps are not trusted.
-- The API records the authenticated staff subject as the actor; it does not accept an actor identity from request JSON.
+- The API records the authenticated staff subject as the actor and labels the capture method `staff_attested`; this records who entered the decision, not proof of the client's identity or a digital signature. Staff must only attest after presenting the approved notice and receiving the person's explicit choice.
+- The API does not accept an actor identity, capture method, policy version, or timestamp from request JSON.
 - Every consent mutation requires an idempotency key.
 - Current consent is derived from the latest event for that scope. Historical events remain immutable.
 
