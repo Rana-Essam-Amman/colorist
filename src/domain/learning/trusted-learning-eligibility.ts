@@ -211,13 +211,17 @@ export const assessTrustedLearningEligibility = (
     addReason(reasons, "invalid_service_outcome");
   }
 
-  if (reasons.length > 0) return { status: "excluded", reasons };
+  const jurisdictionCode = authorization.jurisdiction.jurisdictionCode;
+  const catalogVersion = authorization.catalog.catalogVersion;
+  if (reasons.length > 0 || !hasText(jurisdictionCode) || !hasText(catalogVersion)) {
+    return { status: "excluded", reasons };
+  }
 
   return {
     status: "eligible",
     reasons: [],
-    jurisdictionCode: authorization.jurisdiction.jurisdictionCode as string,
-    catalogVersion: authorization.catalog.catalogVersion as string,
+    jurisdictionCode,
+    catalogVersion,
     startingLevelBand: authorization.startingLevelBand
   };
 };
