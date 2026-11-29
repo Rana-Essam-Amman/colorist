@@ -31,7 +31,7 @@ describe("service case catalog provenance", () => {
       ): Promise<{ rows: Row[] }> => {
         calls.push({ query, values });
         if (query.includes("INSERT INTO app.service_cases")) {
-          return [{
+          return { rows: [{
             id: caseId,
             tenant_id: tenantId,
             client_ref: input.clientRef,
@@ -43,17 +43,17 @@ describe("service case catalog provenance", () => {
             actual_work: input.actualWork,
             observed_result: input.observedResult,
             created_at: "2026-11-29T12:00:00.000Z"
-          } as unknown as Row];
+          } as unknown as Row] };
         }
         if (query.includes("SELECT DISTINCT ON (scope)")) {
-          return input.consents.map((consent) => ({
+          return { rows: input.consents.map((consent) => ({
             scope: consent.scope,
             decision: consent.decision,
             policy_version: "consent-v1",
             decided_at: "2026-11-29T12:00:00.000Z"
-          })) as unknown as Row[];
+          })) as unknown as Row[] };
         }
-        return [];
+        return { rows: [] };
       },
       release
     };
