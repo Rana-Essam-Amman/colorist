@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import type { ApiDependencies } from "./api-types.js";
-import type { LearningDecision } from "./learning-governance.js";
+import type { LearningDecision } from "./learning-governance-contracts.js";
 import { authenticate } from "./request-auth.js";
 import {
   fingerprint, readIdempotencyKey, readJsonObject, tenantIdPattern
