@@ -2,7 +2,7 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0006 are merged in source but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
+The independent Neon project `colorist-global-hub` is in Frankfurt and migrations 0001–0003 are applied. Migrations 0004–0007 are merged in source but remain unapplied to the live database pending explicit operator approval. PR #55 adds gated tenant learning governance API routes; `COLORIST_LEARNING_GOVERNANCE_ENABLED` remains false by default and the participation agreement version remains unset unless configured by an operator. The deployed Neon Function still predates these newer API routes; source changes are not live until a controlled deployment and smoke verification. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants exist.
 
 ## Trust boundaries
 
@@ -63,7 +63,8 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - No client name, phone, email, photo, photo reference, raw consultation notes, or cross-salon subject identifier belongs in `learning.contributions`.
 - Private salon operational data is not automatically eligible for learning. Migration 0006 adds versioned salon participation events and tenant jurisdiction declarations, but does not approve any jurisdiction. The tenant governance API exposes these records without granting legal approval.
-- Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server.
+- Migration 0007 adds operator-only staff-policy and exact service/catalog approval histories plus tenant-scoped professional quality-review events. The runtime can read a minimized per-case evidence projection and append a quality review only through a constrained SECURITY DEFINER function; direct table access remains denied.
+- Trusted ingestion must recheck salon-record consent, secondary-learning consent, jurisdiction, catalog/schema applicability, idempotency, and professional quality gates on the server. Approval time is the later of legal/policy effective time and database-recorded time; later approvals must never backfill earlier cases.
 - Migration 0005 implements a gated, atomic withdrawal path: it removes case receipts and retracts the linked learning contribution. Migration 0005 enforces a one-to-one contribution-to-receipt relationship, and the deletion function checks for any other reference before removal. A minimal tombstone stores tenant scope, SHA-256 request-key hashes, request fingerprint, fixed revoked scope, and deletion time; it does not retain case/client/staff identifiers or case payloads. The tombstone retention period remains a policy decision and must be approved before real data.
 - Aggregate output remains descriptive, minimum cohort 20, with rare subgroup suppression and anti-differencing. This threshold is not an anonymity guarantee.
 - No salon/employee rankings, individual case retrieval, small-cohort inference, prediction, or technical formula recommendations.
