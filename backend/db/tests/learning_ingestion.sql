@@ -224,6 +224,17 @@ BEGIN
     RAISE EXCEPTION 'withdrawal must preserve a minimized audit receipt';
   END IF;
 
+END;
+$withdrawal$;
+
+BEGIN;
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject', 'ingestion-colorist', true);
+SELECT set_config('app.tenant_id', '81111111-1111-4111-8111-111111111111', true);
+DO $replay$
+DECLARE
+  result text;
+BEGIN
   result := app.ingest_case_learning_contribution(
     '81111111-1111-4111-8111-111111111111',
     '8aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -233,6 +244,6 @@ BEGIN
     RAISE EXCEPTION 'withdrawn receipt replay must not recreate contribution, got %', result;
   END IF;
 END;
-$withdrawal$;
+$replay$;
 
 ROLLBACK;
