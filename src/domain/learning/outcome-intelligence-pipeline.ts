@@ -5,7 +5,7 @@ import type {
 import { assessDescriptiveLearningInsight } from "./descriptive-learning-engine.js";
 import {
   buildLearningContributions,
-  type ApprovedLearningCase
+  type LearningIngestionCandidate
 } from "./outcome-learning-adapter.js";
 
 /**
@@ -26,12 +26,12 @@ export interface OutcomeIntelligencePipelineResult {
 }
 
 export const buildOutcomeIntelligence = (
-  approvedCases: readonly ApprovedLearningCase[],
+  candidates: readonly LearningIngestionCandidate[],
   query: LearningInsightQuery
 ): OutcomeIntelligencePipelineResult => {
-  const contributions = buildLearningContributions(approvedCases);
+  const contributions = buildLearningContributions(candidates);
   return {
-    inputCaseCount: approvedCases.length,
+    inputCaseCount: candidates.length,
     eligibleContributionCount: contributions.length,
     assessment: assessDescriptiveLearningInsight(contributions, query),
     formulaGenerationAllowed: false,
