@@ -16,13 +16,13 @@ INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUE
   ('72222222-2222-4222-8222-222222222222', 'evidence-other-owner', 'owner', 'active');
 
 INSERT INTO app.service_cases (
-  id, tenant_id, client_ref, service_key, schema_version,
+  id, tenant_id, client_ref, service_key, schema_version, catalog_version,
   diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject
 ) VALUES
   (
     '7aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '71111111-1111-4111-8111-111111111111',
-    'pseudonymous-case-a', 'color', 1,
+    'pseudonymous-case-a', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z","photoReferences":[]}',
     'evidence-colorist'
@@ -30,7 +30,7 @@ INSERT INTO app.service_cases (
   (
     '7bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
     '71111111-1111-4111-8111-111111111111',
-    'pseudonymous-case-b', 'color', 1,
+    'pseudonymous-case-b', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z"}',
     'evidence-colorist'
@@ -38,7 +38,7 @@ INSERT INTO app.service_cases (
   (
     '7ccccccc-cccc-4ccc-8ccc-cccccccccccc',
     '72222222-2222-4222-8222-222222222222',
-    'pseudonymous-case-c', 'color', 1,
+    'pseudonymous-case-c', 'color', 1, 'elgon-catalog-v1',
     '{}', '{"catalogVersion":"elgon-catalog-v1"}', '{}',
     '{"observedAt":"2026-11-29T10:00:00Z"}',
     'evidence-other-owner'
