@@ -231,6 +231,88 @@ BEGIN
 END;
 $missing_consent$;
 
+-- A formally reviewed but professionally unassessed outcome is not learning evidence.
+INSERT INTO app.service_cases (
+  id, tenant_id, client_ref, service_key, schema_version, catalog_version,
+  diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
+  idempotency_key, request_fingerprint, created_at
+) VALUES (
+  '8ccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  '81111111-1111-4111-8111-111111111111',
+  'pseudonymous-unassessed-case', 'fullColor', 1, 'elgon-catalog-v1',
+  '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}',
+  '{"planId":"plan-3","planVersion":"1","diagnosisId":"diagnosis-3","sourceRuleIds":["rule-1"],"zones":["roots"]}',
+  '{"recordedAt":"2026-11-29T09:00:00Z","recordedBy":"staff-ref-3","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}',
+  '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even","conditionAfterService":"unchanged"}],"clientSatisfaction":"notRecorded","professionalAssessment":"notAssessed"}',
+  'ingestion-colorist', 'ingestion-case-create-key-0003', repeat('b', 64), clock_timestamp()
+);
+
+INSERT INTO app.case_consent_events (
+  id, tenant_id, case_id, scope, decision, policy_version,
+  actor_user_subject, decided_at, idempotency_key, request_fingerprint
+) VALUES
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8ccccccc-cccc-4ccc-8ccc-cccccccccccc', 'salon_record', 'granted',
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8ccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+    'ingestion-salon-consent-0003', repeat('c', 64)
+  ),
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8ccccccc-cccc-4ccc-8ccc-cccccccccccc', 'secondary_learning', 'granted',
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8ccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+    'ingestion-learning-consent-0003', repeat('d', 64)
+  ),
+  (
+    gen_random_uuid(), '81111111-1111-4111-8111-111111111111',
+    '8ccccccc-cccc-4ccc-8ccc-cccccccccccc', 'photography', 'denied',
+    'consent-v1', 'ingestion-colorist',
+    (SELECT created_at FROM app.service_cases WHERE id = '8ccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+    'ingestion-photo-consent-0003', repeat('e', 64)
+  );
+
+DO $unassessed_quality$
+DECLARE
+  result text;
+BEGIN
+  result := app.record_case_learning_quality_review(
+    '81111111-1111-4111-8111-111111111111',
+    '8ccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    'approved', 'quality-review-v1',
+    'ingestion-quality-review-key-0003', repeat('f', 64)
+  );
+  IF result <> 'created' THEN
+    RAISE EXCEPTION 'expected review record for unassessed outcome, got %', result;
+  END IF;
+END;
+$unassessed_quality$;
+
+DO $unassessed_ingestion$
+DECLARE
+  result text;
+  candidate jsonb := jsonb_build_object(
+    'jurisdictionCode', 'JO',
+    'serviceKey', 'fullColor',
+    'catalogVersion', 'elgon-catalog-v1',
+    'startingLevelBand', '4-6',
+    'observedMonth', '2026-11',
+    'targetResult', 'notAssessed',
+    'evenness', 'even'
+  );
+BEGIN
+  result := app.ingest_case_learning_contribution(
+    '81111111-1111-4111-8111-111111111111',
+    '8ccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    candidate, repeat('1', 64), repeat('2', 64), 'ingestion-policy-v1'
+  );
+  IF result <> 'withheld' THEN
+    RAISE EXCEPTION 'professionally unassessed outcome must be withheld, got %', result;
+  END IF;
+END;
+$unassessed_ingestion$;
+
 RESET ROLE;
 DO $assert$
 BEGIN
@@ -287,6 +369,14 @@ BEGIN
       AND receipt.case_id = '8bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   ) THEN
     RAISE EXCEPTION 'missing consent must never create a learning contribution';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM audit.ingestion_receipts
+    WHERE tenant_id = '81111111-1111-4111-8111-111111111111'
+      AND case_id = '8ccccccc-cccc-4ccc-8ccc-cccccccccccc'
+      AND result = 'withheld' AND contribution_id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'notAssessed outcomes must not create contributions';
   END IF;
   IF has_table_privilege('colorist_api_runtime', 'learning.contributions', 'SELECT')
      OR has_table_privilege('colorist_api_runtime', 'learning.contributions', 'INSERT')
