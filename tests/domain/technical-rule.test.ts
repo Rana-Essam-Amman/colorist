@@ -11,10 +11,10 @@ const baseRule: TechnicalRule<{ readonly fixture: true }> = {
   productLineId: "moda-styling-125ml",
   status: "manufacturer_verified",
   evidence: {
-    documentTitle: "Illustrative manufacturer source",
-    sourceUrl: "https://example.invalid/source.pdf",
-    sourceRevision: "revision-1",
-    locator: "Page 1, illustrative test fixture",
+    documentTitle: "Synthetic test fixture — not a chemical instruction",
+    sourceUrl: "https://elgoncosmetic.com/products/moda-e-styling",
+    sourceRevision: "fixture-revision-1",
+    locator: "Synthetic fixture locator; not a manufacturer claim",
     accessedOn: "2026-11-28",
     sourceMarket: "IT",
     productLineId: "moda-styling-125ml"
@@ -62,6 +62,29 @@ describe("evaluateTechnicalRule", () => {
     })).toEqual({ executable: true, reason: "PROFESSIONAL_REVIEW" });
   });
 
+  it("rejects a non-manufacturer URL even when the rule claims manufacturer verification", () => {
+    expect(evaluateTechnicalRule({
+      ...baseRule,
+      evidence: { ...baseRule.evidence, sourceUrl: "https://example.invalid/source.pdf" }
+    }, baseContext)).toEqual({
+      executable: false,
+      reason: "MISSING_EVIDENCE",
+      detail: "manufacturer_source_not_official"
+    });
+  });
+
+  it("rejects unknown source revisions and impossible access dates", () => {
+    expect(evaluateTechnicalRule({
+      ...baseRule,
+      evidence: { ...baseRule.evidence, sourceRevision: "unknown" }
+    }, baseContext)).toMatchObject({ executable: false, reason: "MISSING_EVIDENCE" });
+
+    expect(evaluateTechnicalRule({
+      ...baseRule,
+      evidence: { ...baseRule.evidence, accessedOn: "2026-02-30" }
+    }, baseContext)).toMatchObject({ executable: false, reason: "MISSING_EVIDENCE" });
+  });
+
   it("rejects an unsupported service or hair zone", () => {
     expect(evaluateTechnicalRule(baseRule, {
       ...baseContext,
@@ -83,6 +106,37 @@ describe("evaluateTechnicalRule", () => {
       reason: "MISSING_REQUIRED_INPUT",
       detail: "targetLevel"
     });
+  });
+
+  it("rejects blank, non-finite, and structured values for scalar rule inputs", () => {
+    for (const invalid of ["   ", Number.NaN, Number.POSITIVE_INFINITY, {}, []]) {
+      expect(evaluateTechnicalRule(baseRule, {
+        ...baseContext,
+        suppliedInputs: { startingLevel: invalid, targetLevel: 6 }
+      })).toMatchObject({
+        executable: false,
+        reason: "INVALID_REQUIRED_INPUT",
+        detail: "startingLevel"
+      });
+    }
+  });
+
+  it("preserves false as a valid explicit boolean input", () => {
+    const booleanRule: TechnicalRule<{ readonly fixture: true }> = {
+      ...baseRule,
+      requiredInputs: ["resistantOrCoarse"]
+    };
+    expect(evaluateTechnicalRule(booleanRule, {
+      ...baseContext,
+      suppliedInputs: { resistantOrCoarse: false }
+    })).toEqual({ executable: true, reason: "MANUFACTURER_EVIDENCE" });
+  });
+
+  it("rejects empty rule scope metadata", () => {
+    expect(evaluateTechnicalRule({
+      ...baseRule,
+      services: []
+    }, baseContext)).toMatchObject({ executable: false, reason: "INVALID_RULE_SCOPE" });
   });
 
   it("never executes experimental or retired rules", () => {
