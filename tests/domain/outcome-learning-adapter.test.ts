@@ -56,12 +56,41 @@ const record = (recordId = "private-case-id"): ServiceOutcomeRecord => ({
   }
 });
 
-const approved = (item: ServiceOutcomeRecord) => ({
-  record: item,
-  catalogVersion: "moda-styling-it-v1",
-  startingLevelBand: "4-6" as const,
-  qualityApproved: true
-});
+const authorization = {
+  salonParticipation: {
+    decision: "granted" as const, version: "salon-agreement-v1",
+    decidedAt: "2026-11-28T11:00:00.000Z"
+  },
+  clientConsent: {
+    salonRecord: {
+      decision: "granted" as const, version: "privacy-v1",
+      decidedAt: "2026-11-28T11:00:00.000Z"
+    },
+    secondaryLearning: {
+      decision: "granted" as const, version: "privacy-v1",
+      decidedAt: "2026-11-28T11:00:00.000Z"
+    }
+  },
+  jurisdiction: {
+    status: "approved" as const, version: "transfer-v1",
+    approvedAt: "2026-11-27T11:00:00.000Z", jurisdictionCode: "JO"
+  },
+  staffGovernance: {
+    status: "approved" as const, version: "staff-governance-v1",
+    approvedAt: "2026-11-27T11:00:00.000Z"
+  },
+  catalog: {
+    status: "approved" as const, version: "catalog-review-v1",
+    approvedAt: "2026-11-27T11:00:00.000Z", catalogVersion: "moda-styling-it-v1"
+  },
+  quality: { status: "approved" as const, reviewedAt: "2026-11-28T15:00:00.000Z" },
+  startingLevelBand: "4-6" as const
+};
+
+const approved = (
+  item: ServiceOutcomeRecord,
+  overrides: Partial<typeof authorization> = {}
+) => ({ record: item, authorization: { ...authorization, ...overrides } });
 
 describe("outcome-to-learning adapter", () => {
   it("converts one eligible service record into one minimized contribution", () => {
@@ -69,6 +98,7 @@ describe("outcome-to-learning adapter", () => {
     expect(result).toEqual([{
       contributionId: "private-case-id",
       eligibility: "eligible",
+      jurisdictionCode: "JO",
       service: "fullColor",
       catalogVersion: "moda-styling-it-v1",
       startingLevelBand: "4-6",
@@ -85,14 +115,14 @@ describe("outcome-to-learning adapter", () => {
     const denied = record("denied-case");
     const revoked = record("revoked-case");
     const result = buildLearningContributions([
-      approved({ ...denied, consent: { ...denied.consent, secondaryLearning: grant("denied") } }),
-      approved({ ...revoked, consent: { ...revoked.consent, secondaryLearning: grant("revoked") } })
+      approved(denied, { clientConsent: { ...authorization.clientConsent, secondaryLearning: { decision: "denied", version: "privacy-v1", decidedAt: "2026-11-28T11:00:00.000Z" } } }),
+      approved(revoked, { clientConsent: { ...authorization.clientConsent, secondaryLearning: { decision: "revoked", version: "privacy-v1", decidedAt: "2026-11-28T11:00:00.000Z" } } })
     ]);
     expect(result).toHaveLength(0);
   });
 
   it("requires trusted quality approval", () => {
-    expect(buildLearningContributions([{ ...approved(record()), qualityApproved: false }])).toHaveLength(0);
+    expect(buildLearningContributions([approved(record(), { quality: { status: "blocked", reviewedAt: "2026-11-28T15:00:00.000Z" } })])).toHaveLength(0);
   });
 
   it("does not count hair zones as separate cases and withholds mixed-zone evenness", () => {
