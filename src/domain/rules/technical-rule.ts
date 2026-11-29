@@ -97,6 +97,7 @@ export function evaluateTechnicalRule<TPayload>(
 
   if (
     !rule.id.trim() ||
+    !["manufacturer_verified", "professionally_reviewed", "experimental", "retired"].includes(rule.status) ||
     rule.brandId !== "elgon" ||
     !Array.isArray(rule.applicableMarkets) ||
     !Array.isArray(rule.services) ||
@@ -105,7 +106,11 @@ export function evaluateTechnicalRule<TPayload>(
     rule.applicableMarkets.length === 0 ||
     rule.services.length === 0 ||
     rule.zones.length === 0 ||
-    rule.requiredInputs.some((input) => typeof input !== "string" || input.trim().length === 0)
+    rule.requiredInputs.length === 0 ||
+    rule.requiredInputs.some((input) => typeof input !== "string" || input.trim().length === 0) ||
+    !context.suppliedInputs ||
+    typeof context.suppliedInputs !== "object" ||
+    Array.isArray(context.suppliedInputs)
   ) {
     return { executable: false, reason: "INVALID_RULE_SCOPE" };
   }
