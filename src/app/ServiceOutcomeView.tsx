@@ -172,12 +172,15 @@ export default function ServiceOutcomeView({
       setSubmissionStatus("error");
       if (error instanceof ApiClientError && error.code === "case_storage_disabled") {
         setSubmissionMessage("التخزين غير مفعّل على الخادم حالياً. بقيت البيانات في هذه الجلسة فقط، ويمكن إعادة المحاولة بعد تفعيل الخادم رسمياً.");
+        setPendingSubmission(null);
         onSubmissionLockChange(false);
       } else if (error instanceof ApiClientError && error.status === 401) {
         setSubmissionMessage("انتهت جلسة الدخول أو رُفض التوكن. سجّلي الدخول مجدداً قبل إعادة المحاولة.");
+        setPendingSubmission(null);
         onSubmissionLockChange(false);
       } else if (error instanceof ApiClientError && error.status === 403) {
         setSubmissionMessage("هذا الحساب لا يملك صلاحية إنشاء سجل خدمة في هذا الصالون.");
+        setPendingSubmission(null);
         onSubmissionLockChange(false);
       } else {
         setSubmissionMessage("تعذّر تأكيد حفظ السجل. يمكنك إعادة المحاولة بالمفتاح نفسه دون إنشاء سجل مكرر.");
