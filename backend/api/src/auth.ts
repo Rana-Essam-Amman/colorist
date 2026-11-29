@@ -9,7 +9,9 @@ export function createNeonAuthVerifier(jwksUrl: string, issuer: string) {
 
   return async (token: string): Promise<VerifiedPrincipal> => {
     const { payload } = await jwtVerify(token, jwks, {
+      algorithms: ["EdDSA"],
       issuer,
+      audience: issuer,
       requiredClaims: ["sub", "exp"],
       clockTolerance: 5
     });
