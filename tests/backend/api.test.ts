@@ -304,6 +304,155 @@ describe("Colorist API boundary", () => {
     expect(createServiceCase).not.toHaveBeenCalled();
   });
 
+  it("fails closed when a service has no server-owned catalog version", async () => {
+    const { app, createServiceCase } = createTestApi({
+      casesEnabled: true,
+      serviceCatalogVersions: {}
+    });
+    const response = await app.request(caseRequest());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "service_catalog_unconfigured" });
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("rejects a client-supplied catalog version instead of trusting it", async () => {
+    const { app, createServiceCase } = createTestApi({ casesEnabled: true });
+    const response = await app.request(caseRequest({
+      ...caseInput,
+      catalogVersion: "forged-catalog-v99"
+    }));
+    expect(response.status).toBe(400);
+    expect(createServiceCase).not.toHaveBeenCalled();
+  });
+
+  it("keeps quality review disabled unless the server gate and version are configured", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi();
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0001"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "learning_quality_review_disabled" });
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
+  it("records quality review with server-owned version and idempotency fingerprint", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0002"
+        },
+        body: JSON.stringify({ decision: "approved" })
+      }
+    );
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ status: "recorded" });
+    expect(recordCaseLearningQualityReview).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseId, "approved", "quality-review-v4",
+      "quality-review-key-0002", expect.stringMatching(/^[0-9a-f]{64}$/)
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects client review-version metadata and invalid decisions", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    const forged = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0003"
+        },
+        body: JSON.stringify({ decision: "approved", reviewVersion: "client-v99" })
+      }
+    );
+    const invalid = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0004"
+        },
+        body: JSON.stringify({ decision: "pending" })
+      }
+    );
+    expect(forged.status).toBe(400);
+    expect(invalid.status).toBe(400);
+    expect(recordCaseLearningQualityReview).not.toHaveBeenCalled();
+  });
+
+  it("maps quality-review replay, conflict, and inaccessible cases", async () => {
+    const { app, recordCaseLearningQualityReview } = createTestApi({
+      learningQualityReviewEnabled: true,
+      learningQualityReviewVersion: "quality-review-v4"
+    });
+    recordCaseLearningQualityReview.mockResolvedValueOnce("replayed");
+    const replayed = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0005"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    recordCaseLearningQualityReview.mockResolvedValueOnce("conflict");
+    const conflict = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0006"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    recordCaseLearningQualityReview.mockResolvedValueOnce("not_found");
+    const missing = await app.request(
+      `/v1/tenants/${tenantId}/cases/${caseId}/learning-quality-review`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "quality-review-key-0007"
+        },
+        body: JSON.stringify({ decision: "blocked" })
+      }
+    );
+    expect(replayed.status).toBe(200);
+    expect(conflict.status).toBe(409);
+    expect(missing.status).toBe(404);
+  });
+
   it("rejects direct-identifier fields from stored service payloads", async () => {
     const { app, createServiceCase } = createTestApi({ casesEnabled: true });
     const body = { ...caseInput, diagnosis: { currentLevel: 6, clientName: "Not allowed" } };
