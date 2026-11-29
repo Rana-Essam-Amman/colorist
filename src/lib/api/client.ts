@@ -54,6 +54,11 @@ export interface ServiceCasePage {
   nextCursor: string | null;
 }
 
+export interface RetentionDeletionResult {
+  status: "deleted" | "already_deleted";
+  consentRevoked: true;
+}
+
 export class ApiClientError extends Error {
   constructor(message: string, readonly status: number, readonly code: string) {
     super(message);
@@ -159,6 +164,20 @@ function parseServiceCasePage(value: unknown, expectedTenantId: string): Service
   return {
     cases: value.cases.map((item) => parseStoredServiceCase(item, expectedTenantId)),
     nextCursor: value.nextCursor
+  };
+}
+
+function parseRetentionDeletionResult(value: unknown): RetentionDeletionResult {
+  if (!isRecord(value) ||
+      !["deleted", "already_deleted"].includes(String(value.status)) ||
+      !isRecord(value.consent) ||
+      value.consent.scope !== "salon_record" ||
+      value.consent.decision !== "revoked") {
+    throw new ApiClientError("Invalid API response", 502, "invalid_response");
+  }
+  return {
+    status: value.status as RetentionDeletionResult["status"],
+    consentRevoked: true
   };
 }
 
@@ -307,10 +326,33 @@ export function createColoristApiClient(
     );
   }
 
+  async function deleteServiceCaseForRetention(
+    tenantId: string,
+    caseId: string,
+    idempotencyKey: string
+  ): Promise<RetentionDeletionResult> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!uuidPattern.test(caseId)) {
+      throw new ApiClientError("Invalid case", 400, "invalid_case_id");
+    }
+    if (!/^[A-Za-z0-9._:-]{16,160}$/.test(idempotencyKey)) {
+      throw new ApiClientError("Invalid idempotency key", 400, "idempotency_key_required");
+    }
+    return request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/cases/${encodeURIComponent(caseId)}/retention-deletion`,
+      parseRetentionDeletionResult,
+      { method: "POST", headers: { "Idempotency-Key": idempotencyKey } }
+    );
+  }
+
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
     getServiceCaseHistory,
     getServiceCase,
-    createServiceCase
+    createServiceCase,
+    deleteServiceCaseForRetention
   };
 }
