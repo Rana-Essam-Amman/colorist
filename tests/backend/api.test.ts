@@ -395,7 +395,7 @@ describe("Colorist API boundary", () => {
     );
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({
-      error: "retention_revocation_requires_deletion_workflow"
+      error: "salon_record_revocation_requires_retention_endpoint"
     });
     expect(appendConsentEvent).not.toHaveBeenCalled();
   });
