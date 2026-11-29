@@ -110,7 +110,7 @@ export default function ServiceHistoryView({
           <div><dt>موافقة حفظ السجل</dt><dd>{consentLabel(item.consents.find((consent) => consent.scope === "salon_record")?.decision)}</dd></div>
           <div><dt>موافقة التعلّم</dt><dd>{consentLabel(item.consents.find((consent) => consent.scope === "secondary_learning")?.decision)}</dd></div>
         </dl>
-        <button type="button" className="secondary-button" onClick={() => setSelectedCaseId(item.id)} disabled={detailLoading && selectedCaseId === item.id}>
+        <button type="button" className="secondary-button" onClick={() => setSelectedCaseId(item.id)} disabled={detailLoading && selectedCaseId === item.id} aria-expanded={selectedCaseId === item.id}>
           {selectedCaseId === item.id && detailLoading ? "جارٍ تحميل التفاصيل…" : "عرض تفاصيل الخدمة"}
         </button>
         {selectedCaseId === item.id && detailLoading && <p role="status">جارٍ تحميل التفاصيل من الخادم…</p>}
@@ -138,6 +138,7 @@ function readableError(cause: unknown): string {
   if (cause instanceof ApiClientError) {
     if (cause.code === "case_storage_disabled") return "الحفظ الدائم مغلق حالياً بقرار أمان. لم يتم حفظ أو عرض بيانات الزبائن.";
     if (cause.status === 401) return "انتهت جلسة الدخول أو لم يعد التوكن صالحاً. أعيدي تسجيل الدخول.";
+    if (cause.code === "case_not_found") return "السجل غير موجود أو غير متاح ضمن مساحة هذا الصالون.";
     if (cause.status === 404) return "واجهة سجل الخدمات غير موجودة على نسخة الخادم الحالية. يلزم نشر إصدار API المطابق.";
   }
   return "الخادم غير متاح حالياً. لم يتم تغيير أي بيانات؛ حاولي مجدداً لاحقاً.";
