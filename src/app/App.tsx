@@ -21,12 +21,18 @@ const sectionTitles: Record<SectionId, string> = {
   services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist"
 };
 
-function HomeView({ onNavigate }: { onNavigate: (section: SectionId) => void }) {
+function HomeView({
+  onNavigate,
+  onStartNewConsultation
+}: {
+  onNavigate: (section: SectionId) => void;
+  onStartNewConsultation: () => void;
+}) {
   return <>
     <section className="welcome-panel">
       <div><span className="eyebrow">مساحة الصالون الذكية</span><h2>كل نتيجة لون تبدأ بتشخيص صحيح.</h2>
         <p>نظّم الاستشارة، وثّق خطوات الخدمة، وتابع النتيجة لتصبح خبرة الصالون أكثر دقة مع الوقت.</p>
-        <button className="primary-button" onClick={() => onNavigate("consultation")}>＋ ابدأ استشارة جديدة</button>
+        <button className="primary-button" onClick={onStartNewConsultation}>＋ ابدأ استشارة جديدة</button>
       </div><div className="welcome-orbit" aria-hidden="true"><span>C</span><i/><b/></div>
     </section>
     <div className="section-heading"><div><span className="eyebrow">نظرة عامة</span><h3>لوحة اليوم</h3></div><span className="date-chip">مساحة تجريبية · لا توجد بيانات زبائن بعد</span></div>
@@ -101,7 +107,10 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut }: {
         <span className="online-indicator"><i/> مساحة محمية</span><button className="workspace-signout" onClick={onSignOut}>خروج</button><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
       </div></header>
       <div className="page-content">
-        {active === "home" && <HomeView onNavigate={setActive} />}
+        {active === "home" && <HomeView onNavigate={setActive} onStartNewConsultation={() => {
+          resetDiagnosis();
+          setActive("consultation");
+        }} />}
         {active === "learning" && <LearningView />}
         <div hidden={active !== "consultation"}>
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
