@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ApplicationZone } from "../domain/application/application-plan.js";
 import { assessDiagnosis, type ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import {
@@ -42,6 +42,10 @@ export default function ServiceOutcomeView({
   const [learningConsent, setLearningConsent] = useState<ConsentDecision | null>(null);
   const [consentError, setConsentError] = useState("");
   const [assessment, setAssessment] = useState<ServiceOutcomeAssessment | null>(null);
+
+  useEffect(() => {
+    setAssessment(null);
+  }, [diagnosis]);
 
   const patchZone = (zone: ApplicationZone, patch: Partial<ZoneDraft>) => {
     setZones((current) => ({ ...current, [zone]: { ...current[zone], ...patch } }));
