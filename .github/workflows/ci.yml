@@ -59,12 +59,14 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0004_case_idempotency_and_write_policy.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0005_secure_retention_deletion.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0006_learning_governance_foundation.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0007_trusted_learning_evidence.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
         run: |
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/runtime_roles_and_tenant_rls.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_governance.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_evidence.sql
       - name: Provision disposable API login for integration tests
         env:
           PGPASSWORD: postgres
