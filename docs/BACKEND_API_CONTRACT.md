@@ -18,7 +18,7 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/health/ready` | Database connectivity | Public; generic 503 |
 | GET | `/v1/me` | Verified principal and active memberships | Valid Bearer token |
 | GET | `/v1/tenants/{tenantId}/access` | Resolve one selected active tenant membership | Valid Bearer token; forced RLS |
-| POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy version; release gate |
+| POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot and server-owned catalog version | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy/catalog versions; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a non-retention consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; case-storage gate |
@@ -26,6 +26,7 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/tenants/{tenantId}/learning-governance` | Read current salon participation, tenant jurisdiction, and matching jurisdiction approval projection | Valid Bearer token; active tenant membership; `COLORIST_LEARNING_GOVERNANCE_ENABLED=true`; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Valid Bearer token; owner/admin enforced by database function; idempotency; server-configured agreement version; learning governance gate; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Valid Bearer token; owner/admin enforced by database function; idempotency; learning governance gate; migration 0006; does not grant legal approval |
+| POST | `/v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review` | Append an idempotent professional quality decision | Valid Bearer token; owner/admin/colorist enforced by migration 0007 function; server-configured review version; separate default-off gate |
 
 ## Case persistence contract
 
@@ -36,7 +37,7 @@ Case creation accepts only the following top-level fields:
 - JSON objects `diagnosis`, `plannedSnapshot`, `actualWork`, and `observedResult`.
 - Exactly three consent decisions: `salon_record`, `secondary_learning`, and `photography`.
 
-The initial `salon_record` decision must be `granted`. The other scopes must still have explicit `granted`, `denied`, or `revoked` decisions. The policy version and decision timestamp are assigned server-side; the browser cannot backdate or select a policy version.
+The initial `salon_record` decision must be `granted`. The other scopes must still have explicit `granted`, `denied`, or `revoked` decisions. The policy version and decision timestamp are assigned server-side; the browser cannot backdate or select a policy version. The API resolves `serviceKey` through the server-only `COLORIST_SERVICE_CATALOG_VERSIONS` map and stores the mapped `catalog_version` in the case row. The browser cannot submit or override this value. A missing or invalid map entry returns 503 before persistence.
 
 The server rejects common direct-identifier field names recursively, unknown top-level fields, unsafe object shapes, oversized payloads, and malformed pseudonymous references. This is a minimization guard, not a guarantee that free text cannot contain identifying information. Staff instructions must prohibit names, contact details, addresses, identifying notes, and photo bytes/URLs. Photo storage is not implemented.
 
@@ -132,4 +133,4 @@ No production data endpoint is enabled by this change.
 
 ## Trusted learning ingestion status
 
-The domain-level eligibility contract is implemented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. The endpoint `POST /v1/learning/contributions:ingest` remains planned and is not implemented. The browser cannot submit contributions. The API runtime has no access to `learning.contributions` or `audit.ingestion_receipts`; do not grant it broad access. A future ingestion implementation must load current consent and salon participation from the database, enforce jurisdiction and catalog approval, validate quality server-side, write contribution plus idempotency receipt atomically through a narrowly scoped server-only capability, and remain independently disabled until legal/privacy approval.
+The domain-level eligibility contract is implemented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. The endpoint `POST /v1/learning/contributions:ingest` remains planned and is not implemented. Professional quality reviews are available through the tenant-scoped route above, but remain disabled unless `COLORIST_LEARNING_QUALITY_REVIEW_ENABLED=true` and a valid server-only `COLORIST_LEARNING_QUALITY_REVIEW_VERSION` are configured. The browser cannot submit contributions. The API runtime has no access to `learning.contributions` or `audit.ingestion_receipts`; do not grant it broad access. A future ingestion implementation must load current consent and salon participation from the database, enforce jurisdiction and catalog approval, validate quality server-side, write contribution plus idempotency receipt atomically through a narrowly scoped server-only capability, and remain independently disabled until legal/privacy approval.
