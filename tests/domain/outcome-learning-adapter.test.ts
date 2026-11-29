@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-outcome.js";
 import { buildLearningContributions } from "../../src/domain/learning/outcome-learning-adapter.js";
+import { assessTrustedLearningEligibility } from "../../src/domain/learning/trusted-learning-eligibility.js";
 
 const grant = (status: "granted" | "denied" | "revoked") => ({
   status, recordedAt: "2026-11-28T12:00:00.000Z", policyVersion: "privacy-v1"
@@ -148,4 +149,88 @@ describe("outcome-to-learning adapter", () => {
     };
     expect(buildLearningContributions([approved(notAssessed)])).toHaveLength(0);
   });
+  it("accepts only a fully authorized, pre-consented, approved case", () => {
+    expect(assessTrustedLearningEligibility(record(), authorization)).toEqual({
+      status: "eligible",
+      reasons: [],
+      jurisdictionCode: "JO",
+      catalogVersion: "moda-styling-it-v1",
+      startingLevelBand: "4-6"
+    });
+  });
+
+  it("rejects salon participation that is missing, denied, revoked, or granted after the case", () => {
+    const source = record();
+    const cases = [
+      { ...authorization, salonParticipation: { ...authorization.salonParticipation, decision: "missing" as const } },
+      { ...authorization, salonParticipation: { ...authorization.salonParticipation, decision: "denied" as const } },
+      { ...authorization, salonParticipation: { ...authorization.salonParticipation, decision: "revoked" as const } },
+      { ...authorization, salonParticipation: { ...authorization.salonParticipation, decidedAt: "2026-11-29T11:00:00.000Z" } }
+    ];
+    for (const context of cases) {
+      expect(assessTrustedLearningEligibility(source, context).status).toBe("excluded");
+    }
+  });
+
+  it("rejects a client consent revocation or later opt-in even when stored case payload says granted", () => {
+    const source = record();
+    const revoked = {
+      ...authorization,
+      clientConsent: {
+        ...authorization.clientConsent,
+        secondaryLearning: { decision: "revoked" as const, version: "privacy-v1", decidedAt: "2026-11-28T11:00:00.000Z" }
+      }
+    };
+    const laterOptIn = {
+      ...authorization,
+      clientConsent: {
+        ...authorization.clientConsent,
+        secondaryLearning: { decision: "granted" as const, version: "privacy-v2", decidedAt: "2026-11-29T11:00:00.000Z" }
+      }
+    };
+    expect(assessTrustedLearningEligibility(source, revoked)).toMatchObject({
+      status: "excluded", reasons: expect.arrayContaining(["client_learning_consent_not_granted"])
+    });
+    expect(assessTrustedLearningEligibility(source, laterOptIn)).toMatchObject({
+      status: "excluded", reasons: expect.arrayContaining(["client_consent_after_case"])
+    });
+  });
+
+  it("requires independently approved jurisdiction, staff governance and catalog", () => {
+    const source = record();
+    const blockedJurisdiction = {
+      ...authorization,
+      jurisdiction: { ...authorization.jurisdiction, status: "unreviewed" as const }
+    };
+    const blockedStaff = {
+      ...authorization,
+      staffGovernance: { ...authorization.staffGovernance, status: "blocked" as const }
+    };
+    const unreviewedCatalog = {
+      ...authorization,
+      catalog: { ...authorization.catalog, status: "unreviewed" as const }
+    };
+    expect(assessTrustedLearningEligibility(source, blockedJurisdiction).status).toBe("excluded");
+    expect(assessTrustedLearningEligibility(source, blockedStaff).status).toBe("excluded");
+    expect(assessTrustedLearningEligibility(source, unreviewedCatalog).status).toBe("excluded");
+  });
+
+  it("requires quality review after the observed outcome and excludes all photography", () => {
+    const source = record();
+    const earlyReview = {
+      ...authorization,
+      quality: { status: "approved" as const, reviewedAt: "2026-11-28T13:30:00.000Z" }
+    };
+    const withPhoto: ServiceOutcomeRecord = {
+      ...source,
+      outcome: { ...source.outcome!, photoReferences: ["opaque-photo-reference"] }
+    };
+    expect(assessTrustedLearningEligibility(source, earlyReview)).toMatchObject({
+      status: "excluded", reasons: expect.arrayContaining(["quality_review_before_outcome"])
+    });
+    expect(assessTrustedLearningEligibility(withPhoto, authorization)).toMatchObject({
+      status: "excluded", reasons: expect.arrayContaining(["photography_excluded"])
+    });
+  });
+
 });
