@@ -4,8 +4,11 @@
 -- as the consent/governance event that invalidates them.
 
 ALTER TABLE learning.contributions
+  DROP CONSTRAINT contributions_evenness_check,
   ALTER COLUMN target_level_band DROP NOT NULL,
   ALTER COLUMN evenness DROP NOT NULL,
+  ADD CONSTRAINT contributions_evenness_check
+    CHECK (evenness IS NULL OR evenness IN ('even', 'slightlyUneven', 'uneven', 'notAssessed')),
   ADD COLUMN starting_level_band_label text
     CHECK (starting_level_band_label IS NULL OR starting_level_band_label IN ('1-3', '4-6', '7-9', '10-12')),
   ADD COLUMN observed_month text
@@ -556,7 +559,9 @@ BEGIN
       CASE WHEN v_observed_at IS NOT NULL
         THEN to_char(v_observed_at AT TIME ZONE 'UTC', 'YYYY-MM') ELSE NULL END
     AND p_candidate ->> 'targetResult' = v_case.observed_result ->> 'professionalAssessment'
-    AND p_candidate ->> 'targetResult' IN ('metTarget', 'partiallyMetTarget', 'missedTarget')
+    AND p_candidate ->> 'targetResult' IN ('metTarget', 'partiallyMetTarget', 'missedTarget', 'notAssessed')
+    AND ((p_candidate ->> 'evenness') IS NULL OR
+      p_candidate ->> 'evenness' IN ('even', 'slightlyUneven', 'uneven', 'notAssessed'))
     AND (p_candidate ->> 'evenness') IS NOT DISTINCT FROM v_evenness
     AND v_actual_zone_count > 0
     AND v_starting_zone_count = v_actual_zone_count
