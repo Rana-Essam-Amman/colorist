@@ -27,6 +27,7 @@ import { toCreateServiceCaseInput } from "./service-case-api-adapter.js";
 
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
 type PendingSubmission = { input: CreateServiceCaseInput; idempotencyKey: string };
+const opaqueReferencePattern = /^[A-Za-z0-9._:-]{8,120}$/;
 
 export default function ServiceOutcomeView({
   diagnosis,
@@ -105,6 +106,14 @@ export default function ServiceOutcomeView({
       setAssessment(null);
       return;
     }
+    const sourceReferences = sourceRuleIds.split(",").map((item) => item.trim()).filter(Boolean);
+    if (!opaqueReferencePattern.test(subjectRef) || !opaqueReferencePattern.test(recordedBy) ||
+        !opaqueReferencePattern.test(planId) || sourceReferences.length === 0 ||
+        sourceReferences.some((reference) => !opaqueReferencePattern.test(reference))) {
+      setConsentError("استخدمي مراجع مستعارة ثابتة من 8 إلى 120 حرفاً للزبونة والموظفة والخطة وكل قاعدة مصدرية؛ لا تكتبي أسماء أو بيانات تعريفية.");
+      setAssessment(null);
+      return;
+    }
     setConsentError("");
     const now = new Date().toISOString();
     const record = buildServiceOutcomeRecord({
@@ -176,7 +185,7 @@ export default function ServiceOutcomeView({
       <span className="temporary-note">التشخيص مرتبط بهذه الخدمة ضمن جلسة الصالون الحالية. الإرسال إلى الخادم مغلق افتراضياً ويحتاج تفعيل إصدار معتمد.</span>
     </div>
 
-    <fieldset className="outcome-form-lock" disabled={validatedRecord !== null}>
+    <fieldset className="outcome-form-lock" style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }} disabled={validatedRecord !== null}>
       <div className="diagnosis-form">
         <section className="diagnosis-card">
           <div className="diagnosis-card-heading"><span>01</span><div><h3>ربط الخدمة بالخطة</h3><p>استخدمي المعرّفات الحقيقية للخطة ومراجع قواعدها المعتمدة؛ لا تختلقي مراجع.</p></div></div>
@@ -236,7 +245,7 @@ export default function ServiceOutcomeView({
       {submissionStatus !== "saved" && <button type="button" className="primary-button outcome-submit" disabled={!canSubmit || submissionStatus === "submitting"} onClick={() => void submitRecord()}>
         {submissionStatus === "submitting" ? "جارٍ الحفظ..." : submissionStatus === "error" ? "إعادة المحاولة بنفس الطلب" : "حفظ سجل الخدمة"}
       </button>}
-      <button type="button" className="secondary-button" disabled={submissionStatus === "submitting" || submissionStatus === "saved"} onClick={unlockForEditing}>تعديل البيانات قبل الحفظ</button>
+      <button type="button" className="secondary-button" disabled={pendingSubmission !== null || submissionStatus === "saved"} onClick={unlockForEditing}>تعديل البيانات قبل الإرسال</button>
     </section>}
   </section>;
 }
