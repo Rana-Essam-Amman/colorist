@@ -223,12 +223,13 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
          (SELECT count(*)::int FROM app.service_cases WHERE tenant_id = $1 AND id = $2) AS cases,
          (SELECT count(*)::int FROM app.case_consent_events WHERE tenant_id = $1 AND case_id = $2) AS consents,
          (SELECT count(*)::int FROM audit.ingestion_receipts WHERE tenant_id = $1 AND case_id = $2) AS receipts,
+         (SELECT count(*)::int FROM audit.events WHERE tenant_id = $1 AND object_type = 'service_case' AND lower(object_ref) = $2::text) AS audit_events,
          (SELECT count(*)::int FROM learning.contributions WHERE id = ANY($3::uuid[])) AS contributions,
          (SELECT count(*)::int FROM audit.retention_tombstones WHERE tenant_id = $1) AS tombstones`,
       [tenantA, createdCaseId, contributionIds]
     );
     expect(rolledBack.rows[0]).toEqual({
-      cases: 1, consents: 4, receipts: 1, contributions: 2, tombstones: 0
+      cases: 1, consents: 4, receipts: 1, audit_events: 2, contributions: 2, tombstones: 0
     });
 
     await expect(deleteServiceCaseForRetention(
