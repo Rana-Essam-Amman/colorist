@@ -354,6 +354,7 @@ DECLARE
   v_starting_band text;
   v_starting_zone_count integer;
   v_starting_valid_count integer;
+  v_starting_band_count integer;
   v_actual_zone_count integer;
   v_observed_zone_count integer;
   v_observed_distinct_zone_count integer;
@@ -484,7 +485,7 @@ BEGIN
            WHEN level_value BETWEEN 7 AND 9 THEN '7-9'
            WHEN level_value BETWEEN 10 AND 12 THEN '10-12'
            ELSE NULL END)
-    INTO v_starting_zone_count, v_starting_valid_count, v_evenness_distinct_count, v_starting_band
+    INTO v_starting_zone_count, v_starting_valid_count, v_starting_band_count, v_starting_band
   FROM (
     SELECT COALESCE(
       CASE WHEN pg_input_is_valid(v_case.diagnosis #>> ARRAY['zones', actual.zone ->> 'zone', 'artificialLevel'], 'integer')
@@ -511,7 +512,10 @@ BEGIN
      AND v_observed_zone_count = v_observed_distinct_zone_count
      AND NOT EXISTS (
        SELECT 1
-       FROM jsonb_array_elements(v_case.observed_result -> 'zones') AS observed(zone)
+       FROM jsonb_array_elements(
+         CASE WHEN jsonb_typeof(v_case.observed_result -> 'zones') = 'array'
+           THEN v_case.observed_result -> 'zones' ELSE '[]'::jsonb END
+       ) AS observed(zone)
        WHERE NOT EXISTS (
          SELECT 1
          FROM jsonb_array_elements(v_case.actual_work -> 'zones') AS actual(zone)
@@ -525,11 +529,11 @@ BEGIN
   v_candidate_valid :=
     p_candidate IS NOT NULL
     AND jsonb_typeof(p_candidate) = 'object'
-    AND (SELECT count(*) FROM jsonb_object_keys(p_candidate)) = 7
-    AND p_candidate ?& ARRAY[
+    AND CASE WHEN jsonb_typeof(p_candidate) = 'object'
+      THEN jsonb_object_length(p_candidate) = 7 AND p_candidate ?& ARRAY[
       'jurisdictionCode', 'serviceKey', 'catalogVersion', 'startingLevelBand',
       'observedMonth', 'targetResult', 'evenness'
-    ]
+    ] ELSE false END
     AND p_candidate ->> 'jurisdictionCode' = v_jurisdiction_code
     AND p_candidate ->> 'serviceKey' = v_case.service_key
     AND p_candidate ->> 'catalogVersion' = v_case.catalog_version
@@ -543,7 +547,7 @@ BEGIN
     AND v_actual_zone_count > 0
     AND v_starting_zone_count = v_actual_zone_count
     AND v_starting_valid_count = v_actual_zone_count
-    AND v_evenness IS NOT NULL
+    AND v_starting_band_count = 1
     AND v_case.catalog_version IS NOT NULL
     AND v_case.service_key IN (
       'fullColor', 'rootRetouch', 'colorUnification', 'greyCoverage',
