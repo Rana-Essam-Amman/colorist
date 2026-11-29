@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
 import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
-import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance.js";
+import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
