@@ -38,6 +38,17 @@ Do not use wildcard origins. The production frontend domain has not yet been
 selected, so no production origin is added by this change. Localhost remains
 the only approved development origin until the domain is selected.
 
+## Email verification
+
+The current Neon Auth branch requires email verification at sign-up and uses
+one-time verification codes (`email_verification_method: otp`). The UI
+therefore submits the six-digit code through
+`authClient.emailOtp.verifyEmail()` and supports resending it through
+`authClient.emailOtp.sendVerificationOtp()`. Codes are time-limited and
+rate-limited by Neon Auth. The configured shared Neon email sender is suitable
+for development only; configure a dedicated SMTP provider before production
+onboarding.
+
 ## Runtime access policy
 
 The UI distinguishes unauthenticated, authenticated-without-membership,
