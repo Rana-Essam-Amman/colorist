@@ -95,6 +95,17 @@ describe("server-built learning ingestion candidate", () => {
     expect(JSON.stringify(candidate)).not.toContain(caseRow.client_ref);
   });
 
+  it("refuses a learning candidate when source-rule provenance is absent", () => {
+    const draftCase: IngestionCaseRow = {
+      ...caseRow,
+      planned_snapshot: {
+        ...(caseRow.planned_snapshot as Record<string, unknown>),
+        sourceRuleIds: []
+      }
+    };
+    expect(buildServerLearningCandidate(draftCase, evidence)).toBeNull();
+  });
+
   it("does not invent a starting band when worked zones cross level bands", () => {
     const mixed: IngestionCaseRow = {
       ...caseRow,

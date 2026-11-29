@@ -47,6 +47,8 @@ The frontend projection is an allow-list. It keeps structured diagnosis, plan id
 
 A validated record is frozen for review before submission. The request body and idempotency key remain unchanged during retries. Editing unlocks the form and requires a new validation/request key. The frontend does not write to browser storage or cache API responses. No learning ingestion is performed.
 
+A private salon case may be recorded without source-rule references when the remaining record and consent requirements pass. Such a record is explicitly classified as not eligible for secondary learning; the server candidate builder also refuses missing or blank source-rule provenance. Staff must never invent references to bypass this exclusion.
+
 **Release gate remains closed.** The build flag is false in `.env.example`. The current Neon Function deployment predates the case API implementation, migration `0004` has not been applied to the live Neon main branch, and the legal/privacy policy, retention/deletion workflow, and real valid-token tenant integration checks remain incomplete. Do not set the frontend flag to true or deploy/enable server-side case storage until those gates are independently completed and explicitly approved. The server-side `COLORIST_CASES_ENABLED` and `COLORIST_CONSENT_POLICY_VERSION` checks remain authoritative.
 
 

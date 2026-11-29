@@ -102,16 +102,27 @@ describe("service outcome ledger", () => {
     expect(result.eligibleForSecondaryLearning).toBe(false);
   });
 
-  it("rejects a plan linked to another diagnosis and missing source provenance", () => {
+  it("rejects a plan linked to another diagnosis", () => {
     const record = completeRecord();
     const mismatched = {
       ...record,
-      planned: { ...record.planned, diagnosisId: "another-diagnosis", sourceRuleIds: [] }
+      planned: { ...record.planned, diagnosisId: "another-diagnosis" }
     };
     const result = assessServiceOutcome(mismatched);
-    expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
-      "plan_diagnosis_mismatch", "plan_sources_missing"
-    ]));
+    expect(result.issues.map((issue) => issue.code)).toContain("plan_diagnosis_mismatch");
+  });
+
+  it("allows private case recording without source rules but excludes it from secondary learning", () => {
+    const record = completeRecord();
+    const draftPlan = {
+      ...record,
+      planned: { ...record.planned, sourceRuleIds: [] }
+    };
+    const result = assessServiceOutcome(draftPlan);
+    expect(result.status).toBe("recordable_without_learning_provenance");
+    expect(result.issues).toHaveLength(0);
+    expect(result.eligibleForSecondaryLearning).toBe(false);
+    expect(assessLearningCohort([draftPlan]).eligibleRecordIds).toHaveLength(0);
   });
 
   it("requires observed zones to exist in the actual-work record", () => {
