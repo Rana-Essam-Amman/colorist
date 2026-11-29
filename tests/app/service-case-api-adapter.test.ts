@@ -11,7 +11,7 @@ const diagnosis: ClientDiagnosis = {
   length: "medium",
   density: "medium",
   zones: {
-    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "PRIVATE_SHADE_DESCRIPTION", greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
     midLengths: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
     ends: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false }
   },
@@ -98,6 +98,7 @@ describe("service case API projection", () => {
 
     for (const privateText of [
       "PRIVATE_CLIENT_DETAIL",
+      "PRIVATE_SHADE_DESCRIPTION",
       "PRIVATE_DIAGNOSIS_NOTE",
       "PRIVATE_PLAN_SUMMARY",
       "PRIVATE_ACTUAL_NOTE",
