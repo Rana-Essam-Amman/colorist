@@ -319,7 +319,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
     const secondReplay = await createServiceCase(
       runtimePool, "case-owner-a", tenantA,
       { ...caseInput, clientRef: "client-ref-test-0002" },
-      secondCaseKey, "b".repeat(64), "test-policy-v1"
+      "elgon-catalog-v1", secondCaseKey, "b".repeat(64), "test-policy-v1"
     );
     expect(secondReplay).toEqual({ kind: "retired", record: null });
   });
