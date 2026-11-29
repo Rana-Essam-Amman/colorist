@@ -1,0 +1,57 @@
+# Frontend Authentication and Workspace Gate
+
+## Scope
+
+The React application uses the official `@neondatabase/auth` client with the
+`BetterAuthReactAdapter`. The client is pinned to `0.7.0-beta`; do not use
+the deprecated `@neondatabase/neon-auth` package.
+
+The browser obtains a short-lived JWT through the SDK's `getJWTToken()`
+method and passes it to the existing fail-closed Colorist API client. Do not
+use the session cookie identifier as an API bearer token, read cookies
+manually, persist tokens in local storage, or add database credentials to
+Vite environment variables.
+
+## Required public environment variables
+
+Copy `.env.example` to `.env.local` for local development:
+
+- `VITE_NEON_AUTH_URL`: Neon Managed Auth base URL from the Colorist Neon
+  project. This is a public service URL, not a secret.
+- `VITE_COLORIST_API_URL`: invocation URL for the deployed `coloristapi`
+  Neon Function. This is a public API endpoint, not a secret.
+
+Both values must use HTTPS outside localhost. The application fails closed
+when either value is missing or malformed.
+
+## Origin configuration before a production frontend
+
+The frontend origin must be explicitly configured in both places before
+cross-origin production authentication is expected to work:
+
+1. Add the exact production frontend origin to Neon Auth trusted origins.
+2. Add the same exact origin to the Neon Function's
+   `COLORIST_ALLOWED_ORIGINS` configuration, then deploy and run the
+   post-deployment smoke checks.
+
+Do not use wildcard origins. The production frontend domain has not yet been
+selected, so no production origin is added by this change. Localhost remains
+the only approved development origin until the domain is selected.
+
+## Runtime access policy
+
+The UI distinguishes unauthenticated, authenticated-without-membership,
+membership-verified, and API/session error states. The server remains the
+authority for identity and active tenant memberships.
+
+Even when a membership is present, this change does not open the salon
+workspace. Tenant-scoped case and consent APIs, explicit active-tenant
+selection, server-side authorization, audit coverage, and integration tests
+must be completed first. Do not enter real salon or client data yet.
+
+## Verification boundary
+
+Unit tests cover public URL configuration validation. CI must also type-check,
+run the existing API/database integration suite, and build the production
+bundle. A real sign-in test still requires an explicitly approved test email
+and the selected frontend origin; no account or tenant is created by this PR.
