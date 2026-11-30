@@ -61,6 +61,8 @@ BEGIN
      OR has_table_privilege('colorist_api_runtime', 'app.formula_request_locks', 'DELETE')
      OR has_table_privilege('colorist_api_runtime', 'app.formula_request_outcomes', 'SELECT')
      OR has_table_privilege('colorist_api_runtime', 'app.formula_request_outcomes', 'INSERT')
+     OR has_table_privilege('colorist_formula_lifecycle_writer', 'app.formula_requests', 'UPDATE')
+     OR has_table_privilege('colorist_formula_lifecycle_writer', 'app.formula_request_locks', 'UPDATE')
      OR NOT has_function_privilege(
        'colorist_api_runtime',
        'app.record_formula_request_outcome(uuid,uuid,uuid,uuid,text,jsonb,jsonb,text,text,text)',
