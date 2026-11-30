@@ -60,7 +60,10 @@ export default function ConsultationSafetyFields({
         <label>تاريخ إجراء الاختبار
           <input type="date" value={diagnosis.allergyAlertTest.performedAt ?? ""} onChange={(event) => updateAllergyTest({ performedAt: event.target.value || null })} />
         </label>
-        <label>المنتج المحدد الذي أُجري عليه الاختبار\n          <input value={diagnosis.allergyAlertTest.testedProductRef ?? ""} onChange={(event) => updateAllergyTest({ testedProductRef: event.target.value || null })} placeholder="كود المنتج أو درجته المحددة" />\n        </label>\n        <label>مرجع تعليمات الشركة الحالية للمنتج والسوق
+        <label>المنتج المحدد الذي أُجري عليه الاختبار
+          <input value={diagnosis.allergyAlertTest.testedProductRef ?? ""} onChange={(event) => updateAllergyTest({ testedProductRef: event.target.value || null })} placeholder="كود المنتج أو درجته المحددة" />
+        </label>
+        <label>مرجع تعليمات الشركة الحالية للمنتج والسوق
           <input value={diagnosis.allergyAlertTest.instructionSourceRef ?? ""} onChange={(event) => updateAllergyTest({ instructionSourceRef: event.target.value || null })} placeholder="مرجع العبوة أو النشرة الحالية" />
         </label>
         <label className="diagnosis-notes">
