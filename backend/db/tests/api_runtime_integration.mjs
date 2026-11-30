@@ -222,7 +222,7 @@ async function main() {
   const revokedTenant = await request(`/v1/tenants/${tenantA}/access`, tokenA);
   assert.equal(revokedTenant.status, 404, "revoked membership must stop selected-tenant access immediately");
 
-  process.stdout.write("PASS: real Neon Function bundle, EdDSA/JWKS auth, membership/RLS, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
+  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
 }
 
 try {
