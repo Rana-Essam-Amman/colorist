@@ -63,7 +63,7 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
 
   for (const [index, entry] of diagnosis.chemicalHistory.entries.entries()) {
     if (entry.treatment !== "none" && entry.treatment !== "unknown" && !isValidCalendarDate(entry.occurredAt)) {
-      addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "Record a valid date for each known prior chemical treatment.");
+      addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "Record a valid date for each known prior chemical treatment.");
     }
   }
 
