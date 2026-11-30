@@ -157,6 +157,7 @@ AS $function$
       FROM app.evidence_reviewer_identity_events AS event
       WHERE event.reviewer_ref = identity.reviewer_ref
         AND event.effective_at <= p_reviewed_at
+        AND event.recorded_at <= p_reviewed_at
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS identity_at_review
@@ -165,6 +166,7 @@ AS $function$
       FROM app.evidence_reviewer_identity_events AS event
       WHERE event.reviewer_ref = identity.reviewer_ref
         AND event.effective_at <= p_as_of
+        AND event.recorded_at <= p_as_of
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS identity_now
@@ -194,6 +196,10 @@ AS $function$
       AND identity_now.decision = 'verified'
       AND credential_at_review.decision = 'verified'
       AND credential_now.decision = 'verified'
+      AND identity.recorded_at <= p_reviewed_at
+      AND identity.recorded_at <= p_as_of
+      AND credential.recorded_at <= p_reviewed_at
+      AND credential.recorded_at <= p_as_of
       AND p_reviewed_at <= p_as_of
       AND p_as_of <= statement_timestamp()
       AND credential.valid_from <= p_reviewed_at
