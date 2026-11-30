@@ -36,12 +36,7 @@ describe("Colorist API client", () => {
         tenantId: "11111111-1111-4111-8111-111111111111",
         clientRef: "client-ref-000001",
         serviceKey: "fullColor",
-        schemaVersion: 1,
         caseVersion: 1,
-        diagnosis: {},
-        plannedSnapshot: {},
-        actualWork: {},
-        observedResult: {},
         createdAt: "2026-11-29T12:00:00.000Z",
         consents: [{
           scope: "salon_record", decision: "granted",
@@ -74,6 +69,27 @@ describe("Colorist API client", () => {
       "11111111-1111-4111-8111-111111111111", 51
     )).rejects.toMatchObject({ status: 400, code: "invalid_page_size" });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects history list payloads that include full case details", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({
+        cases: [{
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          tenantId: "11111111-1111-4111-8111-111111111111",
+          clientRef: "client-ref-000001",
+          serviceKey: "fullColor",
+          caseVersion: 1,
+          createdAt: "2026-11-29T12:00:00.000Z",
+          consents: [],
+          diagnosis: { currentLevel: 6 }
+        }],
+        nextCursor: null
+      }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getServiceCaseHistory("11111111-1111-4111-8111-111111111111"))
+      .rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
 
   it("rejects history rows that claim a different tenant", async () => {

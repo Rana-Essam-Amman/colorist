@@ -33,3 +33,13 @@ export interface StoredServiceCase {
     decidedAt: string;
   }[];
 }
+
+export interface ServiceCaseSummary {
+  id: string;
+  tenantId: string;
+  clientRef: string;
+  serviceKey: string;
+  caseVersion: number;
+  createdAt: string;
+  consents: StoredServiceCase["consents"];
+}

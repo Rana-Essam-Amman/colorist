@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
-import type { CreateServiceCaseInput, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
+import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
@@ -81,7 +81,12 @@ function createTestApi(options: {
   );
   const appendConsentEvent = vi.fn(async () => "created" as const);
   const deleteServiceCaseForRetention = vi.fn(async (): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found"> => "deleted");
-  const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
+  const listedCase: ServiceCaseSummary = {
+    id: storedCase.id, tenantId: storedCase.tenantId, clientRef: storedCase.clientRef,
+    serviceKey: storedCase.serviceKey, caseVersion: storedCase.caseVersion,
+    createdAt: storedCase.createdAt, consents: storedCase.consents
+  };
+  const listServiceCases = vi.fn(async () => ({ cases: [listedCase], nextCursor: null as string | null }));
   const listTenantClients = vi.fn(async () => ({
     clients: [{
       clientRef: "client-ref-000001",
@@ -792,7 +797,18 @@ describe("Colorist API boundary", () => {
       headers: { Authorization: "Bearer valid-token" }
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ cases: [storedCase], nextCursor: null });
+    expect(await response.json()).toEqual({
+      cases: [{
+        id: storedCase.id,
+        tenantId: storedCase.tenantId,
+        clientRef: storedCase.clientRef,
+        serviceKey: storedCase.serviceKey,
+        caseVersion: storedCase.caseVersion,
+        createdAt: storedCase.createdAt,
+        consents: storedCase.consents
+      }],
+      nextCursor: null
+    });
     expect(listServiceCases).toHaveBeenCalledWith("principal-1", tenantId, 1, null);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });

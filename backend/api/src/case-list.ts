@@ -1,6 +1,5 @@
 import type { Pool } from "pg";
-import type { CaseConsentDecision, StoredServiceCase } from "./case-contracts.js";
-import { mapStoredCase } from "./case-read.js";
+import type { CaseConsentDecision, ServiceCaseSummary } from "./case-contracts.js";
 import { beginTenantTransaction } from "./tenant-transaction.js";
 
 export interface ServiceCaseCursor {
@@ -8,17 +7,12 @@ export interface ServiceCaseCursor {
   id: string;
 }
 
-interface CaseRow {
+interface CaseSummaryRow {
   id: string;
   tenant_id: string;
   client_ref: string;
   service_key: string;
-  schema_version: number;
   case_version: number;
-  diagnosis: Record<string, unknown>;
-  planned_snapshot: Record<string, unknown>;
-  actual_work: Record<string, unknown>;
-  observed_result: Record<string, unknown>;
   created_at: Date | string;
   created_at_cursor: string;
 }
@@ -43,31 +37,35 @@ export function parseServiceCaseCursor(value: string): ServiceCaseCursor | null 
     const parsedDate = new Date(`${createdAt.slice(0, 23)}Z`);
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(createdAt) ||
         !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString() !== `${createdAt.slice(0, 23)}Z` ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
-      return null;
-    }
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return null;
     return { createdAt, id };
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function encodeCursor(row: CaseRow): string {
+function encodeCursor(row: CaseSummaryRow): string {
   return Buffer.from(`${row.created_at_cursor}|${row.id}`, "utf8").toString("base64url");
 }
 
+function mapServiceCaseSummary(row: CaseSummaryRow, consents: ConsentRow[]): ServiceCaseSummary {
+  return {
+    id: row.id, tenantId: row.tenant_id, clientRef: row.client_ref,
+    serviceKey: row.service_key, caseVersion: row.case_version,
+    createdAt: new Date(row.created_at).toISOString(),
+    consents: consents.map((consent) => ({
+      scope: consent.scope, decision: consent.decision,
+      policyVersion: consent.policy_version, decidedAt: new Date(consent.decided_at).toISOString()
+    }))
+  };
+}
+
+/** Return only fields needed by the history list; details are loaded on demand. */
 export async function listServiceCases(
-  pool: Pool,
-  subject: string,
-  tenantId: string,
-  limit: number,
-  cursor: ServiceCaseCursor | null
-): Promise<{ cases: StoredServiceCase[]; nextCursor: string | null }> {
+  pool: Pool, subject: string, tenantId: string, limit: number, cursor: ServiceCaseCursor | null
+): Promise<{ cases: ServiceCaseSummary[]; nextCursor: string | null }> {
   const client = await beginTenantTransaction(pool, subject, tenantId);
   try {
-    const result = await client.query<CaseRow>(
-      `SELECT id::text, tenant_id::text, client_ref, service_key, schema_version,
-         case_version, diagnosis, planned_snapshot, actual_work, observed_result, created_at,
+    const result = await client.query<CaseSummaryRow>(
+      `SELECT id::text, tenant_id::text, client_ref, service_key, case_version, created_at,
          to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at_cursor
        FROM app.service_cases
        WHERE tenant_id = $1::uuid
@@ -82,7 +80,6 @@ export async function listServiceCases(
       await client.query("COMMIT");
       return { cases: [], nextCursor: null };
     }
-
     const caseIds = pageRows.map((row) => row.id);
     const consentResult = await client.query<ConsentRow>(
       `SELECT DISTINCT ON (case_id, scope)
@@ -98,29 +95,12 @@ export async function listServiceCases(
       current.push(consent);
       byCase.set(consent.case_id, current);
     }
-    const cases = pageRows.map((row) => mapStoredCase(
-      row,
-      (byCase.get(row.id) ?? []).map((consent) => ({
-        scope: consent.scope,
-        decision: consent.decision,
-        policy_version: consent.policy_version,
-        decided_at: consent.decided_at
-      }))
-    ));
+    const cases = pageRows.map((row) => mapServiceCaseSummary(row, byCase.get(row.id) ?? []));
     const lastRow = pageRows[pageRows.length - 1];
     await client.query("COMMIT");
-    return {
-      cases,
-      nextCursor: hasMore && lastRow ? encodeCursor(lastRow) : null
-    };
+    return { cases, nextCursor: hasMore && lastRow ? encodeCursor(lastRow) : null };
   } catch (error) {
-    try {
-      await client.query("ROLLBACK");
-    } catch {
-      // Preserve the original failure.
-    }
+    try { await client.query("ROLLBACK"); } catch { /* Preserve the original failure. */ }
     throw error;
-  } finally {
-    client.release();
-  }
+  } finally { client.release(); }
 }

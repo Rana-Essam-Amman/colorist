@@ -1,5 +1,7 @@
 import { ApiClientError } from "./api-client-error.js";
 import { createClientDirectoryReader } from "./client-directory-api.js";
+import { parseServiceCaseSummary, type ServiceCaseSummary } from "./service-case-summary.js";
+export type { ServiceCaseSummary } from "./service-case-summary.js";
 export { ApiClientError };
 export type { ClientDirectoryPage, ClientSummary } from "./client-directory-contract.js";
 
@@ -55,7 +57,7 @@ export interface StoredServiceCase {
 }
 
 export interface ServiceCasePage {
-  cases: StoredServiceCase[];
+  cases: ServiceCaseSummary[];
   nextCursor: string | null;
 }
 
@@ -159,10 +161,7 @@ function parseServiceCasePage(value: unknown, expectedTenantId: string): Service
       !(value.nextCursor === null || typeof value.nextCursor === "string")) {
     throw new ApiClientError("Invalid API response", 502, "invalid_response");
   }
-  return {
-    cases: value.cases.map((item) => parseStoredServiceCase(item, expectedTenantId)),
-    nextCursor: value.nextCursor
-  };
+  return { cases: value.cases.map((item) => parseServiceCaseSummary(item, expectedTenantId)), nextCursor: value.nextCursor };
 }
 
 function parseRetentionDeletionResult(value: unknown): RetentionDeletionResult {
