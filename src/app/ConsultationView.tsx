@@ -11,7 +11,6 @@ import {
 } from "../domain/diagnosis/client-diagnosis.js";
 import {
   serviceLabels,
-  treatmentLabels,
   ZoneFields
 } from "./ConsultationFields.js";
 
@@ -31,16 +30,6 @@ export default function ConsultationView({
   const patchZone = (zone: HairZone, patch: Partial<ZoneDiagnosis>) => {
     setDiagnosis((current) => ({ ...current, zones: { ...current.zones, [zone]: { ...current.zones[zone], ...patch } } }));
   };
-  const updateTreatment = (treatment: ChemicalTreatment | "") => {
-    setDiagnosis((current) => ({
-      ...current,
-      chemicalHistory: {
-        completeness: treatment === "" || (treatment !== "none" && treatment !== "unknown") ? "incomplete" : treatment === "unknown" ? "unknown" : "complete",
-        entries: treatment === "" || treatment === "none" || treatment === "unknown" ? [] : [{ treatment, occurredAt: null, details: null }]
-      }
-    }));
-  };
-
   return <section className="consultation-page">
     <div className="consultation-intro">
       <span className="eyebrow">استشارة جديدة · تشخيص مهني</span>
