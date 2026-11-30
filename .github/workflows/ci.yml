@@ -115,6 +115,19 @@ jobs:
         run: npm test
       - name: Install Chromium for browser journey tests
         run: npx playwright install --with-deps chromium
+      - name: Use Node.js 24 for real browser/API integration
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Exercise Chromium browser against real API and disposable PostgreSQL
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
+        run: node backend/db/tests/api_browser_integration.mjs
+      - name: Restore Node.js 22 for production build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Browser-level salon workflow tests
         run: npm run test:e2e
       - name: Production build
