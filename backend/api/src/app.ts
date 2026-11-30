@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ApiDependencies } from "./api-types.js";
 import { registerAuthRoutes } from "./auth-routes.js";
 import { registerCaseRoutes } from "./case-routes.js";
+import { registerClientRoutes } from "./client-routes.js";
 import { registerRetentionRoutes } from "./retention-routes.js";
 import { registerLearningGovernanceRoutes } from "./learning-governance-routes.js";
 import { registerLearningQualityReviewRoutes } from "./learning-quality-review-routes.js";
@@ -28,6 +29,7 @@ export function createApi(dependencies: ApiDependencies) {
 
   registerAuthRoutes(app, dependencies);
   registerCaseRoutes(app, dependencies);
+  registerClientRoutes(app, dependencies);
   registerRetentionRoutes(app, dependencies);
   registerLearningGovernanceRoutes(app, dependencies);
   registerLearningQualityReviewRoutes(app, dependencies);
