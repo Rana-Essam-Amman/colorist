@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 
+test.skip(
+  !process.env.COLORIST_E2E_API_URL || !process.env.COLORIST_E2E_ACCESS_TOKEN,
+  "requires the disposable real-API integration harness"
+);
+
 async function completeDiagnosisAndValidateOutcome(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
   await page.locator(".consultation-page").getByLabel("نوع الخدمة").selectOption("fullColor");
