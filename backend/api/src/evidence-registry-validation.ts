@@ -25,6 +25,8 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   return registry.sources.every((source) =>
     source.marketApplicability.length > 0 &&
     uniqueIds(source.marketApplicability) &&
+    source.marketApplicability.every((market) => /^[A-Z0-9-]{2,8}$/.test(market)) &&
+    uniqueIds(source.supersedesSourceIds) &&
     source.supersedesSourceIds.every((id) => sources.has(id)) &&
     ["manufacturer_document", "manufacturer_product_page", "regulatory_primary",
       "official_education", "official_distributor", "retailer", "peer_reviewed_science",
@@ -39,23 +41,31 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
     claim.scope.brand === "Elgon" &&
     claim.executionStatus === "not_executable" &&
     claim.supportingSourceIds.length > 0 &&
+    uniqueIds(claim.supportingSourceIds) &&
     claim.supportingSourceIds.every((id) => sources.has(id)) &&
+    uniqueIds(claim.contradictingSourceIds) &&
     claim.contradictingSourceIds.every((id) => sources.has(id)) &&
     claim.reportAssertions.every((item) => reports.has(item.reportId)) &&
     claim.sourceLocators.length > 0 &&
     claim.sourceLocators.every((locator) => sources.has(locator.sourceId)) &&
+    claim.supportingSourceIds.every((id) => claim.sourceLocators.some((locator) => locator.sourceId === id)) &&
+    uniqueIds(claim.verification.reviewRecordIds) &&
     claim.verification.reviewRecordIds.every((id) => reviews.has(id)) &&
     ["research_candidate", "source_verified", "professional_reviewed",
       "manufacturer_confirmed", "rejected", "superseded"].includes(claim.verification.claimStatus)
   ) && registry.conflicts.every((conflict) =>
     conflict.claimIds.length >= 2 &&
+    uniqueIds(conflict.claimIds) &&
     conflict.claimIds.every((id) => claims.has(id)) &&
+    uniqueIds(conflict.resolutionSourceIds) &&
     conflict.resolutionSourceIds.every((id) => sources.has(id)) &&
     conflict.resolutionPolicy === "no_averaging_no_majority_vote_no_formula_execution" &&
     ["open", "resolved_by_primary_source", "resolved_by_revision", "unresolved",
       "closed_not_applicable"].includes(conflict.status)
   ) && registry.reviewRecords.every((review) =>
+    review.reviewerRef.trim().length > 0 &&
     review.sourceIds.length > 0 &&
+    uniqueIds(review.sourceIds) &&
     review.sourceIds.every((id) => sources.has(id)) &&
     ["professional_review", "manufacturer_confirmation", "regulatory_review"].includes(review.reviewKind) &&
     ["qualified_colorist", "manufacturer_representative", "regulatory_reviewer", "other"]
