@@ -154,7 +154,7 @@ test("salon journey: diagnosis, save, client directory, history and on-demand de
   await expect(page.getByRole("heading", { name: "سجل هذا الملف" })).toBeVisible();
   await page.getByRole("button", { name: "عرض تفاصيل الخدمة" }).click();
   await expect(page.getByRole("heading", { name: "تفاصيل الخدمة المحفوظة" })).toBeVisible();
-  await expect(page.getByDisplayValue("ELGON-TEST-1").first()).toBeVisible();
+  await expect(page.getByText(/المنتج: ELGON-TEST-1/).first()).toBeVisible();
 });
 
 test("uncertain save retry reuses the exact idempotency key and payload", async ({ page }) => {
@@ -178,4 +178,14 @@ test("disabled submission gate never sends a create request", async ({ page }) =
   await completeDiagnosisAndValidateOutcome(page);
   await expect(page.getByRole("button", { name: "حفظ سجل الخدمة" })).toBeDisabled();
   expect(fixture.createRequests).toHaveLength(0);
+});
+
+test("switching salons discards the previous in-memory consultation", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "تشخيص جديد" }).click();
+  await page.getByLabel("نوع الخدمة").selectOption("fullColor");
+  await page.getByLabel("اختيار الصالون").selectOption("33333333-3333-4333-8333-333333333333");
+  await expect(page.getByRole("heading", { name: "مساحة العمل" })).toBeVisible();
+  await page.getByRole("button", { name: "تشخيص جديد" }).click();
+  await expect(page.getByLabel("نوع الخدمة")).toHaveValue("");
 });
