@@ -253,13 +253,12 @@ async function main() {
     await owner.query("DELETE FROM app.case_consent_events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query("DELETE FROM app.case_learning_quality_review_events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query("DELETE FROM app.service_cases WHERE tenant_id = $1::uuid", [tenantId]);
-    await owner.query("DELETE FROM app.tenant_learning_participation_events WHERE tenant_id = $1::uuid", [tenantId]);
-    await owner.query("DELETE FROM app.tenant_jurisdiction_events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query(
       "DELETE FROM app.tenant_memberships WHERE tenant_id = $1::uuid",
       [tenantId]
     );
-    await owner.query("DELETE FROM app.tenants WHERE id = $1::uuid", [tenantId]);
+    // Governance event history is append-only; disposable CI owns its lifecycle.
+    // Keep the tenant anchor row because immutable events may reference it.
     await runtime.end();
     await owner.end();
   }
