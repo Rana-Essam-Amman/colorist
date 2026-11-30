@@ -456,8 +456,8 @@ describe("Colorist API client", () => {
       clients: [{
         clientRef: "client-ref-000001",
         serviceCount: 3,
-        firstServiceAt: "2026-11-20T12:00:00.000000Z",
-        lastServiceAt: "2026-11-29T12:00:00.000000Z"
+        firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+        lastRecordedAt: "2026-11-29T12:00:00.000000Z"
       }],
       nextCursor: null
     };
@@ -480,7 +480,7 @@ describe("Colorist API client", () => {
   it("rejects malformed client directory data and invalid cursors", async () => {
     const malformed = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(JSON.stringify({
-        clients: [{ clientRef: "Client Name", serviceCount: 0, firstServiceAt: "bad", lastServiceAt: "bad" }],
+        clients: [{ clientRef: "Client Name", serviceCount: 0, firstRecordedAt: "bad", lastRecordedAt: "bad" }],
         nextCursor: null
       }), { status: 200 })
     );
