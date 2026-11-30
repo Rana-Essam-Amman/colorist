@@ -90,9 +90,12 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
     addIssue(issues, "allergy_alert_test_required", "allergyAlertTest.status", "blocking",
       "Complete the separate allergy alert test according to the current manufacturer instructions before the service.");
   } else {
-    if (!isValidCalendarDate(allergyTest.performedAt) || !allergyTest.testedProductRef?.trim() || !allergyTest.instructionSourceRef?.trim()) {
+    if (!isValidCalendarDate(allergyTest.performedAt) ||
+        !isValidCalendarDate(allergyTest.observationCompletedAt) ||
+        (allergyTest.performedAt !== null && allergyTest.observationCompletedAt !== null && allergyTest.observationCompletedAt < allergyTest.performedAt) ||
+        !allergyTest.testedProductRef?.trim() || !allergyTest.instructionSourceRef?.trim()) {
       addIssue(issues, "allergy_alert_test_evidence_missing", "allergyAlertTest", "blocking",
-        "Record the test date, exact product tested, and current manufacturer-instruction reference.");
+        "Record the test date, observation-completion date, exact product tested, and current manufacturer-instruction reference.");
     }
     if (!allergyTest.instructionsFollowed) {
       addIssue(issues, "allergy_alert_test_instructions_unconfirmed", "allergyAlertTest.instructionsFollowed", "blocking",
