@@ -27,7 +27,7 @@ const readyDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
-  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", instructionSourceRef: "Elgon current pack instructions, market copy", instructionsFollowed: true },
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", testedProductRef: "Elgon target shade 6/0", instructionSourceRef: "Current Elgon package instructions for target market", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
