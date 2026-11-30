@@ -34,6 +34,7 @@ export default function ServiceOutcomeView({
   diagnosisId,
   api,
   tenant,
+  clientRef,
   submissionEnabled,
   onSubmissionLockChange
 }: {
@@ -41,12 +42,12 @@ export default function ServiceOutcomeView({
   diagnosisId: string;
   api: ServiceCaseWriter;
   tenant: TenantMembership;
+  clientRef: string;
   submissionEnabled: boolean;
   onSubmissionLockChange: (locked: boolean) => void;
 }) {
   const diagnosisAssessment = useMemo(() => assessDiagnosis(diagnosis), [diagnosis]);
   const service = diagnosis.service ?? "fullColor";
-  const [subjectRef, setSubjectRef] = useState("");
   const [planId, setPlanId] = useState("");
   const [planVersion, setPlanVersion] = useState("");
   const [sourceRuleIds, setSourceRuleIds] = useState("");
@@ -132,7 +133,7 @@ export default function ServiceOutcomeView({
       return technicalLabelPattern.test(productCode) && /\d/.test(productCode) &&
         (!developerLabel || (technicalLabelPattern.test(developerLabel) && /\d/.test(developerLabel)));
     });
-    if (!opaqueReferencePattern.test(subjectRef) || !opaqueReferencePattern.test(recordedBy) ||
+    if (!opaqueReferencePattern.test(clientRef) || !opaqueReferencePattern.test(recordedBy) ||
         !opaqueReferencePattern.test(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
         sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
         !validZoneCodes) {
@@ -146,7 +147,7 @@ export default function ServiceOutcomeView({
       recordId: crypto.randomUUID(),
       createdAt: now,
       service,
-      subjectRef,
+      subjectRef: clientRef,
       recordedBy,
       diagnosisId,
       planId,
@@ -228,7 +229,7 @@ export default function ServiceOutcomeView({
             <label>نوع الخدمة<input readOnly value={diagnosis.service ? serviceLabels[diagnosis.service] : "لم تُحدد في التشخيص"} /></label>
             <label>مرجع التشخيص<input readOnly value={diagnosisId} /></label>
             <label>حالة التشخيص<input readOnly value={diagnosisAssessment.status === "ready_for_professional_review" ? "مكتمل للمراجعة المهنية" : diagnosisAssessment.status === "hold_for_professional_assessment" ? "موقوف — يحتاج تقييماً مهنياً" : "غير مكتمل"} /></label>
-            <label>مرجع الزبون المستعار<input value={subjectRef} onChange={(event) => setSubjectRef(event.target.value)} placeholder="معرّف غير كاشف للهوية" /></label>
+            <label>مرجع الزبون المستعار<input readOnly value={clientRef} /></label>
             <label>مرجع الموظفة المستعار<input value={recordedBy} onChange={(event) => setRecordedBy(event.target.value)} placeholder="معرّف موظفة غير كاشف للهوية" /></label>
             <label>معرّف الخطة<input value={planId} onChange={(event) => setPlanId(event.target.value)} /></label>
             <label>إصدار الخطة<input value={planVersion} onChange={(event) => setPlanVersion(event.target.value)} placeholder="مثال: plan-v1" /></label>
