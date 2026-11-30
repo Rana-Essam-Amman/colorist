@@ -9,7 +9,20 @@ const memberships = [
   { tenantId: "33333333-3333-4333-8333-333333333333", tenantName: "Second E2E Salon", role: "owner" as const }
 ];
 const user = { subject: "e2e-subject", memberships };
-const api = createColoristApiClient(window.location.origin, async () => "e2e-only-token");
+declare global {
+  interface Window {
+    __COLORIST_E2E__?: {
+      apiBaseUrl: string;
+      accessToken: string;
+    };
+  }
+}
+
+const e2eConfig = window.__COLORIST_E2E__;
+const api = createColoristApiClient(
+  e2eConfig?.apiBaseUrl ?? window.location.origin,
+  async () => e2eConfig?.accessToken ?? "e2e-only-token"
+);
 const submissionEnabled = new URLSearchParams(window.location.search).get("submission") !== "off";
 
 function WorkflowHarness() {
