@@ -184,12 +184,10 @@ async function assertDeletedState(caseId, expectedReceiptCount) {
     "SELECT " +
     "(SELECT count(*)::int FROM app.service_cases WHERE tenant_id = $1::uuid AND id = $2::uuid) AS cases, " +
     "(SELECT count(*)::int FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid AND case_id = $2::uuid) AS receipts, " +
-    "(SELECT count(*)::int FROM learning.contributions contribution " +
-    " JOIN audit.ingestion_receipts receipt ON receipt.contribution_id = contribution.id " +
-    " WHERE receipt.tenant_id = $1::uuid AND receipt.case_id = $2::uuid) AS contributions, " +
+    "(SELECT count(*)::int FROM learning.contributions WHERE catalog_version = $4) AS contributions, " +
     "(SELECT count(*)::int FROM audit.retention_tombstones " +
     " WHERE tenant_id = $1::uuid AND case_key_hash = $3) AS tombstones",
-    [tenantId, caseId, hash("case-create-" + caseId)]
+    [tenantId, caseId, hash("case-create-" + caseId), catalogVersion]
   );
   assert.equal(state.rows[0]?.cases, 0);
   assert.equal(state.rows[0]?.receipts, expectedReceiptCount);
@@ -246,9 +244,16 @@ async function main() {
     process.stdout.write("PASS: retention deletion and learning ingestion serialize in both orders\n");
   } finally {
     await owner.query(
-      "DELETE FROM audit.retention_tombstones WHERE tenant_id = $1::uuid",
-      [tenantId]
+      "DELETE FROM learning.contributions WHERE catalog_version = $1",
+      [catalogVersion]
     );
+    await owner.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM audit.retention_tombstones WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM app.case_consent_events WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM app.case_learning_quality_review_events WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM app.service_cases WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM app.tenant_learning_participation_events WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM app.tenant_jurisdiction_events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query(
       "DELETE FROM app.tenant_memberships WHERE tenant_id = $1::uuid",
       [tenantId]
