@@ -80,11 +80,6 @@ jobs:
           COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
           COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
         run: node backend/db/tests/retention_concurrency.mjs
-      - name: Verify learning ingestion and consent revocation concurrency
-        env:
-          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
-          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
-        run: node backend/db/tests/learning_ingestion_concurrency.mjs
       - name: Build deployable Neon Function bundle
         run: npm run api:build
       - name: Publish deployable Neon Function bundle
@@ -103,3 +98,8 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Verify learning ingestion and consent revocation concurrency
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
+        run: node backend/db/tests/learning_ingestion_concurrency.mjs
