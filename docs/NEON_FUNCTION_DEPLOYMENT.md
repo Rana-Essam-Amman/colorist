@@ -8,18 +8,18 @@ The current `main` source contains tenant-scoped service-case creation and histo
 
 All data-changing capabilities remain server-gated. In `backend/api/src/index.ts`, case storage requires both `COLORIST_CASES_ENABLED=true` and a valid `COLORIST_CONSENT_POLICY_VERSION`; retention deletion, learning governance, quality review, and ingestion have separate gates. Quality review and ingestion also require valid server-only policy versions. Missing gates resolve to disabled. The deployment workflow intentionally sets neither policy versions nor feature gates.
 
-### Last verified live-state snapshot
+### Latest read-only live-state snapshot
 
-Read-only inspection on 2026-11-30 established:
+Rechecked on 2026-11-30 after PR #69 merged:
 
-- GitHub `main` source SHA: `c3c04f6142bb7eb94d9a202dae6fe47b20a2329d`.
-- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05Z`, runtime `nodejs24`.
-- PR #58, which introduced trusted learning ingestion in source, merged at `2026-11-29T23:15:12Z`. The active deployment predates that merge; therefore it must not be treated as containing the PR #58 ingestion route.
-- At the time of that read-only inspection, the live `audit.schema_migrations` ledger contained only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0008` were not recorded as applied; migration 0009 had not yet been introduced into source.
-- The Neon Function environment metadata lists `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables are listed.
-- The live database contains the base tables created by migration 0001. Their presence does not prove that later migrations have been applied. Source now contains migrations 0004–0009: idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, trusted-ingestion functions/triggers, and the forward retention/ingestion serialization fix. The last live ledger snapshot predates migration 0009 and must be rechecked before any operational change.
+- GitHub `main` source SHA: `2fd209df900c27ffbf41837f608c509157bafd07`.
+- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05.827702Z`, runtime `nodejs24`. This deployment predates PR #58 and PR #69; it must not be treated as containing trusted learning ingestion or migration 0009 behavior.
+- The active function environment metadata lists only `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables are listed.
+- A direct read-only query of `audit.schema_migrations` returned only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0009` are not recorded as applied.
+- The database contains the base tables created by migration 0001. Their presence does not prove that later migrations have been applied. Source contains migrations 0004–0009: idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, trusted-ingestion functions/triggers, and the forward retention/ingestion serialization fix.
+- The Neon deployment metadata inspected here does not expose the deployed source SHA. Do not infer source provenance from deployment ID alone.
 
-This snapshot is evidence about the state observed at that time, not a permanent assertion. Re-run the read-only checks and replace this section after any approved migration or deployment. Do not infer a deployed source SHA from a deployment ID; the Neon deployment metadata inspected here does not expose one.
+This snapshot is evidence about the state observed at that time, not a permanent assertion. Re-run the read-only checks after any approved migration or deployment. No live migration, deployment, environment change, or feature-gate activation was performed during this inspection.
 
 ## Release controls
 
