@@ -85,10 +85,10 @@ BEGIN
   SELECT count(*) INTO v_request_count FROM app.formula_requests;
   SELECT count(*) INTO v_membership_count FROM app.tenant_memberships;
   SELECT count(*) INTO v_tenant_count FROM app.tenants;
-  IF v_lock_count <> 1 OR v_request_count <> 1
+  IF v_lock_count <> 1 OR v_request_count <> 2
      OR v_membership_count <> 1 OR v_tenant_count <> 1 THEN
     RAISE EXCEPTION
-      'formula RLS visibility mismatch: locks %, requests %, memberships %, tenants %, subject %, tenant %',
+      'formula RLS visibility mismatch: expected one active lock and two owned request envelopes; got locks %, requests %, memberships %, tenants %, subject %, tenant %',
       v_lock_count, v_request_count, v_membership_count, v_tenant_count,
       current_setting('app.user_subject', true), current_setting('app.tenant_id', true);
   END IF;
