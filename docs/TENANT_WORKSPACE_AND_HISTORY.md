@@ -18,6 +18,8 @@ The clients screen calls `GET /v1/tenants/{tenantId}/clients` and displays only 
 
 Client references are pseudonymous, not anonymous. Staff must use random/opaque references and must not encode names, contact details, or other identity clues. A full client profile, editable metadata, contact details, photo history, and client-level consent workflow are deliberately out of scope for this read-only slice and require a separately reviewed privacy/data-retention design.
 
+Selecting **عرض سجل الخدمات** from a client directory entry opens a client-scoped history view. `GET /v1/tenants/{tenantId}/clients/{clientRef}/cases` filters the minimized case summary projection by the exact pseudonymous reference inside the tenant transaction. The matching detail route also checks `clientRef` against the requested case and returns the same 404 for mismatches. The UI loads details only after the user opens a history row, uses the existing structured detail renderer, and does not persist records in browser storage. Returning to the directory discards the selected client's history state.
+
 ## Fail-closed behavior
 
 - Missing or invalid authentication blocks workspace entry.
