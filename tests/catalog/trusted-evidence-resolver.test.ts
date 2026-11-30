@@ -37,12 +37,16 @@ describe("trusted evidence resolver", () => {
 
   it("fails closed if a registry claim is made executable or loses source traceability", () => {
     const invalid = structuredClone(initialRegistry);
-    invalid.claims[0].executionStatus = "executable";
+    const invalidClaim = invalid.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
+    if (!invalidClaim) throw new Error("Expected seeded claim is missing");
+    invalidClaim.executionStatus = "executable";
     expect(resolveEvidenceClaim("CLM-MODA-ROOTS-TIME", context, invalid).status)
       .toBe("INVALID_REGISTRY");
 
     const missingSource = structuredClone(initialRegistry);
-    missingSource.claims[0].supportingSourceIds = ["SRC-MISSING"];
+    const missingSourceClaim = missingSource.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
+    if (!missingSourceClaim) throw new Error("Expected seeded claim is missing");
+    missingSourceClaim.supportingSourceIds = ["SRC-MISSING"];
     expect(resolveEvidenceClaim("CLM-MODA-ROOTS-TIME", context, missingSource).status)
       .toBe("INVALID_REGISTRY");
   });
@@ -91,7 +95,7 @@ describe("trusted evidence resolver", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
-  it("rejects approvals dated after the server assessment date", () => {
+  it("rejects approvals later than the server assessment timestamp", () => {
     const approved = structuredClone(initialRegistry);
     const claim = approved.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
     if (!claim) throw new Error("Expected seeded evidence fixture is missing");
@@ -102,8 +106,10 @@ describe("trusted evidence resolver", () => {
     claim.verification.exactnessStatus = "exact_text_match";
     claim.verification.professionalStatus = "reviewed";
     claim.verification.reviewRecordIds = ["REV-FUTURE"];
-    approved.sources[0].revisionStatus = "identified";
-    approved.sources[0].revisionLabel = "Controlled manufacturer revision";
+    const source = approved.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
+    if (!source) throw new Error("Expected seeded source is missing");
+    source.revisionStatus = "identified";
+    source.revisionLabel = "Controlled manufacturer revision";
     approved.reviewRecords.push({
       reviewRecordId: "REV-FUTURE",
       reviewKind: "professional_review",
