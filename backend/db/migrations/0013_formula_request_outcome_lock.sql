@@ -246,8 +246,7 @@ BEGIN
 
   SELECT requested_by_user_subject INTO v_requester
   FROM app.formula_requests
-  WHERE tenant_id = p_tenant_id AND id = p_formula_request_id
-  FOR UPDATE;
+  WHERE tenant_id = p_tenant_id AND id = p_formula_request_id;
 
   IF NOT FOUND THEN
     RETURN 'not_found';
@@ -261,6 +260,15 @@ BEGIN
     END IF;
   END IF;
 
+  -- Serialize outcome recording with request creation using the same per-stylist
+  -- transaction advisory lock. This avoids granting UPDATE solely for row locks.
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended(
+      p_tenant_id::text || ':formula-request-stylist:' || v_requester,
+      0
+    )
+  );
+
   IF EXISTS (
     SELECT 1 FROM app.formula_request_outcomes
     WHERE tenant_id = p_tenant_id AND formula_request_id = p_formula_request_id
@@ -272,8 +280,7 @@ BEGIN
   FROM app.formula_request_locks
   WHERE tenant_id = p_tenant_id
     AND requested_by_user_subject = v_requester
-    AND formula_request_id = p_formula_request_id
-  FOR UPDATE;
+    AND formula_request_id = p_formula_request_id;
 
   IF NOT FOUND THEN
     RETURN 'not_found';
