@@ -74,7 +74,6 @@ export default function ServiceOutcomeView({
   const canSubmit = submissionEnabled && canCreateCase;
 
   useEffect(() => {
-    setSubjectRef("");
     setPlanId("");
     setPlanVersion("");
     setSourceRuleIds("");
