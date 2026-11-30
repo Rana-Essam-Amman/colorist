@@ -108,11 +108,22 @@ async function main() {
     await waitForBlockedDeletes(pids);
     await blocker.query("COMMIT");
 
-    const results = await Promise.all(calls);
-    const statuses = results.map(result => result.rows[0]?.status).sort();
-    assert.deepEqual(statuses, ["already_deleted", "deleted"]);
+    // The first completed function call still holds the case advisory lock
+    // until its transaction commits. Commit that winner before awaiting the
+    // second call, otherwise both sessions deadlock at the test harness level.
+    const firstCompleted = await Promise.race(
+      calls.map((call, index) => call.then(result => ({ index, result })))
+    );
+    await clients[firstCompleted.index].query("COMMIT");
+    const secondIndex = firstCompleted.index === 0 ? 1 : 0;
+    const secondResult = await calls[secondIndex];
+    await clients[secondIndex].query("COMMIT");
 
-    for (const client of clients) await client.query("COMMIT");
+    const statuses = [
+      firstCompleted.result.rows[0]?.status,
+      secondResult.rows[0]?.status
+    ].sort();
+    assert.deepEqual(statuses, ["already_deleted", "deleted"]);
 
     const state = await owner.query(
       `SELECT
