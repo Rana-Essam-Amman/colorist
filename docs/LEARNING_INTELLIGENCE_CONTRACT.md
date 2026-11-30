@@ -157,18 +157,27 @@ Existing literal boundaries remain:
 
 ## 9. Architecture and release prerequisites
 
-This contract does not select or provision a backend. Before any real persistence or cross-salon ingestion:
+This contract does not itself authorize a production release. The backend has been selected and provisioned as Neon Postgres with Neon Managed Auth. The current source implements server-derived identity and tenant membership, forced PostgreSQL RLS, versioned consent and revocation, retention deletion, minimized server-only trusted learning ingestion, idempotency, and withdrawal propagation. CI exercises these boundaries against disposable PostgreSQL with synthetic identities and data.
 
-- complete a threat model and data-flow review;
-- choose identity, tenant isolation, database, hosting region, and backup/retention approach after cost, security, free-tier, and jurisdiction review;
-- implement server-derived tenant identity and server-side row authorization;
-- implement versioned consent and revocation with audit events;
-- implement server-only allow-listed ingestion and duplicate/replay protection;
-- implement export, deletion, retention, incident response, and access audit;
-- test cross-tenant isolation and inference/differencing resistance;
-- obtain qualified privacy/legal review for each enabled jurisdiction.
+### Current learning contribution v1 capability boundary
 
-Until those controls are implemented and explicitly approved, the current PWA remains a prototype with no persistent client records and no global learning ingestion.
+The current trusted contribution is intentionally coarse. Its allow-listed feature set is limited to jurisdiction, service key, catalog version, starting-level band, observed calendar month, professional target-result category, and zone-evenness category; the database also records an accepted quality band and contribution version. It does **not** retain exact shade codes, formula ingredients, product quantities, developer strength, processing time, stylist identity, client identity, photos, or raw case payloads.
+
+Consequently, a future aggregate reader over contribution v1 can support only descriptive cohort summaries over those retained dimensions. It cannot validly learn which exact shade/formula/developer produced a result, and it must never present shade-specific or formula-specific recommendations from this dataset. Any richer technical learning requires a separately versioned feature schema, explicit purpose-specific consent, salon/IP and privacy review, minimum-cohort and differencing analysis, professional governance, and independent validation before implementation or release.
+
+**Source implementation is not production activation.** The last read-only live snapshot (2026-11-30) recorded only migrations 0001–0003; migrations 0004–0011 have not been verified as applied to live Neon. The recorded Neon Function deployment predates the later case, consent, retention, learning-ingestion, client-history, and JWT changes. Production trusted origins, real Managed Auth tenant authorization, live deletion/retention behavior, and policy approvals have not been verified. All production data and learning gates remain closed by default.
+
+Before enabling real persistence or cross-salon ingestion:
+
+- review and explicitly authorize the live migrations and deploy the matching Function;
+- configure the exact production frontend trusted origin;
+- verify real Managed Auth tokens, active/revoked membership, cross-tenant denial, and transaction-context cleanup against the deployed service;
+- approve jurisdiction-specific privacy/legal basis, consent wording, retention/tombstone policy, and professional quality governance;
+- complete backup/restore, deletion, incident-response, access-audit, and operational monitoring reviews;
+- test inference/differencing resistance for any future aggregate query surface;
+- obtain explicit release approval for each gate.
+
+Until those production conditions are completed, the PWA has no enabled production case persistence and no production global learning ingestion. Aggregate-only insight retrieval is not yet implemented.
 
 ## 10. Acceptance criteria for the first real intelligence release
 
@@ -187,7 +196,7 @@ Until those controls are implemented and explicitly approved, the current PWA re
 
 Every descriptive cohort is scoped to an exact approved jurisdiction code in addition to service, catalog version, and starting-level band. The trusted eligibility evaluator is documented in `docs/TRUSTED_LEARNING_ELIGIBILITY.md`. It requires server-sourced salon participation, current case-scoped client consent, jurisdiction approval, staff governance approval, catalog approval, and professional quality review. A later opt-in never backfills an older case; current denial or revocation excludes it.
 
-The evaluator and domain adapter do not constitute a server ingestion boundary. Database-backed authorization, ingestion receipts, contribution persistence, withdrawal propagation, and aggregate-only retrieval remain unimplemented and gated. No production learning is active.
+The evaluator and domain adapter are now connected to a server ingestion boundary in source. Database-backed authorization, ingestion receipts, minimized contribution persistence, and transactional withdrawal propagation are implemented and exercised in disposable-database CI; they remain unavailable operationally until the matching live migrations, Function deployment, policy versions, and release gates are approved and verified. Aggregate-only retrieval remains unimplemented. No production learning is active.
 
 
 Initial contribution time is minimized to a calendar-month bucket; exact observation timestamps are not part of the learning contribution or insight period range.
