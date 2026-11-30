@@ -68,7 +68,7 @@ async function seed() {
   await owner.query(
     "INSERT INTO app.learning_jurisdiction_approval_events " +
     "(jurisdiction_code, decision, approval_version, approval_reference, effective_at) " +
-    "VALUES ('JO', 'approved', $1, $2, '2026-11-01T00:00:00Z')",
+    "VALUES ('QX', 'approved', $1, $2, '2026-11-01T00:00:00Z')",
     ["jo-" + tenantId, approvalReference + ":jo"]
   );
   await owner.query(
@@ -92,7 +92,7 @@ async function seed() {
     );
     assert.equal(participation.rows[0]?.status, "created");
     const jurisdiction = await governance.query(
-      "SELECT app.record_tenant_learning_jurisdiction($1::uuid, 'JO', $2, $3) AS status",
+      "SELECT app.record_tenant_learning_jurisdiction($1::uuid, 'QX', $2, $3) AS status",
       [tenantId, "jurisdiction-" + tenantId + "-0001", fingerprint]
     );
     assert.equal(jurisdiction.rows[0]?.status, "created");
@@ -187,7 +187,7 @@ async function runRace(item) {
       "SELECT app.ingest_case_learning_contribution(" +
       "$1::uuid, $2::uuid, $3::jsonb, $4, $5, $6) AS status",
       [tenantId, item.id, JSON.stringify({
-        jurisdictionCode: "JO",
+        jurisdictionCode: "QX",
         serviceKey: "fullColor",
         catalogVersion,
         startingLevelBand: "4-6",
@@ -270,35 +270,8 @@ async function runRace(item) {
   }
 }
 
-async function cleanup() {
-  await owner.query(
-    "DELETE FROM learning.contributions WHERE id IN (" +
-    "SELECT contribution_id FROM audit.ingestion_receipts " +
-    "WHERE tenant_id = $1::uuid AND contribution_id IS NOT NULL)",
-    [tenantId]
-  );
-  await owner.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM audit.events WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.case_consent_events WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.case_learning_quality_review_events WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.service_cases WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.tenant_learning_participation_events WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.tenant_jurisdiction_events WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.tenant_memberships WHERE tenant_id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.tenants WHERE id = $1::uuid", [tenantId]);
-  await owner.query(
-    "DELETE FROM app.learning_jurisdiction_approval_events WHERE approval_reference = $1",
-    [approvalReference + ":jo"]
-  );
-  await owner.query(
-    "DELETE FROM app.learning_staff_governance_approval_events WHERE approval_reference = $1",
-    [approvalReference + ":staff"]
-  );
-  await owner.query(
-    "DELETE FROM app.learning_catalog_approval_events WHERE approval_reference = $1",
-    [approvalReference + ":catalog"]
-  );
-}
+// This harness uses immutable operator/governance histories. Its generated fixtures
+// intentionally remain in the disposable CI database, which is destroyed with the job.
 
 async function main() {
   try {
@@ -306,7 +279,6 @@ async function main() {
     for (const item of cases) await runRace(item);
     process.stdout.write("PASS: ingestion and consent revocation serialize in both transaction orders\n");
   } finally {
-    await cleanup();
     await runtime.end();
     await owner.end();
   }
