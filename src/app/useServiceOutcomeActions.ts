@@ -3,11 +3,8 @@ import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import type { ServiceOutcomeAssessment, ServiceOutcomeRecord } from "../domain/outcomes/service-outcome.js";
 import type { StoredServiceCase, TenantMembership, createColoristApiClient } from "../lib/api/client.js";
 import { validateServiceOutcomeDraft } from "./service-outcome-validation.js";
-import {
-  createPendingServiceOutcomeSubmission,
-  persistServiceOutcome,
-  type PendingServiceOutcomeSubmission
-} from "./service-outcome-persistence.js";
+import type { PendingServiceOutcomeSubmission } from "./service-outcome-persistence.js";
+import { submitServiceOutcomeAction } from "./service-outcome-actions.js";
 import { useServiceOutcomeDraft } from "./useServiceOutcomeDraft.js";
 
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
@@ -69,31 +66,13 @@ export function useServiceOutcomeActions(input: {
     setValidatedRecord(result.record);
   };
 
-  const submitRecord = async () => {
-    if (!validatedRecord || !canSubmit || submissionStatus === "submitting" || submissionStatus === "saved") return;
-    const pending = pendingSubmission ?? createPendingServiceOutcomeSubmission(validatedRecord, input.diagnosis);
-    setPendingSubmission(pending);
-    input.onSubmissionLockChange(true);
-    setSubmissionStatus("submitting");
-    setSubmissionMessage("");
-    const result = await persistServiceOutcome({
-      api: input.api, tenant: input.tenant, diagnosis: input.diagnosis,
-      record: validatedRecord, pending
-    });
-    if (result.status === "saved") {
-      setSavedCase(result.record);
-      setSubmissionStatus("saved");
-      setSubmissionMessage("تم حفظ سجل الخدمة في مساحة الصالون. لم يتم إرسال الحالة إلى التعلّم العالمي.");
-      input.onSubmissionLockChange(false);
-      return;
-    }
-    setSubmissionStatus("error");
-    setSubmissionMessage(result.message);
-    if (result.clearPending) {
-      setPendingSubmission(null);
-      input.onSubmissionLockChange(false);
-    }
-  };
+  const submitRecord = async () => submitServiceOutcomeAction({
+    record: validatedRecord, pending: pendingSubmission, canSubmit, status: submissionStatus,
+    diagnosis: input.diagnosis, api: input.api, tenant: input.tenant,
+    onLockChange: input.onSubmissionLockChange, onPendingChange: setPendingSubmission,
+    onStatusChange: setSubmissionStatus, onMessageChange: setSubmissionMessage,
+    onSavedCaseChange: setSavedCase
+  });
 
   const unlockForEditing = () => {
     setValidatedRecord(null);
