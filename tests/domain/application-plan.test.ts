@@ -80,16 +80,19 @@ describe("application plan contract", () => {
     expect(assessApplicationPlan(plan).status).toBe("reviewed_plan");
   });
 
-  it("rejects invalid professional review timestamps", () => {
-    const plan = validPlan();
-    plan.review = {
-      status: "professionallyReviewed",
-      reviewerId: "stylist-001",
-      reviewedAt: "not-a-timestamp",
-      sourceRuleIds: ["elgon-rule-001"]
-    };
-    expect(assessApplicationPlan(plan).issues.map((issue) => issue.code)).toContain("review_timestamp_invalid");
-  });
+  it.each(["not-a-timestamp", "2026-11-30", "2026-02-31T12:00:00.000Z"])(
+    "rejects invalid or incomplete professional review timestamp %s",
+    (reviewedAt) => {
+      const plan = validPlan();
+      plan.review = {
+        status: "professionallyReviewed",
+        reviewerId: "stylist-001",
+        reviewedAt,
+        sourceRuleIds: ["elgon-rule-001"]
+      };
+      expect(assessApplicationPlan(plan).issues.map((issue) => issue.code)).toContain("review_timestamp_invalid");
+    }
+  );
 
   it("rejects blank source-rule references on reviewed plans", () => {
     const plan = validPlan();
