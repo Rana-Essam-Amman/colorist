@@ -56,6 +56,6 @@ COMMENT ON TABLE app.tenant_catalog_contexts IS
 COMMENT ON COLUMN app.tenant_catalog_contexts.mapping_basis IS
   'Evidence class for market applicability. project_owner_attestation is not manufacturer or regulatory confirmation.';
 COMMENT ON COLUMN app.tenant_catalog_contexts.mapping_reference IS
-  'Immutable reference to the operator-reviewed attestation or external confirmation record.';
+  'Reference to the operator-reviewed attestation or external confirmation record.';
 COMMENT ON COLUMN app.tenant_catalog_contexts.recorded_by IS
   'Operator audit label; this field is not a credential and is not accepted from API requests.';
