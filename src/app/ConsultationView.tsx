@@ -12,8 +12,7 @@ import {
 import {
   serviceLabels,
   treatmentLabels,
-  ZoneFields,
-  createEmptyDiagnosis
+  ZoneFields
 } from "./ConsultationFields.js";
 
 export { createEmptyDiagnosis } from "./ConsultationFields.js";
