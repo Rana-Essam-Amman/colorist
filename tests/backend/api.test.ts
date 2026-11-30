@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
+import type { EvidenceScopeReadiness } from "../../backend/api/src/evidence-scope-readiness.js";
+import type { TenantCatalogContext } from "../../backend/api/src/tenant-catalog-context-read.js";
 import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
@@ -80,9 +82,9 @@ function createTestApi(options: {
     _subject: string, requestedTenantId: string
   ) => requestedTenantId === tenantId ? tenantCatalogContext : null);
   const resolveEvidenceScopeReadiness = vi.fn(async (
-    catalogContext: typeof tenantCatalogContext | null,
+    catalogContext: TenantCatalogContext | null,
     _asOfDateTime: string
-  ) => ({
+  ): Promise<EvidenceScopeReadiness> => ({
     status: catalogContext?.mappingBasis === "project_owner_attestation"
       ? "mapping_confirmation_required" as const
       : "unavailable" as const,
