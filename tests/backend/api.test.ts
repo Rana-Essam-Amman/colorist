@@ -79,6 +79,24 @@ function createTestApi(options: {
   const resolveTenantCatalogContext = vi.fn(async (
     _subject: string, requestedTenantId: string
   ) => requestedTenantId === tenantId ? tenantCatalogContext : null);
+  const resolveEvidenceScopeReadiness = vi.fn(async (
+    catalogContext: typeof tenantCatalogContext | null,
+    _asOfDateTime: string
+  ) => ({
+    status: catalogContext?.mappingBasis === "project_owner_attestation"
+      ? "mapping_confirmation_required" as const
+      : "unavailable" as const,
+    market: catalogContext?.marketCode ?? null,
+    productLine: catalogContext ? "Moda&Styling" : null,
+    mappingBasis: catalogContext?.mappingBasis ?? null,
+    evaluatedClaimCount: 0,
+    verifiedClaimCount: 0,
+    blockedClaimCount: 0,
+    reviewerIdentityUnverifiedCount: 0,
+    diagnosisClaimMapping: "not_configured" as const,
+    formulaGenerationAllowed: false as const,
+    chemicalExecutionAllowed: false as const
+  }));
   const createServiceCase = vi.fn(async (
     _subject: string,
     _tenantId: string,
@@ -148,6 +166,7 @@ function createTestApi(options: {
     resolveMemberships,
     resolveTenantMembership,
     resolveTenantCatalogContext,
+    resolveEvidenceScopeReadiness,
     createServiceCase,
     getServiceCase,
     listServiceCases,
@@ -186,7 +205,7 @@ function createTestApi(options: {
 
   return {
     app, resolveMemberships, resolveTenantMembership, resolveTenantCatalogContext,
-    createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
+    resolveEvidenceScopeReadiness, createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview, ingestServiceCase
@@ -1447,7 +1466,8 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(response.status).toBe(200);
     const result = await response.json();
     expect(result.assessmentDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(result.evidenceResolution).toBe("unavailable");
+    expect(result.evidenceResolution.status).toBe("mapping_confirmation_required");
+    expect(result.evidenceResolution.diagnosisClaimMapping).toBe("not_configured");
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
     expect(result.decision.chemicalExecutionAllowed).toBe(false);
@@ -1456,7 +1476,9 @@ describe("trusted diagnosis decision API boundary", () => {
 
   it.each([
     { diagnosis, evidenceStatus: "verified" },
-    { diagnosis, asOfDate: "2026-06-10" }
+    { diagnosis, asOfDate: "2026-06-10" },
+    { diagnosis, claimIds: ["CLM-MODA-ROOTS-TIME"] },
+    { diagnosis, market: "IT", productLine: "Moda&Styling" }
   ])("rejects client-supplied trust metadata", async (body) => {
     const { app } = createTestApi();
     const response = await app.request(request(body));
