@@ -67,6 +67,34 @@ INSERT INTO app.evidence_reviewer_credential_events (
   ('81000000-0000-4000-8000-000000000005', 'revoked', 'issuer_direct', 'credential-revocation:credential-revoked-001', statement_timestamp() - interval '1 day');
 
 DO $block$
+BEGIN
+  BEGIN
+    INSERT INTO app.evidence_reviewer_identities (
+      reviewer_ref, identity_issuer, identity_subject_ref
+    ) VALUES (
+      'reviewer:pii-rejected-001', 'https://identity.example', 'person@example.com'
+    );
+    RAISE EXCEPTION 'raw personal identity reference unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO app.evidence_reviewer_credentials (
+      reviewer_ref, reviewer_role, credential_issuer, credential_reference,
+      market_codes, product_line_ids, valid_from
+    ) VALUES (
+      'reviewer:qualified-001', 'qualified_colorist', 'National Colorist Registry',
+      '123456789', ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp()
+    );
+    RAISE EXCEPTION 'raw credential number unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+END;
+$block$;
+
+DO $block$
 DECLARE
   table_name text;
   rls_enabled boolean;
