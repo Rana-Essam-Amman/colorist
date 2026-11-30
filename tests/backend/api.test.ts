@@ -1463,7 +1463,7 @@ describe("trusted diagnosis decision API boundary", () => {
   );
 
   it("uses server-owned date and unresolved evidence; it never grants formula or chemical execution", async () => {
-    const { app } = createTestApi();
+    const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
     const response = await app.request(request({ diagnosis }));
     expect(response.status).toBe(200);
     const result = await response.json();
@@ -1472,10 +1472,39 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(result.evidenceResolution.diagnosisClaimMapping).toBe("not_configured");
     expect(result.evidenceResolution.market).toBe("JO");
     expect(result.evidenceResolution.mappingBasis).toBe("project_owner_attestation");
+    expect(resolveTenantCatalogContext).toHaveBeenCalledWith("principal-1", tenantId);
+    expect(resolveEvidenceScopeReadiness).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId, marketCode: "JO" }),
+      expect.stringMatching(/^\\d{4}-\\d{2}-\\d{2}T.*Z$/)
+    );
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
     expect(result.decision.chemicalExecutionAllowed).toBe(false);
     expect(result.persisted).toBe(false);
+  });
+
+  it("does not promote product-line scope readiness into diagnosis-specific verification", async () => {
+    const { app, resolveEvidenceScopeReadiness } = createTestApi();
+    resolveEvidenceScopeReadiness.mockResolvedValueOnce({
+      status: "scope_verified",
+      market: "IT",
+      productLine: "Moda&Styling",
+      mappingBasis: "manufacturer_confirmation",
+      evaluatedClaimCount: 15,
+      verifiedClaimCount: 15,
+      blockedClaimCount: 0,
+      reviewerIdentityUnverifiedCount: 0,
+      diagnosisClaimMapping: "not_configured",
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    const response = await app.request(request({ diagnosis }));
+    const result = await response.json();
+
+    expect(result.evidenceResolution.status).toBe("scope_verified");
+    expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.decision.formulaGenerationAllowed).toBe(false);
+    expect(result.decision.chemicalExecutionAllowed).toBe(false);
   });
 
   it.each([
