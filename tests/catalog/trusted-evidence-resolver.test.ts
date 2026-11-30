@@ -5,7 +5,7 @@ import { resolveEvidenceClaim } from "../../backend/api/src/evidence-resolver.js
 const context = {
   market: "IT",
   productLine: "Moda&Styling",
-  asOfDate: "2026-11-30"
+  asOfDateTime: "2026-11-30T12:00:00.000Z"
 };
 
 describe("trusted evidence resolver", () => {
@@ -110,7 +110,7 @@ describe("trusted evidence resolver", () => {
       reviewerRef: "reviewer-opaque-02",
       reviewerRole: "qualified_colorist",
       decision: "approved",
-      reviewedAt: "2026-12-01T10:00:00.000Z",
+      reviewedAt: "2026-11-30T12:00:00.001Z",
       scope: "Elgon Moda&Styling IT",
       sourceIds: ["SRC-ELGON-MODA-ITALY-PDF"]
     });
