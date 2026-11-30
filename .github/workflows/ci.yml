@@ -86,6 +86,19 @@ jobs:
         run: node backend/db/tests/retention_concurrency.mjs
       - name: Build deployable Neon Function bundle
         run: npm run api:build
+      - name: Use Node.js 24 for Neon Function runtime integration
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Exercise real API runtime against disposable PostgreSQL
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
+        run: node backend/db/tests/api_runtime_integration.mjs
+      - name: Restore Node.js 22 for repository checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Publish deployable Neon Function bundle
         uses: actions/upload-artifact@v4
         with:
