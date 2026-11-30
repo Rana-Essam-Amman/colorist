@@ -6,7 +6,6 @@ const issuer = "https://colorist-auth.example";
 
 async function createSignedToken(options: {
   issuer?: string;
-  audience?: string;
   subject?: string | null;
   expiresAt?: string | number;
 } = {}) {
@@ -26,7 +25,6 @@ async function createSignedToken(options: {
     .setIssuer(options.issuer ?? issuer)
     .setExpirationTime(options.expiresAt ?? "5m");
   if (options.subject !== null) token = token.setSubject(options.subject ?? "test-principal");
-  if (options.audience) token = token.setAudience(options.audience);
   return token.sign(privateKey);
 }
 
