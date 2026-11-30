@@ -42,7 +42,7 @@ The server candidate builder also requires non-empty, non-blank source-rule refe
 
 ## Retention-deletion concurrency
 
-Forward migration 0009 preserves migration 0008 as immutable and replaces the ingestion function with a case-row `FOR KEY SHARE` lock acquired before the governance advisory lock. Retention deletion takes a conflicting row lock. CI exercises both real multi-session orderings: ingestion first (deletion waits, then removes the case, receipt, and unshared contribution) and deletion first (ingestion waits, then returns `not_found`). Both paths assert one hashed tombstone and no surviving case, receipt, or contribution. These tests run only against disposable PostgreSQL 17; they do not prove the migration has been applied to Neon production.
+Forward migration 0009 preserves migration 0008 as immutable and replaces the ingestion function with a case-row `FOR KEY SHARE` lock. Retention deletion takes a conflicting row lock. CI exercises both real multi-session orderings: ingestion first (deletion waits, then removes the case, receipt, and unshared contribution) and deletion first (ingestion waits, then returns `not_found`). Both paths assert one hashed tombstone and no surviving case, receipt, or contribution. A separate lock-convoy regression now also verifies that an ingestion transaction blocked by deletion does not retain the global governance advisory lock; migration 0010 will move the row lock before that global lock. These tests run only against disposable PostgreSQL 17; they do not prove any migration has been applied to Neon production.
 
 ## Pending review and retry behavior
 
