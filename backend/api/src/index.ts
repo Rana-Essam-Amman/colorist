@@ -7,6 +7,7 @@ import { resolveMemberships, resolveTenantMembership } from "./database.js";
 import { createServiceCase } from "./case-write.js";
 import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
+import { listTenantClients } from "./client-list.js";
 import { appendConsentEvent } from "./consent-write.js";
 import { deleteServiceCaseForRetention } from "./retention-deletion.js";
 import { readTenantLearningGovernance } from "./learning-governance-read.js";
@@ -85,6 +86,8 @@ const app = createApi({
     getServiceCase(pool, subject, tenantId, caseId),
   listServiceCases: (subject, tenantId, limit, cursor) =>
     listServiceCases(pool, subject, tenantId, limit, cursor),
+  listTenantClients: (subject, tenantId, limit, cursor) =>
+    listTenantClients(pool, subject, tenantId, limit, cursor),
   appendConsentEvent: (subject, tenantId, caseId, decision, key, fingerprint, policyVersion) =>
     appendConsentEvent(pool, subject, tenantId, caseId, decision, key, fingerprint, policyVersion),
   deleteServiceCaseForRetention: (subject, tenantId, caseId, key, fingerprint) =>
