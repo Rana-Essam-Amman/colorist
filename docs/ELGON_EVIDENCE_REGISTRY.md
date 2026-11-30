@@ -110,6 +110,7 @@ A claim is returned as `VERIFIED_FOR_SCOPE` only when all of the following hold:
 - At least one supporting source is manufacturer-primary, has verified content, and identifies a controlled revision.
 - The claim is manufacturer-confirmed with current-revision, exact-match, and applicable-market status.
 - A linked qualified-colorist review and a linked manufacturer-representative confirmation are both approved, cover every supporting source, and predate the server assessment timestamp.
+- A server-owned credential verifier independently authenticates both reviewer references, roles, qualifications, and scope; a role string stored in the registry is not identity proof.
 
 All other outcomes remain explicit holds: `NOT_FOUND`, `INVALID_REGISTRY`, `REJECTED`, `CONFLICT`, `NOT_APPLICABLE`, `EVIDENCE_INCOMPLETE`, `MANUFACTURER_CONFIRMATION_REQUIRED`, or `PROFESSIONAL_REVIEW_REQUIRED`.
 
@@ -120,3 +121,5 @@ All other outcomes remain explicit holds: `NOT_FOUND`, `INVALID_REGISTRY`, `REJE
 This resolver is deliberately not wired to the diagnosis preview API yet. The repository does not currently establish a trusted mapping from a tenant to the exact Elgon product-market catalog. Therefore the resolver's `market`, `productLine`, and `asOfDateTime` inputs must come from a future server-owned catalog/tenant-context resolver, never from browser input. Until that mapping exists, do not call the resolver with client-provided scope.
 
 The seeded Moda&Styling evidence remains unverified for operational use: its supplied sources are Italy-scoped, revision status is unknown, and professional/manufacturer approval records are absent. It must not be treated as Jordan-market evidence or executable technical guidance.
+
+The resolver requires an injected server-side reviewer credential verifier. No production credential store or verifier is implemented in this slice; until that separate identity/qualification boundary exists, the API must not instantiate the resolver with a permissive verifier. Unit-test verifiers are test-only and are not production evidence.
