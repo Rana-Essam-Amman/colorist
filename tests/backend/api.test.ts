@@ -1470,6 +1470,8 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(result.assessmentDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(result.evidenceResolution.status).toBe("mapping_confirmation_required");
     expect(result.evidenceResolution.diagnosisClaimMapping).toBe("not_configured");
+    expect(result.evidenceResolution.market).toBe("JO");
+    expect(result.evidenceResolution.mappingBasis).toBe("project_owner_attestation");
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
     expect(result.decision.chemicalExecutionAllowed).toBe(false);
