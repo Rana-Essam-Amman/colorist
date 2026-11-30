@@ -18,6 +18,7 @@ import {
 import { recordCaseLearningQualityReview } from "./learning-quality-review-write.js";
 import { parseLearningQualityReviewVersion, parseServiceCatalogVersions } from "./catalog-config.js";
 import { ingestServiceCase } from "./learning-ingestion-write.js";
+import { readGlobalLearningInsights } from "./learning-insights-read.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -69,6 +70,7 @@ const learningIngestionEnabled =
 
 const learningGovernanceEnabled =
   env.COLORIST_LEARNING_GOVERNANCE_ENABLED === "true";
+const learningInsightsEnabled = env.COLORIST_LEARNING_INSIGHTS_ENABLED === "true";
 const configuredLearningAgreementVersion =
   env.COLORIST_LEARNING_PARTICIPATION_AGREEMENT_VERSION?.trim() || "";
 const learningParticipationAgreementVersion =
@@ -105,6 +107,8 @@ const app = createApi({
     recordCaseLearningQualityReview(pool, subject, tenantId, caseId, decision, version, key, fingerprint),
   ingestServiceCase: (subject, tenantId, caseId, key, fingerprint, policyVersion) =>
     ingestServiceCase(pool, subject, tenantId, caseId, key, fingerprint, policyVersion),
+  readGlobalLearningInsights: () => readGlobalLearningInsights(pool),
+  learningInsightsEnabled,
   serviceCatalogVersions,
   learningQualityReviewEnabled,
   learningQualityReviewVersion,
