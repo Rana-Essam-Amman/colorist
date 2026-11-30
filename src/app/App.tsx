@@ -10,7 +10,6 @@ import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
-
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "home", label: "الرئيسية", icon: "⌂" },
@@ -115,7 +114,13 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         }} />}
         {active === "learning" && <LearningView api={api} />}
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
-          <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
+          <ConsultationView
+            diagnosis={diagnosis}
+            onDiagnosisChange={setDiagnosis}
+            onReset={resetDiagnosis}
+            tenantId={tenant.tenantId}
+            preview={api.previewDiagnosisDecision}
+          />
         </fieldset>
         <div hidden={active !== "services"}>
           <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} clientRef={clientRef} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
