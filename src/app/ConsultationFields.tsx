@@ -58,7 +58,7 @@ const createZone = (): ZoneDiagnosis => ({
 });
 
 export const createEmptyDiagnosis = (): ClientDiagnosis => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: null,
   currentSwatchId: null,
   targetSwatchId: null,
@@ -67,6 +67,7 @@ export const createEmptyDiagnosis = (): ClientDiagnosis => ({
   zones: { roots: createZone(), midLengths: createZone(), ends: createZone() },
   chemicalHistory: { entries: [], completeness: "unknown" },
   strandTest: "notDone",
+  allergyAlertTest: { status: "notDone", performedAt: null, instructionSourceRef: null, instructionsFollowed: false },
   scalpAssessment: "unknown",
   assessmentLighting: "unknown",
   notes: ""
