@@ -23,6 +23,7 @@ export default function ClientServiceHistoryView({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const [detailRefreshVersion, setDetailRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -60,7 +61,7 @@ export default function ClientServiceHistoryView({
       if (active) setDetailLoading(false);
     });
     return () => { active = false; };
-  }, [api, tenant.tenantId, clientRef, selectedCaseId]);
+  }, [api, tenant.tenantId, clientRef, selectedCaseId, detailRefreshVersion]);
 
   const loadMore = async () => {
     if (!page.nextCursor || loadingMore) return;
@@ -94,7 +95,7 @@ export default function ClientServiceHistoryView({
       <p>إصدار السجل: {item.caseVersion} · موافقة الحفظ: {item.consents.find((entry) => entry.scope === "salon_record")?.decision ?? "غير متاحة"}</p>
       <button type="button" className="secondary-button" onClick={() => setSelectedCaseId(item.id)} disabled={detailLoading && selectedCaseId === item.id}>عرض تفاصيل الخدمة</button>
       {selectedCaseId === item.id && detailLoading && <p role="status">جارٍ تحميل التفاصيل…</p>}
-      {selectedCaseId === item.id && detailError && <div className="history-state history-error" role="alert">{detailError}</div>}
+      {selectedCaseId === item.id && detailError && <div className="history-state history-error" role="alert"><p>{detailError}</p><button type="button" className="secondary-button" onClick={() => setDetailRefreshVersion((value) => value + 1)}>إعادة تحميل التفاصيل</button></div>}
       {selectedCaseId === item.id && selectedCase && <ServiceCaseDetail record={selectedCase} onClose={() => setSelectedCaseId(null)} />}
     </article>)}
     {page.nextCursor && <button className="primary-button history-more" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "جارٍ تحميل المزيد…" : "تحميل خدمات أقدم"}</button>}
