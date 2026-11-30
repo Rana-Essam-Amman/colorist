@@ -1,0 +1,819 @@
+{
+  "registryVersion": "0.1.0",
+  "createdAt": "2026-11-30",
+  "reports": [],
+  "sources": [
+    {
+      "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon",
+      "title": "Moda&Styling Cartella Colore Fotografica Digitale — supplied 12-page copy",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling_Cartella_Colore_Fotografica_Digitale_new_FINAL.pdf?v=1672736722",
+      "artifactSha256": "c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e",
+      "pageCount": 12,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [
+        "IT"
+      ],
+      "sourceDate": null,
+      "retrievedAt": "2026-11-28",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-MODA-OFFICIAL-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon",
+      "title": "MODA&STYLING — official product page",
+      "url": "https://elgoncosmetic.com/products/moda-e-styling",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [
+        "IT"
+      ],
+      "sourceDate": null,
+      "retrievedAt": "2026-11-30",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "CLM-MODA-101-NUANCES",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official Elgon Moda&Styling product page declares 101 nuances.",
+      "reportedValue": {
+        "manufacturerDeclaredNuances": 101
+      },
+      "unit": "nuances",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-OFFICIAL-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-OFFICIAL-PAGE",
+          "page": null,
+          "section": "Product page",
+          "locatorDescription": "Product summary/count statement",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-101-PRINTED-LABELS",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The supplied 12-page chart contains 101 printed labels: 95 shade entries and six labels in the printed Correctors section.",
+      "reportedValue": {
+        "printedLabels": 101,
+        "shadeEntries": 95,
+        "auxiliaryColorProducts": 6
+      },
+      "unit": "labels",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 10,
+          "section": "Toners and Correctors",
+          "locatorDescription": "Page 10 labels; full shade inventory pages 2–10",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The supplied chart artifact's visible labels were transcribed and compared with the repository inventory; this does not reconcile the manufacturer's nuance-count terminology."
+    },
+    {
+      "claimId": "CLM-MODA-STANDARD-RATIOS",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official product page states a 1:1 mixing ratio with Oxi-Cream and 1:2 for super-lighteners.",
+      "reportedValue": {
+        "standard": {
+          "colorToOxicream": "1:1"
+        },
+        "superLighteners": {
+          "colorToOxicream": "1:2"
+        }
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-OFFICIAL-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-OFFICIAL-PAGE",
+          "page": null,
+          "section": "Product page",
+          "locatorDescription": "Mixing ratio and super-lightener statement",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Product-page-level statement only; detailed technical chart and exact use conditions remain separate evidence."
+    },
+    {
+      "claimId": "CLM-MODA-ROOTS-TIME",
+      "topic": "application_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The supplied chart lists Moda&Styling regrowth processing time as 35–45 minutes and MIX 1:1.",
+      "reportedValue": {
+        "minimumMinutes": 35,
+        "maximumMinutes": 45,
+        "mixRatio": "1:1"
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Application — Moda&Styling",
+          "locatorDescription": "Regrowth row",
+          "row": "Ricrescita / Regrowth",
+          "column": "Time and mix"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-LENGTHS-TIME",
+      "topic": "application_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The supplied chart lists Moda&Styling lengths processing time as 5–20 minutes and MIX 1:1.",
+      "reportedValue": {
+        "minimumMinutes": 5,
+        "maximumMinutes": 20,
+        "mixRatio": "1:1"
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Application — Moda&Styling",
+          "locatorDescription": "Lengths row",
+          "row": "Lunghezze / Lengths",
+          "column": "Time and mix"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-ULTRABLONDE",
+      "topic": "ultra_blonde",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The supplied chart lists Ultra Blonde up to four levels, 45–60 minutes, MIX 1:2 (40 Vol.).",
+      "reportedValue": {
+        "maximumLiftLevels": 4,
+        "minimumMinutes": 45,
+        "maximumMinutes": 60,
+        "mixRatio": "1:2",
+        "developerLabel": "40 Vol."
+      },
+      "unit": "minutes; ratio; Vol.",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Application — Ultra Blonde",
+          "locatorDescription": "Ultra Blonde row",
+          "row": "Fino a 4 toni / Up to 4 levels",
+          "column": "Time, mix, developer"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not generalize this row to other Elgon product lines or all shade cases."
+    },
+    {
+      "claimId": "CLM-MODA-GREY-0-40",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 0–40% white-hair band, the chart shows target shade 1/4 and leaves the natural-base cell blank.",
+      "reportedValue": {
+        "whiteHairPercent": {
+          "minimum": 0,
+          "maximum": 40
+        },
+        "naturalBase": null,
+        "targetShade": "1/4"
+      },
+      "unit": "fraction",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "White Hair Grid",
+          "locatorDescription": "0–40% row",
+          "row": "0–40",
+          "column": "Natural base and target shade"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Blank natural-base cell is preserved as missing evidence; no value is inferred."
+    },
+    {
+      "claimId": "CLM-MODA-GREY-40-70",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 40–70% white-hair band, the chart shows natural base 1/4 and target shade 3/4.",
+      "reportedValue": {
+        "whiteHairPercent": {
+          "minimum": 40,
+          "maximum": 70
+        },
+        "naturalBase": "1/4",
+        "targetShade": "3/4"
+      },
+      "unit": "fraction",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "White Hair Grid",
+          "locatorDescription": "40–70% row",
+          "row": "40–70",
+          "column": "Natural base and target shade"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-GREY-70-100",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 70–100% white-hair band, the chart shows natural base 1/2 and target shade 1/2.",
+      "reportedValue": {
+        "whiteHairPercent": {
+          "minimum": 70,
+          "maximum": 100
+        },
+        "naturalBase": "1/2",
+        "targetShade": "1/2"
+      },
+      "unit": "fraction",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "White Hair Grid",
+          "locatorDescription": "70–100% row",
+          "row": "70–100",
+          "column": "Natural base and target shade"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-CORRECTOR-PERCENTAGES",
+      "topic": "corrector_scale",
+      "claimKind": "corrector_dose",
+      "normalizedStatement": "The supplied chart lists corrector scale percentages 1%, 2%, 4%, 6%, 8%, and 10% for printed shade indices 1 through 6, and states that the percentage is calculated on the total mixture.",
+      "reportedValue": {
+        "scale": [
+          {
+            "index": 1,
+            "percentage": 1
+          },
+          {
+            "index": 2,
+            "percentage": 2
+          },
+          {
+            "index": 3,
+            "percentage": 4
+          },
+          {
+            "index": 4,
+            "percentage": 6
+          },
+          {
+            "index": 5,
+            "percentage": 8
+          },
+          {
+            "index": 6,
+            "percentage": 10
+          }
+        ],
+        "basis": "total_mixture"
+      },
+      "unit": "percent",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Correctors — Neutralise",
+          "locatorDescription": "Printed scale rows 1–6",
+          "row": "1–6",
+          "column": "Corrector percentage"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This does not map numeric indices 1–6 to named corrector products or authorize a dose for a client."
+    },
+    {
+      "claimId": "CLM-MODA-INTENSIFIER-RANGE-10-8",
+      "topic": "intensifier_table",
+      "claimKind": "corrector_dose",
+      "normalizedStatement": "The supplied chart shows an intensifier quantity of 4 g for tone depths 10–8.",
+      "reportedValue": {
+        "toneDepthRange": "10–8",
+        "amountGrams": 4
+      },
+      "unit": "grams",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Correctors — Intensify",
+          "locatorDescription": "Top row",
+          "row": "10–8",
+          "column": "Total grams"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-MODA-INTENSIFIER-RANGE-7-4",
+      "topic": "intensifier_table",
+      "claimKind": "corrector_dose",
+      "normalizedStatement": "The supplied chart shows an intensifier quantity of 8 g for tone depths 7–4.",
+      "reportedValue": {
+        "toneDepthRange": "7–4",
+        "amountGrams": 8
+      },
+      "unit": "grams",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Correctors — Intensify",
+          "locatorDescription": "Middle row",
+          "row": "7–4",
+          "column": "Total grams"
+        }
+      ],
+      "verification": {
+        "claimStatus": "research_candidate",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "conflicting",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The printed 7–4 range overlaps the separate depth-5 row below; exact applicability requires manufacturer clarification."
+    },
+    {
+      "claimId": "CLM-MODA-INTENSIFIER-DEPTH-5",
+      "topic": "intensifier_table",
+      "claimKind": "corrector_dose",
+      "normalizedStatement": "The supplied chart shows a separate intensifier quantity of 12 g for tone depth 5.",
+      "reportedValue": {
+        "toneDepth": 5,
+        "amountGrams": 12
+      },
+      "unit": "grams",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 11,
+          "section": "Correctors — Intensify",
+          "locatorDescription": "Bottom row",
+          "row": "5",
+          "column": "Total grams"
+        }
+      ],
+      "verification": {
+        "claimStatus": "research_candidate",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "conflicting",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This separate depth-5 row conflicts with the inclusive reading of the printed 7–4 range."
+    },
+    {
+      "claimId": "CLM-MODA-RSD-MARKERS",
+      "topic": "oxi_cream_selector",
+      "claimKind": "application_method",
+      "normalizedStatement": "The supplied selector legend defines R as repigment before applying color, S as use highlift, and D as pre-lighten with bleach.",
+      "reportedValue": {
+        "R": "repigment_before_applying_color",
+        "S": "use_highlift",
+        "D": "prelighten_with_bleach"
+      },
+      "unit": "legend",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 12,
+          "section": "Oxi-Cream selector legend",
+          "locatorDescription": "Legend beneath the 9×9 selector",
+          "row": "R / S / D",
+          "column": "Marker definitions"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Definitions are transcribed only; selector-cell applicability and procedure are not enabled."
+    },
+    {
+      "claimId": "CLM-MODA-OXICREAM-GRID-STRUCTURE",
+      "topic": "oxi_cream_selector_structure",
+      "claimKind": "application_method",
+      "normalizedStatement": "The supplied Oxi-Cream selector is arranged as a 9-by-9 matrix, with natural levels 1–9 as rows and desired lift 1–9 as columns.",
+      "reportedValue": {
+        "naturalLevelRows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "desiredLiftColumns": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "intersectionCount": 81
+      },
+      "unit": "matrix_cells",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 12,
+          "section": "Oxi-Cream selector",
+          "locatorDescription": "Natural-level row labels 1–9 and desired-lift column labels 1–9; 81 intersections."
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This records only the table's dimensions and axis labels. It does not activate or independently certify any of the 81 individual selector cells."
+    }
+  ],
+  "conflicts": [
+    {
+      "conflictId": "CNF-MODA-COUNT-001",
+      "topic": "Manufacturer product-page nuance count versus supplied chart entry inventory",
+      "claimIds": [
+        "CLM-MODA-101-NUANCES",
+        "CLM-MODA-101-PRINTED-LABELS"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-MODA-INTENSIFIER-DEPTH-005",
+      "topic": "Intensifier depth range 7–4 overlaps the separate printed depth-5 row",
+      "claimIds": [
+        "CLM-MODA-INTENSIFIER-RANGE-7-4",
+        "CLM-MODA-INTENSIFIER-DEPTH-5"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "decisionRecord": null
+    }
+  ],
+  "reviewRecords": []
+}
