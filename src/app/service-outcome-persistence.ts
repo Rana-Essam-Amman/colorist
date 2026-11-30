@@ -3,6 +3,10 @@ import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import type { ServiceOutcomeRecord } from "../domain/outcomes/service-outcome.js";
 import { toCreateServiceCaseInput } from "./service-case-api-adapter.js";
 
+export function createPendingServiceOutcomeSubmission(record: ServiceOutcomeRecord, diagnosis: ClientDiagnosis): PendingServiceOutcomeSubmission {
+  return { input: toCreateServiceCaseInput(record, diagnosis), idempotencyKey: `service-case-${record.recordId}` };
+}
+
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
 export type PendingServiceOutcomeSubmission = { input: CreateServiceCaseInput; idempotencyKey: string };
 
@@ -17,10 +21,7 @@ export async function persistServiceOutcome(input: {
   record: ServiceOutcomeRecord;
   pending: PendingServiceOutcomeSubmission | null;
 }): Promise<ServiceOutcomePersistenceResult> {
-  const pending = input.pending ?? {
-    input: toCreateServiceCaseInput(input.record, input.diagnosis),
-    idempotencyKey: `service-case-${input.record.recordId}`
-  };
+  const pending = input.pending ?? createPendingServiceOutcomeSubmission(input.record, input.diagnosis);
   try {
     const record = await input.api.createServiceCase(input.tenant.tenantId, pending.input, pending.idempotencyKey);
     return { status: "saved", record };
