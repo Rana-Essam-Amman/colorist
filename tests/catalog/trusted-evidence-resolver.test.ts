@@ -5,6 +5,9 @@ import {
   type EvidenceResolutionContext,
   type EvidenceResolverDependencies
 } from "../../backend/api/src/evidence-resolver.js";
+import type { EvidenceRegistry } from "../../backend/api/src/evidence-registry-validation.js";
+
+const seedRegistry: EvidenceRegistry = initialRegistry;
 
 const context: EvidenceResolutionContext = {
   market: "IT",
@@ -15,12 +18,12 @@ const context: EvidenceResolutionContext = {
 const resolve = (
   claimId: string,
   scope: EvidenceResolutionContext = context,
-  registry: typeof initialRegistry = initialRegistry,
+  registry: EvidenceRegistry = seedRegistry,
   verifyReviewerCredential: EvidenceResolverDependencies["verifyReviewerCredential"] = async () => true
 ) => resolveEvidenceClaim(claimId, scope, { verifyReviewerCredential }, registry);
 
 function approvedFixture() {
-  const registry = structuredClone(initialRegistry);
+  const registry = structuredClone(seedRegistry);
   const claim = registry.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
   const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
   if (!claim || !source) throw new Error("Expected seeded evidence fixture is missing");
@@ -84,13 +87,13 @@ describe("trusted evidence resolver", () => {
   });
 
   it("fails closed if a registry claim is made executable or loses source traceability", async () => {
-    const invalid = structuredClone(initialRegistry);
+    const invalid = structuredClone(seedRegistry);
     const invalidClaim = invalid.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
     if (!invalidClaim) throw new Error("Expected seeded claim is missing");
     invalidClaim.executionStatus = "executable";
     expect((await resolve("CLM-MODA-ROOTS-TIME", context, invalid)).status).toBe("INVALID_REGISTRY");
 
-    const missingSource = structuredClone(initialRegistry);
+    const missingSource = structuredClone(seedRegistry);
     const missingSourceClaim = missingSource.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
     if (!missingSourceClaim) throw new Error("Expected seeded claim is missing");
     missingSourceClaim.supportingSourceIds = ["SRC-MISSING"];
