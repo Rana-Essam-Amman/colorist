@@ -99,6 +99,10 @@ jobs:
           COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
           COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
         run: npm test
+      - name: Install Chromium for browser journey tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser-level salon workflow tests
+        run: npm run test:e2e
       - name: Production build
         run: npm run build
       - name: Verify learning ingestion and consent revocation concurrency
