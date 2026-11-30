@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const tenantId = "93939393-9393-4393-8393-939393939393";
+const tenantId = "11111111-1111-4111-8111-111111111111";
 
 async function completeDiagnosisAndValidateOutcome(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
@@ -23,8 +23,8 @@ async function completeDiagnosisAndValidateOutcome(page: import("@playwright/tes
   await expect(page.getByRole("heading", { name: "مكتمل للمراجعة المهنية" })).toBeVisible();
 
   await page.getByRole("button", { name: "توثيق الخدمة" }).click();
-  await page.getByLabel("مرجع الموظفة المستعار").fill("staff-93939393-9393-4393-8393-939393939393");
-  await page.getByLabel("معرّف الخطة").fill("plan-93939393-9393-4393-8393-939393939393");
+  await page.getByLabel("مرجع الموظفة المستعار").fill("staff-11111111-1111-4111-8111-111111111111");
+  await page.getByLabel("معرّف الخطة").fill("plan-11111111-1111-4111-8111-111111111111");
   await page.getByLabel("إصدار الخطة").fill("plan-v1");
   for (let index = 0; index < 3; index += 1) {
     await page.getByLabel("كود المنتج الفعلي").nth(index).fill("ELGON-CI-TEST");
