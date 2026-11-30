@@ -86,12 +86,15 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
     addIssue(issues, "strand_test_failed", "strandTest", "blocking", "The strand test failed; stop and reassess the service.");
   }
   const allergyTest = diagnosis.allergyAlertTest;
+  const today = new Date().toISOString().slice(0, 10);
   if (allergyTest.status === "notDone") {
     addIssue(issues, "allergy_alert_test_required", "allergyAlertTest.status", "blocking",
       "Complete the separate allergy alert test according to the current manufacturer instructions before the service.");
   } else {
     if (!isValidCalendarDate(allergyTest.performedAt) ||
         !isValidCalendarDate(allergyTest.observationCompletedAt) ||
+        (allergyTest.performedAt !== null && allergyTest.performedAt > today) ||
+        (allergyTest.observationCompletedAt !== null && allergyTest.observationCompletedAt > today) ||
         (allergyTest.performedAt !== null && allergyTest.observationCompletedAt !== null && allergyTest.observationCompletedAt < allergyTest.performedAt) ||
         !allergyTest.testedProductRef?.trim() || !allergyTest.instructionSourceRef?.trim()) {
       addIssue(issues, "allergy_alert_test_evidence_missing", "allergyAlertTest", "blocking",
