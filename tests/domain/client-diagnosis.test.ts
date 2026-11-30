@@ -15,7 +15,7 @@ const completeDiagnosis = (): ClientDiagnosis => ({
   },
   chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
   strandTest: "passed",
-  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", testedProductRef: "Elgon target shade 6/0", instructionSourceRef: "Current Elgon package instructions for target market", instructionsFollowed: true },
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
@@ -58,6 +58,7 @@ describe("client diagnosis assessment", () => {
     diagnosis.allergyAlertTest = {
       status: "notDone",
       performedAt: null,
+      testedProductRef: null,
       instructionSourceRef: null,
       instructionsFollowed: false
     };
