@@ -4,44 +4,152 @@
   "title": "Elgon Moda&Styling Italy catalog",
   "type": "object",
   "additionalProperties": false,
-  "required": ["catalogId", "brand", "productLine", "market", "source", "declaredShadeCount", "verificationStatus", "shades"],
+  "required": [
+    "catalogId",
+    "brand",
+    "productLine",
+    "market",
+    "source",
+    "verificationStatus",
+    "manufacturerDeclaredNuanceCount",
+    "countReconciliationStatus",
+    "entries"
+  ],
   "properties": {
-    "catalogId": { "const": "elgon-moda-styling-italy" },
-    "brand": { "const": "Elgon" },
-    "productLine": { "const": "Moda&Styling" },
-    "market": { "const": "IT" },
+    "catalogId": {
+      "const": "elgon-moda-styling-italy"
+    },
+    "brand": {
+      "const": "Elgon"
+    },
+    "productLine": {
+      "const": "Moda&Styling"
+    },
+    "market": {
+      "const": "IT"
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["manufacturerPage", "colorChartPdf", "retrievedAt", "revisionStatus"],
+      "required": [
+        "manufacturerPage",
+        "colorChartPdf",
+        "retrievedAt",
+        "revisionStatus"
+      ],
       "properties": {
-        "manufacturerPage": { "type": "string", "format": "uri" },
-        "colorChartPdf": { "type": "string", "format": "uri" },
-        "retrievedAt": { "type": "string", "format": "date" },
-        "revisionStatus": { "enum": ["identified", "unknown", "superseded"] },
-        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "publisherRevision": { "type": ["string", "null"] }
+        "manufacturerPage": {
+          "type": "string",
+          "format": "uri"
+        },
+        "colorChartPdf": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "revisionStatus": {
+          "enum": [
+            "identified",
+            "unknown",
+            "superseded"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "publisherRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "declaredShadeCount": { "const": 101 },
-    "verificationStatus": { "enum": ["pending", "in_review", "verified"] },
-    "shades": {
+    "verificationStatus": {
+      "enum": [
+        "pending",
+        "in_review",
+        "verified"
+      ]
+    },
+    "manufacturerDeclaredNuanceCount": {
+      "const": 101
+    },
+    "countReconciliationStatus": {
+      "enum": [
+        "unresolved",
+        "reconciled"
+      ]
+    },
+    "entries": {
       "type": "array",
       "minItems": 101,
       "maxItems": 101,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["code", "displayName", "family", "sourceLocator", "verificationStatus"],
+        "required": [
+          "entryType",
+          "code",
+          "displayName",
+          "family",
+          "sourceLocator",
+          "verificationStatus"
+        ],
         "properties": {
-          "code": { "type": "string", "minLength": 1 },
-          "displayName": { "type": "string", "minLength": 1 },
-          "family": { "type": "string", "minLength": 1 },
-          "sourceLocator": { "type": "string", "minLength": 1 },
-          "depth": { "type": ["integer", "null"], "minimum": 1, "maximum": 12 },
-          "reflection": { "type": ["string", "null"] },
-          "swatchAsset": { "type": ["string", "null"] },
-          "verificationStatus": { "enum": ["unverified", "visually_checked", "independently_verified"] }
+          "entryType": {
+            "enum": [
+              "shade",
+              "auxiliary_color_product"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceLocator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 12
+          },
+          "reflection": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "swatchAsset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verificationStatus": {
+            "enum": [
+              "unverified",
+              "visually_checked",
+              "independently_verified"
+            ]
+          }
         }
       }
     }
