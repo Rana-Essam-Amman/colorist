@@ -38,7 +38,7 @@ export default function DiagnosisDecisionPreview({
 }) {
   const [state, setState] = useState<PreviewState>({ status: "idle" });
   const visible = state.status !== "idle" && state.diagnosis === diagnosis;
-  const loading = visible && state.status === "loading";
+  const loading = state.status === "loading";
   const result = visible && state.status === "ready" ? state.result : null;
 
   async function requestPreview() {
