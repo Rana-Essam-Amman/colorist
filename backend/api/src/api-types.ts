@@ -7,6 +7,7 @@ import type { VerifiedPrincipal } from "./auth.js";
 import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
 import type { LearningQualityReviewDecision, LearningQualityReviewResult } from "./learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "./learning-ingestion-contracts.js";
+import type { GlobalLearningInsight } from "./learning-insights-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
@@ -53,7 +54,9 @@ export interface ApiDependencies {
     subject: string, tenantId: string, caseId: string, decision: LearningQualityReviewDecision,
     reviewVersion: string, idempotencyKey: string, fingerprint: string
   ): Promise<LearningQualityReviewResult>;
+  readGlobalLearningInsights?(): Promise<GlobalLearningInsight[]>;
   serviceCatalogVersions: Readonly<Record<string, string>> | null;
+  learningInsightsEnabled?: boolean;
   learningQualityReviewEnabled: boolean;
   learningQualityReviewVersion: string | null;
   learningIngestionEnabled: boolean;

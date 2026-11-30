@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   verify:
-    # Pin a Playwright-supported image; ubuntu-latest has moved to 26.04.
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -65,6 +64,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0009_retention_ingestion_serialization.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0010_ingestion_case_lock_before_governance.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0011_client_service_history_index.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0012_aggregate_learning_insight_reader.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
@@ -74,6 +74,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_governance.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_evidence.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_ingestion.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/learning_insights.sql
       - name: Provision disposable API login for integration tests
         env:
           PGPASSWORD: postgres
