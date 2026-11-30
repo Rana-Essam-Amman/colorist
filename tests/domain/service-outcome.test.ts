@@ -102,6 +102,21 @@ describe("service outcome ledger", () => {
     expect(result.eligibleForSecondaryLearning).toBe(false);
   });
 
+  it("rejects impossible calendar dates in service and consent timestamps", () => {
+    const record = completeRecord();
+    const invalid = {
+      ...record,
+      createdAt: "2026-02-31T12:00:00.000Z",
+      consent: {
+        ...record.consent,
+        serviceRecord: { ...record.consent.serviceRecord, recordedAt: "2026-02-31T12:00:00.000Z" }
+      }
+    };
+    const codes = assessServiceOutcome(invalid).issues.map((issue) => issue.code);
+    expect(codes).toContain("record_identity_missing");
+    expect(codes).toContain("consent_metadata_missing");
+  });
+
   it("rejects a plan linked to another diagnosis", () => {
     const record = completeRecord();
     const mismatched = {
