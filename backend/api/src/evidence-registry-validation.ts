@@ -1,9 +1,47 @@
 import evidenceRegistry from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
 
-export type EvidenceRegistry = typeof evidenceRegistry;
-export type EvidenceClaim = EvidenceRegistry["claims"][number];
-export type EvidenceSource = EvidenceRegistry["sources"][number];
-export type EvidenceReview = EvidenceRegistry["reviewRecords"][number];
+type SeedRegistry = typeof evidenceRegistry;
+type SeedClaim = SeedRegistry["claims"][number];
+type SeedSource = SeedRegistry["sources"][number];
+
+export interface EvidenceReview {
+  reviewRecordId: string;
+  reviewKind: "professional_review" | "manufacturer_confirmation" | "regulatory_review";
+  reviewerRef: string;
+  reviewerRole: "qualified_colorist" | "manufacturer_representative" | "regulatory_reviewer" | "other";
+  decision: "approved" | "rejected" | "needs_more_evidence";
+  reviewedAt: string;
+  scope: string;
+  sourceIds: string[];
+}
+
+export interface EvidenceReport {
+  reportId: string;
+}
+
+export type EvidenceSource = Omit<SeedSource,
+  "revisionLabel" | "revisionStatus" | "marketApplicability" | "supersedesSourceIds"> & {
+  revisionLabel: string | null;
+  revisionStatus: "identified" | "unknown" | "superseded" | "conflicting";
+  marketApplicability: string[];
+  supersedesSourceIds: string[];
+};
+
+export type EvidenceClaim = Omit<SeedClaim, "reportAssertions" | "verification"> & {
+  reportAssertions: { reportId: string }[];
+  verification: Omit<SeedClaim["verification"], "claimStatus" | "reviewRecordIds"> & {
+    claimStatus: "research_candidate" | "source_verified" | "professional_reviewed" |
+      "manufacturer_confirmed" | "rejected" | "superseded";
+    reviewRecordIds: string[];
+  };
+};
+
+export type EvidenceRegistry = Omit<SeedRegistry, "reports" | "sources" | "claims" | "reviewRecords"> & {
+  reports: EvidenceReport[];
+  sources: EvidenceSource[];
+  claims: EvidenceClaim[];
+  reviewRecords: EvidenceReview[];
+};
 
 function uniqueIds(values: readonly string[]): boolean {
   return new Set(values).size === values.length;
