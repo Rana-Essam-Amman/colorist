@@ -1,6 +1,6 @@
 import { formatMassGrams } from "./mass.js";
 import type { StaffWorkOrder, StaffWorkOrderAssessment, WorkOrderIngredient, WorkOrderMix, WorkOrderStage } from "./staff-work-order-types.js";
-import type { StaffWorkOrderSheet } from "./staff-work-order-presentation-types.js";
+import type { StaffIngredientRow, StaffMixCard, StaffStageCard, StaffWorkOrderSheet } from "./staff-work-order-presentation-types.js";
 export type { StaffIngredientRow, StaffMixCard, StaffStageCard, StaffWorkOrderSheet } from "./staff-work-order-presentation-types.js";
 
 const ratioLabel = (ratio: WorkOrderMix["ratio"]): string =>
