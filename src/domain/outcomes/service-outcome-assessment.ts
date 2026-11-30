@@ -12,7 +12,7 @@ const addIssue = (issues: OutcomeIssue[], code: OutcomeIssueCode, path: string, 
 
 const hasText = (value: string): boolean => value.trim().length > 0;
 const validTimestamp = (value: string): boolean => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
   const date = value.slice(0, 10);
   const parsedDate = new Date(`${date}T00:00:00.000Z`);
   return Number.isFinite(parsedDate.getTime()) &&
