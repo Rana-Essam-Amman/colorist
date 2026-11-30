@@ -182,8 +182,8 @@ AS $function$
       SELECT event.decision
       FROM app.evidence_reviewer_credential_events AS event
       WHERE event.credential_id = credential.credential_id
-        AND event.effective_at <= p_as_of
-        AND event.recorded_at <= p_as_of
+        AND event.effective_at <= statement_timestamp()
+        AND event.recorded_at <= statement_timestamp()
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS credential_now
