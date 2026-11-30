@@ -9,6 +9,7 @@ import { appendConsentEvent } from "../../backend/api/src/consent-write.js";
 import { deleteServiceCaseForRetention } from "../../backend/api/src/retention-deletion.js";
 import { listServiceCases } from "../../backend/api/src/case-list.js";
 import { listTenantClients } from "../../backend/api/src/client-list.js";
+import { listClientServiceCases } from "../../backend/api/src/client-case-list.js";
 import type { CreateServiceCaseInput } from "../../backend/api/src/case-contracts.js";
 
 const ownerUrl = env.COLORIST_TEST_OWNER_DATABASE_URL;
@@ -104,6 +105,23 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       serviceCount: 1
     });
     expect(ownDirectory.clients[0]?.firstRecordedAt).toBe(ownDirectory.clients[0]?.lastRecordedAt);
+    const ownHistory = await listClientServiceCases(
+      runtimePool, "case-owner-a", tenantA, caseInput.clientRef, 20, null
+    );
+    expect(ownHistory.cases.map((item) => item.id)).toEqual([createdCaseId]);
+    expect(ownHistory.cases[0]?.clientRef).toBe(caseInput.clientRef);
+    await expect(listClientServiceCases(
+      runtimePool, "case-owner-a", tenantA, "client-ref-unknown-0001", 20, null
+    )).resolves.toMatchObject({ cases: [], nextCursor: null });
+    await expect(listClientServiceCases(
+      runtimePool, "case-owner-a", tenantB, caseInput.clientRef, 20, null
+    )).resolves.toMatchObject({ cases: [], nextCursor: null });
+    await expect(listClientServiceCases(
+      runtimePool, "case-revoked-a", tenantA, caseInput.clientRef, 20, null
+    )).resolves.toMatchObject({ cases: [], nextCursor: null });
+    await expect(listClientServiceCases(
+      runtimePool, "case-viewer-a", tenantA, caseInput.clientRef, 20, null
+    )).resolves.toMatchObject({ cases: [{ id: createdCaseId }] });
     await expect(listTenantClients(runtimePool, "case-owner-a", tenantB, 20, null))
       .resolves.toMatchObject({ clients: [], nextCursor: null });
     await expect(listTenantClients(runtimePool, "case-revoked-a", tenantA, 20, null))

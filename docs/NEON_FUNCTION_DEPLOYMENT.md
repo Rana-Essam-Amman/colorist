@@ -13,8 +13,8 @@ All data-changing capabilities remain server-gated. In `backend/api/src/index.ts
 The following read-only snapshot was captured on 2026-11-30 after PR #69 merged and before PRs #71 and #72 merged:
 
 - GitHub `main` source SHA at snapshot time: `2fd209df900c27ffbf41837f608c509157bafd07`.
-- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05.827702Z`, runtime `nodejs24`. It predates PR #58, #69, #71, and #72; it must not be treated as containing trusted ingestion, migration 0009/0010 behavior, or the updated JWT verifier.
-- The direct read-only query of `audit.schema_migrations` returned only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0009` were not recorded as applied at snapshot time. Migration 0010 merged afterward and was not part of that inspection.
+- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05.827702Z`, runtime `nodejs24`. It predates PR #58, #69, #71, #72, #76, and the client-history implementation; it must not be treated as containing trusted ingestion, migration 0009/0010 behavior, the updated JWT verifier, or client-specific service history.
+- The direct read-only query of `audit.schema_migrations` returned only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0009` were not recorded as applied at snapshot time. Migration 0010 merged afterward and was not part of that inspection. Migration 0011 is proposed in the client-history feature branch and has not been applied.
 - Function environment metadata listed `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables were listed. This is a metadata observation, not proof about platform-injected Neon Auth variables.
 - The deployed Function metadata did not expose its source SHA. Do not infer source provenance from deployment ID alone.
 
@@ -56,7 +56,7 @@ This is a production release gate, not permission to add a paid service or chang
 
 Do not treat a source merge, a green CI run, or a deployment confirmation as approval to apply live migrations or enable product capabilities.
 
-1. Review migrations `0004–0010` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
+1. Review migrations `0004–0011` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
 2. Obtain explicit operator approval for the exact migration set and target project/branch. Apply only the approved migrations, then verify the migration ledger, function privileges, RLS policies, and expected triggers/functions using read-only checks.
 3. Obtain separate explicit deployment approval. Run **Actions → Deploy Neon Function → Run workflow** on `main`, and set the confirmation input to true. The workflow builds with Node.js 22 and deploys the Neon Function using the `nodejs24` runtime to the pinned Neon project and branch.
 4. Record the deployed function ID, deployment ID, creation time, invocation URL, environment-variable names (never values), and the exact source SHA selected for the workflow.

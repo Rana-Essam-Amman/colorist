@@ -21,6 +21,8 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot and server-owned catalog version | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy/catalog versions; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/clients` | Read a paginated pseudonymous client directory derived from retained cases | Valid Bearer token; selected tenant RLS; case-storage release gate; page size 1–50 |
+| GET | `/v1/tenants/{tenantId}/clients/{clientRef}/cases` | Read one pseudonymous client's paginated minimized service history | Valid Bearer token; selected tenant RLS; case-storage release gate; page size 1–50; exact client reference filter |
+| GET | `/v1/tenants/{tenantId}/clients/{clientRef}/cases/{caseId}` | Read one case only when tenant, client reference, and case ID all match | Valid Bearer token; selected tenant RLS; case-storage release gate |
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a non-retention consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; case-storage gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/retention-deletion` | Revoke `salon_record` retention and atomically delete the case and dependent evidence | Valid Bearer token; active staff membership; idempotency; separate `COLORIST_RETENTION_DELETION_ENABLED` gate; migration 0005 |
@@ -47,6 +49,8 @@ Every create request requires an `Idempotency-Key`. A tenant-scoped unique key p
 ## Pseudonymous client directory
 
 The client directory is a read-only projection over `app.service_cases`; it does not create a second client identity store or add personally identifying fields. It returns only the opaque `clientRef`, retained service count, first and last retained case-record timestamps. It uses tenant-scoped transaction context and forced RLS, is disabled with the case-storage gate, and responds with `Cache-Control: no-store`. Pagination is keyset-based on last service time plus client reference. The cursor is an ordering aid, never an authorization credential. The directory does not return names, contact details, photographs, notes, diagnosis, formula, product use, or outcome payloads. A client reference remains pseudonymous/linkable data and must not encode a person's name or contact details.
+
+The client history route filters by the exact `clientRef` inside the same tenant-scoped transaction and returns the case-history summary allow-list only. Its detail route checks the requested case against that same client reference and returns the same 404 for a missing case or a client-reference mismatch. Both routes use `Cache-Control: no-store`, the existing case-storage gate, and forced tenant RLS. No new identity table is introduced; migration 0011 adds only the supporting tenant/client/time index.
 
 ## Case history pagination
 

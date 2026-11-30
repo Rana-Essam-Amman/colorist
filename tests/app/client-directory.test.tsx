@@ -6,7 +6,9 @@ import ClientDirectoryView from "../../src/app/ClientDirectoryView.js";
 describe("pseudonymous client directory screen", () => {
   it("renders a tenant-scoped loading state and privacy boundary", () => {
     const api = {
-      getClientDirectory: vi.fn(async () => ({ clients: [], nextCursor: null }))
+      getClientDirectory: vi.fn(async () => ({ clients: [], nextCursor: null })),
+      getClientServiceCaseHistory: vi.fn(async () => ({ cases: [], nextCursor: null })),
+      getClientServiceCase: vi.fn(async () => { throw new Error("not requested"); })
     };
     const html = renderToStaticMarkup(createElement(ClientDirectoryView, {
       api,

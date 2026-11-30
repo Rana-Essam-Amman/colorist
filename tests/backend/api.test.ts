@@ -87,6 +87,7 @@ function createTestApi(options: {
     createdAt: storedCase.createdAt, consents: storedCase.consents
   };
   const listServiceCases = vi.fn(async () => ({ cases: [listedCase], nextCursor: null as string | null }));
+  const listClientServiceCases = vi.fn(async () => ({ cases: [listedCase], nextCursor: null as string | null }));
   const listTenantClients = vi.fn(async () => ({
     clients: [{
       clientRef: "client-ref-000001",
@@ -129,6 +130,7 @@ function createTestApi(options: {
     getServiceCase,
     listServiceCases,
     listTenantClients,
+    listClientServiceCases,
     appendConsentEvent,
     deleteServiceCaseForRetention,
     readTenantLearningGovernance,
@@ -156,7 +158,7 @@ function createTestApi(options: {
 
   return {
     app, resolveMemberships, resolveTenantMembership,
-    createServiceCase, getServiceCase, listServiceCases, listTenantClients, appendConsentEvent,
+    createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview, ingestServiceCase
@@ -193,6 +195,7 @@ describe("Colorist API boundary", () => {
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
       listTenantClients: async () => ({ clients: [], nextCursor: null }),
+      listClientServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
       deleteServiceCaseForRetention: async () => "not_found",
       readTenantLearningGovernance: async () => null,
@@ -836,6 +839,52 @@ describe("Colorist API boundary", () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "case_storage_disabled" });
     expect(listServiceCases).not.toHaveBeenCalled();
+  });
+
+  it("lists only the requested client's cases through the authenticated tenant adapter", async () => {
+    const { app, listClientServiceCases } = createTestApi({ casesEnabled: true });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/clients/${caseInput.clientRef}/cases?limit=1`,
+      { headers: { Authorization: "Bearer valid-token" } }
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      cases: [{
+        id: storedCase.id, tenantId: storedCase.tenantId, clientRef: storedCase.clientRef,
+        serviceKey: storedCase.serviceKey, caseVersion: storedCase.caseVersion,
+        createdAt: storedCase.createdAt, consents: storedCase.consents
+      }],
+      nextCursor: null
+    });
+    expect(listClientServiceCases).toHaveBeenCalledWith(
+      "principal-1", tenantId, caseInput.clientRef, 1, null
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects malformed client references before database access", async () => {
+    const { app, listClientServiceCases } = createTestApi({ casesEnabled: true });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/clients/not-a-client/cases`,
+      { headers: { Authorization: "Bearer valid-token" } }
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_client_ref" });
+    expect(listClientServiceCases).not.toHaveBeenCalled();
+  });
+
+  it("returns client details only when tenant, client reference, and case all match", async () => {
+    const { app, getServiceCase } = createTestApi({ casesEnabled: true });
+    const path = `/v1/tenants/${tenantId}/clients/${caseInput.clientRef}/cases/${caseId}`;
+    const response = await app.request(path, { headers: { Authorization: "Bearer valid-token" } });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ case: storedCase });
+    expect(getServiceCase).toHaveBeenCalledWith("principal-1", tenantId, caseId);
+
+    getServiceCase.mockResolvedValueOnce({ ...storedCase, clientRef: "client-ref-000002" });
+    const mismatch = await app.request(path, { headers: { Authorization: "Bearer valid-token" } });
+    expect(mismatch.status).toBe(404);
+    expect(await mismatch.json()).toEqual({ error: "case_not_found" });
   });
 
   it("records consent revocation as a new event, never an update", async () => {
