@@ -43,11 +43,11 @@ export async function verifyEvidenceReviewerCredential(
     await client.query("SET LOCAL ROLE colorist_api_runtime");
     const result = await client.query<{ verified: boolean }>(
       `SELECT app.verify_evidence_reviewer_credential(
-         $1, $2, $3, $4, $5, $6::timestamptz, $7::timestamptz
+         $1, $2, $3, $4, $5, $6::timestamptz
        ) AS verified`,
       [
         review.reviewerRef, reviewerRole, review.scope, context.market,
-        context.productLine, review.reviewedAt, context.asOfDateTime
+        context.productLine, review.reviewedAt
       ]
     );
     await client.query("COMMIT");
