@@ -98,7 +98,15 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
     <aside className={menuOpen?"sidebar sidebar-open":"sidebar"}>
       <div className="brand-lockup"><div className="brand-symbol">C<span>.</span></div><div><strong>COLORIST</strong><small>PROFESSIONAL COLOR STUDIO</small></div></div>
       <div className="salon-label">مساحة العمل <span>●</span></div>
-      <nav aria-label="التنقل الرئيسي">{navigation.map(item=><button key={item.id} className={active===item.id?"nav-item active":"nav-item"} onClick={()=>{setActive(item.id);setMenuOpen(false);}}><span className="nav-icon">{item.icon}</span><span>{item.label}</span>{item.id==="learning"&&<i>جديد</i>}</button>)}</nav>
+      <nav aria-label="التنقل الرئيسي">{navigation.map(item=><button key={item.id} className={active===item.id?"nav-item active":"nav-item"} onClick={()=>{
+        if (item.id === "consultation") {
+          if (diagnosisLocked) return;
+          resetDiagnosis();
+          setClientRef(createOpaqueClientReference());
+        }
+        setActive(item.id);
+        setMenuOpen(false);
+      }}><span className="nav-icon">{item.icon}</span><span>{item.label}</span>{item.id==="learning"&&<i>جديد</i>}</button>)}</nav>
       <div className="sidebar-footer"><span className="status-dot"/> النسخة التأسيسية <small>v0.2 · PWA</small></div>
     </aside>
     <main className="main-area">
