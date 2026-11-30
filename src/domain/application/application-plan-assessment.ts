@@ -24,7 +24,7 @@ const validGeometry = (geometry: NormalizedRegion): boolean =>
   geometry.y + geometry.height <= 1000;
 
 const isValidReviewTimestamp = (value: string): boolean => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$/.test(value)) {
+  if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/.test(value)) {
     return false;
   }
   const date = value.slice(0, 10);
