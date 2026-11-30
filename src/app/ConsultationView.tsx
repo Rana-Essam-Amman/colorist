@@ -35,7 +35,7 @@ export default function ConsultationView({
     setDiagnosis((current) => ({
       ...current,
       chemicalHistory: {
-        completeness: treatment === "" ? "incomplete" : treatment === "unknown" ? "unknown" : "complete",
+        completeness: treatment === "" || (treatment !== "none" && treatment !== "unknown") ? "incomplete" : treatment === "unknown" ? "unknown" : "complete",
         entries: treatment === "" || treatment === "none" || treatment === "unknown" ? [] : [{ treatment, occurredAt: null, details: null }]
       }
     }));
@@ -96,7 +96,7 @@ export default function ConsultationView({
           </label>
           {diagnosis.chemicalHistory.entries.length > 0 && <>
             <label>تاريخ آخر معالجة معروف
-              <input type="date" value={diagnosis.chemicalHistory.entries[0]?.occurredAt ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, occurredAt: event.target.value || null } : entry) } }))} />
+              <input type="date" value={diagnosis.chemicalHistory.entries[0]?.occurredAt ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, completeness: event.target.value ? "complete" : "incomplete", entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, occurredAt: event.target.value || null } : entry) } }))} />
             </label>
             <label>تفاصيل المنتج أو المعالجة
               <input value={diagnosis.chemicalHistory.entries[0]?.details ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, details: event.target.value || null } : entry) } }))} placeholder="المنتج أو ملاحظات التاريخ الكيميائي" />
