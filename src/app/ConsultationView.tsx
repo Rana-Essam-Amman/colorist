@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import ConsultationSafetyFields from "./ConsultationSafetyFields.js";
+import DiagnosisDecisionPreview from "./DiagnosisDecisionPreview.js";
+import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   HAIR_ZONES,
@@ -19,11 +21,15 @@ export { createEmptyDiagnosis } from "./ConsultationFields.js";
 export default function ConsultationView({
   diagnosis,
   onDiagnosisChange,
-  onReset
+  onReset,
+  tenantId,
+  preview
 }: {
   diagnosis: ClientDiagnosis;
   onDiagnosisChange: (update: (current: ClientDiagnosis) => ClientDiagnosis) => void;
   onReset: () => void;
+  tenantId: string;
+  preview: (tenantId: string, diagnosis: ClientDiagnosis) => Promise<DiagnosisPreviewResponse>;
 }) {
   const setDiagnosis = onDiagnosisChange;
   const assessment = useMemo(() => assessDiagnosis(diagnosis), [diagnosis]);
@@ -35,7 +41,7 @@ export default function ConsultationView({
       <span className="eyebrow">استشارة جديدة · تشخيص مهني</span>
       <h2>سجّلي حالة الشعر قبل اختيار أي خدمة.</h2>
       <p>التقييم منفصل لكل منطقة. اتركي المعلومة فارغة إذا لم تُقَس؛ لا تخمّني مستوى أو نسبة.</p>
-      <span className="temporary-note">جلسة مؤقتة: لا يتم حفظ المدخلات أو إرسالها إلى خادم. تحديث الصفحة يمسحها.</span>
+      <span className="temporary-note">جلسة مؤقتة: لا تُحفظ تلقائياً. يمكنك طلب تقييم الخادم بشكل صريح؛ تحديث الصفحة يمسح المدخلات.</span>
     </div>
 
     <form className="diagnosis-form" onSubmit={(event) => event.preventDefault()}>
@@ -83,6 +89,7 @@ export default function ConsultationView({
         <div className="assessment-boundary">توليد الخلطة: معطّل · تنفيذ الصبغة: غير مسموح · يلزم اعتماد المختصة ومراجعة أدلة الشركة.</div>
         <button type="button" className="secondary-button" onClick={onReset}>مسح التشخيص المؤقت</button>
       </section>
+      <DiagnosisDecisionPreview tenantId={tenantId} diagnosis={diagnosis} preview={preview} />
     </form>
   </section>;
 }
