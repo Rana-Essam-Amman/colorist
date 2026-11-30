@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assessDiagnosis, type ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosis.js";
 
 const completeDiagnosis = (): ClientDiagnosis => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "elgon-5",
   targetSwatchId: "elgon-7.1",
@@ -15,6 +15,7 @@ const completeDiagnosis = (): ClientDiagnosis => ({
   },
   chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", instructionSourceRef: "Elgon current pack instructions, market copy", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
@@ -50,6 +51,45 @@ describe("client diagnosis assessment", () => {
     diagnosis.chemicalHistory.entries[0]!.occurredAt = "2026-02-31";
     const invalid = assessDiagnosis(diagnosis);
     expect(invalid.issues.some((issue) => issue.code === "chemical_history_date_missing")).toBe(true);
+  });
+
+  it("requires a separately documented allergy alert test, not a strand-test substitute", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      status: "notDone",
+      performedAt: null,
+      instructionSourceRef: null,
+      instructionsFollowed: false
+    };
+    const result = assessDiagnosis(diagnosis);
+    expect(result.status).toBe("needs_input");
+    expect(result.issues.some((issue) => issue.code === "allergy_alert_test_required")).toBe(true);
+    expect(result.formulaExecutionAllowed).toBe(false);
+  });
+
+  it("requires date, manufacturer instruction reference, and confirmation of instruction compliance", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      status: "noReaction",
+      performedAt: "2026-02-31",
+      instructionSourceRef: "",
+      instructionsFollowed: false
+    };
+    const result = assessDiagnosis(diagnosis);
+    expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
+      "allergy_alert_test_evidence_missing",
+      "allergy_alert_test_instructions_unconfirmed"
+    ]));
+    expect(result.formulaExecutionAllowed).toBe(false);
+  });
+
+  it("holds the service when an allergy alert test reaction is recorded", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      ...diagnosis.allergyAlertTest,
+      status: "reaction"
+    };
+    expect(assessDiagnosis(diagnosis).status).toBe("hold_for_professional_assessment");
   });
 
   it("holds high-risk chemical history for an in-person assessment", () => {
