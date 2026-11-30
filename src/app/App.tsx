@@ -8,6 +8,10 @@ import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
+function createOpaqueClientRef(): string {
+  return `client-${crypto.randomUUID()}`;
+}
+
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "home", label: "الرئيسية", icon: "⌂" },
@@ -85,6 +89,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
   const [diagnosisLocked, setDiagnosisLocked] = useState(false);
   const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
   const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
+  const [clientRef, setClientRef] = useState(createOpaqueClientRef);
   const resetDiagnosis = () => {
     if (diagnosisLocked) return;
     setDiagnosisLocked(false);
@@ -100,12 +105,21 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="menu-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="فتح القائمة">☰</button><div><span className="eyebrow">COLORIST / WORKSPACE</span><h1>{sectionTitles[active]}</h1></div><div className="topbar-side">
-        {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} onChange={(event) => onTenantChange(event.target.value)}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
+        {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} disabled={diagnosisLocked} onChange={(event) => {
+          setDiagnosis(createEmptyDiagnosis());
+          setDiagnosisId(crypto.randomUUID());
+          setClientRef(createOpaqueClientRef());
+          setDiagnosisLocked(false);
+          setActive("home");
+          onTenantChange(event.target.value);
+        }}>{user.memberships.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.tenantName}</option>)}</select></label>}
         <span className="online-indicator"><i/> مساحة محمية</span><button className="workspace-signout" onClick={onSignOut}>خروج</button><div className="avatar">{tenant.tenantName.slice(0,1)}</div>
       </div></header>
       <div className="page-content">
         {active === "home" && <HomeView onNavigate={setActive} onStartNewConsultation={() => {
+          if (diagnosisLocked) return;
           resetDiagnosis();
+          setClientRef(createOpaqueClientRef());
           setActive("consultation");
         }} />}
         {active === "learning" && <LearningView />}
@@ -113,10 +127,15 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
         </fieldset>
         <div hidden={active !== "services"}>
-          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
+          <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} clientRef={clientRef} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
-        {active === "clients" && <ClientDirectoryView key={tenant.tenantId} api={api} tenant={tenant} />}
+        {active === "clients" && <ClientDirectoryView key={tenant.tenantId} api={api} tenant={tenant} onSelectClient={(selectedRef) => {
+          if (diagnosisLocked) return;
+          resetDiagnosis();
+          setClientRef(selectedRef);
+          setActive("consultation");
+        }} />}
       </div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
