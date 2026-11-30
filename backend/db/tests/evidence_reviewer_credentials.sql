@@ -8,7 +8,8 @@ INSERT INTO app.evidence_reviewer_identities (
   ('reviewer:qualified-001', 'https://identity.example', 'subject:opaque-qualified-001'),
   ('reviewer:revoked-001', 'https://identity.example', 'subject:opaque-revoked-001'),
   ('reviewer:expired-001', 'https://identity.example', 'subject:opaque-expired-001'),
-  ('reviewer:late-verify-001', 'https://identity.example', 'subject:opaque-late-verify-001');
+  ('reviewer:late-verify-001', 'https://identity.example', 'subject:opaque-late-verify-001'),
+  ('reviewer:credential-revoked-001', 'https://identity.example', 'subject:opaque-credential-revoked-001');
 
 INSERT INTO app.evidence_reviewer_credentials (
   credential_id, reviewer_ref, reviewer_role, credential_issuer, credential_reference,
@@ -25,6 +26,9 @@ INSERT INTO app.evidence_reviewer_credentials (
    ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp() - interval '2 years', statement_timestamp() - interval '1 day'),
   ('81000000-0000-4000-8000-000000000004', 'reviewer:late-verify-001',
    'qualified_colorist', 'National Colorist Registry', 'credential:late-verify-001',
+   ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp() - interval '1 year', statement_timestamp() + interval '1 year'),
+  ('81000000-0000-4000-8000-000000000005', 'reviewer:credential-revoked-001',
+   'qualified_colorist', 'National Colorist Registry', 'credential:credential-revoked-001',
    ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp() - interval '1 year', statement_timestamp() + interval '1 year');
 
 INSERT INTO app.evidence_reviewer_identity_events (
@@ -34,7 +38,8 @@ INSERT INTO app.evidence_reviewer_identity_events (
   ('reviewer:revoked-001', 'verified', 'issuer_public_registry', 'identity-check:revoked-001', statement_timestamp() - interval '30 days'),
   ('reviewer:revoked-001', 'revoked', 'issuer_direct', 'identity-revocation:revoked-001', statement_timestamp() - interval '1 day'),
   ('reviewer:expired-001', 'verified', 'issuer_public_registry', 'identity-check:expired-001', statement_timestamp() - interval '30 days'),
-  ('reviewer:late-verify-001', 'verified', 'issuer_public_registry', 'identity-check:late-verify-001', statement_timestamp() - interval '1 hour');
+  ('reviewer:late-verify-001', 'verified', 'issuer_public_registry', 'identity-check:late-verify-001', statement_timestamp() - interval '30 days'),
+  ('reviewer:credential-revoked-001', 'verified', 'issuer_public_registry', 'identity-check:credential-revoked-001', statement_timestamp() - interval '30 days');
 
 INSERT INTO app.evidence_reviewer_credential_events (
   credential_id, decision, verification_method, verification_reference, effective_at
@@ -42,7 +47,9 @@ INSERT INTO app.evidence_reviewer_credential_events (
   ('81000000-0000-4000-8000-000000000001', 'verified', 'credential_document_review', 'credential-check:qualified-001', statement_timestamp() - interval '30 days'),
   ('81000000-0000-4000-8000-000000000002', 'verified', 'issuer_direct', 'credential-check:revoked-001', statement_timestamp() - interval '30 days'),
   ('81000000-0000-4000-8000-000000000003', 'verified', 'issuer_direct', 'credential-check:expired-001', statement_timestamp() - interval '30 days'),
-  ('81000000-0000-4000-8000-000000000004', 'verified', 'issuer_direct', 'credential-check:late-verify-001', statement_timestamp() - interval '30 days');
+  ('81000000-0000-4000-8000-000000000004', 'verified', 'issuer_direct', 'credential-check:late-verify-001', statement_timestamp() - interval '30 days'),
+  ('81000000-0000-4000-8000-000000000005', 'verified', 'issuer_direct', 'credential-check:credential-revoked-001', statement_timestamp() - interval '30 days'),
+  ('81000000-0000-4000-8000-000000000005', 'revoked', 'issuer_direct', 'credential-revocation:credential-revoked-001', statement_timestamp() - interval '1 day');
 
 DO $block$
 DECLARE
@@ -103,7 +110,7 @@ SET LOCAL ROLE colorist_api_runtime;
 DO $block$
 DECLARE
   verified boolean;
-  review_time timestamptz := statement_timestamp() - interval '1 day';
+  review_time timestamptz := statement_timestamp();
   as_of_time timestamptz := statement_timestamp();
 BEGIN
   verified := app.verify_evidence_reviewer_credential(
@@ -169,6 +176,14 @@ BEGIN
     statement_timestamp() - interval '2 days', as_of_time
   ) THEN
     RAISE EXCEPTION 'identity verified after review cannot retroactively validate that review';
+  END IF;
+
+  IF app.verify_evidence_reviewer_credential(
+    'reviewer:credential-revoked-001', 'qualified_colorist',
+    'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
+    review_time, as_of_time
+  ) THEN
+    RAISE EXCEPTION 'revoked credential must fail closed even when identity remains verified';
   END IF;
 
   IF app.verify_evidence_reviewer_credential(
