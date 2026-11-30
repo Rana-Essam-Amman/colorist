@@ -44,4 +44,17 @@ describe("Elgon evidence registry contract", () => {
     expect(evidenceSchema.$defs.claim.additionalProperties).toBe(false);
     expect(evidenceSchema.$defs.conflict.additionalProperties).toBe(false);
   });
+  it("requires a traceable review record for manufacturer-confirmed claims", () => {
+    const claim = evidenceSchema.$defs.claim;
+    expect(evidenceSchema.required).toContain("reviewRecords");
+    expect(claim.properties.verification.required).toContain("reviewRecordIds");
+    expect(claim.allOf).toHaveLength(1);
+    expect(claim.allOf[0].if.properties.verification.properties.claimStatus).toEqual({
+      const: "manufacturer_confirmed"
+    });
+    expect(claim.allOf[0].then.properties.verification.properties.freshnessStatus).toEqual({
+      const: "current_revision"
+    });
+  });
+
 });
