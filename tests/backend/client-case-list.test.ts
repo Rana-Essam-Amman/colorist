@@ -19,7 +19,7 @@ describe("tenant-scoped client service history", () => {
       case_id: caseId, scope: "salon_record", decision: "granted",
       policy_version: "test-v1", decided_at: createdAt
     };
-    const query = vi.fn(async (sql: string) => {
+    const query = vi.fn(async (sql: string, _values?: unknown[]) => {
       if (sql.includes("FROM app.service_cases")) return { rows: [row, { ...row, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }] };
       if (sql.includes("FROM app.case_consent_events")) return { rows: [consent] };
       return { rows: [] };
@@ -47,7 +47,7 @@ describe("tenant-scoped client service history", () => {
   });
 
   it("rolls back and releases the connection when a client history query fails", async () => {
-    const query = vi.fn(async (sql: string) => {
+    const query = vi.fn(async (sql: string, _values?: unknown[]) => {
       if (sql.includes("FROM app.service_cases")) throw new Error("private query failure");
       return { rows: [] };
     });
