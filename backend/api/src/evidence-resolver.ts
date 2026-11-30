@@ -1,11 +1,11 @@
 import evidenceRegistry from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
 import { findApprovedEvidenceReview } from "./evidence-review-validation.js";
+import { hasCurrentManufacturerEvidence, resolveClaimSources } from "./evidence-source-validation.js";
 import {
   isTrustedEvidenceRegistry,
   type EvidenceClaim,
   type EvidenceRegistry,
-  type EvidenceReview,
-  type EvidenceSource
+  type EvidenceReview
 } from "./evidence-registry-validation.js";
 
 export type EvidenceResolutionStatus =
@@ -102,35 +102,13 @@ export async function resolveEvidenceClaim(
     return result(registry.registryVersion, claimId, "NOT_APPLICABLE", ["claim_scope_mismatch"], claim.supportingSourceIds);
   }
 
-  const sources: EvidenceSource[] = [];
-  for (const sourceId of claim.supportingSourceIds) {
-    const source = registry.sources.find((item) => item.sourceId === sourceId);
-    if (!source) return result(registry.registryVersion, claimId, "EVIDENCE_INCOMPLETE", ["supporting_source_missing"]);
-    sources.push(source);
+  const sourceResolution = resolveClaimSources(registry, claim, context);
+  if (sourceResolution.failure) {
+    return result(registry.registryVersion, claimId, sourceResolution.failure,
+      [sourceResolution.failure === "NOT_APPLICABLE" ? "source_scope_mismatch" : "supporting_source_missing"],
+      claim.supportingSourceIds);
   }
-  if (sources.some((source) =>
-    (source.productLine !== null && source.productLine !== context.productLine) ||
-    !source.marketApplicability.includes(context.market)
-  )) {
-    return result(registry.registryVersion, claimId, "NOT_APPLICABLE", ["source_scope_mismatch"], claim.supportingSourceIds);
-  }
-
-  const hasManufacturerSource = sources.some((source) =>
-    source.authorityClass === "manufacturer_primary" &&
-    (source.sourceType === "manufacturer_document" ||
-      source.sourceType === "manufacturer_product_page") &&
-    (source.verificationStatus === "content_verified" ||
-      source.verificationStatus === "independently_reviewed")
-  );
-  if (!hasManufacturerSource ||
-      claim.verification.authorityStatus !== "manufacturer_primary" ||
-      claim.verification.freshnessStatus !== "current_revision" ||
-      claim.verification.marketStatus !== "applicable" ||
-      claim.verification.exactnessStatus !== "exact_text_match" ||
-      claim.verification.claimStatus !== "manufacturer_confirmed" ||
-      sources.some((source) =>
-        source.revisionStatus !== "identified" || !source.revisionLabel?.trim()
-      )) {
+  if (!hasCurrentManufacturerEvidence(claim, sourceResolution.sources)) {
     return result(registry.registryVersion, claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
       ["manufacturer_source_or_current_revision_not_confirmed"], claim.supportingSourceIds);
   }
