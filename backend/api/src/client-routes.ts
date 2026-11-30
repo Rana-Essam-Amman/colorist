@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import type { ApiDependencies } from "./api-types.js";
 import { authenticate } from "./request-auth.js";
-import { parseClientSummaryCursor } from "./client-list.js";
+import { parseClientSummaryCursor } from "./client-cursor.js";
 import { tenantIdPattern } from "./request-validation.js";
 
 export function registerClientRoutes(app: Hono, dependencies: ApiDependencies): void {
