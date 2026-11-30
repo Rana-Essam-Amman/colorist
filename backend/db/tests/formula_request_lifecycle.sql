@@ -74,7 +74,7 @@ SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'formula-colorist-a', true);
 SELECT set_config('app.tenant_id', 'a1111111-1111-4111-8111-111111111111', true);
 
-DO $ 
+DO $$
 DECLARE
   v_lock_count integer;
   v_request_count integer;
@@ -92,7 +92,7 @@ BEGIN
       v_lock_count, v_request_count, v_membership_count, v_tenant_count,
       current_setting('app.user_subject', true), current_setting('app.tenant_id', true);
   END IF;
-END $;
+END $$;
 
 SELECT app.record_formula_request_outcome(
   'a5555555-5555-4555-8555-555555555555',
