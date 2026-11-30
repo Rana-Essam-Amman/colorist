@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { evaluateDiagnosisDecision } from "../../../src/domain/diagnosis/diagnosis-decision.js";
 import type { ApiDependencies } from "./api-types.js";
 import { authenticate } from "./request-auth.js";
-import { tenantIdPattern } from "./request-validation.js";
+import { readJsonObject, tenantIdPattern } from "./request-validation.js";
 import { parseClientDiagnosis } from "./diagnosis-decision-validation.js";
 
 export function registerDiagnosisDecisionRoutes(
@@ -27,11 +27,8 @@ export function registerDiagnosisDecisionRoutes(
         return context.json({ error: "tenant_not_found" }, 404);
       }
 
-      const body: unknown = await context.req.json();
-      if (typeof body !== "object" || body === null || Array.isArray(body)) {
-        return context.json({ error: "invalid_request_body" }, 400);
-      }
-      const record = body as Record<string, unknown>;
+      const record = await readJsonObject(context.req.raw);
+      if (!record) return context.json({ error: "invalid_request_body" }, 400);
       if (Object.keys(record).length !== 1 || !Object.hasOwn(record, "diagnosis")) {
         return context.json({ error: "invalid_diagnosis_decision_request" }, 400);
       }
