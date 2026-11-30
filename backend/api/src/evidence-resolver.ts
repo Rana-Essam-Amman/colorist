@@ -1,9 +1,9 @@
 import evidenceRegistry from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
+import { hasApprovedEvidenceReview } from "./evidence-review-validation.js";
 import {
   isTrustedEvidenceRegistry,
   type EvidenceClaim,
   type EvidenceRegistry,
-  type EvidenceReview,
   type EvidenceSource
 } from "./evidence-registry-validation.js";
 
@@ -38,25 +38,6 @@ export interface EvidenceResolution {
 function validTimestamp(value: string): boolean {
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString() === value;
-}
-
-function hasApprovedReview(
-  reviews: readonly EvidenceReview[],
-  claim: EvidenceClaim,
-  kind: EvidenceReview["reviewKind"],
-  role: EvidenceReview["reviewerRole"],
-  asOfDateTime: string
-): boolean {
-  return claim.verification.reviewRecordIds.some((reviewId) => {
-    const review = reviews.find((item) => item.reviewRecordId === reviewId);
-    return review !== undefined &&
-      review.reviewKind === kind &&
-      review.reviewerRole === role &&
-      review.decision === "approved" &&
-      Number.isFinite(Date.parse(review.reviewedAt)) &&
-      Date.parse(review.reviewedAt) <= Date.parse(asOfDateTime) &&
-      claim.supportingSourceIds.every((sourceId) => review.sourceIds.includes(sourceId));
-  });
 }
 
 function result(
@@ -143,7 +124,7 @@ export function resolveEvidenceClaim(
   }
 
   if (claim.verification.professionalStatus !== "reviewed" ||
-      !hasApprovedReview(registry.reviewRecords, claim, "professional_review", "qualified_colorist", context.asOfDateTime)) {
+      !hasApprovedEvidenceReview(registry.reviewRecords, claim, "professional_review", "qualified_colorist", context.asOfDateTime)) {
     return result(registry.registryVersion, claimId, "PROFESSIONAL_REVIEW_REQUIRED",
       ["approved_professional_review_missing"], claim.supportingSourceIds);
   }
