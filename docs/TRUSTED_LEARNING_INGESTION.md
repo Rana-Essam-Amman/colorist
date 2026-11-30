@@ -1,6 +1,6 @@
 # Trusted Learning Ingestion
 
-Status: merged in PR #58. Migration 0008 and the API route are present in `main`; migration 0008 remains unapplied to the live database pending explicit operator approval. The deployed API must be separately verified before use. All learning-ingestion gates remain disabled by default; PR merge is not approval to migrate, deploy, configure policy versions, or activate learning.
+Status: merged in PR #58 and hardened by PR #69. Migration 0008, forward migration 0009, and the API route are present in `main`; migrations 0008–0009 remain unapplied to the live database pending explicit operator approval. The deployed API must be separately verified before use. All learning-ingestion gates remain disabled by default; PR merge is not approval to migrate, deploy, configure policy versions, or activate learning.
 
 ## Contract
 
@@ -27,9 +27,9 @@ The gate is off by default. A successful API response does not activate learning
 
 The API opens one tenant-scoped transaction using the verified subject and selected tenant, reads the immutable case plus the minimal current-evidence projection, and builds a seven-field candidate from an allow-list. It does not send raw case JSON to the learning schema.
 
-The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,text,text,text)` independently:
+The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,text,text,text)` independently (its current source definition is installed by forward migration 0009):
 - rechecks active owner/admin/colorist membership and tenant context;
-- locks the learning-governance boundary and case to serialize ingestion against consent/governance changes;
+- locks the case row with `FOR KEY SHARE` before the learning-governance advisory lock, then locks the governance boundary, serializing ingestion against retention deletion and consent/governance changes without reversing the deletion lock order;
 - reads the latest current consent, salon participation, jurisdiction declaration, legal jurisdiction approval, staff policy approval, exact service/catalog approval, and professional quality review;
 - enforces anti-backdating using database-recorded approval times and case creation time;
 - verifies the candidate's jurisdiction, service, catalog version, starting-level band, observed month, target result, and zone-evenness projection against the stored case;
@@ -39,6 +39,10 @@ The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,tex
 The API runtime receives EXECUTE on this single SECURITY DEFINER function only. It receives no direct SELECT/INSERT/UPDATE/DELETE privilege on `learning.contributions` or `audit.ingestion_receipts`. The membership resolver receives no function grant.
 
 The server candidate builder also requires non-empty, non-blank source-rule references. A private case without that provenance remains recordable in the salon ledger but cannot produce a learning candidate; missing references are never synthesized.
+
+## Retention-deletion concurrency
+
+Forward migration 0009 preserves migration 0008 as immutable and replaces the ingestion function with a case-row `FOR KEY SHARE` lock acquired before the governance advisory lock. Retention deletion takes a conflicting row lock. CI exercises both real multi-session orderings: ingestion first (deletion waits, then removes the case, receipt, and unshared contribution) and deletion first (ingestion waits, then returns `not_found`). Both paths assert one hashed tombstone and no surviving case, receipt, or contribution. These tests run only against disposable PostgreSQL 17; they do not prove the migration has been applied to Neon production.
 
 ## Pending review and retry behavior
 
@@ -60,7 +64,7 @@ The one-case/one-contribution rule prevents zones from inflating cohort size. Ag
 
 - Manufacturer catalog and technical rules remain authoritative and immutable.
 - Learning output remains descriptive only; it cannot generate formulas, execute chemistry, predict outcomes, or mutate manufacturer rules.
-- No live Neon migration, deployment, gate activation, customer data, or paid service was included in PR #58.
+- No live Neon migration, deployment, gate activation, customer data, or paid service was included in PRs #58 or #69.
 
 
 ## Regression coverage
