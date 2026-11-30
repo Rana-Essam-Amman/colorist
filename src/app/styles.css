@@ -111,3 +111,5 @@
 .client-directory-card dd{margin:4px 0 0;font-size:10px;color:#4e5e54;overflow-wrap:anywhere}
 .client-directory-privacy{margin-top:16px;font-size:10px;line-height:1.9;color:#898a80}
 @media(max-width:650px){.client-directory-card{grid-template-columns:1fr;padding:14px}.client-directory-card dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.client-directory-card dl div{padding-right:6px}.client-directory-card dd{font-size:9px}}
+
+.learning-distribution{border-top:1px solid #efede6;padding-top:12px;margin-top:12px}.learning-distribution>strong{font-size:11px;color:#59655d}.learning-distribution p{font-size:10px;color:#8b887e;line-height:1.8}.learning-distribution ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.learning-distribution li{display:flex;justify-content:space-between;align-items:center;background:#f7f6f1;border-radius:7px;padding:7px 10px;font-size:10px;color:#59655d}.learning-distribution li b{font:700 11px Manrope,sans-serif;color:#31443b}
