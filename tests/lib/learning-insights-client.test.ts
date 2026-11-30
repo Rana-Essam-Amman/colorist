@@ -18,7 +18,16 @@ interface TestInsight {
   evenness_suppressed: boolean;
 }
 
-const response = {
+interface TestResponse {
+  evidenceType: string;
+  minimumCohortSize: number;
+  qualityStatus: string;
+  uncertainty: string;
+  limitations: string[];
+  insights: TestInsight[];
+}
+
+const response: TestResponse = {
   evidenceType: "descriptive_only",
   minimumCohortSize: 20,
   qualityStatus: "accepted_contributions_only",
@@ -36,7 +45,7 @@ const response = {
     target_result_suppressed: false,
     evenness_distribution: null,
     evenness_suppressed: true
-  } satisfies TestInsight]
+  }]
 };
 
 describe("global learning insights client contract", () => {
