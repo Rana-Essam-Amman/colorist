@@ -2,7 +2,7 @@ import { useState } from "react";
 import ConsultationView, { createEmptyDiagnosis } from "./ConsultationView.js";
 import ServiceOutcomeView from "./ServiceOutcomeView.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
-import { createOpaqueClientReferenceerence } from "../domain/clients/client-reference.js";
+import { createOpaqueClientReference } from "../domain/clients/client-reference.js";
 import ServiceHistoryView from "./ServiceHistoryView.js";
 import ClientDirectoryView from "./ClientDirectoryView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
