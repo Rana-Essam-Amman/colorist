@@ -195,6 +195,7 @@ describe("Colorist API boundary", () => {
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
       listTenantClients: async () => ({ clients: [], nextCursor: null }),
+      listClientServiceCases: async () => ({ cases: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
       deleteServiceCaseForRetention: async () => "not_found",
       readTenantLearningGovernance: async () => null,
