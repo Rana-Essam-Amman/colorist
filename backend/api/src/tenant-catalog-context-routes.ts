@@ -37,10 +37,7 @@ export function registerTenantCatalogContextRoutes(
       return context.json({
         context: catalogContext,
         applicability: {
-          mappingBasis: catalogContext.mappingBasis,
-          manufacturerConfirmed: catalogContext.mappingBasis === "manufacturer_confirmation",
-          regulatoryConfirmed: catalogContext.mappingBasis === "regulatory_confirmation",
-          projectOwnerAttested: catalogContext.mappingBasis === "project_owner_attestation"
+          mappingBasis: catalogContext.mappingBasis
         },
         formulaGenerationAllowed: false,
         chemicalExecutionAllowed: false
