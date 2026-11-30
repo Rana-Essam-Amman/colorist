@@ -29,7 +29,7 @@ The API opens one tenant-scoped transaction using the verified subject and selec
 
 The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,text,text,text)` independently (its current source definition is installed by forward migration 0009):
 - rechecks active owner/admin/colorist membership and tenant context;
-- locks the case row with `FOR KEY SHARE` before the learning-governance advisory lock, then locks the governance boundary, serializing ingestion against retention deletion and consent/governance changes without reversing the deletion lock order;
+- acquires the global governance advisory lock and per-case ingestion advisory lock, then takes a case-row `FOR KEY SHARE` lock to serialize against retention deletion; in the deletion-first ordering this currently holds the global lock while waiting, creating cross-tenant lock convoy risk that requires a follow-up forward migration;
 - reads the latest current consent, salon participation, jurisdiction declaration, legal jurisdiction approval, staff policy approval, exact service/catalog approval, and professional quality review;
 - enforces anti-backdating using database-recorded approval times and case creation time;
 - verifies the candidate's jurisdiction, service, catalog version, starting-level band, observed month, target result, and zone-evenness projection against the stored case;
