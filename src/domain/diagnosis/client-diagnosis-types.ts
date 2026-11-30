@@ -60,6 +60,7 @@ export interface ChemicalHistoryEntry {
 export interface AllergyAlertTest {
   status: "notDone" | "noReaction" | "reaction";
   performedAt: string | null;
+  testedProductRef: string | null;
   instructionSourceRef: string | null;
   instructionsFollowed: boolean;
 }
