@@ -27,7 +27,7 @@ const readyDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
-  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
