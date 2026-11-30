@@ -721,6 +721,70 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Definitions are transcribed only; selector-cell applicability and procedure are not enabled."
+    },
+    {
+      "claimId": "CLM-MODA-OXICREAM-GRID-STRUCTURE",
+      "topic": "oxi_cream_selector_structure",
+      "claimKind": "application_method",
+      "normalizedStatement": "The supplied Oxi-Cream selector is arranged as a 9-by-9 matrix, with natural levels 1–9 as rows and desired lift 1–9 as columns.",
+      "reportedValue": {
+        "naturalLevelRows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "desiredLiftColumns": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "intersectionCount": 81
+      },
+      "unit": "matrix_cells",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": "IT",
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 12,
+          "section": "Oxi-Cream selector",
+          "locatorDescription": "Natural-level row labels 1–9 and desired-lift column labels 1–9; 81 intersections."
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "applicable",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This records only the table's dimensions and axis labels. It does not activate or independently certify any of the 81 individual selector cells."
     }
   ],
   "conflicts": [
