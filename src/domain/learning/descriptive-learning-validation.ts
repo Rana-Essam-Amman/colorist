@@ -7,13 +7,13 @@ import type {
 } from "./descriptive-learning-types.js";
 
 const isValidObservedMonth = (value: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
-const hasText = (value: string): boolean => value.trim().length > 0;
-const isService = (value: string): value is ServiceType =>
+export const hasText = (value: string): boolean => value.trim().length > 0;
+export const isService = (value: string): value is ServiceType =>
   (SERVICE_TYPES as readonly string[]).includes(value);
-const isStartingLevelBand = (value: string): value is StartingLevelBand =>
+export const isStartingLevelBand = (value: string): value is StartingLevelBand =>
   ["1-3", "4-6", "7-9", "10-12"].includes(value);
 
-const isContributionValid = (item: LearningContribution): boolean =>
+export const isContributionValid = (item: LearningContribution): boolean =>
   hasText(item.contributionId) &&
   /^[A-Z]{2}$/.test(item.jurisdictionCode) &&
   item.eligibility === "eligible" &&
@@ -29,14 +29,14 @@ const isContributionValid = (item: LearningContribution): boolean =>
 type MutableOutcomeDistribution = { -readonly [Key in keyof OutcomeDistribution]: number };
 type MutableEvennessDistribution = { -readonly [Key in keyof EvennessDistribution]: number };
 
-const emptyOutcomeDistribution = (): MutableOutcomeDistribution => ({
+export const emptyOutcomeDistribution = (): MutableOutcomeDistribution => ({
   metTarget: 0,
   partiallyMetTarget: 0,
   missedTarget: 0,
   notAssessed: 0
 });
 
-const emptyEvennessDistribution = (): MutableEvennessDistribution => ({
+export const emptyEvennessDistribution = (): MutableEvennessDistribution => ({
   even: 0,
   slightlyUneven: 0,
   uneven: 0,
