@@ -36,6 +36,16 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/tenants/{tenantId}/formula-requests/pending` | Read the current stylist's pending formula request after refresh/re-authentication | Valid Bearer token; selected tenant RLS; default-off formula-request gate; no-store |
 | POST | `/v1/tenants/{tenantId}/formula-requests/{requestId}/outcome` | Append actual product use and observed result, or an explicit not-applied terminal exception, then release the stylist lock | Valid Bearer token; active requester or owner/admin exception; idempotency; atomic SECURITY DEFINER transition; default-off formula-request gate |
 
+## Diagnosis preview and evidence readiness
+
+`POST /v1/tenants/{tenantId}/diagnosis-decisions/preview` accepts exactly `{ "diagnosis": ... }`. The API authenticates the caller, checks active tenant membership, validates the complete diagnosis schema, then reads the tenant catalog context through forced RLS. Market and product-line scope, the assessment timestamp, evidence registry, and reviewer verification are server-owned. Client-supplied scope, claim IDs, evidence statuses, and dates are rejected.
+
+The response contains a non-persisted decision and an `evidenceResolution` product-line readiness summary. Readiness is evaluated only for an explicitly supported product-line ID and exact market/product-line claim scope. A project-owner attestation is reported as `mapping_confirmation_required`; a market with no exact-scope claims is reported as `no_applicable_claims`. Claim conflicts and blocked evidence remain explicit. Reviewer credentials are checked only through the restricted server-side database function.
+
+**Product-line readiness is not diagnosis-specific evidence.** The diagnosis-to-claim mapping is not configured, so the API always evaluates the diagnosis with `evidenceStatus: "not_resolved"`, even when `evidenceResolution.status` is `scope_verified`. This intentionally prevents unrelated product-line claims from being treated as proof for a particular diagnosis. The preview is never persisted, and both formula generation and chemical execution remain literal `false`.
+
+The endpoint returns `Cache-Control: no-store`. Missing or expired catalog context is treated as unavailable evidence; resolver/database failures return a generic 503. It does not activate formula requests, chemical calculations, learning, or any production gate.
+
 ## Formula request lifecycle
 
 The formula-request API is a backend lifecycle foundation, not a formula generator. It records a structured request envelope containing the pseudonymous client reference, diagnosis snapshot, diagnosis schema version, service, market, and server-stamped Elgon catalog/rule-set versions. It does not return a chemical formula, calculate quantities, or authorize execution. Both `formulaGenerationAllowed` and `chemicalExecutionAllowed` remain literal false.
