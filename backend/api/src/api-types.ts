@@ -2,7 +2,7 @@ import type { CaseConsentDecision, CreateServiceCaseInput, ServiceCaseSummary, S
 import type { ServiceCaseCursor } from "./case-list.js";
 import type { ClientDirectoryPage } from "./client-list.js";
 import type { ClientSummaryCursor } from "./client-cursor.js";
-import type { TenantMembership } from "./database.js";
+import type { TenantCatalogContext, TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
 import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
 import type { LearningQualityReviewDecision, LearningQualityReviewResult } from "./learning-quality-review-contracts.js";
@@ -17,6 +17,7 @@ export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
   resolveMemberships(subject: string): Promise<TenantMembership[]>;
   resolveTenantMembership(subject: string, tenantId: string): Promise<TenantMembership | null>;
+  resolveTenantCatalogContext(subject: string, tenantId: string): Promise<TenantCatalogContext | null>;
   createServiceCase(
     subject: string, tenantId: string, input: CreateServiceCaseInput, catalogVersion: string,
     idempotencyKey: string, fingerprint: string, policyVersion: string
