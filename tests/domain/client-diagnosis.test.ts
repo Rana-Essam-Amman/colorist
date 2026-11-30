@@ -40,6 +40,18 @@ describe("client diagnosis assessment", () => {
     ]));
   });
 
+  it("blocks a known prior chemical treatment when its date is missing or invalid", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.chemicalHistory.entries[0]!.occurredAt = null;
+    const missing = assessDiagnosis(diagnosis);
+    expect(missing.status).toBe("needs_input");
+    expect(missing.issues.some((issue) => issue.code === "chemical_history_date_missing")).toBe(true);
+
+    diagnosis.chemicalHistory.entries[0]!.occurredAt = "2026-02-31";
+    const invalid = assessDiagnosis(diagnosis);
+    expect(invalid.issues.some((issue) => issue.code === "chemical_history_date_missing")).toBe(true);
+  });
+
   it("holds high-risk chemical history for an in-person assessment", () => {
     const diagnosis = completeDiagnosis();
     diagnosis.chemicalHistory.entries.push({ treatment: "henna", occurredAt: null, details: "Unknown product" });

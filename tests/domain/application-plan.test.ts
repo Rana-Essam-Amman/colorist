@@ -62,6 +62,49 @@ describe("application plan contract", () => {
     expect(result.issues.some((issue) => issue.code === "step_section_unknown")).toBe(true);
   });
 
+  it("rejects duplicate section order values", () => {
+    const plan = validPlan();
+    plan.sections[1]!.order = 1;
+    const result = assessApplicationPlan(plan);
+    expect(result.issues.some((issue) => issue.code === "duplicate_section_order")).toBe(true);
+  });
+
+  it("accepts a complete ISO professional review record", () => {
+    const plan = validPlan();
+    plan.review = {
+      status: "professionallyReviewed",
+      reviewerId: "stylist-001",
+      reviewedAt: "2026-11-30T12:00:00.000Z",
+      sourceRuleIds: ["elgon-rule-001"]
+    };
+    expect(assessApplicationPlan(plan).status).toBe("reviewed_plan");
+  });
+
+  it.each(["not-a-timestamp", "2026-11-30", "2026-02-31T12:00:00.000Z"])(
+    "rejects invalid or incomplete professional review timestamp %s",
+    (reviewedAt) => {
+      const plan = validPlan();
+      plan.review = {
+        status: "professionallyReviewed",
+        reviewerId: "stylist-001",
+        reviewedAt,
+        sourceRuleIds: ["elgon-rule-001"]
+      };
+      expect(assessApplicationPlan(plan).issues.map((issue) => issue.code)).toContain("review_timestamp_invalid");
+    }
+  );
+
+  it("rejects blank source-rule references on reviewed plans", () => {
+    const plan = validPlan();
+    plan.review = {
+      status: "professionallyReviewed",
+      reviewerId: "stylist-001",
+      reviewedAt: "2026-11-30T12:00:00.000Z",
+      sourceRuleIds: [" "]
+    };
+    expect(assessApplicationPlan(plan).issues.map((issue) => issue.code)).toContain("source_rules_invalid");
+  });
+
   it("returns a stable map order without changing authored coordinates", () => {
     const plan = validPlan();
     plan.sections.reverse();

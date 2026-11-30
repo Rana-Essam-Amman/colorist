@@ -1,0 +1,103 @@
+import type {
+  ChemicalTreatment,
+  ClientDiagnosis,
+  DiagnosisAssessment,
+  DiagnosisIssue,
+  DiagnosisIssueCode
+} from "./client-diagnosis-types.js";
+import { HAIR_ZONES } from "./client-diagnosis-types.js";
+
+const isValidCalendarDate = (value: string | null): boolean => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
+const addIssue = (
+  issues: DiagnosisIssue[],
+  code: DiagnosisIssueCode,
+  field: string,
+  severity: DiagnosisIssue["severity"],
+  message: string
+): void => {
+  issues.push({ code, field, severity, message });
+};
+
+export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment => {
+  const issues: DiagnosisIssue[] = [];
+
+  if (diagnosis.service === null) addIssue(issues, "service_missing", "service", "blocking", "Select the salon service.");
+  if (!diagnosis.currentSwatchId) addIssue(issues, "current_swatch_missing", "currentSwatchId", "blocking", "Select the closest current Elgon chart swatch.");
+  if (!diagnosis.targetSwatchId) addIssue(issues, "target_swatch_missing", "targetSwatchId", "blocking", "Select the target Elgon chart swatch.");
+  if (diagnosis.length === null) addIssue(issues, "length_missing", "length", "blocking", "Record hair length.");
+  if (diagnosis.density === null) addIssue(issues, "density_missing", "density", "blocking", "Record hair density.");
+
+  for (const zone of HAIR_ZONES) {
+    const profile = diagnosis.zones[zone];
+    if (profile.naturalLevel === null && profile.artificialLevel === null) {
+      addIssue(issues, "zone_level_missing", `zones.${zone}`, "blocking", "Record a natural or artificial level for this zone.");
+    }
+    for (const [levelName, level] of [["naturalLevel", profile.naturalLevel], ["artificialLevel", profile.artificialLevel]] as const) {
+      if (level !== null && (!Number.isInteger(level) || level < 1 || level > 12)) {
+        addIssue(issues, "zone_level_invalid", `zones.${zone}.${levelName}`, "blocking", "Hair level must be an integer from 1 to 12 or left unrecorded.");
+      }
+    }
+    if (profile.greyPercent !== null && (!Number.isInteger(profile.greyPercent) || profile.greyPercent < 0 || profile.greyPercent > 100)) {
+      addIssue(issues, "grey_percent_invalid", `zones.${zone}.greyPercent`, "blocking", "Grey percentage must be a whole number from 0 to 100.");
+    }
+    if (profile.porosity === "unknown") {
+      addIssue(issues, "zone_porosity_unknown", `zones.${zone}.porosity`, "blocking", "Assess porosity professionally for this zone.");
+    }
+    if (profile.condition === "unknown") {
+      addIssue(issues, "zone_condition_unknown", `zones.${zone}.condition`, "blocking", "Assess condition and elasticity for this zone.");
+    }
+    if (profile.greyPercent === null) {
+      addIssue(issues, "grey_percent_missing", `zones.${zone}.greyPercent`, "blocking", "Record grey percentage for this zone.");
+    }
+  }
+
+  if (diagnosis.chemicalHistory.completeness !== "complete") {
+    addIssue(issues, diagnosis.chemicalHistory.completeness === "unknown" ? "chemical_history_unknown" : "chemical_history_incomplete",
+      "chemicalHistory.completeness", "blocking", "Complete the dated chemical history; do not assume untreated hair.");
+  }
+
+  for (const [index, entry] of diagnosis.chemicalHistory.entries.entries()) {
+    if (entry.treatment !== "none" && entry.treatment !== "unknown" && !isValidCalendarDate(entry.occurredAt)) {
+      addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "Record a valid date for each known prior chemical treatment.");
+    }
+  }
+
+  const riskTreatments: ChemicalTreatment[] = ["henna", "metallicDye", "relaxer", "straightening", "keratin", "unknown", "other"];
+  if (diagnosis.chemicalHistory.entries.some((entry) => riskTreatments.includes(entry.treatment))) {
+    addIssue(issues, "high_risk_chemical_history", "chemicalHistory.entries", "blocking",
+      "Complex or potentially incompatible chemical history requires an in-person professional assessment and strand test.");
+  }
+
+  if (diagnosis.scalpAssessment === "unknown") {
+    addIssue(issues, "scalp_assessment_required", "scalpAssessment", "blocking", "Complete the scalp assessment before any chemical service.");
+  }
+  if (diagnosis.scalpAssessment === "irritated" || diagnosis.scalpAssessment === "wounded") {
+    addIssue(issues, "scalp_condition_hold", "scalpAssessment", "blocking", "Do not proceed with a chemical service while the scalp is irritated or wounded.");
+  }
+  if (diagnosis.strandTest === "notDone") {
+    addIssue(issues, "strand_test_required", "strandTest", "blocking", "A professional strand test is required before formula authorization.");
+  }
+  if (diagnosis.strandTest === "failed") {
+    addIssue(issues, "strand_test_failed", "strandTest", "blocking", "The strand test failed; stop and reassess the service.");
+  }
+  if (diagnosis.assessmentLighting !== "standardized") {
+    addIssue(issues, "lighting_not_standardized", "assessmentLighting", "blocking", "Reassess swatches under standardized neutral lighting.");
+  }
+
+  const blocking = issues.some((issue) => issue.severity === "blocking");
+  const holdCodes: DiagnosisIssueCode[] = [
+    "scalp_condition_hold", "strand_test_failed", "high_risk_chemical_history"
+  ];
+  const hold = issues.some((issue) => holdCodes.includes(issue.code));
+
+  return {
+    status: hold ? "hold_for_professional_assessment" : blocking ? "needs_input" : "ready_for_professional_review",
+    issues,
+    formulaExecutionAllowed: false
+  };
+};

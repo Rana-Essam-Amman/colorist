@@ -1,0 +1,112 @@
+export const HAIR_ZONES = ["roots", "midLengths", "ends"] as const;
+export type HairZone = (typeof HAIR_ZONES)[number];
+
+export const SERVICE_TYPES = [
+  "fullColor",
+  "rootRetouch",
+  "colorUnification",
+  "greyCoverage",
+  "colorWithHighlights",
+  "highlightsOnly",
+  "babylights",
+  "balayage",
+  "partialHighlights",
+  "fullHighlights",
+  "lowlights",
+  "tonerAfterLightening",
+  "colorCorrection",
+  "lightening",
+  "bleachAndColor",
+  "repigmentation"
+] as const;
+export type ServiceType = (typeof SERVICE_TYPES)[number];
+
+export type Porosity = "low" | "medium" | "high" | "unknown";
+export type HairCondition = "healthy" | "dry" | "porous" | "damaged" | "elasticityConcern" | "unknown";
+export type Density = "light" | "medium" | "dense";
+export type Length = "short" | "medium" | "long";
+export type ChemicalTreatment =
+  | "permanentColor"
+  | "demiPermanentColor"
+  | "semiPermanentColor"
+  | "bleach"
+  | "highlights"
+  | "henna"
+  | "metallicDye"
+  | "relaxer"
+  | "straightening"
+  | "keratin"
+  | "directDye"
+  | "other"
+  | "none"
+  | "unknown";
+
+export interface ZoneDiagnosis {
+  naturalLevel: number | null;
+  artificialLevel: number | null;
+  shadeCode: string | null;
+  greyPercent: number | null;
+  porosity: Porosity;
+  condition: HairCondition;
+  resistantOrCoarse: boolean | null;
+}
+
+export interface ChemicalHistoryEntry {
+  treatment: ChemicalTreatment;
+  occurredAt: string | null;
+  details: string | null;
+}
+
+export interface ClientDiagnosis {
+  schemaVersion: 1;
+  service: ServiceType | null;
+  currentSwatchId: string | null;
+  targetSwatchId: string | null;
+  length: Length | null;
+  density: Density | null;
+  zones: Record<HairZone, ZoneDiagnosis>;
+  chemicalHistory: {
+    entries: ChemicalHistoryEntry[];
+    completeness: "complete" | "incomplete" | "unknown";
+  };
+  strandTest: "notDone" | "passed" | "failed" | "notApplicable";
+  scalpAssessment: "normal" | "irritated" | "wounded" | "unknown";
+  assessmentLighting: "standardized" | "nonStandardized" | "unknown";
+  notes: string;
+}
+
+export type DiagnosisIssueCode =
+  | "service_missing"
+  | "current_swatch_missing"
+  | "target_swatch_missing"
+  | "length_missing"
+  | "density_missing"
+  | "zone_level_missing"
+  | "zone_level_invalid"
+  | "zone_porosity_unknown"
+  | "zone_condition_unknown"
+  | "grey_percent_missing"
+  | "grey_percent_invalid"
+  | "chemical_history_incomplete"
+  | "chemical_history_unknown"
+  | "chemical_history_date_missing"
+  | "scalp_assessment_required"
+  | "scalp_condition_hold"
+  | "strand_test_required"
+  | "strand_test_failed"
+  | "lighting_not_standardized"
+  | "high_risk_chemical_history";
+
+export interface DiagnosisIssue {
+  code: DiagnosisIssueCode;
+  field: string;
+  severity: "blocking" | "warning";
+  message: string;
+}
+
+export interface DiagnosisAssessment {
+  status: "needs_input" | "hold_for_professional_assessment" | "ready_for_professional_review";
+  issues: DiagnosisIssue[];
+  formulaExecutionAllowed: false;
+}
+
