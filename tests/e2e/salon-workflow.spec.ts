@@ -107,7 +107,7 @@ async function installApiFixture(page: Page, failFirstCreate = false) {
 
 async function completeDiagnosisAndValidateOutcome(page: Page) {
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
-  await page.getByLabel("نوع الخدمة").selectOption("fullColor");
+  await page.locator(".consultation-page").getByLabel("نوع الخدمة").selectOption("fullColor");
   await page.getByLabel("اللون الحالي الأقرب").selectOption({ index: 1 });
   await page.getByLabel("اللون المستهدف").selectOption({ index: 2 });
   await page.getByLabel("طول الشعر").selectOption("medium");
@@ -183,9 +183,9 @@ test("disabled submission gate never sends a create request", async ({ page }) =
 test("switching salons discards the previous in-memory consultation", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
-  await page.getByLabel("نوع الخدمة").selectOption("fullColor");
+  await page.locator(".consultation-page").getByLabel("نوع الخدمة").selectOption("fullColor");
   await page.getByLabel("اختيار الصالون").selectOption("33333333-3333-4333-8333-333333333333");
   await expect(page.getByRole("heading", { name: "مساحة العمل" })).toBeVisible();
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
-  await expect(page.getByLabel("نوع الخدمة")).toHaveValue("");
+  await expect(page.locator(".consultation-page").getByLabel("نوع الخدمة")).toHaveValue("");
 });
