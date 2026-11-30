@@ -3,7 +3,7 @@ import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createNeonAuthVerifier } from "./auth.js";
-import { resolveMemberships, resolveTenantMembership } from "./database.js";
+import { resolveMemberships, resolveTenantMembership, resolveTenantCatalogContext } from "./database.js";
 import { createServiceCase } from "./case-write.js";
 import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
@@ -98,6 +98,8 @@ const app = createApi({
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
   resolveTenantMembership: (subject, tenantId) =>
     resolveTenantMembership(pool, subject, tenantId),
+  resolveTenantCatalogContext: (subject, tenantId) =>
+    resolveTenantCatalogContext(pool, subject, tenantId),
   createServiceCase: (subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion) =>
     createServiceCase(pool, subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion),
   getServiceCase: (subject, tenantId, caseId) =>
