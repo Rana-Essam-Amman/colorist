@@ -31,7 +31,7 @@ export interface DiagnosisClaimMappingValidation {
   chemicalExecutionAllowed: false;
 }
 
-export const diagnosisFieldPaths = new Set([
+const diagnosisFieldPaths: ReadonlySet<string> = new Set([
   "service", "currentSwatchId", "targetSwatchId", "length", "density",
   "zones.roots.naturalLevel", "zones.roots.artificialLevel", "zones.roots.shadeCode",
   "zones.roots.greyPercent", "zones.roots.porosity", "zones.roots.condition",
@@ -45,3 +45,7 @@ export const diagnosisFieldPaths = new Set([
   "chemicalHistory.entries", "strandTest", "allergyAlertTest",
   "scalpAssessment", "assessmentLighting"
 ]);
+
+export function isDiagnosisFieldPath(value: string): boolean {
+  return diagnosisFieldPaths.has(value);
+}
