@@ -13,7 +13,7 @@ INSERT INTO app.service_cases (
  diagnosis,planned_snapshot,actual_work,observed_result,created_by_user_subject,
  idempotency_key,request_fingerprint
 ) VALUES
-('9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','91111111-1111-4111-8111-111111111111',
+('9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','91111111-1111-4111-8111-111111111111',
  'retention-case-a','fullColor',1,'catalog-v1','{}','{}','{}','{}','retention-owner-a',
  'retention-case-create-0001',repeat('a',64)),
 ('9bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','91111111-1111-4111-8111-111111111111',
@@ -27,7 +27,7 @@ INSERT INTO app.case_consent_events (
  idempotency_key,request_fingerprint
 ) VALUES
 ('9d000001-0000-4000-8000-000000000001','91111111-1111-4111-8111-111111111111',
- '9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','salon_record','granted','consent-v1',
+ '9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','salon_record','granted','consent-v1',
  'retention-owner-a',now(),'retention-consent-0001',repeat('d',64)),
 ('9d000002-0000-4000-8000-000000000002','91111111-1111-4111-8111-111111111111',
  '9bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','salon_record','granted','consent-v1',
@@ -36,7 +36,7 @@ INSERT INTO app.case_learning_quality_review_events (
  tenant_id,case_id,decision,review_version,reviewer_user_subject,reviewed_at,recorded_at,
  idempotency_key_hash,request_fingerprint
 ) VALUES ('91111111-1111-4111-8111-111111111111',
- '9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','approved','review-v1','retention-owner-a',
+ '9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','approved','review-v1','retention-owner-a',
  now(),now(),repeat('f',64),repeat('1',64));
 INSERT INTO learning.contributions (
  id,jurisdiction_code,service_key,catalog_version,starting_level_band,
@@ -48,13 +48,13 @@ INSERT INTO audit.ingestion_receipts (
  id,tenant_id,case_id,contribution_id,idempotency_key,policy_version,result,
  rejection_code,request_fingerprint
 ) VALUES ('9fffffff-ffff-4fff-8fff-ffffffffffff',
- '91111111-1111-4111-8111-111111111111','9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ '91111111-1111-4111-8111-111111111111','9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
  '9eeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','retention-ingestion-0001','ingestion-v1',
  'accepted',NULL,repeat('2',64));
 INSERT INTO audit.events (id,tenant_id,actor_user_subject,action,object_type,object_ref,outcome)
 VALUES ('9a000001-0000-4000-8000-000000000001',
  '91111111-1111-4111-8111-111111111111','retention-owner-a','case.created',
- 'service_case','9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','success');
+ 'service_case','9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','success');
 
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject','retention-viewer-a',true);
@@ -81,15 +81,15 @@ DECLARE result text;
 BEGIN
  result := app.delete_service_case_for_retention(
   '91111111-1111-4111-8111-111111111111',
-  '9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',key_hash,fingerprint);
+  '9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',key_hash,fingerprint);
  IF result <> 'deleted' THEN RAISE EXCEPTION 'expected deleted: %',result; END IF;
  result := app.delete_service_case_for_retention(
   '91111111-1111-4111-8111-111111111111',
-  '9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',key_hash,fingerprint);
+  '9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',key_hash,fingerprint);
  IF result <> 'replayed' THEN RAISE EXCEPTION 'expected replayed: %',result; END IF;
  result := app.delete_service_case_for_retention(
   '91111111-1111-4111-8111-111111111111',
-  '9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  '9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   encode(sha256(convert_to('retention-delete-key-0002','UTF8')),'hex'),repeat('8',64));
  IF result <> 'not_found' THEN RAISE EXCEPTION 'deleted case must not be processed twice: %',result; END IF;
  BEGIN
@@ -105,12 +105,12 @@ RESET ROLE;
 
 DO $assert$
 BEGIN
- IF EXISTS (SELECT 1 FROM app.service_cases WHERE id='9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
- OR EXISTS (SELECT 1 FROM app.case_consent_events WHERE case_id='9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
- OR EXISTS (SELECT 1 FROM app.case_learning_quality_review_events WHERE case_id='9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
- OR EXISTS (SELECT 1 FROM audit.ingestion_receipts WHERE case_id='9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+ IF EXISTS (SELECT 1 FROM app.service_cases WHERE id='9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+ OR EXISTS (SELECT 1 FROM app.case_consent_events WHERE case_id='9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+ OR EXISTS (SELECT 1 FROM app.case_learning_quality_review_events WHERE case_id='9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+ OR EXISTS (SELECT 1 FROM audit.ingestion_receipts WHERE case_id='9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
  OR EXISTS (SELECT 1 FROM audit.events WHERE object_type='service_case'
-   AND lower(object_ref)='9aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+   AND lower(object_ref)='9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
  OR EXISTS (SELECT 1 FROM learning.contributions WHERE id='9eeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')
  THEN RAISE EXCEPTION 'retention deletion left linked or unshared learning data'; END IF;
 
