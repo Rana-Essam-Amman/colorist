@@ -1,35 +1,8 @@
 import { isOpaqueClientReference } from "../domain/clients/client-reference.js";
-import { assessDiagnosis, type ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
-import {
-  assessServiceOutcome,
-  type ServiceOutcomeAssessment,
-  type ServiceOutcomeRecord
-} from "../domain/outcomes/service-outcome.js";
+import { assessDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import { assessServiceOutcome } from "../domain/outcomes/service-outcome.js";
 import { buildServiceOutcomeRecord } from "./service-outcome-builder.js";
-import type { ConsentDecision, ZoneDraftMap } from "./ServiceOutcomeSections.js";
-import type { ApplicationZone } from "../domain/application/application-plan.js";
-
-export type ServiceOutcomeValidationInput = {
-  diagnosis: ClientDiagnosis;
-  diagnosisId: string;
-  clientRef: string;
-  recordedBy: string;
-  planId: string;
-  planVersion: string;
-  sourceRuleIds: string;
-  planSummary: string;
-  selectedZones: ApplicationZone[];
-  zones: ZoneDraftMap;
-  deviations: string;
-  professionalAssessment: "metTarget" | "partiallyMetTarget" | "missedTarget" | "notAssessed";
-  clientSatisfaction: "satisfied" | "partiallySatisfied" | "unsatisfied" | "notRecorded";
-  recordConsent: ConsentDecision | null;
-  learningConsent: ConsentDecision | null;
-};
-
-export type ServiceOutcomeValidationResult =
-  | { error: string }
-  | { error: null; assessment: ServiceOutcomeAssessment; record: ServiceOutcomeRecord | null };
+import type { ServiceOutcomeValidationInput, ServiceOutcomeValidationResult } from "./service-outcome-validation.types.js";
 
 export function validateServiceOutcomeDraft(
   input: ServiceOutcomeValidationInput
