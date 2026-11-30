@@ -281,6 +281,61 @@ export function createColoristApiClient(
     );
   }
 
+  async function getClientServiceCaseHistory(
+    tenantId: string,
+    clientRef: string,
+    limit = 20,
+    cursor: string | null = null
+  ): Promise<ServiceCasePage> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!/^(?=.*[0-9])(?=.*[-._:])[A-Za-z0-9._:-]{8,120}$/.test(clientRef)) {
+      throw new ApiClientError("Invalid client reference", 400, "invalid_client_ref");
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new ApiClientError("Invalid page size", 400, "invalid_page_size");
+    }
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (cursor !== null) query.set("cursor", cursor);
+    return request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/clients/${encodeURIComponent(clientRef)}/cases?${query.toString()}`,
+      (value) => {
+        const page = parseServiceCasePage(value, tenantId);
+        if (page.cases.some((item) => item.clientRef !== clientRef)) {
+          throw new ApiClientError("Invalid API response", 502, "invalid_response");
+        }
+        return page;
+      }
+    );
+  }
+
+  async function getClientServiceCase(
+    tenantId: string,
+    clientRef: string,
+    caseId: string
+  ): Promise<StoredServiceCase> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!uuidPattern.test(caseId)) {
+      throw new ApiClientError("Invalid case", 400, "invalid_case_id");
+    }
+    if (!/^(?=.*[0-9])(?=.*[-._:])[A-Za-z0-9._:-]{8,120}$/.test(clientRef)) {
+      throw new ApiClientError("Invalid client reference", 400, "invalid_client_ref");
+    }
+    const record = await request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/clients/${encodeURIComponent(clientRef)}/cases/${encodeURIComponent(caseId)}`,
+      (value) => parseCreatedServiceCase(value, tenantId)
+    );
+    if (record.id !== caseId || record.clientRef !== clientRef) {
+      throw new ApiClientError("Invalid API response", 502, "invalid_response");
+    }
+    return record;
+  }
+
   async function getServiceCase(
     tenantId: string,
     caseId: string
@@ -351,6 +406,8 @@ export function createColoristApiClient(
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
     getServiceCaseHistory,
     getClientDirectory,
+    getClientServiceCaseHistory,
+    getClientServiceCase,
     getServiceCase,
     createServiceCase,
     deleteServiceCaseForRetention
