@@ -12,6 +12,12 @@ The history screen calls `GET /v1/tenants/{tenantId}/cases` with a page size of 
 
 The UI renders only the pseudonymous case reference, service key, timestamp, case version, and consent decisions. It does not expose raw diagnosis, notes, product usage or outcome payloads in the summary view.
 
+## Pseudonymous client directory
+
+The clients screen calls `GET /v1/tenants/{tenantId}/clients` and displays only opaque client references plus counts and first/last retained service dates. The server derives the projection from tenant-scoped service cases in one short transaction; it does not create a separate client table or accept names, phone numbers, photographs, or notes. Pagination uses an opaque keyset cursor and every response is non-cacheable. The screen resets on tenant change and never falls back to browser storage or sample records.
+
+Client references are pseudonymous, not anonymous. Staff must use random/opaque references and must not encode names, contact details, or other identity clues. A full client profile, editable metadata, contact details, photo history, and client-level consent workflow are deliberately out of scope for this read-only slice and require a separately reviewed privacy/data-retention design.
+
 ## Fail-closed behavior
 
 - Missing or invalid authentication blocks workspace entry.
