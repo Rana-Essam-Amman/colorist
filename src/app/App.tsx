@@ -3,6 +3,7 @@ import ConsultationView, { createEmptyDiagnosis } from "./ConsultationView.js";
 import ServiceOutcomeView from "./ServiceOutcomeView.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import ServiceHistoryView from "./ServiceHistoryView.js";
+import ClientDirectoryView from "./ClientDirectoryView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
@@ -71,14 +72,6 @@ function LearningView() {
   </section>;
 }
 
-function PlaceholderView({ section }: { section: "clients" | "history" }) {
-  const messages = {
-    clients: "سيُبنى ملف الزبونة بحيث يحفظ تاريخ الشعر والخدمات والنتائج دون خلط بيانات الخطة بالتنفيذ.",
-    history: "ستظهر هنا الخدمات السابقة والنتائج الفعلية والتعديلات الموثّقة."
-  };
-  return <section className="surface-card placeholder-view"><span className="eyebrow">قيد التنفيذ</span><h2>{sectionTitles[section]}</h2><p>{messages[section]}</p><span className="coming-soon">سيتم تفعيل هذه الشاشة ضمن مراحل البناء والتحقق.</span></section>;
-}
-
 export default function App({ user, tenant, api, onTenantChange, onSignOut, submissionEnabled }: {
   user: CurrentUser;
   tenant: TenantMembership;
@@ -123,7 +116,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
           <ServiceOutcomeView key={diagnosisId} diagnosis={diagnosis} diagnosisId={diagnosisId} api={api} tenant={tenant} submissionEnabled={submissionEnabled} onSubmissionLockChange={setDiagnosisLocked} />
         </div>
         {active === "history" && <ServiceHistoryView key={tenant.tenantId} api={api} tenant={tenant} />}
-        {(active === "clients") && <PlaceholderView section={active} />}
+        {active === "clients" && <ClientDirectoryView key={tenant.tenantId} api={api} tenant={tenant} />}
       </div>
       <footer className="app-footer"><span>COLORIST</span><span>أداة مساعدة للمختصة · القرار المهني دائماً بيدك</span></footer>
     </main>
