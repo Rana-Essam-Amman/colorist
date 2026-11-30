@@ -71,7 +71,8 @@ export type WorkOrderIssueCode =
   | "oxidant_mass_mismatch" | "ratio_mismatch" | "mix_rule_missing"
   | "mix_rule_blocked" | "stages_missing" | "stage_order_invalid"
   | "stage_instruction_missing" | "stage_zone_missing" | "stage_mix_unknown"
-  | "stage_duration_invalid" | "stage_rule_missing" | "stage_rule_blocked";
+  | "stage_duration_invalid" | "stage_rule_missing" | "stage_rule_blocked"
+  | "duplicate_rule_decision_id";
 
 export interface WorkOrderIssue {
   readonly code: WorkOrderIssueCode;
