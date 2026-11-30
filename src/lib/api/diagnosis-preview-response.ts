@@ -14,7 +14,7 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
       !(value.mappingBasis === null || ["manufacturer_confirmation", "regulatory_confirmation", "project_owner_attestation"].includes(String(value.mappingBasis))) ||
       !isCount(value.evaluatedClaimCount) || !isCount(value.verifiedClaimCount) ||
       !isCount(value.blockedClaimCount) || !isCount(value.reviewerIdentityUnverifiedCount) ||
-      value.verifiedClaimCount > value.evaluatedClaimCount || value.blockedClaimCount > value.evaluatedClaimCount ||
+      value.verifiedClaimCount + value.blockedClaimCount !== value.evaluatedClaimCount ||
       value.reviewerIdentityUnverifiedCount > value.blockedClaimCount ||
       value.diagnosisClaimMapping !== "not_configured" ||
       value.formulaGenerationAllowed !== false || value.chemicalExecutionAllowed !== false) {
