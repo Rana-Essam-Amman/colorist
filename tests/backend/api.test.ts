@@ -1329,3 +1329,77 @@ describe("Colorist API boundary", () => {
   });
 
 });
+
+
+describe("trusted diagnosis decision API boundary", () => {
+  const diagnosis = {
+    schemaVersion: 2,
+    service: "fullColor",
+    currentSwatchId: "elgon-5",
+    targetSwatchId: "elgon-7.1",
+    length: "medium",
+    density: "medium",
+    zones: {
+      roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+    },
+    chemicalHistory: {
+      entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }],
+      completeness: "complete"
+    },
+    strandTest: "passed",
+    allergyAlertTest: {
+      status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04",
+      testedProductRef: "product-ref", instructionSourceRef: "instruction-ref", instructionsFollowed: true
+    },
+    scalpAssessment: "normal",
+    assessmentLighting: "standardized",
+    notes: ""
+  };
+
+  const request = (body: unknown, token = "valid-token") => new Request(
+    `http://localhost/v1/tenants/${tenantId}/diagnosis-decisions/preview`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }
+  );
+
+  it("uses server-owned date and unresolved evidence; it never grants formula or chemical execution", async () => {
+    const { app } = createTestApi();
+    const response = await app.request(request({ diagnosis }));
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.assessmentDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+    expect(result.evidenceResolution).toBe("unavailable");
+    expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.decision.formulaGenerationAllowed).toBe(false);
+    expect(result.decision.chemicalExecutionAllowed).toBe(false);
+    expect(result.persisted).toBe(false);
+  });
+
+  it.each([
+    { diagnosis, evidenceStatus: "verified" },
+    { diagnosis, asOfDate: "2026-06-10" }
+  ])("rejects client-supplied trust metadata", async (body) => {
+    const { app } = createTestApi();
+    const response = await app.request(request(body));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_diagnosis_decision_request" });
+  });
+
+  it("rejects unauthenticated callers before evaluating diagnosis", async () => {
+    const { app } = createTestApi();
+    const response = await app.request(request({ diagnosis }, "invalid-token"));
+    expect(response.status).toBe(401);
+  });
+
+  it("fails closed for malformed diagnosis payloads", async () => {
+    const { app } = createTestApi();
+    const response = await app.request(request({ diagnosis: { ...diagnosis, schemaVersion: 3 } }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_diagnosis" });
+  });
+});
