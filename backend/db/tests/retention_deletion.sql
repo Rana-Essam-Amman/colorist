@@ -136,3 +136,5 @@ BEGIN
 END;
 $assert$;
 ROLLBACK;
+
+-- UUID fixture corrected; CI must execute this test on the updated head.
