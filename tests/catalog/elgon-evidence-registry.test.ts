@@ -69,7 +69,7 @@ describe("Elgon evidence registry contract", () => {
 
   it("keeps all seeded claims non-executable and source-located", () => {
     const sourceIds = new Set(initialRegistry.sources.map((source) => source.sourceId));
-    expect(initialRegistry.claims).toHaveLength(14);
+    expect(initialRegistry.claims).toHaveLength(15);
     expect(initialRegistry.claims.every((claim) => claim.executionStatus === "not_executable")).toBe(true);
     expect(initialRegistry.claims.every((claim) =>
       claim.supportingSourceIds.every((sourceId) => sourceIds.has(sourceId)) &&
