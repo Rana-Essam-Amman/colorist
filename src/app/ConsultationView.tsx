@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import ConsultationSafetyFields from "./ConsultationSafetyFields.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   HAIR_ZONES,
@@ -86,42 +87,7 @@ export default function ConsultationView({
         {HAIR_ZONES.map((zone) => <ZoneFields key={zone} zone={zone} profile={diagnosis.zones[zone]} onPatch={(patch) => patchZone(zone, patch)} />)}
       </section>
 
-      <section className="diagnosis-card">
-        <div className="diagnosis-card-heading"><span>03</span><div><h3>التاريخ الكيميائي واختبارات السلامة</h3><p>هذه البيانات قد توقف الخدمة لحين التقييم الحضوري.</p></div></div>
-        <div className="diagnosis-fields">
-          <label>التاريخ الكيميائي
-            <select value={diagnosis.chemicalHistory.entries[0]?.treatment ?? (diagnosis.chemicalHistory.completeness === "unknown" ? "unknown" : diagnosis.chemicalHistory.completeness === "complete" ? "none" : "")} onChange={(event) => updateTreatment(event.target.value as ChemicalTreatment | "")}>
-              <option value="">لم يكتمل التقييم</option>{Object.entries(treatmentLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          {diagnosis.chemicalHistory.entries.length > 0 && <>
-            <label>تاريخ آخر معالجة معروف
-              <input type="date" value={diagnosis.chemicalHistory.entries[0]?.occurredAt ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, completeness: event.target.value ? "complete" : "incomplete", entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, occurredAt: event.target.value || null } : entry) } }))} />
-            </label>
-            <label>تفاصيل المنتج أو المعالجة
-              <input value={diagnosis.chemicalHistory.entries[0]?.details ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, chemicalHistory: { ...current.chemicalHistory, entries: current.chemicalHistory.entries.map((entry, index) => index === 0 ? { ...entry, details: event.target.value || null } : entry) } }))} placeholder="المنتج أو ملاحظات التاريخ الكيميائي" />
-            </label>
-          </>}
-          <label>اختبار الخصلة
-            <select value={diagnosis.strandTest} onChange={(event) => setDiagnosis((current) => ({ ...current, strandTest: event.target.value as ClientDiagnosis["strandTest"] }))}>
-              <option value="notDone">لم يُجرَ</option><option value="passed">اجتاز الاختبار</option><option value="failed">فشل الاختبار</option><option value="notApplicable">غير منطبق</option>
-            </select>
-          </label>
-          <label>حالة فروة الرأس
-            <select value={diagnosis.scalpAssessment} onChange={(event) => setDiagnosis((current) => ({ ...current, scalpAssessment: event.target.value as ClientDiagnosis["scalpAssessment"] }))}>
-              <option value="unknown">لم تُقيّم</option><option value="normal">طبيعية</option><option value="irritated">متهيجة</option><option value="wounded">مصابة / مجروحة</option>
-            </select>
-          </label>
-          <label>إضاءة تقييم اللون
-            <select value={diagnosis.assessmentLighting} onChange={(event) => setDiagnosis((current) => ({ ...current, assessmentLighting: event.target.value as ClientDiagnosis["assessmentLighting"] }))}>
-              <option value="unknown">غير محددة</option><option value="standardized">إضاءة محايدة موحدة</option><option value="nonStandardized">إضاءة غير موحدة</option>
-            </select>
-          </label>
-        </div>
-        <label className="diagnosis-notes">ملاحظات مهنية غير تعريفية
-          <textarea value={diagnosis.notes} onChange={(event) => setDiagnosis((current) => ({ ...current, notes: event.target.value }))} rows={3} placeholder="لا تكتبي اسم الزبونة أو رقم هاتفها أو أي بيانات تعريفية." />
-        </label>
-      </section>
+      <ConsultationSafetyFields diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} />
 
       <section className="assessment-panel" aria-live="polite">
         <div className="assessment-heading"><div><span className="eyebrow">نتيجة التقييم الآلي للمدخلات</span><h3>{assessment.status === "ready_for_professional_review" ? "مكتمل للمراجعة المهنية" : assessment.status === "hold_for_professional_assessment" ? "توقّف — يلزم تقييم مهني حضوري" : "التشخيص غير مكتمل"}</h3></div><span className={assessment.status === "ready_for_professional_review" ? "assessment-count ready" : "assessment-count"}>{assessment.issues.length} ملاحظة</span></div>
