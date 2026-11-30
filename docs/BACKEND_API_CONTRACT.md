@@ -46,7 +46,7 @@ Every create request requires an `Idempotency-Key`. A tenant-scoped unique key p
 
 ## Pseudonymous client directory
 
-The client directory is a read-only projection over `app.service_cases`; it does not create a second client identity store or add personally identifying fields. It returns only the opaque `clientRef`, retained service count, first retained service time, and last retained service time. It uses tenant-scoped transaction context and forced RLS, is disabled with the case-storage gate, and responds with `Cache-Control: no-store`. Pagination is keyset-based on last service time plus client reference. The cursor is an ordering aid, never an authorization credential. The directory does not return names, contact details, photographs, notes, diagnosis, formula, product use, or outcome payloads. A client reference remains pseudonymous/linkable data and must not encode a person's name or contact details.
+The client directory is a read-only projection over `app.service_cases`; it does not create a second client identity store or add personally identifying fields. It returns only the opaque `clientRef`, retained service count, first and last retained case-record timestamps. It uses tenant-scoped transaction context and forced RLS, is disabled with the case-storage gate, and responds with `Cache-Control: no-store`. Pagination is keyset-based on last service time plus client reference. The cursor is an ordering aid, never an authorization credential. The directory does not return names, contact details, photographs, notes, diagnosis, formula, product use, or outcome payloads. A client reference remains pseudonymous/linkable data and must not encode a person's name or contact details.
 
 ## Case history pagination
 
