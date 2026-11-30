@@ -20,7 +20,7 @@
 - Domain-first TypeScript modules for diagnosis, service workflow, outcome capture, brand/catalog evidence, and safety contracts.
 - Vitest for unit/domain/database tests; Playwright for browser journeys.
 - Neon PostgreSQL 17 in Frankfurt with Neon Managed Auth for identity and sessions.
-- Hono API source deployed as a Neon Function using Node.js 24; the API uses the restricted Colorist database runtime role.
+- Hono API source targets a Neon Function running Node.js 24; the only recorded live Function deployment predates the current source, and its source SHA is unknown. The API source uses the restricted Colorist database runtime role.
 - GitHub Actions applies migrations to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
 
 The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, and trusted learning-ingestion path. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source.
