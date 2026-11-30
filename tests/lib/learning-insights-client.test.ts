@@ -80,7 +80,9 @@ describe("global learning insights client contract", () => {
 
   it("rejects duplicate cohort identities and invalid limitation text", () => {
     const duplicate = structuredClone(response);
-    duplicate.insights.push({ ...duplicate.insights[0] });
+    const firstInsight = duplicate.insights[0];
+    if (!firstInsight) throw new Error("Missing test cohort");
+    duplicate.insights.push({ ...firstInsight });
     expect(() => parseGlobalLearningInsightsResponse(duplicate)).toThrow("Duplicate learning insight cohort");
 
     const invalidLimit = structuredClone(response);
