@@ -16,6 +16,7 @@ const completeDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "ELGON-PRODUCT-REF", instructionSourceRef: "ELGON-INSTRUCTIONS-JO-2026", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
