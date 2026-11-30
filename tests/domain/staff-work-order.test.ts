@@ -55,6 +55,21 @@ describe("staff work order output contract", () => {
     expect(assessStaffWorkOrder(order).status).toBe("blocked_unverified_rules");
   });
 
+  it("rejects duplicate rule decisions instead of accepting the first permissive result", () => {
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      ruleDecisions: [
+        { ruleId: "fixture-rule", decision: { executable: true, reason: "PROFESSIONAL_REVIEW" } },
+        { ruleId: "fixture-rule", decision: { executable: false, reason: "MARKET_NOT_APPROVED" } }
+      ]
+    };
+    const assessment = assessStaffWorkOrder(order);
+    expect(assessment.status).toBe("invalid");
+    expect(assessment.issues.some((issue) => issue.code === "duplicate_rule_decision_id")).toBe(true);
+    expect(assessment.staffCanExecute).toBe(false);
+  });
+
   it("blocks missing source rules instead of inventing a recipe", () => {
     const base = baseOrder();
     const order: StaffWorkOrder = {
