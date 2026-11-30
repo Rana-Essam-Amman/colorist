@@ -1475,7 +1475,7 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(resolveTenantCatalogContext).toHaveBeenCalledWith("principal-1", tenantId);
     expect(resolveEvidenceScopeReadiness).toHaveBeenCalledWith(
       expect.objectContaining({ tenantId, marketCode: "JO" }),
-      expect.stringMatching(/^\\d{4}-\\d{2}-\\d{2}T.*Z$/)
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/)
     );
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
