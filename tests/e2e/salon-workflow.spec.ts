@@ -238,6 +238,7 @@ test("learning view renders safe aggregate insights and hidden rare distribution
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "تعلّم Colorist" }).click();
   await expect(page.getByText("JO · صبغة كاملة")).toBeVisible();
+  await expect(page.getByText("Descriptive only")).toBeVisible();
   await expect(page.getByText("40 حالة")).toBeVisible();
   await expect(page.getByText("التوزيع مخفي لحماية الفئات الصغيرة أو البيانات غير المكتملة.")).toBeVisible();
 });
