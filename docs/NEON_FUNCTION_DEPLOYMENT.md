@@ -10,16 +10,15 @@ All data-changing capabilities remain server-gated. In `backend/api/src/index.ts
 
 ### Last verified live-state snapshot
 
-Read-only inspection on 2026-11-30 established:
+The following read-only snapshot was captured on 2026-11-30 after PR #69 merged and before PRs #71 and #72 merged:
 
-- GitHub `main` source SHA: `c3c04f6142bb7eb94d9a202dae6fe47b20a2329d`.
-- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05Z`, runtime `nodejs24`.
-- PR #58, which introduced trusted learning ingestion in source, merged at `2026-11-29T23:15:12Z`. The active deployment predates that merge; therefore it must not be treated as containing the PR #58 ingestion route.
-- The live `audit.schema_migrations` ledger contains only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0008` are not recorded as applied.
-- The Neon Function environment metadata lists `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables are listed.
-- The live database contains the base tables created by migration 0001. Their presence does not prove that migrations 0004–0008 have been applied: those later migrations add idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, and trusted-ingestion functions/triggers.
+- GitHub `main` source SHA at snapshot time: `2fd209df900c27ffbf41837f608c509157bafd07`.
+- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05.827702Z`, runtime `nodejs24`. It predates PR #58, #69, #71, and #72; it must not be treated as containing trusted ingestion, migration 0009/0010 behavior, or the updated JWT verifier.
+- The direct read-only query of `audit.schema_migrations` returned only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0009` were not recorded as applied at snapshot time. Migration 0010 merged afterward and was not part of that inspection.
+- Function environment metadata listed `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables were listed. This is a metadata observation, not proof about platform-injected Neon Auth variables.
+- The deployed Function metadata did not expose its source SHA. Do not infer source provenance from deployment ID alone.
 
-This snapshot is evidence about the state observed at that time, not a permanent assertion. Re-run the read-only checks and replace this section after any approved migration or deployment. Do not infer a deployed source SHA from a deployment ID; the Neon deployment metadata inspected here does not expose one.
+This is a historical snapshot, not a current-state assertion. Re-run read-only Neon checks before any migration or deployment decision. PR merges do not change the live database or Function. No live migration, deployment, environment change, or feature-gate activation was performed as part of PRs #71 or #72.
 
 ## Release controls
 
@@ -36,15 +35,28 @@ The database login must remain `NOINHERIT NOBYPASSRLS` and be a member only of `
 
 ## Runtime identity configuration
 
-Neon Managed Better Auth injects `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL` into the function. The API verifies JWTs against the JWKS and uses the origin of `NEON_AUTH_BASE_URL` as the issuer, matching Neon's documented issuer contract.
+Neon Managed Better Auth injects `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL` into the function. The API verifies EdDSA JWT signatures against the JWKS, validates the exact issuer, and requires `sub` and `exp`. The current Managed Auth contract does not require `aud`; add audience validation only if the configured token contract explicitly requires it.
 
 The current deployment workflow sets `COLORIST_ALLOWED_ORIGINS=http://localhost:5173`. This is for controlled local integration only. Replace it with the exact production frontend origin before enabling browser access from a deployed frontend. Do not use wildcard origins.
+
+## Public Function exposure and traffic protection
+
+A Neon Function's native invocation URL remains publicly reachable even when a custom domain or Worker is added. JWT authentication rejects unauthorized application work, but the request still reaches Function compute. CORS is not authentication.
+
+Neon's documented default account-wide concurrency cap is 100 simultaneous invocations; excess requests receive 429 with `Retry-After`. This is not a per-client quota or DDoS protection. Neon does not document a customer-configurable Function WAF, native-URL disable switch, or Function ingress IP allowlist.
+
+Before increasing public traffic, record an explicit traffic-protection decision:
+- Apply application quotas only after verifying the principal; use shared storage if quotas must span Function isolates. Do not rely on module-scope counters or caller-supplied identity/IP headers.
+- An edge proxy can rate-limit traffic through its hostname, but it does not make the native Neon URL unreachable. A Worker alone does not prevent direct-to-native invocation floods.
+- If hard ingress shielding is required, keep the Function non-public to browsers and choose an API hosting topology with enforceable ingress controls before release.
+
+This is a production release gate, not permission to add a paid service or change the current API topology.
 
 ## Approved deployment sequence
 
 Do not treat a source merge, a green CI run, or a deployment confirmation as approval to apply live migrations or enable product capabilities.
 
-1. Review migrations `0004–0008` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
+1. Review migrations `0004–0010` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
 2. Obtain explicit operator approval for the exact migration set and target project/branch. Apply only the approved migrations, then verify the migration ledger, function privileges, RLS policies, and expected triggers/functions using read-only checks.
 3. Obtain separate explicit deployment approval. Run **Actions → Deploy Neon Function → Run workflow** on `main`, and set the confirmation input to true. The workflow builds with Node.js 22 and deploys the Neon Function using the `nodejs24` runtime to the pinned Neon project and branch.
 4. Record the deployed function ID, deployment ID, creation time, invocation URL, environment-variable names (never values), and the exact source SHA selected for the workflow.

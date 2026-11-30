@@ -1,6 +1,6 @@
 # Trusted Learning Ingestion
 
-Status: merged in PR #58. Migration 0008 and the API route are present in `main`; migration 0008 remains unapplied to the live database pending explicit operator approval. The deployed API must be separately verified before use. All learning-ingestion gates remain disabled by default; PR merge is not approval to migrate, deploy, configure policy versions, or activate learning.
+Status: merged in PR #58 and hardened by PRs #69 and #71. Migrations 0008–0010 and the API route are present in `main`; live migration state and deployed API provenance must be separately verified before use. All learning-ingestion gates remain disabled by default; PR merge is not approval to migrate, deploy, configure policy versions, or activate learning.
 
 ## Contract
 
@@ -29,7 +29,7 @@ The API opens one tenant-scoped transaction using the verified subject and selec
 
 The database function `app.ingest_case_learning_contribution(uuid,uuid,jsonb,text,text,text)` independently:
 - rechecks active owner/admin/colorist membership and tenant context;
-- locks the learning-governance boundary and case to serialize ingestion against consent/governance changes;
+- takes the case-row `FOR KEY SHARE` lock before acquiring the global governance and per-case ingestion advisory locks. This serializes against retention deletion without holding the global governance lock while waiting on a deleted case row;
 - reads the latest current consent, salon participation, jurisdiction declaration, legal jurisdiction approval, staff policy approval, exact service/catalog approval, and professional quality review;
 - enforces anti-backdating using database-recorded approval times and case creation time;
 - verifies the candidate's jurisdiction, service, catalog version, starting-level band, observed month, target result, and zone-evenness projection against the stored case;
