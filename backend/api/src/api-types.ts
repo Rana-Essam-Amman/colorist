@@ -8,6 +8,10 @@ import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance 
 import type { LearningQualityReviewDecision, LearningQualityReviewResult } from "./learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "./learning-ingestion-contracts.js";
 import type { GlobalLearningInsight } from "./learning-insights-contracts.js";
+import type {
+  CreateFormulaRequestInput, FormulaRequestCreateResult, FormulaRequestOutcomeStatus,
+  FormulaRequestRecord, RecordFormulaRequestOutcomeInput
+} from "./formula-request-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
@@ -54,9 +58,22 @@ export interface ApiDependencies {
     subject: string, tenantId: string, caseId: string, decision: LearningQualityReviewDecision,
     reviewVersion: string, idempotencyKey: string, fingerprint: string
   ): Promise<LearningQualityReviewResult>;
+  createFormulaRequest(
+    subject: string, tenantId: string, input: CreateFormulaRequestInput,
+    catalogVersion: string, ruleSetVersion: string,
+    idempotencyKey: string, fingerprint: string
+  ): Promise<FormulaRequestCreateResult>;
+  getPendingFormulaRequest(subject: string, tenantId: string): Promise<FormulaRequestRecord | null>;
+  recordFormulaRequestOutcome(
+    subject: string, tenantId: string, requestId: string,
+    input: RecordFormulaRequestOutcomeInput, idempotencyKey: string, fingerprint: string
+  ): Promise<FormulaRequestOutcomeStatus>;
   readGlobalLearningInsights?(): Promise<GlobalLearningInsight[]>;
   serviceCatalogVersions: Readonly<Record<string, string>> | null;
   learningInsightsEnabled?: boolean;
+  formulaRequestsEnabled: boolean;
+  formulaCatalogVersion: string | null;
+  formulaRuleSetVersion: string | null;
   learningQualityReviewEnabled: boolean;
   learningQualityReviewVersion: string | null;
   learningIngestionEnabled: boolean;

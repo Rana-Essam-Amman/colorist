@@ -21,16 +21,16 @@
 - Vitest for unit/domain/database tests; Playwright for browser journeys.
 - Neon PostgreSQL 17 in Frankfurt with Neon Managed Auth for identity and sessions.
 - Hono API source targets a Neon Function running Node.js 24; the only recorded live Function deployment predates the current source, and its source SHA is unknown. The API source uses the restricted Colorist database runtime role.
-- GitHub Actions applies migrations 0001–0012 to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
+- GitHub Actions applies migrations 0001–0013 to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
 
-The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, trusted learning-ingestion path, and fixed-shape aggregate-only learning insights reader. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source or that any production feature gate is enabled.
+The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, trusted learning-ingestion path, fixed-shape aggregate-only learning insights reader, and a default-off per-stylist formula-request/outcome lock foundation. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source or that any production feature gate is enabled.
 
 ## Live-release boundary
 
 - The last recorded read-only live schema snapshot (2026-11-30) recorded only migrations 0001–0003. Migrations 0004–0012 were not verified as applied in that historical snapshot; the live migration ledger must be re-read before any operational decision.
 - The recorded Function deployment is deployment ID 3, Node.js 24, created 2026-11-29. Its metadata exposes no source SHA and it predates the later case, consent, retention, learning-ingestion, client-history, aggregate-insights, and JWT changes.
 - The production frontend origin and successful real Managed Auth authorization against the current source have not been verified. The current deployment workflow still supplies a localhost CORS origin.
-- Case storage, retention deletion, learning governance, quality review, trusted learning ingestion, and aggregate insights remain server-gated and unreleased. Formula generation, chemical execution, AI prediction, and learning-driven technical-rule changes remain disabled.
+- Case storage, retention deletion, learning governance, quality review, trusted learning ingestion, and aggregate insights remain server-gated and unreleased. Formula generation, chemical execution, AI prediction, and learning-driven technical-rule changes remain disabled. The formula-request API records only a diagnosis/request envelope and cannot emit or authorize a formula; retention integration and UI integration remain incomplete.
 
 ## Brand boundary
 
