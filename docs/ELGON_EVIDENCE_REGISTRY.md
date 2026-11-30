@@ -96,3 +96,27 @@ These are conflict topics, not conclusions. Do not invent resolutions.
 ## Out of scope
 
 No live database migration, Neon write, production deployment, AI provider/model integration, formula calculation, formula execution, customer data, or feature activation is included in this foundation.
+
+
+## Trusted server-side evidence resolution
+
+The API-only resolver in `backend/api/src/evidence-resolver.ts` evaluates one registered claim against an explicit product-line and market scope. It loads the checked-in registry on the server; callers cannot provide source authority, verification dimensions, review records, or an evidence status. Registry integrity is checked before any claim can be resolved.
+
+A claim is returned as `VERIFIED_FOR_SCOPE` only when all of the following hold:
+
+- The claim and every referenced source/locator/review record resolve uniquely inside the registry.
+- The claim is not part of an open or unresolved conflict.
+- Claim scope and every supporting source match the requested product line and market.
+- At least one supporting source is manufacturer-primary, has verified content, and identifies a controlled revision.
+- The claim is manufacturer-confirmed with current-revision, exact-match, and applicable-market status.
+- A linked qualified-colorist review and a linked manufacturer-representative confirmation are both approved, cover every supporting source, and predate the server assessment timestamp.
+
+All other outcomes remain explicit holds: `NOT_FOUND`, `INVALID_REGISTRY`, `REJECTED`, `CONFLICT`, `NOT_APPLICABLE`, `EVIDENCE_INCOMPLETE`, `MANUFACTURER_CONFIRMATION_REQUIRED`, or `PROFESSIONAL_REVIEW_REQUIRED`.
+
+**This is not a formula authorization.** Every resolver response hard-codes `formulaGenerationAllowed: false` and `chemicalExecutionAllowed: false`, including `VERIFIED_FOR_SCOPE`. A separately reviewed manufacturer-rule registry and deterministic solver are still required.
+
+### Current integration boundary
+
+This resolver is deliberately not wired to the diagnosis preview API yet. The repository does not currently establish a trusted mapping from a tenant to the exact Elgon product-market catalog. Therefore the resolver's `market`, `productLine`, and `asOfDateTime` inputs must come from a future server-owned catalog/tenant-context resolver, never from browser input. Until that mapping exists, do not call the resolver with client-provided scope.
+
+The seeded Moda&Styling evidence remains unverified for operational use: its supplied sources are Italy-scoped, revision status is unknown, and professional/manufacturer approval records are absent. It must not be treated as Jordan-market evidence or executable technical guidance.
