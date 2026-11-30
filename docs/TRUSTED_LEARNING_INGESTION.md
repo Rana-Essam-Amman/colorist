@@ -1,6 +1,6 @@
 # Trusted Learning Ingestion
 
-Status: proposed in PR #58. Migration 0008 and the API route are source-only until the human owner merges, approves the exact live migration, and separately approves deployment and gate activation. All learning ingestion remains disabled by default.
+Status: merged in PR #58. Migration 0008 and the API route are present in `main`; migration 0008 remains unapplied to the live database pending explicit operator approval. The deployed API must be separately verified before use. All learning-ingestion gates remain disabled by default; PR merge is not approval to migrate, deploy, configure policy versions, or activate learning.
 
 ## Contract
 
@@ -54,13 +54,13 @@ Later consent revocation/denial, salon participation changes, jurisdiction chang
 
 Contribution identifiers are newly generated and are not derived from case IDs. The learning row contains no tenant, case, client, staff, product code, measured grams, developer label, notes, photos, raw diagnosis, or exact event timestamp. The observation month is retained as a month bucket; the contribution `created_at` is also normalized to the UTC month start.
 
-The one-case/one-contribution rule prevents zones from inflating cohort size. Aggregate insights are not part of this PR; minimum cohort size 20, suppression, and differencing controls remain mandatory before any aggregate read API is built.
+The one-case/one-contribution rule prevents zones from inflating cohort size. Aggregate insights are not part of PR #58; minimum cohort size 20, suppression, and differencing controls remain mandatory before any aggregate read API is built.
 
 ## Safety boundaries
 
 - Manufacturer catalog and technical rules remain authoritative and immutable.
 - Learning output remains descriptive only; it cannot generate formulas, execute chemistry, predict outcomes, or mutate manufacturer rules.
-- No live Neon migration, deployment, gate activation, customer data, or paid service is included.
+- No live Neon migration, deployment, gate activation, customer data, or paid service was included in PR #58.
 
 
 ## Regression coverage
