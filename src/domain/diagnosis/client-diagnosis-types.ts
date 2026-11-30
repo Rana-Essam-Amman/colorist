@@ -100,6 +100,8 @@ export type DiagnosisIssueCode =
   | "chemical_history_incomplete"
   | "chemical_history_unknown"
   | "chemical_history_date_missing"
+  | "chemical_history_date_in_future"
+  | "assessment_date_invalid"
   | "scalp_assessment_required"
   | "scalp_condition_hold"
   | "strand_test_required"
