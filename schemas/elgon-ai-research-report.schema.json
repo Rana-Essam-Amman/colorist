@@ -10,6 +10,7 @@
     "provider",
     "model",
     "generatedAt",
+    "promptVersion",
     "researchScope",
     "reviewLens",
     "overallDisposition",
@@ -104,7 +105,8 @@
           },
           "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "pattern": "^https://"
           },
           "title": {
             "type": "string",
@@ -288,6 +290,11 @@
         "type": "string",
         "maxLength": 500
       }
+    },
+    "promptVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
     }
   },
   "$comment": "An AI-generated report is untrusted research input. It cannot authorize or activate a technical rule, formula, dosage, product compatibility, timing, safety instruction, or market applicability."
