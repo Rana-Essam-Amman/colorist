@@ -159,6 +159,12 @@ Existing literal boundaries remain:
 
 This contract does not itself authorize a production release. The backend has been selected and provisioned as Neon Postgres with Neon Managed Auth. The current source implements server-derived identity and tenant membership, forced PostgreSQL RLS, versioned consent and revocation, retention deletion, minimized server-only trusted learning ingestion, idempotency, and withdrawal propagation. CI exercises these boundaries against disposable PostgreSQL with synthetic identities and data.
 
+### Current learning contribution v1 capability boundary
+
+The current trusted contribution is intentionally coarse. Its allow-listed feature set is limited to jurisdiction, service key, catalog version, starting-level band, observed calendar month, professional target-result category, and zone-evenness category; the database also records an accepted quality band and contribution version. It does **not** retain exact shade codes, formula ingredients, product quantities, developer strength, processing time, stylist identity, client identity, photos, or raw case payloads.
+
+Consequently, a future aggregate reader over contribution v1 can support only descriptive cohort summaries over those retained dimensions. It cannot validly learn which exact shade/formula/developer produced a result, and it must never present shade-specific or formula-specific recommendations from this dataset. Any richer technical learning requires a separately versioned feature schema, explicit purpose-specific consent, salon/IP and privacy review, minimum-cohort and differencing analysis, professional governance, and independent validation before implementation or release.
+
 **Source implementation is not production activation.** The last read-only live snapshot (2026-11-30) recorded only migrations 0001–0003; migrations 0004–0011 have not been verified as applied to live Neon. The recorded Neon Function deployment predates the later case, consent, retention, learning-ingestion, client-history, and JWT changes. Production trusted origins, real Managed Auth tenant authorization, live deletion/retention behavior, and policy approvals have not been verified. All production data and learning gates remain closed by default.
 
 Before enabling real persistence or cross-salon ingestion:
