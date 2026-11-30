@@ -248,6 +248,7 @@ async function main() {
       [catalogVersion]
     );
     await owner.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid", [tenantId]);
+    await owner.query("DELETE FROM audit.events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query("DELETE FROM audit.retention_tombstones WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query("DELETE FROM app.case_consent_events WHERE tenant_id = $1::uuid", [tenantId]);
     await owner.query("DELETE FROM app.case_learning_quality_review_events WHERE tenant_id = $1::uuid", [tenantId]);
