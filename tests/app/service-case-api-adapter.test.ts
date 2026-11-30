@@ -89,6 +89,16 @@ describe("service case API projection", () => {
       { scope: "photography", decision: "denied" }
     ]);
     expect(payload.diagnosis).toHaveProperty("zones");
+    expect(payload.diagnosis).toMatchObject({
+      allergyAlertTest: {
+        status: "noReaction",
+        performedAt: "2026-06-02",
+        observationCompletedAt: "2026-06-04",
+        testedProductRef: "ELGON-PRODUCT-REF",
+        instructionSourceRef: "ELGON-INSTRUCTIONS-JO-2026",
+        instructionsFollowed: true
+      }
+    });
     expect(payload.plannedSnapshot).toMatchObject({
       planId: "plan-000001",
       planVersion: "plan-v1",
