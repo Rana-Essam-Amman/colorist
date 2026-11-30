@@ -22,6 +22,7 @@ let jwksServer;
 let failure;
 
 async function cleanupFixtures() {
+  await ownerPool.query("DELETE FROM app.tenant_catalog_contexts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_outcomes WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_locks WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_requests WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
@@ -84,6 +85,20 @@ async function main() {
       "INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUES ($1::uuid, $2, 'owner', 'active'), ($3::uuid, $4, 'owner', 'active'), ($1::uuid, $5, 'colorist', 'active')",
       [tenantA, subjectA, tenantB, subjectB, subjectC]
     );
+    await ownerPool.query(
+      `INSERT INTO app.tenant_catalog_contexts (
+         id, tenant_id, market_code, brand_id, product_line_id, source_market_code,
+         applicability_id, catalog_dataset_id, catalog_version, mapping_basis,
+         mapping_reference, status, effective_from, recorded_by
+       ) VALUES (
+         gen_random_uuid(), $1::uuid, 'JO', 'elgon', 'moda-styling-125ml', 'IT',
+         'jordan-moda-styling', 'elgon-moda-styling-italy-technical-chart',
+         'elgon-moda-styling-italy-v1', 'project_owner_attestation',
+         'data/elgon/market-applicability/jordan-moda-styling.json',
+         'active', now() - interval '1 day', 'api-runtime-integration-fixture'
+       )`,
+      [tenantA]
+    );
     await ownerPool.query("COMMIT");
   } catch (error) {
     await ownerPool.query("ROLLBACK");
@@ -136,6 +151,24 @@ async function main() {
 
   const foreignTenant = await request(`/v1/tenants/${tenantA}/access`, tokenB);
   assert.equal(foreignTenant.status, 404, "a different verified subject must not select another tenant");
+
+  const catalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenA);
+  assert.equal(catalogContext.status, 200);
+  assert.equal(catalogContext.headers.get("cache-control"), "no-store");
+  const catalogContextBody = await catalogContext.json();
+  assert.equal(catalogContextBody.context.marketCode, "JO");
+  assert.equal(catalogContextBody.context.productLineId, "moda-styling-125ml");
+  assert.equal(catalogContextBody.context.mappingBasis, "project_owner_attestation");
+  assert.equal(catalogContextBody.applicability.mappingBasis, "project_owner_attestation");
+  assert.equal(catalogContextBody.formulaGenerationAllowed, false);
+  assert.equal(catalogContextBody.chemicalExecutionAllowed, false);
+
+  const missingCatalogContext = await request(`/v1/tenants/${tenantB}/catalog-context`, tokenB);
+  assert.equal(missingCatalogContext.status, 409, "missing tenant catalog mapping must fail closed");
+  assert.equal((await missingCatalogContext.json()).error, "tenant_catalog_context_unavailable");
+
+  const foreignCatalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenB);
+  assert.equal(foreignCatalogContext.status, 404, "catalog context must not cross tenant boundaries");
 
   const caseInput = {
     clientRef,
@@ -418,8 +451,10 @@ async function main() {
   assert.deepEqual((await revokedMemberships.json()).memberships, []);
   const revokedTenant = await request(`/v1/tenants/${tenantA}/access`, tokenA);
   assert.equal(revokedTenant.status, 404, "revoked membership must stop selected-tenant access immediately");
+  const revokedCatalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenA);
+  assert.equal(revokedCatalogContext.status, 404, "revoked membership must stop catalog context access immediately");
 
-  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
+  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
 }
 
 try {
