@@ -86,7 +86,7 @@ async function main() {
   process.env.COLORIST_CASES_ENABLED = "true";
   process.env.COLORIST_CONSENT_POLICY_VERSION = "ci-browser-v1";
   process.env.COLORIST_SERVICE_CATALOG_VERSIONS = JSON.stringify({
-    "hair-color": "elgon-ci-browser-v1"
+    fullColor: "elgon-ci-browser-v1"
   });
 
   const bundleUrl = pathToFileURL(resolve("dist/neon/coloristapi/index.mjs")).href;
