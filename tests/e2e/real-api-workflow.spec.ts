@@ -27,7 +27,7 @@ async function completeDiagnosisAndValidateOutcome(page: import("@playwright/tes
   await page.getByLabel("معرّف الخطة").fill("plan-11111111-1111-4111-8111-111111111111");
   await page.getByLabel("إصدار الخطة").fill("plan-v1");
   for (let index = 0; index < 3; index += 1) {
-    await page.getByLabel("كود المنتج الفعلي").nth(index).fill("ELGON-CI-TEST");
+    await page.getByLabel("كود المنتج الفعلي").nth(index).fill("ELGON-CI-TEST-1");
     await page.getByLabel("الكمية الفعلية بالغرام").nth(index).fill("20");
   }
   await page.getByLabel("تقييم المختصة").selectOption("metTarget");
@@ -83,5 +83,5 @@ test("real browser saves a salon case through the authenticated API and reads it
   await page.getByRole("button", { name: "عرض تفاصيل الخدمة" }).click();
   expect((await detailResponsePromise).status()).toBe(200);
   await expect(page.getByRole("heading", { name: "تفاصيل الخدمة المحفوظة" })).toBeVisible();
-  await expect(page.getByText(/المنتج: ELGON-CI-TEST/).first()).toBeVisible();
+  await expect(page.getByText(/المنتج: ELGON-CI-TEST-1/).first()).toBeVisible();
 });
