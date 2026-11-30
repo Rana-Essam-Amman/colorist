@@ -16,7 +16,7 @@ CREATE TABLE app.evidence_reviewer_identity_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   event_sequence bigint GENERATED ALWAYS AS IDENTITY UNIQUE NOT NULL,
   reviewer_ref text NOT NULL REFERENCES app.evidence_reviewer_identities(reviewer_ref) ON DELETE RESTRICT,
-  decision text NOT NULL CHECK (decision IN ('verified', 'rejected', 'revoked')),
+  decision text NOT NULL CHECK (decision IN ('verified', 'rejected', 'suspended', 'revoked')),
   verification_method text NOT NULL CHECK (verification_method IN (
     'issuer_direct', 'issuer_public_registry', 'credential_document_review',
     'contractual_authority_confirmation'
@@ -175,6 +175,7 @@ AS $function$
       FROM app.evidence_reviewer_credential_events AS event
       WHERE event.credential_id = credential.credential_id
         AND event.effective_at <= p_reviewed_at
+        AND event.recorded_at <= p_reviewed_at
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS credential_at_review
@@ -183,6 +184,7 @@ AS $function$
       FROM app.evidence_reviewer_credential_events AS event
       WHERE event.credential_id = credential.credential_id
         AND event.effective_at <= p_as_of
+        AND event.recorded_at <= p_as_of
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS credential_now
