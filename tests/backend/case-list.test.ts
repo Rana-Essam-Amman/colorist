@@ -10,9 +10,7 @@ const cursorCreatedAt = "2026-11-29T12:00:00.123456Z";
 
 const firstRow = {
   id: firstId, tenant_id: tenantId, client_ref: "client-ref-000001",
-  service_key: "hair-color", schema_version: 1, case_version: 1,
-  diagnosis: { currentLevel: 6 }, planned_snapshot: { planId: "plan-1" },
-  actual_work: { zones: [] }, observed_result: { zones: [] }, created_at: createdAt,
+  service_key: "hair-color", case_version: 1, created_at: createdAt,
   created_at_cursor: cursorCreatedAt
 };
 const secondRow = { ...firstRow, id: secondId, created_at: "2026-11-28T12:00:00.000Z", created_at_cursor: "2026-11-28T12:00:00.000000Z" };
@@ -38,14 +36,18 @@ describe("tenant case history query", () => {
     const result = await listServiceCases(pool, "verified-subject", tenantId, 1, null);
 
     expect(result.cases).toHaveLength(1);
-    expect(result.cases[0]).toMatchObject({
+    expect(result.cases[0]).toEqual({
       id: firstId, tenantId, clientRef: "client-ref-000001",
+      serviceKey: "hair-color", caseVersion: 1, createdAt,
       consents: [{
         scope: "salon_record", decision: "granted",
         policyVersion: "test-v1", decidedAt: createdAt
       }]
     });
     expect(result.nextCursor).toBe(Buffer.from(`${cursorCreatedAt}|${firstId}`).toString("base64url"));
+    const listSql = query.mock.calls.find(([sql]) => sql.includes("FROM app.service_cases"))?.[0] ?? "";
+    expect(listSql).toContain("client_ref, service_key, case_version, created_at");
+    expect(listSql).not.toMatch(/\b(diagnosis|planned_snapshot|actual_work|observed_result)\b/);
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("ORDER BY created_at DESC, id DESC"),
       [tenantId, null, null, 2]

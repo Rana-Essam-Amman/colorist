@@ -50,7 +50,7 @@ The client directory is a read-only projection over `app.service_cases`; it does
 
 ## Case history pagination
 
-The tenant case-history endpoint defaults to 20 records and accepts a maximum page size of 50. Results are ordered by `created_at DESC, id DESC`. The opaque URL-safe cursor contains only the last row's timestamp and UUID; it is validated before use and is not an authorization credential. Each page is read in one tenant-scoped transaction, and current consent state is fetched in a single bounded query for the page. Responses are marked `Cache-Control: no-store`. The API never accepts a tenant identity from the cursor; tenant scope comes exclusively from the path plus verified subject and forced RLS.
+The tenant case-history endpoint defaults to 20 records and accepts a maximum page size of 50. Results are ordered by `created_at DESC, id DESC`. The list response is an explicit summary allow-list: case ID, tenant ID, pseudonymous client reference, service key, case version, creation timestamp, and current consent state. It does not select or return diagnosis, planned snapshot, actual work, or observed-result JSON. Full case details are fetched only through the separate on-demand `GET /v1/tenants/{tenantId}/cases/{caseId}` endpoint after a user opens a row. The opaque URL-safe cursor contains only the last row's timestamp and UUID; it is validated before use and is not an authorization credential. Each page is read in one tenant-scoped transaction, and current consent state is fetched in a single bounded query for the page. Responses are marked `Cache-Control: no-store`. The API never accepts a tenant identity from the cursor; tenant scope comes exclusively from the path plus verified subject and forced RLS.
 
 ## Consent behavior
 
