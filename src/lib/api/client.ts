@@ -1,6 +1,7 @@
 import { ApiClientError } from "./api-client-error.js";
 import { createClientDirectoryReader } from "./client-directory-api.js";
 import { parseServiceCaseSummary, type ServiceCaseSummary } from "./service-case-summary.js";
+import { createLearningInsightsReader } from "./learning-insights-client.js";
 export type { ServiceCaseSummary } from "./service-case-summary.js";
 export { ApiClientError };
 export type { ClientDirectoryPage, ClientSummary } from "./client-directory-contract.js";
@@ -261,6 +262,7 @@ export function createColoristApiClient(
   }
 
   const getClientDirectory = createClientDirectoryReader(request);
+  const getGlobalLearningInsights = createLearningInsightsReader(request);
 
   async function getServiceCaseHistory(
     tenantId: string,
@@ -404,6 +406,7 @@ export function createColoristApiClient(
 
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
+    getGlobalLearningInsights,
     getServiceCaseHistory,
     getClientDirectory,
     getClientServiceCaseHistory,

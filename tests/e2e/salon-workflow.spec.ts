@@ -198,9 +198,46 @@ test("switching salons discards the previous in-memory consultation", async ({ p
 
 
 test("learning view explains the closed case-storage release gate accurately", async ({ page }) => {
+  await page.route("**/v1/learning/insights", (route) =>
+    route.fulfill({ status: 503, json: { error: "learning_insights_disabled" } })
+  );
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "تعلّم Colorist" }).click();
+  await expect(page.getByText(/قراءة المؤشرات العالمية مغلقة افتراضياً/)).toBeVisible();
   await expect(page.getByText(/تسجيل الدخول والتحقق من عضوية الصالون مرتبطان بالخادم/)).toBeVisible();
   await expect(page.getByText(/حفظ سجلات الصالون ما زال مغلقاً افتراضياً/)).toBeVisible();
   await expect(page.getByText(/لا توجد حالياً قاعدة بيانات متصلة/)).toHaveCount(0);
+});
+
+test("learning view renders safe aggregate insights and hidden rare distributions", async ({ page }) => {
+  await page.route("**/v1/learning/insights", (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        evidenceType: "descriptive_only",
+        minimumCohortSize: 20,
+        qualityStatus: "accepted_contributions_only",
+        uncertainty: "not_estimated_in_v1",
+        limitations: ["Descriptive only"],
+        insights: [{
+          jurisdiction_code: "JO",
+          service_key: "fullColor",
+          catalog_version: "elgon-catalog-v1",
+          starting_level_band: "4-6",
+          first_observed_month: "2026-01",
+          last_observed_month: "2026-11",
+          sample_size: 40,
+          target_result_distribution: { metTarget: 20, partiallyMetTarget: 20 },
+          target_result_suppressed: false,
+          evenness_distribution: null,
+          evenness_suppressed: true
+        }]
+      }
+    })
+  );
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "تعلّم Colorist" }).click();
+  await expect(page.getByText("JO · صبغة كاملة")).toBeVisible();
+  await expect(page.getByText("40 حالة")).toBeVisible();
+  await expect(page.getByText("التوزيع مخفي لحماية الفئات الصغيرة أو البيانات غير المكتملة.")).toBeVisible();
 });
