@@ -45,10 +45,7 @@ CREATE TABLE app.evidence_reviewer_credentials (
   product_line_ids text[] NOT NULL CHECK (
     cardinality(product_line_ids) > 0
     AND array_position(product_line_ids, NULL) IS NULL
-    AND NOT EXISTS (
-      SELECT 1 FROM unnest(product_line_ids) AS product_line
-      WHERE product_line !~ '^[A-Za-z0-9][A-Za-z0-9 .&''_-]{0,99}$'
-    )
+    AND array_position(product_line_ids, '') IS NULL
   ),
   valid_from timestamptz NOT NULL,
   valid_until timestamptz,
@@ -150,12 +147,8 @@ STABLE
 SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
-  SELECT COALESCE((
-    SELECT
-      identity_at_review.decision = 'verified'
-      AND identity_now.decision = 'verified'
-      AND credential_at_review.decision = 'verified'
-      AND credential_now.decision = 'verified'
+  SELECT EXISTS (
+    SELECT 1
     FROM app.evidence_reviewer_identities AS identity
     INNER JOIN app.evidence_reviewer_credentials AS credential
       ON credential.reviewer_ref = identity.reviewer_ref
@@ -197,14 +190,17 @@ AS $function$
       AND p_market = ANY (credential.market_codes)
       AND p_product_line = ANY (credential.product_line_ids)
       AND p_review_scope = 'market=' || p_market || ';productLine=' || p_product_line
+      AND identity_at_review.decision = 'verified'
+      AND identity_now.decision = 'verified'
+      AND credential_at_review.decision = 'verified'
+      AND credential_now.decision = 'verified'
       AND p_reviewed_at <= p_as_of
-      AND p_as_of <= clock_timestamp()
+      AND p_as_of <= statement_timestamp()
       AND credential.valid_from <= p_reviewed_at
       AND (credential.valid_until IS NULL OR credential.valid_until > p_reviewed_at)
       AND credential.valid_from <= p_as_of
       AND (credential.valid_until IS NULL OR credential.valid_until > p_as_of)
-    LIMIT 1
-  ), false);
+  );
 $function$;
 
 REVOKE ALL ON FUNCTION app.reject_evidence_reviewer_registry_mutation() FROM PUBLIC;
