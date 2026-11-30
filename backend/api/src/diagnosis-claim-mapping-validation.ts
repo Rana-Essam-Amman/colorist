@@ -1,5 +1,5 @@
 import { SERVICE_TYPES } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
-import type { EvidenceRegistry } from "./evidence-registry-validation.js";
+import { isTrustedEvidenceRegistry, type EvidenceRegistry } from "./evidence-registry-validation.js";
 import {
   isDiagnosisFieldPath,
   type DiagnosisClaimMappingValidation
@@ -34,6 +34,7 @@ export function validateDiagnosisClaimMappingRegistry(
   evidenceRegistry: EvidenceRegistry,
   expectedScope: { market: string; productLine: string }
 ): DiagnosisClaimMappingValidation {
+  if (!isTrustedEvidenceRegistry(evidenceRegistry)) return invalid(["evidence_registry_invalid"]);
   if (!isRecord(input) || input.schemaVersion !== 1 || !Array.isArray(input.mappings)) {
     return invalid(["invalid_registry_shape"]);
   }
