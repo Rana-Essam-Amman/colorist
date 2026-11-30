@@ -87,6 +87,6 @@ export function useServiceOutcomeActions(input: {
   return {
     consentError, assessment, validatedRecord, pendingSubmission, submissionStatus,
     submissionMessage, savedCase, canCreateCase, canSubmit,
-    validateRecord, submitRecord, unlockForEditing
+    validateRecord, submitRecord, unlockForEditing, invalidateAssessment: () => setAssessment(null)
   };
 }
