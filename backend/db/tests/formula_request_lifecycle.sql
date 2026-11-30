@@ -74,13 +74,25 @@ SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject', 'formula-colorist-a', true);
 SELECT set_config('app.tenant_id', 'a1111111-1111-4111-8111-111111111111', true);
 
-DO $$
+DO $
+DECLARE
+  v_lock_count integer;
+  v_request_count integer;
+  v_membership_count integer;
+  v_tenant_count integer;
 BEGIN
-  IF (SELECT count(*) FROM app.formula_request_locks) <> 1
-     OR (SELECT count(*) FROM app.formula_requests) <> 1 THEN
-    RAISE EXCEPTION 'stylist should see only their own active formula request';
+  SELECT count(*) INTO v_lock_count FROM app.formula_request_locks;
+  SELECT count(*) INTO v_request_count FROM app.formula_requests;
+  SELECT count(*) INTO v_membership_count FROM app.tenant_memberships;
+  SELECT count(*) INTO v_tenant_count FROM app.tenants;
+  IF v_lock_count <> 1 OR v_request_count <> 1
+     OR v_membership_count <> 1 OR v_tenant_count <> 1 THEN
+    RAISE EXCEPTION
+      'formula RLS visibility mismatch: locks %, requests %, memberships %, tenants %, subject %, tenant %',
+      v_lock_count, v_request_count, v_membership_count, v_tenant_count,
+      current_setting('app.user_subject', true), current_setting('app.tenant_id', true);
   END IF;
-END $$;
+END $;
 
 SELECT app.record_formula_request_outcome(
   'a5555555-5555-4555-8555-555555555555',
