@@ -5,7 +5,7 @@ import type { StoredServiceCase, TenantMembership, createColoristApiClient } fro
 import { validateServiceOutcomeDraft } from "./service-outcome-validation.js";
 import type { PendingServiceOutcomeSubmission } from "./service-outcome-persistence.js";
 import { submitServiceOutcomeAction } from "./service-outcome-actions.js";
-import { useServiceOutcomeDraft } from "./useServiceOutcomeDraft.js";
+import type { useServiceOutcomeDraft } from "./useServiceOutcomeDraft.js";
 
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
 type Draft = ReturnType<typeof useServiceOutcomeDraft>;
@@ -56,7 +56,7 @@ export function useServiceOutcomeActions(input: {
       clientSatisfaction: input.draft.clientSatisfaction,
       recordConsent: input.draft.recordConsent, learningConsent: input.draft.learningConsent
     });
-    if (result.error) {
+    if (result.error !== null) {
       setConsentError(result.error);
       setAssessment(null);
       return;
