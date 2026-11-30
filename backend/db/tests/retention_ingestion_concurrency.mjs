@@ -195,6 +195,28 @@ async function assertDeletedState(caseId, expectedReceiptCount) {
   assert.equal(state.rows[0]?.tombstones, 1);
 }
 
+async function assertGovernanceLockAvailableWhileIngestionWaits() {
+  const client = await owner.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(
+      "SELECT pg_try_advisory_xact_lock(" +
+      "hashtextextended('colorist:learning-ingestion-governance', 0)) AS acquired"
+    );
+    assert.equal(
+      result.rows[0]?.acquired,
+      true,
+      "ingestion waiting for a deleted case must not hold the global governance lock"
+    );
+    await client.query("ROLLBACK");
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* preserve the original failure */ }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function runRace(item) {
   const ingestion = await openRuntimeClient(
     "colorist-" + item.order + "-ingestion", coloristSubject
@@ -222,6 +244,7 @@ async function runRace(item) {
       const ingestionPid = await backendPid(ingestion);
       const ingestPromise = ingestionCall(ingestion, item.id);
       await waitForLock(ingestionPid, "learning_ingestion");
+      await assertGovernanceLockAvailableWhileIngestionWaits();
       await deletion.query("COMMIT");
       const ingest = await ingestPromise;
       assert.equal(ingest.rows[0]?.status, "not_found");
