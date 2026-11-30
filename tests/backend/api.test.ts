@@ -797,7 +797,18 @@ describe("Colorist API boundary", () => {
       headers: { Authorization: "Bearer valid-token" }
     });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ cases: [listedCase], nextCursor: null });
+    expect(await response.json()).toEqual({
+      cases: [{
+        id: storedCase.id,
+        tenantId: storedCase.tenantId,
+        clientRef: storedCase.clientRef,
+        serviceKey: storedCase.serviceKey,
+        caseVersion: storedCase.caseVersion,
+        createdAt: storedCase.createdAt,
+        consents: storedCase.consents
+      }],
+      nextCursor: null
+    });
     expect(listServiceCases).toHaveBeenCalledWith("principal-1", tenantId, 1, null);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
