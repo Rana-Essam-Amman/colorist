@@ -1,5 +1,9 @@
 import { ApiClientError } from "./api-client-error.js";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export interface ServiceCaseSummary {
   id: string;
   tenantId: string;
@@ -15,14 +19,14 @@ export interface ServiceCaseSummary {
   }[];
 }
 
-function parseServiceCaseSummary(value: unknown, expectedTenantId: string): ServiceCaseSummary {
+export function parseServiceCaseSummary(value: unknown, expectedTenantId: string): ServiceCaseSummary {
   const allowedKeys = new Set(["id", "tenantId", "clientRef", "serviceKey", "caseVersion", "createdAt", "consents"]);
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if (!isRecord(value) || Object.keys(value).length !== allowedKeys.size ||
       Object.keys(value).some((key) => !allowedKeys.has(key)) ||
       typeof value.id !== "string" || !uuidPattern.test(value.id) ||
       value.tenantId !== expectedTenantId ||
-      typeof value.clientRef !== "string" || !/^[A-Za-z0-9._:-]{8,120}$/.test(value.clientRef) ||
+      typeof value.clientRef !== "string" || !/^(?=.*[0-9])(?=.*[-._:])[A-Za-z0-9._:-]{8,120}$/.test(value.clientRef) ||
       typeof value.serviceKey !== "string" || value.serviceKey.trim().length < 1 || value.serviceKey.length > 100 ||
       typeof value.caseVersion !== "number" || !Number.isInteger(value.caseVersion) || value.caseVersion < 1 ||
       typeof value.createdAt !== "string" || !Number.isFinite(Date.parse(value.createdAt)) ||
