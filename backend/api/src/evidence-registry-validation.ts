@@ -30,8 +30,7 @@ export type EvidenceSource = Omit<SeedSource,
 export type EvidenceClaim = Omit<SeedClaim, "reportAssertions" | "verification"> & {
   reportAssertions: { reportId: string }[];
   verification: Omit<SeedClaim["verification"], "claimStatus" | "reviewRecordIds"> & {
-    claimStatus: "research_candidate" | "source_verified" | "professional_reviewed" |
-      "manufacturer_confirmed" | "rejected" | "superseded";
+    claimStatus: string;
     reviewRecordIds: string[];
   };
 };
@@ -61,6 +60,8 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   const reviews = new Set(reviewIds);
   const reports = new Set(reportIds);
   const validRevisionStatuses: readonly string[] = ["identified", "unknown", "superseded", "conflicting"];
+  const validClaimStatuses: readonly string[] = ["research_candidate", "source_verified", "professional_reviewed",
+    "manufacturer_confirmed", "rejected", "superseded"];
   return registry.sources.every((source) =>
     source.marketApplicability.length > 0 &&
     uniqueIds(source.marketApplicability) &&
@@ -90,8 +91,7 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
     claim.supportingSourceIds.every((id) => claim.sourceLocators.some((locator) => locator.sourceId === id)) &&
     uniqueIds(claim.verification.reviewRecordIds) &&
     claim.verification.reviewRecordIds.every((id) => reviews.has(id)) &&
-    ["research_candidate", "source_verified", "professional_reviewed",
-      "manufacturer_confirmed", "rejected", "superseded"].includes(claim.verification.claimStatus)
+    validClaimStatuses.includes(claim.verification.claimStatus)
   ) && registry.conflicts.every((conflict) =>
     conflict.claimIds.length >= 2 &&
     uniqueIds(conflict.claimIds) &&
