@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ClientServiceHistoryView from "./ClientServiceHistoryView.js";
 import {
   ApiClientError,
   type ClientDirectoryPage,
@@ -6,7 +7,8 @@ import {
   type createColoristApiClient
 } from "../lib/api/client.js";
 
-type DirectoryApi = Pick<ReturnType<typeof createColoristApiClient>, "getClientDirectory">;
+type DirectoryApi = Pick<ReturnType<typeof createColoristApiClient>,
+  "getClientDirectory" | "getClientServiceCaseHistory" | "getClientServiceCase">;
 
 export default function ClientDirectoryView({
   api,
@@ -22,6 +24,7 @@ export default function ClientDirectoryView({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const [selectedClientRef, setSelectedClientRef] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +66,9 @@ export default function ClientDirectoryView({
       <span className="temporary-note">الصالون الحالي: {tenant.tenantName} · لا يتم تحميل بيانات صالون آخر.</span>
     </div>
 
+    {selectedClientRef ? <ClientServiceHistoryView
+      api={api} tenant={tenant} clientRef={selectedClientRef} onBack={() => setSelectedClientRef(null)}
+    /> : <>
     {loading && <div className="history-state" role="status">جارٍ تحميل ملفات الزبائن…</div>}
     {!loading && error && <div className="history-state history-error" role="alert">
       <strong>تعذّر تحميل ملفات الزبائن</strong><p>{error}</p>
@@ -82,6 +88,9 @@ export default function ClientDirectoryView({
           <div><dt>أول سجل</dt><dd>{formatDate(client.firstRecordedAt)}</dd></div>
           <div><dt>آخر سجل</dt><dd>{formatDate(client.lastRecordedAt)}</dd></div>
         </dl>
+        <button type="button" className="secondary-button" onClick={() => setSelectedClientRef(client.clientRef)}>
+          عرض سجل الخدمات
+        </button>
         {onSelectClient && <button type="button" className="secondary-button" onClick={() => onSelectClient(client.clientRef)}>
           بدء استشارة لهذا الملف
         </button>}
@@ -91,6 +100,7 @@ export default function ClientDirectoryView({
       </button>}
     </>}
     <p className="client-directory-privacy">هذا إصدار فهرسة فقط: لا توجد حقول لإضافة أسماء أو بيانات اتصال. ربط ملف تفصيلي أو تعديل بياناته يحتاج مرحلة مستقلة للموافقة والخصوصية.</p>
+    </>}
   </section>;
 }
 
