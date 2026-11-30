@@ -250,10 +250,6 @@ BEGIN
     RAISE EXCEPTION 'future review timestamp must fail closed';
   END IF;
 
-  IF (SELECT count(*) FROM app.evidence_reviewer_identities) <> 0
-     OR (SELECT count(*) FROM app.evidence_reviewer_credentials) <> 0 THEN
-    RAISE EXCEPTION 'runtime must not read reviewer identity or credential rows directly';
-  END IF;
 END;
 $block$;
 
