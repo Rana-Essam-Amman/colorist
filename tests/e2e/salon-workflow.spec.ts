@@ -189,3 +189,12 @@ test("switching salons discards the previous in-memory consultation", async ({ p
   await page.getByRole("button", { name: "تشخيص جديد" }).click();
   await expect(page.locator(".consultation-page").getByLabel("نوع الخدمة")).toHaveValue("");
 });
+
+
+test("learning view explains the closed case-storage release gate accurately", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "تعلّم Colorist" }).click();
+  await expect(page.getByText(/تسجيل الدخول والتحقق من عضوية الصالون مرتبطان بالخادم/)).toBeVisible();
+  await expect(page.getByText(/حفظ سجلات الصالون ما زال مغلقاً افتراضياً/)).toBeVisible();
+  await expect(page.getByText(/لا توجد حالياً قاعدة بيانات متصلة/)).toHaveCount(0);
+});
