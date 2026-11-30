@@ -20,6 +20,9 @@ export interface ApiDependencies {
   resolveMemberships(subject: string): Promise<TenantMembership[]>;
   resolveTenantMembership(subject: string, tenantId: string): Promise<TenantMembership | null>;
   resolveTenantCatalogContext(subject: string, tenantId: string): Promise<TenantCatalogContext | null>;
+  resolveEvidenceScopeReadiness?(
+    catalogContext: TenantCatalogContext | null, asOfDateTime: string
+  ): Promise<EvidenceScopeReadiness>;
   createServiceCase(
     subject: string, tenantId: string, input: CreateServiceCaseInput, catalogVersion: string,
     idempotencyKey: string, fingerprint: string, policyVersion: string
