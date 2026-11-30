@@ -219,6 +219,14 @@ GRANT EXECUTE ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text
 
 COMMENT ON TABLE app.evidence_reviewer_identities IS
   'Operator-provisioned opaque reviewer identity references. No personal names or contact details belong here; runtime has no direct table access.';
+COMMENT ON COLUMN app.evidence_reviewer_identities.identity_subject_ref IS
+  'Opaque issuer subject reference only; never store an email, legal name, national ID, or raw identity document here.';
+COMMENT ON COLUMN app.evidence_reviewer_credentials.credential_reference IS
+  'Opaque pointer to restricted credential evidence; never store a raw license number, personal identifier, or credential document.';
+COMMENT ON COLUMN app.evidence_reviewer_identity_events.verification_reference IS
+  'Opaque pointer to restricted verification evidence; no personal data, document contents, or access tokens.';
+COMMENT ON COLUMN app.evidence_reviewer_credential_events.verification_reference IS
+  'Opaque pointer to restricted verification evidence; no personal data, document contents, or access tokens.';
 COMMENT ON TABLE app.evidence_reviewer_credentials IS
   'Operator-provisioned credential metadata and exact market/product-line scope. Issuer references are evidence pointers, not independent proof by themselves.';
 COMMENT ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz) IS
