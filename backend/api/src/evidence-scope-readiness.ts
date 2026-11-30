@@ -113,8 +113,9 @@ export async function resolveEvidenceScopeReadiness(
     productLine,
     asOfDateTime
   };
-  const results = await Promise.all(matchingClaims.map((claim) =>
-    resolveEvidenceClaim(
+  const results = [];
+  for (const claim of matchingClaims) {
+    results.push(await resolveEvidenceClaim(
       claim.claimId,
       context,
       {
@@ -122,8 +123,8 @@ export async function resolveEvidenceScopeReadiness(
           verifyEvidenceReviewerCredential(pool, review, evidenceClaim, evidenceContext)
       },
       registry
-    )
-  ));
+    ));
+  }
 
   const verifiedClaimCount = results.filter((item) => item.status === "VERIFIED_FOR_SCOPE").length;
   const reviewerIdentityUnverifiedCount = results.filter(
