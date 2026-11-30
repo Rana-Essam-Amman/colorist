@@ -37,7 +37,7 @@ describe("Elgon evidence registry contract", () => {
     expect(evidenceSchema.$defs.conflict.required).toContain("claimIds");
   });
 
-  it("rejects undeclared fields at the registry, report, source, claim, and conflict boundaries", () => {
+  it("declares closed object boundaries for the registry, report, source, claim, and conflict", () => {
     expect(evidenceSchema.additionalProperties).toBe(false);
     expect(evidenceSchema.$defs.report.additionalProperties).toBe(false);
     expect(evidenceSchema.$defs.source.additionalProperties).toBe(false);
@@ -48,13 +48,22 @@ describe("Elgon evidence registry contract", () => {
     const claim = evidenceSchema.$defs.claim;
     expect(evidenceSchema.required).toContain("reviewRecords");
     expect(claim.properties.verification.required).toContain("reviewRecordIds");
-    expect(claim.allOf).toHaveLength(1);
-    expect(claim.allOf[0].if.properties.verification.properties.claimStatus).toEqual({
-      const: "manufacturer_confirmed"
-    });
-    expect(claim.allOf[0].then.properties.verification.properties.freshnessStatus).toEqual({
-      const: "current_revision"
-    });
+    expect(claim.allOf).toMatchObject([{
+      if: {
+        properties: {
+          verification: {
+            properties: { claimStatus: { const: "manufacturer_confirmed" } }
+          }
+        }
+      },
+      then: {
+        properties: {
+          verification: {
+            properties: { freshnessStatus: { const: "current_revision" } }
+          }
+        }
+      }
+    }]);
   });
 
 });
