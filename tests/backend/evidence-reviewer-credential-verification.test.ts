@@ -51,7 +51,7 @@ describe("evidence reviewer credential verifier", () => {
       expect.stringContaining("app.verify_evidence_reviewer_credential"),
       [
         "reviewer:qualified-001", "qualified_colorist", review.scope,
-        "IT", "Moda&Styling", review.reviewedAt, context.asOfDateTime
+        "IT", "Moda&Styling", review.reviewedAt
       ]
     );
     expect(query).toHaveBeenCalledWith("SET LOCAL ROLE colorist_api_runtime");
