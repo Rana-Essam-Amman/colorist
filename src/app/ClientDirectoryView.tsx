@@ -10,10 +10,12 @@ type DirectoryApi = Pick<ReturnType<typeof createColoristApiClient>, "getClientD
 
 export default function ClientDirectoryView({
   api,
-  tenant
+  tenant,
+  onSelectClient
 }: {
   api: DirectoryApi;
   tenant: TenantMembership;
+  onSelectClient?: (clientRef: string) => void;
 }) {
   const [page, setPage] = useState<ClientDirectoryPage>({ clients: [], nextCursor: null });
   const [loading, setLoading] = useState(true);
@@ -80,6 +82,9 @@ export default function ClientDirectoryView({
           <div><dt>أول سجل</dt><dd>{formatDate(client.firstRecordedAt)}</dd></div>
           <div><dt>آخر سجل</dt><dd>{formatDate(client.lastRecordedAt)}</dd></div>
         </dl>
+        {onSelectClient && <button type="button" className="secondary-button" onClick={() => onSelectClient(client.clientRef)}>
+          بدء استشارة لهذا الملف
+        </button>}
       </article>)}</div>
       {page.nextCursor && <button className="primary-button history-more" disabled={loadingMore} onClick={() => void loadMore()}>
         {loadingMore ? "جارٍ تحميل المزيد…" : "تحميل ملفات أقدم"}
