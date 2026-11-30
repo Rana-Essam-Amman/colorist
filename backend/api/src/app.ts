@@ -9,6 +9,7 @@ import { registerLearningQualityReviewRoutes } from "./learning-quality-review-r
 import { registerLearningIngestionRoutes } from "./learning-ingestion-routes.js";
 import { registerLearningInsightRoutes } from "./learning-insight-routes.js";
 import { registerFormulaRequestRoutes } from "./formula-request-routes.js";
+import { registerDiagnosisDecisionRoutes } from "./diagnosis-decision-routes.js";
 
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
@@ -38,6 +39,7 @@ export function createApi(dependencies: ApiDependencies) {
   registerLearningIngestionRoutes(app, dependencies);
   registerLearningInsightRoutes(app, dependencies);
   registerFormulaRequestRoutes(app, dependencies);
+  registerDiagnosisDecisionRoutes(app, dependencies);
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
   app.onError((error, context) => {
