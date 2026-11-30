@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import type { EvidenceClaim, EvidenceReview } from "./evidence-registry-validation.js";
 import type { EvidenceResolutionContext } from "./evidence-resolver.js";
 
-const reviewerRoles: Readonly<Record<string, string>> = {
+const reviewerRoles: Readonly<Partial<Record<EvidenceReview["reviewerRole"], string>>> = {
   qualified_colorist: "qualified_colorist",
   manufacturer_representative: "manufacturer_representative",
   regulatory_reviewer: "regulatory_reviewer"
@@ -28,6 +28,8 @@ export async function verifyEvidenceReviewerCredential(
   if (!reviewerRole || !review.reviewerRef.trim() ||
       !isCanonicalTimestamp(review.reviewedAt) ||
       !isCanonicalTimestamp(context.asOfDateTime) ||
+      Date.parse(review.reviewedAt) > Date.parse(context.asOfDateTime) ||
+      !context.market.trim() || !context.productLine.trim() ||
       claim.scope.brand !== "Elgon" ||
       claim.scope.market !== context.market ||
       claim.scope.productLine !== context.productLine ||
