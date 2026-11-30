@@ -1,6 +1,6 @@
 import { ApiClientError } from "./api-client-error.js";
 import { createClientDirectoryReader } from "./client-directory-api.js";
-export { ApiClientError } from "./api-client-error.js";
+export { ApiClientError };
 export type { ClientDirectoryPage, ClientSummary } from "./client-directory-contract.js";
 
 export type MembershipRole = "owner" | "admin" | "colorist" | "assistant" | "viewer";
