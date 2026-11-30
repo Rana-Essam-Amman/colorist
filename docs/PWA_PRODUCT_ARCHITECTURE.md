@@ -28,7 +28,7 @@ The first client is an installable, responsive Progressive Web App (PWA), not a 
 
 ## Current implementation boundary
 
-The source includes authenticated sign-in, server-side membership verification, tenant selection, consultation diagnosis, service-outcome capture, pseudonymous client directory, and client-scoped service history. Backend source capabilities are tested against disposable PostgreSQL in CI. The current live Neon Function deployment predates those later changes, and live case-storage gates remain closed; do not describe the PWA as production-ready for real salon records.
+The source includes authenticated sign-in, server-side membership verification, tenant selection, consultation diagnosis, service-outcome capture, pseudonymous client directory, and client-scoped service history. Backend source capabilities are tested against disposable PostgreSQL in CI. The current live Neon Function deployment predates those later changes, and production case persistence has not been enabled or verified; treat it as closed until the matching release is deployed and checked. Do not describe the PWA as production-ready for real salon records.
 
 The evidence-gated formula engine, staff chemical execution, global aggregate insights, and settings/export/deletion user experience are not complete production features. Formula generation and chemical execution remain disabled.
 
