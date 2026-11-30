@@ -103,7 +103,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       clientRef: caseInput.clientRef,
       serviceCount: 1
     });
-    expect(ownDirectory.clients[0]?.firstServiceAt).toBe(ownDirectory.clients[0]?.lastServiceAt);
+    expect(ownDirectory.clients[0]?.firstRecordedAt).toBe(ownDirectory.clients[0]?.lastRecordedAt);
     await expect(listTenantClients(runtimePool, "case-owner-a", tenantB, 20, null))
       .resolves.toMatchObject({ clients: [], nextCursor: null });
     await expect(listTenantClients(runtimePool, "case-revoked-a", tenantA, 20, null))
