@@ -22,6 +22,7 @@ export default function ClientServiceHistoryView({
   const [selectedCase, setSelectedCase] = useState<StoredServiceCase | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -38,7 +39,7 @@ export default function ClientServiceHistoryView({
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [api, tenant.tenantId, clientRef]);
+  }, [api, tenant.tenantId, clientRef, refreshVersion]);
 
   useEffect(() => {
     let active = true;
@@ -83,7 +84,7 @@ export default function ClientServiceHistoryView({
       <p>المرجع: {clientRef} · الصالون: {tenant.tenantName}. لا تُحمّل التفاصيل إلا عند فتح الحالة.</p>
     </div>
     {loading && <div className="history-state" role="status">جارٍ تحميل سجل هذا الملف…</div>}
-    {!loading && error && <div className="history-state history-error" role="alert">{error}</div>}
+    {!loading && error && <div className="history-state history-error" role="alert"><p>{error}</p><button type="button" className="secondary-button" onClick={() => setRefreshVersion((value) => value + 1)}>إعادة المحاولة</button></div>}
     {!loading && !error && page.cases.length === 0 && <div className="history-state">لا توجد خدمات محفوظة لهذا المرجع.</div>}
     {!loading && !error && page.cases.map((item) => <article className="history-card" key={item.id}>
       <div className="history-card-head">
