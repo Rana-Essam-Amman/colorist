@@ -31,9 +31,20 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Valid Bearer token; owner/admin enforced by database function; idempotency; server-configured agreement version; learning governance gate; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Valid Bearer token; owner/admin enforced by database function; idempotency; learning governance gate; migration 0006; does not grant legal approval |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review` | Append an idempotent professional quality decision | Valid Bearer token; active owner/admin/colorist enforced by migration 0007 function; case-storage gate plus separate default-off review gate; server-configured review version; idempotency |
+| POST | `/v1/tenants/{tenantId}/diagnosis-decisions/preview` | Validate a diagnosis and return a non-persisted safety decision plus server-resolved product-line evidence readiness | Valid Bearer token; active tenant staff membership; exact diagnosis schema; tenant catalog context from forced RLS; server-only evidence registry and reviewer verifier; no-store; formula and chemical execution always false |
 | POST | `/v1/tenants/{tenantId}/formula-requests` | Record a structured formula-request envelope and acquire one pending-outcome lock for the requesting stylist | Valid Bearer token; active staff membership through forced RLS; idempotency; server-stamped catalog/rule-set versions; separate default-off formula-request gate |
 | GET | `/v1/tenants/{tenantId}/formula-requests/pending` | Read the current stylist's pending formula request after refresh/re-authentication | Valid Bearer token; selected tenant RLS; default-off formula-request gate; no-store |
 | POST | `/v1/tenants/{tenantId}/formula-requests/{requestId}/outcome` | Append actual product use and observed result, or an explicit not-applied terminal exception, then release the stylist lock | Valid Bearer token; active requester or owner/admin exception; idempotency; atomic SECURITY DEFINER transition; default-off formula-request gate |
+
+## Diagnosis preview and evidence readiness
+
+`POST /v1/tenants/{tenantId}/diagnosis-decisions/preview` accepts exactly `{ "diagnosis": ... }`. The API authenticates the caller, checks active tenant membership, validates the complete diagnosis schema, then reads the tenant catalog context through forced RLS. Market and product-line scope, the assessment timestamp, evidence registry, and reviewer verification are server-owned. Client-supplied scope, claim IDs, evidence statuses, and dates are rejected.
+
+The response contains a non-persisted decision and an `evidenceResolution` product-line readiness summary. Readiness is evaluated only for an explicitly supported product-line ID and exact market/product-line claim scope. A project-owner attestation is reported as `mapping_confirmation_required`; a market with no exact-scope claims is reported as `no_applicable_claims`. Claim conflicts and blocked evidence remain explicit. Reviewer credentials are checked only through the restricted server-side database function.
+
+**Product-line readiness is not diagnosis-specific evidence.** The diagnosis-to-claim mapping is not configured, so the API always evaluates the diagnosis with `evidenceStatus: "not_resolved"`, even when `evidenceResolution.status` is `scope_verified`. This intentionally prevents unrelated product-line claims from being treated as proof for a particular diagnosis. The preview is never persisted, and both formula generation and chemical execution remain literal `false`.
+
+The endpoint returns `Cache-Control: no-store`. Missing or expired catalog context is treated as unavailable evidence; resolver/database failures return a generic 503. It does not activate formula requests, chemical calculations, learning, or any production gate.
 
 ## Formula request lifecycle
 

@@ -35,14 +35,36 @@ export function registerDiagnosisDecisionRoutes(
       const diagnosis = parseClientDiagnosis(record.diagnosis);
       if (!diagnosis) return context.json({ error: "invalid_diagnosis" }, 400);
 
-      const asOfDate = new Date().toISOString().slice(0, 10);
+      const asOfDateTime = new Date().toISOString();
+      const asOfDate = asOfDateTime.slice(0, 10);
+      const catalogContext = await dependencies.resolveTenantCatalogContext(
+        principal.subject, tenantId
+      );
+      const evidenceResolution = dependencies.resolveEvidenceScopeReadiness
+        ? await dependencies.resolveEvidenceScopeReadiness(catalogContext, asOfDateTime)
+        : {
+            status: "unavailable" as const,
+            market: catalogContext?.marketCode ?? null,
+            productLine: null,
+            mappingBasis: catalogContext?.mappingBasis ?? null,
+            evaluatedClaimCount: 0,
+            verifiedClaimCount: 0,
+            blockedClaimCount: 0,
+            reviewerIdentityUnverifiedCount: 0,
+            diagnosisClaimMapping: "not_configured" as const,
+            formulaGenerationAllowed: false as const,
+            chemicalExecutionAllowed: false as const
+          };
+
+      // Product-line readiness is not diagnosis-specific evidence. Keep the
+      // decision unverified until a reviewed diagnosis-to-claim map exists.
       const decision = evaluateDiagnosisDecision(diagnosis, {
         asOfDate,
         evidenceStatus: "not_resolved"
       });
       return context.json({
         assessmentDate: asOfDate,
-        evidenceResolution: "unavailable",
+        evidenceResolution,
         decision,
         persisted: false,
         formulaGenerationAllowed: false,

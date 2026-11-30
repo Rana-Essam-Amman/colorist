@@ -5,6 +5,7 @@ import { createApi } from "./app.js";
 import { createNeonAuthVerifier } from "./auth.js";
 import { resolveMemberships, resolveTenantMembership } from "./database.js";
 import { resolveTenantCatalogContext } from "./tenant-catalog-context-read.js";
+import { resolveEvidenceScopeReadiness } from "./evidence-scope-readiness.js";
 import { createServiceCase } from "./case-write.js";
 import { getServiceCase } from "./case-read.js";
 import { listServiceCases } from "./case-list.js";
@@ -101,6 +102,8 @@ const app = createApi({
     resolveTenantMembership(pool, subject, tenantId),
   resolveTenantCatalogContext: (subject, tenantId) =>
     resolveTenantCatalogContext(pool, subject, tenantId),
+  resolveEvidenceScopeReadiness: (catalogContext, asOfDateTime) =>
+    resolveEvidenceScopeReadiness(pool, catalogContext, asOfDateTime),
   createServiceCase: (subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion) =>
     createServiceCase(pool, subject, tenantId, input, catalogVersion, key, fingerprint, policyVersion),
   getServiceCase: (subject, tenantId, caseId) =>

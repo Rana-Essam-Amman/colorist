@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApi } from "../../backend/api/src/app.js";
+import type { EvidenceScopeReadiness } from "../../backend/api/src/evidence-scope-readiness-contracts.js";
+import type { TenantCatalogContext } from "../../backend/api/src/tenant-catalog-context-read.js";
 import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } from "../../backend/api/src/case-contracts.js";
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
@@ -79,6 +81,24 @@ function createTestApi(options: {
   const resolveTenantCatalogContext = vi.fn(async (
     _subject: string, requestedTenantId: string
   ) => requestedTenantId === tenantId ? tenantCatalogContext : null);
+  const resolveEvidenceScopeReadiness = vi.fn(async (
+    catalogContext: TenantCatalogContext | null,
+    _asOfDateTime: string
+  ): Promise<EvidenceScopeReadiness> => ({
+    status: catalogContext?.mappingBasis === "project_owner_attestation"
+      ? "mapping_confirmation_required" as const
+      : "unavailable" as const,
+    market: catalogContext?.marketCode ?? null,
+    productLine: catalogContext ? "Moda&Styling" : null,
+    mappingBasis: catalogContext?.mappingBasis ?? null,
+    evaluatedClaimCount: 0,
+    verifiedClaimCount: 0,
+    blockedClaimCount: 0,
+    reviewerIdentityUnverifiedCount: 0,
+    diagnosisClaimMapping: "not_configured" as const,
+    formulaGenerationAllowed: false as const,
+    chemicalExecutionAllowed: false as const
+  }));
   const createServiceCase = vi.fn(async (
     _subject: string,
     _tenantId: string,
@@ -148,6 +168,7 @@ function createTestApi(options: {
     resolveMemberships,
     resolveTenantMembership,
     resolveTenantCatalogContext,
+    resolveEvidenceScopeReadiness,
     createServiceCase,
     getServiceCase,
     listServiceCases,
@@ -186,7 +207,7 @@ function createTestApi(options: {
 
   return {
     app, resolveMemberships, resolveTenantMembership, resolveTenantCatalogContext,
-    createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
+    resolveEvidenceScopeReadiness, createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview, ingestServiceCase
@@ -1442,21 +1463,55 @@ describe("trusted diagnosis decision API boundary", () => {
   );
 
   it("uses server-owned date and unresolved evidence; it never grants formula or chemical execution", async () => {
-    const { app } = createTestApi();
+    const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
     const response = await app.request(request({ diagnosis }));
     expect(response.status).toBe(200);
     const result = await response.json();
     expect(result.assessmentDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(result.evidenceResolution).toBe("unavailable");
+    expect(result.evidenceResolution.status).toBe("mapping_confirmation_required");
+    expect(result.evidenceResolution.diagnosisClaimMapping).toBe("not_configured");
+    expect(result.evidenceResolution.market).toBe("JO");
+    expect(result.evidenceResolution.mappingBasis).toBe("project_owner_attestation");
+    expect(resolveTenantCatalogContext).toHaveBeenCalledWith("principal-1", tenantId);
+    expect(resolveEvidenceScopeReadiness).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId, marketCode: "JO" }),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/)
+    );
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
     expect(result.decision.chemicalExecutionAllowed).toBe(false);
     expect(result.persisted).toBe(false);
   });
 
+  it("does not promote product-line scope readiness into diagnosis-specific verification", async () => {
+    const { app, resolveEvidenceScopeReadiness } = createTestApi();
+    resolveEvidenceScopeReadiness.mockResolvedValueOnce({
+      status: "scope_verified",
+      market: "IT",
+      productLine: "Moda&Styling",
+      mappingBasis: "manufacturer_confirmation",
+      evaluatedClaimCount: 15,
+      verifiedClaimCount: 15,
+      blockedClaimCount: 0,
+      reviewerIdentityUnverifiedCount: 0,
+      diagnosisClaimMapping: "not_configured",
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    const response = await app.request(request({ diagnosis }));
+    const result = await response.json();
+
+    expect(result.evidenceResolution.status).toBe("scope_verified");
+    expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.decision.formulaGenerationAllowed).toBe(false);
+    expect(result.decision.chemicalExecutionAllowed).toBe(false);
+  });
+
   it.each([
     { diagnosis, evidenceStatus: "verified" },
-    { diagnosis, asOfDate: "2026-06-10" }
+    { diagnosis, asOfDate: "2026-06-10" },
+    { diagnosis, claimIds: ["CLM-MODA-ROOTS-TIME"] },
+    { diagnosis, market: "IT", productLine: "Moda&Styling" }
   ])("rejects client-supplied trust metadata", async (body) => {
     const { app } = createTestApi();
     const response = await app.request(request(body));
