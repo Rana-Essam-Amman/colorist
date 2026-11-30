@@ -1,0 +1,84 @@
+import { useState } from "react";
+import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
+
+type PreviewReader = (tenantId: string, diagnosis: ClientDiagnosis) => Promise<DiagnosisPreviewResponse>;
+type PreviewState =
+  | { status: "idle" }
+  | { status: "loading"; diagnosis: ClientDiagnosis }
+  | { status: "error"; diagnosis: ClientDiagnosis }
+  | { status: "ready"; diagnosis: ClientDiagnosis; result: DiagnosisPreviewResponse };
+
+const decisionLabels: Record<DiagnosisPreviewResponse["decision"]["status"], string> = {
+  DO_NOT_PROCEED: "توقّف — لا تتابعي الخدمة",
+  MORE_INFORMATION_REQUIRED: "يلزم استكمال المعلومات",
+  MANUFACTURER_CONFIRMATION_REQUIRED: "يلزم تأكيد الشركة المصنّعة",
+  PROFESSIONAL_REVIEW_REQUIRED: "جاهز للمراجعة المهنية"
+};
+
+const evidenceLabels: Record<string, string> = {
+  unavailable: "الأدلة غير متاحة",
+  mapping_confirmation_required: "تأكيد نطاق السوق والمنتج مطلوب",
+  product_line_not_supported: "خط المنتج غير مدعوم",
+  registry_invalid: "سجل الأدلة غير صالح",
+  no_applicable_claims: "لا توجد ادعاءات أدلة منطبقة",
+  claims_blocked: "بعض الأدلة غير معتمدة",
+  conflict_detected: "يوجد تعارض في الأدلة",
+  scope_verified: "نطاق المنتج موثّق — ليس دليلاً خاصاً بالتشخيص"
+};
+
+export default function DiagnosisDecisionPreview({
+  tenantId,
+  diagnosis,
+  preview
+}: {
+  tenantId: string;
+  diagnosis: ClientDiagnosis;
+  preview: PreviewReader;
+}) {
+  const [state, setState] = useState<PreviewState>({ status: "idle" });
+  const visible = state.status !== "idle" && state.diagnosis === diagnosis;
+  const loading = state.status === "loading";
+  const result = visible && state.status === "ready" ? state.result : null;
+
+  async function requestPreview() {
+    setState({ status: "loading", diagnosis });
+    try {
+      const response = await preview(tenantId, diagnosis);
+      setState({ status: "ready", diagnosis, result: response });
+    } catch {
+      setState({ status: "error", diagnosis });
+    }
+  }
+
+  return <section className="server-preview" aria-live="polite">
+    <div className="server-preview-heading">
+      <div><span className="eyebrow">تقييم الخادم</span><h3>مراجعة قرار التشخيص</h3></div>
+      <button type="button" className="secondary-button" onClick={() => void requestPreview()} disabled={loading}>
+        {loading ? "جارٍ التقييم…" : result ? "إعادة التقييم" : "إرسال التشخيص للتقييم"}
+      </button>
+    </div>
+    <p>يرسل التشخيص إلى خادم Colorist لتقييم السلامة. النتيجة مؤقتة وغير محفوظة.</p>
+    {visible && state.status === "error" && <div className="server-preview-error" role="alert">
+      تعذّر إكمال التقييم. تحققي من الاتصال والصلاحية ثم أعيدي المحاولة.
+    </div>}
+    {result && <>
+      <div className="server-preview-result">
+        <strong>{decisionLabels[result.decision.status]}</strong>
+        <span>{evidenceLabels[result.evidenceResolution.status] ?? "حالة الأدلة غير معروفة"}</span>
+        <small>تاريخ التقييم: {result.assessmentDate}</small>
+      </div>
+      {result.decision.diagnosisAssessment.issues.length > 0 && <ul>
+        {result.decision.diagnosisAssessment.issues.map((issue, index) =>
+          <li key={issue.code + issue.field + index}>
+            <strong>{issue.severity === "blocking" ? "مانع" : "تنبيه"}</strong>{issue.message}
+          </li>
+        )}
+      </ul>}
+      <p className="server-preview-boundary">
+        ربط الأدلة بالتشخيص غير مُعدّ بعد. هذه النتيجة لا تعتمد خلطة ولا تسمح بالتنفيذ الكيميائي.
+      </p>
+    </>}
+    <small className="server-preview-boundary">توليد الخلطة والتنفيذ الكيميائي معطّلان دائماً.</small>
+  </section>;
+}

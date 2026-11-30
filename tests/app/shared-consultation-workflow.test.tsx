@@ -70,7 +70,9 @@ describe("shared consultation-to-service workflow", () => {
     const html = renderToStaticMarkup(createElement(ConsultationView, {
       diagnosis: readyDiagnosis,
       onDiagnosisChange: () => undefined,
-      onReset: () => undefined
+      onReset: () => undefined,
+      tenantId: "11111111-1111-4111-8111-111111111111",
+      preview: async () => { throw new Error("unexpected preview in SSR test"); }
     }));
 
     expect(html).toContain("تشخيص المناطق الثلاث");
@@ -79,5 +81,7 @@ describe("shared consultation-to-service workflow", () => {
     expect(html).toContain("اختبار الخصلة");
     expect(html).toContain("لا يضمن عدم حدوث تفاعل لاحق");
     expect(html).toContain("مكتمل للمراجعة المهنية");
+    expect(html).toContain("إرسال التشخيص للتقييم");
+    expect(html).toContain("تقييم الخادم");
   });
 });
