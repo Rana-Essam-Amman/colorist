@@ -87,6 +87,18 @@ describe("client diagnosis assessment", () => {
     expect(result.formulaExecutionAllowed).toBe(false);
   });
 
+  it("rejects an observation completion date earlier than the allergy alert test", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      ...diagnosis.allergyAlertTest,
+      performedAt: "2026-06-04",
+      observationCompletedAt: "2026-06-03"
+    };
+    const result = assessDiagnosis(diagnosis);
+    expect(result.issues.some((issue) => issue.code === "allergy_alert_test_evidence_missing")).toBe(true);
+    expect(result.formulaExecutionAllowed).toBe(false);
+  });
+
   it("holds the service when an allergy alert test reaction is recorded", () => {
     const diagnosis = completeDiagnosis();
     diagnosis.allergyAlertTest = {
