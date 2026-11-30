@@ -35,14 +35,24 @@ describe("global learning insights client contract", () => {
 
   it("rejects a cohort below the minimum threshold", () => {
     const invalid = structuredClone(response);
-    invalid.insights[0].sample_size = 19;
+    const cohort = invalid.insights.at(0);
+    if (!cohort) throw new Error("Missing test cohort");
+    cohort.sample_size = 19;
     expect(() => parseGlobalLearningInsightsResponse(invalid)).toThrow("Invalid learning insight");
   });
 
   it("rejects unsuppressed categories below 20 or incomplete distributions", () => {
     const invalid = structuredClone(response);
-    invalid.insights[0].target_result_distribution = { metTarget: 19, partiallyMetTarget: 21 };
+    const cohort = invalid.insights.at(0);
+    if (!cohort) throw new Error("Missing test cohort");
+    cohort.target_result_distribution = { metTarget: 19, partiallyMetTarget: 21 };
     expect(() => parseGlobalLearningInsightsResponse(invalid)).toThrow("Invalid learning distribution");
+
+    const incomplete = structuredClone(response);
+    const incompleteCohort = incomplete.insights.at(0);
+    if (!incompleteCohort) throw new Error("Missing test cohort");
+    incompleteCohort.target_result_distribution = { metTarget: 20 };
+    expect(() => parseGlobalLearningInsightsResponse(incomplete)).toThrow("Invalid learning distribution");
   });
 
   it("calls the fixed endpoint without adding client filters", async () => {
