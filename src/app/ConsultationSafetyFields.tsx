@@ -50,7 +50,7 @@ export default function ConsultationSafetyFields({
         <select value={diagnosis.allergyAlertTest.status} onChange={(event) => {
           const status = event.target.value as AllergyAlertTest["status"];
           updateAllergyTest(status === "notDone"
-            ? { status, performedAt: null, instructionSourceRef: null, instructionsFollowed: false }
+            ? { status, performedAt: null, testedProductRef: null, instructionSourceRef: null, instructionsFollowed: false }
             : { status });
         }}>
           <option value="notDone">لم يُجرَ</option><option value="noReaction">لم تظهر استجابة أثناء الاختبار</option><option value="reaction">ظهرت استجابة</option>
@@ -60,12 +60,12 @@ export default function ConsultationSafetyFields({
         <label>تاريخ إجراء الاختبار
           <input type="date" value={diagnosis.allergyAlertTest.performedAt ?? ""} onChange={(event) => updateAllergyTest({ performedAt: event.target.value || null })} />
         </label>
-        <label>مرجع تعليمات الشركة الحالية للمنتج والسوق
+        <label>المنتج المحدد الذي أُجري عليه الاختبار\n          <input value={diagnosis.allergyAlertTest.testedProductRef ?? ""} onChange={(event) => updateAllergyTest({ testedProductRef: event.target.value || null })} placeholder="كود المنتج أو درجته المحددة" />\n        </label>\n        <label>مرجع تعليمات الشركة الحالية للمنتج والسوق
           <input value={diagnosis.allergyAlertTest.instructionSourceRef ?? ""} onChange={(event) => updateAllergyTest({ instructionSourceRef: event.target.value || null })} placeholder="مرجع العبوة أو النشرة الحالية" />
         </label>
         <label className="diagnosis-notes">
           <input type="checkbox" checked={diagnosis.allergyAlertTest.instructionsFollowed} onChange={(event) => updateAllergyTest({ instructionsFollowed: event.target.checked })} />
-          أؤكد أن الاختبار أُجري وفق تعليمات الشركة الحالية للمنتج والسوق
+          أؤكد إجراء الاختبار واستكمال فترة المراقبة وفق تعليمات الشركة الحالية للمنتج والسوق
         </label>
       </>}
       <label>حالة فروة الرأس
