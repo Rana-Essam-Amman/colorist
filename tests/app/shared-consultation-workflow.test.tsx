@@ -75,6 +75,9 @@ describe("shared consultation-to-service workflow", () => {
 
     expect(html).toContain("تشخيص المناطق الثلاث");
     expect(html).toContain("اللون المستهدف");
+    expect(html).toContain("اختبار تنبيه الحساسية");
+    expect(html).toContain("اختبار الخصلة");
+    expect(html).toContain("لا يضمن عدم حدوث تفاعل لاحق");
     expect(html).toContain("مكتمل للمراجعة المهنية");
   });
 });
