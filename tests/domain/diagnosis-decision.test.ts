@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosis-types.js";
+import { evaluateDiagnosisDecision } from "../../src/domain/diagnosis/diagnosis-decision.js";
+
+const completeDiagnosis = (): ClientDiagnosis => ({
+  schemaVersion: 2,
+  service: "fullColor",
+  currentSwatchId: "elgon-5",
+  targetSwatchId: "elgon-7.1",
+  length: "medium",
+  density: "medium",
+  zones: {
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+  },
+  chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
+  strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "product-ref", instructionSourceRef: "instruction-ref", instructionsFollowed: true },
+  scalpAssessment: "normal",
+  assessmentLighting: "standardized",
+  notes: ""
+});
+
+const context = {
+  asOfDate: "2026-06-10",
+  evidenceStatus: "verified" as const
+};
+
+describe("unified diagnosis decision", () => {
+  it("stops a service when the diagnosis assessment identifies a safety hold", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.scalpAssessment = "irritated";
+    const result = evaluateDiagnosisDecision(diagnosis, context);
+    expect(result.status).toBe("DO_NOT_PROCEED");
+    expect(result.nextAction).toBe("stop_service");
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("requires more information when diagnosis fields are incomplete", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.ends.greyPercent = null;
+    const result = evaluateDiagnosisDecision(diagnosis, context);
+    expect(result.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.nextAction).toBe("complete_diagnosis");
+    expect(result.formulaGenerationAllowed).toBe(false);
+  });
+
+  it("requires evidence resolution before professional review", () => {
+    const result = evaluateDiagnosisDecision(completeDiagnosis(), {
+      ...context,
+      evidenceStatus: "not_resolved"
+    });
+    expect(result.status).toBe("MORE_INFORMATION_REQUIRED");
+  });
+
+  it.each(["manufacturer_confirmation_required", "conflict"] as const)(
+    "requires manufacturer confirmation for evidence state %s",
+    (evidenceStatus) => {
+      const result = evaluateDiagnosisDecision(completeDiagnosis(), {
+        ...context,
+        evidenceStatus
+      });
+      expect(result.status).toBe("MANUFACTURER_CONFIRMATION_REQUIRED");
+      expect(result.nextAction).toBe("obtain_manufacturer_confirmation");
+      expect(result.chemicalExecutionAllowed).toBe(false);
+    }
+  );
+
+  it("requires professional review even when diagnosis and evidence are complete", () => {
+    const result = evaluateDiagnosisDecision(completeDiagnosis(), context);
+    expect(result.status).toBe("PROFESSIONAL_REVIEW_REQUIRED");
+    expect(result.nextAction).toBe("submit_for_professional_review");
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("uses the supplied assessment date instead of the host clock", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      ...diagnosis.allergyAlertTest,
+      performedAt: "2026-06-11",
+      observationCompletedAt: "2026-06-12"
+    };
+    const result = evaluateDiagnosisDecision(diagnosis, context);
+    expect(result.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.diagnosisAssessment.issues.some(
+      (issue) => issue.code === "allergy_alert_test_evidence_missing"
+    )).toBe(true);
+  });
+});
