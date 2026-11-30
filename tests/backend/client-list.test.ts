@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { describe, expect, it, vi } from "vitest";
-import { listTenantClients, parseClientSummaryCursor } from "../../backend/api/src/client-list.js";
+import { listTenantClients } from "../../backend/api/src/client-list.js";
+import { parseClientSummaryCursor } from "../../backend/api/src/client-cursor.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const lastSeenAt = "2026-11-29T12:00:00.123456Z";
