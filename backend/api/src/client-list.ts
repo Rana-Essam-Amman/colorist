@@ -5,8 +5,8 @@ import { encodeClientSummaryCursor, type ClientSummaryCursor } from "./client-cu
 export interface ClientSummary {
   clientRef: string;
   serviceCount: number;
-  firstServiceAt: string;
-  lastServiceAt: string;
+  firstRecordedAt: string;
+  lastRecordedAt: string;
 }
 
 export interface ClientDirectoryPage {
@@ -31,8 +31,8 @@ export async function listTenantClients(
     const result = await client.query<ClientSummaryRow>(
       `SELECT client_ref AS "clientRef",
          count(*)::int AS "serviceCount",
-         to_char(min(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "firstServiceAt",
-         to_char(max(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "lastServiceAt",
+         to_char(min(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "firstRecordedAt",
+         to_char(max(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "lastRecordedAt",
          to_char(max(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "lastSeenCursor"
        FROM app.service_cases
        WHERE tenant_id = $1::uuid
@@ -49,8 +49,8 @@ export async function listTenantClients(
     const lastRow = pageRows[pageRows.length - 1];
     await client.query("COMMIT");
     return {
-      clients: pageRows.map(({ clientRef, serviceCount, firstServiceAt, lastServiceAt }) => ({
-        clientRef, serviceCount, firstServiceAt, lastServiceAt
+      clients: pageRows.map(({ clientRef, serviceCount, firstRecordedAt, lastRecordedAt }) => ({
+        clientRef, serviceCount, firstRecordedAt, lastRecordedAt
       })),
       nextCursor: hasMore && lastRow ? encodeClientSummaryCursor(lastRow.lastSeenCursor, lastRow.clientRef) : null
     };
