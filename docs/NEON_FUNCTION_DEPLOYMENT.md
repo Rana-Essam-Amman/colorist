@@ -2,6 +2,25 @@
 
 **Target:** `colorist-global-hub` / project `odd-butterfly-57417805` / branch `main` / database `colorist`.
 
+## Source implementation versus live state
+
+The current `main` source contains tenant-scoped service-case creation and history, consent events, retention deletion, tenant learning governance, professional quality review, and trusted learning ingestion. These are distinct from the smaller set of capabilities that may currently be deployed or enabled. Aggregate learning insights are not implemented.
+
+All data-changing capabilities remain server-gated. In `backend/api/src/index.ts`, case storage requires both `COLORIST_CASES_ENABLED=true` and a valid `COLORIST_CONSENT_POLICY_VERSION`; retention deletion, learning governance, quality review, and ingestion have separate gates. Quality review and ingestion also require valid server-only policy versions. Missing gates resolve to disabled. The deployment workflow intentionally sets neither policy versions nor feature gates.
+
+### Last verified live-state snapshot
+
+Read-only inspection on 2026-11-30 established:
+
+- GitHub `main` source SHA: `c3c04f6142bb7eb94d9a202dae6fe47b20a2329d`.
+- Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05Z`, runtime `nodejs24`.
+- PR #58, which introduced trusted learning ingestion in source, merged at `2026-11-29T23:15:12Z`. The active deployment predates that merge; therefore it must not be treated as containing the PR #58 ingestion route.
+- The live `audit.schema_migrations` ledger contains only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0008` are not recorded as applied.
+- The Neon Function environment metadata lists `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables are listed.
+- The live database contains the base tables created by migration 0001. Their presence does not prove that migrations 0004–0008 have been applied: those later migrations add idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, and trusted-ingestion functions/triggers.
+
+This snapshot is evidence about the state observed at that time, not a permanent assertion. Re-run the read-only checks and replace this section after any approved migration or deployment. Do not infer a deployed source SHA from a deployment ID; the Neon deployment metadata inspected here does not expose one.
+
 ## Release controls
 
 Deployment is manual-only. The GitHub Actions workflow refuses to run unless:
@@ -19,11 +38,19 @@ The database login must remain `NOINHERIT NOBYPASSRLS` and be a member only of `
 
 Neon Managed Better Auth injects `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL` into the function. The API verifies JWTs against the JWKS and uses the origin of `NEON_AUTH_BASE_URL` as the issuer, matching Neon's documented issuer contract.
 
-The initial CORS allowlist is `http://localhost:5173` for controlled local integration only. Replace it with the exact production frontend origin before enabling browser access from a deployed frontend. Do not use wildcard origins.
+The current deployment workflow sets `COLORIST_ALLOWED_ORIGINS=http://localhost:5173`. This is for controlled local integration only. Replace it with the exact production frontend origin before enabling browser access from a deployed frontend. Do not use wildcard origins.
 
-## Deployment
+## Approved deployment sequence
 
-Run **Actions → Deploy Neon Function → Run workflow** on `main`, and set the confirmation input to true. The workflow rebuilds the API bundle from the checked-out main commit and deploys it to the explicitly pinned Neon project and branch using Node.js 24.
+Do not treat a source merge, a green CI run, or a deployment confirmation as approval to apply live migrations or enable product capabilities.
+
+1. Review migrations `0004–0008` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
+2. Obtain explicit operator approval for the exact migration set and target project/branch. Apply only the approved migrations, then verify the migration ledger, function privileges, RLS policies, and expected triggers/functions using read-only checks.
+3. Obtain separate explicit deployment approval. Run **Actions → Deploy Neon Function → Run workflow** on `main`, and set the confirmation input to true. The workflow builds with Node.js 22 and deploys the Neon Function using the `nodejs24` runtime to the pinned Neon project and branch.
+4. Record the deployed function ID, deployment ID, creation time, invocation URL, environment-variable names (never values), and the exact source SHA selected for the workflow.
+5. Verify `/health/live` and `/health/ready`; verify missing and invalid bearer tokens are rejected by `/v1/me`; then perform the controlled membership, revocation, tenant-isolation, and pooled-transaction-context checks below.
+6. Verify each gated endpoint remains unavailable while its gate is unset. Do not enable any gate as part of deployment smoke testing.
+7. Only after separate privacy/legal, professional, and operational approvals may an operator configure policy versions or enable a specific gate. Each capability requires its own reviewed activation record.
 
 The workflow does not create database roles, change schema, provision tenants, or insert customer data.
 
@@ -37,5 +64,6 @@ Before frontend integration:
 5. Verify an active test membership is visible only to its own subject.
 6. Revoke that membership and verify it is no longer returned.
 7. Verify request transaction context is not retained across pooled connections.
+8. Verify case, retention, governance, quality-review, and ingestion gates remain closed unless each capability has its own explicit approval.
 
-No customer or salon data may be entered until these checks pass. The current API is read-only with respect to tenant data; service-case persistence and learning ingestion are separate future releases.
+No customer or salon data may be entered until identity, tenant isolation, consent, retention/deletion, deployment, and release checks pass. Source implementation does not imply deployment, migration, or activation. Formula generation, chemical execution, AI prediction, and manufacturer-rule mutation remain outside this backend release.
