@@ -5,6 +5,7 @@ import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
 import { createOpaqueClientReference } from "../domain/clients/client-reference.js";
 import ServiceHistoryView from "./ServiceHistoryView.js";
 import ClientDirectoryView from "./ClientDirectoryView.js";
+import LearningView from "./LearningView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
@@ -56,22 +57,6 @@ function HomeView({
     </div>
     <div className="safety-note"><span>盾</span><p><strong>الدقة قبل السرعة</strong> — لا تُفعّل خلطات أو تعليمات كيميائية قبل اكتمال أدلة الشركة ومراجعتها. لا يغيّر التعلّم نسب Elgon أو قواعدها تلقائياً.</p></div>
   </>;
-}
-
-function LearningView() {
-  const stages = [
-    ["01","التشخيص والهدف","مستوى الشعر، تاريخ الصبغات، الشيب، المسامية وحالة كل منطقة، واللون المطلوب."],
-    ["02","الخطة المعتمدة","نسخة الخطة ومراجعها ومناطق التطبيق، دون افتراض أي خلطة غير موثّقة."],
-    ["03","التنفيذ الفعلي","ما استُخدم فعلياً بالغرام، الأكسجين، التوقيت، ترتيب التطبيق وأي اختلاف عن الخطة."],
-    ["04","النتيجة المرصودة","اللون في الجذور والأطوال والأطراف، التجانس، حالة الشعر وتقييم الزبونة والمختصة."]
-  ];
-  return <section className="surface-card learning-page"><span className="eyebrow">ذاكرة الخبرة · المرحلة الأولى</span>
-    <h2>كل خدمة موثّقة تساعدنا على فهم النتائج بشكل أفضل.</h2>
-    <p className="intro-copy">سيحتفظ النظام، بعد اعتماد البنية الآمنة للبيانات، بأربع طبقات منفصلة حتى لا تختلط التوقعات بما حدث فعلاً.</p>
-    <div className="learning-stages">{stages.map(([number,title,detail])=><article key={number}><span>{number}</span><div><h3>{title}</h3><p>{detail}</p></div></article>)}</div>
-    <div className="learning-rule"><strong>حدود التعلّم</strong><p>يمكن للنظام اكتشاف الأنماط وعرض عدد الحالات ودرجة الثقة والقيود. لا يمكنه تعديل نسب الخلط أو المصححات أو قوة الأكسجين أو زمن المعالجة أو قواعد السلامة. أي تغيير فني يحتاج مصدراً رسمياً ومراجعة مختصة واختبارات وموافقة إصدار صريحة.</p></div>
-    <div className="privacy-line">الخصوصية أولاً: الصور واستخدام البيانات لتحسين المنتج يحتاجان موافقة مستقلة وصريحة. تسجيل الدخول والتحقق من عضوية الصالون مرتبطان بالخادم؛ لكن حفظ سجلات الصالون ما زال مغلقاً افتراضياً، ولا تُحفظ بيانات زبائن في هذا الإصدار.</div>
-  </section>;
 }
 
 export default function App({ user, tenant, api, onTenantChange, onSignOut, submissionEnabled }: {
@@ -128,7 +113,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
           setClientRef(createOpaqueClientReference());
           setActive("consultation");
         }} />}
-        {active === "learning" && <LearningView />}
+        {active === "learning" && <LearningView api={api} />}
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} onReset={resetDiagnosis} />
         </fieldset>
