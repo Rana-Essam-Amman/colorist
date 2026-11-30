@@ -41,6 +41,21 @@ INSERT INTO app.evidence_reviewer_identity_events (
   ('reviewer:late-verify-001', 'verified', 'issuer_public_registry', 'identity-check:late-verify-001', statement_timestamp() - interval '30 days'),
   ('reviewer:credential-revoked-001', 'verified', 'issuer_public_registry', 'identity-check:credential-revoked-001', statement_timestamp() - interval '30 days');
 
+INSERT INTO app.evidence_reviewer_identities (
+  reviewer_ref, identity_issuer, identity_subject_ref, recorded_at, recorded_by_database_role
+) VALUES (
+  'reviewer:provenance-001', 'https://identity.example', 'subject:opaque-provenance-001',
+  '2000-01-01T00:00:00Z', 'forged_operator'
+);
+INSERT INTO app.evidence_reviewer_identity_events (
+  reviewer_ref, decision, verification_method, verification_reference,
+  effective_at, recorded_at, recorded_by_database_role
+) VALUES (
+  'reviewer:provenance-001', 'verified', 'issuer_public_registry',
+  'identity-check:provenance-001', statement_timestamp(),
+  '2000-01-01T00:00:00Z', 'forged_operator'
+);
+
 INSERT INTO app.evidence_reviewer_credential_events (
   credential_id, decision, verification_method, verification_reference, effective_at
 ) VALUES
@@ -101,6 +116,20 @@ BEGIN
     WHERE oid = 'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz)'::regprocedure;
   IF NOT is_definer OR NOT (function_config @> ARRAY['search_path=pg_catalog']) THEN
     RAISE EXCEPTION 'reviewer verifier must be SECURITY DEFINER with pinned search_path';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM app.evidence_reviewer_identities
+    WHERE reviewer_ref = 'reviewer:provenance-001'
+      AND recorded_at > transaction_timestamp() - interval '1 minute'
+      AND recorded_by_database_role = session_user
+  ) OR NOT EXISTS (
+    SELECT 1 FROM app.evidence_reviewer_identity_events
+    WHERE reviewer_ref = 'reviewer:provenance-001'
+      AND recorded_at > transaction_timestamp() - interval '1 minute'
+      AND recorded_by_database_role = session_user
+  ) THEN
+    RAISE EXCEPTION 'reviewer identity and event provenance must be database-stamped';
   END IF;
 END;
 $block$;
