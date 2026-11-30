@@ -129,11 +129,11 @@ BEGIN
 
   IF NOT has_function_privilege(
        'colorist_api_runtime',
-       'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz)', 'EXECUTE'
+       'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz)', 'EXECUTE'
      )
      OR has_function_privilege(
        'colorist_membership_resolver',
-       'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz)', 'EXECUTE'
+       'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz)', 'EXECUTE'
      ) THEN
     RAISE EXCEPTION 'reviewer verifier function grants are not least-privilege';
   END IF;
@@ -141,7 +141,7 @@ BEGIN
   SELECT prosecdef, proconfig
     INTO is_definer, function_config
     FROM pg_proc
-    WHERE oid = 'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz)'::regprocedure;
+    WHERE oid = 'app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz)'::regprocedure;
   IF NOT is_definer OR NOT (function_config @> ARRAY['search_path=pg_catalog']) THEN
     RAISE EXCEPTION 'reviewer verifier must be SECURITY DEFINER with pinned search_path';
   END IF;
@@ -168,12 +168,11 @@ DO $block$
 DECLARE
   verified boolean;
   review_time timestamptz := statement_timestamp();
-  as_of_time timestamptz := statement_timestamp();
 BEGIN
   verified := app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   );
   IF NOT verified THEN
     RAISE EXCEPTION 'current, verified reviewer with exact scope should pass';
@@ -182,7 +181,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'manufacturer_representative',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'credential role must match the asserted reviewer role';
   END IF;
@@ -190,7 +189,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'qualified_colorist',
     'market=JO;productLine=Moda&Styling', 'JO', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) IS DISTINCT FROM false THEN
     RAISE EXCEPTION 'market must be explicitly present in credential scope';
   END IF;
@@ -198,7 +197,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'qualified_colorist',
     'market=IT;productLine=OtherLine', 'IT', 'OtherLine',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'product line must be explicitly present in credential scope';
   END IF;
@@ -206,7 +205,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'qualified_colorist',
     'IT:Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'non-canonical or mismatched review scope must fail closed';
   END IF;
@@ -214,7 +213,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:revoked-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'revoked reviewer identity must fail closed';
   END IF;
@@ -222,7 +221,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:expired-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'expired credential must fail closed';
   END IF;
@@ -230,7 +229,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:late-verify-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    statement_timestamp() - interval '2 days', as_of_time
+    statement_timestamp() - interval '2 days'
   ) THEN
     RAISE EXCEPTION 'identity verified after review cannot retroactively validate that review';
   END IF;
@@ -238,7 +237,7 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:credential-revoked-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time
+    review_time
   ) THEN
     RAISE EXCEPTION 'revoked credential must fail closed even when identity remains verified';
   END IF;
@@ -246,9 +245,9 @@ BEGIN
   IF app.verify_evidence_reviewer_credential(
     'reviewer:qualified-001', 'qualified_colorist',
     'market=IT;productLine=Moda&Styling', 'IT', 'Moda&Styling',
-    review_time, as_of_time + interval '1 minute'
+    review_time + interval '1 minute'
   ) THEN
-    RAISE EXCEPTION 'future assessment timestamp must fail closed';
+    RAISE EXCEPTION 'future review timestamp must fail closed';
   END IF;
 
   IF (SELECT count(*) FROM app.evidence_reviewer_identities) <> 0
