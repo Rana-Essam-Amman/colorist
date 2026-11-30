@@ -47,8 +47,8 @@ export function validateServiceOutcomeDraft(
     const draft = input.zones[zone];
     const productCode = draft.productCode.trim();
     const developerLabel = draft.developerLabel.trim();
-    return technicalLabelPattern.test(productCode) && /\\d/.test(productCode) &&
-      (!developerLabel || (technicalLabelPattern.test(developerLabel) && /\\d/.test(developerLabel)));
+    return technicalLabelPattern.test(productCode) && /\d/.test(productCode) &&
+      (!developerLabel || (technicalLabelPattern.test(developerLabel) && /\d/.test(developerLabel)));
   });
   if (!isOpaqueClientReference(input.clientRef) || !isOpaqueClientReference(input.recordedBy) ||
       !isOpaqueClientReference(input.planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(input.planVersion) ||
