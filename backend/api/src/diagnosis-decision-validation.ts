@@ -1,4 +1,4 @@
-import type { ClientDiagnosis, HairZone } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
+import type { ClientDiagnosis } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
 
 const zones = ["roots", "midLengths", "ends"] as const;
 const services = [
@@ -29,10 +29,6 @@ function isOneOf<const T extends readonly string[]>(values: T, value: unknown): 
 
 function isNullableString(value: unknown, max = 500): value is string | null {
   return value === null || (typeof value === "string" && value.length <= max);
-}
-
-function isZone(value: unknown): value is HairZone {
-  return isOneOf(zones, value);
 }
 
 function parseZone(value: unknown): boolean {
