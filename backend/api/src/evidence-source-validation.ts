@@ -35,6 +35,9 @@ export function hasCurrentManufacturerEvidence(
   claim: EvidenceClaim,
   sources: readonly EvidenceSource[]
 ): boolean {
+  const hasDisallowedModelSource = sources.some((source) =>
+    source.authorityClass === "model_synthesis" || source.sourceType === "ai_report"
+  );
   const hasManufacturerSource = sources.some((source) =>
     source.authorityClass === "manufacturer_primary" &&
     (source.sourceType === "manufacturer_document" ||
@@ -42,7 +45,7 @@ export function hasCurrentManufacturerEvidence(
     (source.verificationStatus === "content_verified" ||
       source.verificationStatus === "independently_reviewed")
   );
-  return hasManufacturerSource &&
+  return !hasDisallowedModelSource && hasManufacturerSource &&
     claim.verification.authorityStatus === "manufacturer_primary" &&
     claim.verification.freshnessStatus === "current_revision" &&
     claim.verification.marketStatus === "applicable" &&
