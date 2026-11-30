@@ -61,4 +61,4 @@ END $$;
 RESET ROLE;
 ROLLBACK;
 
-\\echo 'PASS: tenant catalog context is operator-managed and tenant-RLS read-only'
+\echo 'PASS: tenant catalog context is operator-managed and tenant-RLS read-only'
