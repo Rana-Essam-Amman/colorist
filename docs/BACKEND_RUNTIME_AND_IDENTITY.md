@@ -48,7 +48,7 @@ These are source capabilities, not a statement that all routes are deployed, ena
 - The API uses `COLORIST_API_DATABASE_URL`, never the owner connection.
 - Runtime roles remain `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS` as applicable; the restricted login receives no direct table grants.
 
-CI now exercises the built API runtime bundle against disposable PostgreSQL using a test-only EdDSA/JWKS issuer and synthetic memberships. This validates the implementation boundary, not the live Neon Managed Auth tenant, production deployment, or real salon data. The separate browser-to-real-API test is tracked by PR #83 and must not be described as passing until its final CI result is green.
+CI now exercises the built API runtime bundle and the Chromium browser journey against disposable PostgreSQL using a test-only EdDSA/JWKS issuer and synthetic memberships. This validates the UI-to-API-to-database integration boundary in an isolated test environment, not the live Neon Managed Auth tenant, production deployment, or real salon data.
 
 ## Source test evidence versus live verification
 
@@ -58,7 +58,7 @@ CI now exercises the built API runtime bundle against disposable PostgreSQL usin
 - The built API runtime is exercised with signed test tokens, tenant membership, case persistence, idempotency, client directory/history, CORS, and membership revocation.
 - PR #79's Chromium workflow covers the salon UI using intercepted API fixtures; it is not a live API test.
 - PR #82 adds built-runtime integration against disposable PostgreSQL. It does not use production credentials or modify Neon.
-- PR #83 adds a browser-to-built-API journey against disposable PostgreSQL. It remains a separate PR until merged with successful CI.
+- PR #83 merged as `a4fa753923a5bd442c962d53ab24814bfb01017e`; its CI run `46418565833` passed on head `3b51cf5ab0c6dff3d4e03dab5102a6b5da438627`. The test uses Chromium, the built API bundle, a test-only signed identity, and disposable PostgreSQL. It does not validate live Neon Managed Auth or a production deployment.
 
 ### Last recorded live-state snapshot
 
