@@ -11,7 +11,8 @@
     "reports",
     "sources",
     "claims",
-    "conflicts"
+    "conflicts",
+    "reviewRecords"
   ],
   "properties": {
     "registryVersion": {
@@ -44,6 +45,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/conflict"
+      }
+    },
+    "reviewRecords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviewRecord"
       }
     }
   },
@@ -403,7 +410,8 @@
             "freshnessStatus",
             "marketStatus",
             "exactnessStatus",
-            "professionalStatus"
+            "professionalStatus",
+            "reviewRecordIds"
           ],
           "properties": {
             "claimStatus": {
@@ -456,6 +464,14 @@
                 "reviewed",
                 "rejected"
               ]
+            },
+            "reviewRecordIds": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^REV-[A-Z0-9-]+$"
+              }
             }
           }
         },
@@ -465,7 +481,57 @@
         "reviewNotes": {
           "type": "string"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification": {
+                "properties": {
+                  "claimStatus": {
+                    "const": "manufacturer_confirmed"
+                  }
+                },
+                "required": [
+                  "claimStatus"
+                ]
+              }
+            },
+            "required": [
+              "verification"
+            ]
+          },
+          "then": {
+            "properties": {
+              "supportingSourceIds": {
+                "minItems": 1
+              },
+              "verification": {
+                "properties": {
+                  "authorityStatus": {
+                    "const": "manufacturer_primary"
+                  },
+                  "freshnessStatus": {
+                    "const": "current_revision"
+                  },
+                  "marketStatus": {
+                    "const": "applicable"
+                  },
+                  "exactnessStatus": {
+                    "const": "exact_text_match"
+                  },
+                  "professionalStatus": {
+                    "const": "reviewed"
+                  },
+                  "reviewRecordIds": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "reportAssertion": {
       "type": "object",
@@ -553,6 +619,73 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "reviewRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewRecordId",
+        "reviewKind",
+        "reviewerRef",
+        "reviewerRole",
+        "decision",
+        "reviewedAt",
+        "scope",
+        "sourceIds"
+      ],
+      "properties": {
+        "reviewRecordId": {
+          "type": "string",
+          "pattern": "^REV-[A-Z0-9-]+$"
+        },
+        "reviewKind": {
+          "enum": [
+            "professional_review",
+            "manufacturer_confirmation",
+            "regulatory_review"
+          ]
+        },
+        "reviewerRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Pseudonymous reviewer reference; never a personal name or contact detail."
+        },
+        "reviewerRole": {
+          "enum": [
+            "qualified_colorist",
+            "manufacturer_representative",
+            "regulatory_reviewer",
+            "other"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected",
+            "needs_more_evidence"
+          ]
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          }
+        },
+        "notes": {
+          "type": "string"
         }
       }
     }
