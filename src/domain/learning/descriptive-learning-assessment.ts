@@ -1,10 +1,8 @@
 import type {
   DescriptiveLearningInsight,
-  EvennessDistribution,
   LearningContribution,
   LearningInsightAssessment,
   LearningInsightQuery,
-  OutcomeDistribution
 } from "./descriptive-learning-types.js";
 import {
   emptyEvennessDistribution,
