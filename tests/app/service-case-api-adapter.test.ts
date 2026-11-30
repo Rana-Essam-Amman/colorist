@@ -4,7 +4,7 @@ import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-out
 import { toCreateServiceCaseInput } from "../../src/app/service-case-api-adapter.js";
 
 const diagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "5/0",
   targetSwatchId: "6/0",
