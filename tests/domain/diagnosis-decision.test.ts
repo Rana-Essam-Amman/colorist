@@ -75,6 +75,24 @@ describe("unified diagnosis decision", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
+  it("rejects invalid assessment dates and future chemical-history entries", () => {
+    const invalidAssessmentDate = evaluateDiagnosisDecision(completeDiagnosis(), {
+      ...context,
+      asOfDate: "2026-02-31"
+    });
+    expect(invalidAssessmentDate.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(invalidAssessmentDate.diagnosisAssessment.issues.some(
+      (issue) => issue.code === "assessment_date_invalid"
+    )).toBe(true);
+
+    const diagnosis = completeDiagnosis();
+    diagnosis.chemicalHistory.entries[0]!.occurredAt = "2026-06-11";
+    const futureTreatment = evaluateDiagnosisDecision(diagnosis, context);
+    expect(futureTreatment.diagnosisAssessment.issues.some(
+      (issue) => issue.code === "chemical_history_date_in_future"
+    )).toBe(true);
+  });
+
   it("uses the supplied assessment date instead of the host clock", () => {
     const diagnosis = completeDiagnosis();
     diagnosis.allergyAlertTest = {
