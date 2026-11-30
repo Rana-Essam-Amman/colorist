@@ -4,7 +4,7 @@ import type { ServiceOutcomeRecord } from "../../src/domain/outcomes/service-out
 import { toCreateServiceCaseInput } from "../../src/app/service-case-api-adapter.js";
 
 const diagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "5/0",
   targetSwatchId: "6/0",
@@ -20,6 +20,7 @@ const diagnosis: ClientDiagnosis = {
     entries: [{ treatment: "permanentColor", occurredAt: "2026-01-01", details: "PRIVATE_CLIENT_DETAIL" }]
   },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "ELGON-PRODUCT-REF", instructionSourceRef: "ELGON-INSTRUCTIONS-JO-2026", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: "PRIVATE_DIAGNOSIS_NOTE"
@@ -88,6 +89,16 @@ describe("service case API projection", () => {
       { scope: "photography", decision: "denied" }
     ]);
     expect(payload.diagnosis).toHaveProperty("zones");
+    expect(payload.diagnosis).toMatchObject({
+      allergyAlertTest: {
+        status: "noReaction",
+        performedAt: "2026-06-02",
+        observationCompletedAt: "2026-06-04",
+        testedProductRef: "ELGON-PRODUCT-REF",
+        instructionSourceRef: "ELGON-INSTRUCTIONS-JO-2026",
+        instructionsFollowed: true
+      }
+    });
     expect(payload.plannedSnapshot).toMatchObject({
       planId: "plan-000001",
       planVersion: "plan-v1",

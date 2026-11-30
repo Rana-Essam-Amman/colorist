@@ -57,8 +57,17 @@ export interface ChemicalHistoryEntry {
   details: string | null;
 }
 
+export interface AllergyAlertTest {
+  status: "notDone" | "noReaction" | "reaction";
+  performedAt: string | null;
+  observationCompletedAt: string | null;
+  testedProductRef: string | null;
+  instructionSourceRef: string | null;
+  instructionsFollowed: boolean;
+}
+
 export interface ClientDiagnosis {
-  schemaVersion: 1;
+  schemaVersion: 2;
   service: ServiceType | null;
   currentSwatchId: string | null;
   targetSwatchId: string | null;
@@ -70,6 +79,7 @@ export interface ClientDiagnosis {
     completeness: "complete" | "incomplete" | "unknown";
   };
   strandTest: "notDone" | "passed" | "failed" | "notApplicable";
+  allergyAlertTest: AllergyAlertTest;
   scalpAssessment: "normal" | "irritated" | "wounded" | "unknown";
   assessmentLighting: "standardized" | "nonStandardized" | "unknown";
   notes: string;
@@ -94,6 +104,10 @@ export type DiagnosisIssueCode =
   | "scalp_condition_hold"
   | "strand_test_required"
   | "strand_test_failed"
+  | "allergy_alert_test_required"
+  | "allergy_alert_test_evidence_missing"
+  | "allergy_alert_test_instructions_unconfirmed"
+  | "allergy_alert_test_reaction"
   | "lighting_not_standardized"
   | "high_risk_chemical_history";
 

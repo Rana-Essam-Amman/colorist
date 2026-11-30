@@ -45,6 +45,14 @@ export function toCreateServiceCaseInput(
         }))
       },
       strandTest: diagnosis.strandTest,
+      allergyAlertTest: {
+        status: diagnosis.allergyAlertTest.status,
+        performedAt: diagnosis.allergyAlertTest.performedAt,
+        observationCompletedAt: diagnosis.allergyAlertTest.observationCompletedAt,
+        testedProductRef: diagnosis.allergyAlertTest.testedProductRef,
+        instructionSourceRef: diagnosis.allergyAlertTest.instructionSourceRef,
+        instructionsFollowed: diagnosis.allergyAlertTest.instructionsFollowed
+      },
       scalpAssessment: diagnosis.scalpAssessment,
       assessmentLighting: diagnosis.assessmentLighting
     },

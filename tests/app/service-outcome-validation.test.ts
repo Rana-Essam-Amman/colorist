@@ -3,7 +3,7 @@ import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosi
 import { validateServiceOutcomeDraft } from "../../src/app/service-outcome-validation.js";
 
 const completeDiagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "chart-current",
   targetSwatchId: "chart-target",
@@ -16,6 +16,7 @@ const completeDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "ELGON-PRODUCT-REF", instructionSourceRef: "ELGON-INSTRUCTIONS-JO-2026", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""

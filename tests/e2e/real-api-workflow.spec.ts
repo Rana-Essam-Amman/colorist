@@ -23,6 +23,12 @@ async function completeDiagnosisAndValidateOutcome(page: import("@playwright/tes
   }
   await page.getByLabel("التاريخ الكيميائي").selectOption("none");
   await page.getByLabel("اختبار الخصلة").selectOption("passed");
+  await page.getByLabel("اختبار تنبيه الحساسية").selectOption("noReaction");
+  await page.getByLabel("تاريخ إجراء الاختبار").fill("2026-06-02");
+  await page.getByLabel("تاريخ اكتمال المراقبة وتسجيل النتيجة").fill("2026-06-04");
+  await page.getByLabel("المنتج المحدد الذي أُجري عليه الاختبار").fill("ELGON-CI-TEST-1");
+  await page.getByLabel("مرجع تعليمات الشركة الحالية للمنتج والسوق").fill("ELGON-CI-INSTRUCTIONS-REF");
+  await page.getByLabel("أؤكد إجراء الاختبار واستكمال فترة المراقبة وفق تعليمات الشركة الحالية للمنتج والسوق").check();
   await page.getByLabel("حالة فروة الرأس").selectOption("normal");
   await page.getByLabel("إضاءة تقييم اللون").selectOption("standardized");
   await expect(page.getByRole("heading", { name: "مكتمل للمراجعة المهنية" })).toBeVisible();

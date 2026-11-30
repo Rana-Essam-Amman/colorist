@@ -1,7 +1,7 @@
 # Client diagnosis model (Elgon-first)
 
 ## Scope
-This module captures salon-professional diagnosis inputs before any formula engine is considered. It is brand-neutral in structure but designed to support the Elgon Moda&Styling catalog first.
+This module captures salon-professional diagnosis inputs before any formula engine is considered. It is brand-neutral in structure but designed to support the Elgon Moda&Styling catalog first. The current diagnosis contract is schema version 2.
 
 ## Required diagnosis
 - Service type, current and target catalog swatch IDs.
@@ -9,11 +9,20 @@ This module captures salon-professional diagnosis inputs before any formula engi
 - Separate roots, mid-lengths and ends profiles: natural/artificial level, shade code, grey percentage, porosity, condition/elasticity, and resistant/coarse status.
 - Dated chemical history and an explicit completeness declaration.
 - Scalp assessment, strand-test result, and standardized neutral-lighting confirmation.
+- A separate Allergy Alert Test record; it is not interchangeable with the strand test.
+
+## Allergy Alert Test evidence
+- The status is explicit: not done, no reaction recorded, or reaction recorded. It is never defaulted to passed.
+- A completed record requires the test date, observation-completion date, exact tested-product reference, current product/market instruction reference, and a professional attestation that the current instructions and observation period were followed.
+- Dates must be valid calendar dates, the observation completion cannot precede the test, and neither date may be in the future.
+- A recorded reaction places the consultation on hold for qualified professional assessment.
+- A recorded no-reaction result is not a guarantee that a future reaction cannot occur.
+- References and attestations are user-entered evidence; they do not independently verify manufacturer instructions.
 
 ## Safety behavior
 - Missing or unknown information blocks progression.
 - Henna, metallic dyes, relaxers, straightening, keratin, unknown or other complex history requires in-person professional assessment.
-- Irritated or wounded scalp and failed strand tests place the case on hold.
+- Irritated or wounded scalp, failed strand tests, and a recorded allergy-test reaction place the case on hold.
 - Non-standardized lighting blocks shade assessment.
 - The result can become only `ready_for_professional_review`; `formulaExecutionAllowed` is a literal `false` by design.
 

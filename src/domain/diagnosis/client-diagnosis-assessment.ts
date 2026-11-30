@@ -85,13 +85,37 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
   if (diagnosis.strandTest === "failed") {
     addIssue(issues, "strand_test_failed", "strandTest", "blocking", "The strand test failed; stop and reassess the service.");
   }
+  const allergyTest = diagnosis.allergyAlertTest;
+  const today = new Date().toISOString().slice(0, 10);
+  if (allergyTest.status === "notDone") {
+    addIssue(issues, "allergy_alert_test_required", "allergyAlertTest.status", "blocking",
+      "Complete the separate allergy alert test according to the current manufacturer instructions before the service.");
+  } else {
+    if (!isValidCalendarDate(allergyTest.performedAt) ||
+        !isValidCalendarDate(allergyTest.observationCompletedAt) ||
+        (allergyTest.performedAt !== null && allergyTest.performedAt > today) ||
+        (allergyTest.observationCompletedAt !== null && allergyTest.observationCompletedAt > today) ||
+        (allergyTest.performedAt !== null && allergyTest.observationCompletedAt !== null && allergyTest.observationCompletedAt < allergyTest.performedAt) ||
+        !allergyTest.testedProductRef?.trim() || !allergyTest.instructionSourceRef?.trim()) {
+      addIssue(issues, "allergy_alert_test_evidence_missing", "allergyAlertTest", "blocking",
+        "Record the test date, observation-completion date, exact product tested, and current manufacturer-instruction reference.");
+    }
+    if (!allergyTest.instructionsFollowed) {
+      addIssue(issues, "allergy_alert_test_instructions_unconfirmed", "allergyAlertTest.instructionsFollowed", "blocking",
+        "Confirm that the test was performed according to the current instructions for the exact product and market.");
+    }
+    if (allergyTest.status === "reaction") {
+      addIssue(issues, "allergy_alert_test_reaction", "allergyAlertTest.status", "blocking",
+        "A reaction was recorded; stop the service and follow the manufacturer guidance and qualified professional assessment.");
+    }
+  }
   if (diagnosis.assessmentLighting !== "standardized") {
     addIssue(issues, "lighting_not_standardized", "assessmentLighting", "blocking", "Reassess swatches under standardized neutral lighting.");
   }
 
   const blocking = issues.some((issue) => issue.severity === "blocking");
   const holdCodes: DiagnosisIssueCode[] = [
-    "scalp_condition_hold", "strand_test_failed", "high_risk_chemical_history"
+    "scalp_condition_hold", "strand_test_failed", "allergy_alert_test_reaction", "high_risk_chemical_history"
   ];
   const hold = issues.some((issue) => holdCodes.includes(issue.code));
 

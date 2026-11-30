@@ -14,7 +14,7 @@ const serviceViewProps = {
 };
 
 const readyDiagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "5/0",
   targetSwatchId: "6/0",
@@ -27,6 +27,7 @@ const readyDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
@@ -74,6 +75,9 @@ describe("shared consultation-to-service workflow", () => {
 
     expect(html).toContain("تشخيص المناطق الثلاث");
     expect(html).toContain("اللون المستهدف");
+    expect(html).toContain("اختبار تنبيه الحساسية");
+    expect(html).toContain("اختبار الخصلة");
+    expect(html).toContain("لا يضمن عدم حدوث تفاعل لاحق");
     expect(html).toContain("مكتمل للمراجعة المهنية");
   });
 });
