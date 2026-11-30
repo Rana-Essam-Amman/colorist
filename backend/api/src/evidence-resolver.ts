@@ -129,10 +129,16 @@ export async function resolveEvidenceClaim(
       ["traceable_manufacturer_confirmation_missing"], claim.supportingSourceIds);
   }
 
-  const reviewersVerified = await Promise.all([
-    dependencies.verifyReviewerCredential(professionalReview, claim, context),
-    dependencies.verifyReviewerCredential(manufacturerReview, claim, context)
-  ]);
+  let reviewersVerified: boolean[];
+  try {
+    reviewersVerified = await Promise.all([
+      dependencies.verifyReviewerCredential(professionalReview, claim, context),
+      dependencies.verifyReviewerCredential(manufacturerReview, claim, context)
+    ]);
+  } catch {
+    return result(registry.registryVersion, claimId, "REVIEWER_IDENTITY_UNVERIFIED",
+      ["reviewer_credential_verification_unavailable"], claim.supportingSourceIds);
+  }
   if (reviewersVerified.some((verified) => !verified)) {
     return result(registry.registryVersion, claimId, "REVIEWER_IDENTITY_UNVERIFIED",
       ["reviewer_identity_or_qualification_not_verified"], claim.supportingSourceIds);
