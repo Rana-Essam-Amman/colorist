@@ -7,6 +7,12 @@ import type {
 } from "./client-diagnosis-types.js";
 import { HAIR_ZONES } from "./client-diagnosis-types.js";
 
+const isValidCalendarDate = (value: string | null): boolean => {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
 const addIssue = (
   issues: DiagnosisIssue[],
   code: DiagnosisIssueCode,
@@ -53,6 +59,12 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
   if (diagnosis.chemicalHistory.completeness !== "complete") {
     addIssue(issues, diagnosis.chemicalHistory.completeness === "unknown" ? "chemical_history_unknown" : "chemical_history_incomplete",
       "chemicalHistory.completeness", "blocking", "Complete the dated chemical history; do not assume untreated hair.");
+  }
+
+  for (const [index, entry] of diagnosis.chemicalHistory.entries.entries()) {
+    if (entry.treatment !== "none" && entry.treatment !== "unknown" && !isValidCalendarDate(entry.occurredAt)) {
+      addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "Record a valid date for each known prior chemical treatment.");
+    }
   }
 
   const riskTreatments: ChemicalTreatment[] = ["henna", "metallicDye", "relaxer", "straightening", "keratin", "unknown", "other"];
