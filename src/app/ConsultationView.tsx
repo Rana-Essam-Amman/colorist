@@ -5,7 +5,6 @@ import {
   HAIR_ZONES,
   SERVICE_TYPES,
   assessDiagnosis,
-  type ChemicalTreatment,
   type ClientDiagnosis,
   type HairZone,
   type ZoneDiagnosis
