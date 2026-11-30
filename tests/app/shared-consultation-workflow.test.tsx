@@ -14,7 +14,7 @@ const serviceViewProps = {
 };
 
 const readyDiagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "5/0",
   targetSwatchId: "6/0",
@@ -27,6 +27,7 @@ const readyDiagnosis: ClientDiagnosis = {
   },
   chemicalHistory: { entries: [], completeness: "complete" },
   strandTest: "passed",
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", instructionSourceRef: "Elgon current pack instructions, market copy", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
