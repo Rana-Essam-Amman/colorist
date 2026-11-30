@@ -99,6 +99,19 @@ describe("client diagnosis assessment", () => {
     expect(result.formulaExecutionAllowed).toBe(false);
   });
 
+  it("rejects allergy test dates that have not occurred yet", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.allergyAlertTest = {
+      ...diagnosis.allergyAlertTest,
+      performedAt: "2999-01-01",
+      observationCompletedAt: "2999-01-02"
+    };
+    expect(assessDiagnosis(diagnosis).issues.some(
+      (issue) => issue.code === "allergy_alert_test_evidence_missing"
+    )).toBe(true);
+    expect(assessDiagnosis(diagnosis).formulaExecutionAllowed).toBe(false);
+  });
+
   it("holds the service when an allergy alert test reaction is recorded", () => {
     const diagnosis = completeDiagnosis();
     diagnosis.allergyAlertTest = {
