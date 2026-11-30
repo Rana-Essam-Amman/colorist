@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ApplicationZone } from "../domain/application/application-plan.js";
 import { assessDiagnosis, type ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import { isOpaqueClientReference } from "../domain/clients/client-reference.js";
 import {
   assessServiceOutcome,
   type ServiceOutcomeAssessment,
@@ -27,7 +28,6 @@ import { toCreateServiceCaseInput } from "./service-case-api-adapter.js";
 
 type ServiceCaseWriter = Pick<ReturnType<typeof createColoristApiClient>, "createServiceCase">;
 type PendingSubmission = { input: CreateServiceCaseInput; idempotencyKey: string };
-const opaqueReferencePattern = /^(?=.*[0-9])(?=.*[-._:])[A-Za-z0-9._:-]{8,120}$/;
 
 export default function ServiceOutcomeView({
   diagnosis,
@@ -133,9 +133,9 @@ export default function ServiceOutcomeView({
       return technicalLabelPattern.test(productCode) && /\d/.test(productCode) &&
         (!developerLabel || (technicalLabelPattern.test(developerLabel) && /\d/.test(developerLabel)));
     });
-    if (!opaqueReferencePattern.test(clientRef) || !opaqueReferencePattern.test(recordedBy) ||
-        !opaqueReferencePattern.test(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
-        sourceReferences.some((reference) => !opaqueReferencePattern.test(reference)) ||
+    if (!isOpaqueClientReference(clientRef) || !isOpaqueClientReference(recordedBy) ||
+        !isOpaqueClientReference(planId) || !/^[A-Za-z0-9._:-]{1,64}$/.test(planVersion) ||
+        sourceReferences.some((reference) => !isOpaqueClientReference(reference)) ||
         !validZoneCodes) {
       setConsentError("استخدمي مراجع مستعارة صحيحة للزبونة والموظفة والخطة؛ وإذا أضفت مراجع قواعد فيجب أن تكون حقيقية وموثقة. لا تكتبي أسماء أو بيانات تعريفية.");
       setAssessment(null);
