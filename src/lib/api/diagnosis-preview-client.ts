@@ -8,7 +8,7 @@ type ApiRequest = <T>(path: string, parse: (value: unknown) => T, init?: Request
 export function createDiagnosisPreviewReader(request: ApiRequest) {
   return async (tenantId: string, diagnosis: ClientDiagnosis): Promise<DiagnosisPreviewResponse> => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
-      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+      throw new ApiClientError("Invalid tenant ID", 400, "invalid_tenant_id");
     }
     return request(
       `/v1/tenants/${encodeURIComponent(tenantId)}/diagnosis-decisions/preview`,
