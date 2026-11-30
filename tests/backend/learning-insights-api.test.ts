@@ -16,6 +16,7 @@ function api(enabled: boolean, members = [member]) {
     verifyAccessToken: async (token) => token === "valid" ? { subject: "subject-1" } : Promise.reject(new Error("invalid")),
     resolveMemberships: async () => members,
     resolveTenantMembership: async () => null,
+    resolveTenantCatalogContext: async () => null,
     createServiceCase: async () => ({ kind: "conflict", record: null }),
     getServiceCase: async () => null,
     listServiceCases: async () => ({ cases: [], nextCursor: null }),

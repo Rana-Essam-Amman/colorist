@@ -36,3 +36,18 @@ The request never trusts a subject, role, or tenant claim from browser JSON. Ses
 - Learning ingestion or retrieval.
 - Formula generation or chemical execution.
 - Any real salon/customer data.
+
+
+## Operator-managed catalog context (migration 0014)
+
+`GET /v1/tenants/{tenantId}/catalog-context`
+
+- Uses the same verified-subject and selected-tenant authorization boundary.
+- Reads only the current effective row from `app.tenant_catalog_contexts` under forced RLS.
+- The API runtime has SELECT only. It cannot create, update, suspend, supersede, or delete a mapping.
+- Context rows are provisioned through a separately controlled operator process; the migration seeds no tenant and does not change live Neon.
+- A missing or expired mapping returns `409 tenant_catalog_context_unavailable`; the endpoint never falls back to browser-supplied market, product line, catalog, or environment guesses.
+- The mapping basis is reported as an operator-recorded classification only; it is not independently verified by this endpoint. `project_owner_attestation` is not manufacturer or regulatory confirmation.
+- The response always keeps formula generation and chemical execution disabled.
+
+The mapping stores market, brand, product-line, source-market, applicability, catalog dataset and version, evidence basis/reference, and effective dates. The database enforces one active mapping per tenant and retains superseded records for operator audit. A future mapping change must be a separately reviewed operator action that preserves superseded rows for audit.

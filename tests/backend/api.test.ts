@@ -62,6 +62,23 @@ function createTestApi(options: {
     if (subject !== "principal-1" || requestedTenantId !== tenantId) return null;
     return { tenantId, tenantName: "Salon One", role: "owner" as const };
   });
+  const tenantCatalogContext = {
+    tenantId,
+    marketCode: "JO",
+    brandId: "elgon",
+    productLineId: "moda-styling-125ml",
+    sourceMarketCode: "IT",
+    applicabilityId: "jordan-moda-styling",
+    catalogDatasetId: "elgon-moda-styling-italy-technical-chart",
+    catalogVersion: "elgon-moda-styling-italy-v1",
+    mappingBasis: "project_owner_attestation" as const,
+    mappingReference: "data/elgon/market-applicability/jordan-moda-styling.json",
+    effectiveFrom: "2026-11-28T00:00:00.000Z",
+    effectiveUntil: null
+  };
+  const resolveTenantCatalogContext = vi.fn(async (
+    _subject: string, requestedTenantId: string
+  ) => requestedTenantId === tenantId ? tenantCatalogContext : null);
   const createServiceCase = vi.fn(async (
     _subject: string,
     _tenantId: string,
@@ -130,6 +147,7 @@ function createTestApi(options: {
     },
     resolveMemberships,
     resolveTenantMembership,
+    resolveTenantCatalogContext,
     createServiceCase,
     getServiceCase,
     listServiceCases,
@@ -167,7 +185,7 @@ function createTestApi(options: {
   });
 
   return {
-    app, resolveMemberships, resolveTenantMembership,
+    app, resolveMemberships, resolveTenantMembership, resolveTenantCatalogContext,
     createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
@@ -201,6 +219,7 @@ describe("Colorist API boundary", () => {
       verifyAccessToken: async () => ({ subject: "principal-1" }),
       resolveMemberships: async () => [],
       resolveTenantMembership: async () => null,
+      resolveTenantCatalogContext: async () => null,
       createServiceCase: async () => ({ kind: "conflict", record: null }),
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
@@ -284,6 +303,61 @@ describe("Colorist API boundary", () => {
     });
     expect(resolveTenantMembership).toHaveBeenCalledWith("principal-1", tenantId);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("returns only the operator-provisioned catalog context for an active tenant member", async () => {
+    const { app, resolveTenantCatalogContext } = createTestApi();
+    const response = await app.request(`/v1/tenants/${tenantId}/catalog-context`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      context: {
+        tenantId,
+        marketCode: "JO",
+        brandId: "elgon",
+        productLineId: "moda-styling-125ml",
+        sourceMarketCode: "IT",
+        applicabilityId: "jordan-moda-styling",
+        catalogDatasetId: "elgon-moda-styling-italy-technical-chart",
+        catalogVersion: "elgon-moda-styling-italy-v1",
+        mappingBasis: "project_owner_attestation",
+        mappingReference: "data/elgon/market-applicability/jordan-moda-styling.json",
+        effectiveFrom: "2026-11-28T00:00:00.000Z",
+        effectiveUntil: null
+      },
+      applicability: {
+        mappingBasis: "project_owner_attestation"
+      },
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    expect(resolveTenantCatalogContext).toHaveBeenCalledWith("principal-1", tenantId);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("fails closed when the tenant has no current catalog context", async () => {
+    const { app, resolveTenantCatalogContext } = createTestApi();
+    resolveTenantCatalogContext.mockResolvedValueOnce(null);
+    const response = await app.request(`/v1/tenants/${tenantId}/catalog-context`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      error: "tenant_catalog_context_unavailable",
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+  });
+
+  it("does not query catalog context for an inaccessible tenant", async () => {
+    const { app, resolveTenantMembership, resolveTenantCatalogContext } = createTestApi();
+    resolveTenantMembership.mockResolvedValueOnce(null);
+    const response = await app.request(`/v1/tenants/${tenantId}/catalog-context`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(404);
+    expect(resolveTenantCatalogContext).not.toHaveBeenCalled();
   });
 
   it("does not disclose inaccessible or revoked tenants", async () => {

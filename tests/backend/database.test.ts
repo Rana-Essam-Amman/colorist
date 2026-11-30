@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resolveMemberships } from "../../backend/api/src/database.js";
+import { resolveTenantCatalogContext } from "../../backend/api/src/tenant-catalog-context-read.js";
 import { createServiceCase } from "../../backend/api/src/case-write.js";
 import { getServiceCase } from "../../backend/api/src/case-read.js";
 import { appendConsentEvent } from "../../backend/api/src/consent-write.js";
@@ -41,6 +42,7 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
   const deletionKey = "db-retention-delete-0001";
   const deletionFingerprint = "e".repeat(64);
   const contributionIds = [randomUUID(), randomUUID()];
+  const catalogContextId = randomUUID();
   let createdCaseId = "";
   let secondCaseId = "";
 
@@ -57,9 +59,24 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
               ($1, 'case-revoked-a', 'owner', 'revoked')`,
       [tenantA, tenantB]
     );
+    await ownerPool.query(
+      `INSERT INTO app.tenant_catalog_contexts (
+         id, tenant_id, market_code, brand_id, product_line_id, source_market_code,
+         applicability_id, catalog_dataset_id, catalog_version, mapping_basis,
+         mapping_reference, status, effective_from, recorded_by
+       ) VALUES (
+         $1, $2, 'JO', 'elgon', 'moda-styling-125ml', 'IT',
+         'jordan-moda-styling', 'elgon-moda-styling-italy-technical-chart',
+         'elgon-moda-styling-italy-v1', 'project_owner_attestation',
+         'data/elgon/market-applicability/jordan-moda-styling.json',
+         'active', now() - interval '1 day', 'integration-test-operator'
+       )`,
+      [catalogContextId, tenantA]
+    );
   });
 
   afterAll(async () => {
+    await ownerPool.query("DELETE FROM app.tenant_catalog_contexts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
     await ownerPool.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
     await ownerPool.query("DELETE FROM learning.contributions WHERE id = ANY($1::uuid[])", [contributionIds]);
     await ownerPool.query("DELETE FROM audit.retention_tombstones WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
@@ -79,6 +96,22 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       { tenantId: tenantB, tenantName: "Case Test Salon B", role: "owner" }
     ]);
     await expect(resolveMemberships(runtimePool, "case-revoked-a")).resolves.toEqual([]);
+  });
+
+  it("resolves only the current tenant's operator-managed catalog context", async () => {
+    await expect(resolveTenantCatalogContext(runtimePool, "case-owner-a", tenantA))
+      .resolves.toMatchObject({
+        tenantId: tenantA,
+        marketCode: "JO",
+        brandId: "elgon",
+        productLineId: "moda-styling-125ml",
+        sourceMarketCode: "IT",
+        mappingBasis: "project_owner_attestation"
+      });
+    await expect(resolveTenantCatalogContext(runtimePool, "case-owner-a", tenantB))
+      .resolves.toBeNull();
+    await expect(resolveTenantCatalogContext(runtimePool, "case-revoked-a", tenantA))
+      .resolves.toBeNull();
   });
 
   it("creates a case and all three initial consent events atomically", async () => {
