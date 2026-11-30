@@ -281,6 +281,8 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       .resolves.toBeNull();
     const history = await listServiceCases(runtimePool, "case-owner-a", tenantA, 50, null);
     expect(history.cases.some((item) => item.id === createdCaseId)).toBe(false);
+    const directoryAfterDeletion = await listTenantClients(runtimePool, "case-owner-a", tenantA, 20, null);
+    expect(directoryAfterDeletion.clients.some((item) => item.clientRef === caseInput.clientRef)).toBe(false);
 
     const counts = await ownerPool.query(
       `SELECT
