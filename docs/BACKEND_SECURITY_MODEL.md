@@ -62,6 +62,14 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 - No login role or password is committed to source control. The deployment login must be provisioned separately as `LOGIN NOINHERIT NOBYPASSRLS`, then granted membership in `colorist_api_runtime`. It must receive no direct table grants.
 - The API must use `COLORIST_API_DATABASE_URL`, never Neon's automatically injected owner `DATABASE_URL`.
 
+## Formula request lifecycle boundary (migration 0013)
+
+Formula requests and pending locks are private tenant operational records. The API runtime may SELECT/INSERT only the requesting stylist's immutable request and lock rows under forced RLS; it has no UPDATE/DELETE capability on either table and no direct access to outcome rows. A unique database key enforces one pending request per tenant/stylist.
+
+The NOLOGIN `colorist_formula_lifecycle_writer` role has BYPASSRLS only to own one pinned-search-path SECURITY DEFINER outcome function. It receives narrowly scoped SELECT on the lifecycle/membership records, INSERT on immutable outcomes and audit events, and DELETE on pending locks. No login or API role can assume this writer role. The function independently validates transaction-local verified tenant/subject context, active membership, requester identity (or owner/admin administrative closure), idempotency, and the matching pending lock. It atomically inserts the outcome, appends the audit event, and releases exactly one lock.
+
+The API runtime cannot read or write outcome rows directly. Formula request creation and outcome recording are behind `COLORIST_FORMULA_REQUESTS_ENABLED`, `COLORIST_FORMULA_CATALOG_VERSION`, and `COLORIST_FORMULA_RULE_SET_VERSION`, all absent from the deployment workflow. The lifecycle currently stores only a minimized request envelope and structured actual/outcome evidence; it does not generate or authorize formulas. Retention/deletion integration and UI integration remain release blockers. Do not use real customer data or enable the gate until those are separately reviewed.
+
 ## Tenant bootstrap
 
 - Initial tenant creation remains an operator-controlled database-owner operation, not a public signup or browser API.
@@ -95,5 +103,5 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 4. Configure the exact production frontend trusted origin only after the domain is selected.
 5. Review and explicitly authorize applying migrations 0004–0011 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
 6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
-7. For trusted learning ingestion, separately review and approve migrations 0008–0010, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Review and approve migration 0012, deploy the API, and separately authorize the aggregate-insights gate only after the legal/privacy and professional requirements are satisfied.
+7. For trusted learning ingestion, separately review and approve migrations 0008–0010, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Review and approve migration 0012, deploy the API, and separately authorize the aggregate-insights gate only after the legal/privacy and professional requirements are satisfied. Review migration 0013 and the formula-request retention/UI integration separately; never enable its gate until those release blockers are closed.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.

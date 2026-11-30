@@ -30,6 +30,24 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | POST | `/v1/tenants/{tenantId}/learning-participation` | Append a versioned salon participation decision | Valid Bearer token; owner/admin enforced by database function; idempotency; server-configured agreement version; learning governance gate; migration 0006 |
 | POST | `/v1/tenants/{tenantId}/learning-jurisdiction` | Append a tenant jurisdiction declaration or clear event | Valid Bearer token; owner/admin enforced by database function; idempotency; learning governance gate; migration 0006; does not grant legal approval |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/learning-quality-review` | Append an idempotent professional quality decision | Valid Bearer token; active owner/admin/colorist enforced by migration 0007 function; case-storage gate plus separate default-off review gate; server-configured review version; idempotency |
+| POST | `/v1/tenants/{tenantId}/formula-requests` | Record a structured formula-request envelope and acquire one pending-outcome lock for the requesting stylist | Valid Bearer token; active staff membership through forced RLS; idempotency; server-stamped catalog/rule-set versions; separate default-off formula-request gate |
+| GET | `/v1/tenants/{tenantId}/formula-requests/pending` | Read the current stylist's pending formula request after refresh/re-authentication | Valid Bearer token; selected tenant RLS; default-off formula-request gate; no-store |
+| POST | `/v1/tenants/{tenantId}/formula-requests/{requestId}/outcome` | Append actual product use and observed result, or an explicit not-applied terminal exception, then release the stylist lock | Valid Bearer token; active requester or owner/admin exception; idempotency; atomic SECURITY DEFINER transition; default-off formula-request gate |
+
+## Formula request lifecycle
+
+The formula-request API is a backend lifecycle foundation, not a formula generator. It records a structured request envelope containing the pseudonymous client reference, diagnosis snapshot, diagnosis schema version, service, market, and server-stamped Elgon catalog/rule-set versions. It does not return a chemical formula, calculate quantities, or authorize execution. Both `formulaGenerationAllowed` and `chemicalExecutionAllowed` remain literal false.
+
+- One pending request is allowed per `(tenant, verified stylist subject)`. A PostgreSQL unique key is authoritative; advisory locks serialize retries and concurrent creates. A second request returns `409 formula_request_outcome_required`.
+- Request and lock rows are append-only for the API runtime. The runtime cannot update/delete a request or directly insert/read outcomes.
+- The lock is released only by `app.record_formula_request_outcome`, which atomically inserts an immutable outcome, appends an audit event, and deletes exactly one lock.
+- An `applied` outcome requires structured actual work and an observed result for every worked zone. The actual-work snapshot is distinct from the original request snapshot.
+- `not_applied` is a distinct terminal exception with a fixed reason code. It is never represented as a successful service result. Owner/admin may close another staff member's request only with `administrative_closure`.
+- Request creation and outcome recording are idempotent. Same-key/same-payload retries replay; changed payloads conflict.
+- Diagnosis and outcome payloads reject common direct-identifier fields and free-text notes. This is a minimization control, not a guarantee against identifying content in every structured value.
+- Formula request data is private operational data. Retention/deletion integration, UI workflow integration, and production policy review remain release gates. Do not enable the server gate or use real customer data until those controls are approved and tested.
+
+The formula-request gate requires `COLORIST_FORMULA_REQUESTS_ENABLED=true`, `COLORIST_FORMULA_CATALOG_VERSION`, and `COLORIST_FORMULA_RULE_SET_VERSION`. None is set by the deployment workflow. The endpoint remains unavailable by default.
 
 ## Case persistence contract
 

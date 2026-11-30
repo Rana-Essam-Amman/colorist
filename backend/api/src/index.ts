@@ -19,6 +19,9 @@ import { recordCaseLearningQualityReview } from "./learning-quality-review-write
 import { parseLearningQualityReviewVersion, parseServiceCatalogVersions } from "./catalog-config.js";
 import { ingestServiceCase } from "./learning-ingestion-write.js";
 import { readGlobalLearningInsights } from "./learning-insights-read.js";
+import {
+  createFormulaRequest, getPendingFormulaRequest, recordFormulaRequestOutcome
+} from "./formula-request-write.js";
 
 const databaseUrl = env.COLORIST_API_DATABASE_URL;
 const jwksUrl = env.NEON_AUTH_JWKS_URL;
@@ -71,6 +74,18 @@ const learningIngestionEnabled =
 const learningGovernanceEnabled =
   env.COLORIST_LEARNING_GOVERNANCE_ENABLED === "true";
 const learningInsightsEnabled = env.COLORIST_LEARNING_INSIGHTS_ENABLED === "true";
+const configuredFormulaCatalogVersion = env.COLORIST_FORMULA_CATALOG_VERSION?.trim() || "";
+const formulaCatalogVersion = /^[A-Za-z0-9._:-]{1,100}$/.test(configuredFormulaCatalogVersion)
+  ? configuredFormulaCatalogVersion
+  : null;
+const configuredFormulaRuleSetVersion = env.COLORIST_FORMULA_RULE_SET_VERSION?.trim() || "";
+const formulaRuleSetVersion = /^[A-Za-z0-9._:-]{1,100}$/.test(configuredFormulaRuleSetVersion)
+  ? configuredFormulaRuleSetVersion
+  : null;
+const formulaRequestsEnabled =
+  env.COLORIST_FORMULA_REQUESTS_ENABLED === "true" &&
+  formulaCatalogVersion !== null &&
+  formulaRuleSetVersion !== null;
 const configuredLearningAgreementVersion =
   env.COLORIST_LEARNING_PARTICIPATION_AGREEMENT_VERSION?.trim() || "";
 const learningParticipationAgreementVersion =
@@ -108,6 +123,15 @@ const app = createApi({
   ingestServiceCase: (subject, tenantId, caseId, key, fingerprint, policyVersion) =>
     ingestServiceCase(pool, subject, tenantId, caseId, key, fingerprint, policyVersion),
   readGlobalLearningInsights: () => readGlobalLearningInsights(pool),
+  createFormulaRequest: (subject, tenantId, input, catalogVersion, ruleSetVersion, key, fingerprint) =>
+    createFormulaRequest(pool, subject, tenantId, input, catalogVersion, ruleSetVersion, key, fingerprint),
+  getPendingFormulaRequest: (subject, tenantId) =>
+    getPendingFormulaRequest(pool, subject, tenantId),
+  recordFormulaRequestOutcome: (subject, tenantId, requestId, input, key, fingerprint) =>
+    recordFormulaRequestOutcome(pool, subject, tenantId, requestId, input, key, fingerprint),
+  formulaRequestsEnabled,
+  formulaCatalogVersion,
+  formulaRuleSetVersion,
   learningInsightsEnabled,
   serviceCatalogVersions,
   learningQualityReviewEnabled,

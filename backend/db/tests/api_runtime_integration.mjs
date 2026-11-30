@@ -15,12 +15,16 @@ const tenantA = "91919191-9191-4191-8191-919191919191";
 const tenantB = "92929292-9292-4292-8292-929292929292";
 const subjectA = "colorist-ci-api-integration-a";
 const subjectB = "colorist-ci-api-integration-b";
+const subjectC = "colorist-ci-api-integration-c";
 const clientRef = "client-ci-000001";
 const ownerPool = new Pool({ connectionString: ownerUrl, max: 1 });
 let jwksServer;
 let failure;
 
 async function cleanupFixtures() {
+  await ownerPool.query("DELETE FROM app.formula_request_outcomes WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  await ownerPool.query("DELETE FROM app.formula_request_locks WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  await ownerPool.query("DELETE FROM app.formula_requests WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM audit.events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.case_consent_events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.service_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
@@ -77,8 +81,8 @@ async function main() {
       [tenantA, "Colorist API Integration A", tenantB, "Colorist API Integration B"]
     );
     await ownerPool.query(
-      "INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUES ($1::uuid, $2, 'owner', 'active'), ($3::uuid, $4, 'owner', 'active')",
-      [tenantA, subjectA, tenantB, subjectB]
+      "INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) VALUES ($1::uuid, $2, 'owner', 'active'), ($3::uuid, $4, 'owner', 'active'), ($1::uuid, $5, 'colorist', 'active')",
+      [tenantA, subjectA, tenantB, subjectB, subjectC]
     );
     await ownerPool.query("COMMIT");
   } catch (error) {
@@ -92,6 +96,9 @@ async function main() {
   process.env.COLORIST_ALLOWED_ORIGINS = "http://localhost:5173";
   process.env.COLORIST_CASES_ENABLED = "true";
   process.env.COLORIST_CONSENT_POLICY_VERSION = "ci-integration-v1";
+  process.env.COLORIST_FORMULA_REQUESTS_ENABLED = "true";
+  process.env.COLORIST_FORMULA_CATALOG_VERSION = "elgon-moda-styling-review-fixture-v1";
+  process.env.COLORIST_FORMULA_RULE_SET_VERSION = "rules-disabled-fixture-v1";
   process.env.COLORIST_SERVICE_CATALOG_VERSIONS = JSON.stringify({
     "hair-color": "elgon-ci-integration-v1"
   });
@@ -100,6 +107,7 @@ async function main() {
   const { default: api } = await import(bundleUrl);
   const tokenA = await identity.token(subjectA);
   const tokenB = await identity.token(subjectB);
+  const tokenC = await identity.token(subjectC);
 
   async function request(path, token, init = {}) {
     const headers = new Headers(init.headers);
@@ -206,6 +214,172 @@ async function main() {
     tokenB
   );
   assert.equal(crossTenantDetail.status, 404, "case details must remain hidden from a different tenant principal");
+
+
+  const formulaRequestInput = {
+    clientRef: "client-formula-ci-0001",
+    diagnosisId: "diagnosis-formula-ci-0001",
+    serviceKey: "fullColor",
+    schemaVersion: 2,
+    market: "JO",
+    diagnosisSnapshot: {
+      schemaVersion: 2,
+      service: "fullColor",
+      currentSwatchId: "fixture-6",
+      targetSwatchId: "fixture-7",
+      zones: {
+        roots: { naturalLevel: 6, artificialLevel: null, greyPercent: 0, porosity: "medium", condition: "healthy" }
+      }
+    }
+  };
+  const formulaRequestKey = "colorist-ci-formula-request-a-001";
+  const createFormulaRequest = (token, key, input = formulaRequestInput) => request(
+    "/v1/tenants/" + tenantA + "/formula-requests", token, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(input)
+    }
+  );
+
+  const formulaCreated = await createFormulaRequest(tokenA, formulaRequestKey);
+  assert.equal(formulaCreated.status, 201, "first formula request must acquire the stylist lock");
+  const formulaCreatedBody = await formulaCreated.json();
+  const formulaRequest = formulaCreatedBody.request;
+  assert.equal(formulaCreatedBody.formulaGenerationAllowed, false);
+  assert.equal(formulaCreatedBody.chemicalExecutionAllowed, false);
+  assert.equal("formula" in formulaCreatedBody, false, "request lifecycle must not emit a formula");
+  assert.equal(formulaRequest.productLineId, "moda-styling-125ml");
+  assert.equal(formulaRequest.catalogVersion, "elgon-moda-styling-review-fixture-v1");
+  assert.equal(formulaRequest.ruleSetVersion, "rules-disabled-fixture-v1");
+
+  const formulaReplay = await createFormulaRequest(tokenA, formulaRequestKey);
+  assert.equal(formulaReplay.status, 200, "same formula request retry must replay idempotently");
+  assert.equal((await formulaReplay.json()).request.id, formulaRequest.id);
+
+  const formulaConflict = await createFormulaRequest(tokenA, formulaRequestKey, {
+    ...formulaRequestInput,
+    diagnosisId: "diagnosis-formula-ci-different"
+  });
+  assert.equal(formulaConflict.status, 409, "formula request idempotency key reuse with a changed payload must conflict");
+
+  const pendingFormula = await request(
+    "/v1/tenants/" + tenantA + "/formula-requests/pending", tokenA
+  );
+  assert.equal(pendingFormula.status, 200);
+  assert.equal((await pendingFormula.json()).request.id, formulaRequest.id);
+
+  const secondRequestBlocked = await createFormulaRequest(
+    tokenA, "colorist-ci-formula-request-a-002"
+  );
+  assert.equal(secondRequestBlocked.status, 409, "a second request from the same stylist must wait for an outcome");
+
+  const independentStylistRequest = await createFormulaRequest(
+    tokenC, "colorist-ci-formula-request-c-001", {
+      ...formulaRequestInput,
+      clientRef: "client-formula-ci-0002",
+      diagnosisId: "diagnosis-formula-ci-0002"
+    }
+  );
+  assert.equal(independentStylistRequest.status, 201, "one stylist's lock must not block another stylist in the same salon");
+  const independentRequest = (await independentStylistRequest.json()).request;
+
+  const appliedOutcome = {
+    disposition: "applied",
+    actualWork: {
+      zones: [{
+        zone: "roots",
+        products: [
+          { productCode: "ELGON-CI-SHADE", amountGrams: 30, purpose: "shade" },
+          { productCode: "ELGON-CI-OXIDANT", amountGrams: 30, purpose: "oxidant" }
+        ],
+        developerLabel: "fixture-only",
+        processingMinutes: 30,
+        applicationOrder: 1
+      }]
+    },
+    observedResult: {
+      zones: [{
+        zone: "roots",
+        observedShade: "fixture-7",
+        observedLevel: 7,
+        evenness: "even",
+        coverage: "full",
+        conditionAfterService: "unchanged",
+        targetAttainment: "met"
+      }],
+      professionalAssessment: "metTarget",
+      clientSatisfaction: "satisfied"
+    }
+  };
+  const outcomeKey = "colorist-ci-formula-outcome-a-001";
+  const recordOutcome = (token, requestId, key, outcome) => request(
+    "/v1/tenants/" + tenantA + "/formula-requests/" + requestId + "/outcome", token, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(outcome)
+    }
+  );
+
+  const invalidOutcome = await recordOutcome(tokenA, formulaRequest.id, "colorist-ci-formula-outcome-invalid", {
+    disposition: "applied",
+    actualWork: { zones: [] },
+    observedResult: appliedOutcome.observedResult
+  });
+  assert.equal(invalidOutcome.status, 400, "incomplete actual work must not release the formula lock");
+
+  const recordedOutcome = await recordOutcome(tokenA, formulaRequest.id, outcomeKey, appliedOutcome);
+  assert.equal(recordedOutcome.status, 201, "a valid actual-work and observed-result record must release the lock");
+  const pendingAfterOutcome = await request(
+    "/v1/tenants/" + tenantA + "/formula-requests/pending", tokenA
+  );
+  assert.equal((await pendingAfterOutcome.json()).request, null);
+
+  const outcomeReplay = await recordOutcome(tokenA, formulaRequest.id, outcomeKey, appliedOutcome);
+  assert.equal(outcomeReplay.status, 200, "identical outcome retries must be idempotent");
+  const outcomeConflict = await recordOutcome(tokenA, formulaRequest.id, outcomeKey, {
+    disposition: "not_applied",
+    reason: "service_deferred"
+  });
+  assert.equal(outcomeConflict.status, 409, "outcome idempotency key reuse with a different payload must conflict");
+
+  const notAppliedOutcome = await recordOutcome(
+    tokenC, independentRequest.id, "colorist-ci-formula-outcome-c-001", {
+      disposition: "not_applied",
+      reason: "service_deferred"
+    }
+  );
+  assert.equal(notAppliedOutcome.status, 201, "not-applied must be an explicit terminal exception");
+  const pendingForIndependentStylist = await request(
+    "/v1/tenants/" + tenantA + "/formula-requests/pending", tokenC
+  );
+  assert.equal((await pendingForIndependentStylist.json()).request, null);
+
+  const concurrentCreates = await Promise.all([
+    createFormulaRequest(tokenA, "colorist-ci-formula-concurrent-a-001"),
+    createFormulaRequest(tokenA, "colorist-ci-formula-concurrent-a-002")
+  ]);
+  const concurrentStatuses = concurrentCreates.map((response) => response.status).sort();
+  assert.deepEqual(concurrentStatuses, [201, 409], "concurrent formula requests must create exactly one pending lock");
+  const concurrentCreatedIndex = concurrentCreates.findIndex((response) => response.status === 201);
+  const concurrentRequest = (await concurrentCreates[concurrentCreatedIndex].json()).request;
+  const concurrentClosure = await recordOutcome(tokenA, concurrentRequest.id, "colorist-ci-formula-concurrent-close", {
+    disposition: "not_applied",
+    reason: "service_deferred"
+  });
+  assert.equal(concurrentClosure.status, 201);
+
+  const foreignPendingFormula = await request(
+    "/v1/tenants/" + tenantA + "/formula-requests/pending", tokenB
+  );
+  assert.equal(foreignPendingFormula.status, 200);
+  assert.equal((await foreignPendingFormula.json()).request, null);
+  const storedOutcome = await ownerPool.query(
+    "SELECT actual_work, observed_result, disposition FROM app.formula_request_outcomes WHERE tenant_id = $1::uuid AND formula_request_id = $2::uuid",
+    [tenantA, formulaRequest.id]
+  );
+  assert.equal(storedOutcome.rows.length, 1, "actual work and observed result must be persisted independently of the request snapshot");
+  assert.equal(storedOutcome.rows[0].disposition, "applied");
+  assert.equal(storedOutcome.rows[0].actual_work.zones[0].products.length, 2);
 
   const deniedOrigin = await request("/health/live", null, {
     headers: { Origin: "https://untrusted.example" }
