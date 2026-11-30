@@ -1,4 +1,4 @@
-import { SERVICE_TYPES, type ServiceType } from "../diagnosis/client-diagnosis.js";
+import type { ServiceType } from "../diagnosis/client-diagnosis.js";
 
 /**
  * Minimized, server-approved learning input. A trusted ingestion adapter must
