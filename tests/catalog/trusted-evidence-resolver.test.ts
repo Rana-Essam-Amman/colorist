@@ -111,6 +111,16 @@ describe("trusted evidence resolver", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
+
+  it("fails closed when the credential service is unavailable", async () => {
+    const result = await resolve("CLM-MODA-ROOTS-TIME", context, approvedFixture(), async () => {
+      throw new Error("credential service unavailable");
+    });
+    expect(result.status).toBe("REVIEWER_IDENTITY_UNVERIFIED");
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
   it("rejects approvals later than the server assessment timestamp", async () => {
     const approved = approvedFixture();
     const claim = approved.claims.find((item) => item.claimId === "CLM-MODA-ROOTS-TIME");
