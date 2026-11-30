@@ -23,7 +23,7 @@ const deletionKeys = [
 ];
 const fingerprint = createHash("sha256").update(`retention-fingerprint-${tenantId}`).digest("hex");
 
-async function openRuntimeClient(applicationName: string) {
+async function openRuntimeClient(applicationName) {
   const client = await runtime.connect();
   await client.query("BEGIN");
   await client.query("SELECT set_config('application_name', $1, true)", [applicationName]);
@@ -33,10 +33,10 @@ async function openRuntimeClient(applicationName: string) {
   return client;
 }
 
-async function waitForBlockedDeletes(pids: readonly number[]) {
+async function waitForBlockedDeletes(pids) {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
-    const result = await owner.query<{ blocked: string }>(
+    const result = await owner.query(
       `SELECT count(*)::text AS blocked
        FROM pg_stat_activity
        WHERE pid = ANY($1::int[])
@@ -52,7 +52,7 @@ async function waitForBlockedDeletes(pids: readonly number[]) {
 
 async function main() {
   const blocker = await owner.connect();
-  const clients: Awaited<ReturnType<typeof openRuntimeClient>>[] = [];
+  const clients = [];
   try {
     await owner.query(
       "INSERT INTO app.tenants (id, name, status) VALUES ($1::uuid, $2, 'active')",
@@ -90,11 +90,11 @@ async function main() {
     const second = await openRuntimeClient("colorist-retention-delete-concurrency-b");
     clients.push(first, second);
     const pids = await Promise.all(clients.map(async client => {
-      const result = await client.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      const result = await client.query("SELECT pg_backend_pid() AS pid");
       return result.rows[0].pid;
     }));
 
-    const calls = clients.map((client, index) => client.query<{ status: string }>(
+    const calls = clients.map((client, index) => client.query(
       `SELECT app.delete_service_case_for_retention(
          $1::uuid, $2::uuid, $3, $4
        ) AS status`,
