@@ -408,13 +408,15 @@ BEGIN
     hashtextextended(p_tenant_id::text || ':learning-ingestion:' || p_case_id::text, 0)
   );
 
-  -- Do not row-lock the case here: consent/quality inserts acquire an FK key-share
-  -- lock before their AFTER trigger waits on the governance advisory lock. The
-  -- global lock plus receipt FK/unique constraints serialize safely without a
-  -- lock-order inversion against those writers or retention deletion.
+  -- Take KEY SHARE before the governance lock. Consent and quality-review
+  -- inserts acquire the same compatible FK key-share lock before their triggers
+  -- wait on governance. Retention deletion takes FOR UPDATE without governance,
+  -- so it waits for ingestion (or makes this read return no row) without a
+  -- lock-order inversion.
   SELECT * INTO v_case
   FROM app.service_cases
-  WHERE tenant_id = p_tenant_id AND id = p_case_id;
+  WHERE tenant_id = p_tenant_id AND id = p_case_id
+  FOR KEY SHARE;
 
   IF NOT FOUND THEN
     RETURN 'not_found';
