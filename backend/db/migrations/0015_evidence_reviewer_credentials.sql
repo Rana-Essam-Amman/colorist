@@ -138,8 +138,7 @@ CREATE FUNCTION app.verify_evidence_reviewer_credential(
   p_review_scope text,
   p_market text,
   p_product_line text,
-  p_reviewed_at timestamptz,
-  p_as_of timestamptz
+  p_reviewed_at timestamptz
 )
 RETURNS boolean
 LANGUAGE sql
@@ -165,8 +164,8 @@ AS $function$
       SELECT event.decision
       FROM app.evidence_reviewer_identity_events AS event
       WHERE event.reviewer_ref = identity.reviewer_ref
-        AND event.effective_at <= p_as_of
-        AND event.recorded_at <= p_as_of
+        AND event.effective_at <= statement_timestamp()
+        AND event.recorded_at <= statement_timestamp()
       ORDER BY event.effective_at DESC, event.event_sequence DESC
       LIMIT 1
     ) AS identity_now
@@ -199,22 +198,19 @@ AS $function$
       AND credential_at_review.decision = 'verified'
       AND credential_now.decision = 'verified'
       AND identity.recorded_at <= p_reviewed_at
-      AND identity.recorded_at <= p_as_of
       AND credential.recorded_at <= p_reviewed_at
-      AND credential.recorded_at <= p_as_of
-      AND p_reviewed_at <= p_as_of
-      AND p_as_of <= statement_timestamp()
+      AND p_reviewed_at <= statement_timestamp()
       AND credential.valid_from <= p_reviewed_at
       AND (credential.valid_until IS NULL OR credential.valid_until > p_reviewed_at)
-      AND credential.valid_from <= p_as_of
-      AND (credential.valid_until IS NULL OR credential.valid_until > p_as_of)
+      AND credential.valid_from <= statement_timestamp()
+      AND (credential.valid_until IS NULL OR credential.valid_until > statement_timestamp())
   );
 $function$;
 
 REVOKE ALL ON FUNCTION app.reject_evidence_reviewer_registry_mutation() FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.stamp_evidence_reviewer_registry_provenance() FROM PUBLIC;
-REVOKE ALL ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz)
+REVOKE ALL ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz)
   TO colorist_api_runtime;
 
 COMMENT ON TABLE app.evidence_reviewer_identities IS
@@ -230,7 +226,7 @@ COMMENT ON COLUMN app.evidence_reviewer_credential_events.verification_reference
 COMMENT ON TABLE app.evidence_reviewer_credentials IS
   'Operator-provisioned credential metadata and exact market/product-line scope. Issuer references are evidence pointers, not independent proof by themselves.';
 COMMENT ON FUNCTION app.verify_evidence_reviewer_credential(text,text,text,text,text,timestamptz,timestamptz) IS
-  'Returns only a boolean after checking identity and credential verification events, role, exact review scope, market/product scope, and validity at review and current assessment time. Operator events record externally checked evidence; this function does not contact issuers.';
+  'Returns only a boolean after checking identity and credential verification events, role, exact review scope, market/product scope, and validity at review and database assessment time. Operator events record externally checked evidence; this function does not contact issuers.';
 ),
   recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   recorded_by_database_role name NOT NULL DEFAULT session_user,
