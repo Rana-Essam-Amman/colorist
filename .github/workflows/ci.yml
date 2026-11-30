@@ -63,6 +63,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0008_trusted_learning_ingestion.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0009_retention_ingestion_serialization.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0010_ingestion_case_lock_before_governance.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0011_client_service_history_index.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
