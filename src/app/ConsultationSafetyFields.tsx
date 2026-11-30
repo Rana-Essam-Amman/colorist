@@ -79,6 +79,9 @@ export default function ConsultationSafetyFields({
         </select>
       </label>
     </div>
+    <label className="diagnosis-notes">ملاحظات مهنية غير تعريفية
+      <textarea value={diagnosis.notes} onChange={(event) => onDiagnosisChange((current) => ({ ...current, notes: event.target.value }))} rows={3} placeholder="لا تكتبي اسم الزبونة أو رقم هاتفها أو أي بيانات تعريفية." />
+    </label>
     <p className="assessment-boundary">اتبعي تعليمات Elgon الحالية حرفياً، بما فيها التوقيت والخطوات الخاصة بالمنتج والسوق؛ التطبيق لا يخترع توقيتاً أو تعليمات. عدم ظهور استجابة أثناء الاختبار لا يضمن عدم حدوث تفاعل لاحق.</p>
   </section>;
 }
