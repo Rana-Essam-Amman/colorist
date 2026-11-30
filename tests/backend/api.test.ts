@@ -82,6 +82,15 @@ function createTestApi(options: {
   const appendConsentEvent = vi.fn(async () => "created" as const);
   const deleteServiceCaseForRetention = vi.fn(async (): Promise<"deleted" | "replayed" | "already_deleted" | "conflict" | "not_found"> => "deleted");
   const listServiceCases = vi.fn(async () => ({ cases: [storedCase], nextCursor: null as string | null }));
+  const listTenantClients = vi.fn(async () => ({
+    clients: [{
+      clientRef: "client-ref-000001",
+      serviceCount: 3,
+      firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+      lastRecordedAt: "2026-11-29T12:00:00.000000Z"
+    }],
+    nextCursor: null as string | null
+  }));
   const governance: TenantLearningGovernance = {
     participation: {
       decision: "granted",
@@ -114,6 +123,7 @@ function createTestApi(options: {
     createServiceCase,
     getServiceCase,
     listServiceCases,
+    listTenantClients,
     appendConsentEvent,
     deleteServiceCaseForRetention,
     readTenantLearningGovernance,
@@ -141,7 +151,7 @@ function createTestApi(options: {
 
   return {
     app, resolveMemberships, resolveTenantMembership,
-    createServiceCase, getServiceCase, listServiceCases, appendConsentEvent,
+    createServiceCase, getServiceCase, listServiceCases, listTenantClients, appendConsentEvent,
     deleteServiceCaseForRetention, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview, ingestServiceCase
@@ -177,6 +187,7 @@ describe("Colorist API boundary", () => {
       createServiceCase: async () => ({ kind: "conflict", record: null }),
       getServiceCase: async () => null,
       listServiceCases: async () => ({ cases: [], nextCursor: null }),
+      listTenantClients: async () => ({ clients: [], nextCursor: null }),
       appendConsentEvent: async () => "conflict",
       deleteServiceCaseForRetention: async () => "not_found",
       readTenantLearningGovernance: async () => null,
@@ -1190,6 +1201,50 @@ describe("Colorist API boundary", () => {
     expect(invalid.status).toBe(400);
     expect(forgedApproval.status).toBe(400);
     expect(recordTenantLearningJurisdiction).not.toHaveBeenCalled();
+  });
+
+  it("lists only the tenant's pseudonymous client summaries behind the case-storage gate", async () => {
+    const { app, listTenantClients } = createTestApi({ casesEnabled: true });
+    const response = await app.request(`/v1/tenants/${tenantId}/clients?limit=10`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      clients: [{
+        clientRef: "client-ref-000001",
+        serviceCount: 3,
+        firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+        lastRecordedAt: "2026-11-29T12:00:00.000000Z"
+      }],
+      nextCursor: null
+    });
+    expect(listTenantClients).toHaveBeenCalledWith("principal-1", tenantId, 10, null);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("fails closed for client directory without case storage", async () => {
+    const { app, listTenantClients } = createTestApi();
+    const response = await app.request(`/v1/tenants/${tenantId}/clients`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "case_storage_disabled" });
+    expect(listTenantClients).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid client directory pagination before database access", async () => {
+    const { app, listTenantClients } = createTestApi({ casesEnabled: true });
+    const invalidSize = await app.request(`/v1/tenants/${tenantId}/clients?limit=1000`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    const invalidCursor = await app.request(`/v1/tenants/${tenantId}/clients?cursor=bad`, {
+      headers: { Authorization: "Bearer valid-token" }
+    });
+    expect(invalidSize.status).toBe(400);
+    expect(await invalidSize.json()).toEqual({ error: "invalid_page_size" });
+    expect(invalidCursor.status).toBe(400);
+    expect(await invalidCursor.json()).toEqual({ error: "invalid_page_cursor" });
+    expect(listTenantClients).not.toHaveBeenCalled();
   });
 
 });

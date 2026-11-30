@@ -20,6 +20,7 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/tenants/{tenantId}/access` | Resolve one selected active tenant membership | Valid Bearer token; forced RLS |
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot and server-owned catalog version | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy/catalog versions; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
+| GET | `/v1/tenants/{tenantId}/clients` | Read a paginated pseudonymous client directory derived from retained cases | Valid Bearer token; selected tenant RLS; case-storage release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/cases/{caseId}` | Read one service case and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/consents` | Append a non-retention consent decision/revocation event | Valid Bearer token; selected tenant RLS; staff role; idempotency; case-storage gate |
 | POST | `/v1/tenants/{tenantId}/cases/{caseId}/retention-deletion` | Revoke `salon_record` retention and atomically delete the case and dependent evidence | Valid Bearer token; active staff membership; idempotency; separate `COLORIST_RETENTION_DELETION_ENABLED` gate; migration 0005 |
@@ -42,6 +43,10 @@ The initial `salon_record` decision must be `granted`. The other scopes must sti
 The server rejects common direct-identifier field names recursively, unknown top-level fields, unsafe object shapes, oversized payloads, and malformed pseudonymous references. This is a minimization guard, not a guarantee that free text cannot contain identifying information. Staff instructions must prohibit names, contact details, addresses, identifying notes, and photo bytes/URLs. Photo storage is not implemented.
 
 Every create request requires an `Idempotency-Key`. A tenant-scoped unique key plus SHA-256 canonical request fingerprint makes identical retries safe and conflicting key reuse return 409. The case and all three initial consent events plus the audit event are committed in one database transaction.
+
+## Pseudonymous client directory
+
+The client directory is a read-only projection over `app.service_cases`; it does not create a second client identity store or add personally identifying fields. It returns only the opaque `clientRef`, retained service count, first and last retained case-record timestamps. It uses tenant-scoped transaction context and forced RLS, is disabled with the case-storage gate, and responds with `Cache-Control: no-store`. Pagination is keyset-based on last service time plus client reference. The cursor is an ordering aid, never an authorization credential. The directory does not return names, contact details, photographs, notes, diagnosis, formula, product use, or outcome payloads. A client reference remains pseudonymous/linkable data and must not encode a person's name or contact details.
 
 ## Case history pagination
 

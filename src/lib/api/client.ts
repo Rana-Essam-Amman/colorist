@@ -1,3 +1,8 @@
+import { ApiClientError } from "./api-client-error.js";
+import { createClientDirectoryReader } from "./client-directory-api.js";
+export { ApiClientError };
+export type { ClientDirectoryPage, ClientSummary } from "./client-directory-contract.js";
+
 export type MembershipRole = "owner" | "admin" | "colorist" | "assistant" | "viewer";
 
 export interface TenantMembership {
@@ -57,13 +62,6 @@ export interface ServiceCasePage {
 export interface RetentionDeletionResult {
   status: "deleted" | "already_deleted";
   consentRevoked: true;
-}
-
-export class ApiClientError extends Error {
-  constructor(message: string, readonly status: number, readonly code: string) {
-    super(message);
-    this.name = "ApiClientError";
-  }
 }
 
 const membershipRoles = new Set<MembershipRole>([
@@ -263,6 +261,8 @@ export function createColoristApiClient(
     return parse(payload);
   }
 
+  const getClientDirectory = createClientDirectoryReader(request);
+
   async function getServiceCaseHistory(
     tenantId: string,
     limit = 20,
@@ -351,6 +351,7 @@ export function createColoristApiClient(
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
     getServiceCaseHistory,
+    getClientDirectory,
     getServiceCase,
     createServiceCase,
     deleteServiceCaseForRetention

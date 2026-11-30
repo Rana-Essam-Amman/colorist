@@ -450,4 +450,47 @@ describe("Colorist API client", () => {
     )).rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
 
+
+  it("loads a tenant-scoped pseudonymous client directory without caching", async () => {
+    const payload = {
+      clients: [{
+        clientRef: "client-ref-000001",
+        serviceCount: 3,
+        firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+        lastRecordedAt: "2026-11-29T12:00:00.000000Z"
+      }],
+      nextCursor: null
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", fetcher);
+    await expect(client.getClientDirectory(
+      "11111111-1111-4111-8111-111111111111", 10
+    )).resolves.toEqual(payload);
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(String(url)).toBe("https://api.example.test/v1/tenants/11111111-1111-4111-8111-111111111111/clients?limit=10");
+    expect(init?.method).toBe("GET");
+    expect(init?.cache).toBe("no-store");
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer token");
+  });
+
+  it("rejects malformed client directory data and invalid cursors", async () => {
+    const malformed = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({
+        clients: [{ clientRef: "Client Name", serviceCount: 0, firstRecordedAt: "bad", lastRecordedAt: "bad" }],
+        nextCursor: null
+      }), { status: 200 })
+    );
+    const client = createColoristApiClient("https://api.example.test", async () => "token", malformed);
+    await expect(client.getClientDirectory("11111111-1111-4111-8111-111111111111"))
+      .rejects.toMatchObject({ status: 502, code: "invalid_response" });
+    await expect(client.getClientDirectory(
+      "11111111-1111-4111-8111-111111111111", 20, "invalid cursor"
+    )).rejects.toMatchObject({ status: 400, code: "invalid_page_cursor" });
+    expect(malformed).toHaveBeenCalledOnce();
+  });
+
 });

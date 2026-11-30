@@ -8,6 +8,7 @@ import { getServiceCase } from "../../backend/api/src/case-read.js";
 import { appendConsentEvent } from "../../backend/api/src/consent-write.js";
 import { deleteServiceCaseForRetention } from "../../backend/api/src/retention-deletion.js";
 import { listServiceCases } from "../../backend/api/src/case-list.js";
+import { listTenantClients } from "../../backend/api/src/client-list.js";
 import type { CreateServiceCaseInput } from "../../backend/api/src/case-contracts.js";
 
 const ownerUrl = env.COLORIST_TEST_OWNER_DATABASE_URL;
@@ -93,6 +94,22 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
     ]);
     createdCaseId = result.record?.id ?? "";
     expect(createdCaseId).toMatch(/^[0-9a-f-]{36}$/i);
+  });
+
+  it("lists only pseudonymous client summaries inside the active tenant RLS context", async () => {
+    const ownDirectory = await listTenantClients(runtimePool, "case-owner-a", tenantA, 20, null);
+    expect(ownDirectory.clients).toHaveLength(1);
+    expect(ownDirectory.clients[0]).toMatchObject({
+      clientRef: caseInput.clientRef,
+      serviceCount: 1
+    });
+    expect(ownDirectory.clients[0]?.firstRecordedAt).toBe(ownDirectory.clients[0]?.lastRecordedAt);
+    await expect(listTenantClients(runtimePool, "case-owner-a", tenantB, 20, null))
+      .resolves.toMatchObject({ clients: [], nextCursor: null });
+    await expect(listTenantClients(runtimePool, "case-revoked-a", tenantA, 20, null))
+      .resolves.toMatchObject({ clients: [], nextCursor: null });
+    await expect(listTenantClients(runtimePool, "case-viewer-a", tenantA, 20, null))
+      .resolves.toMatchObject({ clients: [{ clientRef: caseInput.clientRef, serviceCount: 1 }] });
   });
 
   it("returns the same case for an identical retry and rejects conflicting key reuse", async () => {
@@ -264,6 +281,8 @@ describe.skipIf(!integrationEnabled)("database tenant case and consent integrati
       .resolves.toBeNull();
     const history = await listServiceCases(runtimePool, "case-owner-a", tenantA, 50, null);
     expect(history.cases.some((item) => item.id === createdCaseId)).toBe(false);
+    const directoryAfterDeletion = await listTenantClients(runtimePool, "case-owner-a", tenantA, 20, null);
+    expect(directoryAfterDeletion.clients.some((item) => item.clientRef === caseInput.clientRef)).toBe(false);
 
     const counts = await ownerPool.query(
       `SELECT

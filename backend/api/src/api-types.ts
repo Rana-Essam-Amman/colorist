@@ -1,5 +1,7 @@
 import type { CaseConsentDecision, CreateServiceCaseInput, StoredServiceCase } from "./case-contracts.js";
 import type { ServiceCaseCursor } from "./case-list.js";
+import type { ClientDirectoryPage } from "./client-list.js";
+import type { ClientSummaryCursor } from "./client-cursor.js";
 import type { TenantMembership } from "./database.js";
 import type { VerifiedPrincipal } from "./auth.js";
 import type { GovernanceWriteResult, LearningDecision, TenantLearningGovernance } from "./learning-governance-contracts.js";
@@ -18,6 +20,9 @@ export interface ApiDependencies {
   listServiceCases(
     subject: string, tenantId: string, limit: number, cursor: ServiceCaseCursor | null
   ): Promise<{ cases: StoredServiceCase[]; nextCursor: string | null }>;
+  listTenantClients(
+    subject: string, tenantId: string, limit: number, cursor: ClientSummaryCursor | null
+  ): Promise<ClientDirectoryPage>;
   appendConsentEvent(
     subject: string, tenantId: string, caseId: string, decision: CaseConsentDecision,
     idempotencyKey: string, fingerprint: string, policyVersion: string
