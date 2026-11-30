@@ -2,12 +2,12 @@
 
 ## Status
 
-The independent Neon project `colorist-global-hub` is in Frankfurt. Migrations 0001–0003 are recorded as applied in the project history; migrations 0004–0007 and migration 0008 are merged to `main` but remain unapplied to the live database pending explicit operator approval. PR #55 (tenant learning governance), PR #57 (server-owned catalog stamping and professional quality review), and PR #58 (trusted learning ingestion and withdrawal) are merged. Their API routes and migration 0008 exist in source; merge does not mean live migration or deployment. The deployed Neon Function was last documented as predating these routes; its current deployment state must be re-verified before use. Learning governance, quality review, and ingestion remain default-off; required agreement/review/policy versions and catalog mappings must be configured by an operator only after separate approvals. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants are approved for production use.
+The last direct read-only live-schema inspection on 2026-11-30 (before PRs #71 and #72 merged) found only migrations 0001–0003 in `audit.schema_migrations`; migrations 0004–0009 were not recorded as applied at that time. PR #71 subsequently merged forward migration 0010, and PR #72 corrected the Neon Managed Auth JWT audience contract. These source merges do not apply migrations or deploy the Function; the live ledger and deployment must be rechecked before any operational use. PRs #55, #57, #58, #69, #71, and #72 are merged. Learning governance, quality review, and ingestion remain default-off; required agreement/review/policy versions and catalog mappings require separate operator approvals. Neon Managed Better Auth is provisioned in the separate `neon_auth` schema. No customer data or salon tenants are approved for production use.
 
 ## Trust boundaries
 
 - Browser/PWA is an untrusted client. It never receives a database URL, owner credential, server secret, or authority to approve learning.
-- Managed Better Auth issues identity tokens. The API verifies signatures and claims against JWKS before database access.
+- Managed Better Auth issues identity tokens. The API verifies EdDSA signatures and the exact issuer against JWKS, and requires `sub` and `exp`. The current Neon Managed Auth token contract does not require an `aud` claim; enforce an audience only if the configured token contract explicitly requires one.
 - The API resolves active tenant memberships server-side and sets transaction-local PostgreSQL context.
 - Operational case data remains tenant-scoped in `app`.
 - Learning contributions live in a separate schema and deliberately omit tenant, client, and employee identifiers.
@@ -27,13 +27,13 @@ The independent Neon project `colorist-global-hub` is in Frankfurt. Migrations 0
 
 ## Trusted learning ingestion boundary (merged source; not activated)
 
-Migration 0008 introduces one SECURITY DEFINER ingestion function. The API runtime receives EXECUTE on that function only; it receives no direct learning contribution or ingestion receipt table privileges. The membership resolver receives no execute grant. The function pins its search path, checks active tenant membership and transaction-local identity/tenant context, and rechecks all current evidence before writing.
+Migration 0008 introduces one SECURITY DEFINER ingestion function. Forward migrations 0009 and 0010 replace that function without rewriting earlier migrations. Migration 0009 adds a case-row `FOR KEY SHARE` lock to serialize ingestion with retention deletion; migration 0010 moves that row lock ahead of both the global governance and per-case ingestion advisory locks, preventing a deletion-first wait from holding the global lock. PR #71 adds a real multi-session regression proving the global lock remains available while ingestion waits on the case row. The API runtime receives EXECUTE on that function only; it receives no direct learning contribution or ingestion receipt table privileges. The membership resolver receives no execute grant. The function pins its search path, checks active tenant membership and transaction-local identity/tenant context, and rechecks all current evidence before writing.
 
 The endpoint accepts only tenant/case path parameters and an idempotency key. It rejects a request body. The server builds a seven-field minimized candidate from persisted case data; no client-supplied consent, jurisdiction, approval, quality review, or contribution fields are accepted. Database-side checks remain authoritative and serialize ingestion against consent/governance changes.
 
 At most one contribution is stored per case. A missing quality review is retryable without consuming a receipt only when all other evidence and source data are valid. Missing/denied/revoked/late non-quality evidence is withheld and cannot be historically backfilled. Accepted contributions are deleted transactionally when consent or governance changes invalidate them, while the restricted receipt retains minimal withdrawal metadata.
 
-Contribution IDs are independent random UUIDs; contribution timestamps are reduced to a UTC month bucket. Raw notes, photos, photo references, product codes, grams, developer labels, case/client/staff identifiers, and exact event timestamps do not enter the learning contribution. PR #58 merged the route and migration into source control. The migration has not been applied live and the API deployment has not been verified as updated. All gates remain disabled by default. No live migration, deployment, or gate activation is included. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
+Contribution IDs are independent random UUIDs; contribution timestamps are reduced to a UTC month bucket. Raw notes, photos, photo references, product codes, grams, developer labels, case/client/staff identifiers, and exact event timestamps do not enter the learning contribution. PR #58 merged the route and migration 0008; PR #69 added migration 0009; PR #71 added migration 0010 to correct lock ordering. The last live-schema snapshot predates PR #71 and found only migrations 0001–0003 recorded; migration 0010 has not been verified against the live ledger. The deployed Function must also be re-verified. All gates remain disabled by default. No live migration, deployment, or gate activation is included. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
 
 ## Identity provider
 
@@ -83,7 +83,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 
 - Production frontend trusted origin and production CORS allow-list.
 - Real-account verification of valid-token membership discovery, membership revocation, and cross-tenant denial.
-- Case persistence, consent mutation, paginated history, tenant learning governance routes, server-owned catalog stamping, and the quality-review API are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. Migrations 0004–0007 are not applied live. Trusted learning ingestion is implemented in source but remains unavailable operationally until migration 0008, API deployment, policy configuration, and all gates are separately approved and verified. Aggregate-reader access remains unimplemented.
+- Case persistence, consent mutation, paginated history, tenant learning governance routes, server-owned catalog stamping, and the quality-review API are implemented in source behind disabled-by-default gates. The updated API is not deployed and storage is not enabled. The last verified live ledger snapshot (before PRs #71/#72 merged) recorded only migrations 0001–0003. Trusted learning ingestion remains unavailable operationally until migrations 0008–0010, API deployment, policy configuration, and all gates are separately approved and verified. Aggregate-reader access remains unimplemented.
 - Formula generation, chemical execution, AI prediction, or manufacturer-rule mutation.
 - Real customer data.
 
@@ -93,7 +93,7 @@ Migration `0003_runtime_roles_and_tenant_rls.sql` introduces `colorist_api_runti
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and explicitly authorize applying migrations 0004–0007 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
+5. Review and explicitly authorize applying migrations 0004–0010 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
 6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
-7. For trusted learning ingestion, separately review and approve migration 0008, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Build aggregate-only retrieval in a separately reviewed phase.
+7. For trusted learning ingestion, separately review and approve migrations 0008–0010, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Build aggregate-only retrieval in a separately reviewed phase.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
