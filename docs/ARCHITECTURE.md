@@ -21,16 +21,16 @@
 - Vitest for unit/domain/database tests; Playwright for browser journeys.
 - Neon PostgreSQL 17 in Frankfurt with Neon Managed Auth for identity and sessions.
 - Hono API source targets a Neon Function running Node.js 24; the only recorded live Function deployment predates the current source, and its source SHA is unknown. The API source uses the restricted Colorist database runtime role.
-- GitHub Actions applies migrations to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
+- GitHub Actions applies migrations 0001–0012 to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
 
-The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, and trusted learning-ingestion path. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source.
+The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, trusted learning-ingestion path, and fixed-shape aggregate-only learning insights reader. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source or that any production feature gate is enabled.
 
 ## Live-release boundary
 
-- The last read-only live schema snapshot (2026-11-30) recorded only migrations 0001–0003; migrations 0004–0011 are not verified as applied to live Neon.
-- The recorded Function deployment is deployment ID 3, Node.js 24, created 2026-11-29. Its metadata exposes no source SHA and it predates the later case, consent, retention, learning-ingestion, client-history, and JWT changes.
-- The production frontend origin and successful real Managed Auth authorization against the current source have not been verified.
-- Case storage, learning ingestion, formula generation, chemical execution, and learning-driven technical-rule changes remain disabled or unreleased.
+- The last recorded read-only live schema snapshot (2026-11-30) recorded only migrations 0001–0003. Migrations 0004–0012 were not verified as applied in that historical snapshot; the live migration ledger must be re-read before any operational decision.
+- The recorded Function deployment is deployment ID 3, Node.js 24, created 2026-11-29. Its metadata exposes no source SHA and it predates the later case, consent, retention, learning-ingestion, client-history, aggregate-insights, and JWT changes.
+- The production frontend origin and successful real Managed Auth authorization against the current source have not been verified. The current deployment workflow still supplies a localhost CORS origin.
+- Case storage, retention deletion, learning governance, quality review, trusted learning ingestion, and aggregate insights remain server-gated and unreleased. Formula generation, chemical execution, AI prediction, and learning-driven technical-rule changes remain disabled.
 
 ## Brand boundary
 
@@ -42,10 +42,12 @@ The initial product scope is Elgon Moda&Styling 125 ml. No second brand is in sc
 
 Client identity and salon records are tenant-scoped. Authorization is enforced server-side using verified identity, tenant context, and forced PostgreSQL RLS—not only hidden UI controls. Learning contributions are a separate minimized data plane and cannot mutate manufacturer technical rules. Formula/service snapshots must retain exact catalog/rule versions where those rules are legitimately approved.
 
+The global insight reader exposes only fixed-shape descriptive cohorts from accepted contributions. It requires authenticated salon membership and a separate default-off server gate. Cohorts below 20 and outcome distributions containing rare or incomplete categories are suppressed. These controls are defense-in-depth, not a guarantee of anonymity; query differencing and broader privacy review remain release concerns.
+
 ## Remaining architecture decisions and release evidence
 
 - Obtain the current controlled Elgon chart revision, independent shade review, qualified professional technical review, and market-specific approval.
-- Verify and explicitly authorize live migrations 0004–0011, then deploy the matching Neon Function source.
+- Reconcile migrations 0004–0012 against the current live ledger; obtain explicit approval before applying any pending migration, then deploy the matching Neon Function source under separate approval.
 - Configure and verify the exact production frontend trusted origin and real Managed Auth membership/revocation behavior.
 - Complete production backup/restore, retention, export/deletion, privacy/legal, monitoring, and incident-response review.
 - Define a separately consented, privacy-reviewed learning feature schema before attempting product- or formula-specific insights; current contribution v1 supports only coarse descriptive cohorts.
