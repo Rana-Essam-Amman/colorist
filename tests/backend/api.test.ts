@@ -86,8 +86,8 @@ function createTestApi(options: {
     clients: [{
       clientRef: "client-ref-000001",
       serviceCount: 3,
-      firstServiceAt: "2026-11-20T12:00:00.000000Z",
-      lastServiceAt: "2026-11-29T12:00:00.000000Z"
+      firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+      lastRecordedAt: "2026-11-29T12:00:00.000000Z"
     }],
     nextCursor: null as string | null
   }));
@@ -1213,8 +1213,8 @@ describe("Colorist API boundary", () => {
       clients: [{
         clientRef: "client-ref-000001",
         serviceCount: 3,
-        firstServiceAt: "2026-11-20T12:00:00.000000Z",
-        lastServiceAt: "2026-11-29T12:00:00.000000Z"
+        firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+        lastRecordedAt: "2026-11-29T12:00:00.000000Z"
       }],
       nextCursor: null
     });
