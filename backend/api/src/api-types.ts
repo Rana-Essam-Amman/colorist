@@ -23,6 +23,9 @@ export interface ApiDependencies {
   listTenantClients(
     subject: string, tenantId: string, limit: number, cursor: ClientSummaryCursor | null
   ): Promise<ClientDirectoryPage>;
+  listClientServiceCases(
+    subject: string, tenantId: string, clientRef: string, limit: number, cursor: ServiceCaseCursor | null
+  ): Promise<{ cases: ServiceCaseSummary[]; nextCursor: string | null }>;
   appendConsentEvent(
     subject: string, tenantId: string, caseId: string, decision: CaseConsentDecision,
     idempotencyKey: string, fingerprint: string, policyVersion: string
