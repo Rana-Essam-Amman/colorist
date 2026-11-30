@@ -6,7 +6,7 @@ The API is a separate deployable Neon Function. It is not imported into the Vite
 
 ## Identity and request context
 
-The API verifies Managed Better Auth access tokens against the configured JWKS endpoint and exact issuer. Signature, issuer, expiration, not-before, and required subject claims are validated before any database authorization query.
+The API verifies Managed Better Auth access tokens against the configured JWKS endpoint and exact issuer. EdDSA signature, issuer, expiration, not-before (when present), and required subject claims are validated before any database authorization query. The current Neon Managed Auth contract does not require an `aud` claim; audience validation should be added only if the configured token contract explicitly requires it.
 
 The API derives principal subject, tenant ID, and tenant role from verified identity and server-side authorization. Request JSON may identify a resource, but it may never establish caller identity, tenant membership, role, consent validity, quality approval, or learning eligibility.
 
@@ -134,7 +134,7 @@ No production data endpoint is enabled by default. Source implementation and PR 
 
 ## Trusted learning ingestion status
 
-The domain-level eligibility contract and trusted ingestion route are implemented in source. The route is `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion` (not `/v1/learning/contributions:ingest`). It remains unavailable unless case storage, learning governance, professional quality review, and learning ingestion gates are all enabled with valid server-only policy versions. PR #58 and migration 0008 are merged to `main`, but migration 0008 is not approved/applied live and the deployed API must be verified before use. The browser cannot submit contribution payloads. The API runtime has no direct access to `learning.contributions` or `audit.ingestion_receipts`; it receives only EXECUTE on the constrained ingestion function. Do not broaden these grants. No learning contribution is produced until every server-side consent, jurisdiction, catalog, quality, and source-data check passes.
+The domain-level eligibility contract and trusted ingestion route are implemented in source. The route is `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion` (not `/v1/learning/contributions:ingest`). It remains unavailable unless case storage, learning governance, professional quality review, and learning ingestion gates are all enabled with valid server-only policy versions. PRs #58, #69, and #71 and migrations 0008–0010 are merged to `main`; live migration state and deployed API provenance require separate read-only verification. Migration 0010 ensures the case-row `FOR KEY SHARE` wait occurs before the global governance and per-case ingestion advisory locks. The browser cannot submit contribution payloads. The API runtime has no direct access to `learning.contributions` or `audit.ingestion_receipts`; it receives only EXECUTE on the constrained ingestion function. Do not broaden these grants. No learning contribution is produced until every server-side consent, jurisdiction, catalog, quality, and source-data check passes.
 
 
 ## Trusted learning ingestion (merged source; disabled by default)
@@ -150,4 +150,4 @@ The domain-level eligibility contract and trusted ingestion route are implemente
 - Withdrawal: later consent/governance/quality changes withdraw the contribution transactionally. A withdrawn receipt cannot be replayed into a new contribution.
 - Privacy: no case/client/staff IDs, product codes, measured grams, developer labels, free text, photos, or exact timestamps enter `learning.contributions`. Contribution IDs are random and observation/creation time is month-bucketed.
 
-This route was merged by PR #58 and is present in source control. It does not enable learning, expose raw contribution reads, or add aggregate insights. Migration 0008 has not been approved/applied live, and the deployed Neon Function must be separately verified. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
+This route was merged by PR #58 and hardened by PRs #69 and #71. It does not enable learning, expose raw contribution reads, or add aggregate insights. Migrations 0008–0010 remain subject to separate live approval and verification; the deployed Neon Function must be separately verified. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
