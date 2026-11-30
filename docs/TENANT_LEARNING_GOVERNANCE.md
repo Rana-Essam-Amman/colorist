@@ -1,6 +1,6 @@
 # Persistent Tenant Learning Governance
 
-Status: migrations 0006–0007, gated tenant governance APIs, server-owned case catalog stamping, and a gated professional quality-review route are implemented in source. PR #58 proposes migration 0008 and a default-off trusted ingestion route. No frontend controls, live migration, API deployment, jurisdiction/catalog/staff-policy approval, or learning activation is included.
+Status: migrations 0006–0009, gated tenant governance APIs, server-owned case catalog stamping, a gated professional quality-review route, and the default-off trusted ingestion route are implemented in source. PR #58 and PR #69 are merged; migration 0009 hardens retention/ingestion concurrency. No frontend controls, live migration, API deployment, jurisdiction/catalog/staff-policy approval, or learning activation is included.
 
 ## Purpose
 
@@ -87,7 +87,7 @@ Case creation now resolves each service key through the server-only `COLORIST_SE
 
 The quality-review route accepts only an exact one-field decision body and a required idempotency key. The review version is supplied by server configuration, and the migration 0007 database function remains authoritative for active membership, role, observed-outcome presence, timestamp validity, and append-only persistence. The feature gate is off by default.
 
-## Trusted learning ingestion (proposed PR #58)
+## Trusted learning ingestion (merged source; forward migration 0009)
 
 Migration 0008 and `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion` implement the next server-owned boundary. The caller supplies only the tenant/case path and an idempotency key; any request body is rejected. The API builds a minimized candidate from the stored case and current evidence, while the database function independently rechecks current consent, salon participation, jurisdiction, legal approval, staff governance, exact catalog approval, quality review, and tenant membership.
 
@@ -107,7 +107,7 @@ The ingestion route requires case storage, governance, quality-review, and inges
 
 ## Verification
 
-The CI migration suite applies migrations 0001–0008 to disposable PostgreSQL 17 and checks:
+The CI migration suite applies migrations 0001–0009 to disposable PostgreSQL 17 and checks:
 - RLS is forced with no direct policies;
 - no runtime/resolver table grants;
 - only the intended runtime function grants exist;
@@ -118,4 +118,4 @@ The CI migration suite applies migrations 0001–0008 to disposable PostgreSQL 1
 - jurisdiction remains unapproved until an operator event exists;
 - append-only enforcement and actor audit provenance.
 
-No migration is applied to the live Neon branch by this PR. No deployment or production data write is performed.
+No migration is applied to the live Neon branch by PRs #58 or #69. No deployment or production data write is performed.
