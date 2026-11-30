@@ -3,7 +3,7 @@ import type { ClientDiagnosis } from "../../src/domain/diagnosis/client-diagnosi
 import { validateServiceOutcomeDraft } from "../../src/app/service-outcome-validation.js";
 
 const completeDiagnosis: ClientDiagnosis = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   service: "fullColor",
   currentSwatchId: "chart-current",
   targetSwatchId: "chart-target",
