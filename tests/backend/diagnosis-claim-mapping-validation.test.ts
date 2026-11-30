@@ -115,6 +115,17 @@ describe("diagnosis-to-claim mapping contract", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
+  it("rejects unknown mapping properties instead of silently ignoring them", () => {
+    const result = validateDiagnosisClaimMappingRegistry(
+      { schemaVersion: 1, mappings: [proposal({ reviewerApproved: true })] },
+      evidenceRegistry,
+      scope
+    );
+
+    expect(result.status).toBe("invalid_registry");
+    expect(result.reasonCodes).toContain("invalid_mapping_shape");
+  });
+
   it("rejects malformed registry input", () => {
     const result = validateDiagnosisClaimMappingRegistry(
       { schemaVersion: 2, mappings: {} },
