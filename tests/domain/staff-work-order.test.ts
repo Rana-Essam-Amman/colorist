@@ -55,6 +55,35 @@ describe("staff work order output contract", () => {
     expect(assessStaffWorkOrder(order).status).toBe("blocked_unverified_rules");
   });
 
+  it("rejects duplicate rule decisions even when the first decision is permissive", () => {
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      ruleDecisions: [
+        { ruleId: "fixture-rule", decision: { executable: true, reason: "PROFESSIONAL_REVIEW" } },
+        { ruleId: "fixture-rule", decision: { executable: false, reason: "MARKET_NOT_APPROVED" } }
+      ]
+    };
+    const result = assessStaffWorkOrder(order);
+    expect(result.status).toBe("invalid");
+    expect(result.issues.some((issue) => issue.code === "duplicate_rule_decision_id")).toBe(true);
+    expect(result.staffCanExecute).toBe(false);
+  });
+
+  it("rejects a blank rule decision ID even when a blank source reference matches it", () => {
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      mixes: [{ ...base.mixes[0]!, sourceRuleIds: [""] }],
+      stages: [{ ...base.stages[0]!, sourceRuleIds: [""] }],
+      ruleDecisions: [{ ruleId: " ", decision: { executable: true, reason: "PROFESSIONAL_REVIEW" } }]
+    };
+    const result = assessStaffWorkOrder(order);
+    expect(result.status).toBe("invalid");
+    expect(result.issues.some((issue) => issue.code === "invalid_rule_decision_id")).toBe(true);
+    expect(result.staffCanExecute).toBe(false);
+  });
+
   it("blocks missing source rules instead of inventing a recipe", () => {
     const base = baseOrder();
     const order: StaffWorkOrder = {
