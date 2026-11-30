@@ -77,8 +77,8 @@ export default function ClientDirectoryView({
         <div><span className="eyebrow">مرجع الزبون المستعار</span><h3>{client.clientRef}</h3></div>
         <dl>
           <div><dt>عدد الخدمات</dt><dd>{client.serviceCount}</dd></div>
-          <div><dt>أول خدمة</dt><dd>{formatDate(client.firstServiceAt)}</dd></div>
-          <div><dt>آخر خدمة</dt><dd>{formatDate(client.lastServiceAt)}</dd></div>
+          <div><dt>أول سجل</dt><dd>{formatDate(client.firstRecordedAt)}</dd></div>
+          <div><dt>آخر سجل</dt><dd>{formatDate(client.lastRecordedAt)}</dd></div>
         </dl>
       </article>)}</div>
       {page.nextCursor && <button className="primary-button history-more" disabled={loadingMore} onClick={() => void loadMore()}>
