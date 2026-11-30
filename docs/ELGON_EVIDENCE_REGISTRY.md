@@ -1,0 +1,79 @@
+# Elgon evidence registry — engineering contract
+
+Status: foundation only; no chemical rule is executable.
+
+## Purpose
+
+This registry separates what an AI model said from what a primary source establishes. It is the evidence layer for the Elgon-first Colorist intelligence system. It does not calculate, recommend, or authorize a client formula.
+
+## Evidence entities
+
+- **Report**: an immutable artifact from Gemini, Grok, DeepSeek, Meta AI, or another reviewer. Preserve model, report title/version, receipt time, and SHA-256. A report is an assertion source, not a manufacturer source.
+- **Source**: the actual document/page/artifact behind a claim. Record publisher, source type, product line, market, revision, retrieval time, artifact hash, authority, and verification state.
+- **Claim**: one atomic statement with normalized meaning, units, product/market/hair-zone scope, source links, report assertions, and independent verification dimensions.
+- **Conflict**: two or more claims that cannot safely be treated as equivalent. Conflicts remain visible until resolved by a traceable primary source or revision decision.
+
+## Required separation of verification dimensions
+
+Do not collapse these into one confidence score:
+
+1. Authority: manufacturer, regulator, official education, secondary, model-only, or unknown.
+2. Freshness: identified current revision, historical, unknown, or conflicting.
+3. Market applicability: established, not established, not applicable, or conflicting.
+4. Exactness: exact match, partial match, inferred, not checked, or conflicting.
+5. Professional review: reviewed, not reviewed, or rejected.
+
+A high-authority old document is not automatically current. A current manufacturer page does not automatically supersede an older chart unless supersession/applicability is established. Italy evidence is not automatically Jordan evidence.
+
+## Source and report independence
+
+- A model report may cite or reuse the same Elgon PDF as another model. Those are multiple interpretations of one source, not independent manufacturer corroboration.
+- Record the cited source and whether the report reused it.
+- Model consensus, majority voting, averaging, or confidence language cannot approve a ratio, dose, timing, oxidant, safety instruction, or product compatibility.
+- General scientific literature may explain mechanisms. It cannot supply Elgon-specific ratios, grams, volumes, timing, or compatibility.
+
+## Non-executable invariant
+
+Every claim in this registry must have `executionStatus: not_executable`. Promotion into executable rules is a separate, reviewed change requiring:
+
+- exact primary manufacturer evidence and page/section locator;
+- confirmed product line, market, and revision applicability;
+- qualified professional review;
+- independent regression tests and conflict checks;
+- a separately versioned rule-set release and explicit release approval.
+
+The schema deliberately has no field that lets an AI report approve itself or turn a claim into an executable rule.
+
+## Initial known source records
+
+The current repository audit identifies the supplied 12-page Italy Moda&Styling PDF by SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`. Its embedded metadata date is not a controlled publisher revision. The catalog has 101 printed labels, classified as 95 shade entries and six auxiliary color-product labels; reconciliation with the manufacturer's declared nuance count remains unresolved. The 81-cell Oxi-Cream selector transcription was compared with this supplied artifact, but remains unapproved for formula execution.
+
+The four research reports are known to exist (Gemini, Grok, DeepSeek, Meta AI). Do not fabricate report hashes, page locators, exact quotations, or atomized claims from summaries. Ingest their original artifacts and compute hashes before populating report records.
+
+## Initial conflict topics to preserve
+
+- Printed label count versus declared nuance count.
+- Natural-level / desired-lift selector interpretation and product-line scope.
+- White-hair coverage grid, including its blank cell.
+- Numbered neutralisation scale versus named corrector products.
+- Corrector percentage basis versus intensifier gram additions.
+- Whether corrector additions alter developer quantity calculations.
+- R/S/D meanings and their exact procedural scope.
+- Product timings and developer compatibility by product line.
+- Italy documentation applicability to Jordan and current product revision.
+
+These are conflict topics, not conclusions. Do not invent resolutions.
+
+## Acceptance checks for future implementation
+
+- Schema rejects a claim with any execution status other than `not_executable`.
+- Model-only claims cannot be marked manufacturer-confirmed without a linked manufacturer primary source and an independent review record.
+- Unknown revision or market applicability cannot satisfy an executable-rule promotion gate.
+- Same-source reuse is not counted as independent corroboration.
+- Conflicting numeric claims block the affected recommendation; they are never averaged.
+- Missing source locators, missing units, or ambiguous product-line scope keep a claim unverified.
+- Outcome observations remain observational data and cannot mutate this registry or the rule-set.
+
+## Out of scope
+
+No live database migration, Neon write, production deployment, AI provider/model integration, formula calculation, formula execution, customer data, or feature activation is included in this foundation.
