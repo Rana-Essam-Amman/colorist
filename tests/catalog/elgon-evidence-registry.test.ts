@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import evidenceSchema from "../../schemas/elgon-evidence-registry.schema.json" with { type: "json" };
+import initialRegistry from "../../data/elgon/evidence/initial-registry.json" with { type: "json" };
 
 describe("Elgon evidence registry contract", () => {
   it("keeps every evidence claim explicitly non-executable", () => {
@@ -64,6 +65,37 @@ describe("Elgon evidence registry contract", () => {
         }
       }
     }]);
+  });
+
+  it("keeps all seeded claims non-executable and source-located", () => {
+    const sourceIds = new Set(initialRegistry.sources.map((source) => source.sourceId));
+    expect(initialRegistry.claims).toHaveLength(14);
+    expect(initialRegistry.claims.every((claim) => claim.executionStatus === "not_executable")).toBe(true);
+    expect(initialRegistry.claims.every((claim) =>
+      claim.supportingSourceIds.every((sourceId) => sourceIds.has(sourceId)) &&
+      claim.sourceLocators.every((locator) => sourceIds.has(locator.sourceId))
+    )).toBe(true);
+  });
+
+  it("preserves unresolved source conflicts instead of averaging them", () => {
+    const claimIds = new Set(initialRegistry.claims.map((claim) => claim.claimId));
+    expect(initialRegistry.conflicts).toHaveLength(2);
+    expect(initialRegistry.conflicts.every((conflict) =>
+      conflict.status === "unresolved" &&
+      conflict.claimIds.every((claimId) => claimIds.has(claimId)) &&
+      conflict.resolutionPolicy === "no_averaging_no_majority_vote_no_formula_execution"
+    )).toBe(true);
+  });
+
+  it("preserves the missing 0–40% natural-base cell and the intensifier overlap", () => {
+    const greyBand = initialRegistry.claims.find((claim) => claim.claimId === "CLM-MODA-GREY-0-40");
+    const intensifierRows = initialRegistry.claims.filter((claim) =>
+      claim.claimId === "CLM-MODA-INTENSIFIER-RANGE-7-4" ||
+      claim.claimId === "CLM-MODA-INTENSIFIER-DEPTH-5"
+    );
+    expect(greyBand?.reportedValue).toMatchObject({ naturalBase: null, targetShade: "1/4" });
+    expect(intensifierRows).toHaveLength(2);
+    expect(intensifierRows.every((claim) => claim.verification.exactnessStatus === "conflicting")).toBe(true);
   });
 
 });
