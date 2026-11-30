@@ -15,9 +15,9 @@ Read-only inspection on 2026-11-30 established:
 - GitHub `main` source SHA: `c3c04f6142bb7eb94d9a202dae6fe47b20a2329d`.
 - Neon active `coloristapi` deployment: deployment ID `3`, status `completed`, created `2026-11-29T13:19:05Z`, runtime `nodejs24`.
 - PR #58, which introduced trusted learning ingestion in source, merged at `2026-11-29T23:15:12Z`. The active deployment predates that merge; therefore it must not be treated as containing the PR #58 ingestion route.
-- The live `audit.schema_migrations` ledger contains only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0008` are not recorded as applied.
+- At the time of that read-only inspection, the live `audit.schema_migrations` ledger contained only `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls`. Migrations `0004–0008` were not recorded as applied; migration 0009 had not yet been introduced into source.
 - The Neon Function environment metadata lists `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`; no application feature-gate or policy-version variables are listed.
-- The live database contains the base tables created by migration 0001. Their presence does not prove that migrations 0004–0008 have been applied: those later migrations add idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, and trusted-ingestion functions/triggers.
+- The live database contains the base tables created by migration 0001. Their presence does not prove that later migrations have been applied. Source now contains migrations 0004–0009: idempotency/write-policy hardening, retention controls, governance records/functions, evidence controls, trusted-ingestion functions/triggers, and the forward retention/ingestion serialization fix. The last live ledger snapshot predates migration 0009 and must be rechecked before any operational change.
 
 This snapshot is evidence about the state observed at that time, not a permanent assertion. Re-run the read-only checks and replace this section after any approved migration or deployment. Do not infer a deployed source SHA from a deployment ID; the Neon deployment metadata inspected here does not expose one.
 
@@ -44,7 +44,7 @@ The current deployment workflow sets `COLORIST_ALLOWED_ORIGINS=http://localhost:
 
 Do not treat a source merge, a green CI run, or a deployment confirmation as approval to apply live migrations or enable product capabilities.
 
-1. Review migrations `0004–0008` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
+1. Review migrations `0004–0009` and their rollback/recovery implications against the current live schema. The complete ordered migration set must first pass the disposable PostgreSQL 17 CI suite.
 2. Obtain explicit operator approval for the exact migration set and target project/branch. Apply only the approved migrations, then verify the migration ledger, function privileges, RLS policies, and expected triggers/functions using read-only checks.
 3. Obtain separate explicit deployment approval. Run **Actions → Deploy Neon Function → Run workflow** on `main`, and set the confirmation input to true. The workflow builds with Node.js 22 and deploys the Neon Function using the `nodejs24` runtime to the pinned Neon project and branch.
 4. Record the deployed function ID, deployment ID, creation time, invocation URL, environment-variable names (never values), and the exact source SHA selected for the workflow.
