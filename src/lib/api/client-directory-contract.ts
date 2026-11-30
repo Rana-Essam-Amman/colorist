@@ -3,8 +3,8 @@ import { ApiClientError } from "./api-client-error.js";
 export interface ClientSummary {
   clientRef: string;
   serviceCount: number;
-  firstServiceAt: string;
-  lastServiceAt: string;
+  firstRecordedAt: string;
+  lastRecordedAt: string;
 }
 
 export interface ClientDirectoryPage {
@@ -29,17 +29,17 @@ export function parseClientDirectoryPage(value: unknown): ClientDirectoryPage {
     if (typeof client.clientRef !== "string" ||
         !/^[A-Za-z0-9._:-]{8,120}$/.test(client.clientRef) ||
         typeof client.serviceCount !== "number" || !Number.isInteger(client.serviceCount) ||
-        client.serviceCount < 1 || typeof client.firstServiceAt !== "string" ||
-        !Number.isFinite(Date.parse(client.firstServiceAt)) ||
-        typeof client.lastServiceAt !== "string" || !Number.isFinite(Date.parse(client.lastServiceAt)) ||
-        Date.parse(client.firstServiceAt) > Date.parse(client.lastServiceAt)) {
+        client.serviceCount < 1 || typeof client.firstRecordedAt !== "string" ||
+        !Number.isFinite(Date.parse(client.firstRecordedAt)) ||
+        typeof client.lastRecordedAt !== "string" || !Number.isFinite(Date.parse(client.lastRecordedAt)) ||
+        Date.parse(client.firstRecordedAt) > Date.parse(client.lastRecordedAt)) {
       throw new ApiClientError("Invalid API response", 502, "invalid_response");
     }
     return {
       clientRef: client.clientRef,
       serviceCount: client.serviceCount,
-      firstServiceAt: client.firstServiceAt,
-      lastServiceAt: client.lastServiceAt
+      firstRecordedAt: client.firstRecordedAt,
+      lastRecordedAt: client.lastRecordedAt
     };
   });
   return { clients, nextCursor: payload.nextCursor };
