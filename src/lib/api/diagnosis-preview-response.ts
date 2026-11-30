@@ -8,10 +8,21 @@ const actions: readonly DiagnosisPreviewAction[] = ["stop_service", "complete_di
 const evidenceStatuses = ["unavailable", "mapping_confirmation_required", "product_line_not_supported", "registry_invalid", "no_applicable_claims", "claims_blocked", "conflict_detected", "scope_verified"];
 
 function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolution"] {
-  if (!isRecord(value) || typeof value.status !== "string" || !evidenceStatuses.includes(value.status) ||
-      !(value.market === null || (typeof value.market === "string" && /^[A-Z]{2}$/.test(value.market))) ||
-      !(value.productLine === null || typeof value.productLine === "string") ||
-      !(value.mappingBasis === null || ["manufacturer_confirmation", "regulatory_confirmation", "project_owner_attestation"].includes(String(value.mappingBasis))) ||
+  if (!isRecord(value)) throw new Error("Invalid diagnosis evidence readiness");
+
+  const market = value.market;
+  const productLine = value.productLine;
+  const mappingBasis = value.mappingBasis;
+  const validMappingBasis =
+    mappingBasis === null ||
+    mappingBasis === "manufacturer_confirmation" ||
+    mappingBasis === "regulatory_confirmation" ||
+    mappingBasis === "project_owner_attestation";
+
+  if (typeof value.status !== "string" || !evidenceStatuses.includes(value.status) ||
+      !(market === null || (typeof market === "string" && /^[A-Z]{2}$/.test(market))) ||
+      !(productLine === null || typeof productLine === "string") ||
+      !validMappingBasis ||
       !isCount(value.evaluatedClaimCount) || !isCount(value.verifiedClaimCount) ||
       !isCount(value.blockedClaimCount) || !isCount(value.reviewerIdentityUnverifiedCount) ||
       value.verifiedClaimCount + value.blockedClaimCount !== value.evaluatedClaimCount ||
@@ -21,7 +32,7 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
     throw new Error("Invalid diagnosis evidence readiness");
   }
   return {
-    status: value.status, market: value.market, productLine: value.productLine, mappingBasis: value.mappingBasis,
+    status: value.status, market, productLine, mappingBasis,
     evaluatedClaimCount: value.evaluatedClaimCount, verifiedClaimCount: value.verifiedClaimCount,
     blockedClaimCount: value.blockedClaimCount, reviewerIdentityUnverifiedCount: value.reviewerIdentityUnverifiedCount,
     diagnosisClaimMapping: "not_configured", formulaGenerationAllowed: false, chemicalExecutionAllowed: false
