@@ -17,7 +17,7 @@ INSERT INTO app.evidence_reviewer_credentials (
 ) VALUES
   ('81000000-0000-4000-8000-000000000001', 'reviewer:qualified-001',
    'qualified_colorist', 'National Colorist Registry', 'credential:qualified-001',
-   ARRAY['IT','JO'], ARRAY['Moda&Styling'], statement_timestamp() - interval '1 year', statement_timestamp() + interval '1 year'),
+   ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp() - interval '1 year', statement_timestamp() + interval '1 year'),
   ('81000000-0000-4000-8000-000000000002', 'reviewer:revoked-001',
    'qualified_colorist', 'National Colorist Registry', 'credential:revoked-001',
    ARRAY['IT'], ARRAY['Moda&Styling'], statement_timestamp() - interval '1 year', statement_timestamp() + interval '1 year'),
