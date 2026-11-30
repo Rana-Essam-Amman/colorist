@@ -25,6 +25,8 @@ export function registerLearningInsightRoutes(
       return context.json({
         evidenceType: "descriptive_only",
         minimumCohortSize: 20,
+        qualityStatus: "accepted_contributions_only",
+        uncertainty: "not_estimated_in_v1",
         limitations: [
           "Observed associations are not causal proof or manufacturer instructions.",
           "Rare outcome categories are suppressed; cohort thresholds do not guarantee anonymity.",

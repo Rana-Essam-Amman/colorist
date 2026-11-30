@@ -107,11 +107,11 @@ For every tenant-scoped read/write:
 
 The migration separates read policies from insert policies. Only active `owner`, `admin`, `colorist`, and `assistant` memberships may create cases, append consent events, or write audit events. `viewer` remains read-only. Database grants remain append-only for ordinary operations: no direct UPDATE or DELETE is granted to the API runtime. Retention deletion is limited to the single reviewed SECURITY DEFINER function; the runtime cannot issue table DELETE statements.
 
-## Planned endpoints (not implemented)
+## Aggregate insight endpoint (implemented in source; disabled by default)
 
 | Method | Path | Purpose | Gate |
 |---|---|---|---|
-| GET | `/v1/learning/insights` | Aggregate-only descriptive insights | Minimum cohort, suppression, separate reader role |
+| GET | `/v1/learning/insights` | Fixed-shape aggregate-only descriptive insights; requires verified identity and active salon membership | `COLORIST_LEARNING_INSIGHTS_ENABLED=true`; source minimum cohort 20 and per-category suppression; no query filters or contribution-level reads |
 
 Trusted learning ingestion is implemented in source at `POST /v1/tenants/{tenantId}/cases/{caseId}/learning-ingestion`; see the status and contract below. It is not a planned endpoint.
 

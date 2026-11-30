@@ -67,7 +67,9 @@ describe("aggregate-only learning insights API", () => {
     const response = await app.request("/v1/learning/insights", { headers: { Authorization: "Bearer valid" } });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      evidenceType: "descriptive_only", minimumCohortSize: 20, insights: [insight]
+      evidenceType: "descriptive_only", minimumCohortSize: 20,
+      qualityStatus: "accepted_contributions_only", uncertainty: "not_estimated_in_v1",
+      insights: [insight]
     });
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(readGlobalLearningInsights).toHaveBeenCalledOnce();
