@@ -85,6 +85,7 @@ export function registerDiagnosisDecisionRoutes(
       return context.json({
         assessmentDate: asOfDate,
         evidenceResolution,
+        diagnosisClaimMapping,
         decision,
         persisted: false,
         formulaGenerationAllowed: false,
