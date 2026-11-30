@@ -8,8 +8,8 @@ const lastSeenAt = "2026-11-29T12:00:00.123456Z";
 const row = {
   clientRef: "client-ref-000001",
   serviceCount: 3,
-  firstServiceAt: "2026-11-20T12:00:00.000000Z",
-  lastServiceAt: lastSeenAt,
+  firstRecordedAt: "2026-11-20T12:00:00.000000Z",
+  lastRecordedAt: lastSeenAt,
   lastSeenCursor: lastSeenAt
 };
 
@@ -27,8 +27,8 @@ describe("tenant pseudonymous client directory", () => {
     expect(result.clients).toEqual([{
       clientRef: row.clientRef,
       serviceCount: 3,
-      firstServiceAt: row.firstServiceAt,
-      lastServiceAt: row.lastServiceAt
+      firstRecordedAt: row.firstRecordedAt,
+      lastRecordedAt: row.lastRecordedAt
     }]);
     expect(result.nextCursor).toBe(
       Buffer.from(`${lastSeenAt}|${row.clientRef}`).toString("base64url")
