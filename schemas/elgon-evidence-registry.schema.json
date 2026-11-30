@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.invalid/schemas/elgon-evidence-registry.schema.json",
+  "title": "Colorist Elgon evidence registry",
+  "description": "Non-executable evidence ledger. Claims are research records, never formula rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registryVersion",
+    "createdAt",
+    "reports",
+    "sources",
+    "claims",
+    "conflicts"
+  ],
+  "properties": {
+    "registryVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/report"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conflict"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportId",
+        "model",
+        "reportTitle",
+        "reportVersion",
+        "receivedAt",
+        "artifactSha256",
+        "ingestionStatus"
+      ],
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "pattern": "^RPT-[A-Z0-9-]+$"
+        },
+        "model": {
+          "enum": [
+            "Gemini",
+            "Grok",
+            "DeepSeek",
+            "Meta AI",
+            "Claude",
+            "ChatGPT",
+            "Perplexity",
+            "Other"
+          ]
+        },
+        "reportTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "artifactSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "promptSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingestionStatus": {
+          "enum": [
+            "received",
+            "parsed",
+            "claims_extracted",
+            "reviewed",
+            "rejected"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "sourceType",
+        "publisher",
+        "title",
+        "authorityClass",
+        "marketApplicability",
+        "revisionStatus",
+        "retrievedAt",
+        "verificationStatus"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "pattern": "^SRC-[A-Z0-9-]+$"
+        },
+        "sourceType": {
+          "enum": [
+            "manufacturer_document",
+            "manufacturer_product_page",
+            "regulatory_primary",
+            "official_education",
+            "official_distributor",
+            "retailer",
+            "peer_reviewed_science",
+            "professional_secondary",
+            "ai_report",
+            "other"
+          ]
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "artifactSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pageCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "productLine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketApplicability": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 8
+          }
+        },
+        "sourceDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revisionLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisionStatus": {
+          "enum": [
+            "identified",
+            "unknown",
+            "superseded",
+            "conflicting"
+          ]
+        },
+        "authorityClass": {
+          "enum": [
+            "manufacturer_primary",
+            "regulatory_primary",
+            "official_education",
+            "official_distributor",
+            "retailer",
+            "peer_reviewed_science",
+            "professional_secondary",
+            "model_synthesis",
+            "unknown"
+          ]
+        },
+        "verificationStatus": {
+          "enum": [
+            "unverified",
+            "artifact_verified",
+            "content_verified",
+            "independently_reviewed"
+          ]
+        },
+        "supersedesSourceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimId",
+        "topic",
+        "claimKind",
+        "normalizedStatement",
+        "scope",
+        "reportAssertions",
+        "supportingSourceIds",
+        "contradictingSourceIds",
+        "verification",
+        "executionStatus"
+      ],
+      "properties": {
+        "claimId": {
+          "type": "string",
+          "pattern": "^CLM-[A-Z0-9-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimKind": {
+          "enum": [
+            "catalog_identity",
+            "mixing_ratio",
+            "developer_strength",
+            "developer_quantity",
+            "corrector_mapping",
+            "corrector_dose",
+            "processing_time",
+            "grey_coverage",
+            "application_method",
+            "hair_diagnosis",
+            "safety",
+            "compatibility",
+            "market_applicability",
+            "general_science",
+            "other"
+          ]
+        },
+        "normalizedStatement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportedValue": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "integer",
+            "boolean",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "brand",
+            "productLine",
+            "market"
+          ],
+          "properties": {
+            "brand": {
+              "type": "string",
+              "const": "Elgon"
+            },
+            "productLine": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "market": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "shadeOrProductCodes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "hairCondition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "applicationZone": {
+              "enum": [
+                "roots",
+                "mid_lengths",
+                "ends",
+                "all_zones",
+                "not_applicable",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "reportAssertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reportAssertion"
+          }
+        },
+        "supportingSourceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          }
+        },
+        "contradictingSourceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claimStatus",
+            "authorityStatus",
+            "freshnessStatus",
+            "marketStatus",
+            "exactnessStatus",
+            "professionalStatus"
+          ],
+          "properties": {
+            "claimStatus": {
+              "enum": [
+                "research_candidate",
+                "source_verified",
+                "professional_reviewed",
+                "manufacturer_confirmed",
+                "rejected",
+                "superseded"
+              ]
+            },
+            "authorityStatus": {
+              "enum": [
+                "manufacturer_primary",
+                "regulatory_primary",
+                "secondary_only",
+                "model_only",
+                "unknown"
+              ]
+            },
+            "freshnessStatus": {
+              "enum": [
+                "current_revision",
+                "historical_revision",
+                "unknown",
+                "conflicting"
+              ]
+            },
+            "marketStatus": {
+              "enum": [
+                "applicable",
+                "not_applicable",
+                "not_established",
+                "conflicting"
+              ]
+            },
+            "exactnessStatus": {
+              "enum": [
+                "exact_text_match",
+                "partial_match",
+                "inferred",
+                "not_checked",
+                "conflicting"
+              ]
+            },
+            "professionalStatus": {
+              "enum": [
+                "not_reviewed",
+                "reviewed",
+                "rejected"
+              ]
+            }
+          }
+        },
+        "executionStatus": {
+          "const": "not_executable"
+        },
+        "reviewNotes": {
+          "type": "string"
+        }
+      }
+    },
+    "reportAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportId",
+        "assertionText",
+        "sourceIndependence"
+      ],
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "pattern": "^RPT-[A-Z0-9-]+$"
+        },
+        "assertionText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pageOrSection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceIndependence": {
+          "enum": [
+            "independent_primary_source",
+            "same_source_reused",
+            "model_synthesis_only",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflictId",
+        "topic",
+        "claimIds",
+        "status",
+        "resolutionPolicy"
+      ],
+      "properties": {
+        "conflictId": {
+          "type": "string",
+          "pattern": "^CNF-[A-Z0-9-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^CLM-[A-Z0-9-]+$"
+          }
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved_by_primary_source",
+            "resolved_by_revision",
+            "unresolved",
+            "closed_not_applicable"
+          ]
+        },
+        "resolutionPolicy": {
+          "const": "no_averaging_no_majority_vote_no_formula_execution"
+        },
+        "resolutionSourceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          }
+        },
+        "decisionRecord": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
