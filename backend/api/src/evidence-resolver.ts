@@ -108,7 +108,8 @@ export function resolveEvidenceClaim(
     source.authorityClass === "manufacturer_primary" &&
     (source.sourceType === "manufacturer_document" ||
       source.sourceType === "manufacturer_product_page") &&
-    source.verificationStatus !== "unverified"
+    (source.verificationStatus === "content_verified" ||
+      source.verificationStatus === "independently_reviewed")
   );
   if (!hasManufacturerSource ||
       claim.verification.authorityStatus !== "manufacturer_primary" ||
@@ -128,7 +129,7 @@ export function resolveEvidenceClaim(
     return result(registry.registryVersion, claimId, "PROFESSIONAL_REVIEW_REQUIRED",
       ["approved_professional_review_missing"], claim.supportingSourceIds);
   }
-  if (!hasApprovedReview(registry.reviewRecords, claim, "manufacturer_confirmation",
+  if (!hasApprovedEvidenceReview(registry.reviewRecords, claim, "manufacturer_confirmation",
     "manufacturer_representative", context.asOfDateTime)) {
     return result(registry.registryVersion, claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
       ["traceable_manufacturer_confirmation_missing"], claim.supportingSourceIds);
