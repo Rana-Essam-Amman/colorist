@@ -103,3 +103,8 @@ jobs:
           COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
           COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
         run: node backend/db/tests/learning_ingestion_concurrency.mjs
+      - name: Verify retention deletion and learning ingestion concurrency
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
+        run: node backend/db/tests/retention_ingestion_concurrency.mjs
