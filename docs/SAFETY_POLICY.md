@@ -17,6 +17,8 @@ The system must not produce a lift/correction formula when required history is u
 - Do not conflate allergy alert testing with a strand test.
 - Present the manufacturer's current test instructions and timing verbatim or as a faithful, sourced summary.
 - Require explicit recording of completion and result; never default a test to passed.
+- Record the exact tested product, test date, current product/market instruction reference, and an explicit professional attestation that the instructions and observation period were completed.
+- Treat that attestation as user-entered evidence, not independent manufacturer verification or permission to execute a formula.
 - A negative test does not guarantee absence of a future reaction.
 
 ## Formula transparency
