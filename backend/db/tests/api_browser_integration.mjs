@@ -12,7 +12,7 @@ if (!ownerUrl || !apiUrl) {
   throw new Error("Disposable owner and restricted API database URLs are required");
 }
 
-const tenantId = "93939393-9393-4393-8393-939393939393";
+const tenantId = "11111111-1111-4111-8111-111111111111";
 const subject = "colorist-ci-browser-integration";
 const ownerPool = new Pool({ connectionString: ownerUrl, max: 1 });
 let jwksServer;
