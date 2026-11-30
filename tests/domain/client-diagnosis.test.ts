@@ -15,7 +15,7 @@ const completeDiagnosis = (): ClientDiagnosis => ({
   },
   chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
   strandTest: "passed",
-  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
+  allergyAlertTest: { status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04", testedProductRef: "fixture product reference", instructionSourceRef: "fixture product-market instruction reference", instructionsFollowed: true },
   scalpAssessment: "normal",
   assessmentLighting: "standardized",
   notes: ""
@@ -58,6 +58,7 @@ describe("client diagnosis assessment", () => {
     diagnosis.allergyAlertTest = {
       status: "notDone",
       performedAt: null,
+      observationCompletedAt: null,
       testedProductRef: null,
       instructionSourceRef: null,
       instructionsFollowed: false
@@ -73,6 +74,7 @@ describe("client diagnosis assessment", () => {
     diagnosis.allergyAlertTest = {
       status: "noReaction",
       performedAt: "2026-02-31",
+      observationCompletedAt: "2026-06-03",
       testedProductRef: "",
       instructionSourceRef: "",
       instructionsFollowed: false
