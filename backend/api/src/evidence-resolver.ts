@@ -1,9 +1,10 @@
 import evidenceRegistry from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
-import { hasApprovedEvidenceReview } from "./evidence-review-validation.js";
+import { findApprovedEvidenceReview } from "./evidence-review-validation.js";
 import {
   isTrustedEvidenceRegistry,
   type EvidenceClaim,
   type EvidenceRegistry,
+  type EvidenceReview,
   type EvidenceSource
 } from "./evidence-registry-validation.js";
 
@@ -16,12 +17,21 @@ export type EvidenceResolutionStatus =
   | "EVIDENCE_INCOMPLETE"
   | "MANUFACTURER_CONFIRMATION_REQUIRED"
   | "PROFESSIONAL_REVIEW_REQUIRED"
+  | "REVIEWER_IDENTITY_UNVERIFIED"
   | "VERIFIED_FOR_SCOPE";
 
 export interface EvidenceResolutionContext {
   market: string;
   productLine: string;
   asOfDateTime: string;
+}
+
+export interface EvidenceResolverDependencies {
+  verifyReviewerCredential(
+    review: EvidenceReview,
+    claim: EvidenceClaim,
+    context: EvidenceResolutionContext
+  ): Promise<boolean>;
 }
 
 export interface EvidenceResolution {
@@ -60,11 +70,12 @@ function result(
   };
 }
 
-export function resolveEvidenceClaim(
+export async function resolveEvidenceClaim(
   claimId: string,
   context: EvidenceResolutionContext,
+  dependencies: EvidenceResolverDependencies,
   registry: EvidenceRegistry = evidenceRegistry
-): EvidenceResolution {
+): Promise<EvidenceResolution> {
   if (!validTimestamp(context.asOfDateTime) || !context.market.trim() ||
       !context.productLine.trim() || !isTrustedEvidenceRegistry(registry)) {
     return result(registry.registryVersion, claimId, "INVALID_REGISTRY", ["invalid_context_or_registry"]);
@@ -82,7 +93,7 @@ export function resolveEvidenceClaim(
     conflict.claimIds.includes(claimId) &&
     (conflict.status === "open" || conflict.status === "unresolved")
   );
-  if (openConflicts.length > 0) {
+  if (openConflicts.length > 0 || claim.contradictingSourceIds.length > 0) {
     return result(registry.registryVersion, claimId, "CONFLICT", ["unresolved_source_conflict"],
       claim.supportingSourceIds, openConflicts.map((conflict) => conflict.conflictId));
   }
@@ -124,15 +135,29 @@ export function resolveEvidenceClaim(
       ["manufacturer_source_or_current_revision_not_confirmed"], claim.supportingSourceIds);
   }
 
-  if (claim.verification.professionalStatus !== "reviewed" ||
-      !hasApprovedEvidenceReview(registry.reviewRecords, claim, "professional_review", "qualified_colorist", context.asOfDateTime)) {
+  const professionalReview = findApprovedEvidenceReview(
+    registry.reviewRecords, claim, "professional_review", "qualified_colorist", context.asOfDateTime
+  );
+  if (claim.verification.professionalStatus !== "reviewed" || !professionalReview) {
     return result(registry.registryVersion, claimId, "PROFESSIONAL_REVIEW_REQUIRED",
       ["approved_professional_review_missing"], claim.supportingSourceIds);
   }
-  if (!hasApprovedEvidenceReview(registry.reviewRecords, claim, "manufacturer_confirmation",
-    "manufacturer_representative", context.asOfDateTime)) {
+
+  const manufacturerReview = findApprovedEvidenceReview(
+    registry.reviewRecords, claim, "manufacturer_confirmation", "manufacturer_representative", context.asOfDateTime
+  );
+  if (!manufacturerReview) {
     return result(registry.registryVersion, claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
       ["traceable_manufacturer_confirmation_missing"], claim.supportingSourceIds);
+  }
+
+  const reviewersVerified = await Promise.all([
+    dependencies.verifyReviewerCredential(professionalReview, claim, context),
+    dependencies.verifyReviewerCredential(manufacturerReview, claim, context)
+  ]);
+  if (reviewersVerified.some((verified) => !verified)) {
+    return result(registry.registryVersion, claimId, "REVIEWER_IDENTITY_UNVERIFIED",
+      ["reviewer_identity_or_qualification_not_verified"], claim.supportingSourceIds);
   }
 
   return result(registry.registryVersion, claimId, "VERIFIED_FOR_SCOPE", ["all_evidence_gates_satisfied"],
