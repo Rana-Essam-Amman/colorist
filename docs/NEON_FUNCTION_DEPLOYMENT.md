@@ -40,6 +40,19 @@ Neon Managed Better Auth injects `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL` i
 
 The current deployment workflow sets `COLORIST_ALLOWED_ORIGINS=http://localhost:5173`. This is for controlled local integration only. Replace it with the exact production frontend origin before enabling browser access from a deployed frontend. Do not use wildcard origins.
 
+## Public Function exposure and traffic protection
+
+A Neon Function's native invocation URL is public and remains reachable even when a custom domain or Worker is added. JWT authentication rejects unauthorized application work, but the request still reaches Function compute. CORS is not authentication.
+
+Neon's documented default account-wide concurrency cap is 100 simultaneous invocations; excess requests receive 429 with `Retry-After`. This is not a per-client quota or DDoS protection. Neon documents no customer-configurable Function WAF, native-URL disable switch, or Function ingress IP allowlist.
+
+Before increasing public traffic, record an explicit traffic-protection decision:
+- Apply request quotas only after verifying the principal; use a shared store if quotas must span Function isolates. Do not use module-scope counters or caller-supplied identity/IP headers.
+- An edge proxy can rate-limit traffic sent through its hostname, but it does not make the native Neon URL unreachable. Do not claim that a Worker alone prevents direct-to-native invocation floods.
+- If the product requires hard ingress shielding against direct native-URL abuse, keep the Function non-public to browsers and select an API hosting topology with enforceable ingress controls before release.
+
+This is a production release gate, not permission to add a paid service or change the current API topology.
+
 ## Approved deployment sequence
 
 Do not treat a source merge, a green CI run, or a deployment confirmation as approval to apply live migrations or enable product capabilities.
