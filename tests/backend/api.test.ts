@@ -4,6 +4,7 @@ import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } fr
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
+import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -118,6 +119,9 @@ function createTestApi(options: {
   const recordTenantLearningJurisdiction = vi.fn(async (): Promise<GovernanceWriteResult> => "created");
   const recordCaseLearningQualityReview = vi.fn(async (): Promise<LearningQualityReviewResult> => "created");
   const ingestServiceCase = vi.fn(async (): Promise<LearningIngestionResult> => "accepted");
+  const createFormulaRequest = vi.fn(async (): Promise<FormulaRequestCreateResult> => ({ kind: "conflict", request: null }));
+  const getPendingFormulaRequest = vi.fn(async () => null);
+  const recordFormulaRequestOutcome = vi.fn(async (): Promise<FormulaRequestOutcomeStatus> => "not_found");
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -138,6 +142,12 @@ function createTestApi(options: {
     recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview,
     ingestServiceCase,
+    createFormulaRequest,
+    getPendingFormulaRequest,
+    recordFormulaRequestOutcome,
+    formulaRequestsEnabled: false,
+    formulaCatalogVersion: null,
+    formulaRuleSetVersion: null,
     learningIngestionEnabled: options.learningIngestionEnabled ?? false,
     learningIngestionPolicyVersion: options.learningIngestionPolicyVersion ?? null,
     serviceCatalogVersions: options.serviceCatalogVersions === undefined
@@ -203,6 +213,12 @@ describe("Colorist API boundary", () => {
       recordTenantLearningJurisdiction: async () => "not_found",
       recordCaseLearningQualityReview: async () => "not_found",
       ingestServiceCase: async () => "not_found",
+      createFormulaRequest: async () => ({ kind: "conflict", request: null }),
+      getPendingFormulaRequest: async () => null,
+      recordFormulaRequestOutcome: async () => "not_found",
+      formulaRequestsEnabled: false,
+      formulaCatalogVersion: null,
+      formulaRuleSetVersion: null,
       learningIngestionEnabled: false,
       learningIngestionPolicyVersion: null,
       serviceCatalogVersions: {},
