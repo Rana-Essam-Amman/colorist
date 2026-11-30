@@ -80,7 +80,10 @@
       "const": 101
     },
     "countReconciliationStatus": {
-      "const": "unresolved"
+      "enum": [
+        "unresolved",
+        "reconciled"
+      ]
     },
     "entries": {
       "type": "array",
