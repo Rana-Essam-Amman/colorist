@@ -61,6 +61,14 @@ The four research reports are known to exist (Gemini, Grok, DeepSeek, Meta AI). 
 - This supports only those statements at the product-page level. It does not resolve the detailed 12-page chart transcription, corrector dose/mapping, grey-coverage grid, R/S/D procedures, per-cell developer selection, timing details, current controlled chart revision, or Jordan market applicability.
 - Record this as a manufacturer product-page source with retrieval date 2026-11-30, but revision status remains unknown unless the publisher identifies a controlled revision.
 
+## Seeded source-backed claim inventory
+
+`data/elgon/evidence/initial-registry.json` currently contains 14 atomic claims from the supplied chart and the official Elgon product page. Each claim has a page/section locator, explicit market/product-line scope, independent verification dimensions, and `executionStatus: not_executable`. The seed includes the three white-hair bands, the corrector percentage scale, the three intensifier rows, application timing/mix labels, Ultra Blonde row, and R/S/D legend. It intentionally does not populate the 81 selector cells as executable rules.
+
+Two conflicts are recorded: the manufacturer's 101-nuance statement versus the 101 printed labels classified as 95 shades plus six auxiliary labels; and the overlap between the intensifier 7–4 range and the separate depth-5 row. The 0–40% grey-grid natural-base cell is retained as null rather than guessed.
+
+The four AI research reports (Gemini, Grok, DeepSeek, Meta AI) remain identified research inputs, but their original report artifacts were not returned by the Library search in this turn. No hashes, quotations, page locators, or synthetic report records have been fabricated. Their exact artifacts must be attached or located before report-level assertions are ingested.
+
 ## Initial conflict topics to preserve
 
 - Printed label count versus declared nuance count.
