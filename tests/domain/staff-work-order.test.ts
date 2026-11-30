@@ -70,6 +70,20 @@ describe("staff work order output contract", () => {
     expect(result.staffCanExecute).toBe(false);
   });
 
+  it("rejects a blank rule decision ID even when a blank source reference matches it", () => {
+    const base = baseOrder();
+    const order: StaffWorkOrder = {
+      ...base,
+      mixes: [{ ...base.mixes[0]!, sourceRuleIds: [""] }],
+      stages: [{ ...base.stages[0]!, sourceRuleIds: [""] }],
+      ruleDecisions: [{ ruleId: " ", decision: { executable: true, reason: "PROFESSIONAL_REVIEW" } }]
+    };
+    const result = assessStaffWorkOrder(order);
+    expect(result.status).toBe("invalid");
+    expect(result.issues.some((issue) => issue.code === "invalid_rule_decision_id")).toBe(true);
+    expect(result.staffCanExecute).toBe(false);
+  });
+
   it("blocks missing source rules instead of inventing a recipe", () => {
     const base = baseOrder();
     const order: StaffWorkOrder = {
