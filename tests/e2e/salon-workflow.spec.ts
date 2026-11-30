@@ -149,7 +149,7 @@ test("salon journey: diagnosis, save, client directory, history and on-demand de
   await expect(page.getByText("تم حفظ سجل الخدمة في مساحة الصالون")).toBeVisible();
 
   await page.getByRole("button", { name: "الزبائن" }).click();
-  await expect(page.getByText("مرجع الزبون المستعار")).toBeVisible();
+  await expect(page.locator(".client-directory-card .eyebrow")).toHaveText("مرجع الزبون المستعار");
   await page.getByRole("button", { name: "عرض سجل الخدمات" }).click();
   await expect(page.getByRole("heading", { name: "سجل هذا الملف" })).toBeVisible();
   await page.getByRole("button", { name: "عرض تفاصيل الخدمة" }).click();
