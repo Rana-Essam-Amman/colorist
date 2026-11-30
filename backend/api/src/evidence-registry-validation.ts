@@ -22,7 +22,7 @@ export interface EvidenceReport {
 export type EvidenceSource = Omit<SeedSource,
   "revisionLabel" | "revisionStatus" | "marketApplicability" | "supersedesSourceIds"> & {
   revisionLabel: string | null;
-  revisionStatus: "identified" | "unknown" | "superseded" | "conflicting";
+  revisionStatus: string;
   marketApplicability: string[];
   supersedesSourceIds: string[];
 };
@@ -60,6 +60,7 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   const claims = new Set(claimIds);
   const reviews = new Set(reviewIds);
   const reports = new Set(reportIds);
+  const validRevisionStatuses: readonly string[] = ["identified", "unknown", "superseded", "conflicting"];
   return registry.sources.every((source) =>
     source.marketApplicability.length > 0 &&
     uniqueIds(source.marketApplicability) &&
@@ -71,7 +72,7 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
       "professional_secondary", "ai_report", "other"].includes(source.sourceType) &&
     ["unverified", "artifact_verified", "content_verified", "independently_reviewed"]
       .includes(source.verificationStatus) &&
-    ["identified", "unknown", "superseded", "conflicting"].includes(source.revisionStatus) &&
+    validRevisionStatuses.includes(source.revisionStatus) &&
     ["manufacturer_primary", "regulatory_primary", "official_education", "official_distributor",
       "retailer", "peer_reviewed_science", "professional_secondary", "model_synthesis", "unknown"]
       .includes(source.authorityClass)
