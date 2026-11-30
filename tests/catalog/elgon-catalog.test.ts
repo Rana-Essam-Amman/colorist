@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 
-const printedShadeCodes = [
+const printedCatalogCodes = [
   "1", "3", "4", "5", "6", "7", "8", "9", "10",
   "5/00", "6/00", "7/00", "8/00", "9/00", "10/00",
   "5/1", "6/1", "7/1", "8/1", "9/1", "8/17", "9/17", "10/17",
@@ -21,28 +21,38 @@ const printedShadeCodes = [
 ];
 
 describe("Elgon Moda&Styling Italy visual catalog inventory", () => {
-  it("contains exactly the 101 visually transcribed chart entries", () => {
-    expect(catalog.shades).toHaveLength(101);
-    expect(catalog.declaredShadeCount).toBe(101);
+  it("preserves all 101 printed catalog labels without claiming count reconciliation", () => {
+    expect(catalog.entries).toHaveLength(101);
+    expect(catalog.manufacturerDeclaredNuanceCount).toBe(101);
+    expect(catalog.countReconciliationStatus).toBe("unresolved");
   });
 
-  it("matches every printed shade and corrector label in chart order", () => {
-    expect(catalog.shades.map((shade) => shade.code)).toEqual(printedShadeCodes);
+  it("classifies the six labels in the printed correctors section separately", () => {
+    const shades = catalog.entries.filter((entry) => entry.entryType === "shade");
+    const auxiliary = catalog.entries.filter((entry) => entry.entryType === "auxiliary_color_product");
+    expect(shades).toHaveLength(95);
+    expect(auxiliary.map((entry) => entry.code)).toEqual([
+      "0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"
+    ]);
+  });
+
+  it("matches every printed catalog label in chart order", () => {
+    expect(catalog.entries.map((entry) => entry.code)).toEqual(printedCatalogCodes);
   });
 
   it("preserves source provenance and a locator for every entry", () => {
     expect(catalog.source.sha256).toBe("c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e");
     expect(catalog.source.revisionStatus).toBe("unknown");
-    expect(catalog.shades.every((shade) => shade.sourceLocator.trim().length > 0)).toBe(true);
+    expect(catalog.entries.every((entry) => entry.sourceLocator.trim().length > 0)).toBe(true);
   });
 
   it("preserves unique printed labels", () => {
-    const codes = catalog.shades.map((shade) => shade.code);
+    const codes = catalog.entries.map((entry) => entry.code);
     expect(new Set(codes).size).toBe(codes.length);
   });
 
   it("keeps every imported entry out of executable verification state", () => {
     expect(catalog.verificationStatus).toBe("in_review");
-    expect(catalog.shades.every((shade) => shade.verificationStatus === "visually_checked")).toBe(true);
+    expect(catalog.entries.every((entry) => entry.verificationStatus === "visually_checked")).toBe(true);
   });
 });
