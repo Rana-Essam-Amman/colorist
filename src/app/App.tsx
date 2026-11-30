@@ -40,8 +40,8 @@ function HomeView({
     </section>
     <div className="section-heading"><div><span className="eyebrow">نظرة عامة</span><h3>لوحة اليوم</h3></div><span className="date-chip">مساحة تجريبية · لا توجد بيانات زبائن بعد</span></div>
     <div className="metric-grid">
-      <article className="metric-card"><span className="metric-icon sand">♙</span><strong>—</strong><span>ملفات الزبائن</span><small>تظهر بعد إعداد مساحة البيانات</small></article>
-      <article className="metric-card"><span className="metric-icon green">✳</span><strong>—</strong><span>خدمات هذا الأسبوع</span><small>سجل الخدمات قيد البناء</small></article>
+      <article className="metric-card"><span className="metric-icon sand">♙</span><strong>—</strong><span>ملفات الزبائن</span><small>تظهر بعد اعتماد تشغيل سجل الصالون</small></article>
+      <article className="metric-card"><span className="metric-icon green">✳</span><strong>—</strong><span>خدمات هذا الأسبوع</span><small>الحفظ الدائم مغلق حالياً بقرار أمان</small></article>
       <article className="metric-card"><span className="metric-icon rose">◉</span><strong>—</strong><span>نتائج موثّقة</span><small>بانتظار أول نتيجة فعلية</small></article>
     </div>
     <div className="content-grid">
@@ -70,7 +70,7 @@ function LearningView() {
     <p className="intro-copy">سيحتفظ النظام، بعد اعتماد البنية الآمنة للبيانات، بأربع طبقات منفصلة حتى لا تختلط التوقعات بما حدث فعلاً.</p>
     <div className="learning-stages">{stages.map(([number,title,detail])=><article key={number}><span>{number}</span><div><h3>{title}</h3><p>{detail}</p></div></article>)}</div>
     <div className="learning-rule"><strong>حدود التعلّم</strong><p>يمكن للنظام اكتشاف الأنماط وعرض عدد الحالات ودرجة الثقة والقيود. لا يمكنه تعديل نسب الخلط أو المصححات أو قوة الأكسجين أو زمن المعالجة أو قواعد السلامة. أي تغيير فني يحتاج مصدراً رسمياً ومراجعة مختصة واختبارات وموافقة إصدار صريحة.</p></div>
-    <div className="privacy-line">الخصوصية أولاً: الصور واستخدام البيانات لتحسين المنتج يحتاجان موافقة مستقلة وصريحة. لا توجد حالياً قاعدة بيانات متصلة ولا تُحفظ بيانات زبائن في هذا الإصدار.</div>
+    <div className="privacy-line">الخصوصية أولاً: الصور واستخدام البيانات لتحسين المنتج يحتاجان موافقة مستقلة وصريحة. تسجيل الدخول والتحقق من عضوية الصالون مرتبطان بالخادم؛ لكن حفظ سجلات الصالون ما زال مغلقاً افتراضياً، ولا تُحفظ بيانات زبائن في هذا الإصدار.</div>
   </section>;
 }
 
