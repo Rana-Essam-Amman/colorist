@@ -63,7 +63,7 @@ The four research reports are known to exist (Gemini, Grok, DeepSeek, Meta AI). 
 
 ## Seeded source-backed claim inventory
 
-`data/elgon/evidence/initial-registry.json` currently contains 14 atomic claims from the supplied chart and the official Elgon product page. Each claim has a page/section locator, explicit market/product-line scope, independent verification dimensions, and `executionStatus: not_executable`. The seed includes the three white-hair bands, the corrector percentage scale, the three intensifier rows, application timing/mix labels, Ultra Blonde row, and R/S/D legend. It intentionally does not populate the 81 selector cells as executable rules.
+`data/elgon/evidence/initial-registry.json` currently contains 15 atomic claims from the supplied chart and the official Elgon product page. Each claim has a page/section locator, explicit market/product-line scope, independent verification dimensions, and `executionStatus: not_executable`. The seed includes the three white-hair bands, the corrector percentage scale, the three intensifier rows, application timing/mix labels, Ultra Blonde row, R/S/D legend, and the 9×9 Oxi-Cream selector matrix structure. It intentionally does not populate the 81 selector intersections as executable rules.
 
 Two conflicts are recorded: the manufacturer's 101-nuance statement versus the 101 printed labels classified as 95 shades plus six auxiliary labels; and the overlap between the intensifier 7–4 range and the separate depth-5 row. The 0–40% grey-grid natural-base cell is retained as null rather than guessed.
 
