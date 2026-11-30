@@ -2,15 +2,13 @@ import { useState } from "react";
 import ConsultationView, { createEmptyDiagnosis } from "./ConsultationView.js";
 import ServiceOutcomeView from "./ServiceOutcomeView.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import { createOpaqueClientReferenceerence } from "../domain/clients/client-reference.js";
 import ServiceHistoryView from "./ServiceHistoryView.js";
 import ClientDirectoryView from "./ClientDirectoryView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
-function createOpaqueClientRef(): string {
-  return `client-${crypto.randomUUID()}`;
-}
 
 type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
@@ -89,7 +87,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
   const [diagnosisLocked, setDiagnosisLocked] = useState(false);
   const [diagnosis, setDiagnosis] = useState<ClientDiagnosis>(createEmptyDiagnosis);
   const [diagnosisId, setDiagnosisId] = useState(() => crypto.randomUUID());
-  const [clientRef, setClientRef] = useState(createOpaqueClientRef);
+  const [clientRef, setClientRef] = useState(createOpaqueClientReference);
   const resetDiagnosis = () => {
     if (diagnosisLocked) return;
     setDiagnosisLocked(false);
@@ -108,7 +106,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         {user.memberships.length > 1 && <label className="tenant-switcher"><span>الصالون</span><select aria-label="اختيار الصالون" value={tenant.tenantId} disabled={diagnosisLocked} onChange={(event) => {
           setDiagnosis(createEmptyDiagnosis());
           setDiagnosisId(crypto.randomUUID());
-          setClientRef(createOpaqueClientRef());
+          setClientRef(createOpaqueClientReference());
           setDiagnosisLocked(false);
           setActive("home");
           onTenantChange(event.target.value);
@@ -119,7 +117,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         {active === "home" && <HomeView onNavigate={setActive} onStartNewConsultation={() => {
           if (diagnosisLocked) return;
           resetDiagnosis();
-          setClientRef(createOpaqueClientRef());
+          setClientRef(createOpaqueClientReference());
           setActive("consultation");
         }} />}
         {active === "learning" && <LearningView />}
