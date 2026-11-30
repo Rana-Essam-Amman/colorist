@@ -75,6 +75,11 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --command "CREATE ROLE colorist_api_login LOGIN NOINHERIT NOBYPASSRLS PASSWORD 'ci-only-colorist-runtime-password'; GRANT colorist_api_runtime TO colorist_api_login;"
+      - name: Exercise concurrent retention deletion with independent sessions
+        env:
+          COLORIST_TEST_OWNER_DATABASE_URL: postgres://postgres:postgres@localhost:5432/colorist_test
+          COLORIST_API_DATABASE_URL: postgres://colorist_api_login:ci-only-colorist-runtime-password@localhost:5432/colorist_test
+        run: node backend/db/tests/retention_concurrency.mjs
       - name: Build deployable Neon Function bundle
         run: npm run api:build
       - name: Publish deployable Neon Function bundle
