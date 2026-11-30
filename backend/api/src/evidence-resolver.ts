@@ -38,8 +38,9 @@ function uniqueIds(values: readonly string[]): boolean {
 }
 
 function validDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    !Number.isNaN(Date.parse(`${value}T00:00:00.000Z`));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function validateRegistry(registry: EvidenceRegistry): boolean {
@@ -89,6 +90,7 @@ function hasApprovedReview(
 }
 
 function result(
+  registryVersion: string,
   claimId: string,
   status: EvidenceResolutionStatus,
   reasonCodes: string[],
@@ -96,7 +98,7 @@ function result(
   conflictIds: string[] = []
 ): EvidenceResolution {
   return {
-    registryVersion: evidenceRegistry.registryVersion,
+    registryVersion,
     claimId,
     status,
     reasonCodes,
@@ -114,15 +116,15 @@ export function resolveEvidenceClaim(
 ): EvidenceResolution {
   if (!validDate(context.asOfDate) || !context.market.trim() || !context.productLine.trim() ||
       !validateRegistry(registry)) {
-    return result(claimId, "INVALID_REGISTRY", ["invalid_context_or_registry"]);
+    return result(registry.registryVersion, claimId, "INVALID_REGISTRY", ["invalid_context_or_registry"]);
   }
 
   const claim = registry.claims.find((item) => item.claimId === claimId);
-  if (!claim) return result(claimId, "NOT_FOUND", ["claim_not_registered"]);
+  if (!claim) return result(registry.registryVersion, claimId, "NOT_FOUND", ["claim_not_registered"]);
 
   if (claim.verification.claimStatus === "rejected" ||
       claim.verification.claimStatus === "superseded") {
-    return result(claimId, "REJECTED", ["claim_rejected_or_superseded"], claim.supportingSourceIds);
+    return result(registry.registryVersion, claimId, "REJECTED", ["claim_rejected_or_superseded"], claim.supportingSourceIds);
   }
 
   const openConflicts = registry.conflicts.filter((conflict) =>
@@ -130,26 +132,27 @@ export function resolveEvidenceClaim(
     (conflict.status === "open" || conflict.status === "unresolved")
   );
   if (openConflicts.length > 0) {
-    return result(claimId, "CONFLICT", ["unresolved_source_conflict"],
+    return result(registry.registryVersion, claimId, "CONFLICT", ["unresolved_source_conflict"],
       claim.supportingSourceIds, openConflicts.map((conflict) => conflict.conflictId));
   }
 
   if (claim.scope.productLine !== context.productLine || claim.scope.market !== context.market) {
-    return result(claimId, "NOT_APPLICABLE", ["claim_scope_mismatch"], claim.supportingSourceIds);
+    return result(registry.registryVersion, claimId, "NOT_APPLICABLE", ["claim_scope_mismatch"], claim.supportingSourceIds);
   }
 
-  const sources = claim.supportingSourceIds.map((sourceId) =>
-    registry.sources.find((source) => source.sourceId === sourceId)
-  );
-  if (sources.some((source) => source === undefined)) {
-    return result(claimId, "EVIDENCE_INCOMPLETE", ["supporting_source_missing"]);
+  const resolvedSources: EvidenceSource[] = [];
+  for (const sourceId of claim.supportingSourceIds) {
+    const source = registry.sources.find((item) => item.sourceId === sourceId);
+    if (!source) {
+      return result(registry.registryVersion, claimId, "EVIDENCE_INCOMPLETE", ["supporting_source_missing"]);
+    }
+    resolvedSources.push(source);
   }
-  const resolvedSources = sources as EvidenceSource[];
   if (resolvedSources.some((source) =>
     source.productLine !== null && source.productLine !== context.productLine ||
     !source.marketApplicability.includes(context.market)
   )) {
-    return result(claimId, "NOT_APPLICABLE", ["source_scope_mismatch"], claim.supportingSourceIds);
+    return result(registry.registryVersion, claimId, "NOT_APPLICABLE", ["source_scope_mismatch"], claim.supportingSourceIds);
   }
 
   const hasManufacturerSource = resolvedSources.some((source) =>
@@ -167,22 +170,22 @@ export function resolveEvidenceClaim(
       resolvedSources.some((source) =>
         source.revisionStatus !== "identified" || !source.revisionLabel?.trim()
       )) {
-    return result(claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
+    return result(registry.registryVersion, claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
       ["manufacturer_source_or_current_revision_not_confirmed"], claim.supportingSourceIds);
   }
 
   if (claim.verification.professionalStatus !== "reviewed" ||
       !hasApprovedReview(registry.reviewRecords, claim, "professional_review", "qualified_colorist", context.asOfDate)) {
-    return result(claimId, "PROFESSIONAL_REVIEW_REQUIRED",
+    return result(registry.registryVersion, claimId, "PROFESSIONAL_REVIEW_REQUIRED",
       ["approved_professional_review_missing"], claim.supportingSourceIds);
   }
 
   if (!hasApprovedReview(registry.reviewRecords, claim, "manufacturer_confirmation",
     "manufacturer_representative", context.asOfDate)) {
-    return result(claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
+    return result(registry.registryVersion, claimId, "MANUFACTURER_CONFIRMATION_REQUIRED",
       ["traceable_manufacturer_confirmation_missing"], claim.supportingSourceIds);
   }
 
-  return result(claimId, "VERIFIED_FOR_SCOPE", ["all_evidence_gates_satisfied"],
+  return result(registry.registryVersion, claimId, "VERIFIED_FOR_SCOPE", ["all_evidence_gates_satisfied"],
     claim.supportingSourceIds);
 }
