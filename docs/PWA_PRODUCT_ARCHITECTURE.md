@@ -1,7 +1,8 @@
 # PWA product architecture — first release
 
-Status: approved product direction; implementation plan  
-Decision date: 2026-11-28
+**Status:** Approved product direction; PWA and authenticated workspace implemented in source  
+**Decision date:** 2026-11-28  
+**Last reconciled:** 2026-11-30
 
 ## Product decision
 
@@ -11,7 +12,7 @@ The first client is an installable, responsive Progressive Web App (PWA), not a 
 
 - Arabic is the default language and every screen is RTL-aware.
 - Mobile-first layouts must remain usable on tablets and desktop.
-- Installability: web app manifest, app icons, standalone display mode, theme colors, and an install-help experience.
+- Installability uses the Vite PWA plugin to generate a web app manifest, icons, standalone display mode, theme colors, and application-shell precache.
 - Accessible controls, readable type, large touch targets, keyboard support, and clear validation.
 - Staff workflow is optimized for fast salon use: client → diagnosis → service/goal → feasibility → staged plan → review → staff work order → outcome capture.
 - Formula/work-order screens must show each zone and stage separately, with exact ingredient mass, developer strength/quantity, mixing ratio, application order, timing and source provenance only when the relevant technical rule is approved.
@@ -19,11 +20,17 @@ The first client is an installable, responsive Progressive Web App (PWA), not a 
 
 ## Offline and data safety boundary
 
-- The service worker may cache the static application shell and versioned non-sensitive public assets.
+- The service worker precaches the static application shell and versioned non-sensitive build assets only.
 - Do not cache client profiles, consultation notes, photos, formula records, authentication responses, or outcome data in the service worker.
 - Do not silently persist sensitive drafts to browser storage. Offline capture of client/formula information requires a separate security, consent, encryption, retention, and conflict-resolution design.
-- Show a clear online/offline state and prevent actions that require server validation while offline.
+- Actions requiring server validation must remain unavailable while offline.
 - PWA installation is not equivalent to native application security; enforce authorization and tenant isolation server-side.
+
+## Current implementation boundary
+
+The source includes authenticated sign-in, server-side membership verification, tenant selection, consultation diagnosis, service-outcome capture, pseudonymous client directory, and client-scoped service history. Backend source capabilities are tested against disposable PostgreSQL in CI. The current live Neon Function deployment predates those later changes, and production case persistence has not been enabled or verified; treat it as closed until the matching release is deployed and checked. Do not describe the PWA as production-ready for real salon records.
+
+The evidence-gated formula engine, staff chemical execution, global aggregate insights, and settings/export/deletion user experience are not complete production features. Formula generation and chemical execution remain disabled.
 
 ## Proposed screen map
 
@@ -42,10 +49,10 @@ The first client is an installable, responsive Progressive Web App (PWA), not a 
 ## Technical direction
 
 - React + TypeScript + Vite, preserving the existing domain-first TypeScript modules.
-- PWA support through a maintained Vite-compatible plugin, selected and pinned during implementation.
+- PWA support is implemented with the pinned `vite-plugin-pwa` dependency and Vite-generated manifest.
+- Neon PostgreSQL 17 + Neon Managed Auth + Hono on a Node.js 24 Neon Function is the selected backend architecture.
 - Keep UI, domain rules, data access, and brand adapters separated.
-- No backend or database is authorized by this decision. Select and provision one only after a separate privacy, security, region, cost, and tenant-isolation review.
-- Build and CI must validate TypeScript, unit tests, PWA manifest/assets, and production build output.
+- CI verifies the source build and disposable-database integration; it does not establish production deployment or live database readiness.
 
 ## Release gates
 

@@ -1,54 +1,52 @@
-# Architecture Decision Record — Initial Direction
+# Architecture decision record — implemented baseline
 
-Status: Proposed baseline (implementation decisions remain reviewable).
+**Status:** Implemented source baseline; production release remains separately gated  
+**Last reconciled:** 2026-11-30
 
 ## Principles
+
 - Domain-first, brand-isolated design.
-- Pure deterministic formula calculations separated from UI and persistence.
+- Deterministic formula calculations stay separate from UI and persistence.
 - Safety policy can block or require review; it must never silently downgrade a warning.
-- Every technical rule has provenance, version, effective date, and review status.
-- Persist formula inputs and outputs as immutable service snapshots for auditability.
+- Every technical rule has provenance, version, effective date, market applicability, and review status.
+- Persist service artifacts as versioned snapshots for auditability.
 - No secrets in source control; environment configuration is validated at startup.
 - Prefer free/open tooling initially, but never trade data security or correctness for a free tier.
 
-## Initial stack
-- TypeScript + React + Vite for the web client.
-- TypeScript domain packages for catalog, formula math, safety policy, and brand adapters.
-- Vitest for unit/integration tests; Playwright for critical end-to-end journeys.
-- Supabase/PostgreSQL for authentication and salon/client/service records, subject to a separate project and security review.
-- GitHub Actions for CI.
-- Deployment provider selected after build-size, security, privacy, and free-tier constraints are verified.
+## Implemented stack
 
-## Suggested repository shape
-```
-apps/
-  web/
-packages/
-  domain/
-  brand-elgon/
-  formula-engine/
-  safety-engine/
-  shared/
-docs/
-  decisions/
-  sources/
-  PRODUCT_VISION.md
-  ARCHITECTURE.md
-  ELGON_ACCEPTANCE.md
-  SAFETY_POLICY.md
-tests/
-  fixtures/
-  integration/
-```
+- React 19 + TypeScript + Vite for the Arabic-first responsive PWA.
+- `vite-plugin-pwa` generates the installable manifest and static application-shell precache.
+- Domain-first TypeScript modules for diagnosis, service workflow, outcome capture, brand/catalog evidence, and safety contracts.
+- Vitest for unit/domain/database tests; Playwright for browser journeys.
+- Neon PostgreSQL 17 in Frankfurt with Neon Managed Auth for identity and sessions.
+- Hono API source targets a Neon Function running Node.js 24; the only recorded live Function deployment predates the current source, and its source SHA is unknown. The API source uses the restricted Colorist database runtime role.
+- GitHub Actions applies migrations to disposable PostgreSQL and verifies database, API runtime, browser integration, typecheck, and production build.
+
+The source repository contains the authenticated tenant workspace, salon-case API, pseudonymous client directory/history, consent and retention boundaries, and trusted learning-ingestion path. CI verifies these against disposable PostgreSQL and synthetic identities. This does **not** prove that the current live Neon Function is running the latest source.
+
+## Live-release boundary
+
+- The last read-only live schema snapshot (2026-11-30) recorded only migrations 0001–0003; migrations 0004–0011 are not verified as applied to live Neon.
+- The recorded Function deployment is deployment ID 3, Node.js 24, created 2026-11-29. Its metadata exposes no source SHA and it predates the later case, consent, retention, learning-ingestion, client-history, and JWT changes.
+- The production frontend origin and successful real Managed Auth authorization against the current source have not been verified.
+- Case storage, learning ingestion, formula generation, chemical execution, and learning-driven technical-rule changes remain disabled or unreleased.
 
 ## Brand boundary
-A brand adapter owns its catalog, supported product lines, mixing rules, oxidant compatibility, timing rules, and source references. The generic engine may execute a normalized, validated rule contract; it must not infer one brand's rules from another.
+
+A brand adapter owns its catalog, supported product lines, technical rules, oxidant compatibility, timing rules, and source references. The generic engine may execute only a normalized, validated rule contract; it must not infer one brand's rules from another.
+
+The initial product scope is Elgon Moda&Styling 125 ml. No second brand is in scope until the Elgon acceptance gates are met.
 
 ## Data boundary
-Client identity and salon records are tenant-scoped. Authorization must be enforced server-side using database policies, not only hidden UI controls. Formula snapshots record the exact catalog/rule version used.
 
-## Decisions still required
-- Confirm the Elgon market/region and exact catalog revision.
-- Confirm whether the first client is a responsive web app or installable PWA.
-- Confirm retention, export, and deletion policy for salon/client records.
-- Select Supabase region and project only after the user approves the separate Colorist project.
+Client identity and salon records are tenant-scoped. Authorization is enforced server-side using verified identity, tenant context, and forced PostgreSQL RLS—not only hidden UI controls. Learning contributions are a separate minimized data plane and cannot mutate manufacturer technical rules. Formula/service snapshots must retain exact catalog/rule versions where those rules are legitimately approved.
+
+## Remaining architecture decisions and release evidence
+
+- Obtain the current controlled Elgon chart revision, independent shade review, qualified professional technical review, and market-specific approval.
+- Verify and explicitly authorize live migrations 0004–0011, then deploy the matching Neon Function source.
+- Configure and verify the exact production frontend trusted origin and real Managed Auth membership/revocation behavior.
+- Complete production backup/restore, retention, export/deletion, privacy/legal, monitoring, and incident-response review.
+- Define a separately consented, privacy-reviewed learning feature schema before attempting product- or formula-specific insights; current contribution v1 supports only coarse descriptive cohorts.
+- Select and verify the frontend hosting target and production rollout process. No production deployment is implied by CI success.
