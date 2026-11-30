@@ -20,7 +20,7 @@ describe("tenant-scoped client service history", () => {
       policy_version: "test-v1", decided_at: createdAt
     };
     const query = vi.fn(async (sql: string, _values?: unknown[]) => {
-      if (sql.includes("FROM app.service_cases")) return { rows: [row, { ...row, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }] };
+      if (sql.includes("FROM app.service_cases")) return { rows: [row, { ...row, id: "00000000-0000-4000-8000-000000000001" }] };
       if (sql.includes("FROM app.case_consent_events")) return { rows: [consent] };
       return { rows: [] };
     });
