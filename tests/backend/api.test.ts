@@ -1372,7 +1372,7 @@ describe("trusted diagnosis decision API boundary", () => {
     const response = await app.request(request({ diagnosis }));
     expect(response.status).toBe(200);
     const result = await response.json();
-    expect(result.assessmentDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+    expect(result.assessmentDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(result.evidenceResolution).toBe("unavailable");
     expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
     expect(result.decision.formulaGenerationAllowed).toBe(false);
