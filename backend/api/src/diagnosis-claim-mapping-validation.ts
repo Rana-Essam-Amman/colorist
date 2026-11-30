@@ -1,7 +1,7 @@
 import { SERVICE_TYPES } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
 import type { EvidenceRegistry } from "./evidence-registry-validation.js";
 import {
-  diagnosisFieldPaths,
+  isDiagnosisFieldPath,
   type DiagnosisClaimMappingValidation
 } from "./diagnosis-claim-mapping-contracts.js";
 
@@ -13,6 +13,11 @@ function isUniqueStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string") &&
     new Set(value).size === value.length;
 }
+
+const mappingKeys = new Set([
+  "mappingId", "brand", "market", "productLine", "serviceType",
+  "requiredDiagnosisFields", "requiredClaimIds", "status", "reviewStatus", "executionStatus"
+]);
 
 function invalid(reasonCodes: string[], mappingCount = 0): DiagnosisClaimMappingValidation {
   return {
@@ -56,6 +61,11 @@ export function validateDiagnosisClaimMappingRegistry(
       reasons.push("mapping_not_object");
       continue;
     }
+    if (Object.keys(raw).some((key) => !mappingKeys.has(key)) ||
+        [...mappingKeys].some((key) => !Object.hasOwn(raw, key))) {
+      reasons.push("invalid_mapping_shape");
+      continue;
+    }
     const {
       mappingId, brand, market, productLine, serviceType,
       requiredDiagnosisFields, requiredClaimIds, status, reviewStatus, executionStatus
@@ -74,7 +84,7 @@ export function validateDiagnosisClaimMappingRegistry(
     }
 
     if (!isUniqueStringArray(requiredDiagnosisFields) || requiredDiagnosisFields.length === 0 ||
-        !requiredDiagnosisFields.every((field) => diagnosisFieldPaths.has(field))) {
+        !requiredDiagnosisFields.every(isDiagnosisFieldPath)) {
       reasons.push("invalid_required_diagnosis_fields");
     }
 
