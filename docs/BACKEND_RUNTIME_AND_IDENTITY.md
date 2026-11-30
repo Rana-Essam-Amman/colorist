@@ -1,76 +1,114 @@
 # Colorist identity and API runtime
 
-**Status:** Backend foundation and guarded deployment workflow deployed; live API smoke checks passing  
-**Date:** 2026-11-29
+**Status:** Authenticated frontend and tenant-scoped API workflows are implemented in source; production runtime remains behind release gates.  
+**Last reconciled:** 2026-11-30
 
-## Provider decisions
+## Provider and architecture decisions
 
-- **Database:** the independent Neon project `colorist-global-hub`, PostgreSQL 17, Frankfurt (`aws-eu-central-1`).
-- **Identity:** Neon Managed Better Auth using the Better Auth provider, provisioned on the Colorist main branch in the separate `neon_auth` schema.
-- **API runtime:** Neon Functions, Node.js 24, with Hono and a PostgreSQL connection pool.
-- **Database access:** a dedicated server-only login role that may assume the existing `colorist_api_runtime` capability role. The API must never use the automatically injected owner `DATABASE_URL`.
-- **Frontend:** React/Vite remains a separate client. It will obtain a short-lived access token from Managed Better Auth and send it as a Bearer token to the API.
+- **Database:** the separate Neon project `colorist-global-hub`, PostgreSQL 17, Frankfurt (`aws-eu-central-1`).
+- **Identity:** Neon Managed Better Auth using the Better Auth provider in the separate `neon_auth` schema.
+- **API runtime:** Neon Functions, Node.js 24, Hono, and a PostgreSQL connection pool.
+- **Database access:** a server-only restricted `colorist_api_login` credential that may assume `colorist_api_runtime`. The API must never use the platform-injected owner `DATABASE_URL`.
+- **Frontend:** React/Vite obtains a short-lived access token through the managed-auth provider and sends it as a Bearer token to the separate API.
 
-Neon currently documents Managed Better Auth and Neon Functions free allowances separately. Limits can change; this is a prototype/pilot budget, not an uptime or production-capacity guarantee.
+Neon free allowances and platform limits can change. They are not an uptime, throughput, or production-capacity guarantee.
 
-## Provisioned identity settings
+## Identity-provider configuration recorded in the project
 
-- Provider: `better_auth`.
-- Schema: `neon_auth`.
-- Email/password authentication: enabled.
-- Email verification: required; OTP verification on sign-up and sign-in.
-- Session revocation on password reset: enabled.
-- New-user registration: currently enabled for controlled testing. An authenticated user receives no salon access until an operator creates an active `app.tenant_memberships` row.
-- Email sender: Neon shared sender, currently `auth@mail.myneon.app`.
-- Localhost origins: allowed for development.
-- Production trusted origins: not configured yet; must be added only after the production frontend domain is selected.
-- No Google, Apple, or other social provider is relied upon for the initial release.
+- Provider: `better_auth`; schema: `neon_auth`.
+- Email/password authentication with OTP email verification.
+- Session revocation on password reset.
+- New-user registration was enabled for controlled testing; registration alone grants no salon access.
+- Active `app.tenant_memberships` rows remain the only source of tenant membership and role authorization.
+- Production trusted origins were not configured in the last recorded setup. Verify the current setting before selecting or enabling a production frontend origin.
+- No social provider is relied upon for the initial release.
 
 The public Auth base URL and JWKS URL are configuration values, not database credentials. No server secret or database credential belongs in the Vite bundle or Git repository.
 
-## API boundary deployed
+## Implemented source capabilities
 
-- `GET /health/live`: process liveness.
-- `GET /health/ready`: database readiness without returning connection details.
-- `GET /v1/me`: validates the Managed Better Auth JWT against the configured JWKS and issuer, then returns active tenant memberships resolved by PostgreSQL RLS.
-- GitHub Actions deployment run [#3](https://github.com/Rana-Essam-Amman/colorist/actions/runs/46265998727) completed successfully on 2026-11-29.
-- Post-deployment smoke checks passed for liveness, database readiness, missing/invalid-token rejection, allowed localhost preflight, and rejection of an untrusted browser origin.
+The merged source includes:
 
-The live smoke checks do **not** yet prove successful verification of a real user token, active membership resolution, revoked membership denial, or cross-tenant case isolation. Those remain explicit preconditions before operational data is enabled.
+- `GET /health/live`, `GET /health/ready`, and authenticated `GET /v1/me`.
+- Server-side membership discovery and selected-tenant authorization.
+- Authenticated React workspace and in-memory tenant selection.
+- Tenant-scoped immutable service-case creation, consent events, paginated case history, pseudonymous client directory, client-scoped history, and on-demand case details.
+- Idempotent case writes and retry handling in the frontend.
+- Separate server-side gates for case storage, retention deletion, learning governance, professional quality review, and trusted learning ingestion.
+- Forced tenant RLS, transaction-local subject/tenant context, restricted runtime role, and no direct runtime access to global learning contribution tables.
 
-## Runtime secret contract
+These are source capabilities, not a statement that all routes are deployed, enabled, or approved for real salon data. The frontend case-submission build flag defaults to false. Server-side gates remain authoritative and default closed.
 
-- `COLORIST_API_DATABASE_URL`: connection string for the restricted `colorist_api_login` role. Never substitute the platform-injected owner `DATABASE_URL`.
-- `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL`: injected by Neon Managed Auth; do not duplicate them as manually maintained secrets.
-- `COLORIST_ALLOWED_ORIGINS`: comma-separated exact browser origins; no wildcard.
+## Authentication and authorization contract
 
-The API login must remain `LOGIN NOINHERIT NOBYPASSRLS`, be a member only of `colorist_api_runtime`, and have no direct table grants. The database owner credential is never used by the API.
+- The API verifies EdDSA JWT signatures against the configured JWKS and validates the exact issuer.
+- `sub` and `exp` are required; the current Neon Managed Auth contract does not require `aud`.
+- The subject comes only from the verified token. The API resolves active memberships server-side.
+- Every tenant operation establishes transaction-local identity and tenant context and relies on forced PostgreSQL RLS.
+- The API uses `COLORIST_API_DATABASE_URL`, never the owner connection.
+- Runtime roles remain `NOLOGIN`, `NOINHERIT`, and `NOBYPASSRLS` as applicable; the restricted login receives no direct table grants.
 
-## Not enabled yet
+CI now exercises the built API runtime bundle against disposable PostgreSQL using a test-only EdDSA/JWKS issuer and synthetic memberships. This validates the implementation boundary, not the live Neon Managed Auth tenant, production deployment, or real salon data. The separate browser-to-real-API test is tracked by PR #83 and must not be described as passing until its final CI result is green.
 
-- Production frontend trusted origin and domain configuration.
-- Frontend sign-in UI and authenticated API client.
-- Successful live identity and membership integration test using a controlled test account.
-- Tenant bootstrap endpoint or self-service tenant creation.
-- Case persistence, consent mutation, trusted learning ingestion, or aggregate learning reads.
+## Source test evidence versus live verification
 
-No API route accepts case payloads yet. No learning contribution can be written by the application runtime.
+### Verified in source/CI
 
-## Release sequence
+- Migration and RLS behavior is exercised against disposable PostgreSQL.
+- The built API runtime is exercised with signed test tokens, tenant membership, case persistence, idempotency, client directory/history, CORS, and membership revocation.
+- PR #79's Chromium workflow covers the salon UI using intercepted API fixtures; it is not a live API test.
+- PR #82 adds built-runtime integration against disposable PostgreSQL. It does not use production credentials or modify Neon.
+- PR #83 adds a browser-to-built-API journey against disposable PostgreSQL. It remains a separate PR until merged with successful CI.
 
-1. Merge and validate the API boundary and guarded deployment workflow. **Complete.**
-2. Set the restricted login credential and store its connection string only as a GitHub Actions secret. **Complete.**
-3. Deploy the function using the manual confirmed workflow. **Complete.**
-4. Verify real JWT acceptance, active membership discovery, revoked membership denial, cross-tenant denial, and database connection reset. **Next gate; not yet complete.**
-5. Connect the React client to Managed Better Auth and the API after the identity contract is verified.
-6. Implement tenant-scoped service-case persistence and consent handling in a separate reviewed change.
-7. Implement trusted learning ingestion only after the consent and quality gates are enforced server-side.
+### Last recorded live-state snapshot
 
-## References
+The last direct read-only inspection was on 2026-11-30. It found only migrations `0001_core_foundation`, `0002_membership_resolution`, and `0003_runtime_roles_and_tenant_rls` recorded in `audit.schema_migrations`. This was a historical snapshot before later source migrations were verified; do not treat migrations `0004–0011` as applied.
 
-- Neon Managed Better Auth: https://neon.com/docs/auth/overview
-- Neon React quick start: https://neon.com/docs/auth/quick-start/react
-- Neon JWT plugin and token retrieval: https://neon.com/docs/auth/guides/plugins/jwt
-- Neon Functions authentication: https://neon.com/docs/compute/functions/authentication
-- Neon CLI Functions: https://neon.com/docs/cli/functions
-- Neon Functions deployment: https://neon.com/docs/compute/functions/deploy
+The active Neon Function was recorded as deployment ID `3`, status `completed`, created `2026-11-29T13:19:05.827702Z`, runtime `nodejs24`. It predates the later case, consent, retention, learning, client-history, and JWT-contract source changes. The deployment metadata did not expose a source SHA, so the deployment ID must not be used to infer source provenance.
+
+The last recorded Function environment metadata listed `COLORIST_API_DATABASE_URL` and `COLORIST_ALLOWED_ORIGINS`. This does not establish the current environment or prove the presence/absence of platform-injected Neon Auth variables.
+
+Live smoke checks recorded at that time covered liveness, readiness, missing/invalid-token rejection, allowed localhost preflight, and rejection of an untrusted browser origin. They did **not** prove successful verification of a real Managed Auth user token, active membership resolution, revoked membership denial, cross-tenant case isolation, or live case persistence.
+
+No newer live read-only inspection is recorded here. Recheck the live migration ledger, Function deployment metadata, exact origins, and environment-variable names before any operational release decision.
+
+## Runtime environment contract
+
+- `COLORIST_API_DATABASE_URL`: restricted `colorist_api_login` connection string; never substitute owner `DATABASE_URL`.
+- `NEON_AUTH_JWKS_URL` and `NEON_AUTH_BASE_URL`: injected by Neon Managed Auth; verify availability in the live Function rather than duplicating them as manually maintained secrets.
+- `COLORIST_ALLOWED_ORIGINS`: exact comma-separated browser origins; no wildcard.
+- `COLORIST_CASES_ENABLED` and `COLORIST_CONSENT_POLICY_VERSION`: both required for case storage; absent/invalid values keep the route disabled.
+- Retention, learning governance, quality review, and ingestion each have separate default-off gates and server-only policy versions.
+
+The current deployment workflow was previously observed setting `COLORIST_ALLOWED_ORIGINS=http://localhost:5173`. Replace this with the exact production frontend origin only after the production domain is selected and approved. Recheck the current workflow before deployment.
+
+## Public Function exposure and traffic protection
+
+A Neon Function invocation URL is publicly reachable. JWT authentication rejects unauthorized application work but does not prevent requests from reaching Function compute. CORS is not authentication.
+
+Neon's documented default account-wide concurrency cap is not a per-client quota or DDoS protection. Before increasing public traffic, record an explicit traffic-protection decision. An edge proxy may rate-limit traffic through its own hostname but does not make the native Neon URL unreachable. If hard ingress shielding is required, choose a hosting topology with enforceable ingress controls before release.
+
+This is a release gate, not permission to add a paid service or change the current API topology.
+
+## Release sequence and operational approvals
+
+1. **Source verification:** keep migration, RLS, API runtime, browser workflow, typecheck, unit, database, and build checks green on the exact merge SHA.
+2. **Live schema review:** compare the complete ordered source migrations `0001–0011` with the current live ledger; review privileges, RLS, functions, indexes, and recovery implications.
+3. **Migration approval:** obtain explicit approval for the exact migration set and target Neon project/branch. Apply only that set, then verify the ledger and security invariants read-only.
+4. **Deployment approval:** separately authorize deployment of the reviewed source SHA. Record function ID, deployment ID, creation time, invocation URL, environment-variable names (never values), and source SHA selected by the workflow.
+5. **Identity smoke tests:** verify liveness/readiness, invalid-token rejection, a controlled real Managed Auth token, membership discovery, membership revocation, cross-tenant denial, and pooled transaction-context reset.
+6. **Closed-gate verification:** prove all case, retention, governance, quality-review, and ingestion routes remain unavailable while their gates are unset.
+7. **Product/data approval:** only after separate privacy/legal, professional, and operational approvals may an operator configure policy versions or enable a specific capability. Each capability requires its own activation record.
+
+A source merge or green CI run does not apply live migrations, deploy the Function, change environment variables, create real tenants/users, enable storage, or authorize real customer data.
+
+## Explicitly not approved or enabled by this document
+
+- No live migration application for `0004–0011` is asserted.
+- No current Function deployment or source provenance is asserted beyond the historical snapshot above.
+- No production trusted origin or production CORS allow-list is asserted.
+- No case-storage, retention-deletion, governance, quality-review, or learning-ingestion gate is approved for activation.
+- No real salon/customer data is approved.
+- No formula generation, chemical execution, AI prediction, or manufacturer-rule mutation is enabled.
+
+See [Backend Security Model](BACKEND_SECURITY_MODEL.md), [Backend API Contract](BACKEND_API_CONTRACT.md), [Tenant Workspace and History](TENANT_WORKSPACE_AND_HISTORY.md), and [Neon Function Deployment](NEON_FUNCTION_DEPLOYMENT.md) for the detailed contracts.
