@@ -32,6 +32,10 @@ A high-authority old document is not automatically current. A current manufactur
 - Model consensus, majority voting, averaging, or confidence language cannot approve a ratio, dose, timing, oxidant, safety instruction, or product compatibility.
 - General scientific literature may explain mechanisms. It cannot supply Elgon-specific ratios, grams, volumes, timing, or compatibility.
 
+## Review records and manufacturer confirmation
+
+Review records use pseudonymous reviewer references and record role, decision, review scope, time, and source references. A claim marked `manufacturer_confirmed` is schema-constrained to a manufacturer-primary authority, exact source match, current revision, established market applicability, completed professional review, and at least one linked review record. Cross-record ID resolution and reviewer credential validation remain ingestion/service responsibilities and must be independently tested before this registry is used operationally.
+
 ## Non-executable invariant
 
 Every claim in this registry must have `executionStatus: not_executable`. Promotion into executable rules is a separate, reviewed change requiring:
