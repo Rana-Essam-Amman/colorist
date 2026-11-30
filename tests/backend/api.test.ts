@@ -327,10 +327,7 @@ describe("Colorist API boundary", () => {
         effectiveUntil: null
       },
       applicability: {
-        mappingBasis: "project_owner_attestation",
-        manufacturerConfirmed: false,
-        regulatoryConfirmed: false,
-        projectOwnerAttested: true
+        mappingBasis: "project_owner_attestation"
       },
       formulaGenerationAllowed: false,
       chemicalExecutionAllowed: false
