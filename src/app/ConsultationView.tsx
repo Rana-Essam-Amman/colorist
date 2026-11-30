@@ -49,12 +49,12 @@ export default function ConsultationView({
           </label>
           <label>اللون الحالي الأقرب
             <select value={diagnosis.currentSwatchId ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, currentSwatchId: event.target.value || null }))}>
-              <option value="">اختاري كود اللون</option>{catalog.shades.filter((shade) => !["Correctors"].includes(shade.family)).map((shade) => <option key={shade.code} value={shade.code}>{shade.code} · {shade.family}</option>)}
+              <option value="">اختاري كود اللون</option>{catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => <option key={entry.code} value={entry.code}>{entry.code} · {entry.family}</option>)}
             </select>
           </label>
           <label>اللون المستهدف
             <select value={diagnosis.targetSwatchId ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, targetSwatchId: event.target.value || null }))}>
-              <option value="">اختاري كود اللون</option>{catalog.shades.filter((shade) => !["Correctors"].includes(shade.family)).map((shade) => <option key={shade.code} value={shade.code}>{shade.code} · {shade.family}</option>)}
+              <option value="">اختاري كود اللون</option>{catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => <option key={entry.code} value={entry.code}>{entry.code} · {entry.family}</option>)}
             </select>
           </label>
           <label>طول الشعر

@@ -27,7 +27,7 @@ The supplied 12-page PDF was inspected page by page. The visible swatch labels h
 | 10 | Toners, Correctors | 12 |
 | **Total** | | **101** |
 
-All 101 entries are marked `visually_checked`, meaning their printed labels were transcribed from the visible swatches in the supplied file. This does not mean they are approved for formula execution.
+All 101 printed entries are marked `visually_checked`, meaning their labels were transcribed from the visible chart. The data now classifies the six labels in the printed Correctors section (`0/0`, `BLUE`, `ANTI-RED`, `ORANGE`, `RED`, `VIOLET`) as `auxiliary_color_product`; the other 95 labels are catalog shade entries. This classification follows the chart section heading and does not establish a chemical compatibility or dosage rule. The manufacturer's stated 101 nuances have **not** yet been reconciled to the 95 shade entries or to the chart's 101 total labels, so `countReconciliationStatus` remains `unresolved`. This does not approve any entry for formula execution.
 
 ## Technical pages — transcription boundaries
 
@@ -63,6 +63,7 @@ This is an independent assistant verification pass, not a second human review, q
 
 - 12-page source artifact SHA-256 reverified: yes.
 - 101 visible labels independently compared with catalog JSON: yes; no discrepancies.
+- Catalog-entry classification: 95 shade entries and 6 auxiliary labels from the printed Correctors section; manufacturer's 101-nuance count reconciliation: unresolved.
 - Page 11 transcription source cross-check: yes; no discrepancies identified.
 - Page 12 coordinate-preserving 81-cell source cross-check: yes; no discrepancies identified.
 - Second human shade-code review: pending.
