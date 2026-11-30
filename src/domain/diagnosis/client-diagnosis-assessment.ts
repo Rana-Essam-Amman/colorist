@@ -28,6 +28,10 @@ export const assessDiagnosis = (
   asOfDate = new Date().toISOString().slice(0, 10)
 ): DiagnosisAssessment => {
   const issues: DiagnosisIssue[] = [];
+  const today = asOfDate;
+  if (!isValidCalendarDate(today)) {
+    addIssue(issues, "assessment_date_invalid", "assessmentDate", "blocking", "Use a valid trusted assessment date.");
+  }
 
   if (diagnosis.service === null) addIssue(issues, "service_missing", "service", "blocking", "Select the salon service.");
   if (!diagnosis.currentSwatchId) addIssue(issues, "current_swatch_missing", "currentSwatchId", "blocking", "Select the closest current Elgon chart swatch.");
@@ -65,8 +69,11 @@ export const assessDiagnosis = (
   }
 
   for (const [index, entry] of diagnosis.chemicalHistory.entries.entries()) {
-    if (entry.treatment !== "none" && entry.treatment !== "unknown" && !isValidCalendarDate(entry.occurredAt)) {
+    if (entry.treatment === "none" || entry.treatment === "unknown") continue;
+    if (!isValidCalendarDate(entry.occurredAt)) {
       addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "Record a valid date for each known prior chemical treatment.");
+    } else if (isValidCalendarDate(today) && entry.occurredAt > today) {
+      addIssue(issues, "chemical_history_date_in_future", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "A prior chemical treatment date cannot be in the future.");
     }
   }
 
@@ -89,7 +96,6 @@ export const assessDiagnosis = (
     addIssue(issues, "strand_test_failed", "strandTest", "blocking", "The strand test failed; stop and reassess the service.");
   }
   const allergyTest = diagnosis.allergyAlertTest;
-  const today = asOfDate;
   if (allergyTest.status === "notDone") {
     addIssue(issues, "allergy_alert_test_required", "allergyAlertTest.status", "blocking",
       "Complete the separate allergy alert test according to the current manufacturer instructions before the service.");
