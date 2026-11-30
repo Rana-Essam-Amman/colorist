@@ -50,6 +50,13 @@ The current repository audit identifies the supplied 12-page Italy Moda&Styling 
 
 The four research reports are known to exist (Gemini, Grok, DeepSeek, Meta AI). Do not fabricate report hashes, page locators, exact quotations, or atomized claims from summaries. Ingest their original artifacts and compute hashes before populating report records.
 
+## Additional manufacturer-primary reference checked on 2026-11-30
+
+- Elgon Moda&Styling official product page: https://elgoncosmetic.com/products/moda-e-styling
+- The page currently describes 101 nuances and states a general 1:1 mixing ratio with Oxi-Cream and 1:2 for super-lighteners. It directs users to the Oxi-Cream table for the applicable use instructions.
+- This supports only those statements at the product-page level. It does not resolve the detailed 12-page chart transcription, corrector dose/mapping, grey-coverage grid, R/S/D procedures, per-cell developer selection, timing details, current controlled chart revision, or Jordan market applicability.
+- Record this as a manufacturer product-page source with retrieval date 2026-11-30, but revision status remains unknown unless the publisher identifies a controlled revision.
+
 ## Initial conflict topics to preserve
 
 - Printed label count versus declared nuance count.
