@@ -4,14 +4,14 @@ import initialRegistry from "../../data/elgon/evidence/initial-registry.json" wi
 
 describe("Elgon evidence registry contract", () => {
   it("keeps every evidence claim explicitly non-executable", () => {
-    expect(evidenceSchema.properties.claims.items.properties.executionStatus).toEqual({
+    expect(evidenceSchema.$defs.claim.properties.executionStatus).toEqual({
       const: "not_executable"
     });
-    expect(evidenceSchema.properties.claims.items.required).toContain("executionStatus");
+    expect(evidenceSchema.$defs.claim.required).toContain("executionStatus");
   });
 
   it("records Meta AI as a report source without treating reports as manufacturer evidence", () => {
-    const report = evidenceSchema.properties.reports.items.properties;
+    const report = evidenceSchema.$defs.report.properties;
     expect(report.model.enum).toContain("Meta AI");
     expect(report.artifactSha256).toBeDefined();
     expect(evidenceSchema.$defs.source.properties.sourceType.enum).toContain("manufacturer_document");
