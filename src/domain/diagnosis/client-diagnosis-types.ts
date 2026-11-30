@@ -89,6 +89,7 @@ export type DiagnosisIssueCode =
   | "grey_percent_invalid"
   | "chemical_history_incomplete"
   | "chemical_history_unknown"
+  | "chemical_history_date_missing"
   | "scalp_assessment_required"
   | "scalp_condition_hold"
   | "strand_test_required"
