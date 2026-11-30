@@ -8,7 +8,7 @@ import type {
 import { HAIR_ZONES } from "./client-diagnosis-types.js";
 
 const isValidCalendarDate = (value: string | null): boolean => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
@@ -70,9 +70,10 @@ export const assessDiagnosis = (
 
   for (const [index, entry] of diagnosis.chemicalHistory.entries.entries()) {
     if (entry.treatment === "none" || entry.treatment === "unknown") continue;
-    if (!isValidCalendarDate(entry.occurredAt)) {
+    const occurredAt = entry.occurredAt;
+    if (occurredAt === null || !isValidCalendarDate(occurredAt)) {
       addIssue(issues, "chemical_history_date_missing", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "Record a valid date for each known prior chemical treatment.");
-    } else if (isValidCalendarDate(today) && entry.occurredAt > today) {
+    } else if (isValidCalendarDate(today) && occurredAt > today) {
       addIssue(issues, "chemical_history_date_in_future", `chemicalHistory.entries.${index}.occurredAt`, "blocking", "A prior chemical treatment date cannot be in the future.");
     }
   }
