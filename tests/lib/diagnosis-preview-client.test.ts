@@ -34,7 +34,7 @@ describe("diagnosis preview API contract", () => {
   it("uses only the tenant preview endpoint and sends diagnosis without trust metadata", async () => {
     const calls: { path: string; init?: RequestInit }[] = [];
     const request = async <T>(path: string, parse: (value: unknown) => T, init?: RequestInit): Promise<T> => {
-      calls.push({ path, init });
+      calls.push(init === undefined ? { path } : { path, init });
       return parse(response);
     };
     const read = createDiagnosisPreviewReader(request);
