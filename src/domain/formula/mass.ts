@@ -1,3 +1,8 @@
+/**
+ * Deterministic mass arithmetic using integer milligrams.
+ * This module performs arithmetic and display conversion only; it does not
+ * select products, oxidants, ratios, or chemical procedures.
+ */
 import { FormulaMathError } from "./mass-contract.js";
 import type { MixingRatio, Milligrams, MixtureMass } from "./mass-contract.js";
 export { FormulaMathError } from "./mass-contract.js";
