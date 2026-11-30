@@ -31,6 +31,11 @@ function isNullableString(value: unknown, max = 500): value is string | null {
   return value === null || (typeof value === "string" && value.length <= max);
 }
 
+function isZones(value: unknown): value is Record<(typeof zones)[number], unknown> {
+  return isRecord(value) && hasExactKeys(value, zones) &&
+    zones.every((zone) => parseZone(value[zone]));
+}
+
 function parseZone(value: unknown): boolean {
   if (!isRecord(value) || !hasExactKeys(value, [
     "naturalLevel", "artificialLevel", "shadeCode", "greyPercent", "porosity", "condition", "resistantOrCoarse"
@@ -58,8 +63,7 @@ export function parseClientDiagnosis(value: unknown): ClientDiagnosis | null {
       !isNullableString(value.targetSwatchId, 80) ||
       !(value.length === null || isOneOf(["short", "medium", "long"] as const, value.length)) ||
       !(value.density === null || isOneOf(["light", "medium", "dense"] as const, value.density)) ||
-      !isRecord(value.zones) || !hasExactKeys(value.zones, zones) ||
-      !zones.every((zone) => parseZone(value.zones[zone])) ||
+      !isZones(value.zones) ||
       !isRecord(value.chemicalHistory) ||
       !hasExactKeys(value.chemicalHistory, ["entries", "completeness"]) ||
       !Array.isArray(value.chemicalHistory.entries) || value.chemicalHistory.entries.length > 100 ||
