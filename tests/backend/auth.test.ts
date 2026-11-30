@@ -7,6 +7,7 @@ const issuer = "https://colorist-auth.example";
 async function createSignedToken(options: {
   issuer?: string;
   audience?: string;
+  subject?: string | null;
   expiresAt?: string | number;
 } = {}) {
   const { privateKey, publicKey } = await generateKeyPair("EdDSA");
@@ -20,13 +21,13 @@ async function createSignedToken(options: {
     { status: 200, headers: { "content-type": "application/json" } }
   )));
 
-  return new SignJWT({})
+  let token = new SignJWT({})
     .setProtectedHeader({ alg: "EdDSA", kid: keyId })
-    .setSubject("test-principal")
     .setIssuer(options.issuer ?? issuer)
-    .setAudience(options.audience ?? issuer)
-    .setExpirationTime(options.expiresAt ?? "5m")
-    .sign(privateKey);
+    .setExpirationTime(options.expiresAt ?? "5m");
+  if (options.subject !== null) token = token.setSubject(options.subject ?? "test-principal");
+  if (options.audience) token = token.setAudience(options.audience);
+  return token.sign(privateKey);
 }
 
 afterEach(() => {
@@ -34,7 +35,7 @@ afterEach(() => {
 });
 
 describe("Neon Managed Better Auth token verification", () => {
-  it("accepts a correctly signed token with the expected issuer and audience", async () => {
+  it("accepts a correctly signed Managed Auth token without an audience claim", async () => {
     const token = await createSignedToken();
     const verify = createNeonAuthVerifier(
       "https://colorist-auth.example/.well-known/jwks.json",
@@ -44,8 +45,8 @@ describe("Neon Managed Better Auth token verification", () => {
     await expect(verify(token)).resolves.toEqual({ subject: "test-principal" });
   });
 
-  it("rejects a token with an unexpected audience", async () => {
-    const token = await createSignedToken({ audience: "https://other.example" });
+  it("rejects a token without a subject claim", async () => {
+    const token = await createSignedToken({ subject: null });
     const verify = createNeonAuthVerifier(
       "https://colorist-auth.example/.well-known/jwks.json",
       issuer
