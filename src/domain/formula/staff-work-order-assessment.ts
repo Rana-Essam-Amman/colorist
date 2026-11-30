@@ -27,6 +27,13 @@ export const assessStaffWorkOrder = (order: StaffWorkOrder): StaffWorkOrderAsses
     addIssue(issues, "identity_missing", "id", "A work order must link to a saved diagnosis and have its own ID.");
   }
   if (order.mixes.length === 0) addIssue(issues, "mixes_missing", "mixes", "Add at least one separately weighed mix.");
+  const decisionIds = new Set<string>();
+  for (const [index, item] of order.ruleDecisions.entries()) {
+    if (decisionIds.has(item.ruleId)) {
+      addIssue(issues, "duplicate_rule_decision_id", `ruleDecisions.${index}.ruleId`, "Each technical rule must have exactly one decision.");
+    }
+    decisionIds.add(item.ruleId);
+  }
   const mixIds = new Set<string>();
 
   for (const [mixIndex, mix] of order.mixes.entries()) {
@@ -90,7 +97,7 @@ export const assessStaffWorkOrder = (order: StaffWorkOrder): StaffWorkOrderAsses
   }
 
   const structuralCodes: WorkOrderIssueCode[] = [
-    "identity_missing", "mixes_missing", "duplicate_mix_id", "ingredients_missing",
+    "identity_missing", "mixes_missing", "duplicate_mix_id", "duplicate_rule_decision_id", "ingredients_missing",
     "duplicate_ingredient_id", "invalid_mass", "invalid_ingredient_strength",
     "color_mass_mismatch", "oxidant_mass_mismatch", "ratio_mismatch",
     "stages_missing", "stage_order_invalid", "stage_instruction_missing",
