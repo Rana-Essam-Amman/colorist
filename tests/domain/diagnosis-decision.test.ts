@@ -91,6 +91,14 @@ describe("unified diagnosis decision", () => {
     expect(futureTreatment.diagnosisAssessment.issues.some(
       (issue) => issue.code === "chemical_history_date_in_future"
     )).toBe(true);
+
+    const missingDateDiagnosis = completeDiagnosis();
+    missingDateDiagnosis.chemicalHistory.entries[0]!.occurredAt = null;
+    const missingDate = evaluateDiagnosisDecision(missingDateDiagnosis, context);
+    expect(missingDate.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(missingDate.diagnosisAssessment.issues.some(
+      (issue) => issue.code === "chemical_history_date_missing"
+    )).toBe(true);
   });
 
   it("uses the supplied assessment date instead of the host clock", () => {
