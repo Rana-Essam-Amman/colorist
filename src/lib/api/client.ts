@@ -54,6 +54,18 @@ export interface ServiceCasePage {
   nextCursor: string | null;
 }
 
+export interface ClientSummary {
+  clientRef: string;
+  serviceCount: number;
+  firstServiceAt: string;
+  lastServiceAt: string;
+}
+
+export interface ClientDirectoryPage {
+  clients: ClientSummary[];
+  nextCursor: string | null;
+}
+
 export interface RetentionDeletionResult {
   status: "deleted" | "already_deleted";
   consentRevoked: true;
@@ -165,6 +177,31 @@ function parseServiceCasePage(value: unknown, expectedTenantId: string): Service
     cases: value.cases.map((item) => parseStoredServiceCase(item, expectedTenantId)),
     nextCursor: value.nextCursor
   };
+}
+
+function parseClientDirectoryPage(value: unknown): ClientDirectoryPage {
+  if (!isRecord(value) || !Array.isArray(value.clients) ||
+      !(value.nextCursor === null || typeof value.nextCursor === "string")) {
+    throw new ApiClientError("Invalid API response", 502, "invalid_response");
+  }
+  const clients = value.clients.map((item): ClientSummary => {
+    if (!isRecord(item) || typeof item.clientRef !== "string" ||
+        !/^[A-Za-z0-9._:-]{8,120}$/.test(item.clientRef) ||
+        typeof item.serviceCount !== "number" || !Number.isInteger(item.serviceCount) ||
+        item.serviceCount < 1 || typeof item.firstServiceAt !== "string" ||
+        !Number.isFinite(Date.parse(item.firstServiceAt)) ||
+        typeof item.lastServiceAt !== "string" || !Number.isFinite(Date.parse(item.lastServiceAt)) ||
+        Date.parse(item.firstServiceAt) > Date.parse(item.lastServiceAt)) {
+      throw new ApiClientError("Invalid API response", 502, "invalid_response");
+    }
+    return {
+      clientRef: item.clientRef,
+      serviceCount: item.serviceCount,
+      firstServiceAt: item.firstServiceAt,
+      lastServiceAt: item.lastServiceAt
+    };
+  });
+  return { clients, nextCursor: value.nextCursor };
 }
 
 function parseRetentionDeletionResult(value: unknown): RetentionDeletionResult {
@@ -282,6 +319,28 @@ export function createColoristApiClient(
     );
   }
 
+  async function getClientDirectory(
+    tenantId: string,
+    limit = 20,
+    cursor: string | null = null
+  ): Promise<ClientDirectoryPage> {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
+      throw new ApiClientError("Invalid tenant", 400, "invalid_tenant_id");
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      throw new ApiClientError("Invalid page size", 400, "invalid_page_size");
+    }
+    if (cursor !== null && (cursor.length < 32 || cursor.length > 400 || !/^[A-Za-z0-9_-]+$/.test(cursor))) {
+      throw new ApiClientError("Invalid page cursor", 400, "invalid_page_cursor");
+    }
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (cursor !== null) query.set("cursor", cursor);
+    return request(
+      `/v1/tenants/${encodeURIComponent(tenantId)}/clients?${query.toString()}`,
+      parseClientDirectoryPage
+    );
+  }
+
   async function getServiceCase(
     tenantId: string,
     caseId: string
@@ -351,6 +410,7 @@ export function createColoristApiClient(
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
     getServiceCaseHistory,
+    getClientDirectory,
     getServiceCase,
     createServiceCase,
     deleteServiceCaseForRetention
