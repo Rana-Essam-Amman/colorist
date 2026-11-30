@@ -4,6 +4,20 @@ import {
   parseGlobalLearningInsightsResponse
 } from "../../src/lib/api/learning-insights-client.js";
 
+interface TestInsight {
+  jurisdiction_code: string;
+  service_key: string;
+  catalog_version: string;
+  starting_level_band: string;
+  first_observed_month: string;
+  last_observed_month: string;
+  sample_size: number;
+  target_result_distribution: Record<string, number> | null;
+  target_result_suppressed: boolean;
+  evenness_distribution: Record<string, number> | null;
+  evenness_suppressed: boolean;
+}
+
 const response = {
   evidenceType: "descriptive_only",
   minimumCohortSize: 20,
@@ -22,7 +36,7 @@ const response = {
     target_result_suppressed: false,
     evenness_distribution: null,
     evenness_suppressed: true
-  }]
+  } satisfies TestInsight]
 };
 
 describe("global learning insights client contract", () => {
