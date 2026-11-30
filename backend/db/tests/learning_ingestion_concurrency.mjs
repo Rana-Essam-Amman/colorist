@@ -12,10 +12,10 @@ if (!ownerUrl || !runtimeUrl) {
 const owner = new Pool({ connectionString: ownerUrl, max: 4 });
 const runtime = new Pool({ connectionString: runtimeUrl, max: 4 });
 const tenantId = randomUUID();
-const ownerSubject = \`learning-concurrency-owner-\${tenantId}\`;
-const coloristSubject = \`learning-concurrency-colorist-\${tenantId}\`;
-const catalogVersion = \`concurrency-\${tenantId}\`;
-const approvalReference = \`learning-concurrency:\${tenantId}\`;
+const ownerSubject = "learning-concurrency-owner-" + tenantId;
+const coloristSubject = "learning-concurrency-colorist-" + tenantId;
+const catalogVersion = "concurrency-" + tenantId;
+const approvalReference = "learning-concurrency:" + tenantId;
 const fingerprint = "a".repeat(64);
 const cases = [
   { id: randomUUID(), order: "ingestion-first" },
@@ -47,7 +47,7 @@ async function waitForAdvisoryWaiter(pid) {
         result.rows[0]?.wait_event === "advisory") return;
     await delay(25);
   }
-  throw new Error(\`session_\${pid}_did_not_reach_governance_lock\`);
+  throw new Error("session_did_not_reach_governance_lock: " + pid);
 }
 
 async function backendPid(client) {
@@ -58,42 +58,42 @@ async function backendPid(client) {
 async function seed() {
   await owner.query(
     "INSERT INTO app.tenants (id, name, status) VALUES ($1::uuid, $2, 'active')",
-    [tenantId, \`Learning concurrency \${tenantId}\`]
+    [tenantId, "Learning concurrency " + tenantId]
   );
   await owner.query(
-    \`INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status)
-     VALUES ($1::uuid, $2, 'owner', 'active'), ($1::uuid, $3, 'colorist', 'active')\`,
+    "INSERT INTO app.tenant_memberships (tenant_id, user_subject, role, status) " +
+    "VALUES ($1::uuid, $2, 'owner', 'active'), ($1::uuid, $3, 'colorist', 'active')",
     [tenantId, ownerSubject, coloristSubject]
   );
   await owner.query(
-    \`INSERT INTO app.learning_jurisdiction_approval_events
-       (jurisdiction_code, decision, approval_version, approval_reference, effective_at)
-     VALUES ('JO', 'approved', $1, $2, '2026-11-01T00:00:00Z')\`,
-    [\`jo-\${tenantId}\`, \`\${approvalReference}:jo\`]
+    "INSERT INTO app.learning_jurisdiction_approval_events " +
+    "(jurisdiction_code, decision, approval_version, approval_reference, effective_at) " +
+    "VALUES ('JO', 'approved', $1, $2, '2026-11-01T00:00:00Z')",
+    ["jo-" + tenantId, approvalReference + ":jo"]
   );
   await owner.query(
-    \`INSERT INTO app.learning_staff_governance_approval_events
-       (decision, policy_version, approval_reference, effective_at)
-     VALUES ('approved', $1, $2, '2026-11-01T00:00:00Z')\`,
-    [\`staff-\${tenantId}\`, \`\${approvalReference}:staff\`]
+    "INSERT INTO app.learning_staff_governance_approval_events " +
+    "(decision, policy_version, approval_reference, effective_at) " +
+    "VALUES ('approved', $1, $2, '2026-11-01T00:00:00Z')",
+    ["staff-" + tenantId, approvalReference + ":staff"]
   );
   await owner.query(
-    \`INSERT INTO app.learning_catalog_approval_events
-       (service_key, catalog_version, decision, approval_version, approval_reference, effective_at)
-     VALUES ('fullColor', $1, 'approved', $2, $3, '2026-11-01T00:00:00Z')\`,
-    [catalogVersion, \`catalog-\${tenantId}\`, \`\${approvalReference}:catalog\`]
+    "INSERT INTO app.learning_catalog_approval_events " +
+    "(service_key, catalog_version, decision, approval_version, approval_reference, effective_at) " +
+    "VALUES ('fullColor', $1, 'approved', $2, $3, '2026-11-01T00:00:00Z')",
+    [catalogVersion, "catalog-" + tenantId, approvalReference + ":catalog"]
   );
 
   const governance = await openRuntimeClient("colorist-learning-concurrency-governance");
   try {
     const participation = await governance.query(
       "SELECT app.record_tenant_learning_participation($1::uuid, 'granted', $2, $3, $4) AS status",
-      [tenantId, \`agreement-\${tenantId}\`, \`participation-\${tenantId}-0001\`, fingerprint]
+      [tenantId, "agreement-" + tenantId, "participation-" + tenantId + "-0001", fingerprint]
     );
     assert.equal(participation.rows[0]?.status, "created");
     const jurisdiction = await governance.query(
       "SELECT app.record_tenant_learning_jurisdiction($1::uuid, 'JO', $2, $3) AS status",
-      [tenantId, \`jurisdiction-\${tenantId}-0001\`, fingerprint]
+      [tenantId, "jurisdiction-" + tenantId + "-0001", fingerprint]
     );
     assert.equal(jurisdiction.rows[0]?.status, "created");
     await governance.query("COMMIT");
@@ -105,50 +105,54 @@ async function seed() {
   }
 
   for (const item of cases) {
-    await owner.query(
-      \`INSERT INTO app.service_cases (
-         id, tenant_id, client_ref, service_key, schema_version, catalog_version,
-         diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,
-         idempotency_key, request_fingerprint
-       ) VALUES (
-         $1::uuid, $2::uuid, $3, 'fullColor', 1, $4,
-         '{"zones":{"roots":{"naturalLevel":5,"artificialLevel":null}}}'::jsonb,
-         '{"planId":"plan-1","planVersion":"1","diagnosisId":"diagnosis-1","sourceRuleIds":["rule-1"],"zones":["roots"]}'::jsonb,
-         '{"recordedAt":"2026-11-29T09:00:00Z","zones":[{"zone":"roots","products":[{"productCode":"ELGON-1","amountGrams":30,"purpose":"actual use"}],"developerLabel":"recorded-label","processingMinutes":30,"applicationOrder":1}]}'::jsonb,
-         '{"observedAt":"2026-11-29T10:00:00Z","zones":[{"zone":"roots","observedLevel":6,"evenness":"even"}],"professionalAssessment":"metTarget"}'::jsonb,
-         $5, $6, $7
-       )\`,
-      [item.id, tenantId, \`pseudonymous-\${item.id}\`, catalogVersion,
-       coloristSubject, \`case-create-\${item.id}\`, fingerprint]
-    );
-    await owner.query(
-      \`INSERT INTO app.case_consent_events (
-         id, tenant_id, case_id, scope, decision, policy_version,
-         actor_user_subject, decided_at, idempotency_key, request_fingerprint
-       )
-       SELECT gen_random_uuid(), $1::uuid, $2::uuid, consent.scope, consent.decision,
-         'consent-v1', $3, service_case.created_at, consent.idempotency_key, $4
-       FROM app.service_cases AS service_case
-       CROSS JOIN (VALUES
-         ('salon_record', 'granted', $5),
-         ('secondary_learning', 'granted', $6),
-         ('photography', 'denied', $7)
-       ) AS consent(scope, decision, idempotency_key)
-       WHERE service_case.tenant_id = $1::uuid AND service_case.id = $2::uuid\`,
-      [tenantId, item.id, coloristSubject, fingerprint,
-       \`salon-\${item.id}\`, \`learning-\${item.id}\`, \`photo-\${item.id}\`]
-    );
+    const caseInsert = [
+      "INSERT INTO app.service_cases (",
+      " id, tenant_id, client_ref, service_key, schema_version, catalog_version,",
+      " diagnosis, planned_snapshot, actual_work, observed_result, created_by_user_subject,",
+      " idempotency_key, request_fingerprint",
+      ") VALUES (",
+      " $1::uuid, $2::uuid, $3, 'fullColor', 1, $4,",
+      " '{\"zones\":{\"roots\":{\"naturalLevel\":5,\"artificialLevel\":null}}}'::jsonb,",
+      " '{\"planId\":\"plan-1\",\"planVersion\":\"1\",\"diagnosisId\":\"diagnosis-1\",\"sourceRuleIds\":[\"rule-1\"],\"zones\":[\"roots\"]}'::jsonb,",
+      " '{\"recordedAt\":\"2026-11-29T09:00:00Z\",\"zones\":[{\"zone\":\"roots\",\"products\":[{\"productCode\":\"ELGON-1\",\"amountGrams\":30,\"purpose\":\"actual use\"}],\"developerLabel\":\"recorded-label\",\"processingMinutes\":30,\"applicationOrder\":1}]}'::jsonb,",
+      " '{\"observedAt\":\"2026-11-29T10:00:00Z\",\"zones\":[{\"zone\":\"roots\",\"observedLevel\":6,\"evenness\":\"even\"}],\"professionalAssessment\":\"metTarget\"}'::jsonb,",
+      " $5, $6, $7",
+      ")"
+    ].join("\n");
+    await owner.query(caseInsert, [
+      item.id, tenantId, "pseudonymous-" + item.id, catalogVersion,
+      coloristSubject, "case-create-" + item.id, fingerprint
+    ]);
+
+    const consentInsert = [
+      "INSERT INTO app.case_consent_events (",
+      " id, tenant_id, case_id, scope, decision, policy_version,",
+      " actor_user_subject, decided_at, idempotency_key, request_fingerprint",
+      ")",
+      "SELECT gen_random_uuid(), $1::uuid, $2::uuid, consent.scope, consent.decision,",
+      " 'consent-v1', $3, service_case.created_at, consent.idempotency_key, $4",
+      "FROM app.service_cases AS service_case",
+      "CROSS JOIN (VALUES",
+      " ('salon_record', 'granted', $5),",
+      " ('secondary_learning', 'granted', $6),",
+      " ('photography', 'denied', $7)",
+      ") AS consent(scope, decision, idempotency_key)",
+      "WHERE service_case.tenant_id = $1::uuid AND service_case.id = $2::uuid"
+    ].join("\n");
+    await owner.query(consentInsert, [
+      tenantId, item.id, coloristSubject, fingerprint,
+      "salon-" + item.id, "learning-" + item.id, "photo-" + item.id
+    ]);
 
     const reviewer = await openRuntimeClient(
       "colorist-learning-concurrency-review", coloristSubject
     );
     try {
       const review = await reviewer.query(
-        \`SELECT app.record_case_learning_quality_review(
-           $1::uuid, $2::uuid, 'approved', $3, $4, $5
-         ) AS status\`,
-        [tenantId, item.id, \`review-\${tenantId}\`,
-         \`quality-review-\${item.id}-0001\`, fingerprint]
+        "SELECT app.record_case_learning_quality_review(" +
+        "$1::uuid, $2::uuid, 'approved', $3, $4, $5) AS status",
+        [tenantId, item.id, "review-" + tenantId,
+         "quality-review-" + item.id + "-0001", fingerprint]
       );
       assert.equal(review.rows[0]?.status, "created");
       await reviewer.query("COMMIT");
@@ -164,10 +168,10 @@ async function seed() {
 async function runRace(item) {
   const blocker = await owner.connect();
   const ingestion = await openRuntimeClient(
-    \`colorist-\${item.order}-ingestion\`, coloristSubject
+    "colorist-" + item.order + "-ingestion", coloristSubject
   );
   const revocation = await openRuntimeClient(
-    \`colorist-\${item.order}-revocation\`, coloristSubject
+    "colorist-" + item.order + "-revocation", coloristSubject
   );
   let blockerOpen = false;
   try {
@@ -180,9 +184,8 @@ async function runRace(item) {
     const ingestionPid = await backendPid(ingestion);
     const revocationPid = await backendPid(revocation);
     const ingestCall = () => ingestion.query(
-      \`SELECT app.ingest_case_learning_contribution(
-         $1::uuid, $2::uuid, $3::jsonb, $4, $5, $6
-       ) AS status\`,
+      "SELECT app.ingest_case_learning_contribution(" +
+      "$1::uuid, $2::uuid, $3::jsonb, $4, $5, $6) AS status",
       [tenantId, item.id, JSON.stringify({
         jurisdictionCode: "JO",
         serviceKey: "fullColor",
@@ -191,17 +194,16 @@ async function runRace(item) {
         observedMonth: "2026-11",
         targetResult: "metTarget",
         evenness: "even"
-      }), hash(\`ingest-\${item.id}\`), fingerprint, "ingestion-policy-v1"]
+      }), hash("ingest-" + item.id), fingerprint, "ingestion-policy-v1"]
     );
     const revokeCall = () => revocation.query(
-      \`INSERT INTO app.case_consent_events (
-         id, tenant_id, case_id, scope, decision, policy_version,
-         actor_user_subject, decided_at, idempotency_key, request_fingerprint
-       ) VALUES (
-         gen_random_uuid(), $1::uuid, $2::uuid, 'secondary_learning', 'revoked',
-         'consent-v2', $3, clock_timestamp(), $4, $5
-       )\`,
-      [tenantId, item.id, coloristSubject, \`revoke-\${item.id}\`, fingerprint]
+      "INSERT INTO app.case_consent_events (" +
+      "id, tenant_id, case_id, scope, decision, policy_version, " +
+      "actor_user_subject, decided_at, idempotency_key, request_fingerprint" +
+      ") VALUES (gen_random_uuid(), $1::uuid, $2::uuid, " +
+      "'secondary_learning', 'revoked', 'consent-v2', $3, " +
+      "clock_timestamp(), $4, $5)",
+      [tenantId, item.id, coloristSubject, "revoke-" + item.id, fingerprint]
     );
 
     let ingestPromise;
@@ -235,17 +237,15 @@ async function runRace(item) {
     }
 
     const receipt = await owner.query(
-      \`SELECT result, withdrawn_at, withdrawal_reason
-       FROM audit.ingestion_receipts
-       WHERE tenant_id = $1::uuid AND case_id = $2::uuid\`,
+      "SELECT result, withdrawn_at, withdrawal_reason " +
+      "FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid AND case_id = $2::uuid",
       [tenantId, item.id]
     );
     const contributions = await owner.query(
-      \`SELECT count(*)::int AS count
-       FROM learning.contributions AS contribution
-       JOIN audit.ingestion_receipts AS receipt
-         ON receipt.contribution_id = contribution.id
-       WHERE receipt.tenant_id = $1::uuid AND receipt.case_id = $2::uuid\`,
+      "SELECT count(*)::int AS count " +
+      "FROM learning.contributions AS contribution " +
+      "JOIN audit.ingestion_receipts AS receipt ON receipt.contribution_id = contribution.id " +
+      "WHERE receipt.tenant_id = $1::uuid AND receipt.case_id = $2::uuid",
       [tenantId, item.id]
     );
     assert.equal(receipt.rows.length, 1);
@@ -272,7 +272,9 @@ async function runRace(item) {
 
 async function cleanup() {
   await owner.query(
-    "DELETE FROM learning.contributions WHERE id IN (SELECT contribution_id FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid AND contribution_id IS NOT NULL)",
+    "DELETE FROM learning.contributions WHERE id IN (" +
+    "SELECT contribution_id FROM audit.ingestion_receipts " +
+    "WHERE tenant_id = $1::uuid AND contribution_id IS NOT NULL)",
     [tenantId]
   );
   await owner.query("DELETE FROM audit.ingestion_receipts WHERE tenant_id = $1::uuid", [tenantId]);
@@ -284,16 +286,25 @@ async function cleanup() {
   await owner.query("DELETE FROM app.tenant_jurisdiction_events WHERE tenant_id = $1::uuid", [tenantId]);
   await owner.query("DELETE FROM app.tenant_memberships WHERE tenant_id = $1::uuid", [tenantId]);
   await owner.query("DELETE FROM app.tenants WHERE id = $1::uuid", [tenantId]);
-  await owner.query("DELETE FROM app.learning_jurisdiction_approval_events WHERE approval_reference = $1", [\`\${approvalReference}:jo\`]);
-  await owner.query("DELETE FROM app.learning_staff_governance_approval_events WHERE approval_reference = $1", [\`\${approvalReference}:staff\`]);
-  await owner.query("DELETE FROM app.learning_catalog_approval_events WHERE approval_reference = $1", [\`\${approvalReference}:catalog\`]);
+  await owner.query(
+    "DELETE FROM app.learning_jurisdiction_approval_events WHERE approval_reference = $1",
+    [approvalReference + ":jo"]
+  );
+  await owner.query(
+    "DELETE FROM app.learning_staff_governance_approval_events WHERE approval_reference = $1",
+    [approvalReference + ":staff"]
+  );
+  await owner.query(
+    "DELETE FROM app.learning_catalog_approval_events WHERE approval_reference = $1",
+    [approvalReference + ":catalog"]
+  );
 }
 
 async function main() {
   try {
     await seed();
     for (const item of cases) await runRace(item);
-    process.stdout.write("PASS: ingestion and consent revocation serialize in both transaction orders\\n");
+    process.stdout.write("PASS: ingestion and consent revocation serialize in both transaction orders\n");
   } finally {
     await cleanup();
     await runtime.end();
@@ -302,6 +313,6 @@ async function main() {
 }
 
 main().catch(error => {
-  process.stderr.write(\`\${error instanceof Error ? error.stack : String(error)}\\n\`);
+  process.stderr.write((error instanceof Error ? error.stack : String(error)) + "\n");
   process.exitCode = 1;
 });
