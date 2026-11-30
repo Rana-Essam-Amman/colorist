@@ -112,7 +112,7 @@ A claim is returned as `VERIFIED_FOR_SCOPE` only when all of the following hold:
 - A linked qualified-colorist review and a linked manufacturer-representative confirmation are both approved, cover every supporting source, and predate the server assessment timestamp.
 - A server-owned credential verifier independently authenticates both reviewer references, roles, qualifications, and scope; a role string stored in the registry is not identity proof.
 
-All other outcomes remain explicit holds: `NOT_FOUND`, `INVALID_REGISTRY`, `REJECTED`, `CONFLICT`, `NOT_APPLICABLE`, `EVIDENCE_INCOMPLETE`, `MANUFACTURER_CONFIRMATION_REQUIRED`, or `PROFESSIONAL_REVIEW_REQUIRED`.
+All other outcomes remain explicit holds: `NOT_FOUND`, `INVALID_REGISTRY`, `REJECTED`, `CONFLICT`, `NOT_APPLICABLE`, `EVIDENCE_INCOMPLETE`, `MANUFACTURER_CONFIRMATION_REQUIRED`, `PROFESSIONAL_REVIEW_REQUIRED`, or `REVIEWER_IDENTITY_UNVERIFIED`.
 
 **This is not a formula authorization.** Every resolver response hard-codes `formulaGenerationAllowed: false` and `chemicalExecutionAllowed: false`, including `VERIFIED_FOR_SCOPE`. A separately reviewed manufacturer-rule registry and deterministic solver are still required.
 
