@@ -82,11 +82,20 @@ describe("evidence reviewer credential verifier", () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
-  it("rejects non-canonical or future timestamps before database access", async () => {
+  it("rejects non-canonical timestamps before database access", async () => {
     const { pool, connect } = createPool();
     const nonCanonical = { ...review, reviewedAt: "2026-11-29T12:00:00Z" };
     await expect(
       verifyEvidenceReviewerCredential(pool, nonCanonical, claim, context)
+    ).resolves.toBe(false);
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it("rejects a review timestamp later than the server assessment time", async () => {
+    const { pool, connect } = createPool();
+    const futureReview = { ...review, reviewedAt: "2026-12-01T12:00:00.000Z" };
+    await expect(
+      verifyEvidenceReviewerCredential(pool, futureReview, claim, context)
     ).resolves.toBe(false);
     expect(connect).not.toHaveBeenCalled();
   });
