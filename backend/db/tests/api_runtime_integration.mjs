@@ -342,6 +342,29 @@ async function main() {
   });
   assert.equal(outcomeConflict.status, 409, "outcome idempotency key reuse with a different payload must conflict");
 
+  const outcomeRaceBaseResponse = await createFormulaRequest(
+    tokenA, "colorist-ci-formula-outcome-race-base"
+  );
+  assert.equal(outcomeRaceBaseResponse.status, 201);
+  const outcomeRaceBase = (await outcomeRaceBaseResponse.json()).request;
+  const [raceCreate, raceOutcome] = await Promise.all([
+    createFormulaRequest(tokenA, "colorist-ci-formula-outcome-race-next"),
+    recordOutcome(tokenA, outcomeRaceBase.id, "colorist-ci-formula-outcome-race-close", {
+      disposition: "not_applied",
+      reason: "service_deferred"
+    })
+  ]);
+  assert.equal(raceOutcome.status, 201, "outcome must serialize safely against a concurrent next request");
+  assert.ok([201, 409].includes(raceCreate.status), "concurrent next request must either observe the pending lock or acquire it after outcome");
+  if (raceCreate.status === 201) {
+    const racedRequest = (await raceCreate.json()).request;
+    const racedClosure = await recordOutcome(tokenA, racedRequest.id, "colorist-ci-formula-outcome-race-next-close", {
+      disposition: "not_applied",
+      reason: "service_deferred"
+    });
+    assert.equal(racedClosure.status, 201, "a request created after the concurrent outcome must be independently closable");
+  }
+
   const notAppliedOutcome = await recordOutcome(
     tokenC, independentRequest.id, "colorist-ci-formula-outcome-c-001", {
       disposition: "not_applied",
