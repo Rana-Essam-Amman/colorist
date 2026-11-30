@@ -23,7 +23,10 @@ const addIssue = (
   issues.push({ code, field, severity, message });
 };
 
-export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment => {
+export const assessDiagnosis = (
+  diagnosis: ClientDiagnosis,
+  asOfDate = new Date().toISOString().slice(0, 10)
+): DiagnosisAssessment => {
   const issues: DiagnosisIssue[] = [];
 
   if (diagnosis.service === null) addIssue(issues, "service_missing", "service", "blocking", "Select the salon service.");
@@ -86,7 +89,7 @@ export const assessDiagnosis = (diagnosis: ClientDiagnosis): DiagnosisAssessment
     addIssue(issues, "strand_test_failed", "strandTest", "blocking", "The strand test failed; stop and reassess the service.");
   }
   const allergyTest = diagnosis.allergyAlertTest;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = asOfDate;
   if (allergyTest.status === "notDone") {
     addIssue(issues, "allergy_alert_test_required", "allergyAlertTest.status", "blocking",
       "Complete the separate allergy alert test according to the current manufacturer instructions before the service.");
