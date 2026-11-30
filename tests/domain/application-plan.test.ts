@@ -69,6 +69,17 @@ describe("application plan contract", () => {
     expect(result.issues.some((issue) => issue.code === "duplicate_section_order")).toBe(true);
   });
 
+  it("accepts a complete ISO professional review record", () => {
+    const plan = validPlan();
+    plan.review = {
+      status: "professionallyReviewed",
+      reviewerId: "stylist-001",
+      reviewedAt: "2026-11-30T12:00:00.000Z",
+      sourceRuleIds: ["elgon-rule-001"]
+    };
+    expect(assessApplicationPlan(plan).status).toBe("reviewed_plan");
+  });
+
   it("rejects invalid professional review timestamps", () => {
     const plan = validPlan();
     plan.review = {
