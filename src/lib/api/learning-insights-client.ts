@@ -77,10 +77,19 @@ export function parseGlobalLearningInsightsResponse(value: unknown): GlobalLearn
       value.minimumCohortSize !== 20 ||
       value.qualityStatus !== "accepted_contributions_only" ||
       value.uncertainty !== "not_estimated_in_v1" ||
-      !Array.isArray(value.limitations) ||
-      !value.limitations.every((item): item is string => typeof item === "string") ||
+      !Array.isArray(value.limitations) || value.limitations.length > 10 ||
+      !value.limitations.every((item): item is string =>
+        typeof item === "string" && item.trim().length > 0 && item.length <= 500
+      ) ||
       !Array.isArray(value.insights)) {
     throw new Error("Invalid global learning insights response");
+  }
+  const insights = value.insights.map(parseInsight);
+  const cohortKeys = insights.map((insight) =>
+    [insight.jurisdiction_code, insight.service_key, insight.catalog_version, insight.starting_level_band].join(":")
+  );
+  if (new Set(cohortKeys).size !== cohortKeys.length) {
+    throw new Error("Duplicate learning insight cohort");
   }
   return {
     evidenceType: "descriptive_only",
@@ -88,7 +97,7 @@ export function parseGlobalLearningInsightsResponse(value: unknown): GlobalLearn
     qualityStatus: "accepted_contributions_only",
     uncertainty: "not_estimated_in_v1",
     limitations: value.limitations,
-    insights: value.insights.map(parseInsight)
+    insights
   };
 }
 

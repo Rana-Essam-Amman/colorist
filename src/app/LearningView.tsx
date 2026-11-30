@@ -42,6 +42,10 @@ export default function LearningView({ api }: { api: LearningApi }) {
 
     <section aria-labelledby="global-insights-title">
       <div className="card-heading"><h3 id="global-insights-title">الأنماط المجمّعة من الصالونات</h3><span className="soft-tag">وصفية فقط</span></div>
+      {result && <div className="learning-limitations" aria-label="حدود المؤشرات">
+        <strong>ملاحظات على قراءة البيانات</strong>
+        <ul>{result.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul>
+      </div>}
       {loading && <div className="history-state" role="status">جارٍ تحميل المؤشرات المجمّعة…</div>}
       {!loading && error && <div className="history-state history-error" role="alert">
         <strong>المؤشرات العالمية غير متاحة حالياً</strong><p>{error}</p>

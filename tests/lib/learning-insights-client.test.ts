@@ -78,6 +78,18 @@ describe("global learning insights client contract", () => {
     expect(() => parseGlobalLearningInsightsResponse(incomplete)).toThrow("Invalid learning distribution");
   });
 
+  it("rejects duplicate cohort identities and invalid limitation text", () => {
+    const duplicate = structuredClone(response);
+    const firstInsight = duplicate.insights[0];
+    if (!firstInsight) throw new Error("Missing test cohort");
+    duplicate.insights.push({ ...firstInsight });
+    expect(() => parseGlobalLearningInsightsResponse(duplicate)).toThrow("Duplicate learning insight cohort");
+
+    const invalidLimit = structuredClone(response);
+    invalidLimit.limitations = [" "];
+    expect(() => parseGlobalLearningInsightsResponse(invalidLimit)).toThrow("Invalid global learning insights response");
+  });
+
   it("calls the fixed endpoint without adding client filters", async () => {
     const calls: string[] = [];
     const request = async <T>(path: string, parse: (value: unknown) => T): Promise<T> => {
