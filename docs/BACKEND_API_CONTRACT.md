@@ -44,6 +44,17 @@ The response contains a non-persisted decision and an `evidenceResolution` produ
 
 **Product-line readiness is not diagnosis-specific evidence.** The diagnosis-to-claim mapping is not configured, so the API always evaluates the diagnosis with `evidenceStatus: "not_resolved"`, even when `evidenceResolution.status` is `scope_verified`. This intentionally prevents unrelated product-line claims from being treated as proof for a particular diagnosis. The preview is never persisted, and both formula generation and chemical execution remain literal `false`.
 
+
+The response's `diagnosisClaimMapping` object is a separate diagnosis-specific resolution result:
+
+- `status`: one of `scope_unavailable`, `invalid_registry`, `not_configured`, `no_service_match`, `ambiguous_proposals`, `diagnosis_fields_incomplete`, or `proposal_pending_review`.
+- `reasonCodes`: machine-readable reasons for the returned status.
+- `matchingProposalCount`: number of proposals matching the validated service in the server-resolved scope.
+- `unresolvedDiagnosisFields`: entries containing an allowlisted diagnosis field path and state `missing` or `unknown`.
+- `formulaGenerationAllowed` and `chemicalExecutionAllowed`: literal `false` for every status.
+
+A `not_configured` status means an eligible server-resolved market/product-line scope was available but the canonical mapping registry contained no mappings. `scope_unavailable` means the request did not qualify for mapping evaluation (for example, the catalog applicability basis was only a project-owner attestation). A complete diagnosis or matching proposal never changes a proposal into an approved mapping. The API does not return claim IDs from client input and does not infer a mapping from a service name.
+
 The endpoint returns `Cache-Control: no-store`. Missing or expired catalog context is treated as unavailable evidence; resolver/database failures return a generic 503. It does not activate formula requests, chemical calculations, learning, or any production gate.
 
 ## Formula request lifecycle
