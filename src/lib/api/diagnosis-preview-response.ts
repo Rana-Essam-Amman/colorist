@@ -1,15 +1,19 @@
 import {
   isCount, isDate, isRecord, parsePreviewIssue,
-  type DiagnosisPreviewAction, type DiagnosisPreviewResponse, type DiagnosisPreviewStatus
+  type DiagnosisClaimMappingResolution, type DiagnosisPreviewAction,
+  type DiagnosisPreviewResponse, type DiagnosisPreviewStatus
 } from "./diagnosis-preview-contract.js";
 
 const statuses: readonly DiagnosisPreviewStatus[] = ["DO_NOT_PROCEED", "MORE_INFORMATION_REQUIRED", "MANUFACTURER_CONFIRMATION_REQUIRED", "PROFESSIONAL_REVIEW_REQUIRED"];
 const actions: readonly DiagnosisPreviewAction[] = ["stop_service", "complete_diagnosis", "obtain_manufacturer_confirmation", "submit_for_professional_review"];
 const evidenceStatuses = ["unavailable", "mapping_confirmation_required", "product_line_not_supported", "registry_invalid", "no_applicable_claims", "claims_blocked", "conflict_detected", "scope_verified"];
+const mappingStatuses: readonly DiagnosisClaimMappingResolution["status"][] = [
+  "scope_unavailable", "invalid_registry", "not_configured", "no_service_match",
+  "ambiguous_proposals", "diagnosis_fields_incomplete", "proposal_pending_review"
+];
 
 function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolution"] {
   if (!isRecord(value)) throw new Error("Invalid diagnosis evidence readiness");
-
   const market = value.market;
   const productLine = value.productLine;
   const mappingBasis = value.mappingBasis;
@@ -39,6 +43,34 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
   };
 }
 
+function parseDiagnosisClaimMapping(value: unknown): DiagnosisClaimMappingResolution {
+  if (!isRecord(value) || !mappingStatuses.includes(value.status as DiagnosisClaimMappingResolution["status"]) ||
+      !Array.isArray(value.reasonCodes) || value.reasonCodes.length < 1 || value.reasonCodes.length > 20 ||
+      !value.reasonCodes.every((item) => typeof item === "string" && item.length > 0 && item.length <= 120) ||
+      !isCount(value.matchingProposalCount) || value.matchingProposalCount > 100 ||
+      !Array.isArray(value.unresolvedDiagnosisFields) || value.unresolvedDiagnosisFields.length > 100 ||
+      value.formulaGenerationAllowed !== false || value.chemicalExecutionAllowed !== false) {
+    throw new Error("Invalid diagnosis-to-claim mapping resolution");
+  }
+
+  const unresolvedDiagnosisFields = value.unresolvedDiagnosisFields.map((item) => {
+    if (!isRecord(item) || typeof item.field !== "string" || !item.field || item.field.length > 120 ||
+        (item.state !== "missing" && item.state !== "unknown")) {
+      throw new Error("Invalid unresolved diagnosis field");
+    }
+    return { field: item.field, state: item.state };
+  });
+
+  return {
+    status: value.status as DiagnosisClaimMappingResolution["status"],
+    reasonCodes: value.reasonCodes,
+    matchingProposalCount: value.matchingProposalCount,
+    unresolvedDiagnosisFields,
+    formulaGenerationAllowed: false,
+    chemicalExecutionAllowed: false
+  };
+}
+
 function parseDecision(value: unknown): DiagnosisPreviewResponse["decision"] {
   if (!isRecord(value) || !statuses.includes(value.status as DiagnosisPreviewStatus) ||
       !actions.includes(value.nextAction as DiagnosisPreviewAction) ||
@@ -65,6 +97,7 @@ export function parseDiagnosisPreviewResponse(value: unknown): DiagnosisPreviewR
   return {
     assessmentDate: value.assessmentDate,
     evidenceResolution: parseEvidence(value.evidenceResolution),
+    diagnosisClaimMapping: parseDiagnosisClaimMapping(value.diagnosisClaimMapping),
     decision: parseDecision(value.decision),
     persisted: false, formulaGenerationAllowed: false, chemicalExecutionAllowed: false
   };
