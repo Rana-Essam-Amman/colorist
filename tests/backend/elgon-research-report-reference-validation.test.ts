@@ -58,10 +58,8 @@ describe("Elgon AI research report reference integrity", () => {
   });
 
   it("rejects malformed source and claim records", () => {
-    const value = report();
-    value.sources = [{}];
-    value.claims = [{}];
-    expect(validateResearchReportReferences(value)).toEqual({
+    const malformed = { sources: [{}], claims: [{}], conflicts: [] };
+    expect(validateResearchReportReferences(malformed)).toEqual({
       valid: false,
       errors: [{ code: "invalid_report_shape", path: "$" }]
     });
