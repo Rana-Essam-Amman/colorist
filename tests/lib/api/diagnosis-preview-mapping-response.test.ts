@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { parseDiagnosisPreviewResponse } from "../../../src/lib/api/diagnosis-preview-response.js";
+
+const response = () => ({
+  assessmentDate: "2026-12-01",
+  evidenceResolution: {
+    status: "scope_verified",
+    market: "IT",
+    productLine: "Moda&Styling",
+    mappingBasis: "manufacturer_confirmation",
+    evaluatedClaimCount: 0,
+    verifiedClaimCount: 0,
+    blockedClaimCount: 0,
+    reviewerIdentityUnverifiedCount: 0,
+    diagnosisClaimMapping: "not_configured",
+    formulaGenerationAllowed: false,
+    chemicalExecutionAllowed: false
+  },
+  diagnosisClaimMapping: {
+    status: "not_configured",
+    reasonCodes: ["no_diagnosis_claim_mappings_configured"],
+    matchingProposalCount: 0,
+    unresolvedDiagnosisFields: [],
+    formulaGenerationAllowed: false,
+    chemicalExecutionAllowed: false
+  },
+  decision: {
+    status: "MORE_INFORMATION_REQUIRED",
+    nextAction: "complete_diagnosis",
+    diagnosisAssessment: {
+      status: "needs_input",
+      issues: [],
+      formulaExecutionAllowed: false
+    },
+    formulaGenerationAllowed: false,
+    chemicalExecutionAllowed: false
+  },
+  persisted: false,
+  formulaGenerationAllowed: false,
+  chemicalExecutionAllowed: false
+});
+
+describe("diagnosis preview mapping response", () => {
+  it("preserves the server-resolved not-configured mapping state", () => {
+    const parsed = parseDiagnosisPreviewResponse(response());
+    expect(parsed.diagnosisClaimMapping.status).toBe("not_configured");
+    expect(parsed.diagnosisClaimMapping.reasonCodes).toEqual([
+      "no_diagnosis_claim_mappings_configured"
+    ]);
+    expect(parsed.formulaGenerationAllowed).toBe(false);
+    expect(parsed.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("rejects unresolved diagnosis fields with an unknown state", () => {
+    const invalid = response();
+    invalid.diagnosisClaimMapping.unresolvedDiagnosisFields = [
+      { field: "zones.roots.greyPercent", state: "approved" }
+    ];
+    expect(() => parseDiagnosisPreviewResponse(invalid)).toThrow(
+      "Invalid unresolved diagnosis field"
+    );
+  });
+});
