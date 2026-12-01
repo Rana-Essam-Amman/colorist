@@ -42,6 +42,7 @@ export interface GoldenRuleGateResult {
   reason: string;
   alternative: string | null;
   formulaGenerationAllowed: false;
+  chemicalExecutionAllowed: false;
 }
 
 export interface GoldenRuleGateInput {
@@ -54,7 +55,7 @@ export const goldenRuleGate = (
   elgonRule: GoldenRuleElgonRule
 ): GoldenRuleGateResult => {
   const block = (decision: GoldenRuleGateResult["decision"], reason: string, alternative: string | null = null): GoldenRuleGateResult => ({
-    decision, reason, alternative, formulaGenerationAllowed: false
+    decision, reason, alternative, formulaGenerationAllowed: false, chemicalExecutionAllowed: false
   });
 
   if (
@@ -66,6 +67,13 @@ export const goldenRuleGate = (
     colorNeed.correctorPercent < 0
   ) {
     return block("MORE_DIAGNOSIS_REQUIRED", "سجّلي مقدار التفتيح ونسبة المصحح المطلوبة قبل مقارنة الخطة بتعليمات المنتج.");
+  }
+
+  if (colorNeed.strandTest === "failed") {
+    return block("DO_NOT_PROCEED", "اختبار الخصلة لم ينجح؛ أوقفي هذا المسار الكيميائي.", "أعيدي تقييم حالة الشعر واختاري خدمة بديلة مناسبة.");
+  }
+  if (colorNeed.strandTest === "pending") {
+    return block("STRAND_TEST_REQUIRED", "لازم اختبار خصلة قبل اعتماد المسار.", "نفّذي اختبار الخصلة وقيّمي النتيجة قبل المتابعة.");
   }
 
   if (elgonRule.evidenceStatus === "conflict") {
@@ -92,12 +100,6 @@ export const goldenRuleGate = (
     return block("MORE_DIAGNOSIS_REQUIRED", "قيم قاعدة المنتج غير صالحة أو ناقصة؛ راجعي مرجع المنتج.");
   }
 
-  if (colorNeed.strandTest === "failed") {
-    return block("DO_NOT_PROCEED", "اختبار الخصلة لم ينجح؛ أوقفي هذا المسار الكيميائي.", "أعيدي تقييم حالة الشعر واختاري خدمة بديلة مناسبة.");
-  }
-  if (colorNeed.strandTest === "pending") {
-    return block("STRAND_TEST_REQUIRED", "لازم اختبار خصلة قبل اعتماد المسار.", "نفّذي اختبار الخصلة وقيّمي النتيجة قبل المتابعة.");
-  }
   if (colorNeed.requiredLift > elgonRule.maxLift) {
     return block("DO_NOT_PROCEED", "التفتيح المطلوب أعلى من الحد الذي تسمح به قاعدة المنتج.", "اختاري مسار تفتيح منفصل مناسب ثم أعيدي تقييم اللون.");
   }
