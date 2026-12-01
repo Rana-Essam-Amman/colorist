@@ -138,7 +138,7 @@ The canonical collections are:
 - `manufacturerQuestions`
 - `safetyRequirements`
 
-Maintain a unified scenario library and decision-dependency matrix alongside these collections using the repository's applicable schemas/contracts. If a required schema does not yet exist, record the gap and propose a separately reviewed schema change; do not smuggle unvalidated fields into production data.
+Maintain a unified scenario library and decision-dependency matrix alongside these collections only through repository-approved schemas/contracts. If a required schema does not yet exist, record it as a schema gap and propose a separately reviewed schema change; until then, keep the material in the research archive rather than importing unvalidated fields into the canonical package.
 
 The research workspace should maintain a navigable master index for:
 
@@ -244,7 +244,7 @@ Maintain one evolving, unified knowledge package, not one report per model or a 
 
 The deliverable must include:
 
-1. A concise package manifest with scope, reference market `IT`, package version, generation/update timestamp, and completion state.
+1. Package-level scope, reference market `IT`, version, update timestamp, and completion state only where the current package schema supports them. If the schema has no manifest contract, record that as a schema gap instead of inventing an accepted package shape.
 2. The canonical collections required by the package contract, with stable IDs and valid relationships.
 3. Original source artifacts or durable source references, exact locators, and checksums where available.
 4. Atomic claims classified as manufacturer rule, general science, regulatory requirement, professional practice, inference, or safety claim.
