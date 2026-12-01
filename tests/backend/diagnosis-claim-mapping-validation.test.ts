@@ -5,6 +5,14 @@ import type { EvidenceRegistry } from "../../backend/api/src/evidence-registry-v
 import { validateDiagnosisClaimMappingRegistry } from "../../backend/api/src/diagnosis-claim-mapping-validation.js";
 
 const evidenceRegistry: EvidenceRegistry = evidenceRegistryData;
+const identifiedEvidenceRegistry: EvidenceRegistry = {
+  ...evidenceRegistry,
+  sources: evidenceRegistry.sources.map((source) => ({
+    ...source,
+    revisionLabel: "identified-copy-2026-11",
+    revisionStatus: "identified"
+  }))
+};
 const scope = { market: "IT", productLine: "Moda&Styling" };
 
 function proposal(overrides: Record<string, unknown> = {}) {
@@ -40,7 +48,7 @@ describe("diagnosis-to-claim mapping contract", () => {
   it("accepts a structurally valid proposal without treating it as approved", () => {
     const result = validateDiagnosisClaimMappingRegistry(
       { schemaVersion: 1, mappings: [proposal()] },
-      evidenceRegistry,
+      identifiedEvidenceRegistry,
       scope
     );
 
@@ -49,6 +57,55 @@ describe("diagnosis-to-claim mapping contract", () => {
     expect(result.mappingCount).toBe(1);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("withholds claims whose supporting source revision is not identified", () => {
+    const result = validateDiagnosisClaimMappingRegistry(
+      { schemaVersion: 1, mappings: [proposal()] },
+      evidenceRegistry,
+      scope
+    );
+
+    expect(result.status).toBe("invalid_registry");
+    expect(result.reasonCodes).toContain("claim_source_revision_unidentified");
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("rejects supporting sources outside the claim market", () => {
+    const wrongMarket: EvidenceRegistry = {
+      ...identifiedEvidenceRegistry,
+      sources: identifiedEvidenceRegistry.sources.map((source) => ({
+        ...source,
+        marketApplicability: source.sourceId === "SRC-ELGON-MODA-ITALY-PDF" ? ["JO"] : source.marketApplicability
+      }))
+    };
+    const result = validateDiagnosisClaimMappingRegistry(
+      { schemaVersion: 1, mappings: [proposal()] },
+      wrongMarket,
+      scope
+    );
+
+    expect(result.status).toBe("invalid_registry");
+    expect(result.reasonCodes).toContain("claim_source_market_mismatch");
+  });
+
+  it("requires an immutable digest for the exact supporting artifact", () => {
+    const missingDigest: EvidenceRegistry = {
+      ...identifiedEvidenceRegistry,
+      sources: identifiedEvidenceRegistry.sources.map((source) => ({
+        ...source,
+        artifactSha256: source.sourceId === "SRC-ELGON-MODA-ITALY-PDF" ? null : source.artifactSha256
+      }))
+    };
+    const result = validateDiagnosisClaimMappingRegistry(
+      { schemaVersion: 1, mappings: [proposal()] },
+      missingDigest,
+      scope
+    );
+
+    expect(result.status).toBe("invalid_registry");
+    expect(result.reasonCodes).toContain("claim_source_artifact_digest_missing");
   });
 
   it("rejects mappings outside the server-resolved market and product line", () => {
