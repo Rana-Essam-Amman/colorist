@@ -46,6 +46,12 @@ function uniqueIds(values: readonly string[]): boolean {
   return new Set(values).size === values.length;
 }
 
+const sha256Pattern = /^[a-f0-9]{64}$/;
+
+function validArtifactDigest(value: string | null): boolean {
+  return value === null || sha256Pattern.test(value);
+}
+
 export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   const sourceIds = registry.sources.map((source) => source.sourceId);
   const claimIds = registry.claims.map((claim) => claim.claimId);
@@ -63,6 +69,7 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   const validClaimStatuses: readonly string[] = ["research_candidate", "source_verified", "professional_reviewed",
     "manufacturer_confirmed", "rejected", "superseded"];
   return registry.sources.every((source) =>
+    validArtifactDigest(source.artifactSha256) &&
     source.marketApplicability.length > 0 &&
     uniqueIds(source.marketApplicability) &&
     source.marketApplicability.every((market) => /^[A-Z0-9-]{2,8}$/.test(market)) &&
