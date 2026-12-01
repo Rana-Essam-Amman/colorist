@@ -22,15 +22,21 @@ The mapping validator now requires every supporting claim source to match the cl
 
 The resolver does not evaluate chemical rules, change the safety decision, or set evidence to verified. Product-line evidence readiness remains separate from diagnosis-specific evidence.
 
+## Approval snapshot fingerprint foundation
+
+A deterministic SHA-256 snapshot fingerprint is available for a proposed mapping. It binds the exact mapping fields, required claim records, supporting and contradicting source records, relevant conflicts, and review records associated with those sources. Object-key order is normalized; changing a mapping field, claim statement, source revision/digest, conflict, or relevant review changes the fingerprint. An incomplete claim/source snapshot cannot be fingerprinted.
+
+This is an integrity identifier for a future approval record, not a digital signature, reviewer identity check, approval decision, artifact-byte verification, or proof that a source is current. It does not change resolver behavior and cannot make a proposal approved or executable. The approval workflow must persist and independently verify the fingerprint against the current snapshot before accepting any review.
+
 ## Why no mappings are seeded
 
 The current registry contains Italy-scoped Moda&Styling claims whose source revisions are currently marked unknown; the official product-page source has no immutable artifact digest. The registry also contains unresolved conflicts and no approved professional/manufacturer review records. Consequently, these sources cannot yet pass the new provenance gate. Project-owner attestation for Jordan is not manufacturer confirmation. No diagnosis-to-claim relationship is inferred from service names or broad claim topics.
 
 ## Next acceptance gates
 
-1. Establish claim-specific predicates and provenance requirements from current manufacturer evidence.
+1. Establish claim-specific predicates and provenance requirements from current manufacturer evidence; verify the exact artifact bytes and revision rather than trusting digest-shaped metadata.
 2. Select claim IDs only after each claim has the required market/product scope and no unresolved conflict.
-3. Add a server-side approval workflow bound to exact mapping version, claims, scope, and evidence revision, with verified reviewer identity.
+3. Use the snapshot fingerprint as the approval binding, then add a server-side approval workflow bound to exact mapping version, claims, scope, conflicts, and evidence revision, with verified reviewer identity.
 4. Only then allow a separately versioned approved mapping to resolve diagnosis-specific evidence in preview.
 5. Add route-level contract tests proving browser input cannot override mapping IDs, review status, market, product line, or evidence status.
 
