@@ -2,7 +2,7 @@ import { requireReference, requireReferenceList, validateProductLineLinks } from
 import { idsOf, type AuditRecord, type ResearchAuditPackageError } from "./elgon-research-audit-package-shapes.js";
 
 export function validatePackageRelationships(
-  records: Record<string, AuditRecord[] | null>,
+  records: Record<string, AuditRecord[] | null | undefined>,
   errors: ResearchAuditPackageError[]
 ): void {
   const sourceIds = idsOf(records.sources, "sourceId");
