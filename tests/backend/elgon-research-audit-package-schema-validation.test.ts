@@ -11,7 +11,10 @@ function validPackage(): Record<string, unknown> {
     productLines: [{ productLineId: "moda-styling", sourceIds: ["source-a"] }],
     products: [{ productId: "product-a", productLineId: "moda-styling", sourceIds: ["source-a"] }],
     shades: [{ shadeId: "shade-a", productLineId: "moda-styling", productId: "product-a", sourceIds: ["source-a"] }],
-    claims: [{ claimId: "claim-a", productLineId: "moda-styling", sourceIds: ["source-a"], productIds: ["product-a"] }],
+    claims: [
+      { claimId: "claim-a", productLineId: "moda-styling", sourceIds: ["source-a"], productIds: ["product-a"] },
+      { claimId: "claim-b", productLineId: "moda-styling", sourceIds: ["source-a"], productIds: ["product-a"] }
+    ],
     rules: [{
       ruleId: "candidate-a",
       productLineId: "moda-styling",
@@ -63,7 +66,7 @@ describe("Elgon canonical research package JSON Schema", () => {
     expect(validateResearchAuditPackageSchema(value)).toMatchObject({
       valid: false,
       errors: expect.arrayContaining([
-        expect.objectContaining({ path: "/", keyword: "required" }),
+        expect.objectContaining({ path: "$", keyword: "required" }),
         expect.objectContaining({ path: "/products/0/productLineId", keyword: "type" }),
         expect.objectContaining({ path: "/products/0/sourceIds", keyword: "minItems" })
       ])
