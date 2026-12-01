@@ -75,7 +75,7 @@ describe("shared consultation-to-service workflow", () => {
       preview: async () => { throw new Error("unexpected preview in SSR test"); }
     }));
 
-    expect(html).toContain("تشخيص المناطق الثلاث");
+    expect(html).toContain("كم لون موجود بشعر الزبونة؟");
     expect(html).toContain("اللون المستهدف");
     expect(html).toContain("اختبار تنبيه الحساسية");
     expect(html).toContain("اختبار الخصلة");

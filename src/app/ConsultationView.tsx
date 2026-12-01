@@ -11,6 +11,7 @@ import {
   type ZoneDiagnosis
 } from "../domain/diagnosis/client-diagnosis.js";
 import { SERVICE_INTENT_GROUPS } from "./service-intent-options.js";
+import { getHairColorMapSummary } from "./hair-color-map-summary.js";
 import {
   serviceLabels,
   ZoneFields
@@ -33,6 +34,7 @@ export default function ConsultationView({
 }) {
   const setDiagnosis = onDiagnosisChange;
   const assessment = useMemo(() => assessDiagnosis(diagnosis), [diagnosis]);
+  const colorMap = useMemo(() => getHairColorMapSummary(diagnosis.zones), [diagnosis.zones]);
   const patchZone = (zone: HairZone, patch: Partial<ZoneDiagnosis>) => {
     setDiagnosis((current) => ({ ...current, zones: { ...current.zones, [zone]: { ...current.zones[zone], ...patch } } }));
   };
@@ -82,7 +84,7 @@ export default function ConsultationView({
       </section>
 
       <section className="diagnosis-card">
-        <div className="diagnosis-card-heading"><span>02</span><div><h3>تشخيص المناطق الثلاث</h3><p>لا تفترضي أن الجذور والأطوال والأطراف لها نفس المستوى أو الحالة.</p></div></div>
+        <div className="diagnosis-card-heading"><span>02</span><div><h3>كم لون موجود بشعر الزبونة؟</h3><p>قارني الجذور والمنتصف والأطراف؛ التطبيق يحسب عدد درجات اللون المختلفة من المناطق المسجلة.</p><strong className="assessment-count">{colorMap.distinctColors === null ? "لم تُسجل ألوان المناطق بعد" : `${colorMap.distinctColors} ألوان مختلفة · ${colorMap.assessedZones} من 3 مناطق مسجلة`}</strong></div></div>
         {HAIR_ZONES.map((zone) => <ZoneFields key={zone} zone={zone} profile={diagnosis.zones[zone]} onPatch={(patch) => patchZone(zone, patch)} />)}
       </section>
 
