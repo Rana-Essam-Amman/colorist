@@ -1,4 +1,4 @@
-import type { ClientDiagnosis, HairZone } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
+import type { ClientDiagnosis } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
 import { isDiagnosisFieldPath } from "./diagnosis-claim-mapping-contracts.js";
 
 export interface UnresolvedDiagnosisField {
@@ -11,7 +11,7 @@ function readField(diagnosis: ClientDiagnosis, path: string): unknown {
   if (path.startsWith("zones.")) {
     const [, zone, field] = path.split(".");
     if (zone === "roots" || zone === "midLengths" || zone === "ends") {
-      const profile = diagnosis.zones[zone as HairZone];
+      const profile = diagnosis.zones[zone];
       switch (field) {
         case "naturalLevel": return profile.naturalLevel;
         case "artificialLevel": return profile.artificialLevel;
@@ -41,7 +41,7 @@ function readField(diagnosis: ClientDiagnosis, path: string): unknown {
 }
 
 function unresolvedState(diagnosis: ClientDiagnosis, path: string, value: unknown): UnresolvedDiagnosisField["state"] | null {
-  if (value === null || (typeof value === "string" && value.trim().length === 0)) return "missing";
+  if (value === undefined || value === null || (typeof value === "string" && value.trim().length === 0)) return "missing";
   if (value === "unknown" || value === "incomplete" || value === "notDone") return "unknown";
   if (path === "chemicalHistory.entries" && diagnosis.chemicalHistory.completeness !== "complete") return "unknown";
   if (path === "allergyAlertTest") {
