@@ -11,6 +11,14 @@ const response = {
     blockedClaimCount: 0, reviewerIdentityUnverifiedCount: 0, diagnosisClaimMapping: "not_configured",
     formulaGenerationAllowed: false, chemicalExecutionAllowed: false
   },
+  diagnosisClaimMapping: {
+    status: "not_configured",
+    reasonCodes: ["no_diagnosis_claim_mappings_configured"],
+    matchingProposalCount: 0,
+    unresolvedDiagnosisFields: [],
+    formulaGenerationAllowed: false,
+    chemicalExecutionAllowed: false
+  },
   decision: {
     status: "MORE_INFORMATION_REQUIRED", nextAction: "complete_diagnosis",
     diagnosisAssessment: { status: "needs_input", issues: [{ code: "service_missing", field: "service", severity: "blocking", message: "Select service." }], formulaExecutionAllowed: false },
