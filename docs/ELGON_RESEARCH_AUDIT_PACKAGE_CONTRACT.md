@@ -8,7 +8,7 @@ The package's `researchScope.referenceMarket` must be `IT`. Italy is the adopted
 
 ## Canonical collections
 
-The cross-dataset validator expects these arrays after each dataset has passed its own JSON Schema validation:
+The canonical package JSON Schema validates the shape and core required fields of these ten arrays. The cross-dataset validator then verifies uniqueness and relationships between their records:
 
 | Collection | Stable identifier | Required relationships |
 | --- | --- | --- |
@@ -27,12 +27,12 @@ Every identifier must be non-empty and unique within its collection. Every suppl
 
 ## Validation order
 
-1. Validate every individual JSON document against its dedicated JSON Schema.
-2. Run `validateResearchAuditPackageReferences` for collection shape, identifier uniqueness, reference integrity, Italian reference-market invariant, and non-executable rule-candidate state.
+1. Validate the complete package document against `schemas/elgon-research-audit-package.schema.json`. Its collection-specific definitions enforce the ten collection shapes, required core fields, list constraints, the Italian reference-market invariant, and non-executable rule-candidate state.
+2. Run `validateResearchAuditPackageReferences` for identifier uniqueness and cross-collection reference integrity. `validateResearchAuditPackage` orchestrates these steps in that order.
 3. Independently verify original source artifacts, their byte digests, publisher provenance, revision identity, product-line scope, and exact claim locators.
 4. Keep the entire imported package quarantined as research input. It must not mutate `data/elgon/evidence/initial-registry.json`, create trusted review records, or affect diagnosis/formula decisions.
 
-The TypeScript validator in this change implements step 2 only. It is not a JSON Schema engine and must only be called after step 1. It does not authenticate sources, verify artifact bytes, assess technical correctness, resolve contradictions, or authorize formula generation or chemical execution.
+The JSON Schema validator implements step 1; the TypeScript relationship validator implements step 2. The relationship validator is not a JSON Schema engine. Neither step authenticates sources, verifies artifact bytes, assesses technical correctness, resolves contradictions, or authorizes formula generation or chemical execution.
 
 ## Data boundary
 

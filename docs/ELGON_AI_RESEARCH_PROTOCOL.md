@@ -29,7 +29,7 @@ The governing principles are:
 2. Keep the master mission and research instructions stable. Change the research scope only when a specific gap, new source, contradiction, product-line addition, or requested verification justifies it.
 3. Ask Perplexity to update the existing canonical knowledge package and its ledgers, retaining stable IDs and prior provenance. Do not request a fresh standalone report for every research track.
 4. Keep original source files, downloaded manufacturer documents, source locators, and raw research outputs as immutable evidence artifacts. A revised interpretation creates a new version or decision record; it does not silently overwrite the prior evidence.
-5. Submit the unified package to the repository's quarantine intake. Run the package's individual JSON Schema validations first, then the cross-dataset relationship validator defined by `docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md`.
+5. Submit the unified package to the repository's quarantine intake. Validate the complete document with `schemas/elgon-research-audit-package.schema.json`, then run `validateResearchAuditPackage` for ordered schema and cross-dataset relationship validation as defined by `docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md`.
 6. Independently verify original source artifacts, exact document revisions/checksums, claim locators, and market scope. Record missing access as unavailable; never reconstruct a source from an AI summary.
 7. Route formula-relevant claims for qualified professional review. Request written Elgon confirmation where source meaning, revision, product identity, or market applicability is ambiguous.
 8. Only a separate, reviewed technical-rule release may make a rule eligible for execution. Research intake and package validation cannot do this.
@@ -123,7 +123,7 @@ If a source is inaccessible, mark it unavailable. Never invent a URL, title, rev
 
 ## 5. Canonical knowledge package
 
-Use the collections and relationship contract already defined in `docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md`. Do not invent a competing package format or silently change its schema.
+Use the collections and relationship contract already defined in `docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md` and the package-level JSON Schema at `schemas/elgon-research-audit-package.schema.json`. The schema validates required core fields while allowing additional record metadata to be preserved. Do not invent a competing package format or silently change its schema.
 
 The canonical collections are:
 
