@@ -62,7 +62,7 @@ describe("diagnosis-to-claim approval snapshot digest", () => {
     const changedRegistry: EvidenceRegistry = {
       ...registry,
       sources: registry.sources.map((source) => source.sourceId === "SRC-ELGON-MODA-ITALY-PDF"
-        ? { ...source, revisionLabel: "new-revision", revisionStatus: "identified" }
+        ? { ...source, revisionLabel: "new-revision", revisionStatus: "identified", artifactSha256: "a".repeat(64) }
         : source)
     };
     const sourceMapping = {
