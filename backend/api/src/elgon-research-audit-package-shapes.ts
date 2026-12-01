@@ -61,7 +61,7 @@ export function readCollection(
   return records;
 }
 
-export function idsOf(records: AuditRecord[] | null, field: IdField): Set<string> {
+export function idsOf(records: AuditRecord[] | null | undefined, field: IdField): Set<string> {
   return new Set((records ?? []).map((record) => record[field]).filter(
     (value): value is string => typeof value === "string"
   ));
