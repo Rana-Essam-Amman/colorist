@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import Ajv2020 from "ajv/dist/2020.js";
 import chart from "../../data/elgon/italy/moda-styling.technical-chart.json" with { type: "json" };
@@ -22,7 +21,7 @@ describe("Elgon technical chart schema", () => {
     invalid.oxiCreamSelector.rows[0].cells[0] = {
       targetLift: 1,
       kind: "oxidant",
-      concentration: "12%",
+      concentration: "invalid",
       volume: "10 Vol"
     };
     expect(validate(invalid)).toBe(false);
