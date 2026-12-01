@@ -1,15 +1,15 @@
 import { requireReference, requireReferenceList, validateProductLineLinks } from "./elgon-research-audit-package-link-primitives.js";
-import type { AuditRecord, ResearchAuditPackageError } from "./elgon-research-audit-package-shapes.js";
+import { idsOf, type AuditRecord, type ResearchAuditPackageError } from "./elgon-research-audit-package-shapes.js";
 
 export function validatePackageRelationships(
   records: Record<string, AuditRecord[] | null>,
   errors: ResearchAuditPackageError[]
 ): void {
-  const sourceIds = new Set((records.sources ?? []).map((record) => record.sourceId as string));
-  const productLineIds = new Set((records.productLines ?? []).map((record) => record.productLineId as string));
-  const productIds = new Set((records.products ?? []).map((record) => record.productId as string));
-  const claimIds = new Set((records.claims ?? []).map((record) => record.claimId as string));
-  const gapIds = new Set((records.gaps ?? []).map((record) => record.gapId as string));
+  const sourceIds = idsOf(records.sources, "sourceId");
+  const productLineIds = idsOf(records.productLines, "productLineId");
+  const productIds = idsOf(records.products, "productId");
+  const claimIds = idsOf(records.claims, "claimId");
+  const gapIds = idsOf(records.gaps, "gapId");
 
   validateProductLineLinks(records.products, productLineIds, "products", errors);
   validateProductLineLinks(records.shades, productLineIds, "shades", errors);
