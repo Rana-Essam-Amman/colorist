@@ -52,10 +52,15 @@ describe("diagnosis preview mapping response", () => {
   });
 
   it("rejects unresolved diagnosis fields with an unknown state", () => {
-    const invalid = response();
-    invalid.diagnosisClaimMapping.unresolvedDiagnosisFields = [
-      { field: "zones.roots.greyPercent", state: "approved" }
-    ];
+    const invalid = {
+      ...response(),
+      diagnosisClaimMapping: {
+        ...response().diagnosisClaimMapping,
+        unresolvedDiagnosisFields: [
+          { field: "zones.roots.greyPercent", state: "approved" }
+        ]
+      }
+    };
     expect(() => parseDiagnosisPreviewResponse(invalid)).toThrow(
       "Invalid unresolved diagnosis field"
     );
