@@ -48,6 +48,19 @@ describe("Elgon canonical research package JSON Schema", () => {
     });
   });
 
+  it("rejects an identifier that exists only in a different collection", () => {
+    const value = validPackage();
+    value.products = [{
+      productId: "product-a",
+      productLineId: "moda-styling",
+      sourceIds: ["candidate-a"]
+    }];
+    expect(validateResearchAuditPackage(value)).toMatchObject({
+      valid: false,
+      errors: [{ code: "unknown_reference", path: "products[0].sourceIds[0]" }]
+    });
+  });
+
   it("rejects a non-Italian reference market", () => {
     const value = validPackage();
     value.researchScope = { referenceMarket: "JO" };
