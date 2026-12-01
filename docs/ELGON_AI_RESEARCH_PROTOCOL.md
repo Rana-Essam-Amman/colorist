@@ -78,6 +78,7 @@ A report that has no source ledger or no precise locators is a discovery note on
 
 1. Collect each model report as an immutable, separately identified submission. Never merge reports into one anonymous answer.
 2. Validate report structure and preserve model/provider/version, generated timestamp, prompt version and raw submission checksum.
+   - After JSON Schema validation, run `validateResearchReportReferences` to reject duplicate source/claim IDs, unsupported claim-source links, and conflicts that do not resolve to two known claims. This is referential-integrity validation only; it does not authenticate sources or approve claims.
 3. Deduplicate source records by canonical URL plus document revision/checksum; preserve conflicting versions rather than overwriting them.
 4. Normalize claims into atomic propositions. Keep each claim's scope: product line, product/SKU, source market, target market, service, hair zone, hair condition, oxidant, ratio, time and required inputs.
 5. Compare model reports claim-by-claim. Record agreement, disagreement, missing citations, source conflicts and unsupported inference.
