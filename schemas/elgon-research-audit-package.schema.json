@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.invalid/schemas/elgon-research-audit-package.schema.json",
+  "title": "Elgon canonical quarantined research audit package",
+  "description": "Validates the package envelope and the declared fields for each canonical collection. Cross-collection references are validated separately.",
+  "type": "object",
+  "required": [
+    "researchScope",
+    "sources",
+    "productLines",
+    "products",
+    "shades",
+    "claims",
+    "rules",
+    "contradictions",
+    "gaps",
+    "manufacturerQuestions",
+    "safetyRequirements"
+  ],
+  "properties": {
+    "researchScope": {
+      "type": "object",
+      "required": [
+        "referenceMarket"
+      ],
+      "properties": {
+        "referenceMarket": {
+          "const": "IT"
+        }
+      },
+      "additionalProperties": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "productLines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/productLine"
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/product"
+      }
+    },
+    "shades": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shade"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contradiction"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "manufacturerQuestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/manufacturerQuestion"
+      }
+    },
+    "safetyRequirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/safetyRequirement"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "idList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/stableId"
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "sourceId"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/stableId"
+        }
+      },
+      "additionalProperties": true
+    },
+    "productLine": {
+      "type": "object",
+      "required": [
+        "productLineId",
+        "sourceIds"
+      ],
+      "properties": {
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "productId",
+        "productLineId",
+        "sourceIds"
+      ],
+      "properties": {
+        "productId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    },
+    "shade": {
+      "type": "object",
+      "required": [
+        "shadeId",
+        "productLineId",
+        "sourceIds"
+      ],
+      "properties": {
+        "shadeId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        },
+        "productId": {
+          "$ref": "#/$defs/stableId"
+        }
+      },
+      "additionalProperties": true
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "claimId",
+        "productLineId",
+        "sourceIds"
+      ],
+      "properties": {
+        "claimId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        },
+        "productIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "ruleId",
+        "productLineId",
+        "sourceIds",
+        "claimIds",
+        "approved_for_formula_execution"
+      ],
+      "properties": {
+        "ruleId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        },
+        "claimIds": {
+          "$ref": "#/$defs/idList"
+        },
+        "approved_for_formula_execution": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "contradiction": {
+      "type": "object",
+      "required": [
+        "contradictionId",
+        "sourceIds",
+        "claimIds"
+      ],
+      "properties": {
+        "contradictionId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        },
+        "claimIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stableId"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "gap": {
+      "type": "object",
+      "required": [
+        "gapId"
+      ],
+      "properties": {
+        "gapId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "claimIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    },
+    "manufacturerQuestion": {
+      "type": "object",
+      "required": [
+        "questionId",
+        "gapIds"
+      ],
+      "properties": {
+        "questionId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "gapIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    },
+    "safetyRequirement": {
+      "type": "object",
+      "required": [
+        "requirementId",
+        "productLineId",
+        "sourceIds"
+      ],
+      "properties": {
+        "requirementId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "productLineId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/idList"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
