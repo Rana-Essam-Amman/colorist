@@ -144,6 +144,23 @@ describe("golden rule decision gate", () => {
     expect(result.alternative).toContain("تفتيح منفصل");
   });
 
+  it("matches the worked root-versus-artificial-lengths example", () => {
+    const roots = goldenRuleGate({
+      ...colorNeed,
+      requiredLift: 2,
+      artificialColorMustBeLifted: false
+    }, verifiedRule);
+    const lengths = goldenRuleGate({
+      ...colorNeed,
+      requiredLift: 2,
+      artificialColorMustBeLifted: true
+    }, verifiedRule);
+
+    expect(roots.decision).toBe("PROCEED");
+    expect(lengths.decision).toBe("DO_NOT_PROCEED");
+    expect(lengths.alternative).toContain("سحب اللون");
+  });
+
   it("blocks attempting to lift previously deposited artificial color", () => {
     const result = goldenRuleGate({ ...colorNeed, artificialColorMustBeLifted: true }, verifiedRule);
     expect(result.decision).toBe("DO_NOT_PROCEED");
