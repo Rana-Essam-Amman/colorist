@@ -43,6 +43,10 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
   };
 }
 
+function isUnresolvedDiagnosisFieldState(value: unknown): value is "missing" | "unknown" {
+  return value === "missing" || value === "unknown";
+}
+
 function parseDiagnosisClaimMapping(value: unknown): DiagnosisClaimMappingResolution {
   if (!isRecord(value) || !mappingStatuses.includes(value.status as DiagnosisClaimMappingResolution["status"]) ||
       !Array.isArray(value.reasonCodes) || value.reasonCodes.length < 1 || value.reasonCodes.length > 20 ||
@@ -53,17 +57,17 @@ function parseDiagnosisClaimMapping(value: unknown): DiagnosisClaimMappingResolu
     throw new Error("Invalid diagnosis-to-claim mapping resolution");
   }
 
-  const unresolvedDiagnosisFields = value.unresolvedDiagnosisFields.map((item) => {
-    if (!isRecord(item) || typeof item.field !== "string" || !item.field || item.field.length > 120 ||
-        (item.state !== "missing" && item.state !== "unknown")) {
-      throw new Error("Invalid unresolved diagnosis field");
-    }
-    const state = item.state;
-    if (state !== "missing" && state !== "unknown") {
-      throw new Error("Invalid unresolved diagnosis field");
-    }
-    return { field: item.field, state };
-  });
+  const unresolvedDiagnosisFields: DiagnosisClaimMappingResolution["unresolvedDiagnosisFields"] =
+    value.unresolvedDiagnosisFields.map((item): { field: string; state: "missing" | "unknown" } => {
+      if (!isRecord(item) || typeof item.field !== "string" || !item.field || item.field.length > 120) {
+        throw new Error("Invalid unresolved diagnosis field");
+      }
+      const state = item.state;
+      if (!isUnresolvedDiagnosisFieldState(state)) {
+        throw new Error("Invalid unresolved diagnosis field");
+      }
+      return { field: item.field, state };
+    });
 
   return {
     status: value.status as DiagnosisClaimMappingResolution["status"],
