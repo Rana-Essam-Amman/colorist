@@ -2,7 +2,6 @@ import { isUnknownReportRecord } from "./elgon-research-report-reference-shapes.
 import { validatePackageRelationships } from "./elgon-research-audit-package-links.js";
 import {
   collectionIds,
-  idsOf,
   readCollection,
   type AuditRecord,
   type CollectionName,
