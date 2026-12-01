@@ -1515,12 +1515,39 @@ describe("trusted diagnosis decision API boundary", () => {
     { diagnosis, evidenceStatus: "verified" },
     { diagnosis, asOfDate: "2026-06-10" },
     { diagnosis, claimIds: ["CLM-MODA-ROOTS-TIME"] },
-    { diagnosis, market: "IT", productLine: "Moda&Styling" }
+    { diagnosis, market: "IT", productLine: "Moda&Styling" },
+    { diagnosis, mappingId: "D2C-JO-MODA-001" },
+    { diagnosis, mappingIds: ["D2C-JO-MODA-001"] },
+    { diagnosis, reviewStatus: "approved" },
+    { diagnosis, reviewerApproved: true },
+    { diagnosis, reviewerCredentialVerified: true },
+    { diagnosis, diagnosisClaimMapping: { status: "approved", claimIds: ["CLM-MODA-ROOTS-TIME"] } },
+    { diagnosis, evidenceResolution: { status: "scope_verified" } }
   ])("rejects client-supplied trust metadata", async (body) => {
-    const { app } = createTestApi();
+    const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
     const response = await app.request(request(body));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "invalid_diagnosis_decision_request" });
+    expect(resolveTenantCatalogContext).not.toHaveBeenCalled();
+    expect(resolveEvidenceScopeReadiness).not.toHaveBeenCalled();
+  });
+
+  it("rejects mapping and approval metadata nested inside diagnosis", async () => {
+    const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
+    const forgedDiagnosis = {
+      ...diagnosis,
+      mappingId: "D2C-JO-MODA-001",
+      claimIds: ["CLM-MODA-ROOTS-TIME"],
+      market: "IT",
+      productLine: "Moda&Styling",
+      reviewStatus: "approved",
+      evidenceStatus: "verified"
+    };
+    const response = await app.request(request({ diagnosis: forgedDiagnosis }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_diagnosis" });
+    expect(resolveTenantCatalogContext).not.toHaveBeenCalled();
+    expect(resolveEvidenceScopeReadiness).not.toHaveBeenCalled();
   });
 
   it("rejects unauthenticated callers before evaluating diagnosis", async () => {
