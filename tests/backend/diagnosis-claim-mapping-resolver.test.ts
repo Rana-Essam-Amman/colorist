@@ -41,10 +41,23 @@ describe("diagnosis-to-claim resolver", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
-  it("keeps a matching proposal non-resolvable before independent approval", () => {
+  it("reports missing required fields before independent review", () => {
     const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
+    expect(result.status).toBe("diagnosis_fields_incomplete");
+    expect(result.unresolvedDiagnosisFields).toEqual([
+      { field: "zones.roots.greyPercent", state: "missing" }
+    ]);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("keeps a complete matching proposal pending independent approval", () => {
+    const complete = diagnosis("greyCoverage");
+    complete.zones.roots.greyPercent = 35;
+    const result = resolveDiagnosisClaimMapping(complete, { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
     expect(result.status).toBe("proposal_pending_review");
     expect(result.matchingProposalCount).toBe(1);
+    expect(result.unresolvedDiagnosisFields).toEqual([]);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
