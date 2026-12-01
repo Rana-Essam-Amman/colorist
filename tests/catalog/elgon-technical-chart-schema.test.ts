@@ -26,12 +26,13 @@ describe("Elgon technical chart schema", () => {
 
   it("rejects incomplete or malformed Oxi-Cream matrix cells", () => {
     const invalid = structuredClone(chart);
-    first(first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows").cells, "oxiCreamSelector.rows[0].cells") = {
+    const firstRow = first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows");
+    firstRow.cells.splice(0, 1, {
       targetLift: 1,
       kind: "oxidant",
       concentration: "invalid",
       volume: "10 Vol"
-    };
+    });
     expect(validate(invalid)).toBe(false);
   });
 
@@ -43,7 +44,6 @@ describe("Elgon technical chart schema", () => {
 
   it("never permits the chart or any sub-block to enable execution", () => {
     const invalid = structuredClone(chart);
-    first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows");
     invalid.oxiCreamSelector.executionEnabled = true;
     expect(validate(invalid)).toBe(false);
   });
