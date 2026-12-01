@@ -177,7 +177,7 @@ export function validateResearchAuditPackageReferences(
     }
   });
   (records.contradictions ?? []).forEach((record, index) => {
-    requireReferenceList(record, "sourceIds", sourceIds, `contradictions[${index}]`, errors, 2);
+    requireReferenceList(record, "sourceIds", sourceIds, `contradictions[${index}]`, errors);
     requireReferenceList(record, "claimIds", claimIds, `contradictions[${index}]`, errors, 2);
   });
   (records.gaps ?? []).forEach((record, index) => {
