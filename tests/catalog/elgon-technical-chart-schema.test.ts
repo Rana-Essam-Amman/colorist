@@ -5,6 +5,14 @@ import schema from "../../schemas/elgon-technical-chart.schema.json" with { type
 
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
 
+function first<T>(items: T[], context: string): T {
+  const value = items[0];
+  if (value === undefined) {
+    throw new Error(`Expected at least one item in ${context}`);
+  }
+  return value;
+}
+
 describe("Elgon technical chart schema", () => {
   it("accepts the current quarantined transcription", () => {
     expect(validate(chart)).toBe(true);
@@ -12,13 +20,13 @@ describe("Elgon technical chart schema", () => {
 
   it("rejects malformed white-hair fractions and percentages", () => {
     const invalid = structuredClone(chart);
-    invalid.whiteHairGrid.rows[1].targetShadeFraction = 1.25;
+    first(invalid.whiteHairGrid.rows, "whiteHairGrid.rows").targetShadeFraction = 1.25;
     expect(validate(invalid)).toBe(false);
   });
 
   it("rejects incomplete or malformed Oxi-Cream matrix cells", () => {
     const invalid = structuredClone(chart);
-    invalid.oxiCreamSelector.rows[0].cells[0] = {
+    first(first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows").cells, "oxiCreamSelector.rows[0].cells") = {
       targetLift: 1,
       kind: "oxidant",
       concentration: "invalid",
@@ -29,12 +37,13 @@ describe("Elgon technical chart schema", () => {
 
   it("rejects duplicate/missing matrix cells by requiring exactly nine cells per row", () => {
     const invalid = structuredClone(chart);
-    invalid.oxiCreamSelector.rows[0].cells.pop();
+    first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows").cells.pop();
     expect(validate(invalid)).toBe(false);
   });
 
   it("never permits the chart or any sub-block to enable execution", () => {
     const invalid = structuredClone(chart);
+    first(invalid.oxiCreamSelector.rows, "oxiCreamSelector.rows");
     invalid.oxiCreamSelector.executionEnabled = true;
     expect(validate(invalid)).toBe(false);
   });
