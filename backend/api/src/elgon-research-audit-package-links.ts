@@ -1,0 +1,43 @@
+import { requireReference, requireReferenceList, validateProductLineLinks } from "./elgon-research-audit-package-link-primitives.js";
+import { idsOf, type AuditRecord, type ResearchAuditPackageError } from "./elgon-research-audit-package-shapes.js";
+
+export function validatePackageRelationships(
+  records: Record<string, AuditRecord[] | null | undefined>,
+  errors: ResearchAuditPackageError[]
+): void {
+  const sourceIds = idsOf(records.sources, "sourceId");
+  const productLineIds = idsOf(records.productLines, "productLineId");
+  const productIds = idsOf(records.products, "productId");
+  const claimIds = idsOf(records.claims, "claimId");
+  const gapIds = idsOf(records.gaps, "gapId");
+
+  validateProductLineLinks(records.products, productLineIds, "products", errors);
+  validateProductLineLinks(records.shades, productLineIds, "shades", errors);
+  validateProductLineLinks(records.claims, productLineIds, "claims", errors);
+  validateProductLineLinks(records.rules, productLineIds, "rules", errors);
+  validateProductLineLinks(records.safetyRequirements, productLineIds, "safetyRequirements", errors);
+  (records.productLines ?? []).forEach((record, index) => requireReferenceList(record, "sourceIds", sourceIds, `productLines[${index}]`, errors));
+  (records.products ?? []).forEach((record, index) => requireReferenceList(record, "sourceIds", sourceIds, `products[${index}]`, errors));
+  (records.shades ?? []).forEach((record, index) => {
+    requireReferenceList(record, "sourceIds", sourceIds, `shades[${index}]`, errors);
+    if (record.productId !== undefined) requireReference(record.productId, productIds, `shades[${index}].productId`, errors);
+  });
+  (records.claims ?? []).forEach((record, index) => {
+    requireReferenceList(record, "sourceIds", sourceIds, `claims[${index}]`, errors);
+    if (record.productIds !== undefined) requireReferenceList(record, "productIds", productIds, `claims[${index}]`, errors);
+  });
+  (records.rules ?? []).forEach((record, index) => {
+    requireReferenceList(record, "sourceIds", sourceIds, `rules[${index}]`, errors);
+    requireReferenceList(record, "claimIds", claimIds, `rules[${index}]`, errors);
+    if (record.approved_for_formula_execution !== false) errors.push({ code: "invalid_execution_approval", path: `rules[${index}].approved_for_formula_execution` });
+  });
+  (records.contradictions ?? []).forEach((record, index) => {
+    requireReferenceList(record, "sourceIds", sourceIds, `contradictions[${index}]`, errors);
+    requireReferenceList(record, "claimIds", claimIds, `contradictions[${index}]`, errors, 2);
+  });
+  (records.gaps ?? []).forEach((record, index) => {
+    if (record.claimIds !== undefined) requireReferenceList(record, "claimIds", claimIds, `gaps[${index}]`, errors);
+  });
+  (records.manufacturerQuestions ?? []).forEach((record, index) => requireReferenceList(record, "gapIds", gapIds, `manufacturerQuestions[${index}]`, errors));
+  (records.safetyRequirements ?? []).forEach((record, index) => requireReferenceList(record, "sourceIds", sourceIds, `safetyRequirements[${index}]`, errors));
+}
