@@ -91,6 +91,7 @@ These are conflict topics, not conclusions. Do not invent resolutions.
 - Same-source reuse is not counted as independent corroboration.
 - Conflicting numeric claims block the affected recommendation; they are never averaged.
 - Missing source locators, missing units, or ambiguous product-line scope keep a claim unverified.
+- Any non-null `artifactSha256` must be exactly 64 lowercase hexadecimal characters; URL-only sources may retain a null digest. A digest match proves byte identity only, not revision, publisher control, market applicability, or approval.
 - Outcome observations remain observational data and cannot mutate this registry or the rule-set.
 
 ## Out of scope
