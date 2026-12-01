@@ -5,7 +5,7 @@ function report() {
   return {
     sources: [{ sourceId: "official-chart" }],
     claims: [{ claimId: "mixing-ratio", sourceIds: ["official-chart"] }],
-    conflicts: []
+    conflicts: [] as Array<{ claimIds: string[] }>
   };
 }
 
@@ -54,6 +54,16 @@ describe("Elgon AI research report reference integrity", () => {
         { code: "conflict_without_two_claims", path: "conflicts[0].claimIds" },
         { code: "unknown_conflict_claim", path: "conflicts[1].claimIds" }
       ])
+    });
+  });
+
+  it("rejects malformed source and claim records", () => {
+    const value = report();
+    value.sources = [{}];
+    value.claims = [{}];
+    expect(validateResearchReportReferences(value)).toEqual({
+      valid: false,
+      errors: [{ code: "invalid_report_shape", path: "$" }]
     });
   });
 
