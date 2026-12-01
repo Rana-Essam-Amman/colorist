@@ -57,7 +57,9 @@ export function resolveDiagnosisClaimMapping(
   if (matching.length === 0) return result("no_service_match", ["no_mapping_proposal_for_diagnosis_service"]);
   if (matching.length > 1)
     return result("ambiguous_proposals", ["multiple_mapping_proposals_match_service"], matching.length);
-  const unresolved = findUnresolvedDiagnosisFields(diagnosis, matching[0].requiredDiagnosisFields);
+  const proposal = matching[0];
+  if (!proposal) return result("no_service_match", ["matching_proposal_unavailable"]);
+  const unresolved = findUnresolvedDiagnosisFields(diagnosis, proposal.requiredDiagnosisFields);
   if (unresolved.length > 0)
     return result("diagnosis_fields_incomplete", ["required_diagnosis_fields_missing_or_unknown"], 1, unresolved);
   return result("proposal_pending_review", ["mapping_proposal_is_not_approved_or_resolvable"], 1);
