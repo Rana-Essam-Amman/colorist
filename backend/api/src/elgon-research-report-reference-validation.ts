@@ -30,7 +30,7 @@ export function validateResearchReportReferences(
     isUnknownReportRecord(item) && typeof item.sourceId === "string" ? item.sourceId : null
   );
   const claimIds = input.claims.map((item) =>
-    isRecord(item) && typeof item.claimId === "string" ? item.claimId : null
+    isUnknownReportRecord(item) && typeof item.claimId === "string" ? item.claimId : null
   );
   if (sourceIds.some((id) => id === null) || claimIds.some((id) => id === null)) {
     return { valid: false, errors: [{ code: "invalid_report_shape", path: "$" }] };
