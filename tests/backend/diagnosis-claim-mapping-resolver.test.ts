@@ -41,12 +41,48 @@ describe("diagnosis-to-claim resolver", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
-  it("keeps a matching proposal non-resolvable before independent approval", () => {
+  it("reports missing required fields before independent review", () => {
     const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
-    expect(result.status).toBe("proposal_pending_review");
-    expect(result.matchingProposalCount).toBe(1);
+    expect(result.status).toBe("diagnosis_fields_incomplete");
+    expect(result.unresolvedDiagnosisFields).toEqual([
+      { field: "zones.roots.greyPercent", state: "missing" }
+    ]);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("keeps a complete matching proposal pending independent approval", () => {
+    const complete = diagnosis("greyCoverage");
+    complete.zones.roots.greyPercent = 35;
+    const result = resolveDiagnosisClaimMapping(complete, { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
+    expect(result.status).toBe("proposal_pending_review");
+    expect(result.matchingProposalCount).toBe(1);
+    expect(result.unresolvedDiagnosisFields).toEqual([]);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("treats numeric zero and boolean false as recorded values", () => {
+    const complete = diagnosis("greyCoverage");
+    complete.zones.roots.greyPercent = 0;
+    complete.zones.roots.resistantOrCoarse = false;
+    const result = resolveDiagnosisClaimMapping(complete, {
+      schemaVersion: 1,
+      mappings: [{ ...proposal(), requiredDiagnosisFields: ["zones.roots.greyPercent", "zones.roots.resistantOrCoarse"] }]
+    }, evidenceRegistry, scope);
+    expect(result.status).toBe("proposal_pending_review");
+    expect(result.unresolvedDiagnosisFields).toEqual([]);
+  });
+
+  it("reports explicit unknown values separately from missing values", () => {
+    const incomplete = diagnosis("greyCoverage");
+    incomplete.zones.roots.greyPercent = 40;
+    const result = resolveDiagnosisClaimMapping(incomplete, {
+      schemaVersion: 1,
+      mappings: [{ ...proposal(), requiredDiagnosisFields: ["zones.roots.porosity"] }]
+    }, evidenceRegistry, scope);
+    expect(result.status).toBe("diagnosis_fields_incomplete");
+    expect(result.unresolvedDiagnosisFields).toEqual([{ field: "zones.roots.porosity", state: "unknown" }]);
   });
 
   it("does not match a proposal for a different service", () => {

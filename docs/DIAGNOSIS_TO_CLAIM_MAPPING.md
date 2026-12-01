@@ -1,32 +1,35 @@
 # Diagnosis-to-claim mapping resolver
 
-Status: server-side service/scope selector implemented; all proposals remain non-resolvable and no mappings are approved.
+Status: server-side service/scope selector with required-field completeness checks. No mapping is approved or resolvable.
 
 ## Runtime behavior
 
-The API preview returns a separate `diagnosisClaimMapping` result. The resolver uses the server-resolved tenant market/product-line scope and diagnosis service type. It never accepts mapping IDs, claims, market, or product line from the browser.
+The authenticated diagnosis preview returns a separate `diagnosisClaimMapping` result. The resolver uses server-resolved tenant market/product-line scope and the validated diagnosis service. The browser cannot submit mapping IDs, claims, market, product line, or review state.
+
+For one exact-scope proposal, the resolver evaluates only the proposal's allowlisted `requiredDiagnosisFields`. It distinguishes absent values from explicit unknown/incomplete values. Numeric zero and boolean false are valid recorded values. Chemical history and allergy-test evidence have explicit completeness semantics. This is data completeness only: safety decisions remain owned by the diagnosis assessment, and a complete diagnosis does not approve the mapping.
 
 Possible states:
 
-- `scope_unavailable`: no trustworthy server-resolved scope is available.
+- `scope_unavailable`: no qualifying server-resolved catalog scope is available.
 - `invalid_registry`: the mapping or trusted evidence registry fails strict validation.
 - `not_configured`: the mapping registry is empty.
 - `no_service_match`: no proposal targets the diagnosis service.
-- `ambiguous_proposals`: more than one proposal targets the same service and scope.
-- `proposal_pending_review`: one matching proposal exists, but it remains a proposal and cannot resolve evidence.
+- `ambiguous_proposals`: multiple proposals target the same service and scope.
+- `diagnosis_fields_incomplete`: at least one required field is missing or explicitly unknown.
+- `proposal_pending_review`: one matching proposal has complete required fields but remains unapproved and non-resolvable.
 
-The resolver does not evaluate chemical rules, does not alter the safety decision, and does not change `evidenceStatus`. Product-line evidence readiness remains separate from diagnosis-specific evidence.
+The resolver does not evaluate chemical rules, change the safety decision, or set evidence to verified. Product-line evidence readiness remains separate from diagnosis-specific evidence.
 
 ## Why no mappings are seeded
 
-The existing registry contains Italy-scoped Moda&Styling claims, unresolved conflicts, and no approved professional/manufacturer review records. The project owner's Jordan applicability attestation is not a manufacturer confirmation. No diagnosis-to-claim relationship should be inferred from service names or broad claim topics.
+The current registry contains Italy-scoped Moda&Styling claims, unresolved conflicts, and no approved professional/manufacturer review records. Project-owner attestation for Jordan is not manufacturer confirmation. No diagnosis-to-claim relationship is inferred from service names or broad claim topics.
 
 ## Next acceptance gates
 
-1. Establish exact mapping predicates from the diagnosis contract, with explicit handling of missing and unknown fields.
+1. Establish claim-specific predicates and provenance requirements from current manufacturer evidence.
 2. Select claim IDs only after each claim has the required market/product scope and no unresolved conflict.
-3. Add a server-side approval workflow that authenticates reviewer credentials and binds approval to the exact mapping version, claims, scope, and evidence revision.
+3. Add a server-side approval workflow bound to exact mapping version, claims, scope, and evidence revision, with verified reviewer identity.
 4. Only then allow a separately versioned approved mapping to resolve diagnosis-specific evidence in preview.
-5. Add API contract and integration tests proving the browser cannot submit or override mapping IDs, review status, market, or product line.
+5. Add route-level contract tests proving browser input cannot override mapping IDs, review status, market, product line, or evidence status.
 
 Formula generation and chemical execution remain disabled. No database migration, production data, live Neon operation, deployment, or feature activation is part of this phase.
