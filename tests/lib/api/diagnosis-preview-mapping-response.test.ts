@@ -51,6 +51,24 @@ describe("diagnosis preview mapping response", () => {
     expect(parsed.chemicalExecutionAllowed).toBe(false);
   });
 
+  it("accepts only the supported unresolved diagnosis field states", () => {
+    const valid = {
+      ...response(),
+      diagnosisClaimMapping: {
+        ...response().diagnosisClaimMapping,
+        status: "diagnosis_fields_incomplete",
+        unresolvedDiagnosisFields: [
+          { field: "zones.roots.greyPercent", state: "missing" },
+          { field: "zones.lengths.history", state: "unknown" }
+        ]
+      }
+    };
+    expect(parseDiagnosisPreviewResponse(valid).diagnosisClaimMapping.unresolvedDiagnosisFields).toEqual([
+      { field: "zones.roots.greyPercent", state: "missing" },
+      { field: "zones.lengths.history", state: "unknown" }
+    ]);
+  });
+
   it("rejects unresolved diagnosis fields with an unknown state", () => {
     const invalid = {
       ...response(),
