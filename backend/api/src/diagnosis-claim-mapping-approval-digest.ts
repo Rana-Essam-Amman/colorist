@@ -53,5 +53,7 @@ export function createDiagnosisClaimMappingApprovalDigest(
     conflicts,
     reviews
   });
-  return createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
+  const serialized = JSON.stringify(snapshot);
+  if (serialized === undefined) return null;
+  return createHash("sha256").update(serialized).digest("hex");
 }
