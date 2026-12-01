@@ -104,7 +104,7 @@ function requireReferenceList(
   minimum = 1
 ): void {
   const values = readReportIds(record, field);
-  if (values === null || values.length < minimum) {
+  if (values === null || values.length < minimum || new Set(values).size !== values.length) {
     errors.push({ code: "missing_reference", path: `${path}.${field}` });
     return;
   }
