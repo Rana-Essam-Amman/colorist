@@ -121,12 +121,42 @@
             ],
             "properties": {
               "min": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 180
               },
               "max": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 180
               }
-            }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "min": {
+                      "type": "integer"
+                    },
+                    "max": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "max": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            ]
           },
           "mixRatio": {
             "type": "string"
@@ -145,7 +175,8 @@
           "sourceLocator": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "whiteHairGrid": {
@@ -170,7 +201,53 @@
         "rows": {
           "type": "array",
           "minItems": 3,
-          "maxItems": 3
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "whiteHairPercent",
+              "naturalBaseFraction",
+              "targetShadeFraction"
+            ],
+            "properties": {
+              "whiteHairPercent": {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "additionalProperties": false
+              },
+              "naturalBaseFraction": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "targetShadeFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
         },
         "executionEnabled": {
           "const": false
@@ -193,7 +270,25 @@
         "neutralisationPercentByPrintedShade": {
           "type": "array",
           "minItems": 6,
-          "maxItems": 6
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "printedShade",
+              "percent"
+            ],
+            "properties": {
+              "printedShade": {
+                "type": "string",
+                "minLength": 1
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
         },
         "percentBasis": {
           "const": "total_mixture"
@@ -201,7 +296,24 @@
         "intensificationTotalsByToneDepth": {
           "type": "array",
           "minItems": 3,
-          "maxItems": 3
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "toneDepth",
+              "totalGrams"
+            ],
+            "properties": {
+              "toneDepth": {
+                "type": "string",
+                "minLength": 1
+              },
+              "totalGrams": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
         },
         "executionEnabled": {
           "const": false
@@ -287,17 +399,104 @@
         "naturalLevels": {
           "type": "array",
           "minItems": 9,
-          "maxItems": 9
+          "maxItems": 9,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
         },
         "targetLiftLevels": {
           "type": "array",
           "minItems": 9,
-          "maxItems": 9
+          "maxItems": 9,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
         },
         "rows": {
           "type": "array",
           "minItems": 9,
-          "maxItems": 9
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "required": [
+              "naturalLevel",
+              "cells"
+            ],
+            "properties": {
+              "naturalLevel": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "cells": {
+                "type": "array",
+                "minItems": 9,
+                "maxItems": 9,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "targetLift",
+                        "kind",
+                        "concentration",
+                        "volume"
+                      ],
+                      "properties": {
+                        "targetLift": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9
+                        },
+                        "kind": {
+                          "const": "oxidant"
+                        },
+                        "concentration": {
+                          "type": "string",
+                          "pattern": "^[0-9]+(?:-[0-9]+)?%$"
+                        },
+                        "volume": {
+                          "type": "string",
+                          "pattern": "^[0-9]+(?:-[0-9]+)? Vol$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "targetLift",
+                        "kind",
+                        "marker"
+                      ],
+                      "properties": {
+                        "targetLift": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9
+                        },
+                        "kind": {
+                          "const": "marker"
+                        },
+                        "marker": {
+                          "enum": [
+                            "R",
+                            "S",
+                            "D"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
         },
         "markers": {
           "type": "object",
@@ -305,7 +504,22 @@
             "R",
             "S",
             "D"
-          ]
+          ],
+          "properties": {
+            "R": {
+              "type": "string",
+              "minLength": 1
+            },
+            "S": {
+              "type": "string",
+              "minLength": 1
+            },
+            "D": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
         },
         "executionEnabled": {
           "const": false
@@ -316,7 +530,8 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     }
   }
