@@ -73,6 +73,36 @@ describe("diagnosis-to-claim approval snapshot digest", () => {
       .not.toBe(createDiagnosisClaimMappingApprovalDigest(sourceMapping, registry));
   });
 
+  it("changes when a relevant source conflict is resolved", () => {
+    const changedRegistry: EvidenceRegistry = {
+      ...registry,
+      conflicts: registry.conflicts.map((conflict) =>
+        conflict.conflictId === "CNF-MODA-COUNT-001"
+          ? { ...conflict, status: "resolved_by_revision" }
+          : conflict)
+    };
+    expect(createDiagnosisClaimMappingApprovalDigest(mapping, changedRegistry))
+      .not.toBe(createDiagnosisClaimMappingApprovalDigest(mapping, registry));
+  });
+
+  it("changes when a source-bound review record is added", () => {
+    const changedRegistry: EvidenceRegistry = {
+      ...registry,
+      reviewRecords: [...registry.reviewRecords, {
+        reviewRecordId: "REV-TEST-001",
+        reviewKind: "professional_review",
+        reviewerRef: "reviewer:test",
+        reviewerRole: "qualified_colorist",
+        decision: "approved",
+        reviewedAt: "2026-12-01T00:00:00.000Z",
+        scope: "market=IT;productLine=Moda&Styling",
+        sourceIds: ["SRC-ELGON-MODA-ITALY-PDF"]
+      }]
+    };
+    expect(createDiagnosisClaimMappingApprovalDigest(mapping, changedRegistry))
+      .not.toBe(createDiagnosisClaimMappingApprovalDigest(mapping, registry));
+  });
+
   it("refuses to fingerprint incomplete claim or source snapshots", () => {
     const missingClaim: EvidenceRegistry = {
       ...registry,
