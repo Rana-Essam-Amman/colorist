@@ -1,3 +1,5 @@
+import { hasDuplicateReportIds, isUnknownReportRecord, readReportIds } from "./elgon-research-report-reference-shapes.js";
+
 export type ResearchReportReferenceErrorCode =
   | "invalid_report_shape"
   | "duplicate_source_id"
@@ -16,32 +18,16 @@ export type ResearchReportReferenceValidation =
   | { valid: true; errors: [] }
   | { valid: false; errors: ResearchReportReferenceError[] };
 
-type UnknownRecord = Record<string, unknown>;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function readIds(value: unknown, key: string): string[] | null {
-  if (!isRecord(value) || !Array.isArray(value[key])) return null;
-  const values = value[key];
-  return values.every((item) => typeof item === "string") ? values : null;
-}
-
-function hasDuplicates(values: readonly string[]): boolean {
-  return new Set(values).size !== values.length;
-}
-
 export function validateResearchReportReferences(
   input: unknown
 ): ResearchReportReferenceValidation {
-  if (!isRecord(input) || !Array.isArray(input.sources) ||
+  if (!isUnknownReportRecord(input) || !Array.isArray(input.sources) ||
       !Array.isArray(input.claims) || !Array.isArray(input.conflicts)) {
     return { valid: false, errors: [{ code: "invalid_report_shape", path: "$" }] };
   }
 
   const sourceIds = input.sources.map((item) =>
-    isRecord(item) && typeof item.sourceId === "string" ? item.sourceId : null
+    isUnknownReportRecord(item) && typeof item.sourceId === "string" ? item.sourceId : null
   );
   const claimIds = input.claims.map((item) =>
     isRecord(item) && typeof item.claimId === "string" ? item.claimId : null
@@ -53,11 +39,11 @@ export function validateResearchReportReferences(
   const knownSources = new Set(sourceIds);
   const knownClaims = new Set(claimIds);
   const errors: ResearchReportReferenceError[] = [];
-  if (hasDuplicates(sourceIds)) errors.push({ code: "duplicate_source_id", path: "sources" });
-  if (hasDuplicates(claimIds)) errors.push({ code: "duplicate_claim_id", path: "claims" });
+  if (hasDuplicateReportIds(sourceIds.filter((id): id is string => id !== null))) errors.push({ code: "duplicate_source_id", path: "sources" });
+  if (hasDuplicateReportIds(claimIds.filter((id): id is string => id !== null))) errors.push({ code: "duplicate_claim_id", path: "claims" });
 
   input.claims.forEach((claim, index) => {
-    const ids = readIds(claim, "sourceIds");
+    const ids = readReportIds(claim, "sourceIds");
     if (ids === null) {
       errors.push({ code: "invalid_report_shape", path: `claims[${index}].sourceIds` });
     } else if (ids.length === 0) {
@@ -68,7 +54,7 @@ export function validateResearchReportReferences(
   });
 
   input.conflicts.forEach((conflict, index) => {
-    const ids = readIds(conflict, "claimIds");
+    const ids = readReportIds(conflict, "claimIds");
     if (ids === null) {
       errors.push({ code: "invalid_report_shape", path: `conflicts[${index}].claimIds` });
     } else if (new Set(ids).size < 2) {
