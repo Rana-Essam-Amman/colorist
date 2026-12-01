@@ -5,7 +5,8 @@ import type { EvidenceRegistry } from "../../backend/api/src/evidence-registry-v
 import { verifyEvidenceArtifactBytes } from "../../backend/api/src/evidence-artifact-integrity.js";
 
 const registry: EvidenceRegistry = evidenceRegistryData;
-const source = registry.sources[0];
+const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
+if (!source) throw new Error("Expected seeded Elgon evidence source is missing");
 const artifactBytes = new TextEncoder().encode("controlled artifact bytes");
 const digest = createHash("sha256").update(artifactBytes).digest("hex");
 
