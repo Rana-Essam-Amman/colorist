@@ -33,7 +33,7 @@ export function requireReferenceList(
 }
 
 export function validateProductLineLinks(
-  records: AuditRecord[] | null,
+  records: AuditRecord[] | null | undefined,
   knownProductLines: Set<string>,
   path: string,
   errors: ResearchAuditPackageError[]
