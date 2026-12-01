@@ -1,4 +1,5 @@
 import { SERVICE_TYPES } from "../../../src/domain/diagnosis/client-diagnosis-types.js";
+import { findClaimProvenanceGaps } from "./claim-evidence-provenance.js";
 import { isTrustedEvidenceRegistry, type EvidenceRegistry } from "./evidence-registry-validation.js";
 import {
   isDiagnosisFieldPath,
@@ -102,6 +103,7 @@ export function validateDiagnosisClaimMappingRegistry(
             claim.scope.productLine !== expectedScope.productLine) reasons.push("claim_scope_mismatch");
         if (claim.executionStatus !== "not_executable") reasons.push("claim_execution_boundary_violated");
         if (conflictedClaims.has(claimId)) reasons.push("claim_has_unresolved_conflict");
+        reasons.push(...findClaimProvenanceGaps(claim, evidenceRegistry.sources));
       }
     }
 
