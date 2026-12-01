@@ -8,7 +8,7 @@ The package's `researchScope.referenceMarket` must be `IT`. Italy is the adopted
 
 ## Canonical collections
 
-The cross-dataset validator expects these arrays after each dataset has passed its own JSON Schema validation:
+The canonical package JSON Schema validates the shape and core required fields of these ten arrays. The cross-dataset validator then verifies uniqueness and relationships between their records:
 
 | Collection | Stable identifier | Required relationships |
 | --- | --- | --- |
