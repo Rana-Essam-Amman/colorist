@@ -58,7 +58,11 @@ function parseDiagnosisClaimMapping(value: unknown): DiagnosisClaimMappingResolu
         (item.state !== "missing" && item.state !== "unknown")) {
       throw new Error("Invalid unresolved diagnosis field");
     }
-    return { field: item.field, state: item.state };
+    const state = item.state;
+    if (state !== "missing" && state !== "unknown") {
+      throw new Error("Invalid unresolved diagnosis field");
+    }
+    return { field: item.field, state };
   });
 
   return {
