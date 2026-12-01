@@ -5,12 +5,12 @@ import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-cont
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   HAIR_ZONES,
-  SERVICE_TYPES,
   assessDiagnosis,
   type ClientDiagnosis,
   type HairZone,
   type ZoneDiagnosis
 } from "../domain/diagnosis/client-diagnosis.js";
+import { SERVICE_INTENT_GROUPS } from "./service-intent-options.js";
 import {
   serviceLabels,
   ZoneFields
@@ -46,11 +46,16 @@ export default function ConsultationView({
 
     <form className="diagnosis-form" onSubmit={(event) => event.preventDefault()}>
       <section className="diagnosis-card">
-        <div className="diagnosis-card-heading"><span>01</span><div><h3>الخدمة واللون</h3><p>اختاري الخدمة والأقرب إلى اللون الحالي والهدف من كتالوج Elgon.</p></div></div>
+        <div className="diagnosis-card-heading"><span>01</span><div><h3>الخدمة واللون</h3><p>اختاري ما تريده الزبونة، ثم حددي الخدمة الأقرب واللون الحالي والهدف من كتالوج Elgon.</p></div></div>
         <div className="diagnosis-fields">
-          <label>نوع الخدمة
+          <label>شو بدها الزبونة؟
             <select value={diagnosis.service ?? ""} onChange={(event) => setDiagnosis((current) => ({ ...current, service: event.target.value ? event.target.value as ClientDiagnosis["service"] : null }))}>
-              <option value="">اختاري الخدمة</option>{SERVICE_TYPES.map((service) => <option key={service} value={service}>{serviceLabels[service]}</option>)}
+              <option value="">اختاري نوع الخدمة</option>
+              {SERVICE_INTENT_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.services.map((service) => <option key={service} value={service}>{serviceLabels[service]}</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
           <label>اللون الحالي الأقرب
