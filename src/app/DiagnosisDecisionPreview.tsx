@@ -27,6 +27,16 @@ const evidenceLabels: Record<string, string> = {
   scope_verified: "نطاق المنتج موثّق — ليس دليلاً خاصاً بالتشخيص"
 };
 
+const mappingLabels: Record<DiagnosisPreviewResponse["diagnosisClaimMapping"]["status"], string> = {
+  scope_unavailable: "نطاق المنتج والسوق غير محدد",
+  invalid_registry: "سجل ربط التشخيص بالأدلة غير صالح",
+  not_configured: "ربط التشخيص بالأدلة لم يُعَدّ بعد",
+  no_service_match: "لا يوجد ربط مقترح لهذه الخدمة",
+  ambiguous_proposals: "يوجد أكثر من ربط مقترح ويحتاج إلى حسم",
+  diagnosis_fields_incomplete: "التشخيص ينقصه بعض الحقول المطلوبة",
+  proposal_pending_review: "الربط المقترح ينتظر المراجعة والاعتماد"
+};
+
 export default function DiagnosisDecisionPreview({
   tenantId,
   diagnosis,
@@ -68,6 +78,14 @@ export default function DiagnosisDecisionPreview({
         <span>{evidenceLabels[result.evidenceResolution.status] ?? "حالة الأدلة غير معروفة"}</span>
         <small>تاريخ التقييم: {result.assessmentDate}</small>
       </div>
+      <div className="server-preview-result">
+        <strong>ربط التشخيص بالأدلة</strong>
+        <span>{mappingLabels[result.diagnosisClaimMapping.status]}</span>
+        {result.diagnosisClaimMapping.matchingProposalCount > 0 &&
+          <small>عدد المقترحات المطابقة: {result.diagnosisClaimMapping.matchingProposalCount}</small>}
+        {result.diagnosisClaimMapping.unresolvedDiagnosisFields.length > 0 &&
+          <small>حقول تحتاج استكمالاً: {result.diagnosisClaimMapping.unresolvedDiagnosisFields.map((field) => field.field).join("، ")}</small>}
+      </div>
       {result.decision.diagnosisAssessment.issues.length > 0 && <ul>
         {result.decision.diagnosisAssessment.issues.map((issue, index) =>
           <li key={issue.code + issue.field + index}>
@@ -76,7 +94,7 @@ export default function DiagnosisDecisionPreview({
         )}
       </ul>}
       <p className="server-preview-boundary">
-        ربط الأدلة بالتشخيص غير مُعدّ بعد. هذه النتيجة لا تعتمد خلطة ولا تسمح بالتنفيذ الكيميائي.
+        هذا التقييم لا يعتمد خلطة ولا يسمح بالتنفيذ الكيميائي. الربط المقترح لا يصبح قاعدة تنفيذية دون مراجعة مستقلة واعتماد أدلة المنتج.
       </p>
     </>}
     <small className="server-preview-boundary">توليد الخلطة والتنفيذ الكيميائي معطّلان دائماً.</small>
