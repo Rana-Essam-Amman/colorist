@@ -4,6 +4,13 @@ import type { ApiDependencies } from "./api-types.js";
 import { authenticate } from "./request-auth.js";
 import { readJsonObject, tenantIdPattern } from "./request-validation.js";
 import { parseClientDiagnosis } from "./diagnosis-decision-validation.js";
+import mappingRegistry from "../../../data/elgon/evidence/diagnosis-claim-mappings.json" with { type: "json" };
+import evidenceRegistryData from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
+import type { EvidenceRegistry } from "./evidence-registry-validation.js";
+import { canonicalProductLineIds } from "./evidence-scope-readiness-contracts.js";
+import { resolveDiagnosisClaimMapping } from "./diagnosis-claim-mapping-resolver.js";
+
+const evidenceRegistry: EvidenceRegistry = evidenceRegistryData;
 
 export function registerDiagnosisDecisionRoutes(
   app: Hono,
@@ -58,6 +65,19 @@ export function registerDiagnosisDecisionRoutes(
 
       // Product-line readiness is not diagnosis-specific evidence. Keep the
       // decision unverified until a reviewed diagnosis-to-claim map exists.
+      const productLine = catalogContext
+        ? canonicalProductLineIds[catalogContext.productLineId] ?? null
+        : null;
+      const mappingScope = catalogContext &&
+        (catalogContext.mappingBasis === "manufacturer_confirmation" ||
+          catalogContext.mappingBasis === "regulatory_confirmation") &&
+        productLine
+        ? { market: catalogContext.marketCode, productLine }
+        : null;
+      const diagnosisClaimMapping = resolveDiagnosisClaimMapping(
+        diagnosis, mappingRegistry, evidenceRegistry, mappingScope
+      );
+
       const decision = evaluateDiagnosisDecision(diagnosis, {
         asOfDate,
         evidenceStatus: "not_resolved"
@@ -65,6 +85,7 @@ export function registerDiagnosisDecisionRoutes(
       return context.json({
         assessmentDate: asOfDate,
         evidenceResolution,
+        diagnosisClaimMapping,
         decision,
         persisted: false,
         formulaGenerationAllowed: false,
