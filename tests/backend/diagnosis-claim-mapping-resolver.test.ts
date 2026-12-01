@@ -6,6 +6,14 @@ import type { EvidenceRegistry } from "../../backend/api/src/evidence-registry-v
 import { resolveDiagnosisClaimMapping } from "../../backend/api/src/diagnosis-claim-mapping-resolver.js";
 
 const evidenceRegistry: EvidenceRegistry = evidenceRegistryData;
+const identifiedEvidenceRegistry: EvidenceRegistry = {
+  ...evidenceRegistry,
+  sources: evidenceRegistry.sources.map((source) => ({
+    ...source,
+    revisionLabel: "identified-copy-2026-11",
+    revisionStatus: "identified"
+  }))
+};
 const scope = { market: "IT", productLine: "Moda&Styling" };
 
 function diagnosis(service: ClientDiagnosis["service"]): ClientDiagnosis {
@@ -35,14 +43,14 @@ function proposal(serviceType = "greyCoverage") {
 
 describe("diagnosis-to-claim resolver", () => {
   it("returns not_configured for the intentionally empty registry", () => {
-    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), mappingRegistry, evidenceRegistry, scope);
+    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), mappingRegistry, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("not_configured");
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
   it("reports missing required fields before independent review", () => {
-    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
+    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("diagnosis_fields_incomplete");
     expect(result.unresolvedDiagnosisFields).toEqual([
       { field: "zones.roots.greyPercent", state: "missing" }
@@ -54,7 +62,7 @@ describe("diagnosis-to-claim resolver", () => {
   it("keeps a complete matching proposal pending independent approval", () => {
     const complete = diagnosis("greyCoverage");
     complete.zones.roots.greyPercent = 35;
-    const result = resolveDiagnosisClaimMapping(complete, { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
+    const result = resolveDiagnosisClaimMapping(complete, { schemaVersion: 1, mappings: [proposal()] }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("proposal_pending_review");
     expect(result.matchingProposalCount).toBe(1);
     expect(result.unresolvedDiagnosisFields).toEqual([]);
@@ -69,7 +77,7 @@ describe("diagnosis-to-claim resolver", () => {
     const result = resolveDiagnosisClaimMapping(complete, {
       schemaVersion: 1,
       mappings: [{ ...proposal(), requiredDiagnosisFields: ["zones.roots.greyPercent", "zones.roots.resistantOrCoarse"] }]
-    }, evidenceRegistry, scope);
+    }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("proposal_pending_review");
     expect(result.unresolvedDiagnosisFields).toEqual([]);
   });
@@ -80,31 +88,31 @@ describe("diagnosis-to-claim resolver", () => {
     const result = resolveDiagnosisClaimMapping(incomplete, {
       schemaVersion: 1,
       mappings: [{ ...proposal(), requiredDiagnosisFields: ["zones.roots.porosity"] }]
-    }, evidenceRegistry, scope);
+    }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("diagnosis_fields_incomplete");
     expect(result.unresolvedDiagnosisFields).toEqual([{ field: "zones.roots.porosity", state: "unknown" }]);
   });
 
   it("does not match a proposal for a different service", () => {
-    const result = resolveDiagnosisClaimMapping(diagnosis("balayage"), { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, scope);
+    const result = resolveDiagnosisClaimMapping(diagnosis("balayage"), { schemaVersion: 1, mappings: [proposal()] }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("no_service_match");
   });
 
   it("fails closed when the server-resolved scope is unavailable", () => {
-    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, evidenceRegistry, null);
+    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal()] }, identifiedEvidenceRegistry, null);
     expect(result.status).toBe("scope_unavailable");
   });
 
   it("rejects ambiguous service proposals", () => {
     const second = { ...proposal(), mappingId: "D2C-IT-MODA-GREY-COVERAGE-2" };
-    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal(), second] }, evidenceRegistry, scope);
+    const result = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [proposal(), second] }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("ambiguous_proposals");
     expect(result.matchingProposalCount).toBe(2);
   });
 
   it("rejects malformed or out-of-scope proposals", () => {
-    const malformed = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [{ ...proposal(), reviewerApproved: true }] }, evidenceRegistry, scope);
-    const wrongScope = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [{ ...proposal(), market: "JO" }] }, evidenceRegistry, scope);
+    const malformed = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [{ ...proposal(), reviewerApproved: true }] }, identifiedEvidenceRegistry, scope);
+    const wrongScope = resolveDiagnosisClaimMapping(diagnosis("greyCoverage"), { schemaVersion: 1, mappings: [{ ...proposal(), market: "JO" }] }, identifiedEvidenceRegistry, scope);
     expect(malformed.status).toBe("invalid_registry");
     expect(wrongScope.status).toBe("invalid_registry");
   });
