@@ -56,6 +56,8 @@ function createTestApi(options: {
   learningQualityReviewVersion?: string | null;
   learningIngestionEnabled?: boolean;
   learningIngestionPolicyVersion?: string | null;
+  catalogMappingBasis?: "project_owner_attestation" | "manufacturer_confirmation" | "regulatory_confirmation";
+  catalogMarketCode?: string;
 } = {}) {
   const resolveMemberships = vi.fn(async () => [
     { tenantId, tenantName: "Salon One", role: "owner" as const }
@@ -66,14 +68,14 @@ function createTestApi(options: {
   });
   const tenantCatalogContext = {
     tenantId,
-    marketCode: "JO",
+    marketCode: options.catalogMarketCode ?? "JO",
     brandId: "elgon",
     productLineId: "moda-styling-125ml",
     sourceMarketCode: "IT",
     applicabilityId: "jordan-moda-styling",
     catalogDatasetId: "elgon-moda-styling-italy-technical-chart",
     catalogVersion: "elgon-moda-styling-italy-v1",
-    mappingBasis: "project_owner_attestation" as const,
+    mappingBasis: options.catalogMappingBasis ?? "project_owner_attestation" as const,
     mappingReference: "data/elgon/market-applicability/jordan-moda-styling.json",
     effectiveFrom: "2026-11-28T00:00:00.000Z",
     effectiveUntil: null
@@ -1461,6 +1463,32 @@ describe("trusted diagnosis decision API boundary", () => {
       body: JSON.stringify(body)
     }
   );
+
+  it("returns not_configured for the empty mapping registry under exact manufacturer-confirmed scope", async () => {
+    const { app, resolveTenantCatalogContext } = createTestApi({
+      catalogMappingBasis: "manufacturer_confirmation",
+      catalogMarketCode: "IT"
+    });
+    const response = await app.request(request({ diagnosis }));
+    const result = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(resolveTenantCatalogContext).toHaveBeenCalledWith("principal-1", tenantId);
+    expect(result.diagnosisClaimMapping).toEqual({
+      status: "not_configured",
+      reasonCodes: ["no_diagnosis_claim_mappings_configured"],
+      matchingProposalCount: 0,
+      unresolvedDiagnosisFields: [],
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
+    expect(result.decision.formulaGenerationAllowed).toBe(false);
+    expect(result.decision.chemicalExecutionAllowed).toBe(false);
+    expect(result.persisted).toBe(false);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+  });
 
   it("uses server-owned date and unresolved evidence; it never grants formula or chemical execution", async () => {
     const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
