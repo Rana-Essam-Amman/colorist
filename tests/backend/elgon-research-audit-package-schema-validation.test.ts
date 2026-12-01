@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   validateResearchAuditPackageSchema
 } from "../../backend/api/src/elgon-research-audit-package-schema-validation.js";
+import { validateResearchAuditPackage } from "../../backend/api/src/elgon-research-audit-package-intake-validation.js";
 
 function validPackage(): Record<string, unknown> {
   return {
@@ -32,6 +33,16 @@ function validPackage(): Record<string, unknown> {
 describe("Elgon canonical research package JSON Schema", () => {
   it("accepts the complete canonical envelope and all ten collections", () => {
     expect(validateResearchAuditPackageSchema(validPackage())).toEqual({ valid: true, errors: [] });
+    expect(validateResearchAuditPackage(validPackage())).toEqual({ valid: true, errors: [] });
+  });
+
+  it("runs cross-collection checks only after schema validation succeeds", () => {
+    const value = validPackage();
+    value.products = [{ productId: "product-a", productLineId: "moda-styling", sourceIds: ["missing-source"] }];
+    expect(validateResearchAuditPackage(value)).toMatchObject({
+      valid: false,
+      errors: [{ code: "unknown_reference", path: "products[0].sourceIds[0]" }]
+    });
   });
 
   it("rejects a non-Italian reference market", () => {
