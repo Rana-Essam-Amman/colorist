@@ -366,11 +366,11 @@ Use current versions of these primary sources; re-check before implementation:
 
 - Overview and existing web-app integration: https://capacitorjs.com/docs
 - Getting started / add Android and iOS / sync: https://capacitorjs.com/docs/getting-started
-- Camera API: https://capacitorjs.com/docs/v8/apis/camera
-- Push Notifications API: https://capacitorjs.com/docs/v8/apis/push-notifications
-- Local Notifications API: https://capacitorjs.com/docs/v8/apis/local-notifications
-- Preferences API and storage limitations: https://capacitorjs.com/docs/v8/apis/preferences
-- Filesystem API: https://capacitorjs.com/docs/v8/apis/filesystem
+- Camera API: https://capacitorjs.com/docs/apis/camera
+- Push Notifications API: https://capacitorjs.com/docs/apis/push-notifications
+- Local Notifications API: https://capacitorjs.com/docs/apis/local-notifications
+- Preferences API and storage limitations: https://capacitorjs.com/docs/apis/preferences
+- Filesystem API: https://capacitorjs.com/docs/apis/filesystem
 
 ### React Native and platform alternatives
 
@@ -385,10 +385,10 @@ Use current versions of these primary sources; re-check before implementation:
 
 ### Neon and database security
 
-- Neon connection pooling: https://neon.com/docs/connect/connection-pooling
-- Neon RLS multi-tenant guide: https://neon.com/docs/guides/rls-multi-tenant-apps
+- Neon connection pooling: https://github.com/neondatabase/website/blob/main/content/docs/connect/connection-pooling.md
+- Neon RLS multi-tenant guide: https://github.com/neondatabase/website/blob/main/content/guides/rls-multi-tenant-apps.md
 - PostgreSQL Row Security Policies: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
-- Neon database migrations: https://neon.com/docs/guides/schema-migrations
+- Neon database migrations: https://www.postgresql.org/docs/17/ddl-schemas.html
 
 ### Supabase comparison
 
