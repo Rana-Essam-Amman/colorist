@@ -72,3 +72,34 @@ R و S و D: R = صبغة دافئة نصف دائمة على الأجزاء ا�
 - No content from this file overrides the controlling source hierarchy or resolves catalog gaps by itself.
 - Any contradiction with the Moda&Styling catalog must be recorded as a conflict and remain BLOCKED until Elgon confirms the applicable product, SKU, market, and revision in writing.
 - Do not set `approved_for_formula_execution` to `true` as part of this PR.
+
+
+## AWR-010 - PPD
+
+PPD: المرجع هو INCI على العبوة، مش البروشور. PPD-free يعني استبدال الجزيء بـ PTD أو ME-PPD، وهدول بيعملوا تحسس متقاطع. أي زبونة عندها حساسية PPD أو حناء سودا، ممنوع بدون طبيب جلدية + Patch Test 48 ساعة. مصدر: Savvy & Shine + Schwarzkopf ASK.
+
+مأخوذ من Savvy & Shine + Schwarzkopf ASK، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
+## AWR-011 - بروتوكول الخصلة الجافة
+
+بروتوكول الخصلة الجافة: خصلة مخفية 2.5 سم خلف الأذن أو أسفل الرقبة، أو 2 إذا فيه فرق جذور/أطراف. مرة وحدة قبل الخدمة بالحالات الخمس الحرجة. نفس التركيبة ونفس الأوكسي، فحص كل 10 دقايق، قراءة وهي ناشفة. النجاح = 3 شروط مع بعض: لون صح + مرونة + ما فيه حرارة/رائحة/أخضر. مصدر: Blendsor + Wella.
+
+مأخوذ من Blendsor + Wella، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
+## AWR-012 - المهارات 1-3 قبل التشخيص
+
+المهارات 1-3 قبل التشخيص: 1. استكشاف رغبة الزبونة وربطها بأسلوب حياتها وميزانيتها. 2. تدقيق سجل كيميائي وطبي 3 سنين. 3. فحص فروة + Patch Test 48 ساعة، وهاي خطوة إيقاف أو استمرار. مصدر: Schwarzkopf Lesley Jennison + Milady.
+
+مأخوذ من Schwarzkopf Lesley Jennison + Milady، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
+## AWR-013 - محرك التركيبة 5 خطوات Framesi
+
+محرك التركيبة 5 خطوات Framesi: 1. NL من مؤخرة الرأس. 2. نسبة شيب بكل منطقة. 3. DL. 4. التون + معادلة اللون الضمني. 5. اختيار الأوكسي حسب فرق NL-DL وسمك الشعرة. مصدر: Framesi Framcolor.
+
+مأخوذ من Framesi Framcolor، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
+## AWR-014 - نسخ الكتالوج
+
+نسخ الكتالوج: 2023 للمخزون الجديد، 2022 أرشيف للزباين القدامى فقط. الخانتين المختلفتين: اختبار خصلة إلزامي على 3 مستويات (5، 6، 7) وتصوير وتوثيق قبل الاعتماد. مصدر: Blendsor Pro.
+
+مأخوذ من Blendsor Pro، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
