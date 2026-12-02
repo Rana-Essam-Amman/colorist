@@ -156,6 +156,8 @@ For future implementation, test:
 - negative patch test never guarantees safety;
 - missing manufacturer instructions blocks the product;
 - PPD-free marketing claim conflicts with INCI listing and remains CONFLICTED;
+- no Elgon product may display PPD-free status without exact current product/market/batch package evidence plus written manufacturer clarification;
+- PPD-free status is never inferred from a family-level statement, a different product, or an incomplete INCI;
 - product-line/market/label mismatch blocks the rule;
 - mixing different hair dye products is rejected by default;
 - unsupported developer substitution is rejected;
