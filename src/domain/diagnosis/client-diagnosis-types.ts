@@ -1,3 +1,5 @@
+import type { PigmentObservation } from "../color-theory/color-theory.js";
+
 export const HAIR_ZONES = ["roots", "midLengths", "ends"] as const;
 export type HairZone = (typeof HAIR_ZONES)[number];
 
@@ -50,6 +52,7 @@ export interface ZoneDiagnosis {
   greyPercent: number | null;
   porosity: Porosity;
   condition: HairCondition;
+  pigmentObservation?: PigmentObservation;
   resistantOrCoarse: boolean | null;
 }
 
@@ -97,6 +100,7 @@ export type DiagnosisIssueCode =
   | "zone_level_invalid"
   | "zone_porosity_unknown"
   | "zone_condition_unknown"
+  | "zone_pigment_unclear"
   | "grey_percent_missing"
   | "grey_percent_invalid"
   | "chemical_history_incomplete"
