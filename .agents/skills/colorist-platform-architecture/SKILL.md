@@ -122,9 +122,11 @@ The repository's approved PWA architecture document is the current starting poin
 
 ### ADR-001: Mobile platform
 
-**Decision: Use Capacitor to package the existing React + TypeScript + Vite application for Android and iOS, while retaining the same responsive web/PWA client.**
+**Recommendation under evaluation: Capacitor is the leading candidate to package the existing React + TypeScript + Vite application for Android and iOS, while retaining the same responsive web/PWA client.**
 
-Do not start a React Native rewrite or two independent native applications for the current product scope.
+**Decision status: BLOCKED — this is not an approved platform decision yet.** The repository evidence and official documentation establish feasibility and reuse advantages, but no Colorist Capacitor proof-of-concept, representative Android/iOS device benchmark, camera/notification validation, offline security test, or store-build verification has been executed. Under the non-negotiable evidence rule, do not implement or announce Capacitor as selected until those checks pass. If any required check cannot be run, record UNKNOWN and keep the platform decision blocked.
+
+Do not start a React Native rewrite or two independent native applications while this comparison is blocked. Do not treat the absence of a prototype as proof that Capacitor wins.
 
 This is a conditional, evidence-based decision for the current Colorist workflow: consultation forms, professional review, service records, history, account/workspace screens, and still-photo capture. It is not a claim that WebView rendering is faster than native UI or that Capacitor is suitable for every future computer-vision workload.
 
@@ -147,6 +149,24 @@ This is a conditional, evidence-based decision for the current Colorist workflow
 3. Official Capacitor plugins cover common camera, push-notification, local-notification, filesystem, and device integration needs. Missing functionality can be implemented with a reviewed Swift/Kotlin plugin.
 4. The present product is primarily a structured professional workflow, not a real-time camera/video/AR product. The expected workload does not currently justify a full React Native or native rewrite.
 5. It permits one shared product surface across browser, Android, and iOS while keeping the platform-specific integration behind adapters.
+
+#### Required proof before approval
+
+Run a time-boxed, reproducible comparison using the same representative Colorist workflows on:
+- at least one supported low/mid-range Android device and one supported iPhone;
+- the same build/profile, test data, network conditions, and acceptance thresholds;
+- the current web/PWA baseline and a minimal Capacitor proof-of-concept; evaluate React Native/native only to the extent needed to answer a material unresolved requirement.
+
+Required evidence:
+1. Build/install/launch and lifecycle/resume behavior on both platforms.
+2. Measured cold start, warm start, screen transition responsiveness, memory, and crash behavior against explicitly approved budgets.
+3. Still-photo camera capture, permission denial/revocation, orientation, file handling, and upload retry behavior.
+4. Push/local notification registration and delivery behavior in supported foreground/background/terminated states, with provider setup separately verified.
+5. Offline shell, stale assets, reconnect, and sensitive-data non-caching checks; formula/safety actions must remain blocked without server verification.
+6. Arabic RTL and English LTR rendering, keyboard/input behavior, touch targets, accessibility, and tablet layout.
+7. Native signing/build artifacts and a non-production distribution smoke test for Android and iOS.
+
+Record device models, OS versions, framework/plugin versions, commands, raw results, thresholds, failures, and screenshots/logs. Compare results against the same acceptance criteria. No pass may be inferred from documentation, simulator-only screenshots, or a successful web build. If the required devices, credentials, or test environment are unavailable, mark the missing criterion UNKNOWN and keep ADR-001 BLOCKED.
 
 #### Explicit trade-offs and reconsideration triggers
 
