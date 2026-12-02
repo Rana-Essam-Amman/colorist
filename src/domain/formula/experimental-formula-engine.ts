@@ -58,8 +58,7 @@ export type SupportedAmount =
   | { status: "CALCULATED"; grams: number; source: RuleSource }
   | { status: "UNKNOWN"; reason: string };
 export type SupportedOxidantStrength =
-  | { status: "CALCULATED_RANGE"; minVol: 10; maxVol: 20; source: "AWR-017" }
-  | { status: "CALCULATED"; vol: 30 | 40; source: "AWR-017" }
+  | { status: "CALCULATED"; vol: 10 | 20 | 30 | 40; source: "AWR-017" | "AWR-018" }
   | { status: "UNKNOWN"; reason: string };
 export interface ExperimentalFormula {
   targetDyeGrams: SupportedAmount;
