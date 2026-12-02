@@ -1,6 +1,6 @@
 ---
 name: elgon-formula-validation
-description: Enforce the eight agreed validation gates and keep formula display blocked when any required gate is missing; formula execution remains disabled.
+description: Keep official customer execution disabled behind eight mandatory gates while allowing separate, clearly labelled experimental-only calculations from supported rules.
 ---
 
 # Elgon Formula Validation
@@ -9,11 +9,11 @@ description: Enforce the eight agreed validation gates and keep formula display 
 
 `approved_for_formula_execution = false`
 
-This value must remain `false`. Passing validation gates does not change it.
+This value must remain `false`. Experimental calculations must also preserve this value.
 
 ## Eight mandatory validation gates
 
-A proposed formula must pass all eight gates, in this order:
+A proposed official customer formula must pass all eight gates, in this order:
 
 1. **Exact product identity** — the exact product must be identified.
 2. **Valid shade identity** — the shade identity must be valid.
@@ -22,10 +22,19 @@ A proposed formula must pass all eight gates, in this order:
 5. **Section mapping and banding** — section mapping and banding must be established.
 6. **Hair condition and damage** — hair condition and damage must be assessed.
 7. **White-hair percentage and distribution** — the percentage and distribution of white hair must be established.
-8. **Exact formula and processing instructions** — the exact formula and its processing instructions must be available for validation.
+8. **Exact formula and processing instructions** — the exact formula and its processing instructions must be available and validated for official use.
 
-## Blocking rule
+## Separate experimental path
 
-If any one of the eight gates is missing, incomplete, or not established, formula display is **BLOCKED**. Do not fill gaps by assumption, infer missing inputs, or present a partial formula as validated.
+The eight gates prevent **official execution on a customer**; they do not prevent an experimental calculation for a hidden-strand test. An experimental result must remain explicitly labelled EXPERIMENTAL and must retain `approved_for_formula_execution = false`.
 
-This skill records the agreed validation gates only. It does not create colour rules, product data, mixing ratios, quantities, developer choices, or chemical procedures. It does not authorize formula execution and does not change `approved_for_formula_execution = false`.
+- Calculate only fields directly supported by the 15 recorded rules and the supplied inputs.
+- Return `UNKNOWN` for each unsupported component; do not null out otherwise supported components.
+- Never describe an experimental result as validated, approved, safe for customer use, or ready to apply.
+- Mandatory warning: `EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon - ممنوع التنفيذ على زبونة مباشرة`.
+
+## Official blocking rule
+
+If any one of the eight gates is missing, incomplete, or not established, official customer formula execution remains **BLOCKED**. Experimental calculation does not pass, waive, or alter any gate.
+
+This skill does not create colour rules, product data, mixing ratios, quantities, developer choices, or chemical procedures. It does not authorize formula execution and does not change `approved_for_formula_execution = false`.
