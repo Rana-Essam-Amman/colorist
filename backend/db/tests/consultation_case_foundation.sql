@@ -145,7 +145,7 @@ INSERT INTO app.consultation_cases (
   repeat('b', 64)
 );
 
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO app.consultation_cases (
@@ -205,6 +205,6 @@ BEGIN
   EXCEPTION WHEN check_violation THEN
     NULL;
   END;
-END $;
+END $$;
 
 ROLLBACK;
