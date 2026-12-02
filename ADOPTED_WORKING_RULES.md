@@ -15,6 +15,12 @@ For every entry, the required qualification is:
 
 **Execution gate:** `approved_for_formula_execution = false`. This value must remain `false` until the user explicitly authorizes a change. No formula, corrector mapping, developer selection, processing procedure, allergy procedure, or safety instruction may be activated from this document. The entries remain unverified and non-executable pending Elgon confirmation. Where an entry conflicts with the controlling Moda&Styling catalog or raises a safety concern, preserve the conflict and keep the affected workflow BLOCKED; do not silently resolve it using this document.
 
+## AWR-001 - خانة القاعدة الطبيعية 0-40% شيب
+
+لما درجة الهدف درجة أزياء، بنضيف طبيعي بنسبة ¼ لـ ⅓ من كمية الصبغة. مثال: خلطة صبغة 60غ = 45غ هدف + 15غ طبيعي (ربع)، أو 40غ هدف + 20غ طبيعي (ثلث). إذا درجة الهدف طبيعية أصلاً، 0غ طبيعي إضافي. مصدر: Wella Koleston Perfect - إضافة ⅓ Pure Natural لـ 30-50% شيب. Keune Tinta - 45مل أزياء + 15مل طبيعي لحد 30% شيب، و 40مل أزياء + 20مل طبيعي لحد 60% شيب.
+
+مأخوذ من Wella + Keune، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
 ## 1. المصححات 1-6
 
 المصححات 1-6: 1=10، 2=9، 3=8، 4=7، 5=6، 6=5. النسب من وزن الخلطة. الأحمر = ANTI-RED، البرتقالي = BLUE، الأصفر = VIOLET. مصدر: Wella + Schwarzkopf + Keune.
