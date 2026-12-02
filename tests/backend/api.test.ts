@@ -6,7 +6,8 @@ import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } fr
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
-import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";\nimport type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
+import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";
+import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -205,7 +206,10 @@ function createTestApi(options: {
     createFormulaRequest,
     getPendingFormulaRequest,
     recordFormulaRequestOutcome,
-    consultationsEnabled: options.consultationsEnabled ?? false,\n    consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined\n      ? "consultation-test-v1" : options.consultationConsentPolicyVersion,\n    formulaRequestsEnabled: false,
+    consultationsEnabled: options.consultationsEnabled ?? false,
+    consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined
+      ? "consultation-test-v1" : options.consultationConsentPolicyVersion,
+    formulaRequestsEnabled: false,
     formulaCatalogVersion: null,
     formulaRuleSetVersion: null,
     learningIngestionEnabled: options.learningIngestionEnabled ?? false,
@@ -274,10 +278,14 @@ describe("Colorist API boundary", () => {
       recordTenantLearningJurisdiction: async () => "not_found",
       recordCaseLearningQualityReview: async () => "not_found",
       ingestServiceCase: async () => "not_found",
-      createConsultationCase: async () => ({ kind: "conflict", consultation: null }),\n      getConsultationCase: async () => null,\n      createFormulaRequest: async () => ({ kind: "conflict", request: null }),
+      createConsultationCase: async () => ({ kind: "conflict", consultation: null }),
+      getConsultationCase: async () => null,
+      createFormulaRequest: async () => ({ kind: "conflict", request: null }),
       getPendingFormulaRequest: async () => null,
       recordFormulaRequestOutcome: async () => "not_found",
-      consultationsEnabled: false,\n      consultationConsentPolicyVersion: null,\n      formulaRequestsEnabled: false,
+      consultationsEnabled: false,
+      consultationConsentPolicyVersion: null,
+      formulaRequestsEnabled: false,
       formulaCatalogVersion: null,
       formulaRuleSetVersion: null,
       learningIngestionEnabled: false,
