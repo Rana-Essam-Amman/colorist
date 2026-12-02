@@ -49,9 +49,9 @@ The numbered map is an index, not proof that every skill is present or runnable.
 
 | No. | Skill name | Repository path | Availability rule |
 |---:|---|---|---|
-| 1 | elgon-color-science | UNKNOWN | Not found in current main skill tree; do not invent a path; route BLOCKED until located |
-| 2 | elgon-formula-validation | UNKNOWN | Not found in current main skill tree; do not invent a path; route BLOCKED until located |
-| 3 | colorist-engineering | UNKNOWN | Not found in current main skill tree; do not invent a path; route BLOCKED until located |
+| 1 | UNASSIGNED — exact skill name UNKNOWN | UNKNOWN | No authoritative name or path established; no file/commit history found for the previously guessed names; route BLOCKED |
+| 2 | UNASSIGNED — exact skill name UNKNOWN | UNKNOWN | No authoritative name or path established; no file/commit history found for the previously guessed names; route BLOCKED |
+| 3 | UNASSIGNED — exact skill name UNKNOWN | UNKNOWN | No authoritative name or path established; no file/commit history found for the previously guessed names; route BLOCKED |
 | 4 | colorist-ui-design | .agents/skills/colorist-ui-design/SKILL.md | Load from current main |
 | 5 | colorist-platform-architecture | .agents/skills/colorist-platform-architecture/SKILL.md | Load from current main |
 | 6 | colorist-backend-platform | .agents/skills/colorist-backend-platform/SKILL.md | Load from current main |
@@ -85,7 +85,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 
-The first three names are known from the earlier global skill map, but their exact files are not present in the inspected current main tree. Do not fabricate their paths or silently replace them with similarly named skills. Their availability remains UNKNOWN / BLOCKED until the actual files are located and verified.
+The exact names of skills 1–3 are NOT ESTABLISHED by repository evidence available during this review. A full recursive tree inspection of current main found no skill files for them; commit-history queries for the three names previously inserted into this router (elgon-color-science, elgon-formula-validation, colorist-engineering) returned no commits at the guessed paths; the inspected branch list also contained no matching skill branches. Those three names were unverified guesses introduced during router drafting and must not be treated as the user's original skill names. The evidence supports only this conclusion: **the currently inspected repository has no trace of those exact files/paths**. It does not prove that no differently named skills ever existed outside the inspected refs/history. Do not say they were deleted; deletion is unproven. Do not say they were definitely never built; that is also unproven. Keep slots 1–3 UNASSIGNED / UNKNOWN / BLOCKED until the authoritative original list or source PRs are supplied and reconciled.
 
 Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
 
