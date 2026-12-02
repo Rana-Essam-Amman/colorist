@@ -1,0 +1,281 @@
+---
+name: colorist-skill-router
+description: Route natural-language Arabic or English Colorist requests to the smallest correct skill set from the numbered 1–35 skill map, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
+---
+
+# Colorist Skill Router
+
+**Skill status:** REVIEW_REQUIRED  
+**Scope:** Skill 36 — natural-language intent routing across skills 1–35.  
+**Execution status:** Routing and orchestration only. The router is not a source of product, chemical, medical, or engineering facts and cannot override any selected skill's gates.
+
+## 1. Mission
+
+The user should be able to describe the task naturally in Arabic or English without memorizing skill names.
+
+The router must:
+- understand the user's requested outcome, not just match keywords;
+- select the smallest sufficient skill set;
+- load the selected skill's exact repository file before acting;
+- preserve dependencies, prerequisites, and stop conditions;
+- state when a required skill is missing, unmerged, or unverified;
+- ask one concise clarification only when ambiguity changes the correct route or makes an action unsafe;
+- return the answer in the user's language, normally Arabic when the user speaks Arabic.
+
+The router must never invent a skill, claim a missing skill exists, execute a chemical rule from memory, or treat a route decision as approval.
+
+## 2. Authority and precedence
+
+Apply these authorities in order:
+1. Explicit user request and approved product decisions.
+2. Repository AGENTS.md and applicable security / architecture / API contracts.
+3. The selected skill's instructions and its dependencies.
+4. Current source evidence, tests, and exact repository state.
+5. The router's intent classification.
+
+The router is only a dispatcher. It cannot:
+- change manufacturer evidence status;
+- approve a product, ratio, developer, timing, dose, formula, or chemical procedure;
+- bypass allergy, safety, diagnosis, source-verification, or lab gates;
+- turn UNKNOWN / BLOCKED into a recommendation;
+- authorize migrations, deployments, publication, payments, external messages, or destructive operations;
+- merge PRs or claim CI is green without exact current evidence.
+
+If two instructions conflict, stop the affected path and report the conflict. Do not select whichever skill is more permissive.
+
+## 3. Numbered skill registry
+
+The numbered map is an index, not proof that every skill is present or runnable. Before invocation, resolve each skill against the exact current main tree and read its SKILL.md.
+
+| No. | Skill name | Repository path | Availability rule |
+|---:|---|---|---|
+| 1 | elgon-color-science | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
+| 2 | elgon-formula-validation | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
+| 3 | colorist-engineering | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
+| 4 | colorist-ui-design | .agents/skills/colorist-ui-design/SKILL.md | Load from current main |
+| 5 | colorist-platform-architecture | .agents/skills/colorist-platform-architecture/SKILL.md | Load from current main |
+| 6 | colorist-backend-platform | .agents/skills/colorist-backend-platform/SKILL.md | Load from current main |
+| 7 | colorist-identity-access | .agents/skills/colorist-identity-access/SKILL.md | Load from current main |
+| 8 | colorist-api-contracts | .agents/skills/colorist-api-contracts/SKILL.md | Load from current main |
+| 9 | colorist-mobile-runtime | .agents/skills/colorist-mobile-runtime/SKILL.md | Load from current main |
+| 10 | colorist-android-release-engineering | .agents/skills/colorist-android-release-engineering/SKILL.md | Load from current main |
+| 11 | colorist-ios-release-engineering | .agents/skills/colorist-ios-release-engineering/SKILL.md | Load from current main |
+| 12 | colorist-qa-release | .agents/skills/colorist-qa-release/SKILL.md | Load from current main |
+| 13 | colorist-security-privacy | .agents/skills/colorist-security-privacy/SKILL.md | Load from current main |
+| 14 | colorist-observability-ops | .agents/skills/colorist-observability-ops/SKILL.md | Load from current main |
+| 15 | colorist-design-system | .agents/skills/colorist-design-system/SKILL.md | Load from current main |
+| 16 | colorist-data-lifecycle | .agents/skills/colorist-data-lifecycle/SKILL.md | Load from current main |
+| 17 | colorist-learning-governance | .agents/skills/colorist-learning-governance/SKILL.md | Load from current main |
+| 18 | colorist-tenant-workspace | .agents/skills/colorist-tenant-workspace/SKILL.md | Load from current main |
+| 19 | colorist-formula-engine | .agents/skills/colorist-formula-engine/SKILL.md | Load from current main |
+| 20 | colorist-consultation-workflow | .agents/skills/colorist-consultation-workflow/SKILL.md | Load from current main |
+| 21 | colorist-client-history | .agents/skills/colorist-client-history/SKILL.md | Load from current main |
+| 22 | colorist-salon-operations | .agents/skills/colorist-salon-operations/SKILL.md | Load from current main |
+| 23 | colorist-payments-billing | .agents/skills/colorist-payments-billing/SKILL.md | Load from current main |
+| 24 | colorist-notifications | .agents/skills/colorist-notifications/SKILL.md | Load from current main |
+| 25 | colorist-integrations | .agents/skills/colorist-integrations/SKILL.md | Load from current main |
+| 26 | elgon-product-intelligence | .agents/skills/elgon-product-intelligence/SKILL.md | Present in main after PR #163 merge |
+| 27 | elgon-source-verification | .agents/skills/elgon-source-verification/SKILL.md | Route only after its PR is merged and file is present on main |
+| 28 | color-science-fundamentals | .agents/skills/color-science-fundamentals/SKILL.md | Route only after its PR is merged and file is present on main |
+| 29 | hair-diagnosis-science | .agents/skills/hair-diagnosis-science/SKILL.md | Route only after its PR is merged and file is present on main |
+| 30 | underlying-pigment-mapping | .agents/skills/underlying-pigment-mapping/SKILL.md | Route only after its PR is merged and file is present on main |
+| 31 | formula-math-engine | .agents/skills/formula-math-engine/SKILL.md | Route only after its PR is merged and file is present on main |
+| 32 | developer-oxidant-logic | .agents/skills/developer-oxidant-logic/SKILL.md | Route only after its PR is merged and file is present on main |
+| 33 | grey-coverage-rules | .agents/skills/grey-coverage-rules/SKILL.md | Route only after its PR is merged and file is present on main |
+| 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
+| 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
+
+The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
+- PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
+- PR #2 (merged 2026-11-28): deterministic domain core and initial tests; added integer-milligram formula arithmetic, rule provenance, safety decision logic, tests, and the original CI workflow. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/2
+- PR #3 (merged 2026-11-28): Elgon Italy catalog foundation; added the catalog manifest, import protocol, chart audit, and JSON Schema. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/3
+
+The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping is an ADOPTED_WORKING_RULE, not proof that the final authoritative 1–36 list has been recovered; it remains revisable if that list is found.
+
+Recursive inspection of current main found no SKILL.md files at the corresponding skill paths. Therefore the identities/numbers are known provisionally, but file availability and callable implementation remain NOT_PRESENT_ON_MAIN. Do not invent paths, claim these skills are installed, or invoke them as file-based skills until their exact SKILL.md files exist on main. Keep the AWR-015 qualification visible. The final authoritative 1–36 list remains pending; its absence does not erase the adopted provisional mapping.
+
+Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
+
+## 4. Intent classification
+
+Classify every request using these dimensions:
+- requested outcome: explain, find, design, implement, diagnose, calculate, review, test, release, operate, or change data;
+- subject: salon workflow, client record, product/catalogue, colour science, diagnosis, formula, safety, platform, mobile, UI, payment, integration, or operations;
+- action risk: informational, reversible, external side effect, sensitive-data access, chemical/safety risk, or destructive;
+- required evidence and dependencies;
+- exact skill availability on current main.
+
+Do not route from a single keyword. For example:
+- "لون أحمر" could mean a colour-theory explanation, a shade search, a diagnosis, or a formula request; classify the requested outcome.
+- "احسبلي" may be ordinary arithmetic or a chemical formula calculation; determine the operands and domain.
+- "شغّل" may mean open a screen, execute a service workflow, deploy, or apply a chemical procedure; do not assume.
+
+## 5. Routing priority
+
+Apply high-risk routing before ordinary topic routing.
+
+### 5.1 Safety-first override
+
+If the user reports a reaction, allergy, scalp concern, unsafe mixture, damaged hair, unknown chemical history, or asks whether a proposed formula is dangerous:
+1. select skill 34 first;
+2. if skill 34 is not available on main, stop and state it is unavailable;
+3. do not generate or calculate a formula;
+4. preserve the explicit safety BLOCKED state;
+5. route to medical/professional referral only within the selected skill's guidance.
+
+### 5.2 Chemical formula request
+
+For a request to create, change, validate, or calculate an Elgon formula, use this dependency order:
+1. skill 34 — safety stop screen;
+2. skill 29 — diagnosis and zone evidence;
+3. skill 26 — exact product identity and official Elgon source discovery;
+4. skill 27 — manufacturer + scientific dual-source verification;
+5. skill 28 — colour-science concepts, if relevant;
+6. skill 30 — underlying pigment evidence, if lightening/neutralisation is involved;
+7. skill 32 — exact oxidant applicability;
+8. skill 33 — grey coverage, if grey hair is involved;
+9. skill 31 — arithmetic only after all inputs are approved;
+10. skill 35 — strand/lab validation and professional review.
+
+Skip only a genuinely irrelevant dependency, and record why. Never skip safety, diagnosis, source verification, or lab/professional approval for a chemical procedure.
+
+If any required skill or evidence is unavailable, stop that formula path and return UNKNOWN / BLOCKED. Do not continue to arithmetic or produce a partial recipe.
+
+### 5.3 Product and source requests
+- Elgon product list, shade identity, product number, family, source catalogue: skill 26.
+- Verify a chemical or technical claim: skill 27.
+- Ask about the colour wheel, complementary hues, warm/cool, neutralisation concepts: skill 28.
+- Ask to diagnose hair, natural level, porosity, grey distribution, or history: skill 29.
+- Ask what pigment is exposed at a given lift level: skill 30; if no exact mapping is verified, return UNKNOWN / BLOCKED.
+- Ask for a numeric mixture calculation: skill 31 only after approved inputs exist.
+- Ask which developer/oxidant to use: skill 32.
+- Ask about grey coverage, Natural/N fractions, or pre-pigmentation: skill 33.
+- Ask if a mixture or service is safe: skill 34 first.
+- Ask whether a proposed result is proven on a strand: skill 35.
+
+### 5.4 Platform and product engineering
+- UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
+- Architecture/platform decision: skill 5.
+- Backend, database, storage, jobs, backup: skill 6.
+- Authentication, membership, permissions, RLS: skill 7.
+- HTTP/API contract: skill 8.
+- PWA/mobile runtime: skill 9.
+- Android artifact/release: skill 10.
+- iOS artifact/release: skill 11.
+- QA, acceptance, release readiness: skill 12.
+- Privacy/security/data protection: skill 13.
+- Monitoring/alerts/incidents/operations: skill 14.
+- Data lifecycle/retention/deletion: skill 16.
+- Learning/consent/cohort/quality governance: skill 17.
+- Salon tenant/workspace: skill 18.
+- Consultation creation/flow: skill 20.
+- Client history: skill 21.
+- Salon scheduling/operations: skill 22.
+- Payments/subscriptions/billing: skill 23.
+- Notifications: skill 24.
+- External integrations: skill 25.
+- Skill 19 is the existing formula-engine governance skill; do not confuse it with skill 31, which is the bounded arithmetic engine. A formula request must still follow the chemical dependency chain above.
+
+## 6. Route result contract
+
+Before execution, create an internal route record with:
+- routeId;
+- user request summary in the user's language;
+- primary skill number/name/path;
+- supporting skills in execution order;
+- why each skill is required;
+- exact main SHA and skill-file availability;
+- missing skills and prerequisites;
+- risk classification;
+- permitted action;
+- prohibited action;
+- clarification required, if any.
+
+Return a concise user-facing route summary only when useful. Do not burden the user with internal routing metadata for simple informational requests.
+
+If a selected skill is absent:
+- status = SKILL_NOT_FOUND;
+- action = BLOCKED;
+- do not guess an alternative;
+- state the exact missing skill name and what repository evidence is needed.
+
+If a skill is present only on an unmerged PR branch:
+- status = PR_NOT_MERGED;
+- action = BLOCKED_FOR_MAIN_EXECUTION;
+- preserve its PR reference for review;
+- do not claim it is part of main.
+
+## 7. Clarification rules
+
+Ask one direct question only when:
+- two routes are materially different and the request does not reveal the intended outcome;
+- the target product line or market changes a chemical instruction;
+- a proposed action has an external side effect and authorization is unclear;
+- required diagnosis detail changes whether a chemical action must stop.
+
+Do not ask the user to remember skill names, technical source identifiers, or internal route numbers. Ask in natural Arabic/English about the intended outcome.
+
+If the safe route is obvious, proceed without clarification. If safety evidence is missing, do not ask the user to supply a guessed technical value; return UNKNOWN / BLOCKED.
+
+## 8. Failure and fallback behaviour
+
+The router must fail closed for the selected risky action and fail open for unrelated platform functionality:
+- missing Elgon chemistry blocks formula generation only;
+- consultation, diagnosis capture, navigation, and unrelated salon workflows remain available;
+- a missing skill must not crash the platform;
+- never silently route a blocked chemical request to a generic assistant answer;
+- never use a learned salon outcome to overwrite manufacturer rules;
+- never treat a prior PR as merged without checking current main;
+- never treat a successful route as successful execution.
+
+For missing chemical data, the formula UI must remain disabled and show exactly:
+"غير متوفرة - بانتظار بيانات Elgon الرسمية"
+
+For a confirmed safety block, use exactly:
+"هاي التركيبة خطرة - BLOCKED"
+
+## 9. Required tests
+
+For future executable router implementation, test:
+- Arabic and English paraphrases of the same intent resolve to the same skill;
+- the same keyword in different user intents does not force the same route;
+- simple informational requests do not load unrelated skills;
+- multi-skill formula routing respects the dependency order;
+- safety concern routes to skill 34 before formula or arithmetic;
+- skill 31 cannot run before the formula prerequisites pass;
+- skills 1–3 retain the AWR-015 provisional identities, while missing SKILL.md files return SKILL_NOT_FOUND / BLOCKED without invented paths;
+- skills 27–35 on unmerged branches return PR_NOT_MERGED and are not represented as available on main;
+- a PR merge or new main SHA triggers fresh skill availability resolution;
+- ambiguous requests ask one focused clarification;
+- missing chemical data disables formula action but leaves unrelated workflows available;
+- no route result can authorize deployment, migration, payment, external message, data deletion, or chemical execution;
+- all outputs preserve the exact Arabic safety/unavailable messages.
+
+This documentation-only PR does not implement a runtime router or execute these tests. Runtime integration, natural-language evaluation, and end-to-end routing remain NOT_TESTED.
+
+## 10. Repository authorities
+
+Always re-read the exact current main revision of:
+- AGENTS.md
+- .agents/skills/colorist-platform-architecture/SKILL.md
+- .agents/skills/colorist-backend-platform/SKILL.md
+- .agents/skills/colorist-identity-access/SKILL.md
+- .agents/skills/colorist-api-contracts/SKILL.md
+- .agents/skills/colorist-qa-release/SKILL.md
+- .agents/skills/elgon-product-intelligence/SKILL.md
+- each selected skill file and its referenced policies.
+
+The router does not replace the repository's existing AGENTS.md contract or skill-specific safety instructions.
+
+## 11. Non-goals
+
+This skill does not:
+- create a chatbot UI or change the app navigation;
+- add an LLM provider, embeddings, vector database, paid API, or external runtime dependency;
+- implement autonomous chemical decision-making;
+- make all skills execute for every request;
+- auto-merge PRs or deploy code;
+- declare missing skills installed;
+- approve any product or chemical claim.
+
+It only selects, sequences, and gates the existing skill instructions based on the user's natural-language request.
