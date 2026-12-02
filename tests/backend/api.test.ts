@@ -1512,6 +1512,23 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(result.decision.chemicalExecutionAllowed).toBe(false);
   });
 
+  it("rejects unsupported pigment families at the authenticated API boundary", async () => {
+    const malformedDiagnosis = {
+      ...diagnosis,
+      zones: {
+        ...diagnosis.zones,
+        roots: {
+          ...diagnosis.zones.roots,
+          pigmentObservation: { dominantFamily: "teal", intensity: "strong" }
+        }
+      }
+    };
+    const { app } = createTestApi();
+    const response = await app.request(request({ diagnosis: malformedDiagnosis }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_diagnosis" });
+  });
+
   it.each(["ombre", "foilyage"] as const)(
     "accepts the %s service through the authenticated diagnosis API without enabling execution",
     async (service) => {
