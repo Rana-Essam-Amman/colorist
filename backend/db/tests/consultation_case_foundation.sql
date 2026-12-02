@@ -114,4 +114,97 @@ BEGIN
   END IF;
 END $$;
 
+
+-- Restore the authorized staff context after the negative viewer test.
+SELECT set_config('app.user_subject', 'consultation-colorist-a', true);
+SELECT set_config('app.tenant_id', 'c1111111-1111-4111-8111-111111111111', true);
+
+-- A tenant-scoped idempotency digest may identify only one consultation.
+INSERT INTO app.consultation_cases (
+  id, tenant_id, client_ref, diagnosis_id, service_key,
+  diagnosis_schema_version, market, diagnosis_snapshot,
+  salon_record_consent, secondary_learning_consent,
+  consent_policy_version, consented_by_user_subject, consented_at,
+  created_by_user_subject, idempotency_key_hash, request_fingerprint
+) VALUES (
+  'c5555555-5555-4555-8555-555555555555',
+  'c1111111-1111-4111-8111-111111111111',
+  'client-idempotency-001',
+  'diagnosis-idempotency-001',
+  'fullColor',
+  2,
+  'JO',
+  '{"schemaVersion":2,"zones":{"roots":{"naturalLevel":6}}}',
+  'granted',
+  'denied',
+  'consultation-consent-v1',
+  'consultation-colorist-a',
+  now(),
+  'consultation-colorist-a',
+  repeat('a', 64),
+  repeat('b', 64)
+);
+
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO app.consultation_cases (
+      id, tenant_id, client_ref, diagnosis_id, service_key,
+      diagnosis_schema_version, market, diagnosis_snapshot,
+      salon_record_consent, secondary_learning_consent,
+      consent_policy_version, consented_by_user_subject, consented_at,
+      created_by_user_subject, idempotency_key_hash, request_fingerprint
+    ) VALUES (
+      'c6666666-6666-4666-8666-666666666666',
+      'c1111111-1111-4111-8111-111111111111',
+      'client-idempotency-002',
+      'diagnosis-idempotency-002',
+      'fullColor',
+      2,
+      'JO',
+      '{"schemaVersion":2}',
+      'granted',
+      'denied',
+      'consultation-consent-v1',
+      'consultation-colorist-a',
+      now(),
+      'consultation-colorist-a',
+      repeat('a', 64),
+      repeat('c', 64)
+    );
+    RAISE EXCEPTION 'duplicate tenant consultation idempotency key was accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO app.consultation_cases (
+      id, tenant_id, client_ref, diagnosis_id, service_key,
+      diagnosis_schema_version, market, diagnosis_snapshot,
+      salon_record_consent, secondary_learning_consent,
+      consent_policy_version, consented_by_user_subject, consented_at,
+      created_by_user_subject, idempotency_key_hash
+    ) VALUES (
+      'c7777777-7777-4777-8777-777777777777',
+      'c1111111-1111-4111-8111-111111111111',
+      'client-idempotency-003',
+      'diagnosis-idempotency-003',
+      'fullColor',
+      2,
+      'JO',
+      '{"schemaVersion":2}',
+      'granted',
+      'denied',
+      'consultation-consent-v1',
+      'consultation-colorist-a',
+      now(),
+      'consultation-colorist-a',
+      repeat('d', 64)
+    );
+    RAISE EXCEPTION 'partial consultation idempotency metadata was accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+END $$;
+
 ROLLBACK;

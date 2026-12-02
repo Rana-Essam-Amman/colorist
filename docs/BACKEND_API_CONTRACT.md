@@ -201,3 +201,16 @@ The domain-level eligibility contract and trusted ingestion route are implemente
 - Privacy: no case/client/staff IDs, product codes, measured grams, developer labels, free text, photos, or exact timestamps enter `learning.contributions`. Contribution IDs are random and observation/creation time is month-bucketed.
 
 This route was merged by PR #58 and hardened by PRs #69 and #71. It does not enable learning, expose raw contribution reads, or add aggregate insights. Migrations 0008–0010 remain subject to separate live approval and verification; the deployed Neon Function must be separately verified. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
+
+
+## Consultation persistence foundation (database only; API not yet implemented)
+
+Migration 0016 introduces the tenant-scoped `app.consultation_cases` aggregate root and a nullable tenant-scoped formula-request relationship. Migration 0017 adds optional idempotency metadata to the consultation row:
+
+- `idempotency_key_hash` stores only the SHA-256 digest of the caller's key; the raw key is not persisted.
+- `request_fingerprint` stores the SHA-256 fingerprint of the canonical validated create request.
+- Both fields must be null together or populated together. A partial unique index permits only one consultation per tenant and key digest.
+- The API must compare fingerprints on replay: same key and same fingerprint returns the existing consultation; same key with a different fingerprint returns 409.
+- Null metadata remains available for transitional rows created before the consultation API exists. Every new API-created consultation must populate both values.
+
+The consultation create/read API, versioned update operation, service-case linkage, and full consultation retention transaction are not implemented by these migrations. No formula-request gate, formula generation, chemical execution, production migration, or deployment is enabled by this database foundation.
