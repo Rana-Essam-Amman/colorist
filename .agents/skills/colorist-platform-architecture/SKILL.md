@@ -358,6 +358,24 @@ For every architecture request:
 - [ ] Sources are primary, versioned where relevant, and linked.
 - [ ] No production code, migration, deployment, provider setting, or feature gate was changed.
 
+## Skills and discovery sources used
+
+### Installed skills read and applied
+
+- `sdlc-pm` — repository-scoped planning, authority-first workflow, decision traceability, and human approval boundaries.
+- `research` — prioritize official primary sources; record alternatives, uncertainty, citations, and decision impact.
+- `create-a-backend` — choose backend architecture from workload and existing project constraints rather than selecting a provider by habit.
+- `code-verification` — independently verify scope, evidence, repository state, and residual unknowns.
+- `supabase` — supplementary comparison only; its RLS/security guidance informed the provider comparison, but no Supabase migration was selected.
+
+### find-skills protocol
+
+- Read the `find-skills` instructions from `vercel-labs/skills` and followed its discovery sequence: identify the needed domains, inspect the skills.sh leaderboard, search candidate skills, and evaluate their scope before recommending them.
+- Attempted `npx skills find "mobile architecture Capacitor React Native offline sync"`; the CLI timed out in this environment. No skill was installed by that command.
+- skills.sh surfaced `wshobson/agents/react-native-architecture` as a relevant React Native/offline-first candidate. It was not adopted because the selected platform decision is Capacitor and the current repository is React DOM/Vite.
+- Capacitor-specific results included `cap-go/capgo-skills/capacitor-app-upgrades` and `debugging-capacitor`; these are useful for later upgrade/debug tasks, not substitutes for this platform architecture decision.
+- Search results are discovery leads, not proof of implementation quality. Re-check the exact source revision and security posture before installing or using any third-party skill.
+
 ## Research references
 
 Use current versions of these primary sources; re-check before implementation:
