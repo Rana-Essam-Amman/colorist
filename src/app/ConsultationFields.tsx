@@ -14,6 +14,8 @@ export const serviceLabels: Record<ClientDiagnosis["service"] extends infer T ? 
   highlightsOnly: "خصل فقط",
   babylights: "بيبي لايتس",
   balayage: "بالياج",
+  ombre: "أومبريه",
+  foilyage: "فويلياج",
   partialHighlights: "خصل جزئية",
   fullHighlights: "خصل كاملة",
   lowlights: "خصل داكنة",
