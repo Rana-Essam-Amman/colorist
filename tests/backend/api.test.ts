@@ -6,7 +6,7 @@ import type { CreateServiceCaseInput, ServiceCaseSummary, StoredServiceCase } fr
 import type { GovernanceWriteResult, TenantLearningGovernance } from "../../backend/api/src/learning-governance-contracts.js";
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
-import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";\nimport type { ConsultationCaseRecord, ConsultationCreateResult } from "../../backend/api/src/consultation-contracts.js";
+import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";\nimport type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
