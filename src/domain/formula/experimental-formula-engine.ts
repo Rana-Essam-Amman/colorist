@@ -3,7 +3,7 @@
  *
  * Experimental arithmetic is isolated from official customer execution.
  * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
- * AWR-016, and AWR-017 rules. Missing selector inputs remain UNKNOWN.
+ * AWR-013, AWR-016, AWR-017, and AWR-018 rules. Missing selector inputs remain UNKNOWN.
  */
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -22,7 +22,7 @@ export interface ExperimentalFormulaInput {
   unwantedUndertone?: "RED" | "ORANGE" | "YELLOW";
   /** AWR-016 dose category; no category is inferred from tone. */
   correctorIntensity?: "LIGHT" | "MEDIUM" | "STRONG";
-  /** Lift difference in levels; required for AWR-017 strength selection. */
+  /** Optional explicit lift difference; otherwise derived from NL/DL under AWR-013. */
   liftDifference?: number;
   /** AWR-017's 40 Vol rule is restricted to virgin, healthy hair. */
   hairVirginAndHealthy?: boolean;
@@ -269,11 +269,12 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       ? `بدائل تقسيم الصبغة: ${fashionPairs.map(pair => `${formatGrams(pair.target)}غ هدف + ${formatGrams(pair.natural)}غ طبيعي`).join(" أو ")}.`
       : "تقسيم الهدف والطبيعي = UNKNOWN؛ بيانات التصنيف أو وزن الصبغة أو نطاق القاعدة غير مكتمل.",
   });
+  const correctorColorArabic = { GREEN: "أخضر", BLUE: "أزرق", VIOLET: "بنفسجي" } as const;
   trace.push({
     step: 5,
     rule: "AWR-016",
     detail: typeof correctorColor === "string"
-      ? `لون المصحح = ${correctorColor}.`
+      ? `لون المصحح = ${correctorColorArabic[correctorColor]} (${correctorColor}).`
       : "لون المصحح = UNKNOWN؛ لم يُحدد الانعكاس غير المرغوب.",
   });
   trace.push({
