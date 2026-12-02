@@ -58,8 +58,7 @@ export type SupportedAmount =
   | { status: "CALCULATED"; grams: number; source: RuleSource }
   | { status: "UNKNOWN"; reason: string };
 export type SupportedOxidantStrength =
-  | { status: "CALCULATED_RANGE"; minVol: 10; maxVol: 20; source: "AWR-017" }
-  | { status: "CALCULATED"; vol: 30 | 40; source: "AWR-017" }
+  | { status: "CALCULATED"; vol: 10 | 20 | 30 | 40; source: "AWR-017" | "AWR-018" }
   | { status: "UNKNOWN"; reason: string };
 export interface ExperimentalFormula {
   targetDyeGrams: SupportedAmount;
@@ -199,11 +198,13 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     "AWR-017 requires an explicit lift difference; 40 Vol additionally requires virgin, healthy hair."
   );
   if (input.liftDifference !== undefined) {
-    if (input.liftDifference >= 1 && input.liftDifference <= 2) {
-      oxidantStrength = { status: "CALCULATED_RANGE", minVol: 10, maxVol: 20, source: "AWR-017" };
-    } else if (input.liftDifference > 2 && input.liftDifference <= 3) {
-      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-017" };
-    } else if (input.liftDifference > 3 && input.liftDifference <= 4 && input.hairVirginAndHealthy === true) {
+    if (input.liftDifference === 0 || input.liftDifference === 1) {
+      oxidantStrength = { status: "CALCULATED", vol: 10, source: "AWR-018" };
+    } else if (input.liftDifference === 2) {
+      oxidantStrength = { status: "CALCULATED", vol: 20, source: "AWR-018" };
+    } else if (input.liftDifference === 3) {
+      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-018" };
+    } else if (input.liftDifference === 4 && input.hairVirginAndHealthy === true) {
       oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
     }
   }
