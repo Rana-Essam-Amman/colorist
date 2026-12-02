@@ -19,6 +19,8 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/me` | Verified principal and active memberships | Valid Bearer token |
 | GET | `/v1/tenants/{tenantId}/access` | Resolve one selected active tenant membership | Valid Bearer token; forced RLS |
 | GET | `/v1/tenants/{tenantId}/catalog-context` | Read the operator-provisioned market, brand, product-line and catalog mapping for the selected tenant | Valid Bearer token; active tenant membership; forced RLS; operator-only writes; no-store; missing/expired context returns 409 |
+| POST | `/v1/tenants/{tenantId}/consultations` | Create an immutable consultation and minimized diagnosis snapshot with consent and idempotent replay | Valid Bearer token; active tenant staff role; forced RLS; server-owned market/policy; separate default-off consultation gate |
+| GET | `/v1/tenants/{tenantId}/consultations/{consultationId}` | Restore one consultation after navigation or re-authentication | Valid Bearer token; active tenant membership through forced RLS; separate default-off consultation gate; no-store |
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot and server-owned catalog version | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy/catalog versions; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/clients` | Read a paginated pseudonymous client directory derived from retained cases | Valid Bearer token; selected tenant RLS; case-storage release gate; page size 1–50 |
