@@ -76,6 +76,8 @@ function createTestApi(options: {
   learningQualityReviewVersion?: string | null;
   learningIngestionEnabled?: boolean;
   learningIngestionPolicyVersion?: string | null;
+  consultationsEnabled?: boolean;
+  consultationConsentPolicyVersion?: string | null;
   catalogMappingBasis?: "project_owner_attestation" | "manufacturer_confirmation" | "regulatory_confirmation";
   catalogMarketCode?: string;
 } = {}) {
@@ -181,6 +183,23 @@ function createTestApi(options: {
   const createFormulaRequest = vi.fn(async (): Promise<FormulaRequestCreateResult> => ({ kind: "conflict", request: null }));
   const getPendingFormulaRequest = vi.fn(async () => null);
   const recordFormulaRequestOutcome = vi.fn(async (): Promise<FormulaRequestOutcomeStatus> => "not_found");
+  const createConsultationCase = vi.fn(async (
+    _subject: string,
+    _requestedTenantId: string,
+    _input: CreateConsultationCaseInput,
+    _idempotencyKey: string,
+    _requestFingerprint: string,
+    _policyVersion: string
+  ): Promise<ConsultationCreateResult> => ({
+    kind: "created",
+    consultation: storedConsultation
+  }));
+  const getConsultationCase = vi.fn(async (
+    _subject: string,
+    requestedTenantId: string,
+    requestedConsultationId: string
+  ) => requestedTenantId === tenantId && requestedConsultationId === storedConsultation.id
+    ? storedConsultation : null);
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -206,6 +225,8 @@ function createTestApi(options: {
     createFormulaRequest,
     getPendingFormulaRequest,
     recordFormulaRequestOutcome,
+    createConsultationCase,
+    getConsultationCase,
     consultationsEnabled: options.consultationsEnabled ?? false,
     consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined
       ? "consultation-test-v1" : options.consultationConsentPolicyVersion,
