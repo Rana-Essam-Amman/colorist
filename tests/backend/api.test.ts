@@ -1437,9 +1437,9 @@ describe("trusted diagnosis decision API boundary", () => {
     length: "medium",
     density: "medium",
     zones: {
-      roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" }, resistantOrCoarse: false },
       midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
-      ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+      ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", pigmentObservation: { dominantFamily: "yellow", intensity: "subtle" }, resistantOrCoarse: false }
     },
     chemicalHistory: {
       entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }],
@@ -1488,6 +1488,28 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(result.persisted).toBe(false);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("accepts legacy diagnosis zones but treats absent pigment observations as unresolved", async () => {
+    const legacyDiagnosis = {
+      ...diagnosis,
+      zones: {
+        roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+        midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+        ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+      }
+    };
+    const { app } = createTestApi();
+    const response = await app.request(request({ diagnosis: legacyDiagnosis }));
+    const result = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(result.decision.diagnosisAssessment.issues).toContainEqual(expect.objectContaining({
+      code: "zone_pigment_unclear",
+      field: "zones.roots.pigmentObservation"
+    }));
+    expect(result.decision.formulaGenerationAllowed).toBe(false);
+    expect(result.decision.chemicalExecutionAllowed).toBe(false);
   });
 
   it.each(["ombre", "foilyage"] as const)(
