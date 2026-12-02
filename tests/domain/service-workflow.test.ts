@@ -29,7 +29,10 @@ describe("service workflow templates", () => {
   });
 
   it("keeps lightening and toning stages explicitly conditional", () => {
-    for (const service of ["highlightsOnly", "babylights", "balayage", "lightening", "bleachAndColor"] as const) {
+    for (const service of [
+      "highlightsOnly", "babylights", "balayage", "ombre", "foilyage",
+      "lightening", "bleachAndColor"
+    ] as const) {
       expect(getServiceWorkflowTemplate(service)?.conditionalStages).toEqual(["pre_lightening", "rinse", "toning"]);
     }
     expect(getServiceWorkflowTemplate("rootRetouch")?.conditionalStages).toEqual([]);
