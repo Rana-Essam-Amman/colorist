@@ -46,7 +46,7 @@ Observed repository facts:
 
 - The web client is React + TypeScript + Vite.
 - The repository already has an installable PWA using `vite-plugin-pwa`.
-- The current web service worker precaches the application shell and non-sensitive build assets. It must not cache client records, consultation notes, photos, formula records, authentication responses, or outcome data.
+- The current web service worker precaches the application shell and non-sensitive build assets. The inspected `vite.config.ts` currently sets `registerType: "autoUpdate"`; this must be reviewed against the safe-update policy below before sensitive/persistent workflows are enabled. It must not cache client records, consultation notes, photos, formula records, authentication responses, or outcome data.
 - The current package uses Neon Functions, Hono, `pg`, Neon Managed Auth / Better Auth, and PostgreSQL.
 - The documented backend is a separate Hono API on a Node.js 24 Neon Function with Neon PostgreSQL 17.
 - The API exposes versioned `/v1` routes and validates bearer tokens server-side.
@@ -302,6 +302,7 @@ Never rewrite an already-applied migration. Add a new forward migration. A rollb
 - Publish immutable, content-hashed assets and a versioned manifest.
 - Do not activate a new service-worker bundle in the middle of a sensitive staff workflow without a safe handoff.
 - Check compatibility before resuming a saved session. If the shell is stale beyond a safe supported boundary, show an update-required state.
+- Current repository note: `vite.config.ts` uses `registerType: "autoUpdate"`. This is observed configuration, not proof that updates are activated at safe workflow boundaries. Before enabling persistent/sensitive workflows, either demonstrate safe behavior with interruption tests or change the update policy to a user-confirmed/safe-boundary activation strategy. This skill does not change that configuration.
 - Keep offline shell behavior safe when an update cannot be downloaded.
 - Test update interruption, partial download, rollback, and an old open tab.
 
