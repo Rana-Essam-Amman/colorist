@@ -388,7 +388,7 @@ Use current versions of these primary sources; re-check before implementation:
 - Neon connection pooling: https://github.com/neondatabase/website/blob/main/content/docs/connect/connection-pooling.md
 - Neon RLS multi-tenant guide: https://github.com/neondatabase/website/blob/main/content/guides/rls-multi-tenant-apps.md
 - PostgreSQL Row Security Policies: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
-- Neon database migrations: https://www.postgresql.org/docs/17/ddl-schemas.html
+- PostgreSQL 17 schema definition and DDL reference: https://www.postgresql.org/docs/17/ddl.html
 
 ### Supabase comparison
 
