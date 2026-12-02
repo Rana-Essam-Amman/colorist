@@ -37,18 +37,30 @@ function isZones(value: unknown): value is Record<(typeof zones)[number], unknow
 }
 
 function parseZone(value: unknown): boolean {
-  if (!isRecord(value) || !hasExactKeys(value, [
+  if (!isRecord(value)) return false;
+  const zoneFields = [
     "naturalLevel", "artificialLevel", "shadeCode", "greyPercent", "porosity", "condition", "resistantOrCoarse"
-  ])) return false;
+  ] as const;
+  const hasLegacyShape = hasExactKeys(value, zoneFields);
+  const hasPigmentShape = hasExactKeys(value, [...zoneFields, "pigmentObservation"]);
+  if (!hasLegacyShape && !hasPigmentShape) return false;
   const validLevel = (level: unknown) => level === null ||
     (typeof level === "number" && Number.isInteger(level) && level >= 1 && level <= 12);
+  const pigment = value.pigmentObservation;
+  const validPigment = pigment === undefined || (
+    isRecord(pigment) &&
+    hasExactKeys(pigment, ["dominantFamily", "intensity"]) &&
+    isOneOf(["red", "orange", "yellow", "green", "blue", "violet", "unclear"] as const, pigment.dominantFamily) &&
+    isOneOf(["subtle", "moderate", "strong", "unclear"] as const, pigment.intensity)
+  );
   return validLevel(value.naturalLevel) && validLevel(value.artificialLevel) &&
     isNullableString(value.shadeCode, 40) &&
     (value.greyPercent === null || (typeof value.greyPercent === "number" &&
       Number.isInteger(value.greyPercent) && value.greyPercent >= 0 && value.greyPercent <= 100)) &&
     isOneOf(["low", "medium", "high", "unknown"] as const, value.porosity) &&
     isOneOf(["healthy", "dry", "porous", "damaged", "elasticityConcern", "unknown"] as const, value.condition) &&
-    (typeof value.resistantOrCoarse === "boolean" || value.resistantOrCoarse === null);
+    (typeof value.resistantOrCoarse === "boolean" || value.resistantOrCoarse === null) &&
+    validPigment;
 }
 
 export function parseClientDiagnosis(value: unknown): ClientDiagnosis | null {
