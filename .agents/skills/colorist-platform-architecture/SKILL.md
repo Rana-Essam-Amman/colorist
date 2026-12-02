@@ -11,6 +11,67 @@ Make and preserve the smallest defensible architecture that turns Colorist into 
 
 This is an architecture decision skill. It documents decisions and constraints; it does not implement application code, migrate databases, provision services, enable product gates, deploy, or authorize production data.
 
+## Non-negotiable engineering integrity gate
+
+These rules override schedule pressure, convenience, prior assistant suggestions, and any implementation preference. They apply to every architecture decision and every downstream skill that consumes this architecture.
+
+### Evidence-or-UNKNOWN rule
+
+- No architecture, platform, security, data, offline, release, or vendor decision may be presented as settled without both:
+  1. a traceable source of authority (current repository evidence or an applicable official primary source); and
+  2. a reproducible verification method, test, experiment, or explicit platform guarantee that supports the claim.
+- For repository behavior, inspect the exact current commit and relevant implementation/tests. A design document alone does not prove implementation.
+- For external platform behavior, use current official documentation for the exact supported version. Community posts, marketing pages, AI output, and unverified skills may suggest investigation but cannot establish a decision.
+- When the official source or required evidence is unavailable, contradictory, stale, or cannot be verified, write `UNKNOWN`, identify the missing evidence, and stop the affected decision/workstream. Do not fill the gap with inference, convention, memory, or a plausible answer.
+- A claim that cannot be tested directly must state why, identify the authoritative guarantee/source, and define a measurable acceptance check. If neither exists, mark it `UNKNOWN` and `BLOCKED`.
+- Never claim a test passed unless its command/workflow, target revision, environment, and actual result are recorded.
+
+### Single-responsibility layer boundaries
+
+Every system layer has one explicit responsibility and a documented contract. No layer may bypass another layer's authority.
+
+- Presentation layer: renders UI and collects intent; it does not own business authority, tenant authorization, formula approval, persistence policy, or secret material.
+- Client application/domain adapter: performs UX validation and orchestrates requests; it does not grant permissions, make authoritative safety decisions, or connect directly to the database.
+- Native bridge/platform adapter: exposes only reviewed OS capabilities through typed interfaces; it does not duplicate domain rules or bypass application/backend policy.
+- API/application service: authenticates requests, resolves membership, validates contracts, authorizes operations, orchestrates use cases, and defines transaction boundaries; it does not trust client-supplied tenant/role claims.
+- Database: enforces relational integrity, tenant isolation, and durable persistence through constraints, roles, and RLS; it does not become a hidden UI or external-provider integration layer.
+- External providers (identity, store billing, push, analytics): provide only their contracted capability; provider claims must be verified server-side before changing application entitlements or state.
+- Release/operations layer: builds, signs, distributes, observes, and rolls back approved artifacts; it does not alter business decisions or bypass store/platform controls.
+
+For every cross-layer interaction, document caller, callee, contract/schema, identity/trust boundary, allowed data, failure modes, and tests. A direct database call from a client, authorization bypass, duplicated source of truth, hidden side channel, or undocumented cross-layer dependency is a hard failure.
+
+### Fail-closed execution rule
+
+- Any missing, failed, inconclusive, or contradictory required check means `BLOCKED`.
+- Stop the affected operation. Do not retry with altered assumptions, silently fall back to weaker security, invent substitute values, or bypass a failing layer.
+- Retries are allowed only when an explicit retry policy defines idempotency, bounds, and safe failure behavior. A retry is not a way to turn an unknown result into a pass.
+- A blocked state must identify the failed check, evidence, impact, owner/action needed, and exact condition for unblocking.
+- Security, tenant isolation, formula authority, payment entitlement, and data integrity fail closed. No offline or client-side fallback may weaken these guarantees.
+
+## Mandatory 2027 luxury brand and interaction gate
+
+The product must feel like a mature, globally credible professional beauty brand—not a generic AI-generated interface, student project, developer console, or generic SaaS dashboard. This is a product-quality acceptance gate, not permission to imitate another brand's protected assets.
+
+### Visual direction
+
+- Target a 2027-ready, editorial luxury beauty identity: restrained, calm, tactile, confident, and exceptionally legible.
+- Use a deliberate brand palette grounded in the approved design system and real product photography. Avoid generic AI palettes: purple/blue combinations, cheap gradients, neon accents, glassmorphism, and decorative glow effects.
+- Do not use empty/repetitive cards, generic admin dashboards, developer-style tables as the primary experience, fake KPI tiles, decorative charts, or repetitive rounded-card grids.
+- Do not use generic AI stock imagery, fabricated salon/product photos, synthetic-looking faces, or unlicensed brand/product photography. Use authentic, rights-cleared imagery with documented provenance; if suitable imagery is unavailable, use restrained typography/layout rather than inventing it.
+- Typography must be selected and tested for Arabic and English: readable Arabic shaping, appropriate weights, disciplined hierarchy, numerals, line length, and RTL/LTR behavior. Do not use arbitrary font pairings or tiny uppercase labels as decoration.
+- Motion must be purposeful, subtle, accessible, and non-blocking. Avoid ornamental animation that slows salon work or hides state changes.
+- Every screen must have deliberate hierarchy, meaningful content density, consistent spacing, and carefully designed empty/loading/error/offline/blocked states. No placeholder cards or fake data in production UI.
+
+### Professional salon workflow
+
+- Optimize for real staff working while standing, frequently using one hand, under time pressure. Primary actions must be reachable, touch targets generous, labels concise, and critical context visible without hunting through nested menus.
+- Prioritize fast client/service workflows over dashboard vanity metrics. Do not sacrifice clarity, accessibility, or safety to achieve a fashionable appearance.
+- Present approved plans, warnings, and blocked states with calm, precise, truthful language. Never hide a safety refusal, imply approval that did not occur, expose internal codes, or frighten clients with implementation jargon.
+- Arabic-first RTL and English LTR must be designed as first-class layouts, not mirrored as an afterthought. Tablet and phone layouts must be intentionally composed, not merely stretched.
+- Benchmark the visual and interaction quality against reputable beauty/salon products and official platform design guidance (including Dior Beauty, Sephora, and Fresha as visual/experience references only). Do not copy their trademarks, layouts, photography, or proprietary assets.
+- "Looks premium" is not accepted as a subjective assertion alone. Require design review against a documented checklist, real-device screenshots, RTL/LTR review, accessibility checks, representative staff task tests, and explicit acceptance by the product owner.
+- If any screen looks AI-generated, generic, template-driven, or visually inconsistent with the brand direction, mark that screen `BLOCKED`; revise and re-test before it can pass.
+
 ## Authority and evidence order
 
 Before making or revising an architecture decision:
