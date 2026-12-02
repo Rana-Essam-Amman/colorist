@@ -88,27 +88,33 @@ Required workflow:
 
 The FDA advises following package directions and performing a patch test before each use, with a two-day observation period in its consumer guidance. The exact product label and applicable local requirements remain essential. DermNet notes that a negative test does not guarantee no future reaction and that testing itself can sometimes induce sensitisation.
 
-## 5. Critical official-source conflict found during review
+## 5. Critical official-source conflict — unresolved, global display block
 
-The current official Elgon GET THE COLOR page describes the product as "without PPD" but its displayed INCI list includes p-PHENYLENEDIAMINE. The current official 10 MIN page labels the product "PPD-FREE" while its displayed INCI list also includes p-PHENYLENEDIAMINE. Both pages additionally state that ingredient lists may change and direct users to the current package.
+The inspected official product pages show the claim and ingredient list on the same product page, not merely on two different product pages:
 
-This is a material source inconsistency. Do not resolve it by assuming:
-- the marketing claim is correct;
-- the INCI list is correct for every market/current batch;
-- a related ingredient is equivalent or non-equivalent without scientific assessment;
-- the product is safe for a client with PPD allergy.
+- **GET THE COLOR:** the English official page describes the product as "without PPD"; the INCI list displayed on that same page includes `p-PHENYLENEDIAMINE`.
+- **10 MIN:** the same official page displays "PPD-FREE"; the INCI list displayed on that same page includes `p-PHENYLENEDIAMINE` and the page also says it contains phenylenediamines.
 
-Required disposition:
-- PPD status for those page representations = CONFLICTED / UNKNOWN;
-- use on a client with known PPD allergy = BLOCKED pending exact current package/manufacturer clarification and qualified safety review;
-- obtain current market-specific package label and written Elgon clarification;
-- preserve both page observations and exact retrieval dates;
-- do not mark the product PPD-free in the app until the manufacturer resolves the discrepancy.
+Therefore, the discrepancy cannot be explained away as a simple mix-up between GET THE COLOR and 10 MIN. The page content itself presents an internal claim/INCI conflict for each product. The available web evidence does not establish whether the claim is stale, the INCI is stale, the page combines different market/formulation data, or another explanation applies.
+
+**Disposition: UNKNOWN / BLOCKED.** Only Elgon can resolve the product/market/batch applicability using current packaging and written manufacturer clarification.
+
+Mandatory app rule:
+- Do not display, infer, badge, filter, recommend, or otherwise represent **any Elgon product** as "PPD-free", "without PPD", or equivalent anywhere in the app until the exact product, market, current batch/package, and written Elgon clarification have been verified and approved.
+- Treat PPD-free status for every Elgon product as UNKNOWN unless that exact product-specific evidence gate passes. This is a temporary global display prohibition, not a claim that every Elgon product contains PPD.
+- Preserve the raw manufacturer claim and the raw INCI as separate conflicting evidence records; do not normalize one into the other.
+- For GET THE COLOR and 10 MIN, status = CONFLICTED / UNKNOWN; do not permit PPD-free display.
+- For all other Elgon products, status = UNKNOWN unless verified independently; do not permit PPD-free display.
+- Any client with known PPD allergy or prior relevant reaction remains BLOCKED from an affected service pending qualified professional review and exact current product evidence.
+- Require current market-specific package images/text, batch identification, and written Elgon clarification that explicitly addresses the ingredient list and PPD claim.
+- Recheck the exact product and market before changing any status. No inference from product family, similar names, retailer listings, or older catalogues.
 
 Sources:
 - GET THE COLOR official page: https://elgoncosmetic.com/en/products/get-the-color
 - 10 MIN official page: https://elgoncosmetic.com/en/products/10min
-- The 10 MIN page's "PPD-FREE" statement and INCI list are visible together on the same official page; this is not a third-party allegation.
+- Official professional portal: https://elgoncosmetic.com/en/pages/elgon-b2b
+
+The same-page claim/INCI conflict is visible in the official pages cited above. This skill does not claim to know which page field is correct.
 
 ## 6. Oxidant and high-strength boundaries
 
