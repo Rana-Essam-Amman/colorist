@@ -10,7 +10,7 @@ export const SERVICE_INTENT_GROUPS: readonly ServiceIntentGroup[] = [
   { label: "صبغة لون واحد", services: ["fullColor", "rootRetouch", "greyCoverage"] },
   { label: "صبغة مع خصل", services: ["colorWithHighlights"] },
   {
-    label: "خصل وتقنيات التفتيح",
+    label: "خصل فقط",
     services: ["highlightsOnly", "babylights", "balayage", "ombre", "foilyage", "partialHighlights", "fullHighlights", "lowlights"]
   },
   {
