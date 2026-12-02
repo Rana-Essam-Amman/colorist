@@ -34,6 +34,12 @@ export function toCreateServiceCaseInput(
           greyPercent: profile.greyPercent,
           porosity: profile.porosity,
           condition: profile.condition,
+          ...(profile.pigmentObservation ? {
+            pigmentObservation: {
+              dominantFamily: profile.pigmentObservation.dominantFamily,
+              intensity: profile.pigmentObservation.intensity
+            }
+          } : {}),
           resistantOrCoarse: profile.resistantOrCoarse
         }])
       ),
