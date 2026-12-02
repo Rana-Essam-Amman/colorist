@@ -11,9 +11,9 @@ const diagnosis: ClientDiagnosis = {
   length: "medium",
   density: "medium",
   zones: {
-    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "PRIVATE_SHADE_DESCRIPTION", greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
-    midLengths: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
-    ends: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false }
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "PRIVATE_SHADE_DESCRIPTION", greyPercent: 0, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" }, resistantOrCoarse: false },
+    midLengths: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "yellow", intensity: "subtle" }, resistantOrCoarse: false },
+    ends: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "unclear", intensity: "unclear" }, resistantOrCoarse: false }
   },
   chemicalHistory: {
     completeness: "complete",
@@ -88,7 +88,13 @@ describe("service case API projection", () => {
       { scope: "secondary_learning", decision: "denied" },
       { scope: "photography", decision: "denied" }
     ]);
-    expect(payload.diagnosis).toHaveProperty("zones");
+    expect(payload.diagnosis).toMatchObject({
+      zones: {
+        roots: { pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } },
+        midLengths: { pigmentObservation: { dominantFamily: "yellow", intensity: "subtle" } },
+        ends: { pigmentObservation: { dominantFamily: "unclear", intensity: "unclear" } }
+      }
+    });
     expect(payload.diagnosis).toMatchObject({
       allergyAlertTest: {
         status: "noReaction",
