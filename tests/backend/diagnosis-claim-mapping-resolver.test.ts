@@ -93,6 +93,18 @@ describe("diagnosis-to-claim resolver", () => {
     expect(result.unresolvedDiagnosisFields).toEqual([{ field: "zones.roots.porosity", state: "unknown" }]);
   });
 
+  it("treats an unclear pigment observation as an unknown required field", () => {
+    const incomplete = diagnosis("greyCoverage");
+    const result = resolveDiagnosisClaimMapping(incomplete, {
+      schemaVersion: 1,
+      mappings: [{ ...proposal(), requiredDiagnosisFields: ["zones.roots.pigmentObservation.dominantFamily"] }]
+    }, identifiedEvidenceRegistry, scope);
+    expect(result.status).toBe("diagnosis_fields_incomplete");
+    expect(result.unresolvedDiagnosisFields).toEqual([
+      { field: "zones.roots.pigmentObservation.dominantFamily", state: "unknown" }
+    ]);
+  });
+
   it("does not match a proposal for a different service", () => {
     const result = resolveDiagnosisClaimMapping(diagnosis("balayage"), { schemaVersion: 1, mappings: [proposal()] }, identifiedEvidenceRegistry, scope);
     expect(result.status).toBe("no_service_match");
