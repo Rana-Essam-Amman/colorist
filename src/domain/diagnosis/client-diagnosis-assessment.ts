@@ -41,6 +41,12 @@ export const assessDiagnosis = (
 
   for (const zone of HAIR_ZONES) {
     const profile = diagnosis.zones[zone];
+    if (!profile.pigmentObservation ||
+        profile.pigmentObservation.dominantFamily === "unclear" ||
+        profile.pigmentObservation.intensity === "unclear") {
+      addIssue(issues, "zone_pigment_unclear", `zones.${zone}.pigmentObservation`, "blocking",
+        "Observe the exposed underlying pigment and its intensity for this zone under standardized neutral lighting.");
+    }
     if (profile.naturalLevel === null && profile.artificialLevel === null) {
       addIssue(issues, "zone_level_missing", `zones.${zone}`, "blocking", "Record a natural or artificial level for this zone.");
     }
