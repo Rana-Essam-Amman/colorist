@@ -1664,6 +1664,8 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(await response.json()).toEqual({ error: "invalid_diagnosis" });
   });
 
+});
+
 describe("consultation create/read API boundary", () => {
   const diagnosis = {
     schemaVersion: 2,
