@@ -9,7 +9,8 @@ export interface UnresolvedDiagnosisField {
 function readField(diagnosis: ClientDiagnosis, path: string): unknown {
   if (!isDiagnosisFieldPath(path)) return undefined;
   if (path.startsWith("zones.")) {
-    const [, zone, field] = path.split(".");
+    const [, zone, ...fieldParts] = path.split(".");
+    const field = fieldParts.join(".");
     if (zone === "roots" || zone === "midLengths" || zone === "ends") {
       const profile = diagnosis.zones[zone];
       switch (field) {
