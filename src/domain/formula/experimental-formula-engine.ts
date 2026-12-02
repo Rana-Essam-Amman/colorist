@@ -225,7 +225,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     } else if (resolvedLiftDifference === 2) {
       oxidantStrength = { status: "CALCULATED", vol: 20, source: "AWR-018" };
     } else if (resolvedLiftDifference === 3) {
-      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-018" };
+      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-017" };
     } else if (resolvedLiftDifference === 4 && input.hairVirginAndHealthy === true) {
       oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
     }
@@ -255,7 +255,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   trace.push({
     step: 3,
     rule: "AWR-001",
-    detail: input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}.`,
+    detail: input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
   });
 
   const scale = input.totalDyeGrams === undefined ? undefined : input.totalDyeGrams / 60;
