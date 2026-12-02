@@ -124,7 +124,7 @@ The repository's approved PWA architecture document is the current starting poin
 
 **Recommendation under evaluation: Capacitor is the leading candidate to package the existing React + TypeScript + Vite application for Android and iOS, while retaining the same responsive web/PWA client.**
 
-**Decision status: BLOCKED — this is not an approved platform decision yet.** The repository evidence and official documentation establish feasibility and reuse advantages, but no Colorist Capacitor proof-of-concept, representative Android/iOS device benchmark, camera/notification validation, offline security test, or store-build verification has been executed. Under the non-negotiable evidence rule, do not implement or announce Capacitor as selected until those checks pass. If any required check cannot be run, record UNKNOWN and keep the platform decision blocked.
+**Decision status: BLOCKED — this is not an approved platform decision yet.** The repository evidence and official documentation establish feasibility and reuse advantages, but no Colorist Capacitor proof-of-concept, representative Android/iOS device benchmark, camera/notification validation, offline security test, or store-build verification has been executed. Under the non-negotiable evidence rule, do not implement or announce Capacitor as selected until those checks pass. If any required check cannot be run, record UNKNOWN and keep the platform decision blocked. In addition, the approved `docs/PWA_PRODUCT_ARCHITECTURE.md` explicitly states that the first client is a PWA, not a separate native Android/iOS application. A Capacitor package would supersede/extend that approved first-release boundary; therefore it also requires an explicit Product Owner decision after the proof-of-concept, not an architecture-skill author silently changing the product decision.
 
 Do not start a React Native rewrite or two independent native applications while this comparison is blocked. Do not treat the absence of a prototype as proof that Capacitor wins.
 
@@ -438,6 +438,11 @@ For every architecture request:
 - [ ] Store binary updates and compatible web-bundle updates are distinguished.
 - [ ] Costs, vendor dependencies, privacy, and operational risks are documented.
 - [ ] Sources are primary, versioned where relevant, and linked.
+- [ ] Every settled architecture decision has both authoritative source evidence and reproducible verification evidence; otherwise it is `UNKNOWN` / `BLOCKED`.
+- [ ] Each layer has one responsibility and documented contracts; no cross-layer bypass exists.
+- [ ] ADR-001 remains `BLOCKED` until device-level proof and explicit Product Owner approval supersede the current PWA-first decision.
+- [ ] The 2027 luxury brand gate passes design review, real-device screenshots, RTL/LTR, accessibility, and staff task tests.
+- [ ] All missing or failed required checks are reported as `BLOCKED`, never silently downgraded.
 - [ ] No production code, migration, deployment, provider setting, or feature gate was changed.
 
 ## Skills and discovery sources used
