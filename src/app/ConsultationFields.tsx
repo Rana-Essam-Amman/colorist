@@ -1,3 +1,4 @@
+import { ZonePigmentFields } from "./ZonePigmentFields.js";
 import type {
   ChemicalTreatment,
   ClientDiagnosis,
@@ -56,6 +57,7 @@ const createZone = (): ZoneDiagnosis => ({
   greyPercent: null,
   porosity: "unknown",
   condition: "unknown",
+  pigmentObservation: { dominantFamily: "unclear", intensity: "unclear" },
   resistantOrCoarse: null
 });
 
@@ -117,5 +119,6 @@ export function ZoneFields({ zone, profile, onPatch }: {
         </select>
       </label>
     </div>
+    <ZonePigmentFields value={profile.pigmentObservation} onChange={(pigmentObservation) => onPatch({ pigmentObservation })} />
   </fieldset>;
 }

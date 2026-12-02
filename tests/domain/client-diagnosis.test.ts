@@ -9,9 +9,9 @@ const completeDiagnosis = (): ClientDiagnosis => ({
   length: "medium",
   density: "medium",
   zones: {
-    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
-    midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
-    ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" }, resistantOrCoarse: false },
+    midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" }, resistantOrCoarse: false },
+    ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", pigmentObservation: { dominantFamily: "yellow", intensity: "subtle" }, resistantOrCoarse: false }
   },
   chemicalHistory: { entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Previous color" }], completeness: "complete" },
   strandTest: "passed",
@@ -39,6 +39,24 @@ describe("client diagnosis assessment", () => {
     expect(result.issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
       "zone_porosity_unknown", "grey_percent_missing", "chemical_history_incomplete"
     ]));
+  });
+
+  it("blocks unclear or missing underlying pigment observations by hair zone", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.roots.pigmentObservation = { dominantFamily: "unclear", intensity: "moderate" };
+    const result = assessDiagnosis(diagnosis);
+    expect(result.status).toBe("needs_input");
+    expect(result.issues).toContainEqual(expect.objectContaining({
+      code: "zone_pigment_unclear",
+      field: "zones.roots.pigmentObservation",
+      severity: "blocking"
+    }));
+
+    delete diagnosis.zones.midLengths.pigmentObservation;
+    expect(assessDiagnosis(diagnosis).issues).toContainEqual(expect.objectContaining({
+      code: "zone_pigment_unclear",
+      field: "zones.midLengths.pigmentObservation"
+    }));
   });
 
   it("blocks a known prior chemical treatment when its date is missing or invalid", () => {

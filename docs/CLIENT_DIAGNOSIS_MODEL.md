@@ -6,7 +6,7 @@ This module captures salon-professional diagnosis inputs before any formula engi
 ## Required diagnosis
 - Service type, current and target catalog swatch IDs.
 - Hair length and density.
-- Separate roots, mid-lengths and ends profiles: natural/artificial level, shade code, grey percentage, porosity, condition/elasticity, and resistant/coarse status.
+- Separate roots, mid-lengths and ends profiles: natural/artificial level, shade code, grey percentage, porosity, condition/elasticity, resistant/coarse status, and observed underlying pigment family/intensity.
 - Dated chemical history and an explicit completeness declaration.
 - Scalp assessment, strand-test result, and standardized neutral-lighting confirmation.
 - A separate Allergy Alert Test record; it is not interchangeable with the strand test.
@@ -20,7 +20,7 @@ This module captures salon-professional diagnosis inputs before any formula engi
 - References and attestations are user-entered evidence; they do not independently verify manufacturer instructions.
 
 ## Safety behavior
-- Missing or unknown information blocks progression.
+- Missing or unknown information blocks progression. The exposed underlying pigment and intensity must be observed per zone; an unclear observation cannot be treated as a completed color diagnosis.
 - Henna, metallic dyes, relaxers, straightening, keratin, unknown or other complex history requires in-person professional assessment.
 - Irritated or wounded scalp, failed strand tests, and a recorded allergy-test reaction place the case on hold.
 - Non-standardized lighting blocks shade assessment.

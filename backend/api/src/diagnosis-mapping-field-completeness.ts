@@ -9,7 +9,8 @@ export interface UnresolvedDiagnosisField {
 function readField(diagnosis: ClientDiagnosis, path: string): unknown {
   if (!isDiagnosisFieldPath(path)) return undefined;
   if (path.startsWith("zones.")) {
-    const [, zone, field] = path.split(".");
+    const [, zone, ...fieldParts] = path.split(".");
+    const field = fieldParts.join(".");
     if (zone === "roots" || zone === "midLengths" || zone === "ends") {
       const profile = diagnosis.zones[zone];
       switch (field) {
@@ -20,6 +21,8 @@ function readField(diagnosis: ClientDiagnosis, path: string): unknown {
         case "porosity": return profile.porosity;
         case "condition": return profile.condition;
         case "resistantOrCoarse": return profile.resistantOrCoarse;
+        case "pigmentObservation.dominantFamily": return profile.pigmentObservation?.dominantFamily ?? "unclear";
+        case "pigmentObservation.intensity": return profile.pigmentObservation?.intensity ?? "unclear";
         default: return undefined;
       }
     }
@@ -42,7 +45,7 @@ function readField(diagnosis: ClientDiagnosis, path: string): unknown {
 
 function unresolvedState(diagnosis: ClientDiagnosis, path: string, value: unknown): UnresolvedDiagnosisField["state"] | null {
   if (value === undefined || value === null || (typeof value === "string" && value.trim().length === 0)) return "missing";
-  if (value === "unknown" || value === "incomplete" || value === "notDone") return "unknown";
+  if (value === "unknown" || value === "unclear" || value === "incomplete" || value === "notDone") return "unknown";
   if (path === "chemicalHistory.entries" && diagnosis.chemicalHistory.completeness !== "complete") return "unknown";
   if (path === "allergyAlertTest") {
     const test = diagnosis.allergyAlertTest;

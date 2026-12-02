@@ -25,6 +25,10 @@ These are faithful chart transcriptions, not universal instructions. The 0–40%
 ## Undertone chart — page 11
 The chart shows a colored-dot column for natural depth 1–10 and an adjacent neutralising-tone dot column. The page image is a visual color key, not a text-coded mapping. Do not infer named hue labels or convert the dots into a formula until a high-resolution colorimetric transcription is reviewed against the physical chart and approved by an Elgon-qualified reviewer. Screen rendering, scan color, lighting and print reproduction can shift hue.
 
+## Diagnosis capture integration
+
+The consultation records the observed underlying pigment family and intensity separately for roots, mid-lengths and ends. The complementary family is displayed as an educational color-wheel reference only. It is not an Elgon corrector selection, shade code, dose, or execution instruction. An unclear observation keeps the diagnosis incomplete and requires a new observation under standardized neutral lighting.
+
 ## Corrector discipline
 - The complementary wheel is an educational reference only.
 - Never equate the numbered Elgon corrector labels 1–6 with a color family unless a verified Elgon source explicitly maps them.

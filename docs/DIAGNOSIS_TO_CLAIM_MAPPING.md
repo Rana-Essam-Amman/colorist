@@ -6,7 +6,7 @@ Status: server-side service/scope selector with required-field completeness chec
 
 The authenticated diagnosis preview returns a separate `diagnosisClaimMapping` result. The resolver uses server-resolved tenant market/product-line scope and the validated diagnosis service. The browser cannot submit mapping IDs, claims, market, product line, or review state.
 
-For one exact-scope proposal, the resolver evaluates only the proposal's allowlisted `requiredDiagnosisFields`. It distinguishes absent values from explicit unknown/incomplete values. Numeric zero and boolean false are valid recorded values. Chemical history and allergy-test evidence have explicit completeness semantics. This is data completeness only: safety decisions remain owned by the diagnosis assessment, and a complete diagnosis does not approve the mapping.
+For one exact-scope proposal, the resolver evaluates only the proposal's allowlisted `requiredDiagnosisFields`. It distinguishes absent values from explicit unknown/incomplete values. Numeric zero and boolean false are valid recorded values. The allowlist includes per-zone `pigmentObservation.dominantFamily` and `pigmentObservation.intensity`; absent or `unclear` values remain unresolved. Chemical history and allergy-test evidence have explicit completeness semantics. This is data completeness only: safety decisions remain owned by the diagnosis assessment, and a complete diagnosis does not approve the mapping.
 
 Possible states:
 
