@@ -78,16 +78,16 @@ describe("experimental formula engine", () => {
 
     expect(result.gates).toHaveLength(8);
     expect(result.missingGates).toHaveLength(7);
-    expect(result.gates.every((gate) => gate.status === "MISSING")).toBe(false);
+    expect(result.gates.filter((gate) => gate.status === "MISSING")).toHaveLength(7);
     expect(result.formula).toBeNull();
   });
 
-  it("records all eight gates without unlocking formula output", () => {
+  it("records supplied evidence for all eight gates without treating it as validation", () => {
     const result = evaluateExperimentalFormula(validInput);
 
     expect(result.gates).toHaveLength(8);
     expect(result.missingGates).toEqual([]);
-    expect(result.gates.every((gate) => gate.status === "PASS")).toBe(true);
+    expect(result.gates.every((gate) => gate.status === "PROVIDED")).toBe(true);
     expect(result.status).toBe("BLOCKED");
     expect(result.formula).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
