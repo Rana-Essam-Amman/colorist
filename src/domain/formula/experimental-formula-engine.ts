@@ -2,13 +2,12 @@
  * Experimental Formula Engine.
  *
  * Experimental arithmetic is isolated from official customer execution.
- * Only AWR-001's explicitly stated natural-base split is calculable here.
- * Corrector selection, oxidant amount/strength, and processing remain UNKNOWN
- * unless supported by explicit source data (none is currently provided).
+ * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
+ * AWR-016, and AWR-017 rules. Missing selector inputs remain UNKNOWN.
  */
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
-  "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon - ممنوع التنفيذ على زبونة مباشرة" as const;
+  "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon" as const;
 
 export interface ExperimentalFormulaInput {
   naturalLevel: string;
@@ -17,8 +16,16 @@ export interface ExperimentalFormulaInput {
   tone: string;
   /** Must be supplied explicitly; tone alone cannot establish this. */
   shadeClass?: "FASHION" | "NATURAL";
-  /** Total dye mass in grams; required for gram calculations. */
+  /** Total dye mass in grams, including corrector; AWR-017 oxidant is 1:1. */
   totalDyeGrams?: number;
+  /** Unwanted undertone to neutralize; required to select the AWR-016 corrector. */
+  unwantedUndertone?: "RED" | "ORANGE" | "YELLOW";
+  /** AWR-016 dose category; no category is inferred from tone. */
+  correctorIntensity?: "LIGHT" | "MEDIUM" | "STRONG";
+  /** Lift difference in levels; required for AWR-017 strength selection. */
+  liftDifference?: number;
+  /** AWR-017's 40 Vol rule is restricted to virgin, healthy hair. */
+  hairVirginAndHealthy?: boolean;
   evidence?: Partial<FormulaGateEvidence>;
 }
 
@@ -45,16 +52,22 @@ export interface FormulaGateResult {
   provided: boolean;
   status: "PROVIDED" | "MISSING";
 }
+export type RuleSource = "AWR-001" | "AWR-016" | "AWR-017";
 export type SupportedAmount =
-  | { status: "CALCULATED_RANGE"; minGrams: number; maxGrams: number; source: "AWR-001" }
-  | { status: "CALCULATED"; grams: number; source: "AWR-001" }
+  | { status: "CALCULATED_RANGE"; minGrams: number; maxGrams: number; source: RuleSource }
+  | { status: "CALCULATED"; grams: number; source: RuleSource }
+  | { status: "UNKNOWN"; reason: string };
+export type SupportedOxidantStrength =
+  | { status: "CALCULATED_RANGE"; minVol: 10; maxVol: 20; source: "AWR-017" }
+  | { status: "CALCULATED"; vol: 30 | 40; source: "AWR-017" }
   | { status: "UNKNOWN"; reason: string };
 export interface ExperimentalFormula {
   targetDyeGrams: SupportedAmount;
   naturalDyeGrams: SupportedAmount;
-  correctorGrams: { status: "UNKNOWN"; reason: string };
-  oxidantGrams: { status: "UNKNOWN"; reason: string };
-  oxidantStrength: { status: "UNKNOWN"; reason: string };
+  correctorColor: "GREEN" | "BLUE" | "VIOLET" | { status: "UNKNOWN"; reason: string };
+  correctorGrams: SupportedAmount;
+  oxidantGrams: SupportedAmount;
+  oxidantStrength: SupportedOxidantStrength;
 }
 export interface ExperimentalFormulaResult {
   status: "INVALID_INPUT" | "EXPERIMENTAL_PARTIAL";
@@ -94,6 +107,9 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   if (!hasText(input.tone)) inputErrors.push("TONE_REQUIRED");
   if (input.totalDyeGrams !== undefined && (!Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0)) {
     inputErrors.push("TOTAL_DYE_GRAMS_MUST_BE_POSITIVE");
+  }
+  if (input.liftDifference !== undefined && (!Number.isFinite(input.liftDifference) || input.liftDifference < 0)) {
+    inputErrors.push("LIFT_DIFFERENCE_MUST_BE_NON_NEGATIVE");
   }
 
   const startingStatePassed = hasText(input.naturalLevel) && hasText(input.desiredLevel);
@@ -139,6 +155,65 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     naturalDyeGrams = { status: "CALCULATED_RANGE", minGrams: 15 * scale, maxGrams: 20 * scale, source: "AWR-001" };
   }
 
+  let correctorColor: ExperimentalFormula["correctorColor"] = {
+    status: "UNKNOWN",
+    reason: "AWR-016 requires an explicit unwanted undertone.",
+  };
+  const correctorColors = { RED: "GREEN", ORANGE: "BLUE", YELLOW: "VIOLET" } as const;
+  if (input.unwantedUndertone) correctorColor = correctorColors[input.unwantedUndertone];
+
+  let correctorGrams: SupportedAmount = unknownAmount(
+    "AWR-016 requires an explicit unwanted undertone and corrector intensity."
+  );
+  if (input.unwantedUndertone && input.correctorIntensity) {
+    const dose = {
+      LIGHT: { min: 1, max: 2 },
+      MEDIUM: { min: 3, max: 4 },
+      STRONG: { min: 4, max: 5 },
+    }[input.correctorIntensity];
+    correctorGrams = {
+      status: "CALCULATED_RANGE",
+      minGrams: dose.min,
+      maxGrams: dose.max,
+      source: "AWR-016",
+    };
+    // AWR-016 says the corrector is deducted from the target dye amount.
+    if (targetDyeGrams.status === "CALCULATED") {
+      targetDyeGrams = {
+        status: "CALCULATED_RANGE",
+        minGrams: targetDyeGrams.grams - dose.max,
+        maxGrams: targetDyeGrams.grams - dose.min,
+        source: "AWR-016",
+      };
+    } else if (targetDyeGrams.status === "CALCULATED_RANGE") {
+      targetDyeGrams = {
+        status: "CALCULATED_RANGE",
+        minGrams: targetDyeGrams.minGrams - dose.max,
+        maxGrams: targetDyeGrams.maxGrams - dose.min,
+        source: "AWR-016",
+      };
+    }
+  }
+
+  let oxidantStrength: SupportedOxidantStrength = unknownAmount(
+    "AWR-017 requires an explicit lift difference; 40 Vol additionally requires virgin, healthy hair."
+  );
+  if (input.liftDifference !== undefined) {
+    if (input.liftDifference >= 1 && input.liftDifference <= 2) {
+      oxidantStrength = { status: "CALCULATED_RANGE", minVol: 10, maxVol: 20, source: "AWR-017" };
+    } else if (input.liftDifference > 2 && input.liftDifference <= 3) {
+      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-017" };
+    } else if (input.liftDifference > 3 && input.liftDifference <= 4 && input.hairVirginAndHealthy === true) {
+      oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
+    }
+  }
+
+  // Only calculate the 1:1 oxidant mass when AWR-017's strength branch is supported.
+  const oxidantGrams: SupportedAmount =
+    oxidantStrength.status !== "UNKNOWN" && input.totalDyeGrams !== undefined
+      ? { status: "CALCULATED", grams: input.totalDyeGrams, source: "AWR-017" }
+      : unknownAmount("AWR-017 requires a supported lift/strength branch and total dye grams for its 1:1 calculation.");
+
   return {
     status: "EXPERIMENTAL_PARTIAL",
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
@@ -150,9 +225,10 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     formula: {
       targetDyeGrams,
       naturalDyeGrams,
-      correctorGrams: unknownAmount("Tone-to-corrector mapping and dose are not deterministically specified for this input."),
-      oxidantGrams: unknownAmount("No product-specific oxidant ratio is established by the available source for this formula."),
-      oxidantStrength: unknownAmount("No supported developer-selection mapping is available for this input."),
+      correctorColor,
+      correctorGrams,
+      oxidantGrams,
+      oxidantStrength,
     },
   };
 }
