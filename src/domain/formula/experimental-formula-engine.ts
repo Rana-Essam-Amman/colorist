@@ -328,7 +328,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     rule: "AWR-017",
     detail: totalMix === undefined
       ? "مجموع الخلطة = UNKNOWN."
-      : `مجموع الخلطة = ${formatGrams(totalMix)}غ (${formatGrams(input.totalDyeGrams!)}غ صبغة + ${formatGrams(oxidantGrams.grams)}غ أوكسي).`,
+      : `مجموع الخلطة = ${formatGrams(totalMix)}غ (${formatGrams(input.totalDyeGrams!)}غ صبغة + ${formatGrams(totalMix - input.totalDyeGrams!)}غ أوكسي).`,
   });
 
   return {
