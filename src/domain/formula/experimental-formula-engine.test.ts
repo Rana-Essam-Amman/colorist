@@ -77,7 +77,7 @@ describe("experimental formula engine", () => {
     });
 
     expect(result.gates).toHaveLength(8);
-    expect(result.missingGates).toHaveLength(6);
+    expect(result.missingGates).toHaveLength(7);
     expect(result.gates.every((gate) => gate.status === "MISSING")).toBe(false);
     expect(result.formula).toBeNull();
   });
