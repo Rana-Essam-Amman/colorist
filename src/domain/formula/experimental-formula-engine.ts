@@ -195,10 +195,6 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     }
   }
 
-  const oxidantGrams: SupportedAmount = input.totalDyeGrams !== undefined
-    ? { status: "CALCULATED", grams: input.totalDyeGrams, source: "AWR-017" }
-    : unknownAmount("AWR-017 gives a 1:1 ratio; total dye grams are required to calculate oxidant grams.");
-
   let oxidantStrength: SupportedOxidantStrength = unknownAmount(
     "AWR-017 requires an explicit lift difference; 40 Vol additionally requires virgin, healthy hair."
   );
@@ -211,6 +207,12 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
     }
   }
+
+  // Only calculate the 1:1 oxidant mass when AWR-017's strength branch is supported.
+  const oxidantGrams: SupportedAmount =
+    oxidantStrength.status !== "UNKNOWN" && input.totalDyeGrams !== undefined
+      ? { status: "CALCULATED", grams: input.totalDyeGrams, source: "AWR-017" }
+      : unknownAmount("AWR-017 requires a supported lift/strength branch and total dye grams for its 1:1 calculation.");
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
