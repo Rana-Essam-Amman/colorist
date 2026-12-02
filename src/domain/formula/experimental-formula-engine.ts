@@ -3,7 +3,7 @@
  *
  * Experimental arithmetic is isolated from official customer execution.
  * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
- * AWR-016, and AWR-017 rules. Missing selector inputs remain UNKNOWN.
+ * AWR-013, AWR-016, AWR-017, and AWR-018 rules. Missing selector inputs remain UNKNOWN.
  */
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -22,7 +22,7 @@ export interface ExperimentalFormulaInput {
   unwantedUndertone?: "RED" | "ORANGE" | "YELLOW";
   /** AWR-016 dose category; no category is inferred from tone. */
   correctorIntensity?: "LIGHT" | "MEDIUM" | "STRONG";
-  /** Lift difference in levels; required for AWR-017 strength selection. */
+  /** Optional explicit lift difference; otherwise derived from NL/DL under AWR-013. */
   liftDifference?: number;
   /** AWR-017's 40 Vol rule is restricted to virgin, healthy hair. */
   hairVirginAndHealthy?: boolean;
@@ -52,7 +52,12 @@ export interface FormulaGateResult {
   provided: boolean;
   status: "PROVIDED" | "MISSING";
 }
-export type RuleSource = "AWR-001" | "AWR-016" | "AWR-017";
+export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
+export interface FormulaTraceStep {
+  step: number;
+  rule: RuleSource;
+  detail: string;
+}
 export type SupportedAmount =
   | { status: "CALCULATED_RANGE"; minGrams: number; maxGrams: number; source: RuleSource }
   | { status: "CALCULATED"; grams: number; source: RuleSource }
@@ -67,6 +72,7 @@ export interface ExperimentalFormula {
   correctorGrams: SupportedAmount;
   oxidantGrams: SupportedAmount;
   oxidantStrength: SupportedOxidantStrength;
+  trace: FormulaTraceStep[];
 }
 export interface ExperimentalFormulaResult {
   status: "INVALID_INPUT" | "EXPERIMENTAL_PARTIAL";
@@ -93,6 +99,51 @@ const evidenceFields: ReadonlyArray<{
 ];
 function unknownAmount(reason: string): { status: "UNKNOWN"; reason: string } {
   return { status: "UNKNOWN", reason };
+}
+
+function deductCorrectorFromTarget(
+  amount: SupportedAmount,
+  minDose: number,
+  maxDose: number,
+): SupportedAmount {
+  switch (amount.status) {
+    case "CALCULATED":
+      return {
+        status: "CALCULATED",
+        grams: amount.grams - maxDose,
+        source: "AWR-016",
+      };
+    case "CALCULATED_RANGE":
+      return {
+        status: "CALCULATED_RANGE",
+        minGrams: amount.minGrams - maxDose,
+        maxGrams: amount.maxGrams - minDose,
+        source: "AWR-016",
+      };
+    case "UNKNOWN":
+      return amount;
+  }
+}
+
+function describeSupportedAmount(amount: SupportedAmount): string {
+  switch (amount.status) {
+    case "CALCULATED":
+      return `كمية المصحح = ${formatGrams(amount.grams)}غ.`;
+    case "CALCULATED_RANGE":
+      return `كمية المصحح = ${formatGrams(amount.minGrams)}-${formatGrams(amount.maxGrams)}غ.`;
+    case "UNKNOWN":
+      return "كمية المصحح = UNKNOWN.";
+  }
+}
+
+function parseLevel(value: string): number | undefined {
+  const match = /^\s*(\d+(?:\.\d+)?)/.exec(value);
+  if (!match) return undefined;
+  const level = Number(match[1]);
+  return Number.isFinite(level) ? Math.floor(level) : undefined;
+}
+function formatGrams(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 }
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
@@ -177,34 +228,26 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       source: "AWR-016",
     };
     // AWR-016 says the corrector is deducted from the target dye amount.
-    if (targetDyeGrams.status === "CALCULATED") {
-      targetDyeGrams = {
-        status: "CALCULATED_RANGE",
-        minGrams: targetDyeGrams.grams - dose.max,
-        maxGrams: targetDyeGrams.grams - dose.min,
-        source: "AWR-016",
-      };
-    } else if (targetDyeGrams.status === "CALCULATED_RANGE") {
-      targetDyeGrams = {
-        status: "CALCULATED_RANGE",
-        minGrams: targetDyeGrams.minGrams - dose.max,
-        maxGrams: targetDyeGrams.maxGrams - dose.min,
-        source: "AWR-016",
-      };
-    }
+    targetDyeGrams = deductCorrectorFromTarget(targetDyeGrams, dose.min, dose.max);
   }
+
+  const naturalLevelNumber = parseLevel(input.naturalLevel);
+  const desiredLevelNumber = parseLevel(input.desiredLevel);
+  const resolvedLiftDifference = input.liftDifference ?? (naturalLevelNumber !== undefined && desiredLevelNumber !== undefined
+    ? Math.max(0, desiredLevelNumber - naturalLevelNumber)
+    : undefined);
 
   let oxidantStrength: SupportedOxidantStrength = unknownAmount(
     "AWR-017 requires an explicit lift difference; 40 Vol additionally requires virgin, healthy hair."
   );
-  if (input.liftDifference !== undefined) {
-    if (input.liftDifference === 0 || input.liftDifference === 1) {
+  if (resolvedLiftDifference !== undefined) {
+    if (resolvedLiftDifference === 0 || resolvedLiftDifference === 1) {
       oxidantStrength = { status: "CALCULATED", vol: 10, source: "AWR-018" };
-    } else if (input.liftDifference === 2) {
+    } else if (resolvedLiftDifference === 2) {
       oxidantStrength = { status: "CALCULATED", vol: 20, source: "AWR-018" };
-    } else if (input.liftDifference === 3) {
-      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-018" };
-    } else if (input.liftDifference === 4 && input.hairVirginAndHealthy === true) {
+    } else if (resolvedLiftDifference === 3) {
+      oxidantStrength = { status: "CALCULATED", vol: 30, source: "AWR-017" };
+    } else if (resolvedLiftDifference === 4 && input.hairVirginAndHealthy === true) {
       oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
     }
   }
@@ -214,6 +257,79 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     oxidantStrength.status !== "UNKNOWN" && input.totalDyeGrams !== undefined
       ? { status: "CALCULATED", grams: input.totalDyeGrams, source: "AWR-017" }
       : unknownAmount("AWR-017 requires a supported lift/strength branch and total dye grams for its 1:1 calculation.");
+
+  const trace: FormulaTraceStep[] = [];
+  trace.push({
+    step: 1,
+    rule: "AWR-013",
+    detail: resolvedLiftDifference === undefined
+      ? "فرق الرفع = UNKNOWN؛ تعذّر استخراج المستوى الرقمي من NL وDL."
+      : `فرق الرفع = ${formatGrams(resolvedLiftDifference)} (DL ${desiredLevelNumber ?? input.desiredLevel} - NL ${naturalLevelNumber ?? input.naturalLevel})`,
+  });
+  trace.push({
+    step: 2,
+    rule: oxidantStrength.status === "UNKNOWN" ? "AWR-017" : oxidantStrength.source,
+    detail: oxidantStrength.status === "CALCULATED"
+      ? `الأوكسي = ${oxidantStrength.vol} Vol`
+      : "الأوكسي = UNKNOWN؛ لا يوجد اختيار مدعوم لهذه الحالة.",
+  });
+  trace.push({
+    step: 3,
+    rule: "AWR-001",
+    detail: input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
+  });
+
+  const scale = input.totalDyeGrams === undefined ? undefined : input.totalDyeGrams / 60;
+  const fashionPairs = input.shadeClass === "FASHION" && scale !== undefined && input.whiteHairPercentage <= 40
+    ? [{ target: 45 * scale, natural: 15 * scale }, { target: 40 * scale, natural: 20 * scale }]
+    : [];
+  trace.push({
+    step: 4,
+    rule: "AWR-001",
+    detail: fashionPairs.length > 0
+      ? `بدائل تقسيم الصبغة: ${fashionPairs.map(pair => `${formatGrams(pair.target)}غ هدف + ${formatGrams(pair.natural)}غ طبيعي`).join(" أو ")}.`
+      : "تقسيم الهدف والطبيعي = UNKNOWN؛ بيانات التصنيف أو وزن الصبغة أو نطاق القاعدة غير مكتمل.",
+  });
+  const correctorColorArabic = { GREEN: "أخضر", BLUE: "أزرق", VIOLET: "بنفسجي" } as const;
+  trace.push({
+    step: 5,
+    rule: "AWR-016",
+    detail: typeof correctorColor === "string"
+      ? `لون المصحح = ${correctorColorArabic[correctorColor]} (${correctorColor}).`
+      : "لون المصحح = UNKNOWN؛ لم يُحدد الانعكاس غير المرغوب.",
+  });
+  trace.push({
+    step: 6,
+    rule: "AWR-016",
+    detail: describeSupportedAmount(correctorGrams),
+  });
+  const pairedDeductions = fashionPairs.length > 0 && correctorGrams.status === "CALCULATED_RANGE"
+    ? fashionPairs.map(pair => `${formatGrams(pair.target - correctorGrams.maxGrams)}-${formatGrams(pair.target - correctorGrams.minGrams)}غ هدف بعد الخصم مع ${formatGrams(pair.natural)}غ طبيعي`)
+    : [];
+  trace.push({
+    step: 7,
+    rule: "AWR-016",
+    detail: pairedDeductions.length > 0
+      ? `هدف بعد خصم المصحح: ${pairedDeductions.join("؛ ")}.`
+      : "كمية الهدف بعد الخصم = UNKNOWN أو لا توجد بدائل متوافقة مكتملة.",
+  });
+  trace.push({
+    step: 8,
+    rule: "AWR-017",
+    detail: oxidantGrams.status === "CALCULATED"
+      ? `كمية الأوكسي = ${formatGrams(oxidantGrams.grams)}غ (نسبة 1:1).`
+      : "كمية الأوكسي = UNKNOWN؛ فرع القوة أو وزن الصبغة غير محسوم.",
+  });
+  const totalMix = oxidantGrams.status === "CALCULATED" && input.totalDyeGrams !== undefined
+    ? input.totalDyeGrams + oxidantGrams.grams
+    : undefined;
+  trace.push({
+    step: 9,
+    rule: "AWR-017",
+    detail: totalMix === undefined
+      ? "مجموع الخلطة = UNKNOWN."
+      : `مجموع الخلطة = ${formatGrams(totalMix)}غ (${formatGrams(input.totalDyeGrams!)}غ صبغة + ${formatGrams(totalMix - input.totalDyeGrams!)}غ أوكسي).`,
+  });
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -230,6 +346,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       correctorGrams,
       oxidantGrams,
       oxidantStrength,
+      trace,
     },
   };
 }
