@@ -133,8 +133,8 @@ export function evaluateExperimentalFormula(
     },
     ...evidenceFields.slice(2, 5).map(({ id, key }) => ({
       id,
-      passed: hasText(input.evidence?.[key]),
-      status: hasText(input.evidence?.[key]) ? ("PASS" as const) : ("MISSING" as const),
+      provided: hasText(input.evidence?.[key]),
+      status: hasText(input.evidence?.[key]) ? ("PROVIDED" as const) : ("MISSING" as const),
     })),
     {
       id: "white-hair-percentage-and-distribution",
