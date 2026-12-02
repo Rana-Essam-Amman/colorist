@@ -5,13 +5,13 @@ export interface ServiceIntentGroup {
   readonly services: readonly ServiceType[];
 }
 
-/** Salon-first choices; existing service IDs and diagnosis contracts stay unchanged. */
+/** Salon-first groups keep every diagnosis service explicit and consistently identified. */
 export const SERVICE_INTENT_GROUPS: readonly ServiceIntentGroup[] = [
   { label: "صبغة لون واحد", services: ["fullColor", "rootRetouch", "greyCoverage"] },
   { label: "صبغة مع خصل", services: ["colorWithHighlights"] },
   {
-    label: "خصل فقط",
-    services: ["highlightsOnly", "babylights", "balayage", "partialHighlights", "fullHighlights", "lowlights"]
+    label: "خصل وتقنيات التفتيح",
+    services: ["highlightsOnly", "babylights", "balayage", "ombre", "foilyage", "partialHighlights", "fullHighlights", "lowlights"]
   },
   {
     label: "توحيد أو تصحيح اللون",
