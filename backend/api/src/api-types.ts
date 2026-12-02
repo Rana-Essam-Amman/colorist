@@ -77,7 +77,7 @@ export interface ApiDependencies {
   readGlobalLearningInsights?(): Promise<GlobalLearningInsight[]>;
   serviceCatalogVersions: Readonly<Record<string, string>> | null;
   learningInsightsEnabled?: boolean;
-  formulaRequestsEnabled: boolean;
+  consultationsEnabled: boolean;\n  consultationConsentPolicyVersion: string | null;\n  formulaRequestsEnabled: boolean;
   formulaCatalogVersion: string | null;
   formulaRuleSetVersion: string | null;
   learningQualityReviewEnabled: boolean;
