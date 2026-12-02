@@ -25,6 +25,10 @@ interface ConsultationRow {
   request_fingerprint?: string;
 }
 
+function toIsoTimestamp(value: Date | string): string {
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
 function mapConsultation(row: ConsultationRow): ConsultationCaseRecord {
   return {
     id: row.id,
@@ -40,9 +44,9 @@ function mapConsultation(row: ConsultationRow): ConsultationCaseRecord {
     salonRecordConsent: row.salon_record_consent,
     secondaryLearningConsent: row.secondary_learning_consent,
     consentPolicyVersion: row.consent_policy_version,
-    consentedAt: new Date(row.consented_at).toISOString(),
-    createdAt: new Date(row.created_at).toISOString(),
-    updatedAt: new Date(row.updated_at).toISOString()
+    consentedAt: toIsoTimestamp(row.consented_at),
+    createdAt: toIsoTimestamp(row.created_at),
+    updatedAt: toIsoTimestamp(row.updated_at)
   };
 }
 
