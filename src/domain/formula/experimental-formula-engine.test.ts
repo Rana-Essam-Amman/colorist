@@ -79,7 +79,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula(validInput);
     expect(result.gates).toHaveLength(8);
     expect(result.missingGates).toEqual([]);
-    const withoutEvidence = evaluateExperimentalFormula({ ...validInput, evidence: undefined });
+    const withoutEvidence = evaluateExperimentalFormula({ naturalLevel: validInput.naturalLevel, whiteHairPercentage: validInput.whiteHairPercentage, desiredLevel: validInput.desiredLevel, tone: validInput.tone });
     expect(withoutEvidence.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(withoutEvidence.missingGates).toHaveLength(7);
     expect(withoutEvidence.formula).not.toBeNull();
