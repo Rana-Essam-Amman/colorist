@@ -3,9 +3,9 @@ import type { ClientDiagnosis } from "../../../src/domain/diagnosis/client-diagn
 const zones = ["roots", "midLengths", "ends"] as const;
 const services = [
   "fullColor", "rootRetouch", "colorUnification", "greyCoverage", "colorWithHighlights",
-  "highlightsOnly", "babylights", "balayage", "partialHighlights", "fullHighlights",
-  "lowlights", "tonerAfterLightening", "colorCorrection", "lightening", "bleachAndColor",
-  "repigmentation"
+  "highlightsOnly", "babylights", "balayage", "ombre", "foilyage",
+  "partialHighlights", "fullHighlights", "lowlights", "tonerAfterLightening",
+  "colorCorrection", "lightening", "bleachAndColor", "repigmentation"
 ] as const;
 const treatments = [
   "permanentColor", "demiPermanentColor", "semiPermanentColor", "bleach", "highlights",
