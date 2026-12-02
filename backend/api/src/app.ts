@@ -10,7 +10,8 @@ import { registerLearningIngestionRoutes } from "./learning-ingestion-routes.js"
 import { registerLearningInsightRoutes } from "./learning-insight-routes.js";
 import { registerFormulaRequestRoutes } from "./formula-request-routes.js";
 import { registerDiagnosisDecisionRoutes } from "./diagnosis-decision-routes.js";
-import { registerTenantCatalogContextRoutes } from "./tenant-catalog-context-routes.js";\nimport { registerConsultationRoutes } from "./consultation-routes.js";
+import { registerTenantCatalogContextRoutes } from "./tenant-catalog-context-routes.js";
+import { registerConsultationRoutes } from "./consultation-routes.js";
 
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
@@ -41,7 +42,8 @@ export function createApi(dependencies: ApiDependencies) {
   registerLearningInsightRoutes(app, dependencies);
   registerFormulaRequestRoutes(app, dependencies);
   registerDiagnosisDecisionRoutes(app, dependencies);
-  registerTenantCatalogContextRoutes(app, dependencies);\n  registerConsultationRoutes(app, dependencies);
+  registerTenantCatalogContextRoutes(app, dependencies);
+  registerConsultationRoutes(app, dependencies);
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
   app.onError((error, context) => {
