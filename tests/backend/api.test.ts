@@ -1490,6 +1490,21 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
+  it.each(["ombre", "foilyage"] as const)(
+    "accepts the %s service through the authenticated diagnosis API without enabling execution",
+    async (service) => {
+      const { app } = createTestApi();
+      const response = await app.request(request({ diagnosis: { ...diagnosis, service } }));
+      const result = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(result.decision.status).toBe("MORE_INFORMATION_REQUIRED");
+      expect(result.persisted).toBe(false);
+      expect(result.formulaGenerationAllowed).toBe(false);
+      expect(result.chemicalExecutionAllowed).toBe(false);
+    }
+  );
+
   it("uses server-owned date and unresolved evidence; it never grants formula or chemical execution", async () => {
     const { app, resolveEvidenceScopeReadiness, resolveTenantCatalogContext } = createTestApi();
     const response = await app.request(request({ diagnosis }));

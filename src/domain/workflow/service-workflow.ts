@@ -50,6 +50,8 @@ const TEMPLATES: Readonly<Record<ServiceType, ServiceWorkflowTemplate>> = {
   highlightsOnly: template("highlightsOnly", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
   babylights: template("babylights", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
   balayage: template("balayage", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
+  ombre: template("ombre", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
+  foilyage: template("foilyage", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
   partialHighlights: template("partialHighlights", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
   fullHighlights: template("fullHighlights", ["selectedSections"], LIGHTENING_CONDITIONAL_STAGES),
   lowlights: template("lowlights", ["selectedSections"]),

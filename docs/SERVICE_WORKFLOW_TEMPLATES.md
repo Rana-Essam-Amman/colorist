@@ -7,6 +7,8 @@ This layer maps each supported diagnosis service to a conservative staff-workflo
 ## Scope
 
 - Exactly one template exists for each `ServiceType`.
+- Supported highlighting techniques include highlights, babylights, balayage, ombre and foilyage as distinct diagnosis service identifiers.
+- Ombre and foilyage currently share a conservative selected-sections workflow skeleton; this is workflow classification only, not a prescribed placement or application technique.
 - Each template declares the application-plan zones that must be represented explicitly.
 - Core stages are high-level work-order categories only.
 - Pre-lightening, rinse and toning are conditional stages. Their presence in a template is not an instruction to perform them.

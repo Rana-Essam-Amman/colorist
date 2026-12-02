@@ -27,7 +27,7 @@ export const zoneLabels: Record<ApplicationZone, string> = {
 export const serviceLabels: Record<ServiceType, string> = {
   fullColor: "صبغة كاملة", rootRetouch: "صبغة جذور", colorUnification: "توحيد لون",
   greyCoverage: "تغطية الشيب", colorWithHighlights: "صبغة مع خصل", highlightsOnly: "خصل فقط",
-  babylights: "بيبي لايتس", balayage: "بالياج", partialHighlights: "خصل جزئية",
+  babylights: "بيبي لايتس", balayage: "بالياج", ombre: "أومبريه", foilyage: "فويلياج", partialHighlights: "خصل جزئية",
   fullHighlights: "خصل كاملة", lowlights: "خصل داكنة", tonerAfterLightening: "تونر بعد التفتيح",
   colorCorrection: "تصحيح لون", lightening: "تفتيح", bleachAndColor: "سحب لون ثم صبغة",
   repigmentation: "إعادة تصبغ"

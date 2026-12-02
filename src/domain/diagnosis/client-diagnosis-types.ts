@@ -10,6 +10,8 @@ export const SERVICE_TYPES = [
   "highlightsOnly",
   "babylights",
   "balayage",
+  "ombre",
+  "foilyage",
   "partialHighlights",
   "fullHighlights",
   "lowlights",
@@ -125,4 +127,3 @@ export interface DiagnosisAssessment {
   issues: DiagnosisIssue[];
   formulaExecutionAllowed: false;
 }
-
