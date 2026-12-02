@@ -124,12 +124,12 @@ describe("experimental formula engine", () => {
       [8, "AWR-017"],
       [9, "AWR-017"],
     ]);
-    expect(trace?.[0].detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
-    expect(trace?.[1].detail).toBe("الأوكسي = 20 Vol");
-    expect(trace?.[4].detail).toBe("لون المصحح = أزرق (BLUE).");
-    expect(trace?.[5].detail).toBe("كمية المصحح = 3-4غ.");
-    expect(trace?.[7].detail).toContain("UNKNOWN");
-    expect(trace?.[8].detail).toBe("مجموع الخلطة = UNKNOWN.");
+    expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
+    expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
+    expect(trace?.[4]?.detail).toBe("لون المصحح = أزرق (BLUE).");
+    expect(trace?.[5]?.detail).toBe("كمية المصحح = 3-4غ.");
+    expect(trace?.[7]?.detail).toContain("UNKNOWN");
+    expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
