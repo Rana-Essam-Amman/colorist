@@ -13,13 +13,17 @@ describe("salon-first service intent choices", () => {
     expect(SERVICE_INTENT_GROUPS.slice(0, 3).map((group) => group.label)).toEqual([
       "صبغة لون واحد",
       "صبغة مع خصل",
-      "خصل فقط"
+      "خصل وتقنيات التفتيح"
     ]);
   });
 
-  it("keeps all existing service identifiers intact", () => {
-    expect(SERVICE_INTENT_GROUPS.flatMap((group) => group.services)).toContain("colorWithHighlights");
-    expect(SERVICE_INTENT_GROUPS.flatMap((group) => group.services)).toContain("highlightsOnly");
-    expect(SERVICE_INTENT_GROUPS.flatMap((group) => group.services)).toContain("colorCorrection");
+  it("keeps all requested service choices explicit", () => {
+    const grouped = SERVICE_INTENT_GROUPS.flatMap((group) => group.services);
+    expect(grouped).toContain("colorWithHighlights");
+    expect(grouped).toContain("highlightsOnly");
+    expect(grouped).toContain("balayage");
+    expect(grouped).toContain("ombre");
+    expect(grouped).toContain("foilyage");
+    expect(grouped).toContain("colorCorrection");
   });
 });
