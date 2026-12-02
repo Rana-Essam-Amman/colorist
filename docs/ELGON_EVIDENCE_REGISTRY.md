@@ -135,3 +135,24 @@ The resolver requires an injected server-side reviewer credential verifier. Migr
 `backend/api/src/evidence-artifact-integrity.ts` computes SHA-256 from caller-supplied artifact bytes and compares it with the source record's expected digest. It distinguishes an empty payload, missing or malformed expected digest, digest mismatch, and digest match. It reports controlled-revision identification separately; a matching byte digest does not establish publisher revision, market applicability, manufacturer authority, or approval.
 
 This helper is a pure verification primitive with focused unit tests. It does not download URLs, persist verification events, mutate the evidence registry, or mark a source as approved/content-verified. The current seeded Italy PDF digest has **not** been rechecked against freshly retrieved original bytes in this change. The next acceptance step is to acquire the exact publisher artifact through a controlled source-ingestion process, retain immutable bytes and retrieval metadata, run this verifier, and independently establish its controlled revision before changing any registry status.
+
+
+## Salon-supplied catalog evidence receipt — 2026-12-02
+
+A new upload of the salon-held Moda&Styling catalog was received on 2026-12-02 and hashed from the uploaded bytes:
+
+- Uploaded file name: `Moda_Styling__Cartella_Fotografica_digitale_low_copy.pdf`
+- Printed title: `Moda&Styling Cartella Fotografica Digitale`
+- Product line: Elgon Moda&Styling
+- Page count: 12
+- File size: 780,143 bytes
+- SHA-256: `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`
+- Receipt date: 2026-12-02
+- Provenance: user-supplied salon copy; the user attests it is the same version held at the salon.
+- Controlled publisher revision: unknown; no controlled revision/date is identified in the PDF.
+- Market applicability: not independently established by this receipt; the PDF is Italian-language catalog material.
+- Execution status: non-executable; catalog and technical transcription remain in review.
+
+The recomputed digest matches the existing registered Moda&Styling chart artifact. This confirms byte identity with the prior registered copy only. It does not prove a controlled publisher revision, manufacturer issuance of this particular copy, Jordan pack equivalence, or professional approval. The uploaded binary remains the original conversation attachment; this registry records its identity and receipt metadata and does not claim that the binary itself has been committed to the repository.
+
+The new page-by-page gap and PPD disposition is recorded in `docs/ELGON-GAPS.md`. The user has designated this PDF as the controlling catalog source for Moda&Styling facts it explicitly states. No new Elgon website research was performed for this receipt; missing facts remain unknown and non-executable.
