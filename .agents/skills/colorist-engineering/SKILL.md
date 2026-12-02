@@ -1,6 +1,6 @@
 ---
 name: colorist-engineering
-description: Apply the agreed engineering evidence rule: no Vibe Coding; every decision requires a source and a test, otherwise its status is UNKNOWN.
+description: Apply the evidence rule: no Vibe Coding; every decision requires a source and a test, otherwise its status is UNKNOWN.
 ---
 
 # Colorist Engineering
@@ -11,4 +11,10 @@ description: Apply the agreed engineering evidence rule: no Vibe Coding; every d
 
 A decision without a source is not established. A decision without a test is not verified. Do not present either as known, complete, correct, or validated.
 
-This skill records only the stated engineering rule. It does not add a workflow, architecture, technology choice, testing standard, or implementation requirement beyond that source.
+## Experimental calculation boundary
+
+Any mixing ratio or developer strength not explicitly present in the 15 recorded rules remains `UNKNOWN`; never invent it. Calculate only what those rules directly support, preserving stated ranges and conditions. Every unsupported formula component must remain `UNKNOWN`.
+
+Experimental calculations are not official Elgon formulas and must not enable customer execution. `approved_for_formula_execution` remains `false`.
+
+This addition does not add unsupported chemistry, product mappings, processing instructions, or safety guidance.
