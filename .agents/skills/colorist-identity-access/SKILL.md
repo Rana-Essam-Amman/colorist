@@ -142,7 +142,7 @@ This section records source facts observed at that SHA, not current live-provide
 
 - Product role names do not exactly match the requested owner/manager/employee model. No automatic remapping is authorized by this skill.
 - Existing UI role labels are presentation only; they do not prove a complete server-side capability matrix for every route and data class.
-- The inspected auth screen does not expose a password-reset/recovery flow. Provider support, email delivery, token lifecycle, and recovery integration are **UNKNOWN** until verified against the exact Neon Managed Better Auth version and tested.
+- The inspected auth screen does not expose a password-reset/recovery flow. The backend security architecture document states that sessions are revoked on password reset, but this is a repository design assertion, not proof of the current provider setting or a real reset transaction. Provider support, email delivery, token lifecycle, reset configuration, and recovery integration are **UNKNOWN** until verified against the exact Neon Managed Better Auth version and tested.
 - A real-account sign-in and recovery test against the configured provider was not established by this source inspection.
 - No proof was established that old access JWTs become unusable immediately after sign-out or membership revocation on every protected API path. Do not assume immediate revocation from client sign-out alone.
 - No complete role-by-role authorization matrix was found for owner, admin, colorist, assistant, and viewer across all protected endpoints and data fields.
