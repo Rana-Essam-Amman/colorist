@@ -64,6 +64,7 @@ export type SupportedOxidantStrength =
 export interface ExperimentalFormula {
   targetDyeGrams: SupportedAmount;
   naturalDyeGrams: SupportedAmount;
+  correctorColor: "GREEN" | "BLUE" | "VIOLET" | { status: "UNKNOWN"; reason: string };
   correctorGrams: SupportedAmount;
   oxidantGrams: SupportedAmount;
   oxidantStrength: SupportedOxidantStrength;
@@ -154,6 +155,13 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     naturalDyeGrams = { status: "CALCULATED_RANGE", minGrams: 15 * scale, maxGrams: 20 * scale, source: "AWR-001" };
   }
 
+  let correctorColor: ExperimentalFormula["correctorColor"] = {
+    status: "UNKNOWN",
+    reason: "AWR-016 requires an explicit unwanted undertone.",
+  };
+  const correctorColors = { RED: "GREEN", ORANGE: "BLUE", YELLOW: "VIOLET" } as const;
+  if (input.unwantedUndertone) correctorColor = correctorColors[input.unwantedUndertone];
+
   let correctorGrams: SupportedAmount = unknownAmount(
     "AWR-016 requires an explicit unwanted undertone and corrector intensity."
   );
@@ -215,6 +223,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     formula: {
       targetDyeGrams,
       naturalDyeGrams,
+      correctorColor,
       correctorGrams,
       oxidantGrams,
       oxidantStrength,
