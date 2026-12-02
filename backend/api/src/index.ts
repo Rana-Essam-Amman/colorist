@@ -2,6 +2,7 @@ import { env } from "node:process";
 import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
+import { createConsultationCase, getConsultationCase } from "./consultation-write.js";
 import { createNeonAuthVerifier } from "./auth.js";
 import { resolveMemberships, resolveTenantMembership } from "./database.js";
 import { resolveTenantCatalogContext } from "./tenant-catalog-context-read.js";
@@ -84,6 +85,12 @@ const configuredFormulaRuleSetVersion = env.COLORIST_FORMULA_RULE_SET_VERSION?.t
 const formulaRuleSetVersion = /^[A-Za-z0-9._:-]{1,100}$/.test(configuredFormulaRuleSetVersion)
   ? configuredFormulaRuleSetVersion
   : null;
+const configuredConsultationPolicyVersion = env.COLORIST_CONSULTATION_CONSENT_POLICY_VERSION?.trim() || "";
+const consultationConsentPolicyVersion = /^[A-Za-z0-9._:-]{1,80}$/.test(configuredConsultationPolicyVersion)
+  ? configuredConsultationPolicyVersion
+  : null;
+const consultationsEnabled =
+  env.COLORIST_CONSULTATIONS_ENABLED === "true" && consultationConsentPolicyVersion !== null;
 const formulaRequestsEnabled =
   env.COLORIST_FORMULA_REQUESTS_ENABLED === "true" &&
   formulaCatalogVersion !== null &&
@@ -129,12 +136,18 @@ const app = createApi({
   ingestServiceCase: (subject, tenantId, caseId, key, fingerprint, policyVersion) =>
     ingestServiceCase(pool, subject, tenantId, caseId, key, fingerprint, policyVersion),
   readGlobalLearningInsights: () => readGlobalLearningInsights(pool),
+  createConsultationCase: (subject, tenantId, input, key, fingerprint, policyVersion) =>
+    createConsultationCase(pool, subject, tenantId, input, key, fingerprint, policyVersion),
+  getConsultationCase: (subject, tenantId, consultationId) =>
+    getConsultationCase(pool, subject, tenantId, consultationId),
   createFormulaRequest: (subject, tenantId, input, catalogVersion, ruleSetVersion, key, fingerprint) =>
     createFormulaRequest(pool, subject, tenantId, input, catalogVersion, ruleSetVersion, key, fingerprint),
   getPendingFormulaRequest: (subject, tenantId) =>
     getPendingFormulaRequest(pool, subject, tenantId),
   recordFormulaRequestOutcome: (subject, tenantId, requestId, input, key, fingerprint) =>
     recordFormulaRequestOutcome(pool, subject, tenantId, requestId, input, key, fingerprint),
+  consultationsEnabled,
+  consultationConsentPolicyVersion,
   formulaRequestsEnabled,
   formulaCatalogVersion,
   formulaRuleSetVersion,

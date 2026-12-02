@@ -19,6 +19,8 @@ The API derives principal subject, tenant ID, and tenant role from verified iden
 | GET | `/v1/me` | Verified principal and active memberships | Valid Bearer token |
 | GET | `/v1/tenants/{tenantId}/access` | Resolve one selected active tenant membership | Valid Bearer token; forced RLS |
 | GET | `/v1/tenants/{tenantId}/catalog-context` | Read the operator-provisioned market, brand, product-line and catalog mapping for the selected tenant | Valid Bearer token; active tenant membership; forced RLS; operator-only writes; no-store; missing/expired context returns 409 |
+| POST | `/v1/tenants/{tenantId}/consultations` | Create an immutable consultation and minimized diagnosis snapshot with consent and idempotent replay | Valid Bearer token; active tenant staff role; forced RLS; server-owned market/policy; separate default-off consultation gate |
+| GET | `/v1/tenants/{tenantId}/consultations/{consultationId}` | Restore one consultation after navigation or re-authentication | Valid Bearer token; active tenant membership through forced RLS; separate default-off consultation gate; no-store |
 | POST | `/v1/tenants/{tenantId}/cases` | Create immutable service case plus initial consent snapshot and server-owned catalog version | Valid Bearer token; selected tenant RLS; staff role; idempotency; server policy/catalog versions; release gate |
 | GET | `/v1/tenants/{tenantId}/cases` | Read a paginated service-case history and latest consent state per scope | Valid Bearer token; selected tenant RLS; release gate; page size 1–50 |
 | GET | `/v1/tenants/{tenantId}/clients` | Read a paginated pseudonymous client directory derived from retained cases | Valid Bearer token; selected tenant RLS; case-storage release gate; page size 1–50 |
@@ -203,14 +205,16 @@ The domain-level eligibility contract and trusted ingestion route are implemente
 This route was merged by PR #58 and hardened by PRs #69 and #71. It does not enable learning, expose raw contribution reads, or add aggregate insights. Migrations 0008–0010 remain subject to separate live approval and verification; the deployed Neon Function must be separately verified. See [Trusted Learning Ingestion](TRUSTED_LEARNING_INGESTION.md).
 
 
-## Consultation persistence foundation (database only; API not yet implemented)
+## Consultation create/read lifecycle (default-off API)
 
-Migration 0016 introduces the tenant-scoped `app.consultation_cases` aggregate root and a nullable tenant-scoped formula-request relationship. Migration 0017 adds optional idempotency metadata to the consultation row:
+`POST /v1/tenants/{tenantId}/consultations` creates a tenant-scoped consultation aggregate from a validated schema-v2 diagnosis. `GET /v1/tenants/{tenantId}/consultations/{consultationId}` restores one consultation after navigation or re-authentication.
 
-- `idempotency_key_hash` stores only the SHA-256 digest of the caller's key; the raw key is not persisted.
-- `request_fingerprint` stores the SHA-256 fingerprint of the canonical validated create request.
-- Both fields must be null together or populated together. A partial unique index permits only one consultation per tenant and key digest.
-- The API must compare fingerprints on replay: same key and same fingerprint returns the existing consultation; same key with a different fingerprint returns 409.
-- Null metadata remains available for transitional rows created before the consultation API exists. Every new API-created consultation must populate both values.
+- Both endpoints require a verified bearer identity, an active tenant membership, tenant-scoped forced RLS, and `Cache-Control: no-store`.
+- Creation is limited to owner/admin/colorist/assistant roles. The database INSERT policy is authoritative; viewers cannot create consultations. Active tenant members may read within their tenant.
+- The request must explicitly grant salon-record consent and separately state whether secondary learning is granted or denied. The server stamps the configured consent policy version and consenting subject; the browser cannot select market, service key, or policy version.
+- Market is resolved from the server-owned tenant catalog context. Only the currently supported database markets IT and JO are accepted; unsupported or missing mappings fail closed.
+- The persisted diagnosis is an allowlisted snapshot. Free-text notes, chemical-history details/dates, and product/instruction references are excluded. Structured safety observations remain available to authorized salon staff; no raw request body is persisted.
+- The caller must supply an `Idempotency-Key`. Only its SHA-256 digest and a canonical request fingerprint are persisted. Same key/same fingerprint replays the original consultation; same key/different fingerprint returns 409.
+- The API gate requires both `COLORIST_CONSULTATIONS_ENABLED=true` and a valid `COLORIST_CONSULTATION_CONSENT_POLICY_VERSION`. Both remain default-off unless explicitly configured.
 
-The consultation create/read API, versioned update operation, service-case linkage, and full consultation retention transaction are not implemented by these migrations. No formula-request gate, formula generation, chemical execution, production migration, or deployment is enabled by this database foundation.
+The API does not update or delete consultation rows. Versioned diagnosis updates, formula-request linkage, service-case linkage, and the complete retention transaction remain separate future slices. Formula generation and chemical execution remain literal false; this endpoint is consultation persistence, not a formula engine.

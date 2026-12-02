@@ -14,6 +14,7 @@ import type {
   CreateFormulaRequestInput, FormulaRequestCreateResult, FormulaRequestOutcomeStatus,
   FormulaRequestRecord, RecordFormulaRequestOutcomeInput
 } from "./formula-request-contracts.js";
+import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "./consultation-contracts.js";
 
 export interface ApiDependencies {
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
@@ -64,6 +65,13 @@ export interface ApiDependencies {
     subject: string, tenantId: string, caseId: string, decision: LearningQualityReviewDecision,
     reviewVersion: string, idempotencyKey: string, fingerprint: string
   ): Promise<LearningQualityReviewResult>;
+  createConsultationCase(
+    subject: string, tenantId: string, input: CreateConsultationCaseInput,
+    idempotencyKey: string, fingerprint: string, policyVersion: string
+  ): Promise<ConsultationCreateResult>;
+  getConsultationCase(
+    subject: string, tenantId: string, consultationId: string
+  ): Promise<ConsultationCaseRecord | null>;
   createFormulaRequest(
     subject: string, tenantId: string, input: CreateFormulaRequestInput,
     catalogVersion: string, ruleSetVersion: string,
@@ -77,6 +85,8 @@ export interface ApiDependencies {
   readGlobalLearningInsights?(): Promise<GlobalLearningInsight[]>;
   serviceCatalogVersions: Readonly<Record<string, string>> | null;
   learningInsightsEnabled?: boolean;
+  consultationsEnabled: boolean;
+  consultationConsentPolicyVersion: string | null;
   formulaRequestsEnabled: boolean;
   formulaCatalogVersion: string | null;
   formulaRuleSetVersion: string | null;

@@ -23,6 +23,7 @@ let failure;
 
 async function cleanupFixtures() {
   await ownerPool.query("DELETE FROM app.tenant_catalog_contexts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  await ownerPool.query("DELETE FROM app.consultation_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_outcomes WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_locks WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_requests WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
@@ -111,6 +112,8 @@ async function main() {
   process.env.COLORIST_ALLOWED_ORIGINS = "http://localhost:5173";
   process.env.COLORIST_CASES_ENABLED = "true";
   process.env.COLORIST_CONSENT_POLICY_VERSION = "ci-integration-v1";
+  process.env.COLORIST_CONSULTATIONS_ENABLED = "true";
+  process.env.COLORIST_CONSULTATION_CONSENT_POLICY_VERSION = "consultation-ci-v1";
   process.env.COLORIST_FORMULA_REQUESTS_ENABLED = "true";
   process.env.COLORIST_FORMULA_CATALOG_VERSION = "elgon-moda-styling-review-fixture-v1";
   process.env.COLORIST_FORMULA_RULE_SET_VERSION = "rules-disabled-fixture-v1";
@@ -248,6 +251,94 @@ async function main() {
   );
   assert.equal(crossTenantDetail.status, 404, "case details must remain hidden from a different tenant principal");
 
+
+  const consultationDiagnosis = {
+    schemaVersion: 2,
+    service: "fullColor",
+    currentSwatchId: "elgon-5",
+    targetSwatchId: "elgon-7.1",
+    length: "medium",
+    density: "medium",
+    zones: {
+      roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+    },
+    chemicalHistory: {
+      entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Private notes excluded from persisted snapshot" }],
+      completeness: "complete"
+    },
+    strandTest: "passed",
+    allergyAlertTest: {
+      status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04",
+      testedProductRef: "private-product-ref", instructionSourceRef: "private-instruction-ref",
+      instructionsFollowed: true
+    },
+    scalpAssessment: "normal",
+    assessmentLighting: "standardized",
+    notes: "Private consultation note excluded from persisted snapshot"
+  };
+  const consultationInput = {
+    clientRef: "client-consult-ci-0001",
+    diagnosis: consultationDiagnosis,
+    consents: { salonRecord: "granted", secondaryLearning: "denied" }
+  };
+  const consultationKey = "colorist-ci-consultation-create-001";
+  const createConsultation = (token, key, input = consultationInput) => request(
+    `/v1/tenants/${tenantA}/consultations`, token, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(input)
+    }
+  );
+
+  const consultationCreated = await createConsultation(tokenA, consultationKey);
+  assert.equal(consultationCreated.status, 201, "first consultation request must persist one tenant consultation");
+  assert.equal(consultationCreated.headers.get("cache-control"), "no-store");
+  const consultationCreatedBody = await consultationCreated.json();
+  const consultation = consultationCreatedBody.consultation;
+  assert.equal(consultation.market, "JO", "market must be derived from the server tenant catalog context");
+  assert.equal(consultation.serviceKey, "fullColor");
+  assert.equal(consultation.consultationVersion, 1);
+  assert.equal(consultationCreatedBody.formulaGenerationAllowed, false);
+  assert.equal(consultationCreatedBody.chemicalExecutionAllowed, false);
+  assert.equal("notes" in consultation.diagnosisSnapshot, false);
+  assert.equal(JSON.stringify(consultation.diagnosisSnapshot).includes("Private notes"), false);
+  assert.equal(JSON.stringify(consultation.diagnosisSnapshot).includes("private-product-ref"), false);
+
+  const consultationReplay = await createConsultation(tokenA, consultationKey);
+  assert.equal(consultationReplay.status, 200, "same consultation key and payload must replay");
+  assert.equal((await consultationReplay.json()).consultation.id, consultation.id);
+
+  const consultationConflict = await createConsultation(tokenA, consultationKey, {
+    ...consultationInput,
+    diagnosis: { ...consultationDiagnosis, targetSwatchId: "elgon-8.1" }
+  });
+  assert.equal(consultationConflict.status, 409, "changed consultation payload with same key must conflict");
+
+  const restoredConsultation = await request(
+    `/v1/tenants/${tenantA}/consultations/${consultation.id}`, tokenA
+  );
+  assert.equal(restoredConsultation.status, 200);
+  assert.equal(restoredConsultation.headers.get("cache-control"), "no-store");
+  assert.equal((await restoredConsultation.json()).consultation.id, consultation.id);
+
+  const foreignConsultation = await request(
+    `/v1/tenants/${tenantA}/consultations/${consultation.id}`, tokenB
+  );
+  assert.equal(foreignConsultation.status, 404, "consultation reads must not cross tenant boundaries");
+
+  const storedConsultation = await ownerPool.query(
+    `SELECT market, diagnosis_snapshot, idempotency_key_hash, request_fingerprint
+     FROM app.consultation_cases WHERE tenant_id = $1::uuid AND id = $2::uuid`,
+    [tenantA, consultation.id]
+  );
+  assert.equal(storedConsultation.rows.length, 1);
+  assert.equal(storedConsultation.rows[0].market, "JO");
+  assert.equal(storedConsultation.rows[0].idempotency_key_hash.length, 64);
+  assert.equal(storedConsultation.rows[0].request_fingerprint.length, 64);
+  assert.equal(JSON.stringify(storedConsultation.rows[0].diagnosis_snapshot).includes("Private notes"), false);
+  assert.equal(JSON.stringify(storedConsultation.rows[0].diagnosis_snapshot).includes("private-product-ref"), false);
 
   const formulaRequestInput = {
     clientRef: "client-formula-ci-0001",
@@ -454,7 +545,7 @@ async function main() {
   const revokedCatalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenA);
   assert.equal(revokedCatalogContext.status, 404, "revoked membership must stop catalog context access immediately");
 
-  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
+  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, consultation create/read/replay/conflict, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
 }
 
 try {

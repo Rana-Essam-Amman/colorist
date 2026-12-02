@@ -7,6 +7,7 @@ import type { GovernanceWriteResult, TenantLearningGovernance } from "../../back
 import type { LearningQualityReviewResult } from "../../backend/api/src/learning-quality-review-contracts.js";
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
 import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";
+import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -46,6 +47,25 @@ const storedCase: StoredServiceCase = {
   ]
 };
 
+const storedConsultation: ConsultationCaseRecord = {
+  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  tenantId,
+  clientRef: "client-consult-0001",
+  diagnosisId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  serviceKey: "fullColor",
+  schemaVersion: 2,
+  market: "JO",
+  diagnosisSnapshot: { schemaVersion: 2, service: "fullColor" },
+  consultationVersion: 1,
+  status: "active",
+  salonRecordConsent: "granted",
+  secondaryLearningConsent: "denied",
+  consentPolicyVersion: "consultation-test-v1",
+  consentedAt: "2026-12-02T12:00:00.000Z",
+  createdAt: "2026-12-02T12:00:00.000Z",
+  updatedAt: "2026-12-02T12:00:00.000Z"
+};
+
 function createTestApi(options: {
   casesEnabled?: boolean;
   retentionDeletionEnabled?: boolean;
@@ -56,6 +76,8 @@ function createTestApi(options: {
   learningQualityReviewVersion?: string | null;
   learningIngestionEnabled?: boolean;
   learningIngestionPolicyVersion?: string | null;
+  consultationsEnabled?: boolean;
+  consultationConsentPolicyVersion?: string | null;
   catalogMappingBasis?: "project_owner_attestation" | "manufacturer_confirmation" | "regulatory_confirmation";
   catalogMarketCode?: string;
 } = {}) {
@@ -161,6 +183,23 @@ function createTestApi(options: {
   const createFormulaRequest = vi.fn(async (): Promise<FormulaRequestCreateResult> => ({ kind: "conflict", request: null }));
   const getPendingFormulaRequest = vi.fn(async () => null);
   const recordFormulaRequestOutcome = vi.fn(async (): Promise<FormulaRequestOutcomeStatus> => "not_found");
+  const createConsultationCase = vi.fn(async (
+    _subject: string,
+    _requestedTenantId: string,
+    _input: CreateConsultationCaseInput,
+    _idempotencyKey: string,
+    _requestFingerprint: string,
+    _policyVersion: string
+  ): Promise<ConsultationCreateResult> => ({
+    kind: "created",
+    consultation: storedConsultation
+  }));
+  const getConsultationCase = vi.fn(async (
+    _subject: string,
+    requestedTenantId: string,
+    requestedConsultationId: string
+  ) => requestedTenantId === tenantId && requestedConsultationId === storedConsultation.id
+    ? storedConsultation : null);
 
   const app = createApi({
     verifyAccessToken: async (token) => {
@@ -186,6 +225,11 @@ function createTestApi(options: {
     createFormulaRequest,
     getPendingFormulaRequest,
     recordFormulaRequestOutcome,
+    createConsultationCase,
+    getConsultationCase,
+    consultationsEnabled: options.consultationsEnabled ?? false,
+    consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined
+      ? "consultation-test-v1" : options.consultationConsentPolicyVersion,
     formulaRequestsEnabled: false,
     formulaCatalogVersion: null,
     formulaRuleSetVersion: null,
@@ -210,7 +254,7 @@ function createTestApi(options: {
   return {
     app, resolveMemberships, resolveTenantMembership, resolveTenantCatalogContext,
     resolveEvidenceScopeReadiness, createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
-    deleteServiceCaseForRetention, readTenantLearningGovernance,
+    deleteServiceCaseForRetention, createConsultationCase, getConsultationCase, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
     recordCaseLearningQualityReview, ingestServiceCase
   };
@@ -255,9 +299,13 @@ describe("Colorist API boundary", () => {
       recordTenantLearningJurisdiction: async () => "not_found",
       recordCaseLearningQualityReview: async () => "not_found",
       ingestServiceCase: async () => "not_found",
+      createConsultationCase: async () => ({ kind: "conflict", consultation: null }),
+      getConsultationCase: async () => null,
       createFormulaRequest: async () => ({ kind: "conflict", request: null }),
       getPendingFormulaRequest: async () => null,
       recordFormulaRequestOutcome: async () => "not_found",
+      consultationsEnabled: false,
+      consultationConsentPolicyVersion: null,
       formulaRequestsEnabled: false,
       formulaCatalogVersion: null,
       formulaRuleSetVersion: null,
@@ -1644,4 +1692,157 @@ describe("trusted diagnosis decision API boundary", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "invalid_diagnosis" });
   });
+
 });
+
+describe("consultation create/read API boundary", () => {
+  const diagnosis = {
+    schemaVersion: 2,
+    service: "fullColor",
+    currentSwatchId: "elgon-5",
+    targetSwatchId: "elgon-7.1",
+    length: "medium",
+    density: "medium",
+    zones: {
+      roots: { naturalLevel: 5, artificialLevel: null, shadeCode: "5", greyPercent: 20, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      midLengths: { naturalLevel: null, artificialLevel: 5, shadeCode: "5", greyPercent: 10, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+      ends: { naturalLevel: null, artificialLevel: 6, shadeCode: "6", greyPercent: 0, porosity: "low", condition: "healthy", resistantOrCoarse: false }
+    },
+    chemicalHistory: {
+      entries: [{ treatment: "permanentColor", occurredAt: "2026-06-01", details: "Free-text history must not be stored" }],
+      completeness: "complete"
+    },
+    strandTest: "passed",
+    allergyAlertTest: {
+      status: "noReaction", performedAt: "2026-06-02", observationCompletedAt: "2026-06-04",
+      testedProductRef: "private-product-ref", instructionSourceRef: "private-instruction-ref",
+      instructionsFollowed: true
+    },
+    scalpAssessment: "normal",
+    assessmentLighting: "standardized",
+    notes: "Private consultation note must not be persisted"
+  };
+
+  function consultationRequest(body: unknown, token = "valid-token") {
+    return new Request(`http://localhost/v1/tenants/${tenantId}/consultations`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": "consultation-key-00001"
+      },
+      body: JSON.stringify(body)
+    });
+  }
+
+  it("keeps consultation persistence disabled by default", async () => {
+    const { app, createConsultationCase } = createTestApi();
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "granted", secondaryLearning: "denied" }
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "consultations_disabled" });
+    expect(createConsultationCase).not.toHaveBeenCalled();
+  });
+
+  it("creates a minimized consultation using server-derived market and policy", async () => {
+    const { app, createConsultationCase } = createTestApi({ consultationsEnabled: true });
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "granted", secondaryLearning: "denied" }
+    }));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      consultation: storedConsultation,
+      status: "created",
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    const input = createConsultationCase.mock.calls[0]?.[2];
+    expect(input?.market).toBe("JO");
+    expect(input?.serviceKey).toBe("fullColor");
+    expect(input?.diagnosisSnapshot).not.toHaveProperty("notes");
+    expect(input?.diagnosisSnapshot.chemicalHistory).toEqual({
+      entries: [{ treatment: "permanentColor" }],
+      completeness: "complete"
+    });
+    expect(input?.diagnosisSnapshot.allergyAlertTest).toEqual({
+      status: "noReaction",
+      instructionsFollowed: true
+    });
+    expect(JSON.stringify(input?.diagnosisSnapshot)).not.toContain("Free-text history");
+    expect(JSON.stringify(input?.diagnosisSnapshot)).not.toContain("private-product-ref");
+    expect(createConsultationCase.mock.calls[0]?.[5]).toBe("consultation-test-v1");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("requires explicit salon-record consent and a separate learning choice", async () => {
+    const { app, createConsultationCase } = createTestApi({ consultationsEnabled: true });
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "denied", secondaryLearning: "denied" }
+    }));
+    expect(response.status).toBe(400);
+    expect(createConsultationCase).not.toHaveBeenCalled();
+  });
+
+  it("does not accept client-selected market or service metadata", async () => {
+    const { app, createConsultationCase } = createTestApi({ consultationsEnabled: true });
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "granted", secondaryLearning: "denied" },
+      market: "IT",
+      serviceKey: "forged-service"
+    }));
+    expect(response.status).toBe(400);
+    expect(createConsultationCase).not.toHaveBeenCalled();
+  });
+
+  it("rejects unsupported tenant markets without attempting persistence", async () => {
+    const { app, createConsultationCase } = createTestApi({
+      consultationsEnabled: true,
+      catalogMarketCode: "LB"
+    });
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "granted", secondaryLearning: "denied" }
+    }));
+    expect(response.status).toBe(409);
+    expect(createConsultationCase).not.toHaveBeenCalled();
+  });
+
+  it("restores a tenant-scoped consultation without caching private data", async () => {
+    const { app, getConsultationCase } = createTestApi({ consultationsEnabled: true });
+    const response = await app.request(
+      `/v1/tenants/${tenantId}/consultations/${storedConsultation.id}`,
+      { headers: { Authorization: "Bearer valid-token" } }
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ consultation: storedConsultation });
+    expect(getConsultationCase).toHaveBeenCalledWith(
+      "principal-1", tenantId, storedConsultation.id
+    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects unauthenticated consultation creation before database access", async () => {
+    const { app, resolveTenantMembership, createConsultationCase } = createTestApi({
+      consultationsEnabled: true
+    });
+    const response = await app.request(consultationRequest({
+      clientRef: "client-consult-0001",
+      diagnosis,
+      consents: { salonRecord: "granted", secondaryLearning: "denied" }
+    }, "invalid-token"));
+    expect(response.status).toBe(401);
+    expect(resolveTenantMembership).not.toHaveBeenCalled();
+    expect(createConsultationCase).not.toHaveBeenCalled();
+  });
+});
+
