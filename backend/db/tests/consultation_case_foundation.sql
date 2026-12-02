@@ -115,6 +115,10 @@ BEGIN
 END $$;
 
 
+-- Restore the authorized staff context after the negative viewer test.
+SELECT set_config('app.user_subject', 'consultation-colorist-a', true);
+SELECT set_config('app.tenant_id', 'c1111111-1111-4111-8111-111111111111', true);
+
 -- A tenant-scoped idempotency digest may identify only one consultation.
 INSERT INTO app.consultation_cases (
   id, tenant_id, client_ref, diagnosis_id, service_key,
