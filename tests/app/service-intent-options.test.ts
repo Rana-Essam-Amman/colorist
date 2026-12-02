@@ -13,7 +13,7 @@ describe("salon-first service intent choices", () => {
     expect(SERVICE_INTENT_GROUPS.slice(0, 3).map((group) => group.label)).toEqual([
       "صبغة لون واحد",
       "صبغة مع خصل",
-      "خصل وتقنيات التفتيح"
+      "خصل فقط"
     ]);
   });
 
