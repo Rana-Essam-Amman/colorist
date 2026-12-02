@@ -457,8 +457,8 @@ For every architecture request:
 
 ### find-skills protocol
 
-- Read the `find-skills` instructions from `vercel-labs/skills` and followed its discovery sequence: identify the needed domains, inspect the skills.sh leaderboard, search candidate skills, and evaluate their scope before recommending them.
-- Attempted `npx skills find "mobile architecture Capacitor React Native offline sync"`; the CLI timed out in this environment. No skill was installed by that command.
+- Read the official `find-skills` instructions: https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md. Followed its sequence: identify the needed domains, inspect the skills.sh leaderboard, search candidate skills, then assess install count/source reputation/GitHub stars and inspect candidate scope before recommending anything.
+- Attempted `npx skills find "mobile architecture Capacitor React Native offline sync"`; the CLI timed out in this environment. The official instructions and skills.sh discovery pages were still inspected, but the CLI search result itself is unavailable. No skill was installed by that command.
 - skills.sh surfaced `wshobson/agents/react-native-architecture` as a relevant React Native/offline-first candidate. It was not adopted because the selected platform decision is Capacitor and the current repository is React DOM/Vite.
 - Capacitor-specific results included `cap-go/capgo-skills/capacitor-app-upgrades` and `debugging-capacitor`; these are useful for later upgrade/debug tasks, not substitutes for this platform architecture decision.
 - Search results are discovery leads, not proof of implementation quality. Re-check the exact source revision and security posture before installing or using any third-party skill.
