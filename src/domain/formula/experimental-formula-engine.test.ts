@@ -96,4 +96,44 @@ describe("experimental formula engine", () => {
       expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
     }
   });
+
+  it("emits the actual nine-step AWR trace for the supplied NL 5 / 30% grey / DL 7 / 7.1 / orange / medium case", () => {
+    const caseInput: ExperimentalFormulaInput = {
+      naturalLevel: "5",
+      whiteHairPercentage: 30,
+      desiredLevel: "7",
+      tone: "7.1",
+      unwantedUndertone: "ORANGE",
+      correctorIntensity: "MEDIUM",
+    };
+
+    const result = evaluateExperimentalFormula(caseInput);
+    const trace = result.formula?.trace;
+
+    expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(trace).toHaveLength(9);
+    expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
+      [1, "AWR-013"],
+      [2, "AWR-018"],
+      [3, "AWR-001"],
+      [4, "AWR-001"],
+      [5, "AWR-016"],
+      [6, "AWR-016"],
+      [7, "AWR-016"],
+      [8, "AWR-017"],
+      [9, "AWR-017"],
+    ]);
+    expect(trace?.[0].detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
+    expect(trace?.[1].detail).toBe("الأوكسي = 20 Vol");
+    expect(trace?.[4].detail).toBe("لون المصحح = أزرق (BLUE).");
+    expect(trace?.[5].detail).toBe("كمية المصحح = 3-4غ.");
+    expect(trace?.[7].detail).toContain("UNKNOWN");
+    expect(trace?.[8].detail).toBe("مجموع الخلطة = UNKNOWN.");
+
+    // CI output is the trace returned by the engine, not a hand-authored expected trace.
+    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace, null, 2));
+    console.log("ENGINE_TRACE_OUTPUT_END");
+  });
 });
