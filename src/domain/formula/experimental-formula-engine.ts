@@ -101,6 +101,41 @@ function unknownAmount(reason: string): { status: "UNKNOWN"; reason: string } {
   return { status: "UNKNOWN", reason };
 }
 
+function deductCorrectorFromTarget(
+  amount: SupportedAmount,
+  minDose: number,
+  maxDose: number,
+): SupportedAmount {
+  switch (amount.status) {
+    case "CALCULATED":
+      return {
+        status: "CALCULATED",
+        grams: amount.grams - maxDose,
+        source: "AWR-016",
+      };
+    case "CALCULATED_RANGE":
+      return {
+        status: "CALCULATED_RANGE",
+        minGrams: amount.minGrams - maxDose,
+        maxGrams: amount.maxGrams - minDose,
+        source: "AWR-016",
+      };
+    case "UNKNOWN":
+      return amount;
+  }
+}
+
+function describeSupportedAmount(amount: SupportedAmount): string {
+  switch (amount.status) {
+    case "CALCULATED":
+      return `كمية المصحح = ${formatGrams(amount.grams)}غ.`;
+    case "CALCULATED_RANGE":
+      return `كمية المصحح = ${formatGrams(amount.minGrams)}-${formatGrams(amount.maxGrams)}غ.`;
+    case "UNKNOWN":
+      return "كمية المصحح = UNKNOWN.";
+  }
+}
+
 function parseLevel(value: string): number | undefined {
   const match = /^\s*(\d+(?:\.\d+)?)/.exec(value);
   if (!match) return undefined;
@@ -193,21 +228,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       source: "AWR-016",
     };
     // AWR-016 says the corrector is deducted from the target dye amount.
-    if (targetDyeGrams.status === "CALCULATED") {
-      targetDyeGrams = {
-        status: "CALCULATED_RANGE",
-        minGrams: targetDyeGrams.grams - dose.max,
-        maxGrams: targetDyeGrams.grams - dose.min,
-        source: "AWR-016",
-      };
-    } else if (targetDyeGrams.status === "CALCULATED_RANGE") {
-      targetDyeGrams = {
-        status: "CALCULATED_RANGE",
-        minGrams: targetDyeGrams.minGrams - dose.max,
-        maxGrams: targetDyeGrams.maxGrams - dose.min,
-        source: "AWR-016",
-      };
-    }
+    targetDyeGrams = deductCorrectorFromTarget(targetDyeGrams, dose.min, dose.max);
   }
 
   const naturalLevelNumber = parseLevel(input.naturalLevel);
@@ -280,11 +301,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   trace.push({
     step: 6,
     rule: "AWR-016",
-    detail: correctorGrams.status === "CALCULATED_RANGE"
-      ? `كمية المصحح = ${formatGrams(correctorGrams.minGrams)}-${formatGrams(correctorGrams.maxGrams)}غ.`
-      : correctorGrams.status === "CALCULATED"
-        ? `كمية المصحح = ${formatGrams(correctorGrams.grams)}غ.`
-        : "كمية المصحح = UNKNOWN.",
+    detail: describeSupportedAmount(correctorGrams),
   });
   const pairedDeductions = fashionPairs.length > 0 && correctorGrams.status === "CALCULATED_RANGE"
     ? fashionPairs.map(pair => `${formatGrams(pair.target - correctorGrams.maxGrams)}-${formatGrams(pair.target - correctorGrams.minGrams)}غ هدف بعد الخصم مع ${formatGrams(pair.natural)}غ طبيعي`)
