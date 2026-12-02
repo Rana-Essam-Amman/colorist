@@ -52,8 +52,8 @@ export type FormulaGateId =
 
 export interface FormulaGateResult {
   id: FormulaGateId;
-  passed: boolean;
-  status: "PASS" | "MISSING";
+  provided: boolean;
+  status: "PROVIDED" | "MISSING";
 }
 
 export interface ExperimentalFormulaResult {
@@ -123,13 +123,13 @@ export function evaluateExperimentalFormula(
   const gates: FormulaGateResult[] = [
     ...evidenceFields.slice(0, 2).map(({ id, key }) => ({
       id,
-      passed: hasText(input.evidence?.[key]),
-      status: hasText(input.evidence?.[key]) ? ("PASS" as const) : ("MISSING" as const),
+      provided: hasText(input.evidence?.[key]),
+      status: hasText(input.evidence?.[key]) ? ("PROVIDED" as const) : ("MISSING" as const),
     })),
     {
       id: "starting-state-and-target",
-      passed: startingStatePassed,
-      status: startingStatePassed ? "PASS" : "MISSING",
+      provided: startingStatePassed,
+      status: startingStatePassed ? "PROVIDED" : "MISSING",
     },
     ...evidenceFields.slice(2, 5).map(({ id, key }) => ({
       id,
@@ -138,14 +138,14 @@ export function evaluateExperimentalFormula(
     })),
     {
       id: "white-hair-percentage-and-distribution",
-      passed: whiteHairPassed,
-      status: whiteHairPassed ? "PASS" : "MISSING",
+      provided: whiteHairPassed,
+      status: whiteHairPassed ? "PROVIDED" : "MISSING",
     },
     {
       id: "exact-formula-and-processing-instructions",
-      passed: hasText(input.evidence?.exactFormulaAndProcessingInstructions),
+      provided: hasText(input.evidence?.exactFormulaAndProcessingInstructions),
       status: hasText(input.evidence?.exactFormulaAndProcessingInstructions)
-        ? "PASS"
+        ? "PROVIDED"
         : "MISSING",
     },
   ];
@@ -158,7 +158,7 @@ export function evaluateExperimentalFormula(
     inputValid: inputErrors.length === 0,
     inputErrors,
     gates,
-    missingGates: gates.filter((gate) => !gate.passed).map((gate) => gate.id),
+    missingGates: gates.filter((gate) => !gate.provided).map((gate) => gate.id),
     formula: null,
   };
 }
