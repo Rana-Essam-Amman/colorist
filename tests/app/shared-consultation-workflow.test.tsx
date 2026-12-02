@@ -21,7 +21,7 @@ const readyDiagnosis: ClientDiagnosis = {
   length: "medium",
   density: "medium",
   zones: {
-    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
+    roots: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" }, resistantOrCoarse: false },
     midLengths: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false },
     ends: { naturalLevel: 5, artificialLevel: null, shadeCode: null, greyPercent: 0, porosity: "medium", condition: "healthy", resistantOrCoarse: false }
   },
@@ -76,6 +76,8 @@ describe("shared consultation-to-service workflow", () => {
     }));
 
     expect(html).toContain("كم لون موجود بشعر الزبونة؟");
+    expect(html).toContain("الصبغة الأساسية الظاهرة");
+    expect(html).toContain("المقابل النظري");
     expect(html).toContain("اللون المستهدف");
     expect(html).toContain("اختبار تنبيه الحساسية");
     expect(html).toContain("اختبار الخصلة");
