@@ -49,7 +49,7 @@ describe("Elgon colour preview safety", () => {
 
   it("keeps valid catalogue inputs separate but blocks unsupported digital colour values", () => {
     const result = traceCases.known_code_without_digital_swatch;
-    expect(result.components[0].status).toBe("VERIFIED_INPUT");
+    expect(result.components[0]?.status).toBe("VERIFIED_INPUT");
     expect(result.before.status).toBe("BLOCKED_UNKNOWN");
     expect(result.mixture.status).toBe("BLOCKED_UNKNOWN");
   });
