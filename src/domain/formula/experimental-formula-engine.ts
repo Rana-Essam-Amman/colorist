@@ -176,7 +176,7 @@ function formatGrams(value: number): string {
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
-  const elgonShadeInterpretation = interpretElgonShadeCode(input.tone);
+  const elgonShadeInterpretation = interpretElgonShadeCode(input.tone, input.productLine);
   const modaStylingClassification = input.productLine === "MODA_STYLING"
     ? classifyModaStylingShadeCode(input.tone)
     : undefined;
