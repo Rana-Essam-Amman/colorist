@@ -22,7 +22,7 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
       whiteHairPercentage: 0,
       desiredLevel: "4",
       tone: "4.3",
-      reel1Technique: { selectedShadeCodes: ["4.3", "4.0"] },
+      reel1Technique: { selectedShadeCodes: ["4.3", "4.0"], manualOxidant: "20 Vol" },
     });
     const reel1 = result.reel1Technique;
     const trace = result.formula?.trace;
@@ -31,13 +31,15 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
       { rule: "AWR-161", status: "VERIFIED_INPUT" },
       { rule: "AWR-162", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-163", status: "BLOCKED_UNKNOWN" },
-      { rule: "AWR-164", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-164", status: "VERIFIED_INPUT" },
     ]);
     expect(reel1?.decisions[1]?.detail).toContain("4.3");
     expect(reel1?.decisions[1]?.detail).toContain("4.0");
     expect(reel1?.decisions[2]?.detail).toContain("النسبة غير محسوبة");
     expect(reel1?.decisions[3]?.detail).toContain("GOLDEN");
     expect(reel1?.decisions[3]?.detail).not.toContain("VIOLET");
+    expect(reel1?.decisions[4]?.detail).toContain("مدخل يدوي فقط");
+    expect(reel1?.decisions[4]?.detail).toContain("AWR-017");
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(reel1?.executionAuthorized).toBe(false);
     expect(trace?.slice(-5).map(({ rule }) => rule)).toEqual([
