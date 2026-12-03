@@ -114,6 +114,10 @@ describe("experimental formula engine", () => {
         ingredientEvidence: "PACKAGE_LABEL",
         pigmentStrength: "STANDARD",
       },
+      greyCoverage: {
+        distribution: "SCATTERED", applicationHairState: "DRY", applicationDurationMinutes: 35,
+        resistantGrey: false, previouslyBlackColored: false,
+      },
     };
 
     const result = evaluateExperimentalFormula(caseInput);
@@ -121,9 +125,9 @@ describe("experimental formula engine", () => {
 
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(trace).toHaveLength(25);
+    expect(trace).toHaveLength(29);
     expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
-    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 25 }, (_, index) => index + 1));
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 29 }, (_, index) => index + 1));
     expect(trace?.every((step) => /^AWR-\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
@@ -144,6 +148,7 @@ describe("experimental formula engine", () => {
       [16, "AWR-051"],
       [17, "AWR-053"], [18, "AWR-060"], [19, "AWR-061"], [20, "AWR-062"], [21, "AWR-063"],
       [22, "AWR-140"], [23, "AWR-141"], [24, "AWR-142"], [25, "AWR-143"],
+      [26, "AWR-150"], [27, "AWR-151"], [28, "AWR-152"], [29, "AWR-153"],
     ]);
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
@@ -155,7 +160,10 @@ describe("experimental formula engine", () => {
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
     expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
-    expect(trace?.slice(21).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(trace?.slice(21, 25).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
+    expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
+    expect(result.greyCoverage.executionAuthorized).toBe(false);
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
