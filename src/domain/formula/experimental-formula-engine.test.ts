@@ -271,7 +271,7 @@ describe("experimental formula engine", () => {
 
   it("rejects 40 Vol on weak, burned, or previously lightened hair", () => {
     for (const hairCondition of ["WEAK", "BURNED", "PREVIOUSLY_LIGHTENED"] as const) {
-      const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition,
+      const result = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition,
         lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
       expect(result.safetyBoundaries.decisions[0]?.status).toBe("REJECTED");
       expect(result.approvedForFormulaExecution).toBe(false);
@@ -301,10 +301,10 @@ describe("experimental formula engine", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("keeps compromised-hair maximum and 40 Vol eligibility BLOCKED when Elgon protocol is absent", () => {
-    const weak = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "WEAK",
+    const weak = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "6", safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "WEAK",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
     expect(weak.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
-    const healthy40 = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition: "HEALTHY",
+    const healthy40 = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
     expect(healthy40.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
     expect(healthy40.safetyBoundaries.executionAuthorized).toBe(false);
