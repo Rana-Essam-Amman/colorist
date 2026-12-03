@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildSalonExperienceTrace,\n  compareExperienceOutcome,
+  buildSalonExperienceTrace,
+  compareExperienceOutcome,
   createSalonExperienceCases
 } from "./salon-experience.js";
 
@@ -33,7 +34,17 @@ describe("salon experience tracker", () => {
     });
   });
 
-  it("emits a complete five-client trace with conservative AWR guard states", () => {\n    const trace = buildSalonExperienceTrace(createSalonExperienceCases());\n    console.log("SALON_EXPERIENCE_TRACE_OUTPUT_BEGIN");\n    console.log(JSON.stringify(trace));\n    console.log("SALON_EXPERIENCE_TRACE_OUTPUT_END");\n    expect(trace).toHaveLength(5);\n    expect(trace.every((item) => item.awr["AWR-061"] === "BLOCKED" && item.awr["AWR-142"] === "BLOCKED")).toBe(true);\n    expect(trace.every((item) => item.comparison === "BLOCKED")).toBe(true);\n  });\n\n  it("does not calculate, normalize, or invent formula outputs", () => {
+  it("emits a complete five-client trace with conservative AWR guard states", () => {
+    const trace = buildSalonExperienceTrace(createSalonExperienceCases());
+    console.log("SALON_EXPERIENCE_TRACE_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace));
+    console.log("SALON_EXPERIENCE_TRACE_OUTPUT_END");
+    expect(trace).toHaveLength(5);
+    expect(trace.every((item) => item.awr["AWR-061"] === "BLOCKED" && item.awr["AWR-142"] === "BLOCKED")).toBe(true);
+    expect(trace.every((item) => item.comparison === "BLOCKED")).toBe(true);
+  });
+
+  it("does not calculate, normalize, or invent formula outputs", () => {
     const [item] = createSalonExperienceCases();
     const entered = { ...item, ingredients: [{ id: "1", code: "10.11", grams: "30" }] };
     expect(entered.ingredients[0]).toEqual({ id: "1", code: "10.11", grams: "30" });
