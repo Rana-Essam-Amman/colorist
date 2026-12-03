@@ -9,6 +9,7 @@ import { analyzeGeneralColorUnderstanding } from "./general-color-understanding"
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
 import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
 import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
+import { evaluateTechniqueSafety, type TechniqueSafetyInput, type TechniqueSafetyResult } from "./technique-safety-guards";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -37,6 +38,8 @@ export interface ExperimentalFormulaInput {
   /** Optional, non-executable Elgon shampoo ingredient/hair-tone guard. */
   shampooCorrection?: ShampooCorrectionInput;
   safetyBoundaries?: SafetyBoundaryInput;
+  /** General educational technique checks; never an Elgon product protocol or executable formula. */
+  techniqueSafety?: TechniqueSafetyInput;
 }
 
 export interface FormulaGateEvidence {
@@ -63,7 +66,7 @@ export interface FormulaGateResult {
   status: "PROVIDED" | "MISSING";
 }
 export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
-export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063";
+export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063" | "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143";
 export interface FormulaTraceStep {
   step: number;
   rule: FormulaTraceRule;
@@ -97,6 +100,7 @@ export interface ExperimentalFormulaResult {
   generalUnderstanding: ReturnType<typeof analyzeGeneralColorUnderstanding>;
   shampooCorrection: ShampooCorrectionResult | null;
   safetyBoundaries: SafetyBoundaryResult;
+  techniqueSafety: TechniqueSafetyResult;
   elgonShadeInterpretation: ElgonShadeCodeResult;
 }
 const hasText = (value: unknown): value is string =>
@@ -172,6 +176,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     ? null
     : evaluateShampooCorrection(input.shampooCorrection);
   let safetyBoundaries = evaluateSafetyBoundaries(input.safetyBoundaries);
+  const techniqueSafety = evaluateTechniqueSafety(input.techniqueSafety, input.desiredLevel);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -208,7 +213,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, elgonShadeInterpretation };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, techniqueSafety, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -370,6 +375,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   // Shampoo guard is appended only when explicitly requested; it never feeds formula arithmetic.
   for (const shampooStep of shampooCorrection?.trace ?? []) trace.push({ step: trace.length + 1, rule: shampooStep.rule, detail: shampooStep.detail });
   for (const safetyStep of safetyBoundaries.trace) trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail: safetyStep.detail });
+  for (const techniqueStep of techniqueSafety.trace) trace.push({ step: trace.length + 1, rule: techniqueStep.rule, detail: techniqueStep.detail });
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -391,6 +397,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     generalUnderstanding,
     shampooCorrection,
     safetyBoundaries,
+    techniqueSafety,
     elgonShadeInterpretation,
   };
 }
