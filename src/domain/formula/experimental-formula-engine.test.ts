@@ -34,8 +34,8 @@ describe("experimental formula engine", () => {
     expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
     expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
     expect(result.formula?.correctorGrams.status).toBe("UNKNOWN");
-    expect(result.formula?.oxidantGrams.status).toBe("UNKNOWN");
-    expect(result.formula?.oxidantStrength.status).toBe("UNKNOWN");
+    expect(result.formula?.oxidantGrams.status).toBe("CALCULATED");
+    expect(result.formula?.oxidantStrength.status).toBe("CALCULATED");
     expect(result.notice).toBe(EXPERIMENTAL_NOTICE);
   });
 
