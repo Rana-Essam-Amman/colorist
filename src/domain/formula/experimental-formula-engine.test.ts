@@ -300,13 +300,14 @@ describe("experimental formula engine", () => {
     expect(result.safetyBoundaries.decisions[3]).toMatchObject({ status: "REJECTED", suggestedCorrector: "BLUE" });
     expect(result.approvedForFormulaExecution).toBe(false);
   });
-  it("accepts only source-identified dual-source Elgon interval and maximum-strength evidence", () => {
-    const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
-      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03",
-      officialColorInterval: { minimumDays: 10, sourceId: "ELGON-INTERVAL-TEST", status: "DUAL_SOURCE_VERIFIED" },
-      moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
-    expect(result.safetyBoundaries.decisions.every(d => d.status === "ALLOWED_SCREEN_ONLY")).toBe(true);
-    expect(result.safetyBoundaries.executionAuthorized).toBe(false);
+  it("keeps compromised-hair maximum and 40 Vol eligibility BLOCKED when Elgon protocol is absent", () => {
+    const weak = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "WEAK",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
+    expect(weak.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+    const healthy40 = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
+    expect(healthy40.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(healthy40.safetyBoundaries.executionAuthorized).toBe(false);
   });
 
 });
