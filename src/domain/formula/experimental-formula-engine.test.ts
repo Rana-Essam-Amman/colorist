@@ -187,17 +187,26 @@ describe("experimental formula engine", () => {
       safetyBoundaries: { moisture: "NORMAL" },
       techniqueSafety: {
         currentHairCode: "5.0",
-        currentHairCondition: "NORMAL",
+        currentHairCondition: "HEALTHY",
         moisture: "NORMAL",
-        targetShadeCodes: ["9.1", "8.3"],
+        targetShadeCodes: ["8.3", "9.1"],
+        shadeComponents: [{ code: "8.3", grams: 40 }, { code: "9.1", grams: 20 }],
+        confirmedOxidantVol: 20,
         targetMode: "MIXING",
         baseBuilderCompleted: true,
         unwantedReflectionCode: ".3",
-        selectedCorrectorHue: "VIOLET",
+        unwantedReflectionName: "GOLDEN",
         correctorAmountGrams: 3,
         rinseHairState: "WET",
         rinseOxidantPercent: 1.5,
         rinseDurationMinutes: 15,
+      },
+      greyCoverage: {
+        distribution: "SCATTERED",
+        applicationHairState: "DRY",
+        applicationDurationMinutes: 30,
+        resistantGrey: false,
+        previouslyBlackColored: false,
       },
     });
     const numericTrace = numericCaseResult.formula?.trace;
@@ -205,13 +214,23 @@ describe("experimental formula engine", () => {
     expect(numericCaseResult.approvedForFormulaExecution).toBe(false);
     expect(numericCaseResult.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
-      { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" },
+      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-142", status: "BLOCKED" },
       { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
     ]);
     expect(numericCaseResult.techniqueSafety.targetShadeValidation).toEqual([
-      { code: "9.1", status: "VERIFIED" },
       { code: "8.3", status: "VERIFIED" },
+      { code: "9.1", status: "VERIFIED" },
+    ]);
+    expect(numericCaseResult.techniqueSafety.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "BLOCKED_UNKNOWN" },
+      { id: "AWR-018", status: "REJECTED" },
+      { id: "AWR-018", status: "REJECTED" },
+    ]);
+    expect(numericCaseResult.greyCoverage.decisions.map(({ status }) => status)).toEqual([
+      "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE",
     ]);
     expect(numericTrace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
     expect(numericTrace?.map((step) => step.step)).toEqual(
@@ -223,6 +242,15 @@ describe("experimental formula engine", () => {
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(numericTrace));
     console.log("ENGINE_TRACE_OUTPUT_END");
+    console.log("CASE_VALIDATION_TRACE_BEGIN");
+    console.log(JSON.stringify({
+      targetShadeValidation: numericCaseResult.techniqueSafety.targetShadeValidation,
+      caseValidations: numericCaseResult.techniqueSafety.caseValidations,
+      techniqueDecisions: numericCaseResult.techniqueSafety.decisions,
+      greyCoverage: numericCaseResult.greyCoverage.decisions,
+      safetyBoundaries: numericCaseResult.safetyBoundaries.decisions,
+    }));
+    console.log("CASE_VALIDATION_TRACE_END");
 
   });
 
