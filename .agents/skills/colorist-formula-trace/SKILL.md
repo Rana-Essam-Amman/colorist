@@ -69,6 +69,7 @@ The following layer order is mandatory. Each layer that executes must appear in 
 | 6 | Dose Gate | AWR-026, AWR-016 |
 | 7 | Oxidant | AWR-018, AWR-017 |
 | 8 | Mode: MIXING vs TECHNIQUE | AWR-040, AWR-041, AWR-042, AWR-043, AWR-044, AWR-045 |
+| 9 | Elgon Shampoo Correction Guard | AWR-050, AWR-051, AWR-052, AWR-053 |
 
 A trace is incomplete if an applicable layer has no trace event, even when the final result appears correct.
 
@@ -143,6 +144,15 @@ Each emitted step has one AWR identifier only. When multiple AWR rules actually 
 - Record the actual mode decision and the AWR rule that executed it.
 - Do not invent mode semantics or infer a mode from an incomplete input.
 - If the required mode evidence is unavailable, return UNKNOWN and record the stopping reason.
+
+### Layer 9 — Elgon Shampoo Correction Guard
+
+- Analyze the exact Elgon shampoo INCI before making any shampoo suggestion (AWR-052).
+- Detect a blue pigment only when the actual ingredient declaration supports it; do not assume every violet/silver shampoo contains blue (AWR-050).
+- Reject violet/silver shampoo suggestions on orange or dark-yellow hair (AWR-051).
+- For a platinum target, require the observed hair to be very pale yellow before considering light correction; shampoo does not lighten orange hair (AWR-053).
+- Unknown, missing, stale, or unverified INCI remains UNKNOWN/BLOCKED. This layer is educational only and never selects a SKU, dose, timing, or chemical procedure.
+- Keep the guard Elgon-only and preserve `APPROVED_FOR_FORMULA_EXECUTION = false`.
 
 ## 6. Trace framing and serialization
 
@@ -229,6 +239,7 @@ Add or maintain tests proving:
 - mode trace identifies the executed AWR rule;
 - step 12 serializes with AWR-019 without changing calculation output;
 - marker framing contains JSON only;
+- AWR-050 through AWR-053 appear only when their corresponding shampoo-guard decisions actually execute;
 - formula execution authorization remains false.
 
 Use deterministic synthetic fixtures. Do not use customer or salon records.
