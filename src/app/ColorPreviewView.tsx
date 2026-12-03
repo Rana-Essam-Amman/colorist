@@ -63,7 +63,7 @@ export default function ColorPreviewView() {
     </div>
     <section className="color-preview-components">
       <h3>المكونات المدخلة — منفصلة</h3>
-      {result.components.map((item) => <p key={item.code}>{item.code} · {item.grams}غ · {item.status}</p>)}
+      {result.components.map((item, index) => <p key={`${item.code}-${index}`}>{item.code} · {item.grams}غ · {item.status}</p>)}
     </section>
     <p className="color-preview-safety">المعاينة لا تعتمد خلطة ولا تسمح بالتنفيذ الكيميائي. AWR-061 وAWR-142 لم يتم تعديلهما.</p>
   </section>;
