@@ -15,6 +15,8 @@ import type { Reel1TechniqueInput, Reel1TechniqueResult } from "./reel1-techniqu
 import type { TechniqueSafetyInput, TechniqueSafetyResult } from "./technique-safety-types";
 import { evaluateGreyCoverage } from "./grey-coverage-guards";
 import type { GreyCoverageInput, GreyCoverageResult } from "./grey-coverage-types";
+import { evaluateReel2Technique } from "./reel2-technique-safety";
+import type { Reel2TechniqueInput, Reel2TechniqueResult } from "./reel2-technique-safety";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -47,6 +49,8 @@ export interface ExperimentalFormulaInput {
   techniqueSafety?: TechniqueSafetyInput;
   /** Elgon Reel 1 shade-selection evidence screen; no formula arithmetic or execution. */
   reel1Technique?: Reel1TechniqueInput;
+  /** Elgon Reel 2 shade/copper input evidence; never a balancing formula. */
+  reel2Technique?: Reel2TechniqueInput;
   /** General grey-coverage screens; not Elgon product instructions or executable formula data. */
   greyCoverage?: GreyCoverageInput;
 }
@@ -75,7 +79,7 @@ export interface FormulaGateResult {
   status: "PROVIDED" | "MISSING";
 }
 export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
-export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063" | "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143" | "AWR-150" | "AWR-151" | "AWR-152" | "AWR-153" | "AWR-160" | "AWR-161" | "AWR-162" | "AWR-163" | "AWR-164";
+export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063" | "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143" | "AWR-150" | "AWR-151" | "AWR-152" | "AWR-153" | "AWR-160" | "AWR-161" | "AWR-162" | "AWR-163" | "AWR-164" | "AWR-170" | "AWR-171" | "AWR-172" | "AWR-173";
 export interface FormulaTraceStep {
   step: number;
   rule: FormulaTraceRule;
@@ -111,6 +115,7 @@ export interface ExperimentalFormulaResult {
   safetyBoundaries: SafetyBoundaryResult;
   techniqueSafety: TechniqueSafetyResult;
   reel1Technique: Reel1TechniqueResult | null;
+  reel2Technique: Reel2TechniqueResult | null;
   greyCoverage: GreyCoverageResult;
   elgonShadeInterpretation: ElgonShadeCodeResult;
 }
@@ -205,6 +210,9 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const reel1Technique = input.reel1Technique === undefined
     ? null
     : evaluateReel1Technique(input.reel1Technique);
+  const reel2Technique = input.reel2Technique === undefined
+    ? null
+    : evaluateReel2Technique(input.reel2Technique);
   const greyCoverage = evaluateGreyCoverage(input.whiteHairPercentage, input.greyCoverage, input.desiredLevel);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
@@ -242,7 +250,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, techniqueSafety, reel1Technique, greyCoverage, elgonShadeInterpretation };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, techniqueSafety, reel1Technique, reel2Technique, greyCoverage, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -442,6 +450,9 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   for (const reel1Step of reel1Technique?.decisions ?? []) {
     trace.push({ step: trace.length + 1, rule: reel1Step.rule, detail: `${reel1Step.status}: ${reel1Step.detail}` });
   }
+  for (const reel2Step of reel2Technique?.decisions ?? []) {
+    trace.push({ step: trace.length + 1, rule: reel2Step.rule, detail: `${reel2Step.status}: ${reel2Step.detail}` });
+  }
   for (const greyStep of greyCoverage.trace) trace.push({ step: trace.length + 1, rule: greyStep.rule, detail: greyStep.detail });
 
   return {
@@ -466,6 +477,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     safetyBoundaries,
     techniqueSafety,
     reel1Technique,
+    reel2Technique,
     greyCoverage,
     elgonShadeInterpretation,
   };
