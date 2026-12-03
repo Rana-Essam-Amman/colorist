@@ -165,9 +165,52 @@ describe("experimental formula engine", () => {
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
 
-    // CI output is the trace returned by the engine, not a hand-authored expected trace.
+  });
+
+  it("emits a complete runtime trace for 70% scattered grey and rejects light-only coverage", () => {
+    const caseInput: ExperimentalFormulaInput = {
+      naturalLevel: "5",
+      whiteHairPercentage: 70,
+      desiredLevel: "7",
+      tone: "7.1",
+      unwantedUndertone: "ORANGE",
+      correctorIntensity: "MEDIUM",
+      safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "ORANGE",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, ACID BLUE 9, ACID VIOLET 43",
+        ingredientEvidence: "PACKAGE_LABEL",
+        pigmentStrength: "STANDARD",
+      },
+      greyCoverage: {
+        distribution: "SCATTERED", applicationHairState: "DRY", applicationDurationMinutes: 35,
+        resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "9.1",
+      },
+    };
+
+    const result = evaluateExperimentalFormula(caseInput);
+    const trace = result.formula?.trace;
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(trace).toHaveLength(29);
+    expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 29 }, (_, index) => index + 1));
+    expect(trace?.every((step) => /^AWR-\\d{3}$/.test(step.rule))).toBe(true);
+    expect(trace?.[6]).toMatchObject({ step: 7, rule: "AWR-016" });
+    expect(trace?.[15]).toMatchObject({ step: 16, rule: "AWR-051" });
+    expect(result.greyCoverage.decisions[2]).toMatchObject({ rule: "AWR-152", status: "REJECTED" });
+    expect(result.greyCoverage.decisions[2]?.detail).toContain("70%");
+    expect(result.greyCoverage.decisions[2]?.detail).toContain("رُفض اللون الفاتح وحده");
+    expect(result.greyCoverage.decisions[2]?.detail).toContain("يجب إضافة لون طبيعي أو أغمق");
+    expect(trace?.[27]?.detail).toBe(result.greyCoverage.decisions[2]?.detail);
+    expect(result.greyCoverage.executionAuthorized).toBe(false);
+
+    // Emit one compact, single-line serialization of the actual runtime trace.
+    const serializedTrace = JSON.stringify(trace);
+    expect(JSON.parse(serializedTrace)).toEqual(trace);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
-    console.log(JSON.stringify(trace, null, 2));
+    console.log(serializedTrace);
     console.log("ENGINE_TRACE_OUTPUT_END");
   });
 
