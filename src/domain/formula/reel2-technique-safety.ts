@@ -37,9 +37,9 @@ export function evaluateReel2Technique(input: Reel2TechniqueInput = {}): Reel2Te
     : grams >= 1 ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN";
   const decisions: Reel2TraceStep[] = [
     { step: 1, rule: "AWR-170", status: code1011,
-      detail: code1011 === "VERIFIED_INPUT" ? "AWR-170 VERIFIED_INPUT: 10.11 / 10/11 موثق ككود مستقل في كتالوج Moda&Styling." : "AWR-170 BLOCKED/UNKNOWN: 10.11 / 10/11 غير مثبت في الكتالوج." },
+      detail: code1011 === "VERIFIED_INPUT" ? "AWR-170 VERIFIED_INPUT: 10.11 / 10/11 موثق ككود مستقل في كتالوج Moda&Styling." : "AWR-170 BLOCKED/UNKNOWN: 10.11 / 10/11 غير مدرج في كتالوج Moda&Styling الرسمي المفحوص؛ لا إثبات للكود." },
     { step: 2, rule: "AWR-170", status: code1012,
-      detail: code1012 === "VERIFIED_INPUT" ? "AWR-170 VERIFIED_INPUT: 10.12 / 10/12 موثق ككود مستقل في كتالوج Moda&Styling." : "AWR-170 BLOCKED/UNKNOWN: 10.12 / 10/12 غير مثبت في سجل التصنيف الجزئي الحالي؛ اكتمال السجل غير شامل، ولا استنتاج من مستوى 10." },
+      detail: code1012 === "VERIFIED_INPUT" ? "AWR-170 VERIFIED_INPUT: 10.12 / 10/12 موثق ككود مستقل في كتالوج Moda&Styling." : "AWR-170 BLOCKED/UNKNOWN: 10.12 / 10/12 غير مدرج في كتالوج Moda&Styling الرسمي المفحوص؛ لا استنتاج من مستوى 10 أو من سجل التصنيف الجزئي." },
     { step: 3, rule: "AWR-171", status: !targetIsInReel ? "BLOCKED_UNKNOWN" : amountStatus,
       detail: !targetIsInReel
         ? "AWR-171 BLOCKED/UNKNOWN: يلزم هدف 10.11 أو 10.12 وكمية نحاسي صالحة."
