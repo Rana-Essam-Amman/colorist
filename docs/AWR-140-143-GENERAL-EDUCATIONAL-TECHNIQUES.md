@@ -15,7 +15,7 @@ AWR-141 covers unwanted reflections generally, but a numeric reflection may be m
 The owner-supplied educational quantity ceiling is 4g:
 - 3g: accepted as a supplied amount within the owner-provided 3–4g input range; this does not establish a corrector identity or an Elgon dose.
 - 4g: boundary value within the owner-provided input range.
-- - Above 4g (including 5g): REJECTED.
+- Above 4g (including 5g): REJECTED.
 
 This 4g ceiling is not an Elgon manufacturer dose, does not identify a product/SKU, and is not an executable formula. The amount check is independent from hue correction: a valid 3g input does not make an undocumented GOLDEN correction allowed. A missing, non-positive, or invalid quantity is BLOCKED_UNKNOWN.
 
