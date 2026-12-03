@@ -7,6 +7,7 @@
  */
 import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
+import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -93,6 +94,7 @@ export interface ExperimentalFormulaResult {
   formula: ExperimentalFormula | null;
   generalUnderstanding: ReturnType<typeof analyzeGeneralColorUnderstanding>;
   shampooCorrection: ShampooCorrectionResult | null;
+  elgonShadeInterpretation: ElgonShadeCodeResult;
 }
 const hasText = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
@@ -158,6 +160,7 @@ function formatGrams(value: number): string {
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
+  const elgonShadeInterpretation = interpretElgonShadeCode(input.tone);
   const generalUnderstanding = analyzeGeneralColorUnderstanding({
     tone: input.tone,
     ...(input.comparisonTones === undefined ? {} : { comparisonTones: input.comparisonTones }),
@@ -201,7 +204,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -383,5 +386,6 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     },
     generalUnderstanding,
     shampooCorrection,
+    elgonShadeInterpretation,
   };
 }
