@@ -1,9 +1,8 @@
 import { resolveAwr023Corrector } from "./safety-boundary-guards";
+import { classifyModaStylingShadeCode } from "./moda-styling-shade-classification";
 import type {
   TechniqueDecision, TechniqueSafetyInput, TechniqueSafetyResult,
 } from "./technique-safety-types";
-
-const VERIFIED_MODA_STYLING_TARGET_CODES = new Set(["8.3", "9.1"]);
 
 export function validateTechniqueTargetShadeCodes(
   codes: readonly string[] = [],
@@ -13,7 +12,7 @@ export function validateTechniqueTargetShadeCodes(
     (mode === "MIXING" && codes.length >= 2);
   return codes.map((code) => ({
     code,
-    status: modeValid && VERIFIED_MODA_STYLING_TARGET_CODES.has(code) ? "VERIFIED" : "UNKNOWN",
+    status: modeValid && classifyModaStylingShadeCode(code).status === "KNOWN" ? "VERIFIED" : "UNKNOWN",
   }));
 }
 
