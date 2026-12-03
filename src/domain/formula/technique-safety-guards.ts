@@ -110,6 +110,13 @@ function rinse(input: TechniqueSafetyInput): TechniqueDecision {
 function validateCaseInputs(input: TechniqueSafetyInput): TechniqueCaseValidation[] {
   const validations: TechniqueCaseValidation[] = [];
   const components = input.shadeComponents ?? [];
+  if (input.unwantedReflectionCode?.trim() === ".3" && input.unwantedReflectionName === "GOLDEN") {
+    validations.push({
+      id: "AWR-063",
+      status: "BLOCKED_UNKNOWN",
+      detail: "AWR-063 BLOCKED/UNKNOWN: .3 / GOLDEN محفوظ كقيمة مستقلة؛ لا يوجد مصحح مقابل موثق من Elgon.",
+    });
+  }
   if (input.correctorAmountGrams !== undefined) validations.push({
     id: "CORRECTOR-INPUT",
     status: input.correctorAmountGrams >= 3 && input.correctorAmountGrams <= 4 ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN",
