@@ -37,7 +37,7 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
     expect(reel1?.decisions[1]?.detail).toContain("4.0");
     expect(reel1?.decisions[2]?.detail).toContain("النسبة غير محسوبة");
     expect(reel1?.decisions[3]?.detail).toContain("GOLDEN");
-    expect(reel1?.decisions[3]?.detail).not.toContain("VIOLET");
+    expect(reel1?.decisions[3]?.detail).toContain("لا مساواة مع YELLOW ولا اختيار VIOLET");
     expect(reel1?.decisions[4]?.detail).toContain("مدخل يدوي فقط");
     expect(reel1?.decisions[4]?.detail).toContain("AWR-017");
     expect(result.approvedForFormulaExecution).toBe(false);
