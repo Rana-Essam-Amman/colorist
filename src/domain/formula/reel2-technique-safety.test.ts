@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateReel2Technique } from "./reel2-technique-safety";
-import { APPROVED_FOR_FORMULA_EXECUTION, evaluateExperimentalFormula } from "./experimental-formula-engine";
+import { APPROVED_FOR_FORMULA_EXECUTION } from "./experimental-formula-engine";
 
 describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
   it("records 10.11 + copper 1g as inputs and blocks the blue-balance equation", () => {
@@ -36,12 +36,12 @@ describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
       case_10_12_copper_3g: case2.decisions,
     };
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
-    const engine = evaluateExperimentalFormula({
-      naturalLevel: "10", whiteHairPercentage: 0, desiredLevel: "10", tone: "10.11",
-      reel2Technique: { targetShadeCode: "10.11", copperGrams: 1 },
+    const manualOxidant = evaluateReel2Technique({
+      targetShadeCode: "10.11", copperGrams: 1, manualOxidant: "20 Vol",
     });
-    expect(engine.approvedForFormulaExecution).toBe(false);
-    expect(engine.reel2Technique?.executionAuthorized).toBe(false);
+    expect(manualOxidant.decisions[4]).toMatchObject({ rule: "AWR-173", status: "VERIFIED_INPUT" });
+    expect(manualOxidant.decisions[4]?.detail).toContain("مدخل يدوي فقط");
+    expect(manualOxidant.executionAuthorized).toBe(false);
     console.log("REEL2_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
     console.log("REEL2_TRACE_OUTPUT_END");
