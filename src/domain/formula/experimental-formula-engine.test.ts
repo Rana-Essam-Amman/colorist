@@ -200,6 +200,7 @@ describe("experimental formula engine", () => {
       },
     });
     const numericTrace = numericCaseResult.formula?.trace;
+    if (!numericTrace) throw new Error("Expected numeric-case runtime trace");
     expect(numericCaseResult.approvedForFormulaExecution).toBe(false);
     expect(numericCaseResult.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
