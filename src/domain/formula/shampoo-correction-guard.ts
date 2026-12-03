@@ -40,7 +40,7 @@ function detectPigments(inci: string): ShampooPigment[] {
  */
 export function evaluateShampooCorrection(input: ShampooCorrectionInput): ShampooCorrectionResult {
   const pigments = detectPigments(input.inci);
-  const ingredientKnown = input.inci.trim().length > 0 &&
+  const ingredientKnown = input.brand === "ELGON" && input.inci.trim().length > 0 &&
     input.ingredientEvidence !== "UNVERIFIED" && pigments.length > 0;
   const hasBlue = pigments.includes("BLUE");
   const hasViolet = pigments.includes("VIOLET");
