@@ -35,9 +35,11 @@ const REFLECTIONS: Readonly<Record<string, ElgonReflection>> = {
   "6": "MAHOGANY",
   "7": "VIOLET",
   "8": "BROWN",
+  "9": "OLIVE",
 };
 
-const SUPPORTED_LEVELS = new Set([1, 3, 4, 5, 6, 7, 8, 9, 10]);
+const SUPPORTED_LEVELS = new Set([1, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+const MODA_STYLING_LEVEL_12_CODES = new Set(["0", "1", "11", "13", "17", "72"]);
 
 /** Elgon catalogue parser only; it does not alter the protected AWR-019 analyzer. */
 export function interpretElgonShadeCode(value: string): ElgonShadeCodeResult {
@@ -52,6 +54,9 @@ export function interpretElgonShadeCode(value: string): ElgonShadeCodeResult {
   }
 
   const reflectionDigits = match[2] ?? "";
+  if (level === 12 && !MODA_STYLING_LEVEL_12_CODES.has(reflectionDigits)) {
+    return { status: "UNKNOWN", originalCode, reason: "UNLISTED_HIGH_LIFT_SHADE" };
+  }
   const primaryDigit = reflectionDigits.charAt(0);
   const secondaryDigit = reflectionDigits.charAt(1);
   const primaryReflection = primaryDigit === "" ? null : REFLECTIONS[primaryDigit];
