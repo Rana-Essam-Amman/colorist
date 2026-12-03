@@ -126,9 +126,19 @@ describe("general educational technique safety rules", () => {
     expect(result.executionAuthorized).toBe(false);
   });
 
+  it("routes documented numeric red and copper reflections through AWR-023", () => {
+    const copper = evaluateTechniqueSafety({
+      unwantedReflectionCode: ".4",
+      selectedCorrectorHue: "BLUE",
+      correctorAmountGrams: 3,
+    }, "8");
+    expect(copper.decisions[1]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(copper.decisions[1]?.detail).toContain("3غ");
+  });
+
   it("fails closed for numeric reflections without a documented AWR-023 bridge", () => {
     const result = evaluateTechniqueSafety({
-      unwantedReflectionCode: ".4",
+      unwantedReflectionCode: ".7",
       selectedCorrectorHue: "VIOLET",
       correctorAmountGrams: 3,
     }, "8");
