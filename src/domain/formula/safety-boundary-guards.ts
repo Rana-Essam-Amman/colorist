@@ -28,7 +28,7 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}): Safet
   const decisions: SafetyRuleDecision[] = [];
   const weak = input.hairCondition === "WEAK" || input.hairCondition === "BURNED" || input.hairCondition === "PREVIOUSLY_LIGHTENED";
   let d: SafetyRuleDecision;
-  if (input.selectedDeveloperVol === undefined || !input.hairCondition || input.hairCondition === "UNKNOWN")
+  if (![5, 10, 20, 25, 30, 35, 40].includes(input.selectedDeveloperVol ?? -1) || !["HEALTHY", "WEAK", "BURNED", "PREVIOUSLY_LIGHTENED", "UNKNOWN"].includes(input.hairCondition ?? ""))
     d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: قوة الأوكسي أو حالة الشعر مفقودة؛ حد Elgon غير معروف." };
   else if (input.selectedDeveloperVol === 40 && weak)
     d = { rule: "AWR-060", status: "REJECTED", detail: "AWR-060 REJECTED: 40 Vol ممنوع على الشعر الضعيف أو المحروق أو المفتّح سابقاً." };
@@ -53,7 +53,7 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}): Safet
     : { rule: "AWR-062", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-062: تم تسجيل Moisture = ${input.moisture}؛ فحص حاجز فقط.` };
   decisions.push(d);
 
-  if (!input.unwantedHue || !input.selectedCorrector)
+  if (!input.unwantedHue || !Object.prototype.hasOwnProperty.call(opposite, input.unwantedHue) || !["BLUE", "VIOLET", "GREEN", "RED"].includes(input.selectedCorrector ?? ""))
     d = { rule: "AWR-063", status: "BLOCKED_UNKNOWN", detail: "AWR-063 BLOCKED/UNKNOWN: اللون غير المرغوب أو المصحح مفقود؛ لا اقتراح بالتخمين." };
   else {
     const correct = opposite[input.unwantedHue];
