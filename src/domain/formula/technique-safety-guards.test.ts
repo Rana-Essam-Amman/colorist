@@ -41,7 +41,7 @@ describe("general educational technique safety rules", () => {
       unwantedReflectionName: "GOLDEN",
       correctorAmountGrams: 3,
     }, "8");
-    expect(accepted.decisions[1]).toMatchObject({ rule: "AWR-141", status: "BLOCKED_UNKNOWN" });
+    expect(accepted.decisions[1]).toMatchObject({ rule: "AWR-063", status: "BLOCKED_UNKNOWN" });
     expect(accepted.decisions[1]?.detail).toContain("GOLDEN");
     expect(accepted.decisions[1]?.detail).not.toContain("VIOLET");
 
@@ -81,11 +81,11 @@ describe("general educational technique safety rules", () => {
     ]);
     expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
-      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-063", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-142", status: "BLOCKED" },
       { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
     ]);
-    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-063", "AWR-142", "AWR-143"]);
     expect(result.executionAuthorized).toBe(false);
   });
 
@@ -141,7 +141,7 @@ describe("general educational technique safety rules", () => {
 
   it("emits four ordered, non-executable AWR trace decisions", () => {
     const result = evaluateTechniqueSafety({}, "9");
-    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-063", "AWR-142", "AWR-143"]);
     expect(result.trace.every((step) => Object.keys(step).sort().join(",") === "detail,rule")).toBe(true);
     expect(result.executionAuthorized).toBe(false);
   });
@@ -183,7 +183,7 @@ describe("general educational technique safety rules", () => {
     expect(result.caseValidations[6]?.detail).toContain("فرق الرفع 4");
     expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
-      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-063", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-142", status: "BLOCKED" },
       { rule: "AWR-143", status: "BLOCKED_UNKNOWN" },
     ]);
