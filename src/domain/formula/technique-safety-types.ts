@@ -10,6 +10,7 @@ export interface TechniqueSafetyInput {
   currentHairCode?: string;
   /** Elgon Moda&Styling target shade codes, kept as individual components. */
   targetShadeCodes?: readonly string[];
+  targetMode?: "SINGLE" | "MIXING";
   currentHairCondition?: "NORMAL" | "DRY" | "WEAK" | "DAMAGED" | "UNKNOWN";
   moisture?: "NORMAL" | "DRY" | "HEALTHY" | "UNKNOWN";
   /** Numeric Elgon reflection digit, e.g. .3; never a colour-name field. */
@@ -39,5 +40,6 @@ export interface TechniqueSafetyResult {
   status: "CLEAR_SCREEN_ONLY" | "BLOCKED";
   decisions: TechniqueDecision[];
   trace: Array<{ rule: TechniqueDecision["rule"]; detail: string }>;
+  targetShadeValidation: Array<{ code: string; status: "VERIFIED" | "UNKNOWN" }>;
   executionAuthorized: false;
 }
