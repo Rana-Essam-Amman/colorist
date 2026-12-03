@@ -171,6 +171,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const shampooCorrection = input.shampooCorrection === undefined
     ? null
     : evaluateShampooCorrection(input.shampooCorrection);
+  let safetyBoundaries = evaluateSafetyBoundaries({ ...input.safetyBoundaries, selectedDeveloperVol: undefined });
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -275,7 +276,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     }
   }
 
-  const safetyBoundaries = evaluateSafetyBoundaries({
+  safetyBoundaries = evaluateSafetyBoundaries({
     ...input.safetyBoundaries,
     selectedDeveloperVol: oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined,
   });
