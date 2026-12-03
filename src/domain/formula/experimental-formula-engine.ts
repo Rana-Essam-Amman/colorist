@@ -8,6 +8,7 @@
 import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
 import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
+import { classifyModaStylingShadeCode } from "./moda-styling-shade-classification";
 import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
 import { evaluateTechniqueSafety } from "./technique-safety-guards";
 import type { TechniqueSafetyInput, TechniqueSafetyResult } from "./technique-safety-types";
@@ -23,7 +24,9 @@ export interface ExperimentalFormulaInput {
   whiteHairPercentage: number;
   desiredLevel: string;
   tone: string;
-  /** Must be supplied explicitly; tone alone cannot establish this. */
+  /** Required to infer shade class from a line-scoped Elgon catalogue. */
+  productLine?: "MODA_STYLING";
+  /** Optional explicit class; when a line-scoped catalogue resolves it, mismatches are blocked. */
   shadeClass?: "FASHION" | "NATURAL";
   /** Total dye mass in grams, including corrector; AWR-017 oxidant is 1:1. */
   totalDyeGrams?: number;
@@ -174,6 +177,14 @@ function formatGrams(value: number): string {
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
   const elgonShadeInterpretation = interpretElgonShadeCode(input.tone);
+  const modaStylingClassification = input.productLine === "MODA_STYLING"
+    ? classifyModaStylingShadeCode(input.tone)
+    : undefined;
+  const shadeClassConflict = input.shadeClass !== undefined && modaStylingClassification?.status === "KNOWN" &&
+    input.shadeClass !== modaStylingClassification.shadeClass;
+  const resolvedShadeClass = shadeClassConflict
+    ? undefined
+    : input.shadeClass ?? (modaStylingClassification?.status === "KNOWN" ? modaStylingClassification.shadeClass : undefined);
   const generalUnderstanding = analyzeGeneralColorUnderstanding({
     tone: input.tone,
     ...(input.comparisonTones === undefined ? {} : { comparisonTones: input.comparisonTones }),
@@ -227,14 +238,14 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   let targetDyeGrams: SupportedAmount = unknown;
   let naturalDyeGrams: SupportedAmount = unknown;
   const hasSupportedAwr001Context =
-    input.shadeClass !== undefined &&
+    resolvedShadeClass !== undefined &&
     input.totalDyeGrams !== undefined &&
     input.whiteHairPercentage <= 40;
 
-  if (hasSupportedAwr001Context && input.shadeClass === "NATURAL") {
+  if (hasSupportedAwr001Context && resolvedShadeClass === "NATURAL") {
     targetDyeGrams = { status: "CALCULATED", grams: input.totalDyeGrams!, source: "AWR-001" };
     naturalDyeGrams = { status: "CALCULATED", grams: 0, source: "AWR-001" };
-  } else if (hasSupportedAwr001Context && input.shadeClass === "FASHION") {
+  } else if (hasSupportedAwr001Context && resolvedShadeClass === "FASHION") {
     // AWR-001 gives 40–45g fashion + 15–20g natural for a 60g total.
     const scale = input.totalDyeGrams! / 60;
     targetDyeGrams = { status: "CALCULATED_RANGE", minGrams: 40 * scale, maxGrams: 45 * scale, source: "AWR-001" };
@@ -317,11 +328,15 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   trace.push({
     step: 3,
     rule: "AWR-001",
-    detail: input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
+    detail: shadeClassConflict
+      ? "تصنيف الدرجة = BLOCKED؛ التصنيف الصريح يتعارض مع كتالوج Elgon Moda&Styling."
+      : resolvedShadeClass === undefined
+        ? "تصنيف الدرجة = UNKNOWN؛ يلزم كود مدرج في كتالوج Elgon Moda&Styling أو تصنيف صريح موثق."
+        : `تصنيف الدرجة = ${resolvedShadeClass}${input.shadeClass === undefined ? " حسب كتالوج Elgon Moda&Styling" : " حسب الإدخال الصريح"}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
   });
 
   const scale = input.totalDyeGrams === undefined ? undefined : input.totalDyeGrams / 60;
-  const fashionPairs = input.shadeClass === "FASHION" && scale !== undefined && input.whiteHairPercentage <= 40
+  const fashionPairs = resolvedShadeClass === "FASHION" && scale !== undefined && input.whiteHairPercentage <= 40
     ? [{ target: 45 * scale, natural: 15 * scale }, { target: 40 * scale, natural: 20 * scale }]
     : [];
   trace.push({
