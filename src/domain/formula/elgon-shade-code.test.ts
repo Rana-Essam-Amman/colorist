@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { interpretElgonShadeCode } from "./elgon-shade-code";
 
 describe("Elgon shade-code interpretation", () => {
+  it("keeps shade interpretation UNKNOWN when the Elgon product line is not specified", () => {
+    expect(interpretElgonShadeCode("7.1")).toMatchObject({ status: "UNKNOWN", reason: "UNSCOPED_PRODUCT_LINE" });
+  });
+
   it.each(["2", "2.0", "2.7"])("returns UNKNOWN for undefined Elgon level %s", (code) => {
     expect(interpretElgonShadeCode(code)).toMatchObject({
       status: "UNKNOWN",
@@ -11,19 +15,19 @@ describe("Elgon shade-code interpretation", () => {
   });
 
   it("maps Elgon .2, .7, and .8 to Beige, Violet, and Brown", () => {
-    expect(interpretElgonShadeCode("7.2")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "BEIGE" });
-    expect(interpretElgonShadeCode("7.7")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "VIOLET" });
-    expect(interpretElgonShadeCode("7.8")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "BROWN" });
+    expect(interpretElgonShadeCode("7.2", "MODA_STYLING")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "BEIGE" });
+    expect(interpretElgonShadeCode("7.7", "MODA_STYLING")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "VIOLET" });
+    expect(interpretElgonShadeCode("7.8", "MODA_STYLING")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "BROWN" });
   });
 
   it("preserves primary and secondary reflection order", () => {
-    expect(interpretElgonShadeCode("10.13")).toMatchObject({
+    expect(interpretElgonShadeCode("10.13", "MODA_STYLING")).toMatchObject({
       status: "KNOWN",
       level: 10,
       primaryReflection: "ASH",
       secondaryReflection: "GOLDEN",
     });
-    expect(interpretElgonShadeCode("10.31")).toMatchObject({
+    expect(interpretElgonShadeCode("10.31", "MODA_STYLING")).toMatchObject({
       status: "KNOWN",
       level: 10,
       primaryReflection: "GOLDEN",
@@ -32,12 +36,12 @@ describe("Elgon shade-code interpretation", () => {
   });
 
   it("maps Elgon .9 to Olive and preserves the supported level 12 Ultra Blonde codes", () => {
-    expect(interpretElgonShadeCode("7.9")).toMatchObject({ status: "KNOWN", primaryReflection: "OLIVE" });
-    expect(interpretElgonShadeCode("12/72")).toMatchObject({ status: "KNOWN", level: 12, primaryReflection: "VIOLET", secondaryReflection: "BEIGE" });
+    expect(interpretElgonShadeCode("7.9", "MODA_STYLING")).toMatchObject({ status: "KNOWN", primaryReflection: "OLIVE" });
+    expect(interpretElgonShadeCode("12/72", "MODA_STYLING")).toMatchObject({ status: "KNOWN", level: 12, primaryReflection: "VIOLET", secondaryReflection: "BEIGE" });
   });
 
   it("keeps undocumented levels and unlisted level 12 codes UNKNOWN", () => {
-    expect(interpretElgonShadeCode("11/1")).toMatchObject({ status: "UNKNOWN", reason: "UNSUPPORTED_LEVEL" });
-    expect(interpretElgonShadeCode("12/9")).toMatchObject({ status: "UNKNOWN", reason: "UNLISTED_HIGH_LIFT_SHADE" });
+    expect(interpretElgonShadeCode("11/1", "MODA_STYLING")).toMatchObject({ status: "UNKNOWN", reason: "UNSUPPORTED_LEVEL" });
+    expect(interpretElgonShadeCode("12/9", "MODA_STYLING")).toMatchObject({ status: "UNKNOWN", reason: "UNLISTED_HIGH_LIFT_SHADE" });
   });
 });
