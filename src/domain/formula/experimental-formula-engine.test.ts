@@ -59,6 +59,15 @@ describe("experimental formula engine", () => {
     expect(result.formula?.naturalDyeGrams).toEqual({ status: "CALCULATED", grams: 0, source: "AWR-001" });
   });
 
+  it("blocks an explicit AWR-001 class that conflicts with the exact Moda&Styling shade family", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput, productLine: "MODA_STYLING", shadeClass: "NATURAL", totalDyeGrams: 60,
+    });
+    expect(result.formula?.trace[2]?.detail).toContain("BLOCKED");
+    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("rejects missing inputs and invalid total dye mass", () => {
     const missing = evaluateExperimentalFormula({ naturalLevel: "", whiteHairPercentage: 30, desiredLevel: "", tone: "" });
     expect(missing.status).toBe("INVALID_INPUT");
@@ -155,7 +164,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[2]?.detail).toContain("تصنيف الدرجة = FASHION");
     expect(trace?.[2]?.detail).not.toContain("UNKNOWN");
     expect(trace?.[3]?.detail).toContain("بدائل تقسيم الصبغة");
-    expect(result.formula?.targetDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 40, maxGrams: 45 });
+    expect(result.formula?.targetDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 36, maxGrams: 42 });
     expect(result.formula?.naturalDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 15, maxGrams: 20 });
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
