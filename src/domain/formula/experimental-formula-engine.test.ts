@@ -184,7 +184,7 @@ describe("experimental formula engine", () => {
       desiredLevel: "9",
       tone: "9.1",
       shadeClass: numericTarget.shadeClass,
-      safetyBoundaries: { moisture: "NORMAL" },
+      safetyBoundaries: { hairCondition: "HEALTHY", moisture: "NORMAL" },
       techniqueSafety: {
         currentHairCode: "5.0",
         currentHairCondition: "HEALTHY",
@@ -203,9 +203,7 @@ describe("experimental formula engine", () => {
       },
       greyCoverage: {
         distribution: "SCATTERED",
-        applicationHairState: "DRY",
-        applicationDurationMinutes: 30,
-        resistantGrey: false,
+         resistantGrey: false,
         previouslyBlackColored: false,
       },
     });
