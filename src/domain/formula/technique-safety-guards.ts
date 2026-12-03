@@ -135,8 +135,9 @@ function validateCaseInputs(input: TechniqueSafetyInput): TechniqueCaseValidatio
           : `AWR-001 BLOCKED/UNKNOWN: كود المكوّن ${component.code} غير موثق.`,
       });
     }
-    const allFashion = components.every(({ code }) => classifyModaStylingShadeCode(code).status === "KNOWN" &&
-      classifyModaStylingShadeCode(code).shadeClass === "FASHION");
+    const classifications = components.map(({ code }) => classifyModaStylingShadeCode(code));
+    const allFashion = classifications.every((classification) =>
+      classification.status === "KNOWN" && classification.shadeClass === "FASHION");
     if (components.length > 1 && allFashion) validations.push({
       id: "AWR-001",
       status: "BLOCKED_UNKNOWN",
