@@ -17,12 +17,14 @@ function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const hue = input.unwantedHue;
   if (!hue) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود." };
   if (hue === "OTHER") return { rule: "AWR-141", status: "NOT_APPLICABLE", detail: "AWR-141: لا يوجد أحمر أو برتقالي مزعج محدد." };
-  if (!input.selectedCorrectorHue || !input.darkCorrectorAmount)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: لون المصحح أو حد الكمية غير محدد." };
+  if (!input.darkCorrectorAmount)
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: حد الكمية غير محدد." };
   const expected = hue === "RED" ? "GREEN" : "BLUE";
-  const wrong = input.selectedCorrectorHue !== expected;
+  const wrong = input.selectedCorrectorHue !== undefined && input.selectedCorrectorHue !== expected;
   if (input.darkCorrectorAmount === "ABOVE_FINGER_JOINT")
     return { rule: "AWR-141", status: "REJECTED", detail: `AWR-141 REJECTED: الكمية أكبر من عقلة إصبع؛ الحد الأقصى عقلة إصبع فقط. ${wrong ? `المقابل حسب AWR-023: ${expected}.` : ""}`, ...(wrong ? { suggestedCorrectorHue: expected } : {}) };
+  if (!input.selectedCorrectorHue)
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: لون المصحح غير محدد." };
   return wrong
     ? { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: المصحح لا يطابق AWR-023؛ المقابل الصحيح ${expected}، والحد الأقصى عقلة إصبع.` }
     : { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-141: ${expected} حسب AWR-023 وبحد أقصى عقلة إصبع؛ لا تُحوّل إلى وزن أو جرعة.` };
@@ -41,12 +43,12 @@ function twoStageLift(input: TechniqueSafetyInput, desiredLevel?: string): Techn
 
 function rinse(input: TechniqueSafetyInput): TechniqueDecision {
   const { rinseHairState: hair, rinseOxidantPercent: oxidant, rinseDurationMinutes: minutes } = input;
+  if (hair === "DRY" || (Number.isFinite(minutes) && minutes! > 20))
+    return { rule: "AWR-143", status: "WARNING", detail: `AWR-143 WARNING: ${hair === "DRY" ? "الشعر جاف ويجب أن يكون رطباً" : ""}${hair === "DRY" && Number.isFinite(minutes) && minutes! > 20 ? "؛ " : ""}${Number.isFinite(minutes) && minutes! > 20 ? "الوقت أطول من 20 دقيقة" : ""}.` };
   if (!hair || !Number.isFinite(oxidant) || !Number.isFinite(minutes))
     return { rule: "AWR-143", status: "BLOCKED_UNKNOWN", detail: "AWR-143 BLOCKED/UNKNOWN: حالة رطوبة الشعر أو تركيز الأوكسي أو الوقت مفقود." };
   if (oxidant! < 1.5 || oxidant! > 3 || minutes! < 10)
     return { rule: "AWR-143", status: "BLOCKED_UNKNOWN", detail: "AWR-143 BLOCKED/UNKNOWN: القيم لا تطابق النطاق التعليمي المحدد؛ لا يتم استنتاج بديل." };
-  if (hair === "DRY" || minutes! > 20)
-    return { rule: "AWR-143", status: "WARNING", detail: `AWR-143 WARNING: ${hair === "DRY" ? "الشعر جاف ويجب أن يكون رطباً" : ""}${hair === "DRY" && minutes! > 20 ? "؛ " : ""}${minutes! > 20 ? "الوقت أطول من 20 دقيقة" : ""}.` };
   return { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY", detail: "AWR-143: فحص تعليمي فقط؛ شعر رطب، أوكسي 1.5%–3%، ووقت 10–20 دقيقة." };
 }
 
