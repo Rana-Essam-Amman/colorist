@@ -47,14 +47,11 @@ function classifyComponent(code: string): Reel1Status {
 export function evaluateReel1Technique(input: Reel1TechniqueInput = {}): Reel1TechniqueResult {
   const codes = input.selectedShadeCodes ?? [];
   const selectedSmoke = codes.includes("4.1") || codes.includes("4/1");
-  const goldAndNatural = codes.includes("4.3") || codes.includes("4/3")
-    ? codes.some((code) => code === "4.0" || code === "4/0")
-    : false;
   const shade43 = codes.find((code) => code === "4.3" || code === "4/3");
   const shade40 = codes.find((code) => code === "4.0" || code === "4/0");
-  const bothDocumented = Boolean(shade43 && shade40) &&
-    classifyComponent(shade43 as string) === "VERIFIED_INPUT" &&
-    classifyComponent(shade40 as string) === "VERIFIED_INPUT";
+  const bothDocumented = shade43 !== undefined && shade40 !== undefined &&
+    classifyComponent(shade43) === "VERIFIED_INPUT" &&
+    classifyComponent(shade40) === "VERIFIED_INPUT";
   const decisions: Reel1TraceStep[] = [];
 
   decisions.push({
@@ -96,8 +93,6 @@ export function evaluateReel1Technique(input: Reel1TechniqueInput = {}): Reel1Te
       : "AWR-164 BLOCKED/UNKNOWN: الأوكسي غير مدخل؛ لا يتم اختراع Vol. عند إدخاله يبقى مدخلاً يدوياً ويفحص AWR-017 المطابقة فقط.",
   });
 
-  // Prevent a vacuous component-pair match from being treated as an approved mix.
-  void goldAndNatural;
   return {
     status: decisions.every(({ status }) => status === "VERIFIED_INPUT")
       ? "RECORDED_SCREEN_ONLY" : "BLOCKED",
