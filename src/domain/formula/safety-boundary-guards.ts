@@ -32,7 +32,7 @@ const expectedCorrector: Record<SafetyHue, SafetyCorrector> = {
   ORANGE: "BLUE", YELLOW: "VIOLET", RED: "GREEN", GREEN: "RED", YELLOW_ORANGE: "BLUE",
 };
 function parseIsoDate(value: string | undefined): number | undefined {
-  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return undefined;
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const timestamp = Date.parse(`${value}T00:00:00.000Z`);
   if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) return undefined;
   return timestamp;
@@ -52,7 +52,7 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}): Safet
   } else if (input.selectedDeveloperVol === 40 && !input.maximumDeveloper) {
     oxidantDecision = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: لا يوجد بروتوكول Elgon رسمي موثق يثبت أهلية 40 Vol لهذه الحالة." };
   } else if (input.maximumDeveloper &&
-    (input.maximumDeveloper.status !== "DUAL_SOURCE_VERIFIED" || !input.maximumDeveloper.sourceId.trim() ||
+    (!input.maximumDeveloper.sourceId.trim() ||
      input.selectedDeveloperVol > input.maximumDeveloper.maximumVol)) {
     oxidantDecision = { rule: "AWR-060", status: "REJECTED", detail: "AWR-060 REJECTED: قوة الأوكسي تتجاوز الحد الأقصى الموثق لبروتوكول Elgon المنطبق." };
   } else {
