@@ -2,6 +2,7 @@ export type ShampooHairHue = "ORANGE" | "DARK_YELLOW" | "PALE_YELLOW" | "YELLOW"
 export type ShampooPigment = "BLUE" | "VIOLET" | "RED" | "YELLOW" | "GREEN";
 
 export interface ShampooCorrectionInput {
+  brand: "ELGON";
   currentHairHue: ShampooHairHue;
   targetFinish: "PLATINUM" | "OTHER";
   /** Raw ingredient declaration copied from an Elgon manufacturer page or package. */
