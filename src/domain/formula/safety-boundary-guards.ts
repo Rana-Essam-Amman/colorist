@@ -2,7 +2,6 @@ export type SafetyHairCondition = "HEALTHY" | "WEAK" | "BURNED" | "PREVIOUSLY_LI
 export type SafetyMoisture = "DRY" | "NORMAL" | "HEALTHY";
 export type SafetyHue = "ORANGE" | "YELLOW" | "YELLOW_ORANGE" | "RED" | "GREEN";
 export type SafetyCorrector = "BLUE" | "VIOLET" | "GREEN" | "RED";
-export interface VerifiedElgonMaximumDeveloper { maximumVol: 5 | 10 | 20 | 25 | 30 | 35 | 40; sourceId: string; status: "DUAL_SOURCE_VERIFIED"; }
 export interface SafetyBoundaryInput {
   hairCondition?: SafetyHairCondition;
   lastColorDate?: string; assessmentDate?: string; moisture?: SafetyMoisture;
