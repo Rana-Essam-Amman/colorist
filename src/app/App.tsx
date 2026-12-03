@@ -6,22 +6,24 @@ import { createOpaqueClientReference } from "../domain/clients/client-reference.
 import ServiceHistoryView from "./ServiceHistoryView.js";
 import ClientDirectoryView from "./ClientDirectoryView.js";
 import LearningView from "./LearningView.js";
+import ColorPreviewView from "./ColorPreviewView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
-type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning";
+type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning" | "preview";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "home", label: "الرئيسية", icon: "⌂" },
   { id: "clients", label: "الزبائن", icon: "♙" },
   { id: "consultation", label: "تشخيص جديد", icon: "＋" },
   { id: "services", label: "توثيق الخدمة", icon: "✳" },
   { id: "history", label: "سجل النتائج", icon: "◷" },
-  { id: "learning", label: "تعلّم Colorist", icon: "⌁" }
+  { id: "learning", label: "تعلّم Colorist", icon: "⌁" },
+  { id: "preview", label: "معاينة اللون", icon: "◉" }
 ];
 const sectionTitles: Record<SectionId, string> = {
   home: "مساحة العمل", clients: "ملفات الزبائن", consultation: "استشارة وتشخيص جديد",
-  services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist"
+  services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist", preview: "معاينة اللون"
 };
 
 function HomeView({
@@ -113,6 +115,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
           setActive("consultation");
         }} />}
         {active === "learning" && <LearningView api={api} />}
+        {active === "preview" && <ColorPreviewView />}
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView
             diagnosis={diagnosis}
