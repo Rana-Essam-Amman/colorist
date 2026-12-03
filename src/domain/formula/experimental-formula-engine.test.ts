@@ -196,7 +196,7 @@ describe("experimental formula engine", () => {
     expect(trace).toHaveLength(29);
     expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
     expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 29 }, (_, index) => index + 1));
-    expect(trace?.every((step) => /^AWR-\\d{3}$/.test(step.rule))).toBe(true);
+    expect(trace?.every((step) => /^AWR-\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.[6]).toMatchObject({ step: 7, rule: "AWR-016" });
     expect(trace?.[15]).toMatchObject({ step: 16, rule: "AWR-051" });
     expect(result.greyCoverage.decisions[2]).toMatchObject({ rule: "AWR-152", status: "REJECTED" });
