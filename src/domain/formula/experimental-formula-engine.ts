@@ -56,10 +56,11 @@ export interface FormulaGateResult {
   provided: boolean;
   status: "PROVIDED" | "MISSING";
 }
-export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018" | "AWR-019";
+export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
+export type FormulaTraceRule = RuleSource | "AWR-019";
 export interface FormulaTraceStep {
   step: number;
-  rule: RuleSource;
+  rule: FormulaTraceRule;
   detail: string;
 }
 export type SupportedAmount =
