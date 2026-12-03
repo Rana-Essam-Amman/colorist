@@ -55,12 +55,14 @@ function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecis
   if (!match) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: رقم الانعكاس غير المرغوب مفقود أو غير صالح." };
   const digit = match[1];
   // Numeric-to-AWR-023 bridge is deliberately limited to explicit, unambiguous owner-confirmed mappings.
-  const expected = digit === "3" ? "VIOLET" : digit === "5" ? "GREEN" : undefined;
+  const expected = digit === "3" ? "VIOLET" : digit === "4" ? "BLUE" : digit === "5" ? "GREEN" : undefined;
   const awr023Expected = digit === "3"
     ? resolveAwr023Corrector("YELLOW")
-    : digit === "5"
-      ? resolveAwr023Corrector("RED")
-      : undefined;
+    : digit === "4"
+      ? resolveAwr023Corrector("ORANGE")
+      : digit === "5"
+        ? resolveAwr023Corrector("RED")
+        : undefined;
   if (!expected || expected !== awr023Expected)
     return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: `AWR-141 BLOCKED/UNKNOWN: الانعكاس الرقمي .${digit} لا يملك ربطاً موثقاً إلى AWR-023؛ لا يتم تخمين المصحح.` };
   const amount = input.correctorAmountGrams;
