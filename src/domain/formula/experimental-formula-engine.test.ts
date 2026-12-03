@@ -152,7 +152,7 @@ describe("experimental formula engine", () => {
       [15, "AWR-050"],
       [16, "AWR-051"],
       [17, "AWR-053"], [18, "AWR-060"], [19, "AWR-061"], [20, "AWR-062"], [21, "AWR-063"],
-      [22, "AWR-140"], [23, "AWR-141"], [24, "AWR-142"], [25, "AWR-143"],
+      [22, "AWR-140"], [23, "AWR-063"], [24, "AWR-142"], [25, "AWR-143"],
       [26, "AWR-150"], [27, "AWR-151"], [28, "AWR-152"], [29, "AWR-153"],
     ]);
     expect(trace?.[2]?.detail).toContain("تصنيف الدرجة = FASHION");
@@ -171,14 +171,131 @@ describe("experimental formula engine", () => {
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
     expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
-    expect(trace?.slice(21, 25).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(trace?.slice(21, 25).map((step) => step.rule)).toEqual(["AWR-140", "AWR-063", "AWR-142", "AWR-143"]);
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
+    console.log("ENGINE_TRACE_LEGACY_DL7_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace));
+    console.log("ENGINE_TRACE_LEGACY_DL7_OUTPUT_END");
+    console.log("CASE_VALIDATION_TRACE_BEGIN");
+    console.log(JSON.stringify({
+      safetyBoundaries: result.safetyBoundaries.decisions,
+      greyCoverage: result.greyCoverage.decisions,
+    }));
+    console.log("CASE_VALIDATION_TRACE_END");
+
+  });
+
+  it("emits the complete 5.0 / HEALTHY / NORMAL / 0% scattered-grey / 8.3+9.1 case trace", () => {
+    const shade83 = classifyModaStylingShadeCode("8.3");
+    const shade91 = classifyModaStylingShadeCode("9.1");
+    if (shade83.status !== "KNOWN" || shade91.status !== "KNOWN")
+      throw new Error("Expected both source-listed Elgon Fashion shade components");
+    const result = evaluateExperimentalFormula({
+      naturalLevel: "5",
+      whiteHairPercentage: 0,
+      desiredLevel: "9",
+      tone: "9.1",
+      techniqueSafety: {
+        currentHairCode: "5.0",
+        currentHairCondition: "HEALTHY",
+        moisture: "NORMAL",
+        targetShadeCodes: ["8.3", "9.1"],
+        shadeComponents: [{ code: "8.3", grams: 40 }, { code: "9.1", grams: 20 }],
+        confirmedOxidantVol: 20,
+        targetMode: "MIXING",
+        baseBuilderCompleted: true,
+        unwantedReflectionCode: ".3",
+        unwantedReflectionName: "GOLDEN",
+        correctorAmountGrams: 3,
+        rinseHairState: "WET",
+        rinseOxidantPercent: 2,
+        rinseDurationMinutes: 15,
+      },
+      greyCoverage: {
+        distribution: "SCATTERED",
+        resistantGrey: false,
+        previouslyBlackColored: false,
+      },
+    });
+    const trace = result.formula?.trace;
+    if (!trace) throw new Error("Expected complete-case runtime trace");
+
+    expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
+    expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
+    expect(result.techniqueSafety.targetShadeValidation).toEqual([
+      { code: "8.3", status: "VERIFIED" },
+      { code: "9.1", status: "VERIFIED" },
+    ]);
+    expect(result.techniqueSafety.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "AWR-063", status: "BLOCKED_UNKNOWN" },
+      { id: "CORRECTOR-INPUT", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "BLOCKED_UNKNOWN" },
+      { id: "AWR-018", status: "REJECTED" },
+      { id: "AWR-018", status: "REJECTED" },
+    ]);
+    expect(result.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
+      { rule: "AWR-140", status: "NOT_APPLICABLE" },
+      { rule: "AWR-063", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-142", status: "BLOCKED" },
+      { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
+    ]);
+    expect(result.greyCoverage.decisions.map(({ status }) => status)).toEqual([
+      "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE",
+    ]);
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-060")?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-061")?.status).toBe("BLOCKED_UNKNOWN");
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-062")?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-063")?.detail).toContain("GOLDEN");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-143")?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-143")?.detail).toContain("شعر رطب");
+    expect(result.techniqueSafety.caseValidations[4]?.detail).toContain("Fashion + Fashion");
+    expect(result.techniqueSafety.caseValidations[5]?.detail).toContain("فرق الرفع 3");
+    expect(result.techniqueSafety.caseValidations[6]?.detail).toContain("فرق الرفع 4");
+    expect(trace.map(({ step }) => step)).toEqual(Array.from({ length: trace.length }, (_, index) => index + 1));
+    expect(trace[0]?.detail).toContain("فرق الرفع = 4");
+    expect(trace[1]?.rule).toBe("AWR-017");
+    expect(trace[1]?.detail).toContain("20 Vol مدخل مؤكد");
+    expect(trace[1]?.detail).toContain("فرق الرفع 3");
+    expect(trace[1]?.detail).toContain("فرق الرفع 4");
+    expect(trace[2]?.detail).toContain("8.3");
+    expect(trace[2]?.detail).toContain("9.1");
+    expect(trace[3]?.detail).toContain("Fashion + Fashion");
+    expect(trace[4]?.detail).toContain("GOLDEN");
+    expect(trace[5]?.rule).toBe("AWR-016");
+    expect(trace[5]?.detail).toContain("3غ مدخل مؤكد");
+    const healthyTraceStep = trace.find(({ rule, detail }) => rule === "AWR-060" && detail.includes("HEALTHY"));
+    expect(healthyTraceStep).toBeDefined();
+    const rinseTraceStep = trace.find(({ rule, detail }) => rule === "AWR-143" && detail.includes("شعر رطب"));
+    expect(rinseTraceStep?.detail).toContain("2%");
+    expect(rinseTraceStep?.detail).toContain("15 دقيقة");
+    const goldenTraceSteps = trace.filter(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
+    expect(goldenTraceSteps).toHaveLength(1);
+    expect(goldenTraceSteps[0]?.detail).toContain("BLOCKED/UNKNOWN");
+    expect(trace.filter(({ rule }) => rule === "AWR-063")).toHaveLength(1);
+    expect(healthyTraceStep?.detail).toBe("AWR-060: لم يُطلب 40 Vol على شعر HEALTHY، تم تسجيل HEALTHY و 20 Vol.");
+    const lastColourTraceStep = trace.find(({ rule }) => rule === "AWR-061");
+    expect(lastColourTraceStep?.detail).toContain("AWR-061 BLOCKED/UNKNOWN");
+    const twoStageTraceStep = trace.find(({ rule }) => rule === "AWR-142");
+    expect(twoStageTraceStep?.detail).toContain("AWR-142 BLOCKED");
+    expect(trace.filter(({ rule, detail }) => rule === "AWR-017" && detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toHaveLength(1);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
     console.log("ENGINE_TRACE_OUTPUT_END");
-
+    console.log("CASE_VALIDATION_TRACE_BEGIN");
+    console.log(JSON.stringify({
+      targetShadeValidation: result.techniqueSafety.targetShadeValidation,
+      caseValidations: result.techniqueSafety.caseValidations,
+      techniqueDecisions: result.techniqueSafety.decisions,
+      greyCoverage: result.greyCoverage.decisions,
+      safetyBoundaries: result.safetyBoundaries.decisions,
+    }));
+    console.log("CASE_VALIDATION_TRACE_END");
   });
 
   it("emits a complete runtime trace for 70% scattered grey and rejects light-only coverage", () => {

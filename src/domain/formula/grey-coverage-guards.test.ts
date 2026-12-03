@@ -6,6 +6,7 @@ describe("Elgon-only grey coverage screening AWR-150–153", () => {
     expect(evaluateGreyCoverage(undefined, { distribution: "FRONT" }).decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
     expect(evaluateGreyCoverage(30, {}).decisions[0]).toMatchObject({ rule: "AWR-150", status: "BLOCKED_UNKNOWN" });
     expect(evaluateGreyCoverage(30, { distribution: "FULL" }).decisions[0]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(evaluateGreyCoverage(0, { distribution: "SCATTERED" }).decisions[0]?.status).toBe("NOT_APPLICABLE");
     expect(evaluateGreyCoverage(101, { distribution: "FULL" }).decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
   });
 
