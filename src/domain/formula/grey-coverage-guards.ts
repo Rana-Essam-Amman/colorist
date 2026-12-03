@@ -15,6 +15,8 @@ function greyFields(percentage: number | undefined, input: GreyCoverageInput): G
     return { rule: "AWR-150", status: "BLOCKED_UNKNOWN", detail: "AWR-150 BLOCKED/UNKNOWN: نسبة الشيب مفقودة أو خارج 0–100%." };
   if (!isGreyHairDistribution(input.distribution))
     return { rule: "AWR-150", status: "BLOCKED_UNKNOWN", detail: "AWR-150 BLOCKED/UNKNOWN: توزيع الشيب مطلوب ويجب أن يكون أمامياً أو كاملاً أو متفرقاً." };
+  if (percentage === 0)
+    return { rule: "AWR-150", status: "NOT_APPLICABLE", detail: "AWR-150: نسبة الشيب 0%؛ لا ينطبق تسجيل توزيع الشيب كحالة موجودة." };
   return { rule: "AWR-150", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-150: تم تسجيل نسبة الشيب ${percentage}% وتوزيعه ${input.distribution}؛ بيانات تشخيصية فقط.` };
 }
 
