@@ -94,7 +94,7 @@ export function analyzeGeneralColorUnderstanding(
           ? "لا توجد لمسة انعكاس ثانوية محددة."
           : `الانعكاس .${primaryShade.secondaryReflection.code} لمسة ثانوية فوق الانعكاس المسيطر.`,
         primaryShade.naturalNeutral
-          ? ".0 طبيعي: بدون انعكاس مسيطر."
+          ? ".0 طبيعي: بدون انعكاس مسيطر، ويُستخدم لإلغاء انعكاس غير مرغوب أو بناء لون نظيف."
           : ".0 غير مطبق على الدرجة المدخلة.",
         ...(conflicts.length > 0 ? conflicts.map((conflict) => conflict.description) : ["لم يُكتشف تعارض بين الانعكاسات المقارنة."]),
       ];
@@ -115,7 +115,7 @@ export function analyzeGeneralColorUnderstanding(
     {
       rule: "AWR-019" as const,
       detail: primaryShade?.naturalNeutral
-        ? ".0 = طبيعي؛ بدون انعكاس مسيطر."
+        ? ".0 = طبيعي؛ بدون انعكاس مسيطر، ويُستخدم لإلغاء انعكاس غير مرغوب أو بناء لون نظيف."
         : ".0 = طبيعي؛ الدرجة الحالية لا تستخدم رمز .0.",
     },
     {
