@@ -5,7 +5,8 @@ import type {
 
 function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
   const { currentHairLevel: level, currentHairHue: hue, targetFinish: finish } = input;
-  if (level === undefined || !Number.isInteger(level) || level < 1 || level > 10 || !hue || !finish)
+  if (level === undefined || !Number.isInteger(level) || level < 1 || level > 10 ||
+    !["YELLOW", "OTHER"].includes(hue ?? "") || !["SILVER", "PEARL", "LILAC", "OTHER"].includes(finish ?? ""))
     return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: مستوى الشعر أو الانعكاس أو الهدف غير مكتمل." };
   if (level < 8 || hue !== "YELLOW" || !["SILVER", "PEARL", "LILAC"].includes(finish))
     return { rule: "AWR-140", status: "NOT_APPLICABLE", detail: "AWR-140: شرط الأصفر مستوى 8+ مع هدف فضي/لؤلؤي/ليلكي غير متحقق." };
@@ -16,11 +17,11 @@ function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
 
 function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const hue = input.unwantedHue;
-  if (!hue) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود." };
+  if (!["RED", "ORANGE", "OTHER"].includes(hue ?? "")) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود أو غير صالح." };
   if (hue === "OTHER") return { rule: "AWR-141", status: "NOT_APPLICABLE", detail: "AWR-141: لا يوجد أحمر أو برتقالي مزعج محدد." };
   const expected = hue === "RED" ? resolveAwr023Corrector("RED") : resolveAwr023Corrector("ORANGE");
-  if (!input.darkCorrectorAmount)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: حد الكمية غير محدد؛ المصحح المقابل حسب AWR-023 هو ${expected}.` };
+  if (!["FINGER_JOINT_OR_LESS", "ABOVE_FINGER_JOINT"].includes(input.darkCorrectorAmount ?? ""))
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: حد الكمية مفقود أو غير صالح؛ المصحح المقابل حسب AWR-023 هو ${expected}.` };
   if (input.darkCorrectorAmount === "ABOVE_FINGER_JOINT")
     return { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: الكمية أكبر من عقلة إصبع؛ الحد الأقصى عقلة إصبع فقط. المصحح المقابل حسب AWR-023 هو ${expected}.` };
   if (!input.selectedCorrectorHue)
@@ -46,7 +47,7 @@ function rinse(input: TechniqueSafetyInput): TechniqueDecision {
   const { rinseHairState: hair, rinseOxidantPercent: oxidant, rinseDurationMinutes: minutes } = input;
   if (hair === "DRY" || (Number.isFinite(minutes) && minutes! > 20))
     return { rule: "AWR-143", status: "WARNING", detail: `AWR-143 WARNING: ${hair === "DRY" ? "الشعر جاف ويجب أن يكون رطباً" : ""}${hair === "DRY" && Number.isFinite(minutes) && minutes! > 20 ? "؛ " : ""}${Number.isFinite(minutes) && minutes! > 20 ? "الوقت أطول من 20 دقيقة" : ""}.` };
-  if (!hair || !Number.isFinite(oxidant) || !Number.isFinite(minutes))
+  if (!["WET", "DRY"].includes(hair ?? "") || !Number.isFinite(oxidant) || !Number.isFinite(minutes))
     return { rule: "AWR-143", status: "BLOCKED_UNKNOWN", detail: "AWR-143 BLOCKED/UNKNOWN: حالة رطوبة الشعر أو تركيز الأوكسي أو الوقت مفقود." };
   if (oxidant! < 1.5 || oxidant! > 3 || minutes! < 10)
     return { rule: "AWR-143", status: "BLOCKED_UNKNOWN", detail: "AWR-143 BLOCKED/UNKNOWN: القيم لا تطابق النطاق التعليمي المحدد؛ لا يتم استنتاج بديل." };
