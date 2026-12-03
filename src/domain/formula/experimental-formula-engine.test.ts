@@ -269,8 +269,11 @@ describe("experimental formula engine", () => {
     expect(trace[4]?.detail).toContain("GOLDEN");
     expect(trace[5]?.rule).toBe("AWR-016");
     expect(trace[5]?.detail).toContain("3غ مدخل مؤكد");
+    const healthyTraceStep = trace.find(({ rule, detail }) => rule === "AWR-060" && detail.includes("HEALTHY"));
+    expect(healthyTraceStep).toBeDefined();
     const rinseTraceStep = trace.find(({ rule, detail }) => rule === "AWR-143" && detail.includes("شعر رطب"));
-    expect(rinseTraceStep).toBeDefined();
+    expect(rinseTraceStep?.detail).toContain("2%");
+    expect(rinseTraceStep?.detail).toContain("15 دقيقة");
     const goldenTraceStep = trace.find(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
     expect(goldenTraceStep).toBeDefined();
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
