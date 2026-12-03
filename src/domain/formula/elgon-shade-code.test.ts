@@ -20,6 +20,15 @@ describe("Elgon shade-code interpretation", () => {
     expect(interpretElgonShadeCode("7.8", "MODA_STYLING")).toMatchObject({ status: "KNOWN", level: 7, primaryReflection: "BROWN" });
   });
 
+  it.each([
+    ["0", "NATURAL"], ["1", "ASH"], ["2", "BEIGE"], ["3", "GOLDEN"], ["4", "COPPER"],
+    ["5", "RED"], ["6", "MAHOGANY"], ["7", "VIOLET"], ["8", "BROWN"], ["9", "OLIVE"],
+  ] as const)("maps Moda&Styling reflection .%s to %s", (digit, reflection) => {
+    expect(interpretElgonShadeCode(`7.${digit}`, "MODA_STYLING")).toMatchObject({
+      status: "KNOWN", primaryReflection: reflection,
+    });
+  });
+
   it("preserves primary and secondary reflection order", () => {
     expect(interpretElgonShadeCode("10.13", "MODA_STYLING")).toMatchObject({
       status: "KNOWN",
