@@ -1,0 +1,248 @@
+---
+name: colorist-formula-trace
+description: Define and validate the runtime-generated, AWR-linked execution trace for Elgon-only Colorist formula analysis, including fail-closed outcomes and exact CI trace framing.
+---
+
+# Colorist Formula Trace
+
+**Status:** REVIEW_REQUIRED  
+**Scope:** Elgon-only formula-analysis execution trace.  
+**Execution authority:** This skill defines trace integrity. It does not approve a formula, dose, developer, or chemical execution.
+
+## 1. Mission
+
+Every formula-analysis calculation must produce an auditable trace as the calculation runs. The trace is an execution artifact, not a report reconstructed after calculation.
+
+The trace must make it possible to verify:
+- which supported analysis layers actually ran;
+- which AWR rule governed each recorded step;
+- what was evaluated, calculated, or blocked;
+- why any output field is UNKNOWN;
+- that the trace corresponds to the exact runtime result and input.
+
+No calculation without a trace. No post-hoc manual trace authoring.
+
+## 2. Elgon-only authority
+
+This skill applies only when the resolved brand is exactly `ELGON`.
+
+- Missing, empty, unknown, or any other brand value must fail closed with UNKNOWN.
+- Only official Elgon manufacturer catalogues and technical material may establish Elgon shade codes, reflection names, product identities, product-line scope, ratios, doses, or oxidant instructions.
+- Never infer a missing code, reflection, product identity, or technical value.
+- General colour theory may describe hue relationships, but it cannot establish an Elgon shade code, corrector identity, dose, ratio, developer, or product compatibility.
+- Product-line-specific percentages remain restricted to the exact product line and source revision that publishes them.
+- Formula generation and chemical execution authorization remain disabled. Preserve `APPROVED_FOR_FORMULA_EXECUTION = false`.
+
+## 3. Trace step schema
+
+Every step must contain exactly these three keys and no others:
+
+```json
+{
+  "step": 1,
+  "rule": "AWR-036",
+  "detail": "تم التحقق من أن العلامة التجارية هي Elgon."
+}
+```
+
+Requirements:
+1. `step` is a positive integer, starts at 1, and increments by exactly one.
+2. `rule` is one exact identifier matching `AWR-[0-9]{3}`; it may never be absent, null, blank, or free text.
+3. `detail` is a short Arabic description of the operation, decision, or blocking reason.
+4. No extra keys, nested metadata, timestamps, or manually attached summaries are allowed inside a step.
+5. The step is appended at the point the corresponding rule executes, using the same execution path and data that produce the result.
+6. Do not emit a success-shaped step for a rule that did not execute.
+7. A blocked or UNKNOWN decision is itself traceable and must identify the missing field and stopping AWR rule.
+
+## 4. Layer-to-rule contract
+
+The following layer order is mandatory. Each layer that executes must appear in the trace. A layer that is blocked before execution must still have an explicit UNKNOWN/BLOCKED trace event identifying the gate that stopped it; do not fabricate downstream calculations.
+
+| Layer | Responsibility | Permitted AWR identifiers |
+|---:|---|---|
+| 0 | Brand Gate | AWR-036 |
+| 1 | Parsing | AWR-030, AWR-031, AWR-032, AWR-033 |
+| 2 | Level | AWR-031, AWR-019 |
+| 3 | Reflection | AWR-032, AWR-035, AWR-023 |
+| 4 | Corrector Mixing | AWR-020, AWR-021, AWR-022 |
+| 5 | Diagnosis Gate | AWR-024, AWR-023 |
+| 6 | Dose Gate | AWR-026, AWR-016 |
+| 7 | Oxidant | AWR-018, AWR-017 |
+| 8 | Mode: MIXING vs TECHNIQUE | AWR-040, AWR-041, AWR-042, AWR-043, AWR-044, AWR-045 |
+
+A trace is incomplete if an applicable layer has no trace event, even when the final result appears correct.
+
+Each emitted step has one AWR identifier only. When multiple AWR rules actually execute within one layer, record each actual rule execution in its own sequential step. Do not invent an AWR identifier to make a layer appear complete. The validation report must separately prove layer coverage and rule execution coverage.
+
+## 5. Layer behaviour and stop conditions
+
+### Layer 0 — Brand Gate
+
+- Accept only exact resolved brand `ELGON`.
+- Missing, empty, malformed, unknown, or non-Elgon brand returns UNKNOWN.
+- Record AWR-036 and the exact brand-gate reason.
+- Do not run shade parsing or any downstream layer after this gate fails.
+
+### Layer 1 — Parsing
+
+- Parse the printed Elgon shade code into depth/level, first reflection, and optional second reflection using only the verified Elgon format.
+- Preserve the original printed code and the order of its components.
+- The first reflection has precedence over the second reflection.
+- Never sort or normalize reflection order.
+- Distinct inputs such as `10.13` and `10.31` must remain distinct.
+- A code or component not established by the applicable official Elgon catalogue returns UNKNOWN; do not interpolate or borrow a mapping.
+
+### Layer 2 — Level
+
+- Compare current and target levels only after both values are valid under the applicable Elgon evidence.
+- If the target is higher/lighter than the current level, record the mandatory pre-lightening requirement.
+- Do not calculate a lift amount or imply that a colour deposit will lighten previously coloured hair.
+- Unknown or unsupported levels stop this layer with UNKNOWN.
+
+### Layer 3 — Reflection
+
+- Resolve reflection labels and their correction role only from the applicable Elgon catalogue.
+- A generic colour-theory relationship is not sufficient to infer an Elgon reflection code.
+- Unsupported or ambiguous reflection mapping returns UNKNOWN.
+
+### Layer 4 — Corrector Mixing
+
+- General colour theory may evaluate the supplied hue relationship:
+  - blue + yellow = green;
+  - red + yellow = orange;
+  - blue + red = violet;
+  - blue + yellow + red = neutral brown;
+  - blue opposes orange, green opposes red, and violet opposes yellow.
+- These are conceptual colour relationships, not product-specific recipes.
+- Do not infer an Elgon corrector SKU, shade code, amount, or compatibility from the colour relationship alone.
+
+### Layer 5 — Diagnosis Gate
+
+- No corrector recommendation is allowed unless `Unwanted_Reflection` is present and valid.
+- Missing or unknown diagnosis data returns UNKNOWN and records the stopping rule.
+- A generic target tone does not substitute for the observed unwanted reflection.
+
+### Layer 6 — Dose Gate
+
+- A corrector is an addition to `Base_Color`; it is not a replacement for the base colour.
+- A numeric dose may be surfaced only when an applicable official Elgon source explicitly supports the exact product line, market, revision, and use case.
+- If the exact Elgon percentage or dose is unavailable, return UNKNOWN. Never infer grams, percentages, ratios, or extrapolated quantities.
+- A percentage belonging to one product line must never be generalized to all Elgon lines.
+- A reference-only value must be labelled as such and must not be converted into an executable formula.
+
+### Layer 7 — Oxidant
+
+- Preserve the existing AWR-018 and AWR-017 behaviour exactly.
+- This skill does not alter their implementation, inputs, outputs, arithmetic, or tests.
+- The project-specific statement that a two-level difference maps to 20 Vol may be represented only where it is already established by the protected rule implementation and its governing evidence. Do not create a new calculation or broaden its applicability here.
+- Missing oxidant evidence remains UNKNOWN/BLOCKED.
+
+### Layer 8 — Mode
+
+- Distinguish `MIXING` from `TECHNIQUE` using AWR-040 through AWR-045 only.
+- Record the actual mode decision and the AWR rule that executed it.
+- Do not invent mode semantics or infer a mode from an incomplete input.
+- If the required mode evidence is unavailable, return UNKNOWN and record the stopping reason.
+
+## 6. Trace framing and serialization
+
+The CI trace output must have:
+- exactly one line containing `ENGINE_TRACE_OUTPUT_BEGIN`;
+- JSON only between the marker lines;
+- exactly one line containing `ENGINE_TRACE_OUTPUT_END`;
+- no prose, Markdown fences, summaries, debug logs, or other text inside the markers.
+
+The JSON must be the serialized runtime trace object/array produced during execution. It must not be reconstructed, edited, or manually completed by a test after the calculation.
+
+If any field is UNKNOWN, its trace detail must identify:
+- the UNKNOWN field;
+- the missing, invalid, ambiguous, or out-of-scope input/evidence;
+- the AWR rule that stopped that decision.
+
+## 7. Step 12 regression requirement
+
+The historical engine trace's step 12 must serialize with:
+
+```json
+{
+  "step": 12,
+  "rule": "AWR-019",
+  "detail": "..."
+}
+```
+
+This is an output-contract correction only. Do not change the calculation, rule behaviour, ordering, values, or ownership of AWR-019 to satisfy the assertion.
+
+The regression test must inspect the actual serialized runtime trace, not a separately authored expected trace object.
+
+## 8. Mandatory pre-CI validation
+
+Before opening or updating a PR, validate the runtime-generated trace against all of these conditions:
+
+1. Every step has exactly the three required keys.
+2. Every `rule` matches `AWR-[0-9]{3}`.
+3. Step numbers start at 1 and are contiguous with no gaps or duplicates.
+4. Every applicable layer is represented, including an explicit UNKNOWN/BLOCKED event when a gate prevents downstream execution.
+5. Each recorded step corresponds to an actual rule execution or actual stopping decision; no synthetic padding.
+6. No step is manually added after calculation.
+7. Step 12 includes `"rule": "AWR-019"` in the actual serialized engine trace.
+8. The markers frame JSON only and occur exactly once each.
+9. The trace and calculation result originate from the same execution.
+10. `APPROVED_FOR_FORMULA_EXECUTION` remains false.
+
+If the layer-coverage and step-count requirements cannot both be satisfied without inventing events, stop and report the contract conflict. Do not weaken the three-key schema or fabricate a rule.
+
+## 9. Protected rules and prohibited changes
+
+This skill does not authorize changes to:
+- AWR-001;
+- AWR-013;
+- AWR-016;
+- AWR-017;
+- AWR-018;
+- AWR-019;
+- any successful calculation already present in the established baseline.
+
+AWR-019 may be represented in the trace output regression only; its calculation and implementation remain untouched.
+
+Never:
+- write a trace manually after calculation;
+- emit a step without a real AWR identifier;
+- omit an UNKNOWN event to hide missing evidence;
+- change protected rule calculations to make a trace assertion pass;
+- enable formula generation or chemical execution;
+- use non-Elgon brand tables or infer an unsupported Elgon code.
+
+## 10. Required tests
+
+Add or maintain tests proving:
+- exact three-key shape for every trace step;
+- valid AWR identifier for every step;
+- contiguous sequence numbering;
+- correct layer coverage and no fabricated downstream events after a failed gate;
+- Elgon-only brand gate and UNKNOWN for every other/missing brand;
+- ordered reflection parsing and distinction between `10.13` and `10.31`;
+- unknown manufacturer codes remain UNKNOWN;
+- diagnosis gate blocks corrector selection without `Unwanted_Reflection`;
+- dose gate returns UNKNOWN without an exact applicable Elgon source;
+- product-line-specific percentages cannot leak to another line;
+- mode trace identifies the executed AWR rule;
+- step 12 serializes with AWR-019 without changing calculation output;
+- marker framing contains JSON only;
+- formula execution authorization remains false.
+
+Use deterministic synthetic fixtures. Do not use customer or salon records.
+
+## 11. Required PR evidence
+
+A trace implementation PR must report:
+- exact base and head SHA;
+- changed files and protected-file review;
+- test commands and exit statuses;
+- CI run URL and final conclusion for the exact head SHA;
+- raw trace content copied exactly from the CI log between the markers;
+- trace validation results for all ten pre-CI conditions;
+- any UNKNOWN/BLOCKED evidence gaps;
+- explicit confirmation that no protected calculation or execution authorization changed.
+
+A green CI run does not authorize merge, deployment, formula execution, or chemical application.
