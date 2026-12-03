@@ -12,8 +12,8 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
     expect(smoke).toMatchObject({ rule: "AWR-160", status: "BLOCKED_UNKNOWN" });
     expect(smoke?.detail).toContain("4.1");
     expect(smoke?.detail).toContain("غير موثق");
-    expect(result.approvedForFormulaExecution).toBe(false);
-    expect(reel1?.executionAuthorized).toBe(false);
+    expect(smoke?.status).not.toBe("WARNING");
+    expect(result.executionAuthorized).toBe(false);
   });
 
   it("verifies 4.3 + 4.0 separately while blocking ratio and GOLDEN correction", () => {
@@ -34,12 +34,15 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
       { rule: "AWR-164", status: "BLOCKED_UNKNOWN" },
     ]);
     expect(reel1?.decisions[1]?.detail).toContain("4.3");
-    expect(result.decisions[1]?.detail).toContain("4.0");
+    expect(reel1?.decisions[1]?.detail).toContain("4.0");
     expect(reel1?.decisions[2]?.detail).toContain("النسبة غير محسوبة");
     expect(reel1?.decisions[3]?.detail).toContain("GOLDEN");
-    expect(result.decisions[3]?.detail).not.toContain("VIOLET");
-    expect(result.executionAuthorized).toBe(false);
-    expect(trace?.slice(-5).map(({ rule }) => rule)).toEqual(["AWR-160", "AWR-161", "AWR-162", "AWR-163", "AWR-164"]);
+    expect(reel1?.decisions[3]?.detail).not.toContain("VIOLET");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(reel1?.executionAuthorized).toBe(false);
+    expect(trace?.slice(-5).map(({ rule }) => rule)).toEqual([
+      "AWR-160", "AWR-161", "AWR-162", "AWR-163", "AWR-164",
+    ]);
     console.log("REEL1_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace?.slice(-5)));
     console.log("REEL1_TRACE_OUTPUT_END");
