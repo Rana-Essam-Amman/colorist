@@ -179,6 +179,7 @@ describe("experimental formula engine", () => {
     if (numericTarget.status !== "KNOWN") throw new Error("Expected source-listed Elgon shade 9.1");
     const numericCaseResult = evaluateExperimentalFormula({
       naturalLevel: "5",
+      // Synthetic deterministic fixture only; not a user hair measurement.
       whiteHairPercentage: 0,
       desiredLevel: "9",
       tone: "9.1",
@@ -195,7 +196,7 @@ describe("experimental formula engine", () => {
         selectedCorrectorHue: "VIOLET",
         correctorAmountGrams: 3,
         rinseHairState: "WET",
-        rinseOxidantPercent: 2,
+        rinseOxidantPercent: 1.5,
         rinseDurationMinutes: 15,
       },
     });
