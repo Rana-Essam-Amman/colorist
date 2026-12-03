@@ -2,12 +2,10 @@ export type SafetyHairCondition = "HEALTHY" | "WEAK" | "BURNED" | "PREVIOUSLY_LI
 export type SafetyMoisture = "DRY" | "NORMAL" | "HEALTHY";
 export type SafetyHue = "ORANGE" | "YELLOW" | "YELLOW_ORANGE" | "RED" | "GREEN";
 export type SafetyCorrector = "BLUE" | "VIOLET" | "GREEN" | "RED";
-export interface VerifiedElgonInterval { minimumDays: number; sourceId: string; status: "DUAL_SOURCE_VERIFIED" | "UNKNOWN"; }
 export interface VerifiedElgonMaximumDeveloper { maximumVol: 5 | 10 | 20 | 25 | 30 | 35 | 40; sourceId: string; status: "DUAL_SOURCE_VERIFIED"; }
 export interface SafetyBoundaryInput {
   selectedDeveloperVol?: 5 | 10 | 20 | 25 | 30 | 35 | 40; hairCondition?: SafetyHairCondition;
-  maximumDeveloper?: VerifiedElgonMaximumDeveloper; lastColorDate?: string; assessmentDate?: string;
-  officialColorInterval?: VerifiedElgonInterval; moisture?: SafetyMoisture;
+  lastColorDate?: string; assessmentDate?: string; moisture?: SafetyMoisture;
   unwantedHue?: SafetyHue; selectedCorrector?: SafetyCorrector;
 }
 export type SafetyDecisionStatus = "ALLOWED_SCREEN_ONLY" | "REJECTED" | "BLOCKED_UNKNOWN" | "BLOCKED_TREATMENT_REQUIRED";
@@ -17,6 +15,9 @@ export interface SafetyBoundaryResult {
   trace: Array<{ rule: SafetyRuleDecision["rule"]; detail: string }>; executionAuthorized: false;
 }
 const opposite: Record<SafetyHue, SafetyCorrector> = { ORANGE: "BLUE", YELLOW: "VIOLET", RED: "GREEN", GREEN: "RED", YELLOW_ORANGE: "BLUE" };
+// No dual-source Elgon maximum for compromised hair or re-colour interval exists in the repository.
+const ELGON_COMPROMISED_HAIR_MAXIMUM_VERIFIED = false;
+const ELGON_RECOLOUR_INTERVAL_VERIFIED = false;
 function dateValue(value?: string): number | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const result = Date.parse(`${value}T00:00:00.000Z`);
@@ -31,28 +32,19 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}): Safet
     d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: قوة الأوكسي أو حالة الشعر مفقودة؛ حد Elgon غير معروف." };
   else if (input.selectedDeveloperVol === 40 && weak)
     d = { rule: "AWR-060", status: "REJECTED", detail: "AWR-060 REJECTED: 40 Vol ممنوع على الشعر الضعيف أو المحروق أو المفتّح سابقاً." };
-  else if (weak && !input.maximumDeveloper)
-    d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: الحد الأقصى للشعر الضعيف غير مثبت ببروتوكول Elgon رسمي موثق." };
-  else if (input.selectedDeveloperVol === 40 && !input.maximumDeveloper)
-    d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: لا يوجد بروتوكول Elgon رسمي موثق يثبت أهلية 40 Vol." };
-  else if (input.maximumDeveloper && (input.maximumDeveloper.status !== "DUAL_SOURCE_VERIFIED" || !input.maximumDeveloper.sourceId.trim()))
-    d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: دليل الحد الأقصى غير موثق ثنائياً أو بلا مصدر Elgon محدد." };
-  else if (input.maximumDeveloper && input.selectedDeveloperVol > input.maximumDeveloper.maximumVol)
-    d = { rule: "AWR-060", status: "REJECTED", detail: "AWR-060 REJECTED: قوة الأوكسي تتجاوز الحد الأقصى الموثق لبروتوكول Elgon." };
+  else if (weak && !ELGON_COMPROMISED_HAIR_MAXIMUM_VERIFIED)
+    d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: الحد الأقصى للشعر الضعيف غير مثبت بكتالوج/بروتوكول Elgon رسمي في المستودع." };
+  else if (input.selectedDeveloperVol === 40)
+    d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: لا يوجد بروتوكول Elgon رسمي موثق في المستودع يثبت أهلية 40 Vol لهذه الحالة." };
   else d = { rule: "AWR-060", status: "ALLOWED_SCREEN_ONLY", detail: "AWR-060: لم يُطلب 40 Vol على شعر ضعيف؛ فحص حاجز فقط." };
   decisions.push(d);
 
   const last = dateValue(input.lastColorDate), today = dateValue(input.assessmentDate);
   if (last === undefined) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ آخر صبغة مفقود أو غير صالح؛ تُرفض الخلطة." };
   else if (today === undefined || today < last) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ التقييم مفقود أو غير صالح؛ لا يمكن حساب الفاصل." };
-  else if (!input.officialColorInterval || input.officialColorInterval.status !== "DUAL_SOURCE_VERIFIED" || !input.officialColorInterval.sourceId.trim() ||
-    !Number.isInteger(input.officialColorInterval.minimumDays) || input.officialColorInterval.minimumDays < 0) {
+  else if (!ELGON_RECOLOUR_INTERVAL_VERIFIED) {
     const days = Math.floor((today - last) / 86400000);
-    d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: `AWR-061 BLOCKED/UNKNOWN: مضى ${days} يوم، لكن بروتوكول Elgon الرسمي للفاصل غير موجود/غير موثق؛ لا يُخترع حد أدنى وتُرفض الخلطة.` };
-  } else {
-    const days = Math.floor((today - last) / 86400000), tooSoon = days < input.officialColorInterval.minimumDays;
-    d = { rule: "AWR-061", status: tooSoon ? "REJECTED" : "ALLOWED_SCREEN_ONLY",
-      detail: tooSoon ? `AWR-061 REJECTED: ${days} يوم أقل من الحد الموثق في ${input.officialColorInterval.sourceId}.` : `AWR-061: ${days} يوم يحقق الحد الموثق؛ فحص حاجز فقط.` };
+    d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: `AWR-061 BLOCKED/UNKNOWN: مضى ${days} يوم منذ آخر صبغة، لكن بروتوكول Elgon الرسمي للفاصل غير موجود في المستودع؛ لا يُخترع حد أدنى وتُرفض الخلطة.` };
   }
   decisions.push(d);
 
