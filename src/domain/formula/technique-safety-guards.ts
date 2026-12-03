@@ -26,28 +26,23 @@ function parseCurrentHairCode(code: string): { level: number; reflection: number
 }
 
 function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
-  if (input.currentHairCode !== undefined) {
-    const parsed = parseCurrentHairCode(input.currentHairCode);
-    if (!parsed) return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: كود الشعر الرقمي غير صالح أو غير موثق." };
-    if (parsed.level < 8) {
-      return {
-        rule: "AWR-140",
-        status: "NOT_APPLICABLE",
-        detail: `AWR-140 NOT_APPLICABLE: مستوى الشعر ${parsed.level} من الكود ${input.currentHairCode} أقل من 8؛ Base Builder مكتمل كمعلومة فقط ولا يغيّر نطاق القاعدة.`,
-      };
-    }
+  if (input.currentHairCode === undefined)
+    return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: كود مستوى الشعر الرقمي مفقود." };
+  const parsed = parseCurrentHairCode(input.currentHairCode);
+  if (!parsed) return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: كود الشعر الرقمي غير صالح أو غير موثق." };
+  if (parsed.level < 8) {
+    return {
+      rule: "AWR-140",
+      status: "NOT_APPLICABLE",
+      detail: `AWR-140 NOT_APPLICABLE: مستوى الشعر ${parsed.level} من الكود ${input.currentHairCode} أقل من 8؛ Base Builder مكتمل كمعلومة فقط ولا يغيّر نطاق القاعدة.`,
+    };
   }
-  const { currentHairLevel: level, currentHairHue: hue, targetFinish: finish } = input;
-  if (level === undefined || !Number.isInteger(level) || level < 1 || level > 10 ||
-    !["YELLOW", "OTHER"].includes(hue ?? "") || !["SILVER", "PEARL", "LILAC", "OTHER"].includes(finish ?? ""))
-    return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: مستوى الشعر أو الانعكاس أو الهدف غير مكتمل." };
-  if (level < 8 || hue !== "YELLOW" || !["SILVER", "PEARL", "LILAC"].includes(finish ?? ""))
-    return { rule: "AWR-140", status: "NOT_APPLICABLE", detail: "AWR-140: شرط الأصفر مستوى 8+ مع هدف فضي/لؤلؤي/ليلكي غير متحقق." };
-  return input.baseBuilderCompleted === true
-    ? { rule: "AWR-140", status: "ALLOWED_SCREEN_ONLY", detail: "AWR-140: تم تسجيل Base Builder قبل اللون النهائي؛ فحص تسلسل فقط." }
-    : { rule: "AWR-140", status: "BLOCKED", detail: "AWR-140 BLOCKED: يجب تنفيذ Base Builder قبل اللون النهائي." };
+  return {
+    rule: "AWR-140",
+    status: "BLOCKED_UNKNOWN",
+    detail: "AWR-140 BLOCKED/UNKNOWN: مستوى الشعر 8+؛ كود الهدف الرقمي وحده لا يثبت فئة النهاية المطلوبة للقاعدة، ولا يجوز استنتاجها من أسماء الألوان.",
+  };
 }
-
 function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const code = input.unwantedReflectionCode?.trim();
   const match = code ? /^\.([0-9])$/.exec(code) : null;
@@ -75,23 +70,10 @@ function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecis
 }
 
 function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
-  if (input.unwantedReflectionCode !== undefined) return numericReflectionCorrector(input);
-  const hue = input.unwantedHue;
-  if (!["RED", "ORANGE", "OTHER"].includes(hue ?? "")) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود أو غير صالح." };
-  if (hue === "OTHER") return { rule: "AWR-141", status: "NOT_APPLICABLE", detail: "AWR-141: لا يوجد أحمر أو برتقالي مزعج محدد." };
-  const expected = hue === "RED" ? resolveAwr023Corrector("RED") : resolveAwr023Corrector("ORANGE");
-  if (!["FINGER_JOINT_OR_LESS", "ABOVE_FINGER_JOINT"].includes(input.darkCorrectorAmount ?? ""))
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: حد الكمية مفقود أو غير صالح؛ المصحح المقابل حسب AWR-023 هو ${expected}.` };
-  if (input.darkCorrectorAmount === "ABOVE_FINGER_JOINT")
-    return { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: الكمية أكبر من عقلة إصبع؛ الحد الأقصى عقلة إصبع فقط. المصحح المقابل حسب AWR-023 هو ${expected}.` };
-  if (!input.selectedCorrectorHue)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: لون المصحح غير محدد؛ المقابل حسب AWR-023 هو ${expected}.` };
-  const wrong = input.selectedCorrectorHue !== expected;
-  return wrong
-    ? { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: المصحح لا يطابق AWR-023؛ المقابل الصحيح ${expected}، والحد الأقصى عقلة إصبع.` }
-    : { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-141: ${expected} حسب AWR-023 وبحد أقصى عقلة إصبع؛ لا تُحوّل إلى وزن أو جرعة.` };
+  if (input.unwantedReflectionCode === undefined)
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: رقم الانعكاس الرقمي غير المرغوب مفقود." };
+  return numericReflectionCorrector(input);
 }
-
 function twoStageLift(input: TechniqueSafetyInput, desiredLevel?: string): TechniqueDecision {
   const match = desiredLevel ? /^\s*(\d+(?:\.\d+)?)\s*$/.exec(desiredLevel) : null;
   if (!match) return { rule: "AWR-142", status: "BLOCKED_UNKNOWN", detail: "AWR-142 BLOCKED/UNKNOWN: مستوى الهدف غير صالح أو مفقود." };
