@@ -134,6 +134,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[5]?.detail).toBe("كمية المصحح = 3-4غ.");
     expect(trace?.[7]?.detail).toContain("UNKNOWN");
     expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
+    expect(JSON.stringify(trace)).toContain('"step":12,"rule":"AWR-019"');
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
