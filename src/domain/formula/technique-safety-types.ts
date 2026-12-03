@@ -1,5 +1,3 @@
-export type TechniqueFinish = "SILVER" | "PEARL" | "LILAC" | "OTHER";
-export type TechniqueHue = "RED" | "ORANGE" | "OTHER";
 export type TechniqueCorrectorHue = "BLUE" | "GREEN" | "VIOLET" | "OTHER";
 export type TechniqueDecisionStatus =
   | "ALLOWED_SCREEN_ONLY" | "BLOCKED_UNKNOWN" | "BLOCKED" | "REJECTED"
@@ -17,13 +15,8 @@ export interface TechniqueSafetyInput {
   unwantedReflectionCode?: string;
   /** Educational AWR-141 screening quantity supplied explicitly in grams. */
   correctorAmountGrams?: number;
-  currentHairLevel?: number;
-  currentHairHue?: "YELLOW" | "OTHER";
-  targetFinish?: TechniqueFinish;
   baseBuilderCompleted?: boolean;
-  unwantedHue?: TechniqueHue;
   selectedCorrectorHue?: TechniqueCorrectorHue;
-  darkCorrectorAmount?: "FINGER_JOINT_OR_LESS" | "ABOVE_FINGER_JOINT";
   liftAndToneOrder?: readonly ("LIFT" | "TONER")[];
   rinseHairState?: "WET" | "DRY";
   rinseOxidantPercent?: number;
