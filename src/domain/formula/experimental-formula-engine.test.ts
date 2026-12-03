@@ -152,7 +152,7 @@ describe("experimental formula engine", () => {
       [15, "AWR-050"],
       [16, "AWR-051"],
       [17, "AWR-053"], [18, "AWR-060"], [19, "AWR-061"], [20, "AWR-062"], [21, "AWR-063"],
-      [22, "AWR-140"], [23, "AWR-141"], [24, "AWR-142"], [25, "AWR-143"],
+      [22, "AWR-140"], [23, "AWR-063"], [24, "AWR-142"], [25, "AWR-143"],
       [26, "AWR-150"], [27, "AWR-151"], [28, "AWR-152"], [29, "AWR-153"],
     ]);
     expect(trace?.[2]?.detail).toContain("تصنيف الدرجة = FASHION");
@@ -171,7 +171,7 @@ describe("experimental formula engine", () => {
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
     expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
-    expect(trace?.slice(21, 25).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(trace?.slice(21, 25).map((step) => step.rule)).toEqual(["AWR-140", "AWR-063", "AWR-142", "AWR-143"]);
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
