@@ -9,7 +9,8 @@ import { analyzeGeneralColorUnderstanding } from "./general-color-understanding"
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
 import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
 import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
-import { evaluateTechniqueSafety, type TechniqueSafetyInput, type TechniqueSafetyResult } from "./technique-safety-guards";
+import { evaluateTechniqueSafety } from "./technique-safety-guards";
+import type { TechniqueSafetyInput, TechniqueSafetyResult } from "./technique-safety-types";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
