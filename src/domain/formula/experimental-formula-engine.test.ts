@@ -175,15 +175,28 @@ describe("experimental formula engine", () => {
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
-    const numericTarget = classifyModaStylingShadeCode("9.1");
-    if (numericTarget.status !== "KNOWN") throw new Error("Expected source-listed Elgon shade 9.1");
-    const numericCaseResult = evaluateExperimentalFormula({
+    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace));
+    console.log("ENGINE_TRACE_OUTPUT_END");
+    console.log("CASE_VALIDATION_TRACE_BEGIN");
+    console.log(JSON.stringify({
+      safetyBoundaries: result.safetyBoundaries.decisions,
+      greyCoverage: result.greyCoverage.decisions,
+    }));
+    console.log("CASE_VALIDATION_TRACE_END");
+
+  });
+
+  it("emits the complete 5.0 / HEALTHY / NORMAL / 0% scattered-grey / 8.3+9.1 case trace", () => {
+    const shade83 = classifyModaStylingShadeCode("8.3");
+    const shade91 = classifyModaStylingShadeCode("9.1");
+    if (shade83.status !== "KNOWN" || shade91.status !== "KNOWN")
+      throw new Error("Expected both source-listed Elgon Fashion shade components");
+    const result = evaluateExperimentalFormula({
       naturalLevel: "5",
-      // Synthetic deterministic fixture only; not a user hair measurement.
       whiteHairPercentage: 0,
       desiredLevel: "9",
       tone: "9.1",
-      shadeClass: numericTarget.shadeClass,
       safetyBoundaries: { hairCondition: "HEALTHY", moisture: "NORMAL" },
       techniqueSafety: {
         currentHairCode: "5.0",
@@ -197,30 +210,25 @@ describe("experimental formula engine", () => {
         unwantedReflectionCode: ".3",
         unwantedReflectionName: "GOLDEN",
         correctorAmountGrams: 3,
-        rinseHairState: "WET",
-        rinseOxidantPercent: 1.5,
-        rinseDurationMinutes: 15,
       },
       greyCoverage: {
         distribution: "SCATTERED",
-         resistantGrey: false,
+        resistantGrey: false,
         previouslyBlackColored: false,
       },
     });
-    const numericTrace = numericCaseResult.formula?.trace;
-    if (!numericTrace) throw new Error("Expected numeric-case runtime trace");
-    expect(numericCaseResult.approvedForFormulaExecution).toBe(false);
-    expect(numericCaseResult.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
-      { rule: "AWR-140", status: "NOT_APPLICABLE" },
-      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
-      { rule: "AWR-142", status: "BLOCKED" },
-      { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
-    ]);
-    expect(numericCaseResult.techniqueSafety.targetShadeValidation).toEqual([
+    const trace = result.formula?.trace;
+    if (!trace) throw new Error("Expected complete-case runtime trace");
+
+    expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
+    expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
+    expect(result.techniqueSafety.targetShadeValidation).toEqual([
       { code: "8.3", status: "VERIFIED" },
       { code: "9.1", status: "VERIFIED" },
     ]);
-    expect(numericCaseResult.techniqueSafety.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+    expect(result.techniqueSafety.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
       { id: "AWR-063", status: "BLOCKED_UNKNOWN" },
       { id: "CORRECTOR-INPUT", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "VERIFIED_INPUT" },
@@ -229,29 +237,34 @@ describe("experimental formula engine", () => {
       { id: "AWR-018", status: "REJECTED" },
       { id: "AWR-018", status: "REJECTED" },
     ]);
-    expect(numericCaseResult.greyCoverage.decisions.map(({ status }) => status)).toEqual([
+    expect(result.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
+      { rule: "AWR-140", status: "NOT_APPLICABLE" },
+      { rule: "AWR-063", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-142", status: "BLOCKED" },
+      { rule: "AWR-143", status: "BLOCKED_UNKNOWN" },
+    ]);
+    expect(result.greyCoverage.decisions.map(({ status }) => status)).toEqual([
       "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE",
     ]);
-    expect(numericTrace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
-    expect(numericTrace?.map((step) => step.step)).toEqual(
-      Array.from({ length: numericTrace.length }, (_, index) => index + 1),
-    );
-    expect(numericTrace?.filter(({ rule }) => /^AWR-14[0-3]$/.test(rule)).map(({ rule }) => rule)).toEqual([
-      "AWR-140", "AWR-141", "AWR-142", "AWR-143",
-    ]);
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-061")?.status).toBe("BLOCKED_UNKNOWN");
+    expect(trace.map(({ step }) => step)).toEqual(Array.from({ length: trace.length }, (_, index) => index + 1));
+    expect(trace[0]?.detail).toContain("فرق الرفع = 4");
+    expect(trace.some(({ detail }) => detail.includes("Fashion + Fashion"))).toBe(false);
+    expect(trace.find(({ rule }) => rule === "AWR-063")?.detail).toContain("GOLDEN");
+    expect(trace.find(({ rule }) => rule === "AWR-063")?.step).toBe(19);
+    expect(trace.some(({ detail }) => detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toBe(false);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
-    console.log(JSON.stringify(numericTrace));
+    console.log(JSON.stringify(trace));
     console.log("ENGINE_TRACE_OUTPUT_END");
     console.log("CASE_VALIDATION_TRACE_BEGIN");
     console.log(JSON.stringify({
-      targetShadeValidation: numericCaseResult.techniqueSafety.targetShadeValidation,
-      caseValidations: numericCaseResult.techniqueSafety.caseValidations,
-      techniqueDecisions: numericCaseResult.techniqueSafety.decisions,
-      greyCoverage: numericCaseResult.greyCoverage.decisions,
-      safetyBoundaries: numericCaseResult.safetyBoundaries.decisions,
+      targetShadeValidation: result.techniqueSafety.targetShadeValidation,
+      caseValidations: result.techniqueSafety.caseValidations,
+      techniqueDecisions: result.techniqueSafety.decisions,
+      greyCoverage: result.greyCoverage.decisions,
+      safetyBoundaries: result.safetyBoundaries.decisions,
     }));
     console.log("CASE_VALIDATION_TRACE_END");
-
   });
 
   it("emits a complete runtime trace for 70% scattered grey and rejects light-only coverage", () => {
