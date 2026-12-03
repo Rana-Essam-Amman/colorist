@@ -44,6 +44,7 @@ describe("general educational technique safety rules", () => {
     const missing = evaluateTechniqueSafety({}, "9");
     expect(missing.decisions[2]?.status).toBe("BLOCKED");
     expect(evaluateTechniqueSafety({}, "8").decisions[2]?.status).toBe("NOT_APPLICABLE");
+    expect(evaluateTechniqueSafety({}, "9invalid").decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
   });
 
   it("warns for dry hair or a rinse longer than 20 minutes and validates the stated range", () => {
