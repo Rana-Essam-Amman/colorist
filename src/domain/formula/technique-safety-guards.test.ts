@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { evaluateTechniqueSafety } from "./technique-safety-guards";
+
+describe("general educational technique safety rules", () => {
+  it("blocks silver, pearl, or lilac finishing on yellow level 8+ until Base Builder is recorded", () => {
+    const blocked = evaluateTechniqueSafety({
+      currentHairLevel: 8, currentHairHue: "YELLOW", targetFinish: "SILVER",
+      baseBuilderCompleted: false,
+    }, "7");
+    expect(blocked.decisions[0]).toMatchObject({ rule: "AWR-140", status: "BLOCKED" });
+    const completed = evaluateTechniqueSafety({
+      currentHairLevel: 9, currentHairHue: "YELLOW", targetFinish: "LILAC",
+      baseBuilderCompleted: true,
+    }, "7");
+    expect(completed.decisions[0]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(evaluateTechniqueSafety({ currentHairLevel: 7, currentHairHue: "YELLOW", targetFinish: "PEARL" }, "7")
+      .decisions[0]?.status).toBe("NOT_APPLICABLE");
+  });
+
+  it("limits the dark corrector to one finger joint and uses only AWR-023 hue cancellation", () => {
+    const accepted = evaluateTechniqueSafety({
+      unwantedHue: "RED", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "FINGER_JOINT_OR_LESS",
+    }, "7");
+    expect(accepted.decisions[1]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    const wrong = evaluateTechniqueSafety({
+      unwantedHue: "ORANGE", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "FINGER_JOINT_OR_LESS",
+    }, "7");
+    expect(wrong.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
+    const excess = evaluateTechniqueSafety({
+      unwantedHue: "RED", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
+    }, "7");
+    expect(excess.decisions[1]?.status).toBe("REJECTED");
+    const excessWithoutHue = evaluateTechniqueSafety({
+      unwantedHue: "ORANGE", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
+    }, "7");
+    expect(excessWithoutHue.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
+    const missingAmount = evaluateTechniqueSafety({ unwantedHue: "RED", selectedCorrectorHue: "GREEN" }, "7");
+    expect(missingAmount.decisions[1]).toMatchObject({ status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: "GREEN" });
+  });
+
+  it("requires a separate lift stage followed by toner for target levels 9–10", () => {
+    const valid = evaluateTechniqueSafety({ liftAndToneOrder: ["LIFT", "TONER"] }, "9");
+    expect(valid.decisions[2]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    const wrongOrder = evaluateTechniqueSafety({ liftAndToneOrder: ["TONER", "LIFT"] }, "10");
+    expect(wrongOrder.decisions[2]?.status).toBe("BLOCKED");
+    const missing = evaluateTechniqueSafety({}, "9");
+    expect(missing.decisions[2]?.status).toBe("BLOCKED");
+    expect(evaluateTechniqueSafety({}, "8").decisions[2]?.status).toBe("NOT_APPLICABLE");
+    expect(evaluateTechniqueSafety({}, "9invalid").decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
+  });
+
+  it("warns for dry hair or a rinse longer than 20 minutes and validates the stated range", () => {
+    const valid = evaluateTechniqueSafety({
+      rinseHairState: "WET", rinseOxidantPercent: 2, rinseDurationMinutes: 15,
+    }, "7");
+    expect(valid.decisions[3]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    const dry = evaluateTechniqueSafety({
+      rinseHairState: "DRY", rinseOxidantPercent: 2, rinseDurationMinutes: 15,
+    }, "7");
+    expect(dry.decisions[3]?.status).toBe("WARNING");
+    const dryWithMissingRinseData = evaluateTechniqueSafety({ rinseHairState: "DRY" }, "7");
+    expect(dryWithMissingRinseData.decisions[3]?.status).toBe("WARNING");
+    const long = evaluateTechniqueSafety({
+      rinseHairState: "WET", rinseOxidantPercent: 3, rinseDurationMinutes: 21,
+    }, "7");
+    expect(long.decisions[3]?.status).toBe("WARNING");
+    const unsupported = evaluateTechniqueSafety({
+      rinseHairState: "WET", rinseOxidantPercent: 4, rinseDurationMinutes: 15,
+    }, "7");
+    expect(unsupported.decisions[3]?.status).toBe("BLOCKED_UNKNOWN");
+  });
+
+  it("emits four ordered, non-executable AWR trace decisions", () => {
+    const result = evaluateTechniqueSafety({}, "9");
+    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(result.trace.every((step) => Object.keys(step).sort().join(",") === "detail,rule")).toBe(true);
+    expect(result.executionAuthorized).toBe(false);
+  });
+});

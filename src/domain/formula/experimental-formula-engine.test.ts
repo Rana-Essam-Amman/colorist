@@ -121,9 +121,9 @@ describe("experimental formula engine", () => {
 
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(trace).toHaveLength(21);
+    expect(trace).toHaveLength(25);
     expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
-    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 21 }, (_, index) => index + 1));
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 25 }, (_, index) => index + 1));
     expect(trace?.every((step) => /^AWR-\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
@@ -143,6 +143,7 @@ describe("experimental formula engine", () => {
       [15, "AWR-050"],
       [16, "AWR-051"],
       [17, "AWR-053"], [18, "AWR-060"], [19, "AWR-061"], [20, "AWR-062"], [21, "AWR-063"],
+      [22, "AWR-140"], [23, "AWR-141"], [24, "AWR-142"], [25, "AWR-143"],
     ]);
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
@@ -152,8 +153,9 @@ describe("experimental formula engine", () => {
     expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
     expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
-    expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
+    expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
+    expect(trace?.slice(21).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
