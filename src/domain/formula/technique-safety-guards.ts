@@ -8,7 +8,7 @@ function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
   if (level === undefined || !Number.isInteger(level) || level < 1 || level > 10 ||
     !["YELLOW", "OTHER"].includes(hue ?? "") || !["SILVER", "PEARL", "LILAC", "OTHER"].includes(finish ?? ""))
     return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: مستوى الشعر أو الانعكاس أو الهدف غير مكتمل." };
-  if (level < 8 || hue !== "YELLOW" || !["SILVER", "PEARL", "LILAC"].includes(finish))
+  if (level < 8 || hue !== "YELLOW" || !["SILVER", "PEARL", "LILAC"].includes(finish ?? ""))
     return { rule: "AWR-140", status: "NOT_APPLICABLE", detail: "AWR-140: شرط الأصفر مستوى 8+ مع هدف فضي/لؤلؤي/ليلكي غير متحقق." };
   return input.baseBuilderCompleted === true
     ? { rule: "AWR-140", status: "ALLOWED_SCREEN_ONLY", detail: "AWR-140: تم تسجيل Base Builder قبل اللون النهائي؛ فحص تسلسل فقط." }
