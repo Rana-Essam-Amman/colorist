@@ -9,12 +9,14 @@ describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
       { rule: "AWR-170", status: "VERIFIED_INPUT" },
       { rule: "AWR-170", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-171", status: "VERIFIED_INPUT" },
+      { rule: "AWR-171", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-172", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-173", status: "BLOCKED_UNKNOWN" },
     ]);
     expect(reel2.decisions[2]?.detail).toContain("نحاسي 1غ مدخل");
     expect(reel2.decisions[2]?.detail).toContain("كود Elgon للنحاسي");
-    expect(reel2.decisions[3]?.detail).toContain("معادلة توازن");
+    expect(reel2.decisions[3]?.detail).toContain("كود Elgon للنحاسي غير محدد");
+    expect(reel2.decisions[4]?.detail).toContain("معادلة توازن");
     expect(reel2.executionAuthorized).toBe(false);
   });
 
@@ -24,7 +26,8 @@ describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
     expect(reel2.decisions[1]?.detail).toContain("سجل التصنيف الجزئي");
     expect(reel2.decisions[2]).toMatchObject({ rule: "AWR-171", status: "WARNING" });
     expect(reel2.decisions[2]?.detail).toContain("3غ نحاسي فوق حد الريل 1–2غ");
-    expect(reel2.decisions[3]).toMatchObject({ rule: "AWR-172", status: "BLOCKED_UNKNOWN" });
+    expect(reel2.decisions[3]).toMatchObject({ rule: "AWR-171", status: "BLOCKED_UNKNOWN" });
+    expect(reel2.decisions[4]).toMatchObject({ rule: "AWR-172", status: "BLOCKED_UNKNOWN" });
     expect(reel2.executionAuthorized).toBe(false);
   });
 
@@ -39,8 +42,8 @@ describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
     const manualOxidant = evaluateReel2Technique({
       targetShadeCode: "10.11", copperGrams: 1, manualOxidant: "20 Vol",
     });
-    expect(manualOxidant.decisions[4]).toMatchObject({ rule: "AWR-173", status: "VERIFIED_INPUT" });
-    expect(manualOxidant.decisions[4]?.detail).toContain("مدخل يدوي فقط");
+    expect(manualOxidant.decisions[5]).toMatchObject({ rule: "AWR-173", status: "VERIFIED_INPUT" });
+    expect(manualOxidant.decisions[5]?.detail).toContain("مدخل يدوي فقط");
     expect(manualOxidant.executionAuthorized).toBe(false);
     console.log("REEL2_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
