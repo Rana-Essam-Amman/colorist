@@ -221,6 +221,7 @@ describe("experimental formula engine", () => {
       { code: "9.1", status: "VERIFIED" },
     ]);
     expect(numericCaseResult.techniqueSafety.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "AWR-063", status: "BLOCKED_UNKNOWN" },
       { id: "CORRECTOR-INPUT", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "VERIFIED_INPUT" },
