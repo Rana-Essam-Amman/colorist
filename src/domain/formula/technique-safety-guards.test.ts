@@ -35,32 +35,29 @@ describe("general educational technique safety rules", () => {
     ]);
   });
 
-  it("accepts 3g for numeric reflection .3 through AWR-023 and rejects 5g above the 4g ceiling", () => {
+  it("keeps .3/GOLDEN distinct and blocks undocumented correction", () => {
     const accepted = evaluateTechniqueSafety({
       unwantedReflectionCode: ".3",
-      selectedCorrectorHue: "VIOLET",
+      unwantedReflectionName: "GOLDEN",
       correctorAmountGrams: 3,
     }, "8");
-    expect(accepted.decisions[1]).toMatchObject({ rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" });
-    expect(accepted.decisions[1]?.detail).toContain("3غ");
-    expect(accepted.decisions[1]?.detail).toContain("4غ");
+    expect(accepted.decisions[1]).toMatchObject({ rule: "AWR-141", status: "BLOCKED_UNKNOWN" });
+    expect(accepted.decisions[1]?.detail).toContain("GOLDEN");
+    expect(accepted.decisions[1]?.detail).not.toContain("VIOLET");
 
     const boundary = evaluateTechniqueSafety({
       unwantedReflectionCode: ".3",
-      selectedCorrectorHue: "VIOLET",
+      unwantedReflectionName: "GOLDEN",
       correctorAmountGrams: 4,
     }, "8");
-    expect(boundary.decisions[1]?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(boundary.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
 
     const rejected = evaluateTechniqueSafety({
       unwantedReflectionCode: ".3",
-      selectedCorrectorHue: "VIOLET",
+      unwantedReflectionName: "GOLDEN",
       correctorAmountGrams: 5,
     }, "8");
-    expect(rejected.decisions[1]).toMatchObject({
-      rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: "VIOLET",
-    });
-    expect(rejected.decisions[1]?.detail).toContain("5غ");
+    expect(rejected.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
   });
 
   it("retains the complete four-rule screen for the supplied case without authorizing execution", () => {
@@ -84,7 +81,7 @@ describe("general educational technique safety rules", () => {
     ]);
     expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
-      { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" },
+      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-142", status: "BLOCKED" },
       { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
     ]);
@@ -105,7 +102,6 @@ describe("general educational technique safety rules", () => {
   it("fails closed for numeric reflections without a documented AWR-023 bridge", () => {
     const result = evaluateTechniqueSafety({
       unwantedReflectionCode: ".7",
-      selectedCorrectorHue: "VIOLET",
       correctorAmountGrams: 3,
     }, "8");
     expect(result.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
@@ -149,4 +145,48 @@ describe("general educational technique safety rules", () => {
     expect(result.trace.every((step) => Object.keys(step).sort().join(",") === "detail,rule")).toBe(true);
     expect(result.executionAuthorized).toBe(false);
   });
+
+  it("records the complete case as honest blocked input validations", () => {
+    const result = evaluateTechniqueSafety({
+      currentHairCode: "5.0",
+      currentHairCondition: "HEALTHY",
+      moisture: "NORMAL",
+      targetShadeCodes: ["8.3", "9.1"],
+      targetMode: "MIXING",
+      shadeComponents: [{ code: "8.3", grams: 40 }, { code: "9.1", grams: 20 }],
+      confirmedOxidantVol: 20,
+      unwantedReflectionCode: ".3",
+      unwantedReflectionName: "GOLDEN",
+      correctorAmountGrams: 3,
+    }, "9");
+    expect(result.targetShadeValidation).toEqual([
+      { code: "8.3", status: "VERIFIED" },
+      { code: "9.1", status: "VERIFIED" },
+    ]);
+    expect(result.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "VERIFIED_INPUT" },
+      { id: "AWR-001", status: "BLOCKED_UNKNOWN" },
+      { id: "AWR-018", status: "REJECTED" },
+      { id: "AWR-018", status: "REJECTED" },
+    ]);
+    expect(result.caseValidations[0]?.detail).toContain("8.3");
+    expect(result.caseValidations[0]?.detail).toContain("40غ مدخل");
+    expect(result.caseValidations[1]?.detail).toContain("9.1");
+    expect(result.caseValidations[1]?.detail).toContain("20غ مدخل");
+    expect(result.caseValidations[2]?.detail).toContain("Fashion + Fashion");
+    expect(result.caseValidations[3]?.detail).toContain("فرق الرفع 3");
+    expect(result.caseValidations[4]?.detail).toContain("فرق الرفع 4");
+    expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
+      { rule: "AWR-140", status: "NOT_APPLICABLE" },
+      { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-142", status: "BLOCKED" },
+      { rule: "AWR-143", status: "BLOCKED_UNKNOWN" },
+    ]);
+    expect(result.executionAuthorized).toBe(false);
+    console.log("CASE_VALIDATION_TRACE_BEGIN");
+    console.log(JSON.stringify({ targetShadeValidation: result.targetShadeValidation, caseValidations: result.caseValidations, decisions: result.decisions }));
+    console.log("CASE_VALIDATION_TRACE_END");
+  });
+
 });
