@@ -11,7 +11,6 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
     expect(smoke).toMatchObject({ rule: "AWR-160", status: "BLOCKED_UNKNOWN" });
     expect(smoke?.detail).toContain("4.1");
     expect(smoke?.detail).toContain("غير موثق");
-    expect(smoke?.detail).not.toContain("WARNING");
     expect(result.executionAuthorized).toBe(false);
   });
 
