@@ -5,7 +5,8 @@ export default defineConfig({
     include: [
       "tests/**/*.test.ts",
       "tests/**/*.test.tsx",
-      "src/domain/formula/experimental-formula-engine.test.ts"
+      "src/domain/formula/experimental-formula-engine.test.ts",
+      "src/domain/formula/grey-coverage-guards.test.ts"
     ],
     coverage: {
       enabled: false
