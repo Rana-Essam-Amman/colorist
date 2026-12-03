@@ -36,14 +36,31 @@ describe("Elgon Reel 3 technique-only rules AWR-180–AWR-184", () => {
     return result;
   });
 
-  it("records all six Reel 3 technique names without formulas and blocks formula requests", () => {
-    const allTechniques = [
-      "All Decolore", "Balayage", "Silver Amber", "Baby Light", "Head Frame Scottish", "Irtaj",
-    ];
-    const recorded = evaluateReel3Technique({ selectedTechniques: allTechniques });
-    expect(recorded.decisions.filter(({ rule, status }) =>
-      rule === "AWR-180" && status === "VERIFIED_INPUT",
-    )).toHaveLength(6);
+  it("records Head Frame Scottish and the remaining Reel 3 names while blocking every Elgon code", () => {
+    const headFrame = evaluateReel3Technique({
+      selectedTechniques: ["Head Frame Scottish"],
+    });
+    expect(headFrame.decisions).toEqual([
+      expect.objectContaining({ rule: "AWR-180", status: "VERIFIED_INPUT" }),
+      expect.objectContaining({ rule: "AWR-180", status: "BLOCKED_UNKNOWN" }),
+      expect.objectContaining({ rule: "AWR-183", status: "VERIFIED_INPUT" }),
+    ]);
+    expect(headFrame.decisions[0]?.detail).toContain("Head Frame Scottish");
+    expect(headFrame.decisions[1]?.detail).toContain("كود Elgon");
+    expect(headFrame.decisions[2]?.detail).toContain("حول الوجه");
+    expect(headFrame.executionAuthorized).toBe(false);
+
+    const remainingTechniques = ["All Decolore", "Silver Amber", "Irtaj"];
+    const remaining = evaluateReel3Technique({ selectedTechniques: remainingTechniques });
+    for (const technique of remainingTechniques) {
+      const techniqueSteps = remaining.decisions.filter(({ detail }) => detail.includes(`"${technique}"`));
+      expect(techniqueSteps).toEqual([
+        expect.objectContaining({ rule: "AWR-180", status: "VERIFIED_INPUT" }),
+        expect.objectContaining({ rule: "AWR-180", status: "BLOCKED_UNKNOWN" }),
+      ]);
+    }
+    expect(remaining.decisions).toHaveLength(remainingTechniques.length * 2);
+    expect(remaining.executionAuthorized).toBe(false);
 
     const blocked = evaluateReel3Technique({ formulaRequestedFor: ["Baby Light"] });
     expect(blocked.status).toBe("BLOCKED");
@@ -54,6 +71,8 @@ describe("Elgon Reel 3 technique-only rules AWR-180–AWR-184", () => {
     const trace = {
       case_baby_light: recordedTraceBabyLight(),
       case_balayage_ash_blonde: recordedTraceBalayageAsh(),
+      case_head_frame_scottish: headFrame.decisions,
+      case_all_decolore_silver_amber_irtaj: remaining.decisions,
     };
     console.log("REEL3_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
