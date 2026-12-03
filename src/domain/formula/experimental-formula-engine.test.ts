@@ -68,6 +68,14 @@ describe("experimental formula engine", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("does not accept an explicit AWR-001 class for an unlisted Moda&Styling code", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput, tone: "7.99", productLine: "MODA_STYLING", shadeClass: "FASHION", totalDyeGrams: 60,
+    });
+    expect(result.formula?.trace[2]?.detail).toContain("BLOCKED");
+    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
+  });
+
   it("rejects missing inputs and invalid total dye mass", () => {
     const missing = evaluateExperimentalFormula({ naturalLevel: "", whiteHairPercentage: 30, desiredLevel: "", tone: "" });
     expect(missing.status).toBe("INVALID_INPUT");
