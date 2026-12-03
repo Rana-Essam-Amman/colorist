@@ -8,6 +8,7 @@
 import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
 import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
+import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -35,6 +36,7 @@ export interface ExperimentalFormulaInput {
   evidence?: Partial<FormulaGateEvidence>;
   /** Optional, non-executable Elgon shampoo ingredient/hair-tone guard. */
   shampooCorrection?: ShampooCorrectionInput;
+  safetyBoundaries?: SafetyBoundaryInput;
 }
 
 export interface FormulaGateEvidence {
@@ -61,7 +63,7 @@ export interface FormulaGateResult {
   status: "PROVIDED" | "MISSING";
 }
 export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
-export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053";
+export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063";
 export interface FormulaTraceStep {
   step: number;
   rule: FormulaTraceRule;
@@ -94,6 +96,7 @@ export interface ExperimentalFormulaResult {
   formula: ExperimentalFormula | null;
   generalUnderstanding: ReturnType<typeof analyzeGeneralColorUnderstanding>;
   shampooCorrection: ShampooCorrectionResult | null;
+  safetyBoundaries: SafetyBoundaryResult;
   elgonShadeInterpretation: ElgonShadeCodeResult;
 }
 const hasText = (value: unknown): value is string =>
@@ -168,6 +171,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const shampooCorrection = input.shampooCorrection === undefined
     ? null
     : evaluateShampooCorrection(input.shampooCorrection);
+  let safetyBoundaries = evaluateSafetyBoundaries(input.safetyBoundaries);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -204,7 +208,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, elgonShadeInterpretation };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -271,6 +275,11 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       oxidantStrength = { status: "CALCULATED", vol: 40, source: "AWR-017" };
     }
   }
+
+  safetyBoundaries = evaluateSafetyBoundaries(
+    input.safetyBoundaries,
+    oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined,
+  );
 
   // Only calculate the 1:1 oxidant mass when AWR-017's strength branch is supported.
   const oxidantGrams: SupportedAmount =
@@ -359,13 +368,8 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     });
   }
   // Shampoo guard is appended only when explicitly requested; it never feeds formula arithmetic.
-  for (const shampooStep of shampooCorrection?.trace ?? []) {
-    trace.push({
-      step: trace.length + 1,
-      rule: shampooStep.rule,
-      detail: shampooStep.detail,
-    });
-  }
+  for (const shampooStep of shampooCorrection?.trace ?? []) trace.push({ step: trace.length + 1, rule: shampooStep.rule, detail: shampooStep.detail });
+  for (const safetyStep of safetyBoundaries.trace) trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail: safetyStep.detail });
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -386,6 +390,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     },
     generalUnderstanding,
     shampooCorrection,
+    safetyBoundaries,
     elgonShadeInterpretation,
   };
 }

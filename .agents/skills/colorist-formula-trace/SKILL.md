@@ -70,6 +70,7 @@ The following layer order is mandatory. Each layer that executes must appear in 
 | 7 | Oxidant | AWR-018, AWR-017 |
 | 8 | Mode: MIXING vs TECHNIQUE | AWR-040, AWR-041, AWR-042, AWR-043, AWR-044, AWR-045 |
 | 9 | Elgon Shampoo Correction Guard | AWR-050, AWR-051, AWR-052, AWR-053 |
+| 10 | Elgon Safety Boundaries | AWR-060, AWR-061, AWR-062, AWR-063 |
 
 A trace is incomplete if an applicable layer has no trace event, even when the final result appears correct.
 
@@ -153,6 +154,14 @@ Each emitted step has one AWR identifier only. When multiple AWR rules actually 
 - For a platinum target, require the observed hair to be very pale yellow before considering light correction; shampoo does not lighten orange hair (AWR-053).
 - Unknown, missing, stale, or unverified INCI remains UNKNOWN/BLOCKED. This layer is educational only and never selects a SKU, dose, timing, or chemical procedure.
 - Keep the guard Elgon-only and preserve `APPROVED_FOR_FORMULA_EXECUTION = false`.
+
+### Layer 10 — Elgon Safety Boundaries
+
+- AWR-060: reject 40 Vol on weak, burned, or previously lightened hair. For compromised hair, the maximum strength is UNKNOWN/BLOCKED unless the exact applicable Elgon maximum is in the repository with DUAL_SOURCE_VERIFIED evidence. Do not infer a maximum from generic practice or an in_review chart.
+- AWR-061: a valid last-colour date and assessment date are mandatory. If either is missing/invalid, or the official Elgon minimum interval is absent from the repository, return BLOCKED/UNKNOWN. Never invent an interval in days. Compare elapsed days only against a DUAL_SOURCE_VERIFIED, source-identified Elgon interval.
+- AWR-062: `Moisture` is mandatory and must be DRY, NORMAL, or HEALTHY. Missing value blocks. DRY requires a recorded care/treatment step and reassessment before colour; do not invent a product or treatment duration.
+- AWR-063: apply only the supplied AWR-023 complementary mapping: BLUE cancels ORANGE; VIOLET cancels YELLOW; GREEN cancels RED; RED cancels GREEN; BLUE cancels YELLOW_ORANGE. Reject a non-complementary selected corrector and return the exact complementary hue. Do not infer an Elgon SKU, shade code, amount, or dose from this mapping.
+- These are screening barriers only. They do not modify AWR-016/AWR-017 calculations or authorize formula execution.
 
 ## 6. Trace framing and serialization
 
@@ -240,6 +249,7 @@ Add or maintain tests proving:
 - step 12 serializes with AWR-019 without changing calculation output;
 - marker framing contains JSON only;
 - AWR-050 through AWR-053 appear only when their corresponding shampoo-guard decisions actually execute;
+- AWR-060 through AWR-063 emit explicit ALLOWED/BLOCKED/REJECTED events and preserve fail-closed UNKNOWN states;
 - formula execution authorization remains false.
 
 Use deterministic synthetic fixtures. Do not use customer or salon records.

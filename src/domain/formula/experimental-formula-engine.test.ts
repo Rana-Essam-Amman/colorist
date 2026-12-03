@@ -105,6 +105,7 @@ describe("experimental formula engine", () => {
       tone: "7.1",
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
+      safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
       shampooCorrection: {
         brand: "ELGON",
         currentHairHue: "ORANGE",
@@ -120,9 +121,9 @@ describe("experimental formula engine", () => {
 
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(trace).toHaveLength(17);
+    expect(trace).toHaveLength(21);
     expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
-    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 17 }, (_, index) => index + 1));
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 21 }, (_, index) => index + 1));
     expect(trace?.every((step) => /^AWR-\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
@@ -141,7 +142,7 @@ describe("experimental formula engine", () => {
       [14, "AWR-052"],
       [15, "AWR-050"],
       [16, "AWR-051"],
-      [17, "AWR-053"],
+      [17, "AWR-053"], [18, "AWR-060"], [19, "AWR-061"], [20, "AWR-062"], [21, "AWR-063"],
     ]);
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
@@ -151,7 +152,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
     expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
-    expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053"]);
+    expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
@@ -265,6 +266,48 @@ describe("experimental formula engine", () => {
     expect(compared.formula?.correctorGrams).toEqual(baseline.formula?.correctorGrams);
     expect(compared.formula?.oxidantGrams).toEqual(baseline.formula?.oxidantGrams);
     expect(compared.approvedForFormulaExecution).toBe(false);
+  });
+
+
+  it("rejects 40 Vol on weak, burned, or previously lightened hair", () => {
+    for (const hairCondition of ["WEAK", "BURNED", "PREVIOUSLY_LIGHTENED"] as const) {
+      const result = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { hairCondition,
+        lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
+      expect(result.safetyBoundaries.decisions[0]?.status).toBe("REJECTED");
+      expect(result.approvedForFormulaExecution).toBe(false);
+    }
+  });
+  it("blocks a three-day re-colour without inventing an interval and blocks a missing last-colour date", () => {
+    const threeDays = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
+    expect(threeDays.safetyBoundaries.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(threeDays.safetyBoundaries.decisions[1]?.detail).toContain("3 يوم");
+    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
+      assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
+    expect(missing.safetyBoundaries.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
+  });
+  it("stops when Moisture is missing and requires treatment when dry", () => {
+    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
+    expect(missing.safetyBoundaries.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
+    const dry = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "DRY", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
+    expect(dry.safetyBoundaries.decisions[2]).toMatchObject({ status: "BLOCKED_TREATMENT_REQUIRED", requiredAction: "MOISTURE_TREATMENT_AND_REASSESSMENT" });
+  });
+  it("rejects a mismatched corrector and suggests the exact AWR-023 complement", () => {
+    const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "VIOLET" } });
+    expect(result.safetyBoundaries.decisions[3]).toMatchObject({ status: "REJECTED", suggestedCorrector: "BLUE" });
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("keeps compromised-hair maximum and 40 Vol eligibility BLOCKED when Elgon protocol is absent", () => {
+    const weak = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "6", safetyBoundaries: { hairCondition: "WEAK",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
+    expect(weak.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+    const healthy40 = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { hairCondition: "HEALTHY",
+      lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
+    expect(healthy40.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(healthy40.safetyBoundaries.executionAuthorized).toBe(false);
   });
 
 });
