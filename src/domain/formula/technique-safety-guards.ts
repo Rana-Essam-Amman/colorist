@@ -110,6 +110,13 @@ function rinse(input: TechniqueSafetyInput): TechniqueDecision {
 function validateCaseInputs(input: TechniqueSafetyInput): TechniqueCaseValidation[] {
   const validations: TechniqueCaseValidation[] = [];
   const components = input.shadeComponents ?? [];
+  if (input.correctorAmountGrams !== undefined) validations.push({
+    id: "CORRECTOR-INPUT",
+    status: input.correctorAmountGrams >= 3 && input.correctorAmountGrams <= 4 ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN",
+    detail: input.correctorAmountGrams >= 3 && input.correctorAmountGrams <= 4
+      ? `${input.correctorAmountGrams}غ مدخل مؤكد ضمن نطاق الإدخال 3–4غ؛ لا يثبت هوية المصحح ولا يحوّلها إلى جرعة Elgon.`
+      : `CORRECTOR-INPUT BLOCKED/UNKNOWN: ${input.correctorAmountGrams}غ خارج نطاق الإدخال 3–4غ.`,
+  });
   if (components.length > 0) {
     for (const component of components) {
       const known = classifyModaStylingShadeCode(component.code).status === "KNOWN";
