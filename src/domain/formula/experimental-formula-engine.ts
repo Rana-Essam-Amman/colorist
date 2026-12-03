@@ -384,9 +384,11 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   trace.push({
     step: 7,
     rule: "AWR-016",
-    detail: pairedDeductions.length > 0
-      ? `هدف بعد خصم المصحح: ${pairedDeductions.join("؛ ")}.`
-      : "كمية الهدف بعد الخصم = UNKNOWN أو لا توجد بدائل متوافقة مكتملة.",
+    detail: goldenCorrection
+      ? "AWR-016 BLOCKED/UNKNOWN: لا يمكن خصم 3غ من الهدف لأن المصحح المقابل لـ GOLDEN غير موثق؛ 3غ مسجلة كمدخل فقط وليست جرعة محسوبة."
+      : pairedDeductions.length > 0
+        ? `هدف بعد خصم المصحح: ${pairedDeductions.join("؛ ")}.`
+        : "كمية الهدف بعد الخصم = UNKNOWN أو لا توجد بدائل متوافقة مكتملة.",
   });
   trace.push({
     step: 8,
