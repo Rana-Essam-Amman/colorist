@@ -26,12 +26,12 @@ export interface GeneralColorUnderstandingResult {
 }
 
 function extractShadeCodes(value: string): string[] {
-  const pattern = /(?:^|[^\\d])((?:10|[1-9])(?:\\.\\d{1,2})?)(?=$|[^\\d])/g;
+  const pattern = /(?:^|[^\d])((?:10|[1-9])(?:\.\d{1,2})?)(?=$|[^\d])/g;
   return Array.from(value.matchAll(pattern), (match) => match[1]).filter(Boolean);
 }
 
 function parseShade(code: string): GeneralColorUnderstandingShade | null {
-  const match = /^(10|[1-9])(?:\\.(\\d{1,2}))?$/.exec(code);
+  const match = /^(10|[1-9])(?:\.(\d{1,2}))?$/.exec(code);
   if (!match) return null;
 
   const reflectionDigits = match[2] ?? "";
