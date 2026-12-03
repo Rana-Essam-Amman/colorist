@@ -4,13 +4,13 @@
 
 ## AWR-140 — Base Builder prerequisite
 
-When the observed hair is yellow at level 8 or higher and the target finish is silver, pearl, or lilac, Base Builder must be recorded as completed before the final colour step. If it is not completed, return BLOCKED. Missing or invalid level, hue, or target data returns BLOCKED/UNKNOWN. This rule does not define Base Builder ingredients, products, ratios, amounts, or timing.
+When the observed hair is yellow at level 8 or higher and the target finish is silver, pearl, or lilac, Base Builder must be recorded as completed before the final colour step. If it is not completed, return BLOCKED. The current/target inputs remain numeric Elgon codes only. A numeric target code does not, by itself, prove one of the three named finish categories; for level 8+ without an established numeric target-to-finish mapping, return BLOCKED/UNKNOWN. This rule does not define Base Builder ingredients, products, ratios, amounts, or timing.
 
 For the numeric input 5.0, the current level is 5 and the .0 reflection digit is Natural. AWR-140 is NOT_APPLICABLE because level 5 is below its level-8 threshold. A recorded Base Builder completion remains informational only and does not widen the rule. The current level/reflection facts are recorded separately; this statement does not claim that a complete commercial 5/0 shade SKU is listed.
 
 ## AWR-141 — Numeric reflection screening and quantity ceiling
 
-AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The explicit numeric bridges are .3 → existing AWR-023 yellow-complement path (violet corrector), .4 → orange-complement path (blue corrector), and .5 → red-complement path (green corrector). The AWR-023 implementation itself is not changed. Other numeric reflection digits without an explicit AWR-023 category bridge remain BLOCKED_UNKNOWN; no mapping is inferred.
+AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The explicit numeric bridges are .3 → existing AWR-023 yellow-complement path (violet corrector), .4 → orange-complement path (blue corrector), and .5 → red-complement path (green corrector). The AWR-023 implementation itself is not changed. Numeric reflection digits without an explicit AWR-023 category bridge remain BLOCKED_UNKNOWN; no mapping is inferred. The technique input contract does not accept named current-hair hues, target-finish names, or unwanted-reflection names.
 
 The owner-supplied educational quantity ceiling is 4g:
 - 3g: ALLOWED_SCREEN_ONLY.
