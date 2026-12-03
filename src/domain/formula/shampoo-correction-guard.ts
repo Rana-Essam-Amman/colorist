@@ -13,7 +13,7 @@ export interface ShampooCorrectionInput {
 }
 
 export interface ShampooCorrectionResult {
-  status: "RECOMMENDATION_ALLOWED" | "REJECTED_OLIVE_RISK" | "BLOCKED_PRELIGHTENING" | "BLOCKED_UNKNOWN";
+  status: "RECOMMENDATION_ALLOWED" | "REJECTED_OLIVE_RISK" | "REJECTED_TONE_MISMATCH" | "BLOCKED_PRELIGHTENING" | "BLOCKED_UNKNOWN";
   pigments: ShampooPigment[];
   oliveRisk: boolean;
   reasons: string[];
@@ -24,11 +24,11 @@ export interface ShampooCorrectionResult {
 function detectPigments(inci: string): ShampooPigment[] {
   const normalized = inci.toUpperCase();
   const pigments: ShampooPigment[] = [];
-  if (/ACID BLUE\\s*9|CI\\s*42090|BRILLIANT BLUE FCF|FD&C BLUE\\s*1/.test(normalized)) pigments.push("BLUE");
-  if (/ACID VIOLET\\s*43|CI\\s*60730/.test(normalized)) pigments.push("VIOLET");
-  if (/ACID RED|CI\\s*\\d+[^,]*(?:RED)|RED\\s*\\d+/.test(normalized)) pigments.push("RED");
-  if (/ACID YELLOW|CI\\s*\\d+[^,]*(?:YELLOW)|YELLOW\\s*\\d+/.test(normalized)) pigments.push("YELLOW");
-  if (/ACID GREEN|CI\\s*\\d+[^,]*(?:GREEN)|GREEN\\s*\\d+/.test(normalized)) pigments.push("GREEN");
+  if (/ACID BLUE\s*9|CI\s*42090|BRILLIANT BLUE FCF|FD&C BLUE\s*1/.test(normalized)) pigments.push("BLUE");
+  if (/ACID VIOLET\s*43|CI\s*60730/.test(normalized)) pigments.push("VIOLET");
+  if (/ACID RED|CI\s*\d+[^,]*(?:RED)|RED\s*\d+/.test(normalized)) pigments.push("RED");
+  if (/ACID YELLOW|CI\s*\d+[^,]*(?:YELLOW)|YELLOW\s*\d+/.test(normalized)) pigments.push("YELLOW");
+  if (/ACID GREEN|CI\s*\d+[^,]*(?:GREEN)|GREEN\s*\d+/.test(normalized)) pigments.push("GREEN");
   return [...new Set(pigments)];
 }
 
@@ -60,18 +60,18 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
     reasons.push("وجود صباغ أزرق مع بقايا أصفر قد ينتج انعكاساً أخضر/زيتونياً؛ يُرفض الاقتراح.");
     status = "REJECTED_OLIVE_RISK";
   }
-  if (ingredientKnown && orangeOrDarkYellow && (hasViolet || hasBlue)) {
+  if (ingredientKnown && orangeOrDarkYellow && (hasViolet || hasBlue) && !oliveRisk) {
     reasons.push("AWR-051: يُرفض الشامبو البنفسجي/الفضي على البرتقالي أو الأصفر الغامق.");
-    status = "REJECTED_OLIVE_RISK";
+    status = "REJECTED_TONE_MISMATCH";
   }
-  if (status !== "REJECTED_OLIVE_RISK" && !ingredientKnown) {
+  if (status !== "REJECTED_OLIVE_RISK" && status !== "REJECTED_TONE_MISMATCH" && !ingredientKnown) {
     status = "BLOCKED_UNKNOWN";
-  } else if (status !== "REJECTED_OLIVE_RISK" &&
+  } else if (status !== "REJECTED_OLIVE_RISK" && status !== "REJECTED_TONE_MISMATCH" &&
       input.targetFinish === "PLATINUM" &&
       input.currentHairHue !== "PALE_YELLOW") {
     reasons.push("AWR-053: البلاتيني يتطلب الوصول أولاً إلى أصفر فاتح جداً؛ التصحيح لا يعوّض التفتيح.");
     status = "BLOCKED_PRELIGHTENING";
-  } else if (status !== "REJECTED_OLIVE_RISK" &&
+  } else if (status !== "REJECTED_OLIVE_RISK" && status !== "REJECTED_TONE_MISMATCH" &&
       ingredientKnown &&
       input.currentHairHue === "PALE_YELLOW" &&
       hasViolet &&
@@ -79,7 +79,7 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
       input.pigmentStrength === "LIGHT") {
     reasons.push("أصفر فاتح جداً + صباغ بنفسجي خفيف دون أزرق مثبت: يسمح بتصحيح تعليمي حذر وفق تعليمات المنتج.");
     status = "RECOMMENDATION_ALLOWED";
-  } else if (status !== "REJECTED_OLIVE_RISK") {
+  } else if (status !== "REJECTED_OLIVE_RISK" && status !== "REJECTED_TONE_MISMATCH") {
     reasons.push("لا تتوفر شروط كافية للسماح بالاقتراح؛ النتيجة UNKNOWN/BLOCKED.");
     status = "BLOCKED_UNKNOWN";
   }
@@ -93,7 +93,9 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
     },
     {
       rule: "AWR-050",
-      detail: hasBlue
+      detail: !ingredientKnown
+        ? "صبغة الشامبو غير مثبتة؛ لا يمكن تقرير وجود الأزرق."
+        : hasBlue
         ? oliveRisk
           ? "تم رصد صباغ أزرق مع لون شعر يحتوي أصفر؛ تحذير احتمال الأخضر الزيتوني ورفض الاقتراح."
           : "تم رصد صباغ أزرق؛ لا يُسجل خطر الزيتوني دون وجود أصفر ظاهر في الشعر."
@@ -101,7 +103,7 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
     },
     {
       rule: "AWR-051",
-      detail: orangeOrDarkYellow && (hasViolet || hasBlue)
+      detail: ingredientKnown && orangeOrDarkYellow && (hasViolet || hasBlue)
         ? "رفض الشامبو البنفسجي/الفضي على الشعر البرتقالي أو الأصفر الغامق."
         : "فحص منع الشامبو البنفسجي/الفضي على البرتقالي أو الأصفر الغامق: لا ينطبق على الحالة المدخلة.",
     },
