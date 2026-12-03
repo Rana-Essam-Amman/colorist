@@ -15,8 +15,9 @@ export interface PreviewEvidence {
 
 export function resolvePreviewEvidence(input: ColorPreviewInput): PreviewEvidence {
   const trace: PreviewTraceStep[] = [];
-  const append = (rule: PreviewTraceStep["rule"], detail: string): void =>
+  const append = (rule: PreviewTraceStep["rule"], detail: string): void => {
     trace.push({ step: trace.length + 1, rule, detail });
+  }
   const current = interpretElgonShadeCode(input.currentHairCode, "MODA_STYLING");
   append("AWR-001", current.status === "KNOWN"
     ? `VERIFIED_INPUT: كود الشعر الحالي ${input.currentHairCode} معروف ضمن محلل Moda&Styling.`
