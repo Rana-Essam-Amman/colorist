@@ -31,10 +31,13 @@ describe("Elgon shade-code interpretation", () => {
     });
   });
 
-  it("returns UNKNOWN for unsupported reflection digits", () => {
-    expect(interpretElgonShadeCode("7.9")).toMatchObject({
-      status: "UNKNOWN",
-      reason: "UNSUPPORTED_REFLECTION",
-    });
+  it("maps Elgon .9 to Olive and preserves the supported level 12 Ultra Blonde codes", () => {
+    expect(interpretElgonShadeCode("7.9")).toMatchObject({ status: "KNOWN", primaryReflection: "OLIVE" });
+    expect(interpretElgonShadeCode("12/72")).toMatchObject({ status: "KNOWN", level: 12, primaryReflection: "VIOLET", secondaryReflection: "BEIGE" });
+  });
+
+  it("keeps undocumented levels and unlisted level 12 codes UNKNOWN", () => {
+    expect(interpretElgonShadeCode("11/1")).toMatchObject({ status: "UNKNOWN", reason: "UNSUPPORTED_LEVEL" });
+    expect(interpretElgonShadeCode("12/9")).toMatchObject({ status: "UNKNOWN", reason: "UNLISTED_HIGH_LIFT_SHADE" });
   });
 });
