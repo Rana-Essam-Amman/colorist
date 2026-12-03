@@ -5,8 +5,16 @@ import type {
 
 const VERIFIED_MODA_STYLING_TARGET_CODES = new Set(["8.3", "9.1"]);
 
-export function validateTechniqueTargetShadeCodes(codes: readonly string[] = []): Array<{ code: string; status: "VERIFIED" | "UNKNOWN" }> {
-  return codes.map((code) => ({ code, status: VERIFIED_MODA_STYLING_TARGET_CODES.has(code) ? "VERIFIED" : "UNKNOWN" }));
+export function validateTechniqueTargetShadeCodes(
+  codes: readonly string[] = [],
+  mode?: "SINGLE" | "MIXING",
+): Array<{ code: string; status: "VERIFIED" | "UNKNOWN" }> {
+  const modeValid = mode === undefined || (mode === "SINGLE" && codes.length === 1) ||
+    (mode === "MIXING" && codes.length >= 2);
+  return codes.map((code) => ({
+    code,
+    status: modeValid && VERIFIED_MODA_STYLING_TARGET_CODES.has(code) ? "VERIFIED" : "UNKNOWN",
+  }));
 }
 
 function parseCurrentHairCode(code: string): { level: number; reflection: number } | undefined {
@@ -117,6 +125,7 @@ export function evaluateTechniqueSafety(
       ? "CLEAR_SCREEN_ONLY" : "BLOCKED",
     decisions,
     trace: decisions.map(({ rule, detail }) => ({ rule, detail })),
+    targetShadeValidation: validateTechniqueTargetShadeCodes(input.targetShadeCodes, input.targetMode),
     executionAuthorized: false,
   };
 }
