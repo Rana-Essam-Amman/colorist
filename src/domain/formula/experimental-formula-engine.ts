@@ -180,11 +180,13 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const modaStylingClassification = input.productLine === "MODA_STYLING"
     ? classifyModaStylingShadeCode(input.tone)
     : undefined;
-  const shadeClassConflict = input.shadeClass !== undefined && modaStylingClassification?.status === "KNOWN" &&
-    input.shadeClass !== modaStylingClassification.shadeClass;
+  const shadeClassConflict = input.productLine === "MODA_STYLING" && input.shadeClass !== undefined &&
+    (modaStylingClassification?.status !== "KNOWN" || input.shadeClass !== modaStylingClassification.shadeClass);
   const resolvedShadeClass = shadeClassConflict
     ? undefined
-    : input.shadeClass ?? (modaStylingClassification?.status === "KNOWN" ? modaStylingClassification.shadeClass : undefined);
+    : input.productLine === "MODA_STYLING"
+      ? modaStylingClassification?.status === "KNOWN" ? modaStylingClassification.shadeClass : undefined
+      : input.shadeClass;
   const generalUnderstanding = analyzeGeneralColorUnderstanding({
     tone: input.tone,
     ...(input.comparisonTones === undefined ? {} : { comparisonTones: input.comparisonTones }),
