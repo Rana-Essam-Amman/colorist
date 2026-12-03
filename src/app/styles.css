@@ -131,3 +131,25 @@
 .server-preview li strong{font-size:9px;color:#986b56;white-space:nowrap}
 .server-preview-boundary{font-size:10px;line-height:1.8;color:#866d4e;background:#eee9dc;border-radius:7px;padding:9px 11px;margin:0}
 @media(max-width:650px){.server-preview{padding:15px}.server-preview-heading{align-items:flex-start;flex-direction:column}.server-preview-heading button{width:100%}}
+
+
+/* Elgon colour preview: neutral blocked placeholders until manufacturer-backed digital colour values exist. */
+.color-preview-view{display:grid;gap:22px;max-width:1050px;margin:0 auto}
+.color-preview-intro h2{font-size:22px;margin:7px 0;color:#24312e}
+.color-preview-intro p{color:#64736b;line-height:1.7;margin:0}
+.color-preview-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:20px;background:#fffefa;border:1px solid #e7e5dc;border-radius:14px}
+.color-preview-form label{display:grid;gap:7px;font-size:13px;color:#43544b}
+.color-preview-form input,.color-preview-form select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #d8d8ce;border-radius:8px;background:#fff;color:#24312e;font:inherit}
+.color-preview-form .primary-button{align-self:end;min-height:44px}
+.color-preview-outputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.color-preview-output{padding:16px;background:#fffefa;border:1px solid #e7e5dc;border-radius:12px;min-width:0}
+.color-preview-output h3,.color-preview-components h3{font-size:15px;margin:0 0 12px}
+.color-preview-placeholder{min-height:112px;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;border:1px dashed #b9beb5;border-radius:9px;background:#f1f1ed;color:#59665e;font-size:12px}
+.color-preview-placeholder:before{content:"";display:block;width:12px;height:62px;border:2px solid #7c8980;border-radius:100% 100% 45% 45%;background:transparent}
+.color-preview-output>strong{display:block;margin-top:12px;direction:ltr;text-align:right}
+.color-preview-output p{font-size:12px;line-height:1.7;color:#5d6b63}
+.color-preview-output small{display:inline-block;padding:4px 7px;border-radius:5px;background:#f3e8e2;color:#7b4738;font-weight:700}
+.color-preview-components{padding:16px 0;border-top:1px solid #deded5}
+.color-preview-components p{display:inline-block;margin:0 8px 8px 0;padding:8px 11px;background:#eeeee8;border-radius:7px;direction:ltr}
+.color-preview-safety{padding:12px 14px;background:#f3e8e2;border-right:3px solid #a87561;color:#634b41;line-height:1.7}
+@media(max-width:760px){.color-preview-form,.color-preview-outputs{grid-template-columns:1fr}.color-preview-form{padding:14px}.color-preview-output{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}.color-preview-output h3{grid-column:1/-1}.color-preview-placeholder{grid-row:2/5}.color-preview-output>strong{margin:0}.color-preview-output p{margin:0}}
