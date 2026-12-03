@@ -71,6 +71,7 @@ The following layer order is mandatory. Each layer that executes must appear in 
 | 8 | Mode: MIXING vs TECHNIQUE | AWR-040, AWR-041, AWR-042, AWR-043, AWR-044, AWR-045 |
 | 9 | Elgon Shampoo Correction Guard | AWR-050, AWR-051, AWR-052, AWR-053 |
 | 10 | Elgon Safety Boundaries | AWR-060, AWR-061, AWR-062, AWR-063 |
+| 11 | General Educational Technique Screens (user-supplied; not Elgon product protocol) | AWR-140, AWR-141, AWR-142, AWR-143 |
 
 A trace is incomplete if an applicable layer has no trace event, even when the final result appears correct.
 
@@ -162,6 +163,15 @@ Each emitted step has one AWR identifier only. When multiple AWR rules actually 
 - AWR-062: `Moisture` is mandatory and must be DRY, NORMAL, or HEALTHY. Missing value blocks. DRY requires a recorded care/treatment step and reassessment before colour; do not invent a product or treatment duration.
 - AWR-063: apply only the supplied AWR-023 complementary mapping: BLUE cancels ORANGE; VIOLET cancels YELLOW; GREEN cancels RED; RED cancels GREEN; BLUE cancels YELLOW_ORANGE. Reject a non-complementary selected corrector and return the exact complementary hue. Do not infer an Elgon SKU, shade code, amount, or dose from this mapping.
 - These are screening barriers only. They do not modify AWR-016/AWR-017 calculations or authorize formula execution.
+
+### Layer 11 — General Educational Technique Screens
+
+- These four rules are derived only from the user's supplied general educational text. They are not Elgon manufacturer instructions, product compatibility, recipes, doses, or professional approvals.
+- AWR-140: for yellow hair at level 8+ targeting silver, pearl, or lilac, require a recorded Base Builder completion before final colour; otherwise BLOCKED. Do not invent Base Builder contents or amounts.
+- AWR-141: for unwanted RED/ORANGE only, apply AWR-023 mapping (RED→GREEN; ORANGE→BLUE). Accept only a qualitative amount at or below one finger joint; reject larger amounts. Never convert the finger-joint limit into grams, percentages, SKUs, or a formula.
+- AWR-142: target level 9–10 requires two distinct ordered stages, LIFT then TONER. Missing, combined, or reversed stages are BLOCKED. Do not infer lift chemistry, developer, or timing.
+- AWR-143: the supplied rinse screen requires WET hair, 1.5%–3% oxidant, and 10–20 minutes. DRY hair or duration above 20 minutes emits WARNING. Missing or out-of-range values remain UNKNOWN/BLOCKED. This is not an Elgon product protocol and must not imply product compatibility.
+- Each AWR-140–143 decision is emitted from the runtime guard, including BLOCKED/UNKNOWN or NOT_APPLICABLE decisions. These checks never authorize formula execution.
 
 ## 6. Trace framing and serialization
 
