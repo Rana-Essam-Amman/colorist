@@ -206,7 +206,7 @@ describe("experimental formula engine", () => {
     });
     expect(result.shampooCorrection?.pigments).toEqual(["VIOLET"]);
     expect(result.shampooCorrection?.oliveRisk).toBe(false);
-    expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
+    expect(result.shampooCorrection?.status).toBe("REJECTED_TONE_MISMATCH");
   });
 
   it("blocks shampoo correction when the INCI or its evidence is unknown", () => {
