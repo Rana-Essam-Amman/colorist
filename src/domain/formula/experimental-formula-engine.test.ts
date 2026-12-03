@@ -105,7 +105,7 @@ describe("experimental formula engine", () => {
       tone: "7.1",
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
-      safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
+      safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
       shampooCorrection: {
         brand: "ELGON",
         currentHairHue: "ORANGE",
@@ -271,40 +271,40 @@ describe("experimental formula engine", () => {
 
   it("rejects 40 Vol on weak, burned, or previously lightened hair", () => {
     for (const hairCondition of ["WEAK", "BURNED", "PREVIOUSLY_LIGHTENED"] as const) {
-      const result = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition,
+      const result = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { hairCondition,
         lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
       expect(result.safetyBoundaries.decisions[0]?.status).toBe("REJECTED");
       expect(result.approvedForFormulaExecution).toBe(false);
     }
   });
   it("blocks a three-day re-colour without inventing an interval and blocks a missing last-colour date", () => {
-    const threeDays = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
+    const threeDays = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
       lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
     expect(threeDays.safetyBoundaries.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
     expect(threeDays.safetyBoundaries.decisions[1]?.detail).toContain("3 يوم");
-    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
+    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
       assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
     expect(missing.safetyBoundaries.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
   });
   it("stops when Moisture is missing and requires treatment when dry", () => {
-    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
+    const missing = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
     expect(missing.safetyBoundaries.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
-    const dry = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
+    const dry = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "DRY", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
     expect(dry.safetyBoundaries.decisions[2]).toMatchObject({ status: "BLOCKED_TREATMENT_REQUIRED", requiredAction: "MOISTURE_TREATMENT_AND_REASSESSMENT" });
   });
   it("rejects a mismatched corrector and suggests the exact AWR-023 complement", () => {
-    const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
+    const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "VIOLET" } });
     expect(result.safetyBoundaries.decisions[3]).toMatchObject({ status: "REJECTED", suggestedCorrector: "BLUE" });
     expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("keeps compromised-hair maximum and 40 Vol eligibility BLOCKED when Elgon protocol is absent", () => {
-    const weak = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "6", safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "WEAK",
+    const weak = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "6", safetyBoundaries: { hairCondition: "WEAK",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
     expect(weak.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
-    const healthy40 = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { selectedDeveloperVol: 40, hairCondition: "HEALTHY",
+    const healthy40 = evaluateExperimentalFormula({ ...validInput, naturalLevel: "5", desiredLevel: "9", hairVirginAndHealthy: true, safetyBoundaries: { hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "HEALTHY", unwantedHue: "GREEN", selectedCorrector: "RED" } });
     expect(healthy40.safetyBoundaries.decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
     expect(healthy40.safetyBoundaries.executionAuthorized).toBe(false);
