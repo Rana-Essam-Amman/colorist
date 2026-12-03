@@ -10,14 +10,14 @@ For the numeric input 5.0, the current level is 5 and the .0 reflection digit is
 
 ## AWR-141 — Numeric reflection screening and quantity ceiling
 
-AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The explicit numeric bridges are .3 → existing AWR-023 yellow-complement path (violet corrector), .4 → orange-complement path (blue corrector), and .5 → red-complement path (green corrector). The AWR-023 implementation itself is not changed. Numeric reflection digits without an explicit AWR-023 category bridge remain BLOCKED_UNKNOWN; no mapping is inferred. The technique input contract does not accept named current-hair hues, target-finish names, or unwanted-reflection names.
+AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The only accepted numeric bridges in this screen are .4 → orange-complement path (blue corrector) and .5 → red-complement path (green corrector). The AWR-023 implementation itself is not changed. The Elgon catalogue identifies .3 as GOLDEN, but does not document a complementary corrector for GOLDEN. Therefore .3 / GOLDEN is recorded as a distinct catalogue input and its correction result is BLOCKED/UNKNOWN. It is not equated with YELLOW and no VIOLET corrector is selected. Other numeric reflection digits without an explicit AWR-023 category bridge remain BLOCKED_UNKNOWN; no mapping is inferred.
 
 The owner-supplied educational quantity ceiling is 4g:
-- 3g: ALLOWED_SCREEN_ONLY.
-- 4g: boundary value, ALLOWED_SCREEN_ONLY.
-- Above 4g (including 5g): REJECTED.
+- 3g: accepted as a supplied amount within the owner-provided 3–4g input range; this does not establish a corrector identity or an Elgon dose.
+- 4g: boundary value within the owner-provided input range.
+- - Above 4g (including 5g): REJECTED.
 
-This 4g ceiling is not an Elgon manufacturer dose, does not identify a product/SKU, and is not an executable formula. AWR-141 remains a screen only. A missing, non-positive, or invalid quantity is BLOCKED_UNKNOWN.
+This 4g ceiling is not an Elgon manufacturer dose, does not identify a product/SKU, and is not an executable formula. The amount check is independent from hue correction: a valid 3g input does not make an undocumented GOLDEN correction allowed. A missing, non-positive, or invalid quantity is BLOCKED_UNKNOWN.
 
 ## AWR-142 — Two-stage lift
 
@@ -38,7 +38,7 @@ DRY hair or a duration above 20 minutes produces WARNING. Missing values or valu
 
 ## Elgon shade-code regression
 
-The existing Elgon parser and catalog remain authoritative for Moda&Styling code identity. Verified target components used by the current scenario are 8.3 (catalog 8/3) and 9.1 (catalog 9/1); the MIXING target keeps both components separate and validates each independently. No unlisted code such as 9.21 is accepted by inference. The current hair 5.0 is interpreted as level 5 plus reflection digit 0 (Natural), based on the separately documented level and reflection scales; this does not assert that a full 5/0 product SKU exists.
+The existing Elgon parser and catalog remain authoritative for Moda&Styling code identity. Verified target components used by the current scenario are 8.3 (catalog 8/3) and 9.1 (catalog 9/1); the MIXING target keeps both components separate and validates each independently. The supplied 40g and 20g are recorded per component as user inputs, not AWR-001 calculated weights. Because both are Fashion shades, the combined Fashion + Fashion weight calculation is BLOCKED/UNKNOWN: no Elgon-supported AWR-001 split for this pair is established. No unlisted code such as 9.21 is accepted by inference. The current hair 5.0 is interpreted as level 5 plus reflection digit 0 (Natural), based on the separately documented level and reflection scales; this does not assert that a full 5/0 product SKU exists.
 
 ## Evidence and execution boundary
 
@@ -46,5 +46,6 @@ The only source for AWR-140–AWR-143 is the user-provided general educational t
 
 - No other brand or salon recipe is imported.
 - No Elgon SKU, formula, quantity, developer compatibility, ratio, or processing instruction is inferred.
+- Confirmed 20 Vol is retained as an input and rejected for lift differences 3 and 4; it is never auto-replaced by 30 or 40 Vol.
 - Existing protected AWR calculations remain unchanged.
 - APPROVED_FOR_FORMULA_EXECUTION remains false.
