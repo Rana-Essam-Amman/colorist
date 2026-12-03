@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateTechniqueSafety } from "./technique-safety-guards";
+import { evaluateTechniqueSafety, validateTechniqueTargetShadeCodes } from "./technique-safety-guards";
 
 describe("general educational technique safety rules", () => {
   it("blocks silver, pearl, or lilac finishing on yellow level 8+ until Base Builder is recorded", () => {
@@ -36,6 +36,72 @@ describe("general educational technique safety rules", () => {
     expect(excessWithoutHue.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
     const missingAmount = evaluateTechniqueSafety({ unwantedHue: "RED", selectedCorrectorHue: "GREEN" }, "7");
     expect(missingAmount.decisions[1]).toMatchObject({ status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: "GREEN" });
+  });
+
+  it("uses the Elgon numeric current code and records Base Builder without widening AWR-140", () => {
+    const result = evaluateTechniqueSafety({
+      currentHairCode: "5.0",
+      currentHairCondition: "NORMAL",
+      moisture: "NORMAL",
+      targetShadeCodes: ["8.3"],
+      baseBuilderCompleted: true,
+    }, "8");
+    expect(result.decisions[0]).toMatchObject({ rule: "AWR-140", status: "NOT_APPLICABLE" });
+    expect(result.decisions[0]?.detail).toContain("5.0");
+    expect(result.decisions[0]?.detail).toContain("Base Builder مكتمل كمعلومة فقط");
+    expect(evaluateTechniqueSafety({ currentHairCode: "2.0", baseBuilderCompleted: true }, "8")
+      .decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+  });
+
+  it("validates every Elgon Moda&Styling target component independently", () => {
+    expect(validateTechniqueTargetShadeCodes(["8.3"])).toEqual([
+      { code: "8.3", status: "VERIFIED" },
+    ]);
+    expect(validateTechniqueTargetShadeCodes(["9.1", "8.3"])).toEqual([
+      { code: "9.1", status: "VERIFIED" },
+      { code: "8.3", status: "VERIFIED" },
+    ]);
+    expect(validateTechniqueTargetShadeCodes(["9.1", "9.21"])).toEqual([
+      { code: "9.1", status: "VERIFIED" },
+      { code: "9.21", status: "UNKNOWN" },
+    ]);
+  });
+
+  it("accepts 3g for numeric reflection .3 through AWR-023 and rejects 5g above the 4g ceiling", () => {
+    const accepted = evaluateTechniqueSafety({
+      unwantedReflectionCode: ".3",
+      selectedCorrectorHue: "VIOLET",
+      correctorAmountGrams: 3,
+    }, "8");
+    expect(accepted.decisions[1]).toMatchObject({ rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" });
+    expect(accepted.decisions[1]?.detail).toContain("3غ");
+    expect(accepted.decisions[1]?.detail).toContain("4غ");
+
+    const boundary = evaluateTechniqueSafety({
+      unwantedReflectionCode: ".3",
+      selectedCorrectorHue: "VIOLET",
+      correctorAmountGrams: 4,
+    }, "8");
+    expect(boundary.decisions[1]?.status).toBe("ALLOWED_SCREEN_ONLY");
+
+    const rejected = evaluateTechniqueSafety({
+      unwantedReflectionCode: ".3",
+      selectedCorrectorHue: "VIOLET",
+      correctorAmountGrams: 5,
+    }, "8");
+    expect(rejected.decisions[1]).toMatchObject({
+      rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: "VIOLET",
+    });
+    expect(rejected.decisions[1]?.detail).toContain("5غ");
+  });
+
+  it("fails closed for numeric reflections without a documented AWR-023 bridge", () => {
+    const result = evaluateTechniqueSafety({
+      unwantedReflectionCode: ".4",
+      selectedCorrectorHue: "VIOLET",
+      correctorAmountGrams: 3,
+    }, "8");
+    expect(result.decisions[1]?.status).toBe("BLOCKED_UNKNOWN");
   });
 
   it("requires a separate lift stage followed by toner for target levels 9–10", () => {
