@@ -8,7 +8,7 @@ export interface TechniqueShadeComponentInput {
   grams: number;
 }
 export interface TechniqueCaseValidation {
-  id: "AWR-001" | "AWR-018" | "AWR-063";
+  id: "AWR-001" | "AWR-018" | "AWR-063" | "CORRECTOR-INPUT";
   status: "BLOCKED_UNKNOWN" | "REJECTED" | "VERIFIED_INPUT";
   detail: string;
 }
