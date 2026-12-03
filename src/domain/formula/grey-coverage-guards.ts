@@ -46,7 +46,9 @@ function greyOverFifty(
     return { rule: "AWR-152", status: "BLOCKED_UNKNOWN", detail: "AWR-152 BLOCKED/UNKNOWN: خط Elgon غير محدد؛ لا يتم تخمين كتالوج التغطية." };
   const catalogueClass = classifyModaStylingShadeCode(coverageShadeCode);
   const shade = interpretElgonShadeCode(coverageShadeCode, productLine);
-  if (catalogueClass.status === "UNKNOWN" || shade.status === "UNKNOWN")
+  if (catalogueClass.status === "UNKNOWN")
+    return { rule: "AWR-152", status: "BLOCKED_UNKNOWN", detail: `AWR-152 BLOCKED/UNKNOWN: كود Elgon ${coverageShadeCode} غير مدرج في كتالوج Moda&Styling (${catalogueClass.reason})؛ لا يتم تخمين كود طبيعي/غامق.` };
+  if (shade.status === "UNKNOWN")
     return { rule: "AWR-152", status: "BLOCKED_UNKNOWN", detail: `AWR-152 BLOCKED/UNKNOWN: كود Elgon ${coverageShadeCode} غير معروف (${shade.reason})؛ لا يتم تخمين كود طبيعي/غامق.` };
   const targetMatch = targetLevel ? /^\s*(\d+(?:\.\d+)?)\s*$/.exec(targetLevel) : null;
   if (!targetMatch)
