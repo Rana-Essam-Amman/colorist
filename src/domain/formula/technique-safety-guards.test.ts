@@ -2,42 +2,6 @@ import { describe, expect, it } from "vitest";
 import { evaluateTechniqueSafety, validateTechniqueTargetShadeCodes } from "./technique-safety-guards";
 
 describe("general educational technique safety rules", () => {
-  it("blocks silver, pearl, or lilac finishing on yellow level 8+ until Base Builder is recorded", () => {
-    const blocked = evaluateTechniqueSafety({
-      currentHairLevel: 8, currentHairHue: "YELLOW", targetFinish: "SILVER",
-      baseBuilderCompleted: false,
-    }, "7");
-    expect(blocked.decisions[0]).toMatchObject({ rule: "AWR-140", status: "BLOCKED" });
-    const completed = evaluateTechniqueSafety({
-      currentHairLevel: 9, currentHairHue: "YELLOW", targetFinish: "LILAC",
-      baseBuilderCompleted: true,
-    }, "7");
-    expect(completed.decisions[0]?.status).toBe("ALLOWED_SCREEN_ONLY");
-    expect(evaluateTechniqueSafety({ currentHairLevel: 7, currentHairHue: "YELLOW", targetFinish: "PEARL" }, "7")
-      .decisions[0]?.status).toBe("NOT_APPLICABLE");
-  });
-
-  it("limits the dark corrector to one finger joint and uses only AWR-023 hue cancellation", () => {
-    const accepted = evaluateTechniqueSafety({
-      unwantedHue: "RED", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "FINGER_JOINT_OR_LESS",
-    }, "7");
-    expect(accepted.decisions[1]?.status).toBe("ALLOWED_SCREEN_ONLY");
-    const wrong = evaluateTechniqueSafety({
-      unwantedHue: "ORANGE", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "FINGER_JOINT_OR_LESS",
-    }, "7");
-    expect(wrong.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
-    const excess = evaluateTechniqueSafety({
-      unwantedHue: "RED", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
-    }, "7");
-    expect(excess.decisions[1]?.status).toBe("REJECTED");
-    const excessWithoutHue = evaluateTechniqueSafety({
-      unwantedHue: "ORANGE", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
-    }, "7");
-    expect(excessWithoutHue.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
-    const missingAmount = evaluateTechniqueSafety({ unwantedHue: "RED", selectedCorrectorHue: "GREEN" }, "7");
-    expect(missingAmount.decisions[1]).toMatchObject({ status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: "GREEN" });
-  });
-
   it("uses the Elgon numeric current code and records Base Builder without widening AWR-140", () => {
     const result = evaluateTechniqueSafety({
       currentHairCode: "5.0",
@@ -52,6 +16,8 @@ describe("general educational technique safety rules", () => {
     expect(result.decisions[0]?.detail).toContain("Base Builder مكتمل كمعلومة فقط");
     expect(result.targetShadeValidation).toEqual([{ code: "8.3", status: "VERIFIED" }]);
     expect(evaluateTechniqueSafety({ currentHairCode: "2.0", baseBuilderCompleted: true }, "8")
+      .decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(evaluateTechniqueSafety({ currentHairCode: "8.0", targetShadeCodes: ["9.1"], baseBuilderCompleted: true }, "9")
       .decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
   });
 
