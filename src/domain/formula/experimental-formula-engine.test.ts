@@ -292,7 +292,7 @@ describe("experimental formula engine", () => {
     expect(missing.safetyBoundaries.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
     const dry = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
       lastColorDate: "2026-11-01", assessmentDate: "2026-12-03", moisture: "DRY", unwantedHue: "ORANGE", selectedCorrector: "BLUE" } });
-    expect(dry.safetyBoundaries.decisions[2]?.status).toBe("BLOCKED_TREATMENT_REQUIRED");
+    expect(dry.safetyBoundaries.decisions[2]).toMatchObject({ status: "BLOCKED_TREATMENT_REQUIRED", requiredAction: "MOISTURE_TREATMENT_AND_REASSESSMENT" });
   });
   it("rejects a mismatched corrector and suggests the exact AWR-023 complement", () => {
     const result = evaluateExperimentalFormula({ ...validInput, safetyBoundaries: { selectedDeveloperVol: 20, hairCondition: "HEALTHY",
