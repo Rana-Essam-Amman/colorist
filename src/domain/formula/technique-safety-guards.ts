@@ -4,7 +4,7 @@ import type {
 
 function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
   const { currentHairLevel: level, currentHairHue: hue, targetFinish: finish } = input;
-  if (!Number.isInteger(level) || (level ?? 0) < 1 || (level ?? 0) > 10 || !hue || !finish)
+  if (level === undefined || !Number.isInteger(level) || level < 1 || level > 10 || !hue || !finish)
     return { rule: "AWR-140", status: "BLOCKED_UNKNOWN", detail: "AWR-140 BLOCKED/UNKNOWN: مستوى الشعر أو الانعكاس أو الهدف غير مكتمل." };
   if (level < 8 || hue !== "YELLOW" || !["SILVER", "PEARL", "LILAC"].includes(finish))
     return { rule: "AWR-140", status: "NOT_APPLICABLE", detail: "AWR-140: شرط الأصفر مستوى 8+ مع هدف فضي/لؤلؤي/ليلكي غير متحقق." };
