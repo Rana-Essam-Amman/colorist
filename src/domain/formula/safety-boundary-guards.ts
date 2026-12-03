@@ -48,7 +48,7 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}, select
   decisions.push(d);
 
   d = !input.moisture ? { rule: "AWR-062", status: "BLOCKED_UNKNOWN", detail: "AWR-062 BLOCKED/UNKNOWN: حقل Moisture إلزامي ومفقود؛ أوقف تقييم الخلطة." }
-    : input.moisture === "DRY" ? { rule: "AWR-062", status: "BLOCKED_TREATMENT_REQUIRED", detail: "AWR-062 BLOCKED: الشعر جاف؛ يلزم تسجيل علاج/ترطيب وإعادة تقييمه قبل الصبغة." }
+    : input.moisture === "DRY" ? { rule: "AWR-062", status: "BLOCKED_TREATMENT_REQUIRED", requiredAction: "MOISTURE_TREATMENT_AND_REASSESSMENT", detail: "AWR-062 BLOCKED: الشعر جاف؛ أُضيفت خطوة علاج/ترطيب وإعادة تقييم قبل الصبغة." }
     : { rule: "AWR-062", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-062: تم تسجيل Moisture = ${input.moisture}؛ فحص حاجز فقط.` };
   decisions.push(d);
 
