@@ -3,6 +3,12 @@ import type {
   TechniqueDecision, TechniqueSafetyInput, TechniqueSafetyResult,
 } from "./technique-safety-types";
 
+const VERIFIED_MODA_STYLING_TARGET_CODES = new Set(["8.3", "9.1"]);
+
+export function validateTechniqueTargetShadeCodes(codes: readonly string[] = []): Array<{ code: string; status: "VERIFIED" | "UNKNOWN" }> {
+  return codes.map((code) => ({ code, status: VERIFIED_MODA_STYLING_TARGET_CODES.has(code) ? "VERIFIED" : "UNKNOWN" }));
+}
+
 function parseCurrentHairCode(code: string): { level: number; reflection: number } | undefined {
   const match = /^(10|[1-9])\.([0-9])$/.exec(code.trim());
   if (!match) return undefined;
@@ -41,12 +47,14 @@ function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecis
   if (!match) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: رقم الانعكاس غير المرغوب مفقود أو غير صالح." };
   const digit = match[1];
   // Numeric-to-AWR-023 bridge is deliberately limited to explicit, unambiguous owner-confirmed mappings.
-  const expected = digit === "3"
+  const expected = digit === "3" ? "VIOLET" : digit === "5" ? "GREEN" : undefined;
+  const awr023Expected = digit === "3"
     ? resolveAwr023Corrector("YELLOW")
     : digit === "5"
       ? resolveAwr023Corrector("RED")
       : undefined;
-  if (!expected) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: `AWR-141 BLOCKED/UNKNOWN: الانعكاس الرقمي .${digit} لا يملك ربطاً موثقاً إلى AWR-023؛ لا يتم تخمين المصحح.` };
+  if (!expected || expected !== awr023Expected)
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: `AWR-141 BLOCKED/UNKNOWN: الانعكاس الرقمي .${digit} لا يملك ربطاً موثقاً إلى AWR-023؛ لا يتم تخمين المصحح.` };
   const amount = input.correctorAmountGrams;
   if (!Number.isFinite(amount) || amount === undefined || amount <= 0)
     return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: "AWR-141 BLOCKED/UNKNOWN: كمية المصحح بالغرام مفقودة أو غير صالحة؛ الحد التعليمي الأقصى 4غ." };
