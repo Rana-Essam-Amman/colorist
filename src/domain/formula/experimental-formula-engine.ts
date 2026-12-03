@@ -11,7 +11,7 @@ import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shad
 import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
 import { evaluateTechniqueSafety } from "./technique-safety-guards";
 import type { TechniqueSafetyInput, TechniqueSafetyResult } from "./technique-safety-types";
-import { evaluateGreyCoverage, isGreyHairDistribution } from "./grey-coverage-guards";
+import { evaluateGreyCoverage } from "./grey-coverage-guards";
 import type { GreyCoverageInput, GreyCoverageResult } from "./grey-coverage-types";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
@@ -201,7 +201,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const startingStatePassed = hasText(input.naturalLevel) && hasText(input.desiredLevel);
   const whiteHairPassed = Number.isFinite(input.whiteHairPercentage) &&
     input.whiteHairPercentage >= 0 && input.whiteHairPercentage <= 100 &&
-    isGreyHairDistribution(input.greyCoverage?.distribution);
+    hasText(input.evidence?.whiteHairDistribution);
   const gates: FormulaGateResult[] = [
     ...evidenceFields.slice(0, 2).map(({ id, key }) => ({
       id, provided: hasText(input.evidence?.[key]),
