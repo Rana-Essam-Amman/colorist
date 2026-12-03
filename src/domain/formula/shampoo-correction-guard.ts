@@ -44,7 +44,7 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
   const hasBlue = pigments.includes("BLUE");
   const hasViolet = pigments.includes("VIOLET");
   const orangeOrDarkYellow = input.currentHairHue === "ORANGE" || input.currentHairHue === "DARK_YELLOW";
-  const oliveRisk = hasBlue && (
+  const oliveRisk = ingredientKnown && hasBlue && (
     input.currentHairHue === "ORANGE" ||
     input.currentHairHue === "DARK_YELLOW" ||
     input.currentHairHue === "YELLOW" ||
@@ -60,7 +60,7 @@ export function evaluateShampooCorrection(input: ShampooCorrectionInput): Shampo
     reasons.push("وجود صباغ أزرق مع بقايا أصفر قد ينتج انعكاساً أخضر/زيتونياً؛ يُرفض الاقتراح.");
     status = "REJECTED_OLIVE_RISK";
   }
-  if (orangeOrDarkYellow && (hasViolet || hasBlue)) {
+  if (ingredientKnown && orangeOrDarkYellow && (hasViolet || hasBlue)) {
     reasons.push("AWR-051: يُرفض الشامبو البنفسجي/الفضي على البرتقالي أو الأصفر الغامق.");
     status = "REJECTED_OLIVE_RISK";
   }
