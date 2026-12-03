@@ -153,7 +153,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
     expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
-    expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
+    expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
     expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
     expect(trace?.slice(21).map((step) => step.rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
 
