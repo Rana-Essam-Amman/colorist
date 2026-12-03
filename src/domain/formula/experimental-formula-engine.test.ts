@@ -97,7 +97,7 @@ describe("experimental formula engine", () => {
     }
   });
 
-  it("emits the actual nine-step AWR trace for the supplied NL 5 / 30% grey / DL 7 / 7.1 / orange / medium case", () => {
+  it("emits the actual AWR trace including the read-only AWR-019 layer for the supplied NL 5 / 30% grey / DL 7 / 7.1 / orange / medium case", () => {
     const caseInput: ExperimentalFormulaInput = {
       naturalLevel: "5",
       whiteHairPercentage: 30,
@@ -112,7 +112,7 @@ describe("experimental formula engine", () => {
 
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(trace).toHaveLength(9);
+    expect(trace).toHaveLength(13);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
       [2, "AWR-018"],
@@ -123,6 +123,10 @@ describe("experimental formula engine", () => {
       [7, "AWR-016"],
       [8, "AWR-017"],
       [9, "AWR-017"],
+      [10, "AWR-019"],
+      [11, "AWR-019"],
+      [12, "AWR-019"],
+      [13, "AWR-019"],
     ]);
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
