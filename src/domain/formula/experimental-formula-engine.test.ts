@@ -140,4 +140,22 @@ describe("experimental formula engine", () => {
     console.log(JSON.stringify(trace, null, 2));
     console.log("ENGINE_TRACE_OUTPUT_END");
   });
+
+  it("keeps AWR-019 comparison findings separate from Elgon formula amounts", () => {
+    const baseline = evaluateExperimentalFormula({
+      naturalLevel: "5", whiteHairPercentage: 30, desiredLevel: "7", tone: "7.1",
+    });
+    const compared = evaluateExperimentalFormula({
+      naturalLevel: "5", whiteHairPercentage: 30, desiredLevel: "7", tone: "7.1",
+      comparisonTones: ["7.4"],
+    });
+
+    expect(compared.generalUnderstanding.conflicts).toHaveLength(1);
+    expect(compared.formula?.targetDyeGrams).toEqual(baseline.formula?.targetDyeGrams);
+    expect(compared.formula?.naturalDyeGrams).toEqual(baseline.formula?.naturalDyeGrams);
+    expect(compared.formula?.correctorGrams).toEqual(baseline.formula?.correctorGrams);
+    expect(compared.formula?.oxidantGrams).toEqual(baseline.formula?.oxidantGrams);
+    expect(compared.approvedForFormulaExecution).toBe(false);
+  });
+
 });
