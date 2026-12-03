@@ -50,7 +50,7 @@ function greyOverFifty(
   const isNatural = shade.primaryReflection === "NATURAL";
   const isDarker = shade.level < target;
   if (!isNatural && !isDarker)
-    return { rule: "AWR-152", status: "REJECTED", detail: "AWR-152 REJECTED: الكود المحدد ليس طبيعياً ولا أغمق من الهدف؛ لا يجوز الاعتماد على لون فاتح وحده لتغطية شيب يتجاوز 50%." };
+    return { rule: "AWR-152", status: "REJECTED", detail: `AWR-152 REJECTED: رُفض اللون الفاتح وحده عند شيب ${percentage}%؛ يجب إضافة لون طبيعي أو أغمق من كتالوج Elgon. لا يُحدد كود أو نسبة تغطية لأن جدول Elgon الرسمي المعتمد غير متاح.` };
   return { rule: "AWR-152", status: "BLOCKED_UNKNOWN", detail: "AWR-152 BLOCKED/UNKNOWN: كود Elgon معروف كقاعدة طبيعية أو أغمق، لكن جدول تغطية الشيب المتاح قيد المراجعة وسوقه/خطه غير معتمدين؛ لا تُستنتج نسبة أو خلطة." };
 }
 
