@@ -30,6 +30,10 @@ describe("general educational technique safety rules", () => {
       unwantedHue: "RED", selectedCorrectorHue: "GREEN", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
     }, "7");
     expect(excess.decisions[1]?.status).toBe("REJECTED");
+    const excessWithoutHue = evaluateTechniqueSafety({
+      unwantedHue: "ORANGE", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
+    }, "7");
+    expect(excessWithoutHue.decisions[1]?.status).toBe("REJECTED");
   });
 
   it("requires a separate lift stage followed by toner for target levels 9–10", () => {
@@ -51,6 +55,8 @@ describe("general educational technique safety rules", () => {
       rinseHairState: "DRY", rinseOxidantPercent: 2, rinseDurationMinutes: 15,
     }, "7");
     expect(dry.decisions[3]?.status).toBe("WARNING");
+    const dryWithMissingRinseData = evaluateTechniqueSafety({ rinseHairState: "DRY" }, "7");
+    expect(dryWithMissingRinseData.decisions[3]?.status).toBe("WARNING");
     const long = evaluateTechniqueSafety({
       rinseHairState: "WET", rinseOxidantPercent: 3, rinseDurationMinutes: 21,
     }, "7");
