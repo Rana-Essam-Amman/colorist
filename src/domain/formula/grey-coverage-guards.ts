@@ -5,10 +5,14 @@ import type {
 
 const DISTRIBUTIONS = ["FRONT", "FULL", "SCATTERED"] as const;
 
+export function isGreyHairDistribution(value: unknown): value is "FRONT" | "FULL" | "SCATTERED" {
+  return typeof value === "string" && DISTRIBUTIONS.includes(value as typeof DISTRIBUTIONS[number]);
+}
+
 function greyFields(percentage: number | undefined, input: GreyCoverageInput): GreyCoverageDecision {
   if (!Number.isFinite(percentage) || percentage === undefined || percentage < 0 || percentage > 100)
     return { rule: "AWR-150", status: "BLOCKED_UNKNOWN", detail: "AWR-150 BLOCKED/UNKNOWN: نسبة الشيب مفقودة أو خارج 0–100%." };
-  if (!DISTRIBUTIONS.includes(input.distribution as typeof DISTRIBUTIONS[number]))
+  if (!isGreyHairDistribution(input.distribution))
     return { rule: "AWR-150", status: "BLOCKED_UNKNOWN", detail: "AWR-150 BLOCKED/UNKNOWN: توزيع الشيب مطلوب ويجب أن يكون أمامياً أو كاملاً أو متفرقاً." };
   return { rule: "AWR-150", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-150: تم تسجيل نسبة الشيب ${percentage}% وتوزيعه ${input.distribution}؛ بيانات تشخيصية فقط.` };
 }
