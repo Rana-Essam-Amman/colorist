@@ -175,9 +175,9 @@ describe("experimental formula engine", () => {
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
-    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log("ENGINE_TRACE_LEGACY_DL7_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
-    console.log("ENGINE_TRACE_OUTPUT_END");
+    console.log("ENGINE_TRACE_LEGACY_DL7_OUTPUT_END");
     console.log("CASE_VALIDATION_TRACE_BEGIN");
     console.log(JSON.stringify({
       safetyBoundaries: result.safetyBoundaries.decisions,
@@ -274,8 +274,16 @@ describe("experimental formula engine", () => {
     const rinseTraceStep = trace.find(({ rule, detail }) => rule === "AWR-143" && detail.includes("شعر رطب"));
     expect(rinseTraceStep?.detail).toContain("2%");
     expect(rinseTraceStep?.detail).toContain("15 دقيقة");
-    const goldenTraceStep = trace.find(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
-    expect(goldenTraceStep).toBeDefined();
+    const goldenTraceSteps = trace.filter(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
+    expect(goldenTraceSteps).toHaveLength(1);
+    expect(goldenTraceSteps[0]?.detail).toContain("BLOCKED/UNKNOWN");
+    expect(trace.filter(({ rule }) => rule === "AWR-063")).toHaveLength(1);
+    expect(healthyTraceStep?.detail).toBe("AWR-060: لم يُطلب 40 Vol على شعر HEALTHY، تم تسجيل HEALTHY و 20 Vol.");
+    const lastColourTraceStep = trace.find(({ rule }) => rule === "AWR-061");
+    expect(lastColourTraceStep?.detail).toContain("AWR-061 BLOCKED/UNKNOWN");
+    const twoStageTraceStep = trace.find(({ rule }) => rule === "AWR-142");
+    expect(twoStageTraceStep?.detail).toContain("AWR-142 BLOCKED");
+    expect(trace.filter(({ rule, detail }) => rule === "AWR-017" && detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toHaveLength(1);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
     console.log("ENGINE_TRACE_OUTPUT_END");
