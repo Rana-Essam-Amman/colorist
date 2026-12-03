@@ -5,6 +5,8 @@
  * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
  * AWR-013, AWR-016, AWR-017, and AWR-018 rules. Missing selector inputs remain UNKNOWN.
  */
+import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
+
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
   "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon" as const;
@@ -26,6 +28,8 @@ export interface ExperimentalFormulaInput {
   liftDifference?: number;
   /** AWR-017's 40 Vol rule is restricted to virgin, healthy hair. */
   hairVirginAndHealthy?: boolean;
+  /** Optional explicit shades to compare in the read-only AWR-019 layer. */
+  comparisonTones?: string[];
   evidence?: Partial<FormulaGateEvidence>;
 }
 
@@ -52,7 +56,7 @@ export interface FormulaGateResult {
   provided: boolean;
   status: "PROVIDED" | "MISSING";
 }
-export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
+export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018" | "AWR-019";
 export interface FormulaTraceStep {
   step: number;
   rule: RuleSource;
@@ -83,6 +87,7 @@ export interface ExperimentalFormulaResult {
   gates: FormulaGateResult[];
   missingGates: FormulaGateId[];
   formula: ExperimentalFormula | null;
+  generalUnderstanding: ReturnType<typeof analyzeGeneralColorUnderstanding>;
 }
 const hasText = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
@@ -148,6 +153,7 @@ function formatGrams(value: number): string {
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
+  const generalUnderstanding = analyzeGeneralColorUnderstanding({ tone: input.tone, comparisonTones: input.comparisonTones });
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -184,7 +190,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -330,6 +336,14 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       ? "مجموع الخلطة = UNKNOWN."
       : `مجموع الخلطة = ${formatGrams(totalMix)}غ (${formatGrams(input.totalDyeGrams!)}غ صبغة + ${formatGrams(totalMix - input.totalDyeGrams!)}غ أوكسي).`,
   });
+  // AWR-019 is appended from the independent read-only analyzer; it does not feed formula arithmetic.
+  for (const understandingStep of generalUnderstanding.trace) {
+    trace.push({
+      step: trace.length + 1,
+      rule: understandingStep.rule,
+      detail: understandingStep.detail,
+    });
+  }
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -348,5 +362,6 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       oxidantStrength,
       trace,
     },
+    generalUnderstanding,
   };
 }
