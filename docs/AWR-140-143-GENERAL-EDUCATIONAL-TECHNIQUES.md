@@ -6,13 +6,18 @@
 
 When the observed hair is yellow at level 8 or higher and the target finish is silver, pearl, or lilac, Base Builder must be recorded as completed before the final colour step. If it is not completed, return BLOCKED. Missing or invalid level, hue, or target data returns BLOCKED/UNKNOWN. This rule does not define Base Builder ingredients, products, ratios, amounts, or timing.
 
-## AWR-141 — Dark corrector quantity ceiling
+For the numeric input 5.0, the current level is 5 and the .0 reflection digit is Natural. AWR-140 is NOT_APPLICABLE because level 5 is below its level-8 threshold. A recorded Base Builder completion remains informational only and does not widen the rule. The current level/reflection facts are recorded separately; this statement does not claim that a complete commercial 5/0 shade SKU is listed.
 
-For unwanted red or orange only, choose the complementary hue from AWR-023:
-- RED → GREEN
-- ORANGE → BLUE
+## AWR-141 — Numeric reflection screening and quantity ceiling
 
-The qualitative maximum is one finger joint. A larger amount is REJECTED. A mismatched hue is REJECTED and the AWR-023 complementary hue is suggested. The finger-joint description is not converted into grams, percentages, product SKUs, or a formula. No product identity or dose is inferred.
+AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The owner-confirmed numeric .3 bridge is evaluated through the existing AWR-023 yellow-complement path, yielding the violet corrector. The AWR-023 implementation itself is not changed. Unsupported numeric reflection bridges remain BLOCKED_UNKNOWN; no mapping is inferred.
+
+The owner-supplied educational quantity ceiling is 4g:
+- 3g: ALLOWED_SCREEN_ONLY.
+- 4g: boundary value, ALLOWED_SCREEN_ONLY.
+- Above 4g (including 5g): REJECTED.
+
+This 4g ceiling is not an Elgon manufacturer dose, does not identify a product/SKU, and is not an executable formula. AWR-141 remains a screen only. A missing, non-positive, or invalid quantity is BLOCKED_UNKNOWN.
 
 ## AWR-142 — Two-stage lift
 
@@ -20,7 +25,7 @@ For a target level of 9–10, require two distinct stages in this order:
 1. LIFT
 2. TONER
 
-A missing, combined, or reversed sequence is BLOCKED. This rule does not specify lightener, developer, ratio, processing time, or any Elgon product.
+A missing, combined, or reversed sequence is BLOCKED. This rule does not specify lightener, developer, ratio, processing time, or any Elgon product. For a MIXING target, each shade code is retained as a separate component; an applicable level-9 component still requires the two-stage sequence.
 
 ## AWR-143 — Rinse screening
 
@@ -33,11 +38,11 @@ DRY hair or a duration above 20 minutes produces WARNING. Missing values or valu
 
 ## Elgon shade-code regression
 
-The existing Elgon parser already maps .2 = BEIGE, .7 = VIOLET, .8 = BROWN, and returns UNKNOWN for undefined level 2 or unsupported digits. Its implementation and existing tests are retained unchanged in this PR; no other-brand mapping is introduced.
+The existing Elgon parser and catalog remain authoritative for Moda&Styling code identity. Verified target components used by the current scenario are 8.3 (catalog 8/3) and 9.1 (catalog 9/1); the MIXING target keeps both components separate and validates each independently. No unlisted code such as 9.21 is accepted by inference. The current hair 5.0 is interpreted as level 5 plus reflection digit 0 (Natural), based on the separately documented level and reflection scales; this does not assert that a full 5/0 product SKU exists.
 
 ## Evidence and execution boundary
 
-The only source for AWR-140–143 is the user-provided general educational text. It is not admissible as an Elgon manufacturer source or an independent scientific source under the repository's dual-source verification policy. These rules are educational screening only.
+The only source for AWR-140–AWR-143 is the user-provided general educational text. It is not admissible as an Elgon manufacturer source or an independent scientific source under the repository's dual-source verification policy. These rules are educational screening only.
 
 - No other brand or salon recipe is imported.
 - No Elgon SKU, formula, quantity, developer compatibility, ratio, or processing instruction is inferred.
