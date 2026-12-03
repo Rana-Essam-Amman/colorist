@@ -21,6 +21,7 @@ describe("Elgon Reel 2 safety rules AWR-170–AWR-173", () => {
   it("warns when 10.12 is paired with copper above the reel's 1–2g range", () => {
     const reel2 = evaluateReel2Technique({ targetShadeCode: "10.12", copperGrams: 3 });
     expect(reel2.decisions[1]).toMatchObject({ rule: "AWR-170", status: "BLOCKED_UNKNOWN" });
+    expect(reel2.decisions[1]?.detail).toContain("سجل التصنيف الجزئي");
     expect(reel2.decisions[2]).toMatchObject({ rule: "AWR-171", status: "WARNING" });
     expect(reel2.decisions[2]?.detail).toContain("3غ نحاسي فوق حد الريل 1–2غ");
     expect(reel2.decisions[3]).toMatchObject({ rule: "AWR-172", status: "BLOCKED_UNKNOWN" });
