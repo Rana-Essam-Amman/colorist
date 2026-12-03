@@ -7,7 +7,8 @@ export type ElgonReflection =
   | "RED"
   | "MAHOGANY"
   | "VIOLET"
-  | "BROWN";
+  | "BROWN"
+  | "OLIVE";
 
 export interface KnownElgonShadeCode {
   status: "KNOWN";
@@ -20,7 +21,7 @@ export interface KnownElgonShadeCode {
 export interface UnknownElgonShadeCode {
   status: "UNKNOWN";
   originalCode: string;
-  reason: "INVALID_FORMAT" | "UNDEFINED_LEVEL_2" | "UNSUPPORTED_LEVEL" | "UNSUPPORTED_REFLECTION";
+  reason: "INVALID_FORMAT" | "UNDEFINED_LEVEL_2" | "UNSUPPORTED_LEVEL" | "UNSUPPORTED_REFLECTION" | "UNLISTED_HIGH_LIFT_SHADE";
 }
 
 export type ElgonShadeCodeResult = KnownElgonShadeCode | UnknownElgonShadeCode;
@@ -44,7 +45,7 @@ const MODA_STYLING_LEVEL_12_CODES = new Set(["0", "1", "11", "13", "17", "72"]);
 /** Elgon catalogue parser only; it does not alter the protected AWR-019 analyzer. */
 export function interpretElgonShadeCode(value: string): ElgonShadeCodeResult {
   const originalCode = value.trim();
-  const match = /^(10|[1-9])(?:[.,/](\d{1,2}))?$/.exec(originalCode);
+  const match = /^(12|11|10|[1-9])(?:[.,/](\d{1,2}))?$/.exec(originalCode);
   if (!match) return { status: "UNKNOWN", originalCode, reason: "INVALID_FORMAT" };
 
   const level = Number(match[1]);
