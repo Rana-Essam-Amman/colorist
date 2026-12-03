@@ -207,7 +207,7 @@ describe("experimental formula engine", () => {
       },
       greyCoverage: {
         distribution: "SCATTERED", applicationHairState: "DRY", applicationDurationMinutes: 35,
-        resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "9.1",
+        resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "9.1", productLine: "MODA_STYLING",
       },
     };
 
