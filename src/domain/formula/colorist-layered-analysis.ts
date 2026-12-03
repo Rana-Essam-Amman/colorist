@@ -134,11 +134,14 @@ export function evaluateColoristLayers(input: ColoristLayeredInput): ColoristLay
       ? { status: "NO_CORRECTOR" as const, color: null, crazyCode: null }
       : opposite === null
         ? { status: "UNKNOWN" as const, color: null, crazyCode: null }
-        : { status: "SELECTED" as const, color: opposite, crazyCode: input.crazyColorCorrector ? crazyColorCode(opposite) : null };
+        : { status: "SELECTED" as const, color: opposite, crazyCode: input.crazyColorCorrector && brand !== "ELGON" ? crazyColorCode(opposite) : null };
 
   const dose = resolveDose(input, brand);
   const reasons: string[] = [];
   if (target === null) reasons.push("صيغة الدرجة المطلوبة غير قابلة للتحليل.");
+  if (target?.reflection1?.label === "UNKNOWN" || target?.reflection2?.label === "UNKNOWN") {
+    reasons.push("رمز الانعكاس غير موجود في جدول البراند المحدد.");
+  }
   if (levelDecision === "UNKNOWN") reasons.push("المستوى الحالي أو المطلوب غير محسوم.");
   if (reflectionConflict === null && currentShade !== null && target !== null) reasons.push("عائلة الانعكاس غير محددة بما يكفي لفحص التعارض.");
   if (unwanted === undefined) reasons.push("Unwanted_Reflection مطلوب قبل اختيار أي مصحح.");
