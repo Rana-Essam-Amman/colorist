@@ -56,7 +56,7 @@ export function evaluateReel3Technique(input: Reel3TechniqueInput = {}): Reel3Te
   };
 
   for (const technique of input.selectedTechniques ?? []) {
-    if (!TECHNIQUES.includes(technique as Reel3TechniqueName)) {
+    if (!TECHNIQUES.some((known) => known === technique)) {
       append("AWR-180", "BLOCKED_UNKNOWN", `AWR-180 BLOCKED/UNKNOWN: اسم التقنية "${technique}" غير موجود ضمن أسماء الريل الستة.`);
       continue;
     }
@@ -75,7 +75,7 @@ export function evaluateReel3Technique(input: Reel3TechniqueInput = {}): Reel3Te
   }
 
   for (const color of input.selectedColors ?? []) {
-    if (!COLORS.includes(color as Reel3ColorName)) {
+    if (!COLORS.some((known) => known === color)) {
       append("AWR-184", "BLOCKED_UNKNOWN", `AWR-184 BLOCKED/UNKNOWN: "${color}" ليس اسماً ضمن الألوان المذكورة في الريل.`);
       continue;
     }
