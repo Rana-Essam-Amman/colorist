@@ -1,5 +1,5 @@
 export type TechniqueFinish = "SILVER" | "PEARL" | "LILAC" | "OTHER";
-export type TechniqueHue = "YELLOW" | "RED" | "ORANGE" | "OTHER";
+export type TechniqueHue = "RED" | "ORANGE" | "OTHER";
 export type TechniqueCorrectorHue = "BLUE" | "GREEN" | "OTHER";
 export type TechniqueDecisionStatus =
   | "ALLOWED_SCREEN_ONLY" | "BLOCKED_UNKNOWN" | "BLOCKED" | "REJECTED"
