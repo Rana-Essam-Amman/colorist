@@ -175,8 +175,51 @@ describe("experimental formula engine", () => {
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
+    const numericTarget = classifyModaStylingShadeCode("9.1");
+    if (numericTarget.status !== "KNOWN") throw new Error("Expected source-listed Elgon shade 9.1");
+    const numericCaseResult = evaluateExperimentalFormula({
+      naturalLevel: "5",
+      whiteHairPercentage: 0,
+      desiredLevel: "9",
+      tone: "9.1",
+      shadeClass: numericTarget.shadeClass,
+      safetyBoundaries: { moisture: "NORMAL" },
+      techniqueSafety: {
+        currentHairCode: "5.0",
+        currentHairCondition: "NORMAL",
+        moisture: "NORMAL",
+        targetShadeCodes: ["9.1", "8.3"],
+        targetMode: "MIXING",
+        baseBuilderCompleted: true,
+        unwantedReflectionCode: ".3",
+        selectedCorrectorHue: "VIOLET",
+        correctorAmountGrams: 3,
+        rinseHairState: "WET",
+        rinseOxidantPercent: 2,
+        rinseDurationMinutes: 15,
+      },
+    });
+    const numericTrace = numericCaseResult.formula?.trace;
+    expect(numericCaseResult.approvedForFormulaExecution).toBe(false);
+    expect(numericCaseResult.techniqueSafety.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
+      { rule: "AWR-140", status: "NOT_APPLICABLE" },
+      { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" },
+      { rule: "AWR-142", status: "BLOCKED" },
+      { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
+    ]);
+    expect(numericCaseResult.techniqueSafety.targetShadeValidation).toEqual([
+      { code: "9.1", status: "VERIFIED" },
+      { code: "8.3", status: "VERIFIED" },
+    ]);
+    expect(numericTrace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(numericTrace?.map((step) => step.step)).toEqual(
+      Array.from({ length: numericTrace.length }, (_, index) => index + 1),
+    );
+    expect(numericTrace?.filter(({ rule }) => /^AWR-14[0-3]$/.test(rule)).map(({ rule }) => rule)).toEqual([
+      "AWR-140", "AWR-141", "AWR-142", "AWR-143",
+    ]);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
-    console.log(JSON.stringify(trace));
+    console.log(JSON.stringify(numericTrace));
     console.log("ENGINE_TRACE_OUTPUT_END");
 
   });
