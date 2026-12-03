@@ -42,10 +42,17 @@ describe("Elgon-only grey coverage screening AWR-150–153", () => {
 
     const natural = evaluateGreyCoverage(55, {
       distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
-      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5.0", productLine: "MODA_STYLING",
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5/00", productLine: "MODA_STYLING",
     }, "7.1");
     expect(natural.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
     expect(natural.decisions[2]?.detail).toContain("قيد المراجعة");
+
+    const unlistedNaturalLookingCode = evaluateGreyCoverage(55, {
+      distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5.0", productLine: "MODA_STYLING",
+    }, "7.1");
+    expect(unlistedNaturalLookingCode.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(unlistedNaturalLookingCode.decisions[2]?.detail).toContain("NOT_LISTED_FOR_AWR_001");
 
     const unknownElgonCode = evaluateGreyCoverage(55, {
       distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
