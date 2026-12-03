@@ -83,7 +83,7 @@ export function parseShadeCode(value: string, brand: ColorBrand): ParsedShade | 
     if (code.length === 0 || code === "0") return null;
     const definition = definitions[code];
     return definition === undefined
-      ? null
+      ? { code, label: "UNKNOWN", family: null }
       : { code, label: definition.label, family: definition.family };
   };
   const firstDigit = reflectionDigits.charAt(0);
