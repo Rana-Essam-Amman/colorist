@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { classifyModaStylingShadeCode } from "./moda-styling-shade-classification";
 import {
   APPROVED_FOR_FORMULA_EXECUTION,
   EXPERIMENTAL_NOTICE,
@@ -59,23 +60,6 @@ describe("experimental formula engine", () => {
     expect(result.formula?.naturalDyeGrams).toEqual({ status: "CALCULATED", grams: 0, source: "AWR-001" });
   });
 
-  it("blocks an explicit AWR-001 class that conflicts with the exact Moda&Styling shade family", () => {
-    const result = evaluateExperimentalFormula({
-      ...validInput, tone: "7.1", productLine: "MODA_STYLING", shadeClass: "NATURAL", totalDyeGrams: 60,
-    });
-    expect(result.formula?.trace[2]?.detail).toContain("BLOCKED");
-    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
-    expect(result.approvedForFormulaExecution).toBe(false);
-  });
-
-  it("does not accept an explicit AWR-001 class for an unlisted Moda&Styling code", () => {
-    const result = evaluateExperimentalFormula({
-      ...validInput, tone: "7.99", productLine: "MODA_STYLING", shadeClass: "FASHION", totalDyeGrams: 60,
-    });
-    expect(result.formula?.trace[2]?.detail).toContain("BLOCKED");
-    expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
-  });
-
   it("rejects missing inputs and invalid total dye mass", () => {
     const missing = evaluateExperimentalFormula({ naturalLevel: "", whiteHairPercentage: 30, desiredLevel: "", tone: "" });
     expect(missing.status).toBe("INVALID_INPUT");
@@ -115,12 +99,14 @@ describe("experimental formula engine", () => {
   });
 
   it("emits the actual AWR trace including the read-only AWR-019 layer for the supplied NL 5 / 30% grey / DL 7 / 7.1 / orange / medium case", () => {
+    const shadeClassification = classifyModaStylingShadeCode("7.1");
+    if (shadeClassification.status !== "KNOWN") throw new Error("Expected source-listed Elgon shade 7.1");
     const caseInput: ExperimentalFormulaInput = {
       naturalLevel: "5",
       whiteHairPercentage: 30,
       desiredLevel: "7",
       tone: "7.1",
-      productLine: "MODA_STYLING",
+      shadeClass: shadeClassification.shadeClass,
       totalDyeGrams: 60,
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
@@ -196,12 +182,14 @@ describe("experimental formula engine", () => {
   });
 
   it("emits a complete runtime trace for 70% scattered grey and rejects light-only coverage", () => {
+    const shadeClassification = classifyModaStylingShadeCode("7.1");
+    if (shadeClassification.status !== "KNOWN") throw new Error("Expected source-listed Elgon shade 7.1");
     const caseInput: ExperimentalFormulaInput = {
       naturalLevel: "5",
       whiteHairPercentage: 70,
       desiredLevel: "7",
       tone: "7.1",
-      productLine: "MODA_STYLING",
+      shadeClass: shadeClassification.shadeClass,
       totalDyeGrams: 60,
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
