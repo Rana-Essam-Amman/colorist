@@ -106,6 +106,7 @@ describe("experimental formula engine", () => {
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
       shampooCorrection: {
+        brand: "ELGON",
         currentHairHue: "ORANGE",
         targetFinish: "PLATINUM",
         inci: "AQUA, ACID BLUE 9, ACID VIOLET 43",
@@ -120,6 +121,9 @@ describe("experimental formula engine", () => {
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(trace).toHaveLength(17);
+    expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 17 }, (_, index) => index + 1));
+    expect(trace?.every((step) => /^AWR-\\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
       [2, "AWR-018"],
@@ -148,6 +152,7 @@ describe("experimental formula engine", () => {
     expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
     expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053"]);
+    expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
@@ -159,6 +164,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({
       ...validInput,
       shampooCorrection: {
+        brand: "ELGON",
         currentHairHue: "ORANGE",
         targetFinish: "PLATINUM",
         inci: "AQUA, ACID BLUE 9, ACID VIOLET 43",
@@ -179,6 +185,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({
       ...validInput,
       shampooCorrection: {
+        brand: "ELGON",
         currentHairHue: "PALE_YELLOW",
         targetFinish: "PLATINUM",
         inci: "AQUA, ACID VIOLET 43",
@@ -197,6 +204,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({
       ...validInput,
       shampooCorrection: {
+        brand: "ELGON",
         currentHairHue: "ORANGE",
         targetFinish: "PLATINUM",
         inci: "AQUA, SODIUM LAURETH SULFATE, DECYL GLUCOSIDE, ACID VIOLET 43, PARFUM, GLYCERIN",
@@ -213,6 +221,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({
       ...validInput,
       shampooCorrection: {
+        brand: "ELGON",
         currentHairHue: "PALE_YELLOW",
         targetFinish: "PLATINUM",
         inci: "",
