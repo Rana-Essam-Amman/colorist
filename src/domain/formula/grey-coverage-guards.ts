@@ -47,7 +47,7 @@ function greyOverFifty(
   if (!targetMatch)
     return { rule: "AWR-152", status: "BLOCKED_UNKNOWN", detail: "AWR-152 BLOCKED/UNKNOWN: مستوى الهدف غير صالح لتحديد ما إذا كان كود التغطية طبيعياً أو أغمق." };
   const target = Math.floor(Number(targetMatch[1]));
-  const isNatural = shade.primaryReflection === null || shade.primaryReflection === "NATURAL";
+  const isNatural = shade.primaryReflection === "NATURAL";
   const isDarker = shade.level < target;
   if (!isNatural && !isDarker)
     return { rule: "AWR-152", status: "REJECTED", detail: "AWR-152 REJECTED: الكود المحدد ليس طبيعياً ولا أغمق من الهدف؛ لا يجوز الاعتماد على لون فاتح وحده لتغطية شيب يتجاوز 50%." };
