@@ -39,7 +39,7 @@ export interface TechniqueSafetyInput {
 }
 
 export interface TechniqueDecision {
-  rule: "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143";
+  rule: "AWR-140" | "AWR-063" | "AWR-142" | "AWR-143";
   status: TechniqueDecisionStatus;
   detail: string;
   suggestedCorrectorHue?: "BLUE" | "GREEN" | "VIOLET";
