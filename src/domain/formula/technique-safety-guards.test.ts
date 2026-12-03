@@ -44,11 +44,13 @@ describe("general educational technique safety rules", () => {
       currentHairCondition: "NORMAL",
       moisture: "NORMAL",
       targetShadeCodes: ["8.3"],
+      targetMode: "SINGLE",
       baseBuilderCompleted: true,
     }, "8");
     expect(result.decisions[0]).toMatchObject({ rule: "AWR-140", status: "NOT_APPLICABLE" });
     expect(result.decisions[0]?.detail).toContain("5.0");
     expect(result.decisions[0]?.detail).toContain("Base Builder مكتمل كمعلومة فقط");
+    expect(result.targetShadeValidation).toEqual([{ code: "8.3", status: "VERIFIED" }]);
     expect(evaluateTechniqueSafety({ currentHairCode: "2.0", baseBuilderCompleted: true }, "8")
       .decisions[0]?.status).toBe("BLOCKED_UNKNOWN");
   });
@@ -57,11 +59,11 @@ describe("general educational technique safety rules", () => {
     expect(validateTechniqueTargetShadeCodes(["8.3"])).toEqual([
       { code: "8.3", status: "VERIFIED" },
     ]);
-    expect(validateTechniqueTargetShadeCodes(["9.1", "8.3"])).toEqual([
+    expect(validateTechniqueTargetShadeCodes(["9.1", "8.3"], "MIXING")).toEqual([
       { code: "9.1", status: "VERIFIED" },
       { code: "8.3", status: "VERIFIED" },
     ]);
-    expect(validateTechniqueTargetShadeCodes(["9.1", "9.21"])).toEqual([
+    expect(validateTechniqueTargetShadeCodes(["9.1", "9.21"], "MIXING")).toEqual([
       { code: "9.1", status: "VERIFIED" },
       { code: "9.21", status: "UNKNOWN" },
     ]);
@@ -93,6 +95,35 @@ describe("general educational technique safety rules", () => {
       rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: "VIOLET",
     });
     expect(rejected.decisions[1]?.detail).toContain("5غ");
+  });
+
+  it("retains the complete four-rule screen for the supplied case without authorizing execution", () => {
+    const result = evaluateTechniqueSafety({
+      currentHairCode: "5.0",
+      currentHairCondition: "NORMAL",
+      moisture: "NORMAL",
+      targetShadeCodes: ["9.1", "8.3"],
+      targetMode: "MIXING",
+      baseBuilderCompleted: true,
+      unwantedReflectionCode: ".3",
+      selectedCorrectorHue: "VIOLET",
+      correctorAmountGrams: 3,
+      rinseHairState: "WET",
+      rinseOxidantPercent: 2,
+      rinseDurationMinutes: 15,
+    }, "9");
+    expect(result.targetShadeValidation).toEqual([
+      { code: "9.1", status: "VERIFIED" },
+      { code: "8.3", status: "VERIFIED" },
+    ]);
+    expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
+      { rule: "AWR-140", status: "NOT_APPLICABLE" },
+      { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY" },
+      { rule: "AWR-142", status: "BLOCKED" },
+      { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
+    ]);
+    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-140", "AWR-141", "AWR-142", "AWR-143"]);
+    expect(result.executionAuthorized).toBe(false);
   });
 
   it("fails closed for numeric reflections without a documented AWR-023 bridge", () => {
