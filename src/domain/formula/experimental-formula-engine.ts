@@ -2,8 +2,8 @@
  * Experimental Formula Engine.
  *
  * Experimental arithmetic is isolated from official customer execution.
- * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
- * AWR-013, AWR-016, AWR-017, and AWR-018 rules. Missing selector inputs remain UNKNOWN.
+ * Experimental arithmetic remains limited to the protected existing AWR rules.
+ * AWR-050 through AWR-053 are read-only shampoo recommendation guards only.
  */
 import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
 import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
