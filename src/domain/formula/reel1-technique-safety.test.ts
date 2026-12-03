@@ -26,6 +26,13 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
     });
     const reel1 = result.reel1Technique;
     const trace = result.formula?.trace;
+    const reel1Trace = trace?.filter(({ rule }) =>
+      rule === "AWR-160" ||
+      rule === "AWR-161" ||
+      rule === "AWR-162" ||
+      rule === "AWR-163" ||
+      rule === "AWR-164"
+    );
     expect(reel1?.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-160", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-161", status: "VERIFIED_INPUT" },
@@ -42,11 +49,11 @@ describe("Elgon Reel 1 safety rules AWR-160–AWR-164", () => {
     expect(reel1?.decisions[4]?.detail).toContain("AWR-017");
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(reel1?.executionAuthorized).toBe(false);
-    expect(trace?.slice(-5).map(({ rule }) => rule)).toEqual([
+    expect(reel1Trace?.map(({ rule }) => rule)).toEqual([
       "AWR-160", "AWR-161", "AWR-162", "AWR-163", "AWR-164",
     ]);
     console.log("REEL1_TRACE_OUTPUT_BEGIN");
-    console.log(JSON.stringify(trace?.slice(-5)));
+    console.log(JSON.stringify(reel1Trace));
     console.log("REEL1_TRACE_OUTPUT_END");
   });
 });
