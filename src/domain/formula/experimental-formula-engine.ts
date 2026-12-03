@@ -11,6 +11,8 @@ import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shad
 import { evaluateSafetyBoundaries, type SafetyBoundaryInput, type SafetyBoundaryResult } from "./safety-boundary-guards";
 import { evaluateTechniqueSafety } from "./technique-safety-guards";
 import type { TechniqueSafetyInput, TechniqueSafetyResult } from "./technique-safety-types";
+import { evaluateGreyCoverage, isGreyHairDistribution } from "./grey-coverage-guards";
+import type { GreyCoverageInput, GreyCoverageResult } from "./grey-coverage-types";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -41,6 +43,8 @@ export interface ExperimentalFormulaInput {
   safetyBoundaries?: SafetyBoundaryInput;
   /** General educational technique checks; never an Elgon product protocol or executable formula. */
   techniqueSafety?: TechniqueSafetyInput;
+  /** General grey-coverage screens; not Elgon product instructions or executable formula data. */
+  greyCoverage?: GreyCoverageInput;
 }
 
 export interface FormulaGateEvidence {
@@ -67,7 +71,7 @@ export interface FormulaGateResult {
   status: "PROVIDED" | "MISSING";
 }
 export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
-export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063" | "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143";
+export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053" | "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063" | "AWR-140" | "AWR-141" | "AWR-142" | "AWR-143" | "AWR-150" | "AWR-151" | "AWR-152" | "AWR-153";
 export interface FormulaTraceStep {
   step: number;
   rule: FormulaTraceRule;
@@ -102,6 +106,7 @@ export interface ExperimentalFormulaResult {
   shampooCorrection: ShampooCorrectionResult | null;
   safetyBoundaries: SafetyBoundaryResult;
   techniqueSafety: TechniqueSafetyResult;
+  greyCoverage: GreyCoverageResult;
   elgonShadeInterpretation: ElgonShadeCodeResult;
 }
 const hasText = (value: unknown): value is string =>
@@ -178,6 +183,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     : evaluateShampooCorrection(input.shampooCorrection);
   let safetyBoundaries = evaluateSafetyBoundaries(input.safetyBoundaries);
   const techniqueSafety = evaluateTechniqueSafety(input.techniqueSafety, input.desiredLevel);
+  const greyCoverage = evaluateGreyCoverage(input.whiteHairPercentage, input.greyCoverage, input.desiredLevel);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -195,7 +201,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const startingStatePassed = hasText(input.naturalLevel) && hasText(input.desiredLevel);
   const whiteHairPassed = Number.isFinite(input.whiteHairPercentage) &&
     input.whiteHairPercentage >= 0 && input.whiteHairPercentage <= 100 &&
-    hasText(input.evidence?.whiteHairDistribution);
+    isGreyHairDistribution(input.greyCoverage?.distribution);
   const gates: FormulaGateResult[] = [
     ...evidenceFields.slice(0, 2).map(({ id, key }) => ({
       id, provided: hasText(input.evidence?.[key]),
@@ -214,7 +220,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, techniqueSafety, elgonShadeInterpretation };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, safetyBoundaries, techniqueSafety, greyCoverage, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -377,6 +383,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   for (const shampooStep of shampooCorrection?.trace ?? []) trace.push({ step: trace.length + 1, rule: shampooStep.rule, detail: shampooStep.detail });
   for (const safetyStep of safetyBoundaries.trace) trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail: safetyStep.detail });
   for (const techniqueStep of techniqueSafety.trace) trace.push({ step: trace.length + 1, rule: techniqueStep.rule, detail: techniqueStep.detail });
+  for (const greyStep of greyCoverage.trace) trace.push({ step: trace.length + 1, rule: greyStep.rule, detail: greyStep.detail });
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -399,6 +406,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     shampooCorrection,
     safetyBoundaries,
     techniqueSafety,
+    greyCoverage,
     elgonShadeInterpretation,
   };
 }
