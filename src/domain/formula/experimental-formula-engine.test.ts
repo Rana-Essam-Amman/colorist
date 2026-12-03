@@ -34,7 +34,7 @@ describe("experimental formula engine", () => {
     expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
     expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
     expect(result.formula?.correctorGrams.status).toBe("UNKNOWN");
-    expect(result.formula?.oxidantGrams.status).toBe("CALCULATED");
+    expect(result.formula?.oxidantGrams.status).toBe("UNKNOWN");
     expect(result.formula?.oxidantStrength.status).toBe("CALCULATED");
     expect(result.notice).toBe(EXPERIMENTAL_NOTICE);
   });
@@ -43,7 +43,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({ ...validInput, shadeClass: "FASHION", totalDyeGrams: 60 });
     expect(result.formula?.targetDyeGrams).toEqual({ status: "CALCULATED_RANGE", minGrams: 40, maxGrams: 45, source: "AWR-001" });
     expect(result.formula?.naturalDyeGrams).toEqual({ status: "CALCULATED_RANGE", minGrams: 15, maxGrams: 20, source: "AWR-001" });
-    expect(result.formula?.oxidantGrams.status).toBe("UNKNOWN");
+    expect(result.formula?.oxidantGrams.status).toBe("CALCULATED");
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
