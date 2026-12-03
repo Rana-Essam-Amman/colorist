@@ -35,7 +35,7 @@ describe("experimental formula engine", () => {
     expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
     expect(result.formula?.correctorGrams.status).toBe("UNKNOWN");
     expect(result.formula?.oxidantGrams.status).toBe("UNKNOWN");
-    expect(result.formula?.oxidantStrength.status).toBe("UNKNOWN");
+    expect(result.formula?.oxidantStrength.status).toBe("CALCULATED");
     expect(result.notice).toBe(EXPERIMENTAL_NOTICE);
   });
 
@@ -43,7 +43,7 @@ describe("experimental formula engine", () => {
     const result = evaluateExperimentalFormula({ ...validInput, shadeClass: "FASHION", totalDyeGrams: 60 });
     expect(result.formula?.targetDyeGrams).toEqual({ status: "CALCULATED_RANGE", minGrams: 40, maxGrams: 45, source: "AWR-001" });
     expect(result.formula?.naturalDyeGrams).toEqual({ status: "CALCULATED_RANGE", minGrams: 15, maxGrams: 20, source: "AWR-001" });
-    expect(result.formula?.oxidantGrams.status).toBe("UNKNOWN");
+    expect(result.formula?.oxidantGrams.status).toBe("CALCULATED");
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
@@ -96,4 +96,66 @@ describe("experimental formula engine", () => {
       expect(result.formula?.naturalDyeGrams.status).toBe("UNKNOWN");
     }
   });
+
+  it("emits the actual AWR trace including the read-only AWR-019 layer for the supplied NL 5 / 30% grey / DL 7 / 7.1 / orange / medium case", () => {
+    const caseInput: ExperimentalFormulaInput = {
+      naturalLevel: "5",
+      whiteHairPercentage: 30,
+      desiredLevel: "7",
+      tone: "7.1",
+      unwantedUndertone: "ORANGE",
+      correctorIntensity: "MEDIUM",
+    };
+
+    const result = evaluateExperimentalFormula(caseInput);
+    const trace = result.formula?.trace;
+
+    expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(trace).toHaveLength(13);
+    expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
+      [1, "AWR-013"],
+      [2, "AWR-018"],
+      [3, "AWR-001"],
+      [4, "AWR-001"],
+      [5, "AWR-016"],
+      [6, "AWR-016"],
+      [7, "AWR-016"],
+      [8, "AWR-017"],
+      [9, "AWR-017"],
+      [10, "AWR-019"],
+      [11, "AWR-019"],
+      [12, "AWR-019"],
+      [13, "AWR-019"],
+    ]);
+    expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
+    expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
+    expect(trace?.[4]?.detail).toBe("لون المصحح = أزرق (BLUE).");
+    expect(trace?.[5]?.detail).toBe("كمية المصحح = 3-4غ.");
+    expect(trace?.[7]?.detail).toContain("UNKNOWN");
+    expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
+
+    // CI output is the trace returned by the engine, not a hand-authored expected trace.
+    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace, null, 2));
+    console.log("ENGINE_TRACE_OUTPUT_END");
+  });
+
+  it("keeps AWR-019 comparison findings separate from Elgon formula amounts", () => {
+    const baseline = evaluateExperimentalFormula({
+      naturalLevel: "5", whiteHairPercentage: 30, desiredLevel: "7", tone: "7.1",
+    });
+    const compared = evaluateExperimentalFormula({
+      naturalLevel: "5", whiteHairPercentage: 30, desiredLevel: "7", tone: "7.1",
+      comparisonTones: ["7.4"],
+    });
+
+    expect(compared.generalUnderstanding.conflicts).toHaveLength(1);
+    expect(compared.formula?.targetDyeGrams).toEqual(baseline.formula?.targetDyeGrams);
+    expect(compared.formula?.naturalDyeGrams).toEqual(baseline.formula?.naturalDyeGrams);
+    expect(compared.formula?.correctorGrams).toEqual(baseline.formula?.correctorGrams);
+    expect(compared.formula?.oxidantGrams).toEqual(baseline.formula?.oxidantGrams);
+    expect(compared.approvedForFormulaExecution).toBe(false);
+  });
+
 });
