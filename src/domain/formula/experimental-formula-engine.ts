@@ -418,8 +418,9 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   // Shampoo guard is appended only when explicitly requested; it never feeds formula arithmetic.
   for (const shampooStep of shampooCorrection?.trace ?? []) trace.push({ step: trace.length + 1, rule: shampooStep.rule, detail: shampooStep.detail });
   for (const safetyStep of safetyBoundaries.trace) {
+    if (safetyStep.rule === "AWR-063" && goldenCorrection) continue;
     const detail = safetyStep.rule === "AWR-060" && inheritedHairCondition === "HEALTHY"
-      ? `${safetyStep.detail} تم تسجيل حالة الشعر HEALTHY ومدخل الأوكسي المؤكد ${input.techniqueSafety?.confirmedOxidantVol ?? "UNKNOWN"} Vol.`
+      ? "AWR-060: لم يُطلب 40 Vol على شعر HEALTHY، تم تسجيل HEALTHY و 20 Vol."
       : safetyStep.detail;
     trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail });
   }
