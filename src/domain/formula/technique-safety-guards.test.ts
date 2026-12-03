@@ -164,19 +164,21 @@ describe("general educational technique safety rules", () => {
       { code: "9.1", status: "VERIFIED" },
     ]);
     expect(result.caseValidations.map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "CORRECTOR-INPUT", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "VERIFIED_INPUT" },
       { id: "AWR-001", status: "BLOCKED_UNKNOWN" },
       { id: "AWR-018", status: "REJECTED" },
       { id: "AWR-018", status: "REJECTED" },
     ]);
-    expect(result.caseValidations[0]?.detail).toContain("8.3");
-    expect(result.caseValidations[0]?.detail).toContain("40غ مدخل");
-    expect(result.caseValidations[1]?.detail).toContain("9.1");
-    expect(result.caseValidations[1]?.detail).toContain("20غ مدخل");
-    expect(result.caseValidations[2]?.detail).toContain("Fashion + Fashion");
-    expect(result.caseValidations[3]?.detail).toContain("فرق الرفع 3");
-    expect(result.caseValidations[4]?.detail).toContain("فرق الرفع 4");
+    expect(result.caseValidations[0]?.detail).toContain("3غ مدخل مؤكد");
+    expect(result.caseValidations[1]?.detail).toContain("8.3");
+    expect(result.caseValidations[1]?.detail).toContain("40غ مدخل");
+    expect(result.caseValidations[2]?.detail).toContain("9.1");
+    expect(result.caseValidations[2]?.detail).toContain("20غ مدخل");
+    expect(result.caseValidations[3]?.detail).toContain("Fashion + Fashion");
+    expect(result.caseValidations[4]?.detail).toContain("فرق الرفع 3");
+    expect(result.caseValidations[5]?.detail).toContain("فرق الرفع 4");
     expect(result.decisions.map(({ rule, status }) => ({ rule, status }))).toEqual([
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
       { rule: "AWR-141", status: "BLOCKED_UNKNOWN" },
