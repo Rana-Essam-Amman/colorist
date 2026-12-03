@@ -45,12 +45,13 @@ export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}, select
   decisions.push(d);
 
   const last = dateValue(input.lastColorDate), today = dateValue(input.assessmentDate);
-  if (last === undefined) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ آخر صبغة مفقود أو غير صالح؛ تُرفض الخلطة." };
-  else if (today === undefined || today < last) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ التقييم مفقود أو غير صالح؛ لا يمكن حساب الفاصل." };
+  if (last === undefined) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ آخر صبغة مفقود أو غير صالح؛ يجب إدخال التاريخ قبل التقييم." };
+  else if (today === undefined || today < last) d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: تاريخ التقييم مفقود أو غير صالح أو يسبق آخر صبغة؛ لا يمكن تقييم الحالة." };
+  else if (!input.hairCondition || input.hairCondition === "UNKNOWN") d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: حالة الشعر مفقودة أو UNKNOWN؛ يجب سؤال المستخدم عن حالة الشعر وتوثيقها." };
   else if (!ELGON_RECOLOUR_INTERVAL_VERIFIED) {
-    const days = Math.floor((today - last) / 86400000);
-    d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: `AWR-061 BLOCKED/UNKNOWN: مضى ${days} يوم منذ آخر صبغة، لكن بروتوكول Elgon الرسمي للفاصل غير موجود في المستودع؛ لا يُخترع حد أدنى وتُرفض الخلطة.` };
-  }
+    const elapsedDays = Math.floor((today - last) / 86400000);
+    d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: `AWR-061 BLOCKED/UNKNOWN: مضى ${elapsedDays} يوم منذ آخر صبغة (معلومة زمنية فقط وليست حداً آمناً)؛ لا يوجد بروتوكول Elgon رسمي موثق للحد الأدنى بين الصبغتين، لذلك لا تُقارن المدة بحد مخترع وتبقى الخلطة BLOCKED.` };
+  } else d = { rule: "AWR-061", status: "BLOCKED_UNKNOWN", detail: "AWR-061 BLOCKED/UNKNOWN: لا يجوز تجاوز حاجز الفاصل دون مصدر Elgon الرسمي المعتمد ومراجعته." };
   decisions.push(d);
 
   d = !input.moisture ? { rule: "AWR-062", status: "BLOCKED_UNKNOWN", detail: "AWR-062 BLOCKED/UNKNOWN: حقل Moisture إلزامي ومفقود؛ أوقف تقييم الخلطة." }
