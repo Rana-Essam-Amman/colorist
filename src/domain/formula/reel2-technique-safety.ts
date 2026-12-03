@@ -49,11 +49,16 @@ export function evaluateReel2Technique(input: Reel2TechniqueInput = {}): Reel2Te
             ? `AWR-171 VERIFIED_INPUT: نحاسي ${grams}غ مدخل من الريل لتوازن الأزرق؛ ليس جرعة Elgon محسوبة. كود Elgon للنحاسي: ${copperCodeStatus === "VERIFIED_INPUT" ? "مدخل موثق منفصلاً" : "BLOCKED/UNKNOWN؛ غير محدد أو غير موثق"}.`
             : "AWR-171 BLOCKED/UNKNOWN: كمية النحاسي غير صالحة أو خارج نطاق 1–2غ؛ لا استنتاج لجرعة.",
     },
-    { step: 4, rule: "AWR-172", status: "BLOCKED_UNKNOWN",
+    { step: 4, rule: "AWR-171", status: copperCodeStatus,
+      detail: copperCodeStatus === "VERIFIED_INPUT"
+        ? `AWR-171 VERIFIED_INPUT: كود النحاسي ${copperCode} موثق كمدخل مستقل في سجل Moda&Styling.`
+        : "AWR-171 BLOCKED/UNKNOWN: كود Elgon للنحاسي غير محدد أو غير موثق؛ كمية النحاسي تبقى مدخلاً مستقلاً ولا تُحذف.",
+    },
+    { step: 5, rule: "AWR-172", status: "BLOCKED_UNKNOWN",
       detail: "AWR-172 BLOCKED/UNKNOWN: معادلة توازن النحاسي مع الأزرق غير موثقة من Elgon؛ لا تحويل غرامات ولا نسبة مكافئة. النحاسي مدخل فقط." },
-    { step: 5, rule: "AWR-173", status: input.manualOxidant?.trim() ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN",
+    { step: 6, rule: "AWR-173", status: input.manualOxidant?.trim() ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN",
       detail: input.manualOxidant?.trim()
-        ? `AWR-173 VERIFIED_INPUT: الأوكسي ${input.manualOxidant.trim()} مدخل يدوي فقط؛ الريل لم يحدد Vol أو غرام أوكسي. AWR-017 فحص مطابقة المدخل فقط في هذا المسار.`
+        ? `AWR-173 VERIFIED_INPUT: الأوكسي ${input.manualOxidant.trim()} مدخل يدوي فقط؛ الريل لم يحدد Vol أو غرام أوكسي. أي فحص مطابقة للمدخل اليدوي يكون عبر AWR-017 فقط؛ هذه الشاشة لا تستنتج Vol.`
         : "AWR-173 BLOCKED/UNKNOWN: لا Vol ولا غرام أوكسي في الريل؛ يبقى الأوكسي إدخالاً يدوياً، دون حساب أو استنتاج. AWR-017 لا يُستخدم هنا لاشتقاق Vol." },
   ];
   return { status: decisions.every(({ status }) => status === "VERIFIED_INPUT") ? "RECORDED_SCREEN_ONLY" : "BLOCKED",
