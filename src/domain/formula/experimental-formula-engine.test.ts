@@ -164,6 +164,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[2]?.detail).toContain("تصنيف الدرجة = FASHION");
     expect(trace?.[2]?.detail).not.toContain("UNKNOWN");
     expect(trace?.[3]?.detail).toContain("بدائل تقسيم الصبغة");
+    expect(trace?.[3]?.detail).not.toContain("UNKNOWN");
     expect(result.formula?.targetDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 36, maxGrams: 42 });
     expect(result.formula?.naturalDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 15, maxGrams: 20 });
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
