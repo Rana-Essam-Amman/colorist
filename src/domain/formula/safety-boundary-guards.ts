@@ -14,6 +14,12 @@ export interface SafetyBoundaryResult {
   trace: Array<{ rule: SafetyRuleDecision["rule"]; detail: string }>; executionAuthorized: false;
 }
 const opposite: Record<SafetyHue, SafetyCorrector> = { ORANGE: "BLUE", YELLOW: "VIOLET", RED: "GREEN", GREEN: "RED", YELLOW_ORANGE: "BLUE" };
+export function resolveAwr023Corrector(hue: "RED"): "GREEN";
+export function resolveAwr023Corrector(hue: "ORANGE"): "BLUE";
+export function resolveAwr023Corrector(hue: SafetyHue): SafetyCorrector;
+export function resolveAwr023Corrector(hue: SafetyHue): SafetyCorrector {
+  return opposite[hue];
+}
 // No dual-source Elgon maximum for compromised hair or re-colour interval exists in the repository.
 const ELGON_COMPROMISED_HAIR_MAXIMUM_VERIFIED = false;
 const ELGON_RECOLOUR_INTERVAL_VERIFIED = false;
