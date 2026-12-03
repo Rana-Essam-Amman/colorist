@@ -105,6 +105,14 @@ describe("experimental formula engine", () => {
       tone: "7.1",
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "ORANGE",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, ACID BLUE 9, ACID VIOLET 43",
+        ingredientEvidence: "PACKAGE_LABEL",
+        pigmentStrength: "STANDARD",
+      },
     };
 
     const result = evaluateExperimentalFormula(caseInput);
@@ -112,7 +120,10 @@ describe("experimental formula engine", () => {
 
     expect(result.status).toBe("EXPERIMENTAL_PARTIAL");
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(trace).toHaveLength(13);
+    expect(trace).toHaveLength(17);
+    expect(trace?.every((step) => Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(trace?.map((step) => step.step)).toEqual(Array.from({ length: 17 }, (_, index) => index + 1));
+    expect(trace?.every((step) => /^AWR-\d{3}$/.test(step.rule))).toBe(true);
     expect(trace?.map(({ step, rule }) => [step, rule])).toEqual([
       [1, "AWR-013"],
       [2, "AWR-018"],
@@ -127,6 +138,10 @@ describe("experimental formula engine", () => {
       [11, "AWR-019"],
       [12, "AWR-019"],
       [13, "AWR-019"],
+      [14, "AWR-052"],
+      [15, "AWR-050"],
+      [16, "AWR-051"],
+      [17, "AWR-053"],
     ]);
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
@@ -134,11 +149,105 @@ describe("experimental formula engine", () => {
     expect(trace?.[5]?.detail).toBe("كمية المصحح = 3-4غ.");
     expect(trace?.[7]?.detail).toContain("UNKNOWN");
     expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
+    expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
+    expect(result.shampooCorrection?.oliveRisk).toBe(true);
+    expect(trace?.slice(13).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053"]);
+    expect(trace?.[16]?.detail).toContain("يلزم الوصول أولاً إلى أصفر فاتح جداً");
 
     // CI output is the trace returned by the engine, not a hand-authored expected trace.
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace, null, 2));
     console.log("ENGINE_TRACE_OUTPUT_END");
+  });
+
+  it("rejects orange hair with a blue-and-violet shampoo pigment fixture and emits the olive warning", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput,
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "ORANGE",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, ACID BLUE 9, ACID VIOLET 43",
+        ingredientEvidence: "PACKAGE_LABEL",
+        pigmentStrength: "STANDARD",
+      },
+    });
+    expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
+    expect(result.shampooCorrection?.oliveRisk).toBe(true);
+    expect(result.shampooCorrection?.pigments).toEqual(["BLUE", "VIOLET"]);
+    expect(result.shampooCorrection?.trace.map((step) => step.rule)).toEqual([
+      "AWR-052", "AWR-050", "AWR-051", "AWR-053",
+    ]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("allows only a light-violet, no-blue correction preview on very pale yellow hair", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput,
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "PALE_YELLOW",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, ACID VIOLET 43",
+        ingredientEvidence: "PACKAGE_LABEL",
+        pigmentStrength: "LIGHT",
+      },
+    });
+    expect(result.shampooCorrection?.status).toBe("RECOMMENDATION_ALLOWED");
+    expect(result.shampooCorrection?.oliveRisk).toBe(false);
+    expect(result.shampooCorrection?.pigments).toEqual(["VIOLET"]);
+    expect(result.shampooCorrection?.executionAuthorized).toBe(false);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("does not infer blue in the official Elgon Silver Shampoo published INCI", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput,
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "ORANGE",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, SODIUM LAURETH SULFATE, DECYL GLUCOSIDE, ACID VIOLET 43, PARFUM, GLYCERIN",
+        ingredientEvidence: "MANUFACTURER_SOURCE",
+        pigmentStrength: "UNKNOWN",
+      },
+    });
+    expect(result.shampooCorrection?.pigments).toEqual(["VIOLET"]);
+    expect(result.shampooCorrection?.oliveRisk).toBe(false);
+    expect(result.shampooCorrection?.status).toBe("REJECTED_TONE_MISMATCH");
+  });
+
+  it("blocks shampoo correction when the INCI or its evidence is unknown", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput,
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "PALE_YELLOW",
+        targetFinish: "PLATINUM",
+        inci: "",
+        ingredientEvidence: "UNVERIFIED",
+        pigmentStrength: "LIGHT",
+      },
+    });
+    expect(result.shampooCorrection?.status).toBe("BLOCKED_UNKNOWN");
+    expect(result.shampooCorrection?.executionAuthorized).toBe(false);
+  });
+
+  it("blocks a pale-yellow recommendation when the INCI contains an unclassified color index", () => {
+    const result = evaluateExperimentalFormula({
+      ...validInput,
+      shampooCorrection: {
+        brand: "ELGON",
+        currentHairHue: "PALE_YELLOW",
+        targetFinish: "PLATINUM",
+        inci: "AQUA, ACID VIOLET 43, CI 12345",
+        ingredientEvidence: "PACKAGE_LABEL",
+        pigmentStrength: "LIGHT",
+      },
+    });
+    expect(result.shampooCorrection?.status).toBe("BLOCKED_UNKNOWN");
+    expect(result.shampooCorrection?.unknownColorants).toEqual(["12345"]);
+    expect(result.shampooCorrection?.executionAuthorized).toBe(false);
   });
 
   it("keeps AWR-019 comparison findings separate from Elgon formula amounts", () => {

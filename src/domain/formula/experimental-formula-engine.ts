@@ -2,10 +2,12 @@
  * Experimental Formula Engine.
  *
  * Experimental arithmetic is isolated from official customer execution.
- * Experimental arithmetic is limited to the explicit user-recorded AWR-001,
- * AWR-013, AWR-016, AWR-017, and AWR-018 rules. Missing selector inputs remain UNKNOWN.
+ * Experimental arithmetic remains limited to the protected existing AWR rules.
+ * AWR-050 through AWR-053 are read-only shampoo recommendation guards only.
  */
 import { analyzeGeneralColorUnderstanding } from "./general-color-understanding";
+import { evaluateShampooCorrection, type ShampooCorrectionInput, type ShampooCorrectionResult } from "./shampoo-correction-guard";
+import { interpretElgonShadeCode, type ElgonShadeCodeResult } from "./elgon-shade-code";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
@@ -31,6 +33,8 @@ export interface ExperimentalFormulaInput {
   /** Optional explicit shades to compare in the read-only AWR-019 layer. */
   comparisonTones?: string[];
   evidence?: Partial<FormulaGateEvidence>;
+  /** Optional, non-executable Elgon shampoo ingredient/hair-tone guard. */
+  shampooCorrection?: ShampooCorrectionInput;
 }
 
 export interface FormulaGateEvidence {
@@ -57,7 +61,7 @@ export interface FormulaGateResult {
   status: "PROVIDED" | "MISSING";
 }
 export type RuleSource = "AWR-001" | "AWR-013" | "AWR-016" | "AWR-017" | "AWR-018";
-export type FormulaTraceRule = RuleSource | "AWR-019";
+export type FormulaTraceRule = RuleSource | "AWR-019" | "AWR-050" | "AWR-051" | "AWR-052" | "AWR-053";
 export interface FormulaTraceStep {
   step: number;
   rule: FormulaTraceRule;
@@ -89,6 +93,8 @@ export interface ExperimentalFormulaResult {
   missingGates: FormulaGateId[];
   formula: ExperimentalFormula | null;
   generalUnderstanding: ReturnType<typeof analyzeGeneralColorUnderstanding>;
+  shampooCorrection: ShampooCorrectionResult | null;
+  elgonShadeInterpretation: ElgonShadeCodeResult;
 }
 const hasText = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
@@ -154,10 +160,14 @@ function formatGrams(value: number): string {
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
+  const elgonShadeInterpretation = interpretElgonShadeCode(input.tone);
   const generalUnderstanding = analyzeGeneralColorUnderstanding({
     tone: input.tone,
     ...(input.comparisonTones === undefined ? {} : { comparisonTones: input.comparisonTones }),
   });
+  const shampooCorrection = input.shampooCorrection === undefined
+    ? null
+    : evaluateShampooCorrection(input.shampooCorrection);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -194,7 +204,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
 
   if (inputErrors.length > 0) {
     return { status: "INVALID_INPUT", approvedForFormulaExecution: false, notice: EXPERIMENTAL_NOTICE,
-      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding };
+      inputValid: false, inputErrors, gates, missingGates: gates.filter(g => !g.provided).map(g => g.id), formula: null, generalUnderstanding, shampooCorrection, elgonShadeInterpretation };
   }
 
   const unknown = unknownAmount("UNKNOWN — no explicit supporting rule/value in ADOPTED_WORKING_RULES.md");
@@ -348,6 +358,14 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       detail: understandingStep.detail,
     });
   }
+  // Shampoo guard is appended only when explicitly requested; it never feeds formula arithmetic.
+  for (const shampooStep of shampooCorrection?.trace ?? []) {
+    trace.push({
+      step: trace.length + 1,
+      rule: shampooStep.rule,
+      detail: shampooStep.detail,
+    });
+  }
 
   return {
     status: "EXPERIMENTAL_PARTIAL",
@@ -367,5 +385,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       trace,
     },
     generalUnderstanding,
+    shampooCorrection,
+    elgonShadeInterpretation,
   };
 }
