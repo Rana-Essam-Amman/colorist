@@ -36,20 +36,27 @@ describe("Elgon-only grey coverage screening AWR-150–153", () => {
   it("rejects light-only coverage above 50% and never invents Elgon grey-coverage ratios", () => {
     const lightOnly = evaluateGreyCoverage(55, {
       distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
-      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "9.1",
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "9.1", productLine: "MODA_STYLING",
     }, "7.1");
     expect(lightOnly.decisions[2]?.status).toBe("REJECTED");
 
     const natural = evaluateGreyCoverage(55, {
       distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
-      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5.0",
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5/00", productLine: "MODA_STYLING",
     }, "7.1");
     expect(natural.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
     expect(natural.decisions[2]?.detail).toContain("قيد المراجعة");
 
+    const unlistedNaturalLookingCode = evaluateGreyCoverage(55, {
+      distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "5.0", productLine: "MODA_STYLING",
+    }, "7.1");
+    expect(unlistedNaturalLookingCode.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
+    expect(unlistedNaturalLookingCode.decisions[2]?.detail).toContain("NOT_LISTED_FOR_AWR_001");
+
     const unknownElgonCode = evaluateGreyCoverage(55, {
       distribution: "FULL", applicationHairState: "DRY", applicationDurationMinutes: 35,
-      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "2",
+      resistantGrey: false, previouslyBlackColored: false, coverageShadeCode: "2", productLine: "MODA_STYLING",
     }, "7.1");
     expect(unknownElgonCode.decisions[2]?.status).toBe("BLOCKED_UNKNOWN");
     expect(evaluateGreyCoverage(55, { distribution: "FULL" }, "7.1").decisions[2]?.status).toBe("BLOCKED_UNKNOWN");

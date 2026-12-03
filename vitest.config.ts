@@ -6,7 +6,9 @@ export default defineConfig({
       "tests/**/*.test.ts",
       "tests/**/*.test.tsx",
       "src/domain/formula/experimental-formula-engine.test.ts",
-      "src/domain/formula/grey-coverage-guards.test.ts"
+      "src/domain/formula/grey-coverage-guards.test.ts",
+      "src/domain/formula/elgon-shade-code.test.ts",
+      "src/domain/formula/moda-styling-shade-classification.test.ts"
     ],
     coverage: {
       enabled: false

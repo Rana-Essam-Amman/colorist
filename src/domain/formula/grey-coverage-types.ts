@@ -9,6 +9,7 @@ export interface GreyCoverageInput {
   previouslyBlackColored?: boolean;
   strandTestCompleted?: boolean;
   coverageShadeCode?: string;
+  productLine?: "MODA_STYLING";
 }
 
 export type GreyCoverageRule = "AWR-150" | "AWR-151" | "AWR-152" | "AWR-153";
