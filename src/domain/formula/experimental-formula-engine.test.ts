@@ -103,6 +103,8 @@ describe("experimental formula engine", () => {
       whiteHairPercentage: 30,
       desiredLevel: "7",
       tone: "7.1",
+      productLine: "MODA_STYLING",
+      totalDyeGrams: 60,
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
       safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
@@ -150,6 +152,11 @@ describe("experimental formula engine", () => {
       [22, "AWR-140"], [23, "AWR-141"], [24, "AWR-142"], [25, "AWR-143"],
       [26, "AWR-150"], [27, "AWR-151"], [28, "AWR-152"], [29, "AWR-153"],
     ]);
+    expect(trace?.[2]?.detail).toContain("تصنيف الدرجة = FASHION");
+    expect(trace?.[2]?.detail).not.toContain("UNKNOWN");
+    expect(trace?.[3]?.detail).toContain("بدائل تقسيم الصبغة");
+    expect(result.formula?.targetDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 40, maxGrams: 45 });
+    expect(result.formula?.naturalDyeGrams).toMatchObject({ status: "CALCULATED_RANGE", minGrams: 15, maxGrams: 20 });
     expect(trace?.[0]?.detail).toBe("فرق الرفع = 2 (DL 7 - NL 5)");
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
     expect(trace?.[4]?.detail).toBe("لون المصحح = أزرق (BLUE).");
@@ -164,6 +171,9 @@ describe("experimental formula engine", () => {
     expect(trace?.slice(25).map((step) => step.rule)).toEqual(["AWR-150", "AWR-151", "AWR-152", "AWR-153"]);
     expect(result.greyCoverage.decisions.map((decision) => decision.status)).toEqual(["ALLOWED_SCREEN_ONLY", "ALLOWED_SCREEN_ONLY", "NOT_APPLICABLE", "NOT_APPLICABLE"]);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
+    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log(JSON.stringify(trace));
+    console.log("ENGINE_TRACE_OUTPUT_END");
 
   });
 
@@ -173,6 +183,7 @@ describe("experimental formula engine", () => {
       whiteHairPercentage: 70,
       desiredLevel: "7",
       tone: "7.1",
+      productLine: "MODA_STYLING",
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
       safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
@@ -206,12 +217,7 @@ describe("experimental formula engine", () => {
     expect(trace?.[27]?.detail).toBe(result.greyCoverage.decisions[2]?.detail);
     expect(result.greyCoverage.executionAuthorized).toBe(false);
 
-    // Emit one compact, single-line serialization of the actual runtime trace.
-    const serializedTrace = JSON.stringify(trace);
-    expect(JSON.parse(serializedTrace)).toEqual(trace);
-    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
-    console.log(serializedTrace);
-    console.log("ENGINE_TRACE_OUTPUT_END");
+    expect(JSON.parse(JSON.stringify(trace))).toEqual(trace);
   });
 
   it("rejects orange hair with a blue-and-violet shampoo pigment fixture and emits the olive warning", () => {
