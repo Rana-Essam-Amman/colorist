@@ -115,7 +115,7 @@ export function evaluateColoristLayers(input: ColoristLayeredInput): ColoristLay
   const target = input.targetShade === undefined ? null : parseShadeCode(input.targetShade, brand);
   const currentShade = input.currentShade === undefined ? null : parseShadeCode(input.currentShade, brand);
   const currentLevel = input.currentLevel === undefined ? Number.NaN : Number(input.currentLevel);
-  const levelDecision = target === null || !Number.isFinite(currentLevel)
+  const levelDecision = target === null || target.levelLabel === null || !Number.isFinite(currentLevel)
     ? "UNKNOWN"
     : target.level > currentLevel ? "PRE_LIGHTEN_REQUIRED" : "NO_LIFT_STEP_INDICATED";
   const reflectionConflict = findReflectionConflict(currentShade, target);
@@ -146,7 +146,7 @@ export function evaluateColoristLayers(input: ColoristLayeredInput): ColoristLay
   if (reflectionConflict === true) reasons.push("يوجد تعارض انعكاس؛ يلزم تنبيه ومراجعة قبل أي وصفة.");
   if (mix.neutralizationConflict) reasons.push("Neutralization Conflict.");
   if (diagnosis.status === "UNKNOWN" && unwanted !== undefined) reasons.push("لم يتم حسم اختيار المصحح.");
-  if (dose.status === "UNKNOWN") reasons.push(dose.reason);
+  if (diagnosis.status === "SELECTED" && dose.status === "UNKNOWN") reasons.push(dose.reason);
 
   const trace: LayerTraceStep[] = [
     { step: 1, layer: 0, rule: "AWR-036", detail: `Brand Gate = ${brand}; تم اختيار جدول ${brand} فقط.` },
