@@ -33,7 +33,9 @@ describe("general educational technique safety rules", () => {
     const excessWithoutHue = evaluateTechniqueSafety({
       unwantedHue: "ORANGE", darkCorrectorAmount: "ABOVE_FINGER_JOINT",
     }, "7");
-    expect(excessWithoutHue.decisions[1]?.status).toBe("REJECTED");
+    expect(excessWithoutHue.decisions[1]).toMatchObject({ status: "REJECTED", suggestedCorrectorHue: "BLUE" });
+    const missingAmount = evaluateTechniqueSafety({ unwantedHue: "RED", selectedCorrectorHue: "GREEN" }, "7");
+    expect(missingAmount.decisions[1]).toMatchObject({ status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: "GREEN" });
   });
 
   it("requires a separate lift stage followed by toner for target levels 9–10", () => {
