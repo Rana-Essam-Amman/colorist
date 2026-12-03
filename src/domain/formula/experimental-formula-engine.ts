@@ -417,8 +417,19 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   }
   // Shampoo guard is appended only when explicitly requested; it never feeds formula arithmetic.
   for (const shampooStep of shampooCorrection?.trace ?? []) trace.push({ step: trace.length + 1, rule: shampooStep.rule, detail: shampooStep.detail });
-  for (const safetyStep of safetyBoundaries.trace) trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail: safetyStep.detail });
-  for (const techniqueStep of techniqueSafety.trace) trace.push({ step: trace.length + 1, rule: techniqueStep.rule, detail: techniqueStep.detail });
+  for (const safetyStep of safetyBoundaries.trace) {
+    const detail = safetyStep.rule === "AWR-060" && inheritedHairCondition === "HEALTHY"
+      ? `${safetyStep.detail} تم تسجيل حالة الشعر HEALTHY ومدخل الأوكسي المؤكد ${input.techniqueSafety?.confirmedOxidantVol ?? "UNKNOWN"} Vol.`
+      : safetyStep.detail;
+    trace.push({ step: trace.length + 1, rule: safetyStep.rule, detail });
+  }
+  for (const techniqueStep of techniqueSafety.trace) {
+    const detail = techniqueStep.rule === "AWR-143" && input.techniqueSafety?.rinseHairState === "WET" &&
+      input.techniqueSafety.rinseOxidantPercent !== undefined && input.techniqueSafety.rinseDurationMinutes !== undefined
+      ? `${techniqueStep.detail} المدخلات المسجلة: شعر رطب، ${formatGrams(input.techniqueSafety.rinseOxidantPercent)}%، ${formatGrams(input.techniqueSafety.rinseDurationMinutes)} دقيقة.`
+      : techniqueStep.detail;
+    trace.push({ step: trace.length + 1, rule: techniqueStep.rule, detail });
+  }
   for (const greyStep of greyCoverage.trace) trace.push({ step: trace.length + 1, rule: greyStep.rule, detail: greyStep.detail });
 
   return {
