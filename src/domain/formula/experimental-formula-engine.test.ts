@@ -202,6 +202,7 @@ describe("experimental formula engine", () => {
       desiredLevel: "7",
       tone: "7.1",
       productLine: "MODA_STYLING",
+      totalDyeGrams: 60,
       unwantedUndertone: "ORANGE",
       correctorIntensity: "MEDIUM",
       safetyBoundaries: { hairCondition: "HEALTHY", lastColorDate: "2026-11-30", assessmentDate: "2026-12-03", moisture: "NORMAL", unwantedHue: "ORANGE", selectedCorrector: "BLUE" },
@@ -236,6 +237,9 @@ describe("experimental formula engine", () => {
     expect(result.greyCoverage.executionAuthorized).toBe(false);
 
     expect(JSON.parse(JSON.stringify(trace))).toEqual(trace);
+    console.log("ENGINE_TRACE_70_PERCENT_BEGIN");
+    console.log(JSON.stringify(trace));
+    console.log("ENGINE_TRACE_70_PERCENT_END");
   });
 
   it("rejects orange hair with a blue-and-violet shampoo pigment fixture and emits the olive warning", () => {
