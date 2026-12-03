@@ -9,7 +9,7 @@ export interface SafetyBoundaryInput {
   unwantedHue?: SafetyHue; selectedCorrector?: SafetyCorrector;
 }
 export type SafetyDecisionStatus = "ALLOWED_SCREEN_ONLY" | "REJECTED" | "BLOCKED_UNKNOWN" | "BLOCKED_TREATMENT_REQUIRED";
-export interface SafetyRuleDecision { rule: "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063"; status: SafetyDecisionStatus; detail: string; suggestedCorrector?: SafetyCorrector; }
+export interface SafetyRuleDecision { rule: "AWR-060" | "AWR-061" | "AWR-062" | "AWR-063"; status: SafetyDecisionStatus; detail: string; suggestedCorrector?: SafetyCorrector; requiredAction?: "MOISTURE_TREATMENT_AND_REASSESSMENT"; }
 export interface SafetyBoundaryResult {
   status: "CLEAR_SCREEN_ONLY" | "BLOCKED"; decisions: SafetyRuleDecision[];
   trace: Array<{ rule: SafetyRuleDecision["rule"]; detail: string }>; executionAuthorized: false;
