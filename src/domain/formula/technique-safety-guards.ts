@@ -47,11 +47,11 @@ function baseBuilder(input: TechniqueSafetyInput): TechniqueDecision {
 function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const code = input.unwantedReflectionCode?.trim();
   const match = code ? /^\.([0-9])$/.exec(code) : null;
-  if (!match) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: رقم الانعكاس غير المرغوب مفقود أو غير صالح." };
+  if (!match) return { rule: "AWR-063", status: "BLOCKED_UNKNOWN", detail: "AWR-063 BLOCKED/UNKNOWN: رقم الانعكاس غير المرغوب مفقود أو غير صالح." };
   const digit = match[1];
   if (digit === "3" && input.unwantedReflectionName === "GOLDEN") {
     return {
-      rule: "AWR-141",
+      rule: "AWR-063",
       status: "BLOCKED_UNKNOWN",
       detail: "AWR-063 BLOCKED/UNKNOWN: تم تسجيل .3 / GOLDEN كقيمة مستقلة وفق كتالوج Elgon؛ المصحح المقابل لـ GOLDEN غير موثق من Elgon. لا مساواة مع YELLOW ولا اختيار VIOLET.",
     };
@@ -63,20 +63,20 @@ function numericReflectionCorrector(input: TechniqueSafetyInput): TechniqueDecis
       ? resolveAwr023Corrector("RED")
       : undefined;
   if (!expected || expected !== awr023Expected)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: `AWR-141 BLOCKED/UNKNOWN: الانعكاس الرقمي .${digit} لا يملك ربطاً موثقاً إلى AWR-023؛ لا يتم تخمين المصحح.` };
+    return { rule: "AWR-063", status: "BLOCKED_UNKNOWN", detail: `AWR-141 BLOCKED/UNKNOWN: الانعكاس الرقمي .${digit} لا يملك ربطاً موثقاً إلى AWR-023؛ لا يتم تخمين المصحح.` };
   const amount = input.correctorAmountGrams;
   if (!Number.isFinite(amount) || amount === undefined || amount <= 0)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: "AWR-141 BLOCKED/UNKNOWN: كمية المصحح بالغرام مفقودة أو غير صالحة؛ الحد التعليمي الأقصى 4غ." };
+    return { rule: "AWR-063", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: "AWR-141 BLOCKED/UNKNOWN: كمية المصحح بالغرام مفقودة أو غير صالحة؛ الحد التعليمي الأقصى 4غ." };
   if (amount > 4)
-    return { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: ${amount}غ تتجاوز الحد التعليمي الأقصى 4غ.` };
+    return { rule: "AWR-063", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: ${amount}غ تتجاوز الحد التعليمي الأقصى 4غ.` };
   if (input.selectedCorrectorHue !== expected)
-    return { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: المصحح المحدد لا يطابق AWR-023؛ المطلوب ${expected}، والكمية ${amount}غ ضمن حد 4غ.` };
-  return { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-141: كمية ${amount}غ ضمن الحد التعليمي الأقصى 4غ، وربط الانعكاس إلى AWR-023 متحقق؛ فحص تعليمي فقط وليس جرعة Elgon أو إذناً بالتنفيذ.` };
+    return { rule: "AWR-063", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: المصحح المحدد لا يطابق AWR-023؛ المطلوب ${expected}، والكمية ${amount}غ ضمن حد 4غ.` };
+  return { rule: "AWR-063", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-141: كمية ${amount}غ ضمن الحد التعليمي الأقصى 4غ، وربط الانعكاس إلى AWR-023 متحقق؛ فحص تعليمي فقط وليس جرعة Elgon أو إذناً بالتنفيذ.` };
 }
 
 function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   if (input.unwantedReflectionCode === undefined)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: رقم الانعكاس الرقمي غير المرغوب مفقود." };
+    return { rule: "AWR-063", status: "BLOCKED_UNKNOWN", detail: "AWR-063 BLOCKED/UNKNOWN: رقم الانعكاس الرقمي غير المرغوب مفقود." };
   return numericReflectionCorrector(input);
 }
 function twoStageLift(input: TechniqueSafetyInput, desiredLevel?: string): TechniqueDecision {
