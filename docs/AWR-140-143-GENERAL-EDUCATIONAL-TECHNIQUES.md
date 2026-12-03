@@ -10,7 +10,7 @@ For the numeric input 5.0, the current level is 5 and the .0 reflection digit is
 
 ## AWR-141 — Numeric reflection screening and quantity ceiling
 
-AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The owner-confirmed numeric .3 bridge is evaluated through the existing AWR-023 yellow-complement path, yielding the violet corrector. The AWR-023 implementation itself is not changed. Unsupported numeric reflection bridges remain BLOCKED_UNKNOWN; no mapping is inferred.
+AWR-141 covers unwanted reflections generally, but a numeric reflection may be mapped only when its relationship to an existing AWR-023 category is explicitly established. The explicit numeric bridges are .3 → existing AWR-023 yellow-complement path (violet corrector), .4 → orange-complement path (blue corrector), and .5 → red-complement path (green corrector). The AWR-023 implementation itself is not changed. Other numeric reflection digits without an explicit AWR-023 category bridge remain BLOCKED_UNKNOWN; no mapping is inferred.
 
 The owner-supplied educational quantity ceiling is 4g:
 - 3g: ALLOWED_SCREEN_ONLY.
