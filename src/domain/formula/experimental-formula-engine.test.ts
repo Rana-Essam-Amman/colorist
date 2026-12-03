@@ -247,11 +247,14 @@ describe("experimental formula engine", () => {
       "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE",
     ]);
     expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-061")?.status).toBe("BLOCKED_UNKNOWN");
+    expect(result.techniqueSafety.caseValidations[4]?.detail).toContain("Fashion + Fashion");
+    expect(result.techniqueSafety.caseValidations[5]?.detail).toContain("فرق الرفع 3");
+    expect(result.techniqueSafety.caseValidations[6]?.detail).toContain("فرق الرفع 4");
     expect(trace.map(({ step }) => step)).toEqual(Array.from({ length: trace.length }, (_, index) => index + 1));
     expect(trace[0]?.detail).toContain("فرق الرفع = 4");
     expect(trace.some(({ detail }) => detail.includes("Fashion + Fashion"))).toBe(false);
-    expect(trace.find(({ rule }) => rule === "AWR-063")?.detail).toContain("GOLDEN");
-    expect(trace.find(({ rule }) => rule === "AWR-063")?.step).toBe(19);
+    const goldenTraceStep = trace.find(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
+    expect(goldenTraceStep?.step).toBe(19);
     expect(trace.some(({ detail }) => detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toBe(false);
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
