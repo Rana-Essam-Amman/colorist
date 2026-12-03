@@ -27,19 +27,23 @@ export interface GeneralColorUnderstandingResult {
 
 function extractShadeCodes(value: string): string[] {
   const pattern = /(?:^|[^\d])((?:10|[1-9])(?:\.\d{1,2})?)(?=$|[^\d])/g;
-  return Array.from(value.matchAll(pattern), (match) => match[1]).filter(Boolean);
+  return Array.from(value.matchAll(pattern), (match) => match[1]).filter(
+    (code): code is string => code !== undefined,
+  );
 }
 
 function parseShade(code: string): GeneralColorUnderstandingShade | null {
   const match = /^(10|[1-9])(?:\.(\d{1,2}))?$/.exec(code);
   if (!match) return null;
+  const levelCode = match[1];
+  if (levelCode === undefined) return null;
 
   const reflectionDigits = match[2] ?? "";
   const naturalNeutral = reflectionDigits === "0";
   const dominantCode = reflectionDigits.length > 0 && !naturalNeutral
-    ? reflectionDigits[0]
+    ? reflectionDigits.charAt(0)
     : null;
-  const secondaryCode = reflectionDigits.length > 1 ? reflectionDigits[1] : null;
+  const secondaryCode = reflectionDigits.length > 1 ? reflectionDigits.charAt(1) : null;
   const dominantLabel = dominantCode === "1"
     ? "رمادي"
     : dominantCode === "4"
@@ -50,7 +54,7 @@ function parseShade(code: string): GeneralColorUnderstandingShade | null {
 
   return {
     code,
-    level: Number(match[1]),
+    level: Number(levelCode),
     dominantReflection: dominantCode === null ? null : { code: dominantCode, label: dominantLabel ?? "" },
     secondaryReflection: secondaryCode === null ? null : { code: secondaryCode },
     naturalNeutral,
@@ -65,7 +69,8 @@ export function analyzeGeneralColorUnderstanding(
   input: GeneralColorUnderstandingInput,
 ): GeneralColorUnderstandingResult {
   const primaryCodes = extractShadeCodes(input.tone);
-  const primaryShade = primaryCodes.length > 0 ? parseShade(primaryCodes[0]) : null;
+  const primaryCode = primaryCodes.at(0);
+  const primaryShade = primaryCode === undefined ? null : parseShade(primaryCode);
   const comparisonCodes = (input.comparisonTones ?? []).flatMap(extractShadeCodes);
   const allCodes = [...new Set([...primaryCodes, ...comparisonCodes])];
   const parsedShades = allCodes.map(parseShade).filter(

@@ -154,7 +154,10 @@ function formatGrams(value: number): string {
 
 /** Calculates only AWR-001's explicit 60g fashion-shade split, scaled proportionally. */
 export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): ExperimentalFormulaResult {
-  const generalUnderstanding = analyzeGeneralColorUnderstanding({ tone: input.tone, comparisonTones: input.comparisonTones });
+  const generalUnderstanding = analyzeGeneralColorUnderstanding({
+    tone: input.tone,
+    ...(input.comparisonTones === undefined ? {} : { comparisonTones: input.comparisonTones }),
+  });
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
