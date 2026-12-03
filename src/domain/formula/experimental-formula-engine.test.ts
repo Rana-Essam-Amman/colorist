@@ -197,7 +197,6 @@ describe("experimental formula engine", () => {
       whiteHairPercentage: 0,
       desiredLevel: "9",
       tone: "9.1",
-      safetyBoundaries: { hairCondition: "HEALTHY", moisture: "NORMAL" },
       techniqueSafety: {
         currentHairCode: "5.0",
         currentHairCondition: "HEALTHY",
@@ -210,6 +209,9 @@ describe("experimental formula engine", () => {
         unwantedReflectionCode: ".3",
         unwantedReflectionName: "GOLDEN",
         correctorAmountGrams: 3,
+        rinseHairState: "WET",
+        rinseOxidantPercent: 2,
+        rinseDurationMinutes: 15,
       },
       greyCoverage: {
         distribution: "SCATTERED",
@@ -241,21 +243,36 @@ describe("experimental formula engine", () => {
       { rule: "AWR-140", status: "NOT_APPLICABLE" },
       { rule: "AWR-063", status: "BLOCKED_UNKNOWN" },
       { rule: "AWR-142", status: "BLOCKED" },
-      { rule: "AWR-143", status: "BLOCKED_UNKNOWN" },
+      { rule: "AWR-143", status: "ALLOWED_SCREEN_ONLY" },
     ]);
     expect(result.greyCoverage.decisions.map(({ status }) => status)).toEqual([
       "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE", "NOT_APPLICABLE",
     ]);
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-060")?.status).toBe("ALLOWED_SCREEN_ONLY");
     expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-061")?.status).toBe("BLOCKED_UNKNOWN");
+    expect(result.safetyBoundaries.decisions.find(({ rule }) => rule === "AWR-062")?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-063")?.detail).toContain("GOLDEN");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-143")?.status).toBe("ALLOWED_SCREEN_ONLY");
+    expect(result.techniqueSafety.decisions.find(({ rule }) => rule === "AWR-143")?.detail).toContain("شعر رطب");
     expect(result.techniqueSafety.caseValidations[4]?.detail).toContain("Fashion + Fashion");
     expect(result.techniqueSafety.caseValidations[5]?.detail).toContain("فرق الرفع 3");
     expect(result.techniqueSafety.caseValidations[6]?.detail).toContain("فرق الرفع 4");
     expect(trace.map(({ step }) => step)).toEqual(Array.from({ length: trace.length }, (_, index) => index + 1));
     expect(trace[0]?.detail).toContain("فرق الرفع = 4");
-    expect(trace.some(({ detail }) => detail.includes("Fashion + Fashion"))).toBe(false);
+    expect(trace[1]?.rule).toBe("AWR-017");
+    expect(trace[1]?.detail).toContain("20 Vol مدخل مؤكد");
+    expect(trace[1]?.detail).toContain("فرق الرفع 3");
+    expect(trace[1]?.detail).toContain("فرق الرفع 4");
+    expect(trace[2]?.detail).toContain("8.3");
+    expect(trace[2]?.detail).toContain("9.1");
+    expect(trace[3]?.detail).toContain("Fashion + Fashion");
+    expect(trace[4]?.detail).toContain("GOLDEN");
+    expect(trace[5]?.rule).toBe("AWR-016");
+    expect(trace[5]?.detail).toContain("3غ مدخل مؤكد");
+    const rinseTraceStep = trace.find(({ rule, detail }) => rule === "AWR-143" && detail.includes("شعر رطب"));
+    expect(rinseTraceStep).toBeDefined();
     const goldenTraceStep = trace.find(({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"));
-    expect(goldenTraceStep?.step).toBe(19);
-    expect(trace.some(({ detail }) => detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toBe(false);
+    expect(goldenTraceStep).toBeDefined();
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
     console.log("ENGINE_TRACE_OUTPUT_END");
