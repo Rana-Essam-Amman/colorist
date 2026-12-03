@@ -171,7 +171,7 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const shampooCorrection = input.shampooCorrection === undefined
     ? null
     : evaluateShampooCorrection(input.shampooCorrection);
-  let safetyBoundaries = evaluateSafetyBoundaries({ ...input.safetyBoundaries, selectedDeveloperVol: undefined });
+  let safetyBoundaries = evaluateSafetyBoundaries(input.safetyBoundaries);
   const inputErrors: string[] = [];
   if (!hasText(input.naturalLevel)) inputErrors.push("NL_REQUIRED");
   if (!Number.isFinite(input.whiteHairPercentage) || input.whiteHairPercentage < 0 || input.whiteHairPercentage > 100) {
@@ -276,10 +276,10 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
     }
   }
 
-  safetyBoundaries = evaluateSafetyBoundaries({
-    ...input.safetyBoundaries,
-    selectedDeveloperVol: oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined,
-  });
+  safetyBoundaries = evaluateSafetyBoundaries(
+    input.safetyBoundaries,
+    oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined,
+  );
 
   // Only calculate the 1:1 oxidant mass when AWR-017's strength branch is supported.
   const oxidantGrams: SupportedAmount =
