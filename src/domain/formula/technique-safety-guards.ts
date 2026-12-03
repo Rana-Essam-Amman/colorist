@@ -17,14 +17,14 @@ function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const hue = input.unwantedHue;
   if (!hue) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود." };
   if (hue === "OTHER") return { rule: "AWR-141", status: "NOT_APPLICABLE", detail: "AWR-141: لا يوجد أحمر أو برتقالي مزعج محدد." };
-  if (!input.darkCorrectorAmount)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: حد الكمية غير محدد." };
   const expected = hue === "RED" ? "GREEN" : "BLUE";
-  const wrong = input.selectedCorrectorHue !== undefined && input.selectedCorrectorHue !== expected;
+  if (!input.darkCorrectorAmount)
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: حد الكمية غير محدد؛ المصحح المقابل حسب AWR-023 هو ${expected}.` };
   if (input.darkCorrectorAmount === "ABOVE_FINGER_JOINT")
-    return { rule: "AWR-141", status: "REJECTED", detail: `AWR-141 REJECTED: الكمية أكبر من عقلة إصبع؛ الحد الأقصى عقلة إصبع فقط. ${wrong ? `المقابل حسب AWR-023: ${expected}.` : ""}`, ...(wrong ? { suggestedCorrectorHue: expected } : {}) };
+    return { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: الكمية أكبر من عقلة إصبع؛ الحد الأقصى عقلة إصبع فقط. المصحح المقابل حسب AWR-023 هو ${expected}.` };
   if (!input.selectedCorrectorHue)
-    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: لون المصحح غير محدد." };
+    return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: لون المصحح غير محدد؛ المقابل حسب AWR-023 هو ${expected}.` };
+  const wrong = input.selectedCorrectorHue !== expected;
   return wrong
     ? { rule: "AWR-141", status: "REJECTED", suggestedCorrectorHue: expected, detail: `AWR-141 REJECTED: المصحح لا يطابق AWR-023؛ المقابل الصحيح ${expected}، والحد الأقصى عقلة إصبع.` }
     : { rule: "AWR-141", status: "ALLOWED_SCREEN_ONLY", detail: `AWR-141: ${expected} حسب AWR-023 وبحد أقصى عقلة إصبع؛ لا تُحوّل إلى وزن أو جرعة.` };
