@@ -181,7 +181,21 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   const shampooCorrection = input.shampooCorrection === undefined
     ? null
     : evaluateShampooCorrection(input.shampooCorrection);
-  let safetyBoundaries = evaluateSafetyBoundaries(input.safetyBoundaries);
+  const inheritedHairCondition = input.techniqueSafety?.currentHairCondition;
+  const inheritedMoisture = input.techniqueSafety?.moisture;
+  const safetyBoundaryInput: SafetyBoundaryInput = {
+    ...input.safetyBoundaries,
+    ...(input.safetyBoundaries?.hairCondition !== undefined ? {} :
+      inheritedHairCondition === "HEALTHY" || inheritedHairCondition === "WEAK" || inheritedHairCondition === "UNKNOWN"
+        ? { hairCondition: inheritedHairCondition } : {}),
+    ...(input.safetyBoundaries?.moisture !== undefined ? {} :
+      inheritedMoisture === "NORMAL" || inheritedMoisture === "DRY" || inheritedMoisture === "HEALTHY"
+        ? { moisture: inheritedMoisture } : {}),
+  };
+  let safetyBoundaries = evaluateSafetyBoundaries(
+    safetyBoundaryInput,
+    input.techniqueSafety?.confirmedOxidantVol,
+  );
   const techniqueSafety = evaluateTechniqueSafety(input.techniqueSafety, input.desiredLevel);
   const greyCoverage = evaluateGreyCoverage(input.whiteHairPercentage, input.greyCoverage, input.desiredLevel);
   const inputErrors: string[] = [];
@@ -289,8 +303,9 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   }
 
   safetyBoundaries = evaluateSafetyBoundaries(
-    input.safetyBoundaries,
-    oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined,
+    safetyBoundaryInput,
+    input.techniqueSafety?.confirmedOxidantVol ??
+      (oxidantStrength.status === "CALCULATED" ? oxidantStrength.vol : undefined),
   );
 
   // Only calculate the 1:1 oxidant mass when AWR-017's strength branch is supported.
@@ -307,17 +322,36 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
       ? "فرق الرفع = UNKNOWN؛ تعذّر استخراج المستوى الرقمي من NL وDL."
       : `فرق الرفع = ${formatGrams(resolvedLiftDifference)} (DL ${desiredLevelNumber ?? input.desiredLevel} - NL ${naturalLevelNumber ?? input.naturalLevel})`,
   });
+  const rejectedConfirmedOxidant = techniqueSafety.caseValidations
+    .filter(({ id, status }) => id === "AWR-018" && status === "REJECTED")
+    .map(({ detail }) => detail);
+  const verifiedShadeComponents = techniqueSafety.caseValidations
+    .filter(({ id, status }) => id === "AWR-001" && status === "VERIFIED_INPUT")
+    .map(({ detail }) => detail);
+  const blockedFashionMix = techniqueSafety.caseValidations.find(
+    ({ id, status, detail }) => id === "AWR-001" && status === "BLOCKED_UNKNOWN" && detail.includes("Fashion + Fashion"),
+  );
+  const verifiedCorrectorInput = techniqueSafety.caseValidations.find(
+    ({ id, status }) => id === "CORRECTOR-INPUT" && status === "VERIFIED_INPUT",
+  );
+  const goldenCorrection = techniqueSafety.decisions.find(
+    ({ rule, detail }) => rule === "AWR-063" && detail.includes("GOLDEN"),
+  );
   trace.push({
     step: 2,
-    rule: oxidantStrength.status === "UNKNOWN" ? "AWR-017" : oxidantStrength.source,
-    detail: oxidantStrength.status === "CALCULATED"
-      ? `الأوكسي = ${oxidantStrength.vol} Vol`
-      : "الأوكسي = UNKNOWN؛ لا يوجد اختيار مدعوم لهذه الحالة.",
+    rule: rejectedConfirmedOxidant.length > 0 ? "AWR-017" : oxidantStrength.status === "UNKNOWN" ? "AWR-017" : oxidantStrength.source,
+    detail: rejectedConfirmedOxidant.length > 0
+      ? rejectedConfirmedOxidant.join(" ؛ ")
+      : oxidantStrength.status === "CALCULATED"
+        ? `الأوكسي = ${oxidantStrength.vol} Vol`
+        : "الأوكسي = UNKNOWN؛ لا يوجد اختيار مدعوم لهذه الحالة.",
   });
   trace.push({
     step: 3,
     rule: "AWR-001",
-    detail: input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
+    detail: verifiedShadeComponents.length > 0
+      ? verifiedShadeComponents.join(" ؛ ")
+      : input.shadeClass === undefined ? "تصنيف الدرجة = UNKNOWN." : `تصنيف الدرجة = ${input.shadeClass}؛ نسبة الشيب = ${formatGrams(input.whiteHairPercentage)}%.`,
   });
 
   const scale = input.totalDyeGrams === undefined ? undefined : input.totalDyeGrams / 60;
@@ -327,22 +361,22 @@ export function evaluateExperimentalFormula(input: ExperimentalFormulaInput): Ex
   trace.push({
     step: 4,
     rule: "AWR-001",
-    detail: fashionPairs.length > 0
+    detail: blockedFashionMix?.detail ?? (fashionPairs.length > 0
       ? `بدائل تقسيم الصبغة: ${fashionPairs.map(pair => `${formatGrams(pair.target)}غ هدف + ${formatGrams(pair.natural)}غ طبيعي`).join(" أو ")}.`
-      : "تقسيم الهدف والطبيعي = UNKNOWN؛ بيانات التصنيف أو وزن الصبغة أو نطاق القاعدة غير مكتمل.",
+      : "تقسيم الهدف والطبيعي = UNKNOWN؛ بيانات التصنيف أو وزن الصبغة أو نطاق القاعدة غير مكتمل."),
   });
   const correctorColorArabic = { GREEN: "أخضر", BLUE: "أزرق", VIOLET: "بنفسجي" } as const;
   trace.push({
     step: 5,
     rule: "AWR-016",
-    detail: typeof correctorColor === "string"
+    detail: goldenCorrection?.detail ?? (typeof correctorColor === "string"
       ? `لون المصحح = ${correctorColorArabic[correctorColor]} (${correctorColor}).`
-      : "لون المصحح = UNKNOWN؛ لم يُحدد الانعكاس غير المرغوب.",
+      : "لون المصحح = UNKNOWN؛ لم يُحدد الانعكاس غير المرغوب."),
   });
   trace.push({
     step: 6,
     rule: "AWR-016",
-    detail: describeSupportedAmount(correctorGrams),
+    detail: verifiedCorrectorInput?.detail ?? describeSupportedAmount(correctorGrams),
   });
   const pairedDeductions = fashionPairs.length > 0 && correctorGrams.status === "CALCULATED_RANGE"
     ? fashionPairs.map(pair => `${formatGrams(pair.target - correctorGrams.maxGrams)}-${formatGrams(pair.target - correctorGrams.minGrams)}غ هدف بعد الخصم مع ${formatGrams(pair.natural)}غ طبيعي`)
