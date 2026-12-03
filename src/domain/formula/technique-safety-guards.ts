@@ -31,7 +31,7 @@ function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
 }
 
 function twoStageLift(input: TechniqueSafetyInput, desiredLevel?: string): TechniqueDecision {
-  const match = desiredLevel ? /^\s*(\d+(?:\.\d+)?)/.exec(desiredLevel) : null;
+  const match = desiredLevel ? /^\\s*(\\d+(?:\\.\\d+)?)\\s*$/.exec(desiredLevel) : null;
   if (!match) return { rule: "AWR-142", status: "BLOCKED_UNKNOWN", detail: "AWR-142 BLOCKED/UNKNOWN: مستوى الهدف غير صالح أو مفقود." };
   const level = Number(match[1]);
   if (level < 9 || level > 10) return { rule: "AWR-142", status: "NOT_APPLICABLE", detail: "AWR-142: الهدف ليس ضمن مستوى 9–10." };
