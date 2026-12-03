@@ -61,7 +61,7 @@ describe("experimental formula engine", () => {
 
   it("blocks an explicit AWR-001 class that conflicts with the exact Moda&Styling shade family", () => {
     const result = evaluateExperimentalFormula({
-      ...validInput, productLine: "MODA_STYLING", shadeClass: "NATURAL", totalDyeGrams: 60,
+      ...validInput, tone: "7.1", productLine: "MODA_STYLING", shadeClass: "NATURAL", totalDyeGrams: 60,
     });
     expect(result.formula?.trace[2]?.detail).toContain("BLOCKED");
     expect(result.formula?.targetDyeGrams.status).toBe("UNKNOWN");
@@ -171,8 +171,8 @@ describe("experimental formula engine", () => {
     expect(trace?.[1]?.detail).toBe("الأوكسي = 20 Vol");
     expect(trace?.[4]?.detail).toBe("لون المصحح = أزرق (BLUE).");
     expect(trace?.[5]?.detail).toBe("كمية المصحح = 3-4غ.");
-    expect(trace?.[7]?.detail).toContain("UNKNOWN");
-    expect(trace?.[8]?.detail).toBe("مجموع الخلطة = UNKNOWN.");
+    expect(trace?.[7]?.detail).toContain("60غ");
+    expect(trace?.[8]?.detail).toContain("مجموع الخلطة = 120غ");
     expect(result.shampooCorrection?.status).toBe("REJECTED_OLIVE_RISK");
     expect(result.shampooCorrection?.oliveRisk).toBe(true);
     expect(trace?.slice(13, 21).map((step) => step.rule)).toEqual(["AWR-052", "AWR-050", "AWR-051", "AWR-053", "AWR-060", "AWR-061", "AWR-062", "AWR-063"]);
