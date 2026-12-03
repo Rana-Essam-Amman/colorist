@@ -62,3 +62,21 @@ export const compareExperienceOutcome = (
     ? "VERIFIED"
     : "BLOCKED"
 });
+
+export const buildSalonExperienceTrace = (cases: readonly SalonExperienceCase[]) =>
+  cases.map((item) => ({
+    client: item.id,
+    capturedFields: [
+      item.currentHair, item.hairCondition, item.moisture, item.greyPercent,
+      item.greyDistribution, item.resistantGrey, item.previousBlackDye,
+      item.lastColorDate, item.goal,
+      ...item.ingredients.flatMap((line) => [line.code, line.grams]),
+      item.oxidantVol, item.oxidantGrams, item.correctorColor,
+      item.correctorGrams, item.applicationExpectation, item.actualColor
+    ].filter((value) => value.trim().length > 0).length,
+    awr: {
+      "AWR-061": "BLOCKED",
+      "AWR-142": "BLOCKED"
+    },
+    comparison: compareExperienceOutcome(item).comparisonStatus
+  }));
