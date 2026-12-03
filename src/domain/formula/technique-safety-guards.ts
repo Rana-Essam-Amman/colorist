@@ -1,3 +1,4 @@
+import { resolveAwr023Corrector } from "./safety-boundary-guards";
 import type {
   TechniqueDecision, TechniqueSafetyInput, TechniqueSafetyResult,
 } from "./technique-safety-types";
@@ -17,7 +18,7 @@ function darkCorrector(input: TechniqueSafetyInput): TechniqueDecision {
   const hue = input.unwantedHue;
   if (!hue) return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", detail: "AWR-141 BLOCKED/UNKNOWN: الانعكاس غير المرغوب مفقود." };
   if (hue === "OTHER") return { rule: "AWR-141", status: "NOT_APPLICABLE", detail: "AWR-141: لا يوجد أحمر أو برتقالي مزعج محدد." };
-  const expected = hue === "RED" ? "GREEN" : "BLUE";
+  const expected = hue === "RED" ? resolveAwr023Corrector("RED") : resolveAwr023Corrector("ORANGE");
   if (!input.darkCorrectorAmount)
     return { rule: "AWR-141", status: "BLOCKED_UNKNOWN", suggestedCorrectorHue: expected, detail: `AWR-141 BLOCKED/UNKNOWN: حد الكمية غير محدد؛ المصحح المقابل حسب AWR-023 هو ${expected}.` };
   if (input.darkCorrectorAmount === "ABOVE_FINGER_JOINT")
