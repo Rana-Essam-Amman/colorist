@@ -7,7 +7,7 @@ describe("Elgon shade-code interpretation", () => {
   });
 
   it.each(["2", "2.0", "2.7"])("returns UNKNOWN for undefined Elgon level %s", (code) => {
-    expect(interpretElgonShadeCode(code)).toMatchObject({
+    expect(interpretElgonShadeCode(code, "MODA_STYLING")).toMatchObject({
       status: "UNKNOWN",
       originalCode: code,
       reason: "UNDEFINED_LEVEL_2",
