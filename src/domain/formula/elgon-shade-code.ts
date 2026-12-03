@@ -42,7 +42,7 @@ const SUPPORTED_LEVELS = new Set([1, 3, 4, 5, 6, 7, 8, 9, 10]);
 /** Elgon catalogue parser only; it does not alter the protected AWR-019 analyzer. */
 export function interpretElgonShadeCode(value: string): ElgonShadeCodeResult {
   const originalCode = value.trim();
-  const match = /^(10|[1-9])(?:[.,/](\\d{1,2}))?$/.exec(originalCode);
+  const match = /^(10|[1-9])(?:[.,/](\d{1,2}))?$/.exec(originalCode);
   if (!match) return { status: "UNKNOWN", originalCode, reason: "INVALID_FORMAT" };
 
   const level = Number(match[1]);
