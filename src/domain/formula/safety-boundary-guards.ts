@@ -4,7 +4,7 @@ export type SafetyHue = "ORANGE" | "YELLOW" | "YELLOW_ORANGE" | "RED" | "GREEN";
 export type SafetyCorrector = "BLUE" | "VIOLET" | "GREEN" | "RED";
 export interface VerifiedElgonMaximumDeveloper { maximumVol: 5 | 10 | 20 | 25 | 30 | 35 | 40; sourceId: string; status: "DUAL_SOURCE_VERIFIED"; }
 export interface SafetyBoundaryInput {
-  selectedDeveloperVol?: 5 | 10 | 20 | 25 | 30 | 35 | 40; hairCondition?: SafetyHairCondition;
+  hairCondition?: SafetyHairCondition;
   lastColorDate?: string; assessmentDate?: string; moisture?: SafetyMoisture;
   unwantedHue?: SafetyHue; selectedCorrector?: SafetyCorrector;
 }
@@ -24,17 +24,17 @@ function dateValue(value?: string): number | undefined {
   return Number.isFinite(result) && new Date(result).toISOString().slice(0, 10) === value ? result : undefined;
 }
 /** Elgon-only screening barriers; never creates a dose, timing, or executable formula. */
-export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}): SafetyBoundaryResult {
+export function evaluateSafetyBoundaries(input: SafetyBoundaryInput = {}, selectedDeveloperVol?: 5 | 10 | 20 | 25 | 30 | 35 | 40): SafetyBoundaryResult {
   const decisions: SafetyRuleDecision[] = [];
   const weak = input.hairCondition === "WEAK" || input.hairCondition === "BURNED" || input.hairCondition === "PREVIOUSLY_LIGHTENED";
   let d: SafetyRuleDecision;
-  if (![5, 10, 20, 25, 30, 35, 40].includes(input.selectedDeveloperVol ?? -1) || !["HEALTHY", "WEAK", "BURNED", "PREVIOUSLY_LIGHTENED", "UNKNOWN"].includes(input.hairCondition ?? ""))
+  if (![5, 10, 20, 25, 30, 35, 40].includes(selectedDeveloperVol ?? -1) || !["HEALTHY", "WEAK", "BURNED", "PREVIOUSLY_LIGHTENED", "UNKNOWN"].includes(input.hairCondition ?? ""))
     d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: قوة الأوكسي أو حالة الشعر مفقودة؛ حد Elgon غير معروف." };
-  else if (input.selectedDeveloperVol === 40 && weak)
+  else if (selectedDeveloperVol === 40 && weak)
     d = { rule: "AWR-060", status: "REJECTED", detail: "AWR-060 REJECTED: 40 Vol ممنوع على الشعر الضعيف أو المحروق أو المفتّح سابقاً." };
   else if (weak && !ELGON_COMPROMISED_HAIR_MAXIMUM_VERIFIED)
     d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: الحد الأقصى للشعر الضعيف غير مثبت بكتالوج/بروتوكول Elgon رسمي في المستودع." };
-  else if (input.selectedDeveloperVol === 40)
+  else if (selectedDeveloperVol === 40)
     d = { rule: "AWR-060", status: "BLOCKED_UNKNOWN", detail: "AWR-060 BLOCKED/UNKNOWN: لا يوجد بروتوكول Elgon رسمي موثق في المستودع يثبت أهلية 40 Vol لهذه الحالة." };
   else d = { rule: "AWR-060", status: "ALLOWED_SCREEN_ONLY", detail: "AWR-060: لم يُطلب 40 Vol على شعر ضعيف؛ فحص حاجز فقط." };
   decisions.push(d);
