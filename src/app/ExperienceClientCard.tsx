@@ -52,7 +52,7 @@ export default function ExperienceClientCard({ item, onChange }: {
       <TextField label="اللون الفعلي بعد التطبيق" value={item.actualColor} onChange={(actualColor) => patch({ actualColor })} />
     </FieldGroup>
     <div className="experience-awr-status" aria-label="حالة القواعد">
-      <span><strong>AWR-061</strong> <b>BLOCKED</b> — بروتوكول الفاصل الرسمي غير متاح للتقييم</span>
+      <span><strong>AWR-061</strong> <b>BLOCKED_UNKNOWN</b> — تاريخ آخر صبغة أو بروتوكول الفاصل الرسمي غير معروف</span>
       <span><strong>AWR-142</strong> <b>BLOCKED</b> — لا يُعتمد ترتيب المرحلتين من نص الهدف</span>
     </div>
   </article>;
