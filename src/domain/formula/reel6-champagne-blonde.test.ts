@@ -120,7 +120,11 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
       reelEvidenceTrace: reelResult.trace,
     };
     const serializedTrace = JSON.stringify(traceOutput);
-    expect(JSON.parse(serializedTrace)).toEqual(traceOutput);
+    const serializedRuntimeTrace = JSON.parse(serializedTrace) as typeof traceOutput;
+    expect(serializedRuntimeTrace).toEqual(traceOutput);
+    expect(serializedRuntimeTrace.engineTrace[11]).toMatchObject({ step: 12, rule: "AWR-019" });
+    expect(serializedRuntimeTrace.reelEvidenceTrace.every((step) =>
+      Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
 
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(serializedTrace);
