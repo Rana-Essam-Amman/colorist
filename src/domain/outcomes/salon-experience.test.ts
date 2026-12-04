@@ -44,7 +44,7 @@ describe("salon experience tracker", () => {
     console.log(JSON.stringify(trace));
     console.log("SALON_EXPERIENCE_TRACE_OUTPUT_END");
     expect(trace).toHaveLength(5);
-    expect(trace.every((item) => item.awr["AWR-061"] === "BLOCKED" && item.awr["AWR-142"] === "BLOCKED")).toBe(true);
+    expect(trace.every((item) => item.awr["AWR-061"] === "BLOCKED_UNKNOWN" && item.awr["AWR-142"] === "BLOCKED")).toBe(true);
     expect(trace.every((item) => item.comparison === "BLOCKED")).toBe(true);
   });
 
