@@ -193,7 +193,7 @@ Each Reel Evidence Layer runtime trace step must use the same exact three-key sc
 
 The Reel Evidence Layer is supplemental. It does not claim that formula-analysis engine layers 0–11 ran, does not fill missing engine-layer events, does not alter any existing AWR calculation, and never authorizes formula generation or chemical execution. A combined diagnostic output may expose the engine runtime trace and Reel Evidence Layer runtime trace as separate arrays, but must preserve each array's true origin and must not renumber, merge, or fabricate steps across them. The historical engine trace must still independently satisfy the Step 12 AWR-019 regression requirement below.
 
-## 6. Trace framing and serialization
+## 7. Trace framing and serialization
 
 The CI trace output must have:
 - exactly one line containing `ENGINE_TRACE_OUTPUT_BEGIN`;
@@ -208,7 +208,7 @@ If any field is UNKNOWN, its trace detail must identify:
 - the missing, invalid, ambiguous, or out-of-scope input/evidence;
 - the AWR rule that stopped that decision.
 
-## 7. Step 12 regression requirement
+## 8. Step 12 regression requirement
 
 The historical engine trace's step 12 must serialize with:
 
@@ -224,7 +224,7 @@ This is an output-contract correction only. Do not change the calculation, rule 
 
 The regression test must inspect the actual serialized runtime trace, not a separately authored expected trace object.
 
-## 8. Mandatory pre-CI validation
+## 9. Mandatory pre-CI validation
 
 Before opening or updating a PR, validate the runtime-generated trace against all of these conditions:
 
@@ -241,7 +241,7 @@ Before opening or updating a PR, validate the runtime-generated trace against al
 
 If the layer-coverage and step-count requirements cannot both be satisfied without inventing events, stop and report the contract conflict. Do not weaken the three-key schema or fabricate a rule.
 
-## 9. Protected rules and prohibited changes
+## 10. Protected rules and prohibited changes
 
 This skill does not authorize changes to:
 - AWR-001;
@@ -262,7 +262,7 @@ Never:
 - enable formula generation or chemical execution;
 - use non-Elgon brand tables or infer an unsupported Elgon code.
 
-## 10. Required tests
+## 11. Required tests
 
 Add or maintain tests proving:
 - exact three-key shape for every trace step;
@@ -284,7 +284,7 @@ Add or maintain tests proving:
 
 Use deterministic synthetic fixtures. Do not use customer or salon records.
 
-## 11. Required PR evidence
+## 12. Required PR evidence
 
 A trace implementation PR must report:
 - exact base and head SHA;
