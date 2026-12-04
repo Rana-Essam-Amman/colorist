@@ -6,6 +6,11 @@ export type Reel6Rule = "AWR-210" | "AWR-211" | "AWR-212" | "AWR-213" | "AWR-214
 export interface Reel6TraceStep {
   step: number;
   rule: Reel6Rule;
+  detail: string;
+}
+
+export interface Reel6EvidenceDecision {
+  rule: Reel6Rule;
   status: Reel6Status;
   detail: string;
 }
@@ -26,7 +31,8 @@ export interface Reel6ChampagneBlondeResult {
     displayColor: null;
     basis: "NAME_ONLY";
   };
-  decisions: Reel6TraceStep[];
+  evidenceDecisions: Reel6EvidenceDecision[];
+  trace: Reel6TraceStep[];
   executionAuthorized: false;
 }
 
@@ -46,62 +52,69 @@ function verifyFormulaCode(code: "10/3" | "11/1"): Reel6Status {
   return catalogShadeCodes.has(code) ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN";
 }
 
+/**
+ * Evaluates reel-sourced evidence only. This is a supplemental evidence layer,
+ * not a formula-analysis engine and never authorizes chemical execution.
+ */
 export function evaluateReel6ChampagneBlonde(): Reel6ChampagneBlondeResult {
+  const trace: Reel6TraceStep[] = [];
+  const evidenceDecisions: Reel6EvidenceDecision[] = [];
+  const recordDecision = (rule: Reel6Rule, status: Reel6Status, detail: string): void => {
+    evidenceDecisions.push({ rule, status, detail });
+    trace.push({ step: trace.length + 1, rule, detail });
+  };
+
   const baseStatus = verifyBase10();
-  const formulaCodes = (["10/3", "11/1"] as const).map((code) => ({
-    code,
-    status: verifyFormulaCode(code),
-  }));
+  recordDecision(
+    "AWR-210",
+    baseStatus,
+    baseStatus === "VERIFIED_INPUT"
+      ? "AWR-210 VERIFIED_INPUT: BASE 10 موجود حرفياً ضمن naturalShadeCodes في سجل Moda&Styling المفحوص؛ لم يُستنتج من مستوى 10."
+      : "AWR-210 BLOCKED/UNKNOWN: BASE 10 غير موجود حرفياً ضمن naturalShadeCodes في سجل Moda&Styling المفحوص؛ لا استنتاج من مستوى 10.",
+  );
+
+  const formulaCodes = (["10/3", "11/1"] as const).map((code) => {
+    const status = verifyFormulaCode(code);
+    recordDecision(
+      "AWR-211",
+      status,
+      status === "VERIFIED_INPUT"
+        ? `AWR-211 VERIFIED_INPUT: الكود ${code} موجود حرفياً ضمن سجل أكواد Moda&Styling المفحوص.`
+        : `AWR-211 BLOCKED/UNKNOWN: الكود ${code} غير موجود حرفياً ضمن سجل أكواد Moda&Styling المفحوص؛ الحكم محدود بهذا الكتالوج ولا يثبت غيابه عن جميع خطوط Elgon.`,
+    );
+    return { code, status };
+  });
+
   const mixRatio = { status: "BLOCKED_UNKNOWN" as const, value: null, source: null };
+  recordDecision(
+    "AWR-212",
+    mixRatio.status,
+    "AWR-212 BLOCKED/UNKNOWN: نسبة هذا الخليط وأساسها غير مثبتين بدليل منطبق؛ لا تُفترض 1:1 أو 50/50.",
+  );
+
   const oxidant = {
     status: "BLOCKED_UNKNOWN" as const,
     source: null,
     percent: null,
     grams: null,
   };
+  recordDecision(
+    "AWR-213",
+    oxidant.status,
+    "AWR-213 BLOCKED/UNKNOWN: الأوكسي وتوافقه ونسبته وغراماته غير مثبتة لهذا الاستخدام؛ لا اختيار أو حساب مفترض.",
+  );
+
   const claimedResult = {
     name: "Champagne Blonde" as const,
     status: "BLOCKED_UNKNOWN" as const,
     displayColor: null,
     basis: "NAME_ONLY" as const,
   };
-
-  const decisions: Reel6TraceStep[] = [
-    {
-      step: 1,
-      rule: "AWR-210",
-      status: baseStatus,
-      detail: baseStatus === "VERIFIED_INPUT"
-        ? "AWR-210 VERIFIED_INPUT: BASE 10 موجود ككود صريح ضمن naturalShadeCodes في سجل كتالوج Elgon Moda&Styling؛ لم يُستنتج من مستوى 10."
-        : "AWR-210 BLOCKED/UNKNOWN: BASE 10 غير موجود ككود صريح ضمن naturalShadeCodes في سجل كتالوج Elgon Moda&Styling المفحوص؛ لا استنتاج من مستوى 10.",
-    },
-    ...formulaCodes.map((item, index): Reel6TraceStep => ({
-      step: index + 2,
-      rule: "AWR-211",
-      status: item.status,
-      detail: item.status === "VERIFIED_INPUT"
-        ? `AWR-211 VERIFIED_INPUT: الكود ${item.code} موجود حرفياً ضمن سجل أكواد كتالوج Elgon Moda&Styling المفحوص؛ إثبات مستقل.`
-        : `AWR-211 BLOCKED/UNKNOWN: الكود ${item.code} غير موجود حرفياً ضمن سجل أكواد كتالوج Elgon Moda&Styling المفحوص؛ هذا الحكم ضمن نطاق الكتالوج المفحوص فقط ولا يثبت غيابه عن جميع خطوط Elgon.`,
-    })),
-    {
-      step: 4,
-      rule: "AWR-212",
-      status: mixRatio.status,
-      detail: "AWR-212 BLOCKED/UNKNOWN: الريل لم يذكر نسبة 10/3 + 11/1؛ النسبة بانتظار إدخال يدوي. لا تُفترض 1:1 أو 50/50.",
-    },
-    {
-      step: 5,
-      rule: "AWR-213",
-      status: oxidant.status,
-      detail: "AWR-213 BLOCKED/UNKNOWN: الريل لم يذكر أوكسي أو نسبة أوكسي؛ بانتظار إدخال يدوي. لا اختيار 6% أو 9% ولا غرام أوكسي.",
-    },
-    {
-      step: 6,
-      rule: "AWR-214",
-      status: claimedResult.status,
-      detail: "AWR-214 BLOCKED/UNKNOWN: Champagne Blonde اسم النتيجة المذكور في الريل فقط؛ لا معادلة Elgon موثقة أو قيم RGB/Lab. لا عرض لخصلة ملونة وهمية.",
-    },
-  ];
+  recordDecision(
+    "AWR-214",
+    claimedResult.status,
+    "AWR-214 BLOCKED/UNKNOWN: Champagne Blonde اسم نتيجة فقط؛ لا يوجد ربط تقني موثق من Elgon أو قيم RGB/Lab. لا لون عرض ولا خصلة محاكاة.",
+  );
 
   return {
     base: { code: "10", status: baseStatus },
@@ -109,7 +122,8 @@ export function evaluateReel6ChampagneBlonde(): Reel6ChampagneBlondeResult {
     mixRatio,
     oxidant,
     claimedResult,
-    decisions,
+    evidenceDecisions,
+    trace,
     executionAuthorized: false,
   };
 }
