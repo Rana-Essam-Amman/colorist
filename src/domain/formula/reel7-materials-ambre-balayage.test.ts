@@ -29,7 +29,9 @@ describe("Elgon Reel 7 material, technique, oxidant and brand evidence AWR-220â€
         processingTime: null,
       },
     ]);
-    expect(result.trace.map(({ rule }) => rule)).toEqual(["AWR-220", "AWR-221"]);
+    expect(result.trace.map(({ rule }) => rule)).toEqual([
+      "AWR-220", "AWR-221", "AWR-222", "AWR-223",
+    ]);
     expect(result.trace.every((step) =>
       Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
     expect(result.executionAuthorized).toBe(false);
