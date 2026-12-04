@@ -51,12 +51,14 @@ export function evaluateReel4UltraBlonde(
   input: Reel4UltraBlondeInput = {},
 ): Reel4UltraBlondeResult {
   const selected = (input.selectedShadeCodes ?? ["12/11", "12/1"]).map(normalizeCode);
-  const componentCodes = selected.length > 0 ? selected : [...REQUIRED_CODES.slice(1)];
+  const componentCodes = selected.length > 0 ? selected : ["12/11", "12/1"];
   const components = componentCodes.map((code) => ({
     code,
     status: classifyUltraBlondeCode(code),
   }));
-  const allComponentsVerified = components.length === 2 &&
+  const exactPairSelected = componentCodes.length === 2 &&
+    componentCodes.includes("12/11") && componentCodes.includes("12/1");
+  const allComponentsVerified = exactPairSelected &&
     components.every(({ status }) => status === "VERIFIED_INPUT");
   const ratio = input.manualMixRatio?.trim();
   const selectedPercent = input.selectedOxidantPercent ?? null;
