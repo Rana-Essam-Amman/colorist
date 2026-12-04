@@ -15,7 +15,11 @@ describe("salon experience tracker", () => {
   });
 
   it("compares recorded expectation and actual outcome without calculating a color", () => {
-    const [blank] = createSalonExperienceCases();
+    const cases = createSalonExperienceCases();
+    const blank = cases[0];
+    if (!blank) {
+      throw new Error("Expected first salon experience record");
+    }
     expect(compareExperienceOutcome(blank)).toMatchObject({
       clientLabel: "الزبونة 1",
       expectation: "غير مسجل",
@@ -45,7 +49,11 @@ describe("salon experience tracker", () => {
   });
 
   it("does not calculate, normalize, or invent formula outputs", () => {
-    const [item] = createSalonExperienceCases();
+    const cases = createSalonExperienceCases();
+    const item = cases[0];
+    if (!item) {
+      throw new Error("Expected first salon experience record");
+    }
     const entered = { ...item, ingredients: [{ id: "1", code: "10.11", grams: "30" }] };
     expect(entered.ingredients[0]).toEqual({ id: "1", code: "10.11", grams: "30" });
     expect(Object.keys(entered)).not.toContain("predictedColor");
