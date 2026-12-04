@@ -42,7 +42,9 @@ describe("Oxi-Cream selector review manifest", () => {
   });
 
   it("requires numeric axis labels and an unknown source revision", () => {
-    const stringAxis = structuredClone(manifestData);
+    const stringAxis = structuredClone(manifestData) as unknown as {
+      axes: { naturalLevelRows: unknown[] };
+    };
     stringAxis.axes.naturalLevelRows = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
     expect(isOxiCreamSelectorReviewManifestValid(stringAxis, source)).toBe(false);
 
