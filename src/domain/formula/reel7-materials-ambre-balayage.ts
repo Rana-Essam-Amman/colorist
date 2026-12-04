@@ -79,11 +79,12 @@ export function evaluateReel7MaterialsAndTechnique(): Reel7MaterialsAndTechnique
     "AWR-221 BLOCKED/UNKNOWN: Ambre وBalayage اسما تقنيتين من الريل فقط؛ لا خطوات Elgon أو أوزان أو أوقات موثقة.",
   );
 
+  const oxidantInputs: Reel7OxidantInput[] = [
+    { percent: 6, vol: 20, source: "REEL", inputOnly: true },
+    { percent: 9, vol: 30, source: "REEL", inputOnly: true },
+  ];
   const oxidant = {
-    inputs: [
-      { percent: 6, vol: 20, source: "REEL", inputOnly: true },
-      { percent: 9, vol: 30, source: "REEL", inputOnly: true },
-    ] as const,
+    inputs: oxidantInputs,
     selected: null,
     compatibilityStatus: "BLOCKED_UNKNOWN" as const,
     passedToAwr017: false as const,
@@ -94,12 +95,12 @@ export function evaluateReel7MaterialsAndTechnique(): Reel7MaterialsAndTechnique
     "AWR-222: سُجل 6% = 20 Vol و9% = 30 Vol كمدخلين منقولين عن الريل فقط؛ التوافق BLOCKED/UNKNOWN. لا اختيار تلقائي، لا تمرير إلى AWR-017، ولا غرامات.",
   );
 
-  const brandBoundary = {
-    reelBrands: ["C.D.C", "Elgon"] as const,
-    projectBrand: "Elgon" as const,
-    status: "BLOCKED_UNKNOWN" as const,
-    cdcRulesTransferred: false as const,
-    catalogsMixed: false as const,
+  const brandBoundary: Reel7MaterialsAndTechniqueResult["brandBoundary"] = {
+    reelBrands: ["C.D.C", "Elgon"],
+    projectBrand: "Elgon",
+    status: "BLOCKED_UNKNOWN",
+    cdcRulesTransferred: false,
+    catalogsMixed: false,
   };
   record(
     "AWR-223",
