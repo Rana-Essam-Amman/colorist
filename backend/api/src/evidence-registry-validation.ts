@@ -7,6 +7,7 @@ type SeedRegistry = typeof evidenceRegistry;
 type SeedClaim = SeedRegistry["claims"][number];
 type SeedSource = SeedRegistry["sources"][number];
 type SeedConflict = SeedRegistry["conflicts"][number];
+export type EvidenceConflict = SeedConflict;
 
 export interface EvidenceReview {
   reviewRecordId: string;
