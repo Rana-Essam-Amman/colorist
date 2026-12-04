@@ -175,7 +175,7 @@ Each emitted step has one AWR identifier only. When multiple AWR rules actually 
 
 ## 6. Reel Evidence Layer (supplemental; reel-source documentation only)
 
-The Reel Evidence Layer is a separate, supplemental evidence-documentation layer for claims stated in a supplied reel. Its current rule range is AWR-210 through AWR-214. It is not one of the numbered formula-analysis engine layers 0–11 and must never be represented as if those engine layers executed.
+The Reel Evidence Layer is a separate, supplemental evidence-documentation layer for claims stated in a supplied reel. Its current rule ranges are AWR-210 through AWR-214 and AWR-220 through AWR-223. It is not one of the numbered formula-analysis engine layers 0–11 and must never be represented as if those engine layers executed.
 
 **This layer does not replace the formula-analysis engine layers, and it does not exempt the engine from the Step 12 regression test using AWR-019.**
 
@@ -188,8 +188,12 @@ Reel Evidence Layer rules:
 - **AWR-212 — Ratio evidence:** if the reel and admissible applicable evidence do not explicitly establish the exact ratio and basis, record BLOCKED_UNKNOWN. Never infer 1:1, 50:50, or another ratio.
 - **AWR-213 — Oxidant evidence:** if the reel and admissible applicable evidence do not explicitly establish the exact oxidant/product compatibility and use case, record BLOCKED_UNKNOWN. Never infer Vol/percentage, grams, or a developer choice.
 - **AWR-214 — Claimed-result evidence:** a named result such as “Champagne Blonde” is a name only unless an applicable, admissible Elgon source establishes the exact technical mapping and required evidence. Without that evidence, record BLOCKED_UNKNOWN, keep display colour null, and do not generate a simulated swatch.
+- **AWR-220 — Material-quantity evidence:** a reel mention of material calculation without an exact applicable Elgon equation, weights, and units is BLOCKED_UNKNOWN. Do not invent a length × density formula or any substitute calculation.
+- **AWR-221 — Technique evidence:** names such as Ambre and Balayage are labels only. Without applicable Elgon application steps, weights, and times, record BLOCKED_UNKNOWN and do not invent a procedure.
+- **AWR-222 — Reel-only oxidant input capture:** preserve explicitly stated percentages and their user-supplied reel Vol pairings as REEL_INPUT_ONLY records, not manufacturer facts. Product compatibility remains BLOCKED_UNKNOWN. Never pass these reel inputs to AWR-017, describe AWR-017 as a compatibility checker, choose a strength, or calculate oxidant grams. AWR-017 behaviour remains unchanged.
+- **AWR-223 — Cross-brand boundary:** if a reel mentions C.D.C alongside Elgon, record the cross-brand claim as BLOCKED_UNKNOWN. The Elgon-only project must not import C.D.C rules or combine C.D.C and Elgon catalogues.
 
-Each Reel Evidence Layer runtime trace step must use the same exact three-key schema in Section 3: `step`, `rule`, and `detail`. The `rule` must be one of AWR-210 through AWR-214. Status values such as VERIFIED_INPUT and BLOCKED_UNKNOWN belong in the result model and/or explanatory detail, never as an additional trace-step key. Steps must be appended by the Reel Evidence Layer at the point each evidence decision executes; tests must serialize the trace returned by that runtime execution rather than construct a trace object.
+Each Reel Evidence Layer runtime trace step must use the same exact three-key schema in Section 3: `step`, `rule`, and `detail`. The `rule` must be one of AWR-210 through AWR-214 or AWR-220 through AWR-223. Status values such as VERIFIED_INPUT and BLOCKED_UNKNOWN belong in the result model and/or explanatory detail, never as an additional trace-step key. Steps must be appended by the Reel Evidence Layer at the point each evidence decision executes; tests must serialize the trace returned by that runtime execution rather than construct a trace object.
 
 The Reel Evidence Layer is supplemental. It does not claim that formula-analysis engine layers 0–11 ran, does not fill missing engine-layer events, does not alter any existing AWR calculation, and never authorizes formula generation or chemical execution. A combined diagnostic output may expose the engine runtime trace and Reel Evidence Layer runtime trace as separate arrays, but must preserve each array's true origin and must not renumber, merge, or fabricate steps across them. The historical engine trace must still independently satisfy the Step 12 AWR-019 regression requirement below.
 

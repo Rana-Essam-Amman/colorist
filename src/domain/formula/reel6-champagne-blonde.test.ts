@@ -6,6 +6,7 @@ import {
   evaluateExperimentalFormula,
 } from "./experimental-formula-engine";
 import { evaluateReel6ChampagneBlonde } from "./reel6-champagne-blonde";
+import { evaluateReel7MaterialsAndTechnique } from "./reel7-materials-ambre-balayage";
 
 describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
   it("preserves exact BASE 10 and formula-code evidence while ratio and oxidant remain blocked", () => {
@@ -47,6 +48,7 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
 
   it("records Champagne Blonde as name-only and serializes both actual runtime traces", () => {
     const reelResult = evaluateReel6ChampagneBlonde();
+    const reel7Result = evaluateReel7MaterialsAndTechnique();
     const shadeClassification = classifyModaStylingShadeCode("7.1");
     if (shadeClassification.status !== "KNOWN") {
       throw new Error("Expected source-listed Elgon shade 7.1 for the engine trace fixture");
@@ -115,15 +117,28 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
     expect(reelResult.trace.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5, 6]);
 
     // The arrays are passed through unchanged from their respective runtime evaluators.
+    expect(reel7Result.trace.map(({ rule }) => rule)).toEqual([
+      "AWR-220", "AWR-221", "AWR-222", "AWR-223",
+    ]);
+    expect(reel7Result.trace.every((step) =>
+      Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(reel7Result.trace.map(({ step }) => step)).toEqual([1, 2, 3, 4]);
+
     const traceOutput = {
       engineTrace,
       reelEvidenceTrace: reelResult.trace,
+      reel7EvidenceTrace: reel7Result.trace,
     };
     const serializedTrace = JSON.stringify(traceOutput);
     const serializedRuntimeTrace = JSON.parse(serializedTrace) as typeof traceOutput;
     expect(serializedRuntimeTrace).toEqual(traceOutput);
     expect(serializedRuntimeTrace.engineTrace[11]).toMatchObject({ step: 12, rule: "AWR-019" });
     expect(serializedRuntimeTrace.reelEvidenceTrace.every((step) =>
+      Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(serializedRuntimeTrace.reel7EvidenceTrace.map(({ rule }) => rule)).toEqual([
+      "AWR-220", "AWR-221", "AWR-222", "AWR-223",
+    ]);
+    expect(serializedRuntimeTrace.reel7EvidenceTrace.every((step) =>
       Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
 
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
