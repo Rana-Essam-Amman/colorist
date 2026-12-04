@@ -13,20 +13,24 @@ const validateRegistrySchema = new Ajv2020({ allErrors: true, strict: false, val
   .compile(evidenceSchema);
 const registry: EvidenceRegistry = evidenceRegistryData;
 const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
-if (source === undefined || typeof source.artifactSha256 !== "string") {
+if (source === undefined || typeof sourceArtifactSha256 !== "string") {
   throw new Error("Expected immutable PDF source digest");
 }
+const sourceId = source.sourceId;
+const sourceArtifactSha256 = source.artifactSha256;
+const sourceRevisionLabel = source.revisionLabel;
+const sourceRevisionStatus = source.revisionStatus;
 
 function transcription(overrides: Partial<EvidenceArtifactReviewEvent> = {}): EvidenceArtifactReviewEvent {
   return {
     reviewEventId: "AREV-MODA-TRANSCRIPTION-001",
-    sourceId: source.sourceId,
-    sourceArtifactSha256: source.artifactSha256,
+    sourceId: sourceId,
+    sourceArtifactSha256: sourceArtifactSha256,
     productLine: "Moda&Styling",
     sourceMarket: "IT",
     targetMarket: null,
-    revisionLabel: source.revisionLabel,
-    revisionStatus: source.revisionStatus as EvidenceArtifactReviewEvent["revisionStatus"],
+    revisionLabel: sourceRevisionLabel,
+    revisionStatus: sourceRevisionStatus as EvidenceArtifactReviewEvent["revisionStatus"],
     locator: {
       page: 1,
       region: "synthetic test fixture; not an actual source review",
