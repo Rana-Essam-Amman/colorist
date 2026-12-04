@@ -30,6 +30,7 @@ export interface Reel6ChampagneBlondeResult {
   executionAuthorized: false;
 }
 
+const naturalShadeCodes = new Set<string>(catalog.naturalShadeCodes);
 const catalogShadeCodes = new Set<string>([
   ...catalog.naturalShadeCodes,
   ...catalog.fashionShadeCodes,
