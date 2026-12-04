@@ -5,7 +5,7 @@ Source supplied for implementation: @elgoniran Reel 6. The reel states BASE 10, 
 ## Evidence scope
 
 - AWR-210: BASE 10 is checked as an exact entry in the inspected Elgon Moda&Styling `naturalShadeCodes` inventory. No inference from depth level 10.
-- AWR-211: 10/3 and 11/1 are checked independently against the inspected Moda&Styling `fashionShadeCodes` inventory. 10/3 is listed; 11/1 is not listed in this inspected inventory and is therefore BLOCKED_UNKNOWN only within that scope. This is not a claim about every Elgon product line.
+- AWR-211: 10/3 and 11/1 are checked independently against the inspected Moda&Styling `fashionShadeCodes` inventory. neither 10/3 nor 11/1 is listed in this inspected inventory; both are therefore BLOCKED_UNKNOWN only within that scope. This is not a claim about every Elgon product line.
 - AWR-212: no mix ratio appears in the reel. BLOCKED_UNKNOWN; manual input required. No 1:1 or 50/50 assumption.
 - AWR-213: no oxidant or oxidant percentage appears in the reel. BLOCKED_UNKNOWN; manual input required. No percentage or grams are inferred.
 - AWR-214: Champagne Blonde is stored as a name only. BLOCKED_UNKNOWN without a documented Elgon equation or RGB/Lab values; displayColor remains null and no simulated swatch is produced.
