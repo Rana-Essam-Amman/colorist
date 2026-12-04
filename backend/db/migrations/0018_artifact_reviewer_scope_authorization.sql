@@ -52,6 +52,13 @@ CREATE TRIGGER evidence_artifact_reviewer_scope_events_immutable
   BEFORE UPDATE OR DELETE ON app.evidence_artifact_reviewer_scope_events
   FOR EACH ROW EXECUTE FUNCTION app.reject_evidence_reviewer_registry_mutation();
 
+CREATE TRIGGER evidence_artifact_reviewer_scope_grants_no_truncate
+  BEFORE TRUNCATE ON app.evidence_artifact_reviewer_scope_grants
+  FOR EACH STATEMENT EXECUTE FUNCTION app.reject_evidence_reviewer_registry_mutation();
+CREATE TRIGGER evidence_artifact_reviewer_scope_events_no_truncate
+  BEFORE TRUNCATE ON app.evidence_artifact_reviewer_scope_events
+  FOR EACH STATEMENT EXECUTE FUNCTION app.reject_evidence_reviewer_registry_mutation();
+
 CREATE TRIGGER evidence_artifact_reviewer_scope_grants_provenance
   BEFORE INSERT ON app.evidence_artifact_reviewer_scope_grants
   FOR EACH ROW EXECUTE FUNCTION app.stamp_evidence_reviewer_registry_provenance();
