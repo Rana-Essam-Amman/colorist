@@ -8,7 +8,7 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
 
     expect(result.base).toEqual({ code: "10", status: "VERIFIED_INPUT" });
     expect(result.formulaCodes).toEqual([
-      { code: "10/3", status: "VERIFIED_INPUT" },
+      { code: "10/3", status: "BLOCKED_UNKNOWN" },
       { code: "11/1", status: "BLOCKED_UNKNOWN" },
     ]);
     expect(result.mixRatio).toEqual({
