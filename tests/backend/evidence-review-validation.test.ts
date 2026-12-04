@@ -13,7 +13,7 @@ const validateRegistrySchema = new Ajv2020({ allErrors: true, strict: false, val
   .compile(evidenceSchema);
 const registry: EvidenceRegistry = evidenceRegistryData;
 const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
-if (source === undefined || source.artifactSha256 === null) {
+if (source === undefined || typeof source.artifactSha256 !== "string") {
   throw new Error("Expected immutable PDF source digest");
 }
 
