@@ -21,14 +21,18 @@ describe("Oxi-Cream selector review manifest", () => {
   });
 
   it("rejects duplicate coordinates even when the array still has 81 entries", () => {
-    const candidate = structuredClone(manifestData);
-    candidate.cells[80] = structuredClone(candidate.cells[0]);
+    const candidate = structuredClone(manifestData) as unknown as { cells: Array<Record<string, unknown>> };
+    const firstCell = candidate.cells[0];
+    if (!firstCell) throw new Error("Expected first selector cell");
+    candidate.cells[80] = structuredClone(firstCell);
     expect(isOxiCreamSelectorReviewManifestValid(candidate, source)).toBe(false);
   });
 
   it("rejects coordinates outside the source matrix axes", () => {
-    const candidate = structuredClone(manifestData);
-    candidate.cells[0].naturalLevel = 10;
+    const candidate = structuredClone(manifestData) as unknown as { cells: Array<Record<string, unknown>> };
+    const firstCell = candidate.cells[0];
+    if (!firstCell) throw new Error("Expected first selector cell");
+    firstCell.naturalLevel = 10;
     expect(isOxiCreamSelectorReviewManifestValid(candidate, source)).toBe(false);
   });
 
@@ -45,18 +49,24 @@ describe("Oxi-Cream selector review manifest", () => {
   });
 
   it("rejects any unreviewed cell being populated or promoted", () => {
-    const candidate = structuredClone(manifestData);
-    candidate.cells[0].printedContent = "invented";
+    const candidate = structuredClone(manifestData) as unknown as { cells: Array<Record<string, unknown>> };
+    const firstCell = candidate.cells[0];
+    if (!firstCell) throw new Error("Expected first selector cell");
+    firstCell.printedContent = "invented";
     expect(isOxiCreamSelectorReviewManifestValid(candidate, source)).toBe(false);
 
-    const promoted = structuredClone(manifestData);
-    promoted.cells[0].independentReviewStatus = "INDEPENDENTLY_VERIFIED";
+    const promoted = structuredClone(manifestData) as unknown as { cells: Array<Record<string, unknown>> };
+    const promotedCell = promoted.cells[0];
+    if (!promotedCell) throw new Error("Expected first selector cell");
+    promotedCell.independentReviewStatus = "INDEPENDENTLY_VERIFIED";
     expect(isOxiCreamSelectorReviewManifestValid(promoted, source)).toBe(false);
   });
 
   it("rejects any cell becoming executable", () => {
-    const candidate = structuredClone(manifestData);
-    candidate.cells[0].executionStatus = "executable";
+    const candidate = structuredClone(manifestData) as unknown as { cells: Array<Record<string, unknown>> };
+    const firstCell = candidate.cells[0];
+    if (!firstCell) throw new Error("Expected first selector cell");
+    firstCell.executionStatus = "executable";
     expect(isOxiCreamSelectorReviewManifestValid(candidate, source)).toBe(false);
   });
 });
