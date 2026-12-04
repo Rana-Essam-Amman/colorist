@@ -1,8 +1,13 @@
 import evidenceRegistry from "../../../data/elgon/evidence/initial-registry.json" with { type: "json" };
+import { areEvidenceArtifactReviewEventsValid } from "./evidence-artifact-review-validation.js";
+import type { EvidenceArtifactReviewEvent } from "./evidence-artifact-review-types.js";
+export type { EvidenceArtifactFieldStatus, EvidenceArtifactReviewEvent } from "./evidence-artifact-review-types.js";
 
 type SeedRegistry = typeof evidenceRegistry;
 type SeedClaim = SeedRegistry["claims"][number];
 type SeedSource = SeedRegistry["sources"][number];
+type SeedConflict = SeedRegistry["conflicts"][number];
+export type EvidenceConflict = SeedConflict;
 
 export interface EvidenceReview {
   reviewRecordId: string;
@@ -14,6 +19,7 @@ export interface EvidenceReview {
   scope: string;
   sourceIds: string[];
 }
+
 
 export interface EvidenceReport {
   reportId: string;
@@ -35,11 +41,12 @@ export type EvidenceClaim = Omit<SeedClaim, "reportAssertions" | "verification">
   };
 };
 
-export type EvidenceRegistry = Omit<SeedRegistry, "reports" | "sources" | "claims" | "reviewRecords"> & {
+export type EvidenceRegistry = Omit<SeedRegistry, "reports" | "sources" | "claims" | "reviewRecords" | "artifactReviewEvents"> & {
   reports: EvidenceReport[];
   sources: EvidenceSource[];
   claims: EvidenceClaim[];
   reviewRecords: EvidenceReview[];
+  artifactReviewEvents: EvidenceArtifactReviewEvent[];
 };
 
 function uniqueIds(values: readonly string[]): boolean {
@@ -58,8 +65,10 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
   const conflictIds = registry.conflicts.map((conflict) => conflict.conflictId);
   const reviewIds = registry.reviewRecords.map((review) => review.reviewRecordId);
   const reportIds = registry.reports.map((report) => report.reportId);
+  const artifactReviewEventIds = registry.artifactReviewEvents.map((event) => event.reviewEventId);
   if (!uniqueIds(sourceIds) || !uniqueIds(claimIds) ||
-      !uniqueIds(conflictIds) || !uniqueIds(reviewIds) || !uniqueIds(reportIds)) return false;
+      !uniqueIds(conflictIds) || !uniqueIds(reviewIds) || !uniqueIds(reportIds) ||
+      !uniqueIds(artifactReviewEventIds)) return false;
 
   const sources = new Set(sourceIds);
   const claims = new Set(claimIds);
@@ -117,5 +126,9 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
     ["qualified_colorist", "manufacturer_representative", "regulatory_reviewer", "other"]
       .includes(review.reviewerRole) &&
     ["approved", "rejected", "needs_more_evidence"].includes(review.decision)
+  ) && areEvidenceArtifactReviewEventsValid(
+    registry.artifactReviewEvents,
+    registry.sources,
+    registry.conflicts
   );
 }

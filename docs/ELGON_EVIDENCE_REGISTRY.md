@@ -217,3 +217,10 @@ The 9×9 Oxi-Cream selector has 81 transcribed intersections. Structural complet
 - AI/reel/research assertions remain research evidence and cannot become manufacturer knowledge by consensus, repetition, or import.
 - No registry status is changed by a report import, catalog import, digest match, or test run alone.
 - `APPROVED_FOR_FORMULA_EXECUTION = false` remains invariant until a separately approved release process explicitly changes it.
+
+
+### Reviewer-reference versus verified reviewer identity
+
+An artifact-review event's pseudonymous `reviewerRef` and role establish only a recorded reference and a structural distinction between the transcriber and the second reviewer. They do not prove that either reference maps to a distinct authenticated human, that the person is authorized for the stated scope, or that a credential is current.
+
+Accordingly, the artifact-field resolver returns `REVIEW_REQUIRED` even after a matching two-person visual-review pair. Promotion to `INDEPENDENTLY_VERIFIED` remains blocked until an approved server-side identity process verifies both reviewers, their roles and scope, and the original-artifact review event. The existing reviewer-credential verifier is scoped to professional, manufacturer, and regulatory review roles; it is not silently reused for artifact-transcription roles.

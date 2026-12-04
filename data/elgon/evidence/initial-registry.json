@@ -815,5 +815,6 @@
       "decisionRecord": null
     }
   ],
-  "reviewRecords": []
+  "reviewRecords": [],
+  "artifactReviewEvents": []
 }
