@@ -135,6 +135,7 @@ AS $function$
       AND scope_grant.product_line_id = p_product_line
       AND length(trim(p_product_line)) BETWEEN 1 AND 120
       AND p_reviewed_at <= statement_timestamp()
+    LIMIT 1
   ), false);
 $function$;
 
