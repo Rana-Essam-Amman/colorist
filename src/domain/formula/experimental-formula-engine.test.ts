@@ -284,9 +284,9 @@ describe("experimental formula engine", () => {
     const twoStageTraceStep = trace.find(({ rule }) => rule === "AWR-142");
     expect(twoStageTraceStep?.detail).toContain("AWR-142 BLOCKED");
     expect(trace.filter(({ rule, detail }) => rule === "AWR-017" && detail.includes("20 Vol مدخل مؤكد؛ REJECTED"))).toHaveLength(1);
-    console.log("ENGINE_TRACE_OUTPUT_BEGIN");
+    console.log("ENGINE_TRACE_REGRESSION_OUTPUT_BEGIN");
     console.log(JSON.stringify(trace));
-    console.log("ENGINE_TRACE_OUTPUT_END");
+    console.log("ENGINE_TRACE_REGRESSION_OUTPUT_END");
     console.log("CASE_VALIDATION_TRACE_BEGIN");
     console.log(JSON.stringify({
       targetShadeValidation: result.techniqueSafety.targetShadeValidation,
