@@ -48,6 +48,46 @@ describe("salon experience tracker", () => {
     expect(trace.every((item) => item.comparison === "BLOCKED")).toBe(true);
   });
 
+
+  it("traces one fully populated rejected client without executing or predicting a formula", () => {
+    const cases = createSalonExperienceCases();
+    const blank = cases[0];
+    if (!blank) {
+      throw new Error("Expected first salon experience record");
+    }
+    const completed = {
+      ...blank,
+      currentHair: "5.0",
+      hairCondition: "HEALTHY",
+      moisture: "NORMAL",
+      greyPercent: "0%",
+      greyDistribution: "SCATTERED",
+      resistantGrey: "false",
+      previousBlackDye: "false",
+      lastColorDate: "UNKNOWN",
+      goal: "8.3",
+      ingredients: [{ id: "1", code: "8.3", grams: "60" }],
+      oxidantVol: "20 Vol — مدخل مؤكد — REJECTED لفرق 3",
+      oxidantGrams: "مدخل مؤكد؛ الكمية غير محددة",
+      correctorColor: "لا يوجد",
+      correctorGrams: "لا يوجد",
+      applicationExpectation: "REJECTED — الأوكسي بسبب فرق 3",
+      actualColor: "لم يتم التنفيذ — REJECTED"
+    };
+    const trace = buildSalonExperienceTrace([completed]);
+    console.log("SALON_EXPERIENCE_FILLED_TRACE_BEGIN");
+    console.log(JSON.stringify(trace[0]));
+    console.log("SALON_EXPERIENCE_FILLED_TRACE_END");
+    expect(trace).toEqual([{
+      client: "1",
+      capturedFields: 17,
+      awr: { "AWR-061": "BLOCKED_UNKNOWN", "AWR-142": "BLOCKED" },
+      comparison: "REJECTED"
+    }]);
+    expect(completed.ingredients).toEqual([{ id: "1", code: "8.3", grams: "60" }]);
+    expect(completed.actualColor).toContain("لم يتم التنفيذ");
+  });
+
   it("does not calculate, normalize, or invent formula outputs", () => {
     const cases = createSalonExperienceCases();
     const item = cases[0];
