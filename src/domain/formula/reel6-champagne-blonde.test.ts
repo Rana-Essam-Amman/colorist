@@ -7,6 +7,7 @@ import {
 } from "./experimental-formula-engine";
 import { evaluateReel6ChampagneBlonde } from "./reel6-champagne-blonde";
 import { evaluateReel7MaterialsAndTechnique } from "./reel7-materials-ambre-balayage";
+import { evaluateReel8JoGandomi } from "./reel8-jo-gandomi";
 
 describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
   it("preserves exact BASE 10 and formula-code evidence while ratio and oxidant remain blocked", () => {
@@ -49,6 +50,7 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
   it("records Champagne Blonde as name-only and serializes both actual runtime traces", () => {
     const reelResult = evaluateReel6ChampagneBlonde();
     const reel7Result = evaluateReel7MaterialsAndTechnique();
+    const reel8Result = evaluateReel8JoGandomi();
     const shadeClassification = classifyModaStylingShadeCode("7.1");
     if (shadeClassification.status !== "KNOWN") {
       throw new Error("Expected source-listed Elgon shade 7.1 for the engine trace fixture");
@@ -128,6 +130,7 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
       engineTrace,
       reelEvidenceTrace: reelResult.trace,
       reel7EvidenceTrace: reel7Result.trace,
+      reel8EvidenceTrace: reel8Result.trace,
     };
     const serializedTrace = JSON.stringify(traceOutput);
     const serializedRuntimeTrace = JSON.parse(serializedTrace) as typeof traceOutput;
@@ -140,6 +143,12 @@ describe("Elgon Reel 6 Champagne Blonde rules AWR-210–AWR-214", () => {
     ]);
     expect(serializedRuntimeTrace.reel7EvidenceTrace.every((step) =>
       Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(serializedRuntimeTrace.reel8EvidenceTrace.map(({ rule }) => rule)).toEqual([
+      "AWR-230", "AWR-231", "AWR-231", "AWR-232", "AWR-233", "AWR-234",
+    ]);
+    expect(serializedRuntimeTrace.reel8EvidenceTrace.every((step) =>
+      Object.keys(step).sort().join(",") === "detail,rule,step")).toBe(true);
+    expect(serializedRuntimeTrace.reel8EvidenceTrace.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5, 6]);
 
     console.log("ENGINE_TRACE_OUTPUT_BEGIN");
     console.log(serializedTrace);
