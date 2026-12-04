@@ -12,6 +12,12 @@ function hasOnlyKeys(record: Record<string, unknown>, keys: readonly string[]): 
     keys.every((key) => Object.hasOwn(record, key));
 }
 
+function matchesExpectedAxis(value: unknown): boolean {
+  return Array.isArray(value) &&
+    value.length === expectedAxis.length &&
+    value.every((item, index) => item === expectedAxis[index]);
+}
+
 export function isOxiCreamSelectorReviewManifestValid(
   value: unknown,
   source: EvidenceSource | undefined
@@ -33,14 +39,14 @@ export function isOxiCreamSelectorReviewManifestValid(
       !source.marketApplicability.includes("IT") ||
       value.targetMarket !== null ||
       value.revisionStatus !== "unknown" ||
+      source.revisionStatus !== "unknown" ||
+      source.revisionLabel !== null ||
       value.page !== 12 ||
       value.section !== "Oxi-Cream selector" ||
       !isRecord(value.axes) ||
       !hasOnlyKeys(value.axes, ["naturalLevelRows", "desiredLiftColumns"]) ||
-      !Array.isArray(value.axes.naturalLevelRows) ||
-      !Array.isArray(value.axes.desiredLiftColumns) ||
-      value.axes.naturalLevelRows.join(",") !== expectedAxis.join(",") ||
-      value.axes.desiredLiftColumns.join(",") !== expectedAxis.join(",") ||
+      !matchesExpectedAxis(value.axes.naturalLevelRows) ||
+      !matchesExpectedAxis(value.axes.desiredLiftColumns) ||
       !Array.isArray(value.cells) ||
       value.cells.length !== 81) return false;
 
