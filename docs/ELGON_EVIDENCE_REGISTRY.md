@@ -224,3 +224,14 @@ The 9×9 Oxi-Cream selector has 81 transcribed intersections. Structural complet
 An artifact-review event's pseudonymous `reviewerRef` and role establish only a recorded reference and a structural distinction between the transcriber and the second reviewer. They do not prove that either reference maps to a distinct authenticated human, that the person is authorized for the stated scope, or that a credential is current.
 
 Accordingly, the artifact-field resolver returns `REVIEW_REQUIRED` even after a matching two-person visual-review pair. Promotion to `INDEPENDENTLY_VERIFIED` remains blocked until an approved server-side identity process verifies both reviewers, their roles and scope, and the original-artifact review event. The existing reviewer-credential verifier is scoped to professional, manufacturer, and regulatory review roles; it is not silently reused for artifact-transcription roles.
+
+
+## Oxi-Cream selector: cell-level review inventory
+
+`data/elgon/evidence/oxi-cream-selector-review-manifest.json` is a review inventory for the 9×9 selector only. It binds all 81 row/column coordinates to the registered Italy Moda&Styling source ID and SHA-256 digest. It does not contain selector values, developer choices, procedural meanings, or formula rules.
+
+All 81 cells begin with `NOT_TRANSCRIBED`, `NOT_REVIEWED`, and `UNVERIFIED` reviewer identity states. The target market is null and the source revision remains unknown. The manifest's SHA binding establishes only which bytes the inventory refers to; it does not re-verify those bytes, establish publisher-controlled revision, or prove market applicability.
+
+A structural validator requires exactly one record for each coordinate, rejects missing/duplicate/out-of-range cells and source-scope/digest mismatches, and prevents a cell from being populated, promoted, or marked executable through this manifest. Actual cell transcription requires access to the original artifact and a separate review event under the artifact-review process. Independent verification remains blocked until reviewer identity and role/scope authorization are verified server-side.
+
+No Oxi-Cream selector cell has been transcribed or independently verified by this change. Formula generation and chemical execution remain disabled.
