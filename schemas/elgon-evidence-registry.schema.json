@@ -12,7 +12,8 @@
     "sources",
     "claims",
     "conflicts",
-    "reviewRecords"
+    "reviewRecords",
+    "artifactReviewEvents"
   ],
   "properties": {
     "registryVersion": {
@@ -51,6 +52,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/reviewRecord"
+      }
+    },
+    "artifactReviewEvents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactReviewEvent"
       }
     }
   },
@@ -736,6 +743,235 @@
           "type": "string"
         }
       }
+    },
+    "artifactReviewFieldState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "status"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "OBSERVED_IN_SOURCE",
+            "TRANSCRIBED",
+            "VISUALLY_CHECKED",
+            "UNKNOWN",
+            "CONFLICTED",
+            "BLOCKED"
+          ]
+        }
+      }
+    },
+    "artifactReviewEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewEventId",
+        "sourceId",
+        "sourceArtifactSha256",
+        "productLine",
+        "sourceMarket",
+        "targetMarket",
+        "revisionLabel",
+        "revisionStatus",
+        "locator",
+        "fieldStates",
+        "reviewerRef",
+        "reviewerRole",
+        "reviewKind",
+        "decision",
+        "reviewedAt",
+        "method",
+        "independentOfReviewEventId",
+        "conflictIds"
+      ],
+      "properties": {
+        "reviewEventId": {
+          "type": "string",
+          "pattern": "^AREV-[A-Z0-9-]+$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^SRC-[A-Z0-9-]+$"
+        },
+        "sourceArtifactSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "productLine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceMarket": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]{2,8}$"
+        },
+        "targetMarket": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z0-9-]{2,8}$"
+        },
+        "revisionLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisionStatus": {
+          "enum": [
+            "identified",
+            "unknown",
+            "superseded",
+            "conflicting"
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "page",
+            "region",
+            "recordId",
+            "row",
+            "column"
+          ],
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recordId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "row": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "column": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "fieldStates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/artifactReviewFieldState"
+          }
+        },
+        "reviewerRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Pseudonymous reviewer reference; do not store a personal name or contact detail."
+        },
+        "reviewerRole": {
+          "enum": [
+            "transcriber",
+            "independent_reviewer"
+          ]
+        },
+        "reviewKind": {
+          "enum": [
+            "transcription",
+            "independent_verification"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "confirmed",
+            "rejected",
+            "ambiguous"
+          ]
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "const": "original_artifact_visual_inspection"
+        },
+        "independentOfReviewEventId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^AREV-[A-Z0-9-]+$"
+        },
+        "conflictIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^CNF-[A-Z0-9-]+$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reviewKind": {
+                "const": "transcription"
+              }
+            },
+            "required": [
+              "reviewKind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reviewerRole": {
+                "const": "transcriber"
+              },
+              "independentOfReviewEventId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reviewKind": {
+                "const": "independent_verification"
+              }
+            },
+            "required": [
+              "reviewKind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reviewerRole": {
+                "const": "independent_reviewer"
+              },
+              "independentOfReviewEventId": {
+                "type": "string",
+                "pattern": "^AREV-[A-Z0-9-]+$"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
