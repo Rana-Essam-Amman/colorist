@@ -153,3 +153,31 @@
 .color-preview-components p{display:inline-block;margin:0 8px 8px 0;padding:8px 11px;background:#eeeee8;border-radius:7px;direction:ltr}
 .color-preview-safety{padding:12px 14px;background:#f3e8e2;border-right:3px solid #a87561;color:#634b41;line-height:1.7}
 @media(max-width:760px){.color-preview-form,.color-preview-outputs{grid-template-columns:1fr}.color-preview-form{padding:14px}.color-preview-output{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}.color-preview-output h3{grid-column:1/-1}.color-preview-placeholder{grid-row:2/5}.color-preview-output>strong{margin:0}.color-preview-output p{margin:0}}
+
+
+/* Phase 4 — temporary salon experience tracking */
+.experience-tracker{max-width:1100px;margin:0 auto}
+.experience-client-list{display:grid;gap:15px}
+.experience-client-card{background:#fffefa;border:1px solid #ebe9e0;border-radius:13px;padding:20px}
+.experience-card-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.experience-card-heading h3{font-size:16px;margin:4px 0;color:#35463e}
+.experience-group{border:1px solid #eeece4;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.experience-group legend{font-size:11px;font-weight:700;color:#526258;padding:0 7px}
+.experience-group label{display:grid;gap:6px;font-size:10px;color:#68736b;font-weight:600}
+.experience-group input,.experience-group select{width:100%;min-width:0;border:1px solid #e5e3da;border-radius:7px;background:#fffefa;padding:10px 11px;color:#35463e;font:inherit;font-size:12px}
+.experience-ingredient{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.5fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+.experience-awr-status{display:grid;gap:8px;background:#f4f0e7;border-radius:8px;padding:12px;color:#6f6b5e;font-size:10px;line-height:1.8}
+.experience-awr-status b{display:inline-block;margin:0 5px;color:#8b5e4d}
+.experience-report{margin-top:24px}
+.experience-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.experience-report-card{background:#fffefa;border:1px solid #ebe9e0;border-radius:10px;padding:15px}
+.experience-report-card h4{font-size:12px;margin:0 0 12px}
+.experience-report-card dl{display:grid;gap:9px;margin:0 0 12px}
+.experience-report-card dl div{display:grid;gap:4px}
+.experience-report-card dt{font-size:9px;color:#969286}
+.experience-report-card dd{font-size:11px;color:#46534c;margin:0;overflow-wrap:anywhere}
+.experience-status{font-size:9px;border-radius:20px;padding:5px 9px}
+.experience-status.verified{background:#e7eee7;color:#55745f}
+.experience-status.blocked{background:#f2e6df;color:#8c5d4f}
+.experience-report-note{font-size:10px;line-height:1.8;color:#8a806d;margin-top:12px}
+@media(max-width:650px){.experience-client-card{padding:14px}.experience-group{padding:11px}.experience-ingredient{grid-template-columns:1fr 90px auto;gap:7px}.experience-ingredient .secondary-button{padding:8px 9px}.experience-report-grid{grid-template-columns:1fr}}
