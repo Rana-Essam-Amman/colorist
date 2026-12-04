@@ -41,6 +41,15 @@ describe("Oxi-Cream selector review manifest", () => {
     expect(isOxiCreamSelectorReviewManifestValid(candidate, source)).toBe(false);
   });
 
+  it("requires numeric axis labels and an unknown source revision", () => {
+    const stringAxis = structuredClone(manifestData);
+    stringAxis.axes.naturalLevelRows = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    expect(isOxiCreamSelectorReviewManifestValid(stringAxis, source)).toBe(false);
+
+    const identifiedSource = { ...source, revisionStatus: "identified" };
+    expect(isOxiCreamSelectorReviewManifestValid(manifestData, identifiedSource)).toBe(false);
+  });
+
   it("rejects changing the source market or implying a target market", () => {
     const wrongSourceMarket = { ...structuredClone(manifestData), sourceMarket: "JO" };
     const assertedTargetMarket = { ...structuredClone(manifestData), targetMarket: "JO" };
