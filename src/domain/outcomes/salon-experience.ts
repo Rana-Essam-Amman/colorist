@@ -28,7 +28,7 @@ export interface ExperienceComparison {
   clientLabel: string;
   expectation: string;
   actual: string;
-  comparisonStatus: "VERIFIED" | "BLOCKED";
+  comparisonStatus: "VERIFIED" | "BLOCKED" | "REJECTED";
 }
 
 export const createSalonExperienceCases = (): SalonExperienceCase[] =>
@@ -58,9 +58,11 @@ export const compareExperienceOutcome = (
   clientLabel: `الزبونة ${item.id}`,
   expectation: item.applicationExpectation.trim() || "غير مسجل",
   actual: item.actualColor.trim() || "غير مسجل",
-  comparisonStatus: item.applicationExpectation.trim() && item.actualColor.trim()
-    ? "VERIFIED"
-    : "BLOCKED"
+  comparisonStatus: item.applicationExpectation.includes("REJECTED") && item.actualColor.includes("REJECTED")
+    ? "REJECTED"
+    : item.applicationExpectation.trim() && item.actualColor.trim()
+      ? "VERIFIED"
+      : "BLOCKED"
 });
 
 export const buildSalonExperienceTrace = (cases: readonly SalonExperienceCase[]) =>
@@ -75,7 +77,7 @@ export const buildSalonExperienceTrace = (cases: readonly SalonExperienceCase[])
       item.correctorGrams, item.applicationExpectation, item.actualColor
     ].filter((value) => value.trim().length > 0).length,
     awr: {
-      "AWR-061": "BLOCKED",
+      "AWR-061": "BLOCKED_UNKNOWN",
       "AWR-142": "BLOCKED"
     },
     comparison: compareExperienceOutcome(item).comparisonStatus
