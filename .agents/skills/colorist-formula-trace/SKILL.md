@@ -173,7 +173,27 @@ Each emitted step has one AWR identifier only. When multiple AWR rules actually 
 - AWR-143: the supplied rinse screen requires WET hair, 1.5%–3% oxidant, and 10–20 minutes. DRY hair or duration above 20 minutes emits WARNING. Missing or out-of-range values remain UNKNOWN/BLOCKED. This is not an Elgon product protocol and must not imply product compatibility.
 - Each AWR-140–143 decision is emitted from the runtime guard, including BLOCKED/UNKNOWN or NOT_APPLICABLE decisions. These checks never authorize formula execution.
 
-## 6. Trace framing and serialization
+## 6. Reel Evidence Layer (supplemental; reel-source documentation only)
+
+The Reel Evidence Layer is a separate, supplemental evidence-documentation layer for claims stated in a supplied reel. Its current rule range is AWR-210 through AWR-214. It is not one of the numbered formula-analysis engine layers 0–11 and must never be represented as if those engine layers executed.
+
+**This layer does not replace the formula-analysis engine layers, and it does not exempt the engine from the Step 12 regression test using AWR-019.**
+
+This layer is for documenting evidence from reels only. A reel is not an Elgon manufacturer instruction, technical manual, product label, scientific source, or professional approval. Reel statements may be recorded as user-supplied claims, but they cannot establish Elgon product identity, shade-code validity, ratio, dose, oxidant, timing, compatibility, lift, or a selectable formula. Apply the `elgon-source-verification` and `chemical-safety-boundaries` skills to any chemical or technical claim. Missing or out-of-scope evidence remains UNKNOWN/BLOCKED.
+
+Reel Evidence Layer rules:
+
+- **AWR-210 — Exact base-code evidence:** verify the supplied base code by exact string membership in the applicable, identified Elgon catalogue field. Do not infer a code from a level/depth. For the Reel 6 fixture, BASE `10` is VERIFIED_INPUT only because the exact string `10` is present in `naturalShadeCodes` in the inspected Moda&Styling inventory.
+- **AWR-211 — Independent formula-code evidence:** verify each supplied formula code independently against the exact shade-code inventory arrays inspected for the stated product-line scope. Preserve the printed string; do not normalize, interpolate, or treat a similar code as equivalent. For the Reel 6 fixture, `10/3` and `11/1` are BLOCKED_UNKNOWN because neither exact string is present in the inspected Moda&Styling inventory; `10/23` is not `10/3`. This finding is limited to that inspected inventory and must not be generalized to all Elgon lines.
+- **AWR-212 — Ratio evidence:** if the reel and admissible applicable evidence do not explicitly establish the exact ratio and basis, record BLOCKED_UNKNOWN. Never infer 1:1, 50:50, or another ratio.
+- **AWR-213 — Oxidant evidence:** if the reel and admissible applicable evidence do not explicitly establish the exact oxidant/product compatibility and use case, record BLOCKED_UNKNOWN. Never infer Vol/percentage, grams, or a developer choice.
+- **AWR-214 — Claimed-result evidence:** a named result such as “Champagne Blonde” is a name only unless an applicable, admissible Elgon source establishes the exact technical mapping and required evidence. Without that evidence, record BLOCKED_UNKNOWN, keep display colour null, and do not generate a simulated swatch.
+
+Each Reel Evidence Layer runtime trace step must use the same exact three-key schema in Section 3: `step`, `rule`, and `detail`. The `rule` must be one of AWR-210 through AWR-214. Status values such as VERIFIED_INPUT and BLOCKED_UNKNOWN belong in the result model and/or explanatory detail, never as an additional trace-step key. Steps must be appended by the Reel Evidence Layer at the point each evidence decision executes; tests must serialize the trace returned by that runtime execution rather than construct a trace object.
+
+The Reel Evidence Layer is supplemental. It does not claim that formula-analysis engine layers 0–11 ran, does not fill missing engine-layer events, does not alter any existing AWR calculation, and never authorizes formula generation or chemical execution. A combined diagnostic output may expose the engine runtime trace and Reel Evidence Layer runtime trace as separate arrays, but must preserve each array's true origin and must not renumber, merge, or fabricate steps across them. The historical engine trace must still independently satisfy the Step 12 AWR-019 regression requirement below.
+
+## 7. Trace framing and serialization
 
 The CI trace output must have:
 - exactly one line containing `ENGINE_TRACE_OUTPUT_BEGIN`;
@@ -188,7 +208,7 @@ If any field is UNKNOWN, its trace detail must identify:
 - the missing, invalid, ambiguous, or out-of-scope input/evidence;
 - the AWR rule that stopped that decision.
 
-## 7. Step 12 regression requirement
+## 8. Step 12 regression requirement
 
 The historical engine trace's step 12 must serialize with:
 
@@ -204,7 +224,7 @@ This is an output-contract correction only. Do not change the calculation, rule 
 
 The regression test must inspect the actual serialized runtime trace, not a separately authored expected trace object.
 
-## 8. Mandatory pre-CI validation
+## 9. Mandatory pre-CI validation
 
 Before opening or updating a PR, validate the runtime-generated trace against all of these conditions:
 
@@ -221,7 +241,7 @@ Before opening or updating a PR, validate the runtime-generated trace against al
 
 If the layer-coverage and step-count requirements cannot both be satisfied without inventing events, stop and report the contract conflict. Do not weaken the three-key schema or fabricate a rule.
 
-## 9. Protected rules and prohibited changes
+## 10. Protected rules and prohibited changes
 
 This skill does not authorize changes to:
 - AWR-001;
@@ -242,7 +262,7 @@ Never:
 - enable formula generation or chemical execution;
 - use non-Elgon brand tables or infer an unsupported Elgon code.
 
-## 10. Required tests
+## 11. Required tests
 
 Add or maintain tests proving:
 - exact three-key shape for every trace step;
@@ -264,7 +284,7 @@ Add or maintain tests proving:
 
 Use deterministic synthetic fixtures. Do not use customer or salon records.
 
-## 11. Required PR evidence
+## 12. Required PR evidence
 
 A trace implementation PR must report:
 - exact base and head SHA;
