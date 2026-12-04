@@ -28,11 +28,11 @@ export default function ExperienceClientCard({ item, onChange }: {
       <TextField label="الشعر الحالي (الوصف / الكود)" value={item.currentHair} onChange={(currentHair) => patch({ currentHair })} />
       <ChoiceField label="حالة الشعر" value={item.hairCondition} onChange={(hairCondition) => patch({ hairCondition })} options={conditionOptions} />
       <ChoiceField label="Moisture" value={item.moisture} onChange={(moisture) => patch({ moisture })} options={moistureOptions} />
-      <TextField label="نسبة الشيب %" type="number" value={item.greyPercent} onChange={(greyPercent) => patch({ greyPercent })} />
+      <TextField label="نسبة الشيب %" value={item.greyPercent} onChange={(greyPercent) => patch({ greyPercent })} />
       <TextField label="توزيع الشيب" value={item.greyDistribution} onChange={(greyDistribution) => patch({ greyDistribution })} />
       <ChoiceField label="شيب عنيد" value={item.resistantGrey} onChange={(resistantGrey) => patch({ resistantGrey })} options={yesNoOptions} />
       <ChoiceField label="صبغة سوداء سابقة" value={item.previousBlackDye} onChange={(previousBlackDye) => patch({ previousBlackDye })} options={yesNoOptions} />
-      <TextField label="تاريخ آخر صبغة" type="date" value={item.lastColorDate} onChange={(lastColorDate) => patch({ lastColorDate })} />
+      <TextField label="تاريخ آخر صبغة / UNKNOWN" value={item.lastColorDate} onChange={(lastColorDate) => patch({ lastColorDate })} />
       <TextField label="الهدف" value={item.goal} onChange={(goal) => patch({ goal })} />
     </FieldGroup>
     <FieldGroup title="الخلطة المدخلة — تسجيل فقط">
@@ -43,9 +43,9 @@ export default function ExperienceClientCard({ item, onChange }: {
       </div>)}
       <button type="button" className="secondary-button" onClick={addIngredient}>＋ إضافة مكوّن</button>
       <TextField label="الأوكسي — Vol" value={item.oxidantVol} onChange={(oxidantVol) => patch({ oxidantVol })} />
-      <TextField label="الأوكسي — غرام" type="number" value={item.oxidantGrams} onChange={(oxidantGrams) => patch({ oxidantGrams })} />
+      <TextField label="الأوكسي — غرام / حالة الإدخال" value={item.oxidantGrams} onChange={(oxidantGrams) => patch({ oxidantGrams })} />
       <TextField label="لون المصحح" value={item.correctorColor} onChange={(correctorColor) => patch({ correctorColor })} />
-      <TextField label="غرام المصحح" type="number" value={item.correctorGrams} onChange={(correctorGrams) => patch({ correctorGrams })} />
+      <TextField label="غرام المصحح" value={item.correctorGrams} onChange={(correctorGrams) => patch({ correctorGrams })} />
     </FieldGroup>
     <FieldGroup title="النتيجة الفعلية — دون توقع لوني آلي">
       <TextField label="توقع التطبيق (تسجيل المختصة)" value={item.applicationExpectation} onChange={(applicationExpectation) => patch({ applicationExpectation })} />
