@@ -156,3 +156,64 @@ A new upload of the salon-held Moda&Styling catalog was received on 2026-12-02 a
 The recomputed digest matches the existing registered Moda&Styling chart artifact. This confirms byte identity with the prior registered copy only. It does not prove a controlled publisher revision, manufacturer issuance of this particular copy, Jordan pack equivalence, or professional approval. The uploaded binary remains the original conversation attachment; this registry records its identity and receipt metadata and does not claim that the binary itself has been committed to the repository.
 
 The new page-by-page gap and PPD disposition is recorded in `docs/ELGON-GAPS.md`. The user has designated this PDF as the controlling catalog source for Moda&Styling facts it explicitly states. No new Elgon website research was performed for this receipt; missing facts remain unknown and non-executable.
+
+
+## Stage B evidence lifecycle contract (2026-12-04)
+
+This section extends the existing registry contract; it does not create a second evidence store or change any existing claim's approval state.
+
+### Evidence states are dimension-specific
+
+The following labels are not interchangeable:
+
+- `OBSERVED_IN_SOURCE`: the exact text/label is visibly present at the recorded locator.
+- `TRANSCRIBED`: a repository record reproduces the observed source content.
+- `VISUALLY_CHECKED`: one reviewer inspected the source representation for the stated fields.
+- `INDEPENDENTLY_VERIFIED`: a second reviewer, independent of the original transcription, checked the same fields against the original artifact and recorded a distinct review event.
+- `VERIFIED_FOR_SCOPE`: the server-side resolver's narrowly defined evidence-readiness result. It is not formula approval or execution authority.
+- `MANUFACTURER_CONFIRMED`: reserved for an explicit manufacturer-primary confirmation meeting the existing source, revision, market, professional-review, and reviewer-identity constraints.
+
+A source observation, transcription, byte-digest match, catalog membership, or successful schema test must never automatically promote another state.
+
+### Required review-event provenance
+
+A visual or independent review event must identify:
+
+- immutable source artifact digest and source record ID;
+- product line, source market, target market, and revision state;
+- exact page and region/table/cell or catalog-record IDs reviewed;
+- exact fields reviewed (code, family, printed name, depth, selector coordinate/value, etc.);
+- reviewer reference and role, without exposing personal credentials;
+- review timestamp and review method;
+- outcome: `confirmed`, `rejected`, or `ambiguous`;
+- discrepancies and linked conflict IDs.
+
+The second review must be performed by a distinct reviewer and must not merely repeat the first reviewer's transcription or rely only on a derived JSON file. If reviewer independence or original-artifact access cannot be established, the result remains `REVIEW_REQUIRED`.
+
+### Catalog identity is not technical authority
+
+A catalog code may be `VERIFIED_INPUT` for identity/picker use only after its exact printed identity and applicable catalog scope are established. That state does not establish reflection semantics, product compatibility, corrector mapping, developer selection, ratios, doses, timing, safety, or formula eligibility.
+
+The following must remain separate:
+- shade identity and printed family;
+- auxiliary product identity (including named corrector labels);
+- technical-chart transcription;
+- technical-rule interpretation;
+- manufacturer confirmation and professional approval.
+
+Do not infer that a marketing count such as “101 nuances” includes or excludes auxiliary labels unless the manufacturer explicitly defines the count's scope. Record the observed arithmetic (for this supplied artifact: 95 shade entries plus 6 auxiliary labels = 101 printed labels) separately from the unresolved meaning of the manufacturer's count.
+
+### Conflict handling
+
+Conflicts are first-class records, not values to be silently normalized. For the supplied catalog, the `7/88` family disagreement between the catalog JSON and `ELGON-GAPS.md` remains unresolved until a reviewer records the exact source region and a defensible visual determination. Until then, neither representation may be promoted as independently verified.
+
+The 9×9 Oxi-Cream selector has 81 transcribed intersections. Structural completeness (9 rows × 9 columns) is a schema/data-integrity check only. Each cell requires its own source locator and independent visual verification before the matrix can be described as cell-by-cell verified. Even then, cell verification does not authorize selecting or executing a developer.
+
+### Non-promotion and execution invariants
+
+- Existing claims remain `not_executable`.
+- `VERIFIED_INPUT`, `VISUALLY_CHECKED`, `INDEPENDENTLY_VERIFIED`, and `VERIFIED_FOR_SCOPE` never enable formula generation or chemical execution.
+- A conflict, missing locator, unknown revision, unknown market applicability, or missing independent review blocks promotion for the affected scope.
+- AI/reel/research assertions remain research evidence and cannot become manufacturer knowledge by consensus, repetition, or import.
+- No registry status is changed by a report import, catalog import, digest match, or test run alone.
+- `APPROVED_FOR_FORMULA_EXECUTION = false` remains invariant until a separately approved release process explicitly changes it.
