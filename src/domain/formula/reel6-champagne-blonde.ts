@@ -30,15 +30,19 @@ export interface Reel6ChampagneBlondeResult {
   executionAuthorized: false;
 }
 
-const naturalShadeCodes = new Set<string>(catalog.naturalShadeCodes);
-const fashionShadeCodes = new Set<string>(catalog.fashionShadeCodes);
+const catalogShadeCodes = new Set<string>([
+  ...catalog.naturalShadeCodes,
+  ...catalog.fashionShadeCodes,
+  ...catalog.specialFamilies.ultraBlondes,
+  ...catalog.specialFamilies.nonAwr001,
+]);
 
 function verifyBase10(): Reel6Status {
   return naturalShadeCodes.has("10") ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN";
 }
 
 function verifyFormulaCode(code: "10/3" | "11/1"): Reel6Status {
-  return fashionShadeCodes.has(code) ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN";
+  return catalogShadeCodes.has(code) ? "VERIFIED_INPUT" : "BLOCKED_UNKNOWN";
 }
 
 export function evaluateReel6ChampagneBlonde(): Reel6ChampagneBlondeResult {
@@ -75,8 +79,8 @@ export function evaluateReel6ChampagneBlonde(): Reel6ChampagneBlondeResult {
       rule: "AWR-211",
       status: item.status,
       detail: item.status === "VERIFIED_INPUT"
-        ? `AWR-211 VERIFIED_INPUT: الكود ${item.code} موجود حرفياً ضمن fashionShadeCodes في سجل كتالوج Elgon Moda&Styling المفحوص؛ إثبات مستقل.`
-        : `AWR-211 BLOCKED/UNKNOWN: الكود ${item.code} غير موجود حرفياً ضمن fashionShadeCodes في سجل كتالوج Elgon Moda&Styling المفحوص؛ هذا الحكم ضمن نطاق الكتالوج المفحوص فقط ولا يثبت غيابه عن جميع خطوط Elgon.`,
+        ? `AWR-211 VERIFIED_INPUT: الكود ${item.code} موجود حرفياً ضمن سجل أكواد كتالوج Elgon Moda&Styling المفحوص؛ إثبات مستقل.`
+        : `AWR-211 BLOCKED/UNKNOWN: الكود ${item.code} غير موجود حرفياً ضمن سجل أكواد كتالوج Elgon Moda&Styling المفحوص؛ هذا الحكم ضمن نطاق الكتالوج المفحوص فقط ولا يثبت غيابه عن جميع خطوط Elgon.`,
     })),
     {
       step: 4,
