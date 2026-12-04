@@ -218,3 +218,10 @@ This route was merged by PR #58 and hardened by PRs #69 and #71. It does not ena
 - The API gate requires both `COLORIST_CONSULTATIONS_ENABLED=true` and a valid `COLORIST_CONSULTATION_CONSENT_POLICY_VERSION`. Both remain default-off unless explicitly configured.
 
 The API does not update or delete consultation rows. Versioned diagnosis updates, formula-request linkage, service-case linkage, and the complete retention transaction remain separate future slices. Formula generation and chemical execution remain literal false; this endpoint is consultation persistence, not a formula engine.
+
+
+## Artifact reviewer authorization foundation (not an event API)
+
+Migration 0018 adds the boolean-only database operation `app.verify_evidence_artifact_reviewer`. Its future API caller must pass the issuer and subject from a cryptographically verified bearer principal, never from request JSON or caller-controlled headers, together with the operator-provisioned reviewer reference, role, exact market/product-line scope, and a server-stamped review time.
+
+The runtime can execute the verifier but cannot read or mutate reviewer identity or scope tables. A true result means only that the authenticated identity is currently authorized for the specified artifact-review role and scope, and that the authorization was in force at the review timestamp. It is not professional credential verification, proof that source bytes were viewed, or proof that a review event was durably captured. No route is exposed and no event is promoted by this change.
