@@ -28,9 +28,9 @@ function transcription(overrides: Partial<EvidenceArtifactReviewEvent> = {}): Ev
     revisionLabel: source.revisionLabel,
     revisionStatus: source.revisionStatus as EvidenceArtifactReviewEvent["revisionStatus"],
     locator: {
-      page: 10,
-      region: "printed catalog count panel",
-      recordId: "catalog-count",
+      page: 1,
+      region: "synthetic test fixture; not an actual source review",
+      recordId: "test-fixture-only",
       row: null,
       column: null
     },
