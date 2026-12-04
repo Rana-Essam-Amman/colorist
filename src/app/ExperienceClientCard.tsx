@@ -2,15 +2,15 @@ import type { SalonExperienceCase } from "../domain/outcomes/salon-experience.js
 import { ChoiceField, FieldGroup, TextField } from "./ExperienceFields.js";
 
 const conditionOptions = [
-  { value: "healthy", label: "سليم" }, { value: "dry", label: "جاف" },
+  { value: "HEALTHY", label: "سليم" }, { value: "dry", label: "جاف" },
   { value: "porous", label: "مسامي" }, { value: "damaged", label: "متضرر" },
   { value: "elasticity", label: "مشكلة مرونة" }, { value: "unknown", label: "غير معروف" }
 ];
 const moistureOptions = [
-  { value: "normal", label: "طبيعي" }, { value: "low", label: "منخفض" },
+  { value: "NORMAL", label: "طبيعي" }, { value: "low", label: "منخفض" },
   { value: "high", label: "مرتفع" }, { value: "unknown", label: "غير معروف" }
 ];
-const yesNoOptions = [{ value: "yes", label: "نعم" }, { value: "no", label: "لا" }];
+const yesNoOptions = [{ value: "true", label: "نعم" }, { value: "false", label: "لا" }];
 
 export default function ExperienceClientCard({ item, onChange }: {
   item: SalonExperienceCase;
