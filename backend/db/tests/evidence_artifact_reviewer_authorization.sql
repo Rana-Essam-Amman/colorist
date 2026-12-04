@@ -126,6 +126,13 @@ BEGIN
   EXCEPTION WHEN SQLSTATE '55000' THEN
     NULL;
   END;
+
+  BEGIN
+    TRUNCATE app.evidence_artifact_reviewer_scope_events;
+    RAISE EXCEPTION 'artifact reviewer scope events unexpectedly truncatable';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
 END;
 $block$;
 
