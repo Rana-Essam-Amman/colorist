@@ -18,6 +18,7 @@ const subjectB = "colorist-ci-api-integration-b";
 const subjectC = "colorist-ci-api-integration-c";
 const clientRef = "client-ci-000001";
 const ownerPool = new Pool({ connectionString: ownerUrl, max: 1 });
+const apiPool = new Pool({ connectionString: apiUrl, max: 1 });
 let jwksServer;
 let failure;
 
@@ -110,26 +111,41 @@ async function main() {
   await ownerPool.query(
     `INSERT INTO app.evidence_reviewer_identities (
        reviewer_ref, identity_issuer, identity_subject_ref
-     ) VALUES ($1, $2, $3)`,
-    ["reviewer:artifact-api-transcriber-a", identity.issuer, `subject:${subjectA}`]
+     ) VALUES ($1, $2, $3), ($4, $2, $5)`,
+    [
+      "reviewer:artifact-api-transcriber-a", identity.issuer, `subject:${subjectA}`,
+      "reviewer:artifact-api-independent-c", `subject:${subjectC}`
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_reviewer_identity_events (
        reviewer_ref, decision, verification_method, verification_reference, effective_at
-     ) VALUES ($1, 'verified', 'issuer_public_registry', $2, statement_timestamp() - interval '30 days')`,
-    ["reviewer:artifact-api-transcriber-a", "identity-check:artifact-api-transcriber-a"]
+     ) VALUES
+       ($1, 'verified', 'issuer_public_registry', $2, statement_timestamp() - interval '30 days'),
+       ($3, 'verified', 'issuer_public_registry', $4, statement_timestamp() - interval '30 days')`,
+    [
+      "reviewer:artifact-api-transcriber-a", "identity-check:artifact-api-transcriber-a",
+      "reviewer:artifact-api-independent-c", "identity-check:artifact-api-independent-c"
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_artifact_reviewer_scope_grants (
        scope_grant_id, reviewer_ref, reviewer_role, market_code, product_line_id, valid_from
-     ) VALUES ($1::uuid, $2, 'transcriber', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days')`,
-    ["84000000-0000-4000-8000-000000000001", "reviewer:artifact-api-transcriber-a"]
+     ) VALUES
+       ($1::uuid, $2, 'transcriber', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days'),
+       ($3::uuid, $4, 'independent_reviewer', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days')`,
+    [
+      "84000000-0000-4000-8000-000000000001", "reviewer:artifact-api-transcriber-a",
+      "84000000-0000-4000-8000-000000000002", "reviewer:artifact-api-independent-c"
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_artifact_reviewer_scope_events (
        scope_grant_id, decision, effective_at
-     ) VALUES ($1::uuid, 'granted', statement_timestamp() - interval '30 days')`,
-    ["84000000-0000-4000-8000-000000000001"]
+     ) VALUES
+       ($1::uuid, 'granted', statement_timestamp() - interval '30 days'),
+       ($2::uuid, 'granted', statement_timestamp() - interval '30 days')`,
+    ["84000000-0000-4000-8000-000000000001", "84000000-0000-4000-8000-000000000002"]
   );
   process.env.NEON_AUTH_BASE_URL = identity.issuer;
   process.env.NEON_AUTH_JWKS_URL = `${identity.issuer}/.well-known/jwks.json`;
@@ -170,21 +186,33 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-1",
-        printedContent: "transcription fixture only"
+        printedContent: "3% / 10 Vol"
       })
     }
   );
   assert.equal(missingArtifactReviewerToken.status, 401, "artifact transcription must reject missing credentials");
 
-  const submitArtifactTranscription = (token, key, printedContent, reviewerRef = "reviewer:artifact-api-transcriber-a") =>
-    request("/v1/evidence/artifacts/oxi-cream/transcription-events", token, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-      body: JSON.stringify({ reviewerRef, cellId: "NL-1-DL-1", printedContent })
-    });
+  const submitArtifactTranscription = (
+    token, key, printedContent,
+    reviewerRef = "reviewer:artifact-api-transcriber-a",
+    cellId = "NL-1-DL-1"
+  ) => request("/v1/evidence/artifacts/oxi-cream/transcription-events", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ reviewerRef, cellId, printedContent })
+  });
+
+  const submitArtifactReview = (
+    token, key, transcriptionEventId, cellId, independentlyObservedContent,
+    reviewerRef = "reviewer:artifact-api-independent-c"
+  ) => request("/v1/evidence/artifacts/oxi-cream/independent-review-events", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ reviewerRef, transcriptionEventId, cellId, independentlyObservedContent })
+  });
 
   const artifactTranscription = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+    tokenA, "artifact-api-transcription-001", "3% / 10 Vol"
   );
   assert.equal(artifactTranscription.status, 201, "verified transcriber with exact scope may submit a transcription claim");
   assert.equal(artifactTranscription.headers.get("cache-control"), "no-store");
@@ -199,13 +227,59 @@ async function main() {
   assert.equal(artifactTranscriptionBody.chemicalExecutionAllowed, false);
 
   const artifactTranscriptionReplay = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+    tokenA, "artifact-api-transcription-001", "3% / 10 Vol"
   );
   assert.equal(artifactTranscriptionReplay.status, 200, "identical transcription retry must be idempotent");
   assert.equal((await artifactTranscriptionReplay.json()).eventId, artifactTranscriptionBody.eventId);
 
+  const artifactReview = await submitArtifactReview(
+    tokenC, "artifact-api-review-001", artifactTranscriptionBody.eventId, "NL-1-DL-1", "3% / 10 Vol"
+  );
+  assert.equal(artifactReview.status, 201, "a distinct authenticated independent reviewer with exact scope may record a visual comparison");
+  assert.equal(artifactReview.headers.get("cache-control"), "no-store");
+  const artifactReviewBody = await artifactReview.json();
+  assert.match(artifactReviewBody.eventId, /^ARVW-[0-9A-F-]{36}$/);
+  assert.equal(artifactReviewBody.reviewOutcome, "MATCHED");
+  assert.equal(artifactReviewBody.reviewEventStatus, "MATCHED");
+  assert.equal(artifactReviewBody.reviewMethodClaim, "INDEPENDENT_ORIGINAL_ARTIFACT_VISUAL_INSPECTION");
+  assert.equal(artifactReviewBody.technicalInterpretation, null);
+  assert.equal(artifactReviewBody.executionStatus, "not_executable");
+  assert.equal(artifactReviewBody.formulaGenerationAllowed, false);
+  assert.equal(artifactReviewBody.chemicalExecutionAllowed, false);
+
+  const artifactReviewReplay = await submitArtifactReview(
+    tokenC, "artifact-api-review-001", artifactTranscriptionBody.eventId, "NL-1-DL-1", "3% / 10 Vol"
+  );
+  assert.equal(artifactReviewReplay.status, 200, "identical independent review retry must replay");
+  assert.equal((await artifactReviewReplay.json()).eventId, artifactReviewBody.eventId);
+
+  const selfReview = await submitArtifactReview(
+    tokenA, "artifact-api-self-review-001", artifactTranscriptionBody.eventId,
+    "NL-1-DL-1", "3% / 10 Vol", "reviewer:artifact-api-transcriber-a"
+  );
+  assert.equal(selfReview.status, 403, "the original transcriber cannot independently review their own event");
+
+  const secondTranscription = await submitArtifactTranscription(
+    tokenA, "artifact-api-transcription-002", "6% / 20 Vol",
+    "reviewer:artifact-api-transcriber-a", "NL-1-DL-2"
+  );
+  assert.equal(secondTranscription.status, 201);
+  const secondTranscriptionBody = await secondTranscription.json();
+  const artifactDiscrepancy = await submitArtifactReview(
+    tokenC, "artifact-api-review-discrepancy-001", secondTranscriptionBody.eventId,
+    "NL-1-DL-2", "3% / 10 Vol"
+  );
+  assert.equal(artifactDiscrepancy.status, 201);
+  assert.equal((await artifactDiscrepancy.json()).reviewOutcome, "DISCREPANCY",
+    "different independent observation must be preserved as a discrepancy");
+
+  await assert.rejects(
+    () => apiPool.query("SELECT event_id FROM app.evidence_artifact_transcription_review_events"),
+    (error) => error?.code === "42501"
+  );
+
   const artifactTranscriptionConflict = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "different transcription fixture"
+    tokenA, "artifact-api-transcription-001", "6% / 20 Vol"
   );
   assert.equal(artifactTranscriptionConflict.status, 409, "same idempotency key with changed text must conflict");
 
@@ -216,7 +290,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-2",
-        printedContent: "concurrent transcription fixture"
+        printedContent: "3% / 10 Vol"
       })
     }),
     request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
@@ -225,7 +299,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-2",
-        printedContent: "concurrent transcription fixture"
+        printedContent: "3% / 10 Vol"
       })
     })
   ]);
@@ -235,7 +309,7 @@ async function main() {
   assert.equal(artifactTranscriptionRaceBodies[0].eventId, artifactTranscriptionRaceBodies[1].eventId);
 
   const forgedArtifactReviewer = await submitArtifactTranscription(
-    tokenB, "artifact-api-forged-reviewer-001", "forged identity attempt"
+    tokenB, "artifact-api-forged-reviewer-001", "6% / 20 Vol"
   );
   assert.equal(forgedArtifactReviewer.status, 403, "a different verified subject cannot submit under another reviewer reference");
 
@@ -246,7 +320,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-10-DL-1",
-        printedContent: "invalid cell"
+        printedContent: "3% / 10 Vol"
       })
     }
   );
@@ -265,11 +339,33 @@ async function main() {
   assert.equal(storedArtifactTranscription.rows[0].identity_issuer, identity.issuer);
   assert.equal(storedArtifactTranscription.rows[0].identity_subject_ref, `subject:${subjectA}`);
   assert.equal(storedArtifactTranscription.rows[0].cell_id, "NL-1-DL-1");
-  assert.equal(storedArtifactTranscription.rows[0].printed_content, "transcription fixture only");
+  assert.equal(storedArtifactTranscription.rows[0].printed_content, "3% / 10 Vol");
   assert.equal(storedArtifactTranscription.rows[0].transcription_status, "TRANSCRIBED");
   assert.equal(storedArtifactTranscription.rows[0].independent_review_status, "NOT_REVIEWED");
   assert.equal(storedArtifactTranscription.rows[0].technical_interpretation, null);
   assert.equal(storedArtifactTranscription.rows[0].execution_status, "not_executable");
+
+  const storedArtifactReviews = await ownerPool.query(
+    `SELECT reviewer_ref, transcription_event_id, independently_observed_content, review_outcome
+     FROM app.evidence_artifact_transcription_review_events
+     ORDER BY recorded_at`
+  );
+  assert.equal(storedArtifactReviews.rows.length, 2);
+  assert.deepEqual(storedArtifactReviews.rows.map((row) => row.review_outcome), ["MATCHED", "DISCREPANCY"]);
+  assert.ok(storedArtifactReviews.rows.every((row) => row.reviewer_ref === "reviewer:artifact-api-independent-c"));
+  assert.equal(storedArtifactReviews.rows[0].independently_observed_content, "3% / 10 Vol");
+
+  const originalTranscriptionState = await ownerPool.query(
+    `SELECT independent_review_status, technical_interpretation, execution_status
+     FROM app.evidence_artifact_transcription_events
+     WHERE event_id = $1::uuid`,
+    [artifactTranscriptionBody.eventId.slice(5)]
+  );
+  assert.deepEqual(originalTranscriptionState.rows[0], {
+    independent_review_status: "NOT_REVIEWED",
+    technical_interpretation: null,
+    execution_status: "not_executable"
+  });
 
   const memberships = await request("/v1/me", tokenA);
   assert.equal(memberships.status, 200);
@@ -677,7 +773,7 @@ async function main() {
   const revokedCatalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenA);
   assert.equal(revokedCatalogContext.status, 404, "revoked membership must stop catalog context access immediately");
 
-  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, consultation create/read/replay/conflict, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
+  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, authenticated artifact transcription and independent review, matched/discrepancy outcomes, self-review denial, runtime table isolation, consultation create/read/replay/conflict, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
 }
 
 try {
@@ -693,6 +789,7 @@ try {
   if (jwksServer) {
     await new Promise((resolveClose) => jwksServer.close(resolveClose));
   }
+  await apiPool.end();
   await ownerPool.end();
 }
 

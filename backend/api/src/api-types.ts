@@ -16,10 +16,12 @@ import type {
 } from "./formula-request-contracts.js";
 import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "./consultation-contracts.js";
 import type { ArtifactTranscriptionInput, ArtifactTranscriptionResult } from "./evidence-artifact-transcription-write.js";
+import type { ArtifactTranscriptionReviewInput, ArtifactTranscriptionReviewResult } from "./evidence-artifact-transcription-review-write.js";
 
 export interface ApiDependencies {
   identityIssuer: string;
   recordArtifactTranscriptionEvent(input: ArtifactTranscriptionInput): Promise<ArtifactTranscriptionResult>;
+  recordArtifactTranscriptionReviewEvent?(input: ArtifactTranscriptionReviewInput): Promise<ArtifactTranscriptionReviewResult>;
   verifyAccessToken(token: string): Promise<VerifiedPrincipal>;
   resolveMemberships(subject: string): Promise<TenantMembership[]>;
   resolveTenantMembership(subject: string, tenantId: string): Promise<TenantMembership | null>;

@@ -75,6 +75,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0017_consultation_idempotency.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0018_artifact_reviewer_scope_authorization.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0019_authenticated_artifact_transcription_events.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0020_independent_artifact_transcription_reviews.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
@@ -90,6 +91,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/evidence_reviewer_credentials.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/evidence_artifact_reviewer_authorization.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/evidence_artifact_transcription_events.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/evidence_artifact_transcription_reviews.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/tests/consultation_case_foundation.sql
       - name: Provision disposable API login for integration tests
         env:

@@ -1881,7 +1881,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
     const response = await app.request(request({
       reviewerRef: "reviewer:transcriber-test-001",
       cellId: "NL-2-DL-3",
-      printedContent: "  source transcription only  "
+      printedContent: "3% / 10 Vol"
     }));
 
     expect(response.status).toBe(201);
@@ -1908,7 +1908,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       cellId: "NL-2-DL-3",
       naturalLevel: 2,
       desiredLift: 3,
-      printedContent: "  source transcription only  ",
+      printedContent: "3% / 10 Vol",
       reviewerRef: "reviewer:transcriber-test-001",
       identityIssuer: "https://identity.example",
       identitySubjectRef: "subject:principal-1",
@@ -1922,7 +1922,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
     const response = await app.request(request({
       reviewerRef: "reviewer:transcriber-test-001",
       cellId: "NL-1-DL-1",
-      printedContent: "untrusted"
+      printedContent: "3% / 10 Vol"
     }, "invalid-token"));
     expect(response.status).toBe(401);
     expect(recordArtifactTranscriptionEvent).not.toHaveBeenCalled();
@@ -1933,14 +1933,14 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
     const body = {
       reviewerRef: "reviewer:transcriber-test-001",
       cellId: "NL-1-DL-1",
-      printedContent: "transcribed",
+      printedContent: "3% / 10 Vol",
       reviewerRole: "independent_reviewer"
     };
     const forgedRole = await app.request(request(body));
     const unknownCell = await app.request(request({
       reviewerRef: "reviewer:transcriber-test-001",
       cellId: "NL-10-DL-1",
-      printedContent: "transcribed"
+      printedContent: "3% / 10 Vol"
     }));
     const missingKey = await app.request(new Request(`http://localhost${endpoint}`, {
       method: "POST",
@@ -1948,7 +1948,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       body: JSON.stringify({
         reviewerRef: "reviewer:transcriber-test-001",
         cellId: "NL-1-DL-1",
-        printedContent: "transcribed"
+        printedContent: "3% / 10 Vol"
       })
     }));
     expect(forgedRole.status).toBe(400);
@@ -1962,7 +1962,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
     const body = {
       reviewerRef: "reviewer:transcriber-test-001",
       cellId: "NL-1-DL-1",
-      printedContent: "transcribed"
+      printedContent: "3% / 10 Vol"
     };
 
     recordArtifactTranscriptionEvent.mockResolvedValueOnce({ kind: "forbidden" });
