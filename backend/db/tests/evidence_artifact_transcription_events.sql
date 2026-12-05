@@ -170,7 +170,7 @@ BEGIN
     'artifact-transcription-invalid-001', repeat('d', 64)
   );
   IF invalid_result <> 'invalid' OR invalid_event IS NOT NULL THEN
-    RAISE EXCEPTION '3% / 10 Vol must fail closed';
+    RAISE EXCEPTION 'mismatched cell coordinates must fail closed';
   END IF;
 
   SELECT result, event_id INTO invalid_digest_result, invalid_digest_event
