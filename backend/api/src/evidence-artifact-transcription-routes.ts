@@ -108,7 +108,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
       }
 
       return context.json({
-        eventId: `AREV-${result.eventId}`,
+        eventId: `AREV-${result.eventId.toUpperCase()}`,
         status: result.kind === "created" ? "transcription_claim_recorded" : "transcription_claim_already_recorded",
         transcriptionStatus: "TRANSCRIBED",
         independentReviewStatus: "NOT_REVIEWED",
