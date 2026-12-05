@@ -12,6 +12,7 @@ const productPageSourceIds = [
   "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
   "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
 ];
+const officialPageSourceIds = [...productPageSourceIds, "SRC-ELGON-MODA-EN-PRODUCT-PAGE"];
 const productPageClaimIds = [
   "CLM-LUMINUANCE-SHADE-COUNT",
   "CLM-LUMINUANCE-MIXING",
@@ -73,11 +74,11 @@ describe("Elgon professional product-page evidence", () => {
 
   it("registers chart PDFs only when reached through official product-page links", () => {
     const linked = registry.sources.filter((source) => source.linkedFromSourceId);
-    expect(linked).toHaveLength(5);
+    expect(linked).toHaveLength(6);
     expect(linked.every((source) =>
       source.sourceType === "manufacturer_document" &&
       typeof source.linkedFromSourceId === "string" &&
-      productPageSourceIds.includes(source.linkedFromSourceId) &&
+      officialPageSourceIds.includes(source.linkedFromSourceId) &&
       source.marketApplicability.length === 0 &&
       source.revisionStatus === "unknown" &&
       source.artifactSha256 === null
@@ -97,7 +98,7 @@ describe("Elgon professional product-page evidence", () => {
     expect(tenMin?.status).toBe("unresolved");
     expect(getColor?.resolutionSourceIds).toEqual([]);
     expect(tenMin?.resolutionSourceIds).toEqual([]);
-    expect(getColor?.claimIds).toEqual(["CLM-GET-COLOR-PPD-FREE-MARKETING", "CLM-GET-COLOR-PPD-INCI"]);
+    expect(getColor?.claimIds).toEqual(["CLM-GET-COLOR-PPD-FREE-MARKETING", "CLM-GET-COLOR-PPD-INCI", "CLM-GET-COLOR-CHART-PPD-FREE"]);
     expect(tenMin?.claimIds).toEqual(["CLM-10MIN-PPD-FREE-MARKETING", "CLM-10MIN-PPD-INCI"]);
   });
 });

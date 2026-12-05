@@ -91,7 +91,8 @@
       "revisionStatus": "unknown",
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
-      "supersedesSourceIds": []
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
     },
     {
       "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
@@ -2609,6 +2610,731 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Toning shampoo instructions only; not a color formula."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-CHART-PPD-FREE",
+      "topic": "ingredient_marketing",
+      "claimKind": "other",
+      "normalizedStatement": "The official LUMINUANCE color chart describes the formula as without ammonia and without PPD.",
+      "reportedValue": {
+        "ammoniaFree": true,
+        "ppdFreeMarketing": true
+      },
+      "unit": "marketing statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Product description",
+          "locatorDescription": "English paragraph below the shade chart",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Marketing wording only. The official product-page INCI separately lists N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE. Do not equate this named derivative with p-PHENYLENEDIAMINE or resolve the PPD-free terminology without manufacturer clarification and exact package evidence."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-CHART-GREY-COVERAGE-SERVICE",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The LUMINUANCE chart lists its gray-hair coverage service as 1+1, 25 Vol, and 35 minutes.",
+      "reportedValue": {
+        "mixRatio": "1+1",
+        "developer": "25 Vol",
+        "processingMinutes": 35
+      },
+      "unit": "ratio; Vol; minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Service table",
+          "locatorDescription": "Row labelled Coverage of gray hair",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart row transcription only; no market applicability or execution approval."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-CHART-HIGHLIFT-SERVICE",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The LUMINUANCE chart lists highlift up to a maximum of 3 tones as 1+2, 40 Vol, and 45 minutes.",
+      "reportedValue": {
+        "maximumLiftTones": 3,
+        "mixRatio": "1+2",
+        "developer": "40 Vol",
+        "processingMinutes": 45
+      },
+      "unit": "tones; ratio; Vol; minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Service table",
+          "locatorDescription": "Row labelled Highlift — maximum 3 tones",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart row transcription only; do not generalize to other product lines or conditions."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-CHART-TONER-SERVICE",
+      "topic": "processing_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The LUMINUANCE chart lists toners as 1+1 with 10 Vol and 5–20 minutes, depending on target-shade intensity.",
+      "reportedValue": {
+        "mixRatio": "1+1",
+        "developer": "10 Vol",
+        "minimumMinutes": 5,
+        "maximumMinutes": 20,
+        "condition": "depending on target-shade intensity"
+      },
+      "unit": "ratio; Vol; minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Service table",
+          "locatorDescription": "Row labelled Toners and footnote on target intensity",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart row transcription only; interpretation of target intensity is not added."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-CHART-GREYS-SERVICE",
+      "topic": "processing_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The LUMINUANCE chart lists the service row labelled Greys as 1+1 with 20 Vol for 5 minutes.",
+      "reportedValue": {
+        "serviceLabel": "Greys",
+        "mixRatio": "1+1",
+        "developer": "20 Vol",
+        "processingMinutes": 5
+      },
+      "unit": "ratio; Vol; minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Service table",
+          "locatorDescription": "Row labelled Greys",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Preserves the manufacturer's service label without reinterpreting it as a general grey-coverage rule."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-PAGE-INCI-NN-BIS",
+      "topic": "ingredient_disclosure",
+      "claimKind": "other",
+      "normalizedStatement": "The official LUMINUANCE product-page INCI list includes the ingredient name N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE.",
+      "reportedValue": {
+        "ingredient": "N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE"
+      },
+      "unit": "INCI ingredient name",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+          "page": null,
+          "section": "INCI",
+          "locatorDescription": "Displayed product-page INCI list",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact ingredient-name transcription only. No chemical-equivalence conclusion is made; the page says packaging is the latest ingredient reference."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-CHART-MIXING-RATIO",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official TONALIGHT color chart prints a mixing ratio of 1:1.5.",
+      "reportedValue": {
+        "mixRatio": "1:1.5"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Mixing ratio",
+          "locatorDescription": "Printed MIXING RATIO panel",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart transcription only; operand basis and market applicability are not inferred."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-CHART-TONING-TIME",
+      "topic": "processing_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The TONALIGHT chart states that toning takes 5–20 minutes and is processed without heat.",
+      "reportedValue": {
+        "minimumMinutes": 5,
+        "maximumMinutes": 20,
+        "heatSource": "without heat"
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Application — toning",
+          "locatorDescription": "Printed note 'Tonalise: 5–20’ / Process without heat'",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart note; no broader time recommendation is inferred."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-CHART-REGROWTH",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The TONALIGHT chart shows a regrowth service of 20 minutes on a dry base.",
+      "reportedValue": {
+        "zone": "regrowth",
+        "processingMinutes": 20,
+        "baseCondition": "dry"
+      },
+      "unit": "minutes; application condition",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Application — regrowth",
+          "locatorDescription": "Regrowth panel with 20 MIN and On dry base",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart panel transcription only; no heat or other conditions are inferred."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-CHART-PPD-FREE",
+      "topic": "ingredient_marketing",
+      "claimKind": "other",
+      "normalizedStatement": "The official GET THE COLOR chart states 'No PPD in the Formula' and describes the formula as without PPD.",
+      "reportedValue": {
+        "ppdFreeMarketing": true
+      },
+      "unit": "marketing statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Product cover",
+          "locatorDescription": "Printed 'No PPD in the Formula' statement",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a manufacturer marketing statement. The official product-page INCI separately names p-PHENYLENEDIAMINE; the discrepancy remains unresolved."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-CHART-MIXING-RATIO",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official GET THE COLOR chart prints a 1:1.5 mixing ratio for the standard color range.",
+      "reportedValue": {
+        "mixRatio": "1:1.5"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Product cover",
+          "locatorDescription": "Printed 1:1.5 statement",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart transcription; no operand measurement basis is inferred."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-CHART-HIGHLIFT-RATIO",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official GET THE COLOR chart lists a 1:2 ratio for high-lift blondes.",
+      "reportedValue": {
+        "mixRatio": "1:2",
+        "service": "high-lift blondes"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 11,
+          "section": "Application",
+          "locatorDescription": "Page 11 application table, high-lift row",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart transcription; no developer or timing association is inferred here."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-CHART-GREY-COVERAGE",
+      "topic": "grey_coverage",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "The official GET THE COLOR chart states 100% white-hair coverage.",
+      "reportedValue": {
+        "coveragePercent": 100
+      },
+      "unit": "percent",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 11,
+          "section": "Product description and white-hair coverage",
+          "locatorDescription": "Page 11 English product description",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Manufacturer claim only; not a guarantee for every client, shade, pack, or market."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-MIXING-RATIO",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official 10 MIN color chart prints a 1:1 mixing ratio.",
+      "reportedValue": {
+        "mixRatio": "1:1"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Product cover",
+          "locatorDescription": "Printed 1:1 ratio on cover",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart transcription; developer selection remains governed by product-specific source instructions."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-100-GREY-EXTENSION",
+      "topic": "processing_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The official 10 MIN chart recommends increasing processing time by 5 minutes on 100% white hair for better coverage.",
+      "reportedValue": {
+        "whiteHairPercent": 100,
+        "additionalMinutes": 5,
+        "statedPurpose": "better coverage"
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Application note",
+          "locatorDescription": "English note concerning 100% white hair",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a conditional chart statement. Do not add it to other white-hair percentages or other product lines."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-NO-STANDARD-DYE-MIXING",
+      "topic": "compatibility",
+      "claimKind": "compatibility",
+      "normalizedStatement": "The official 10 MIN chart recommends speed and accuracy of application and says not to mix with standard hair dyes.",
+      "reportedValue": {
+        "prohibitedMixingPartner": "standard hair dyes",
+        "applicationNote": "speed and accuracy recommended"
+      },
+      "unit": "compatibility note",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Application warning",
+          "locatorDescription": "Multilingual application warning, English text",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Exact chart warning only; do not broaden to unnamed products or procedures."
     }
   ],
   "conflicts": [
@@ -2659,7 +3385,8 @@
       "topic": "GET THE COLOR product page simultaneously markets the line as without PPD while its INCI section lists p-PHENYLENEDIAMINE; current package/SKU/market clarification is required.",
       "claimIds": [
         "CLM-GET-COLOR-PPD-FREE-MARKETING",
-        "CLM-GET-COLOR-PPD-INCI"
+        "CLM-GET-COLOR-PPD-INCI",
+        "CLM-GET-COLOR-CHART-PPD-FREE"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",

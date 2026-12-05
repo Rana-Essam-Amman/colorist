@@ -39,6 +39,36 @@ The following document URLs were reached by opening the download link on the cor
 
 The official GET THE COLOR DOLCE page's own chart-download link resolves to a PDF whose title and page content identify MODA&STYLING. The registry preserves the link relationship while assigning the artifact's product line according to the document itself. This PDF is **not** accepted as a GET THE COLOR DOLCE technical chart; the correct Dolce chart remains unavailable/unverified. No data may be transferred from this file to Dolce.
 
+
+## Linked official color-chart claim extraction (2026-12-05)
+
+Four product-specific chart PDFs were opened by following their download links from the corresponding official Elgon product pages. Their exact chart-level statements are now represented as separate source-backed claims in `data/elgon/evidence/initial-registry.json`. These are source transcriptions only; no technical claim has been professionally reviewed or approved for execution.
+
+| Product | Linked chart | Captured chart-level facts | Claim count added |
+|---|---|---|---:|
+| LUMINUANCE | [Official linked PDF](https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Luminuance_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1684331267) | Four service rows with their printed ratio, developer label and time; chart's "without ammonia and without PPD" marketing statement | 5 |
+| TONALIGHT | [Official linked PDF](https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885) | 1:1.5 ratio; toning 5–20 minutes without heat; regrowth 20 minutes on a dry base | 3 |
+| GET THE COLOR | [Official linked PDF](https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Get_The_Color_2022_low.pdf?v=1668436736) | PPD-free marketing statement; 1:1.5 standard ratio; 1:2 high-lift ratio; 100% white-hair coverage claim | 4 |
+| 10 MIN | [Official linked PDF](https://cdn.shopify.com/s/files/1/0643/9390/4380/files/10_MIN_Cartella_Colore_Digitale_2025_FINAL.pdf?v=1760628337) | 1:1 ratio; +5 minutes on 100% white hair for better coverage; warning not to mix with standard hair dyes | 3 |
+
+The exact source locators and literal reported values are stored in the registry. PDF content was reviewed through the official page's link target, but the bytes were not downloaded into the repository during this pass; therefore the child-artifact SHA-256 fields remain null. Revision status and market applicability remain unknown for all four charts.
+
+### Existing Moda&Styling chart link traced to the official product page
+
+The official MODA&STYLING English product page's own "Download color chart" link was followed to the 12-page multilingual PDF. The existing `SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF` record now explicitly identifies `SRC-ELGON-MODA-EN-PRODUCT-PAGE` as its parent source. The original supplied Library copy and this current linked URL have not been proven byte-identical; their digests remain separate/unknown unless independently recomputed from each exact artifact.
+
+### PPD terminology boundary — LUMINUANCE
+
+The LUMINUANCE chart markets the formula as without PPD. Its official product page's displayed INCI separately includes the exact ingredient name `N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE`. This is recorded as a literal ingredient disclosure, not as proof that the marketing statement is false or that this ingredient is chemically equivalent to plain `p-PHENYLENEDIAMINE`. Manufacturer clarification and exact package INCI remain necessary.
+
+### GET THE COLOR PPD conflict updated, not resolved
+
+The GET THE COLOR linked chart also states "No PPD in the Formula". The product page's displayed INCI names `p-PHENYLENEDIAMINE`. The chart marketing statement is linked into `CNF-GET-COLOR-PPD-001`; the conflict remains unresolved, with no resolution source and no market/SKU conclusion.
+
+### Dolce chart remains unavailable
+
+The official GET THE COLOR DOLCE page's own chart-download link was followed and opens a 12-page document titled MODA&STYLING. The registry records the actual target as a child artifact linked from the Dolce page, but assigns the artifact's product line to Moda&Styling. It is not accepted as a Dolce chart and no data from it is transferred to Dolce.
+
 ## Explicit conflicts
 
 - `CNF-GET-COLOR-PPD-001`: marketing says without PPD; the same page's INCI names p-PHENYLENEDIAMINE.

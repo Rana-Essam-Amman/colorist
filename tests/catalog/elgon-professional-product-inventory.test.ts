@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import inventory from "../../data/elgon/professional-product-inventory.json" with { type: "json" };
+import registry from "../../data/elgon/evidence/initial-registry.json" with { type: "json" };
 
 describe("Elgon professional product directory inventory", () => {
   it("preserves the ten product cards observed in the manufacturer directory snapshot", () => {
@@ -23,14 +24,36 @@ describe("Elgon professional product directory inventory", () => {
     )).toBe(true);
   });
 
-  it("keeps the existing Moda&Styling technical workstream distinct from unassessed products", () => {
-    const moda = inventory.products.find((product) => product.productId === "ELGON-PRO-MODA-STYLING");
-    const otherProducts = inventory.products.filter((product) => product.productId !== "ELGON-PRO-MODA-STYLING");
-    expect(moda?.technicalSourceInventoryStatus).toBe("partially_assessed");
-    expect(moda?.technicalKnowledgeRegistered).toBe(true);
-    expect(otherProducts.every((product) =>
-      product.technicalSourceInventoryStatus === "not_assessed" &&
-      product.technicalKnowledgeRegistered === false
+  it("links each product to exact registry sources and distinguishes valid from misdirected charts", () => {
+    const registrySourceIds = new Set(registry.sources.map((source) => source.sourceId));
+    expect(inventory.products.every((product) =>
+      Array.isArray(product.evidenceSourceIds) &&
+      product.evidenceSourceIds.length > 0 &&
+      product.evidenceSourceIds.every((sourceId) => registrySourceIds.has(sourceId)) &&
+      typeof product.technicalChartStatus === "string"
     )).toBe(true);
+
+    expect(inventory.products.every((product) =>
+      product.technicalSourceInventoryStatus === "partially_assessed" &&
+      product.technicalKnowledgeRegistered === true
+    )).toBe(true);
+
+    const linkedChartProducts = inventory.products.filter((product) => product.technicalChartStatus === "linked_chart_registered");
+    expect(linkedChartProducts.map((product) => product.productId).sort()).toEqual([
+      "ELGON-PRO-10-MIN",
+      "ELGON-PRO-GET-THE-COLOR",
+      "ELGON-PRO-LUMINUANCE",
+      "ELGON-PRO-MODA-STYLING",
+      "ELGON-PRO-TONALIGHT"
+    ].sort());
+    expect(linkedChartProducts.every((product) =>
+      product.technicalSourceInventoryStatus === "partially_assessed" &&
+      product.technicalKnowledgeRegistered === true
+    )).toBe(true);
+
+    const dolce = inventory.products.find((product) => product.productId === "ELGON-PRO-GET-THE-COLOR-DOLCE");
+    expect(dolce?.technicalChartStatus).toBe("wrong_product_chart_link");
+    expect(dolce?.technicalKnowledgeRegistered).toBe(true);
+    expect(dolce?.technicalGap).toContain("Moda&Styling");
   });
 });
