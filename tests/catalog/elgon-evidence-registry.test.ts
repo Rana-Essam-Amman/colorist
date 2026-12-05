@@ -69,12 +69,99 @@ describe("Elgon evidence registry contract", () => {
 
   it("keeps all seeded claims non-executable and source-located", () => {
     const sourceIds = new Set(initialRegistry.sources.map((source) => source.sourceId));
-    expect(initialRegistry.claims).toHaveLength(15);
+    expect(initialRegistry.claims).toHaveLength(20);
     expect(initialRegistry.claims.every((claim) => claim.executionStatus === "not_executable")).toBe(true);
     expect(initialRegistry.claims.every((claim) =>
       claim.supportingSourceIds.every((sourceId) => sourceIds.has(sourceId)) &&
       claim.sourceLocators.every((locator) => sourceIds.has(locator.sourceId))
     )).toBe(true);
+  });
+
+
+  it("preserves the official 86-versus-101 source-count discrepancy without revision inference", () => {
+    const salesTools = initialRegistry.sources.find((source) =>
+      source.sourceId === "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF"
+    );
+    const productPage = initialRegistry.sources.find((source) =>
+      source.sourceId === "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+    );
+    expect(salesTools).toMatchObject({
+      sourceType: "manufacturer_document",
+      authorityClass: "manufacturer_primary",
+      artifactSha256: null,
+      marketApplicability: [],
+      revisionStatus: "unknown"
+    });
+    expect(productPage).toMatchObject({
+      sourceType: "manufacturer_product_page",
+      authorityClass: "manufacturer_primary",
+      marketApplicability: [],
+      revisionStatus: "unknown"
+    });
+    const conflict = initialRegistry.conflicts.find((item) => item.conflictId === "CNF-MODA-COUNT-001");
+    expect(conflict?.status).toBe("unresolved");
+    expect(conflict?.claimIds).toEqual(expect.arrayContaining([
+      "CLM-MODA-101-NUANCES",
+      "CLM-MODA-101-PRINTED-LABELS",
+      "CLM-MODA-86-NUANCES-SALES-TOOLS",
+      "CLM-MODA-EN-101-SHADES"
+    ]));
+  });
+
+
+  it("keeps the multilingual official chart separate from the Italian source copy", () => {
+    const source = initialRegistry.sources.find((item) =>
+      item.sourceId === "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
+    );
+    expect(source).toMatchObject({
+      sourceType: "manufacturer_document",
+      authorityClass: "manufacturer_primary",
+      artifactSha256: null,
+      pageCount: 12,
+      marketApplicability: [],
+      revisionStatus: "unknown"
+    });
+    const claim = initialRegistry.claims.find((item) =>
+      item.claimId === "CLM-MODA-LOW-PDF-101-LABELS"
+    );
+    expect(claim).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        printedLabels: 101,
+        repositoryShadeEntries: 95,
+        repositoryCorrectorLabels: 6,
+        countMethod: "repository_inventory"
+      },
+      scope: { market: null },
+      verification: {
+        claimStatus: "research_candidate",
+        marketStatus: "not_established",
+        freshnessStatus: "unknown",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    const conflict = initialRegistry.conflicts.find((item) => item.conflictId === "CNF-MODA-COUNT-001");
+    expect(conflict?.claimIds).toContain("CLM-MODA-LOW-PDF-101-LABELS");
+    expect(conflict?.status).toBe("unresolved");
+  });
+
+  it("records the displayed PPD ingredient without claiming package or market applicability", () => {
+    const claim = initialRegistry.claims.find((item) =>
+      item.claimId === "CLM-MODA-EN-PPD-INCI-DISCLOSURE"
+    );
+    expect(claim).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        displayedIngredient: "p-Phenylenediamine",
+        packagingIsMostCurrentReference: true
+      },
+      scope: { market: null },
+      verification: {
+        freshnessStatus: "unknown",
+        marketStatus: "not_established",
+        professionalStatus: "not_reviewed"
+      }
+    });
   });
 
   it("preserves unresolved source conflicts instead of averaging them", () => {
