@@ -113,3 +113,8 @@ PR merge and disposable CI do not satisfy these release gates. No reviewer ident
 - `technicalInterpretation` remains null unless a separate, source-backed interpretation workflow is implemented and approved.
 - `executionStatus` remains `not_executable`; formula generation and chemical execution remain false.
 The API response names the result `reviewEventStatus` and exposes the method as `reviewMethodClaim`. The original transcription event remains `independentReviewStatus=NOT_REVIEWED`; do not treat the review event response as a mutation or promotion of that source claim.
+
+
+### Source locale versus product-market applicability
+
+For the Oxi-Cream selector transcription workflow, the manifest's `sourceMarket: "IT"` and the database's `source_market_code = 'IT'` identify the source-artifact review scope used to authorize transcribers for this specific Italian-language source artifact. They do **not** establish that the Moda&Styling product or its technical instructions are authorized for sale/use in Italy, Jordan, or any other destination market. Product-market applicability is independently represented by the evidence registry's `marketApplicability`; an empty list means unknown and must remain blocking for market-specific formula use. The manifest validator must not infer product-market applicability from the source-locale/reviewer-scope marker.
