@@ -83,10 +83,17 @@ describe("authenticated independent Oxi-Cream transcription review API", () => {
       cellId: "NL-1-DL-1",
       independentlyObservedContent: "   "
     }));
+    const unsupportedText = await app.request(request({
+      reviewerRef: "reviewer:artifact-independent-001",
+      transcriptionEventId: "AREV-11111111-2222-4333-8444-555555555555",
+      cellId: "NL-1-DL-1",
+      independentlyObservedContent: "arbitrary free text"
+    }));
     expect(extended.status).toBe(400);
     expect(invalidEvent.status).toBe(400);
     expect(invalidCell.status).toBe(400);
     expect(invalidText.status).toBe(400);
+    expect(unsupportedText.status).toBe(400);
     expect(recordArtifactTranscriptionReviewEvent).not.toHaveBeenCalled();
   });
 
