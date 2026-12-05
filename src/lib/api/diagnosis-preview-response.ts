@@ -6,7 +6,7 @@ import {
 
 const statuses: readonly DiagnosisPreviewStatus[] = ["DO_NOT_PROCEED", "MORE_INFORMATION_REQUIRED", "MANUFACTURER_CONFIRMATION_REQUIRED", "PROFESSIONAL_REVIEW_REQUIRED"];
 const actions: readonly DiagnosisPreviewAction[] = ["stop_service", "complete_diagnosis", "obtain_manufacturer_confirmation", "submit_for_professional_review"];
-const evidenceStatuses = ["unavailable", "mapping_confirmation_required", "product_line_not_supported", "registry_invalid", "no_applicable_claims", "claims_blocked", "conflict_detected", "scope_verified"];
+const evidenceStatuses = ["unavailable", "mapping_confirmation_required", "product_line_not_supported", "registry_invalid", "market_scope_unestablished", "no_applicable_claims", "claims_blocked", "conflict_detected", "scope_verified"];
 const mappingStatuses: readonly DiagnosisClaimMappingResolution["status"][] = [
   "scope_unavailable", "invalid_registry", "not_configured", "no_service_match",
   "ambiguous_proposals", "diagnosis_fields_incomplete", "proposal_pending_review"
@@ -29,6 +29,7 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
       !validMappingBasis ||
       !isCount(value.evaluatedClaimCount) || !isCount(value.verifiedClaimCount) ||
       !isCount(value.blockedClaimCount) || !isCount(value.reviewerIdentityUnverifiedCount) ||
+      !isCount(value.unestablishedMarketClaimCount) ||
       value.verifiedClaimCount + value.blockedClaimCount !== value.evaluatedClaimCount ||
       value.reviewerIdentityUnverifiedCount > value.blockedClaimCount ||
       value.diagnosisClaimMapping !== "not_configured" ||
@@ -39,6 +40,7 @@ function parseEvidence(value: unknown): DiagnosisPreviewResponse["evidenceResolu
     status: value.status, market, productLine, mappingBasis,
     evaluatedClaimCount: value.evaluatedClaimCount, verifiedClaimCount: value.verifiedClaimCount,
     blockedClaimCount: value.blockedClaimCount, reviewerIdentityUnverifiedCount: value.reviewerIdentityUnverifiedCount,
+    unestablishedMarketClaimCount: value.unestablishedMarketClaimCount,
     diagnosisClaimMapping: "not_configured", formulaGenerationAllowed: false, chemicalExecutionAllowed: false
   };
 }
