@@ -42,7 +42,7 @@ function proposal(serviceType = "greyCoverage") {
     mappingId: "D2C-IT-MODA-GREY-COVERAGE", brand: "Elgon", market: "IT",
     productLine: "Moda&Styling", serviceType,
     requiredDiagnosisFields: ["service", "zones.roots.greyPercent"],
-    requiredClaimIds: ["CLM-MODA-GREY-40-70"], status: "proposed",
+    requiredClaimIds: ["CLM-MODA-ROOTS-TIME"], status: "proposed",
     reviewStatus: "not_reviewed", executionStatus: "not_executable"
   };
 }
