@@ -112,6 +112,14 @@ BEGIN
     RETURN;
   END IF;
 
+  IF NOT app.verify_evidence_artifact_reviewer(
+    p_reviewer_ref, p_identity_issuer, p_identity_subject_ref,
+    'transcriber', 'IT', 'Moda&Styling', statement_timestamp()
+  ) THEN
+    RETURN QUERY SELECT 'forbidden'::text, NULL::uuid;
+    RETURN;
+  END IF;
+
   SELECT * INTO existing
   FROM app.evidence_artifact_transcription_events AS event
   WHERE event.reviewer_ref = p_reviewer_ref
@@ -123,14 +131,6 @@ BEGIN
     ELSE
       RETURN QUERY SELECT 'conflict'::text, NULL::uuid;
     END IF;
-    RETURN;
-  END IF;
-
-  IF NOT app.verify_evidence_artifact_reviewer(
-    p_reviewer_ref, p_identity_issuer, p_identity_subject_ref,
-    'transcriber', 'IT', 'Moda&Styling', statement_timestamp()
-  ) THEN
-    RETURN QUERY SELECT 'forbidden'::text, NULL::uuid;
     RETURN;
   END IF;
 
