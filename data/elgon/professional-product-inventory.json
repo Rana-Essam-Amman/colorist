@@ -19,12 +19,17 @@
       "name": "LUMINUANCE",
       "manufacturerDescription": "PPD-free oil-based permanent hair color",
       "directoryStatus": "manufacturer_listed",
-      "technicalSourceInventoryStatus": "not_assessed",
-      "technicalKnowledgeRegistered": false,
+      "technicalSourceInventoryStatus": "partially_assessed",
+      "technicalKnowledgeRegistered": true,
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-LUMINUANCE-EN-PAGE",
+        "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
+      ],
+      "technicalChartStatus": "linked_chart_registered"
     },
     {
       "productId": "ELGON-PRO-MODA-STYLING",
@@ -36,55 +41,84 @@
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-MODA-OFFICIAL-PAGE",
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+        "SRC-ELGON-MODA-ITALY-PDF",
+        "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+        "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
+      ],
+      "technicalChartStatus": "linked_chart_registered"
     },
     {
       "productId": "ELGON-PRO-TONALIGHT",
       "name": "TONALIGHT",
       "manufacturerDescription": "Professional demi-permanent oxidising color",
       "directoryStatus": "manufacturer_listed",
-      "technicalSourceInventoryStatus": "not_assessed",
-      "technicalKnowledgeRegistered": false,
+      "technicalSourceInventoryStatus": "partially_assessed",
+      "technicalKnowledgeRegistered": true,
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "technicalChartStatus": "linked_chart_registered"
     },
     {
       "productId": "ELGON-PRO-GET-THE-COLOR",
       "name": "GET THE COLOR",
       "manufacturerDescription": "Permanent professional coloring cream without PPD",
       "directoryStatus": "manufacturer_listed",
-      "technicalSourceInventoryStatus": "not_assessed",
-      "technicalKnowledgeRegistered": false,
+      "technicalSourceInventoryStatus": "partially_assessed",
+      "technicalKnowledgeRegistered": true,
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "technicalChartStatus": "linked_chart_registered"
     },
     {
       "productId": "ELGON-PRO-GET-THE-COLOR-DOLCE",
       "name": "GET THE COLOR DOLCE",
       "manufacturerDescription": "Professional permanent oxidising color",
       "directoryStatus": "manufacturer_listed",
-      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalSourceInventoryStatus": "partially_assessed",
       "technicalKnowledgeRegistered": false,
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+        "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF"
+      ],
+      "technicalChartStatus": "wrong_product_chart_link",
+      "technicalGap": "The official product-page chart link resolves to a Moda&Styling PDF; no valid Dolce chart is registered."
     },
     {
       "productId": "ELGON-PRO-10-MIN",
       "name": "10 MIN",
       "manufacturerDescription": "Permanent professional coloring in 10 minutes",
       "directoryStatus": "manufacturer_listed",
-      "technicalSourceInventoryStatus": "not_assessed",
-      "technicalKnowledgeRegistered": false,
+      "technicalSourceInventoryStatus": "partially_assessed",
+      "technicalKnowledgeRegistered": true,
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE",
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "technicalChartStatus": "linked_chart_registered"
     },
     {
       "productId": "ELGON-PRO-OXI-CREAM",
@@ -96,7 +130,11 @@
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-OXI-CREAM-EN-PAGE"
+      ],
+      "technicalChartStatus": "no_chart_link_found_on_inspected_page"
     },
     {
       "productId": "ELGON-PRO-TONACTIVATOR",
@@ -108,7 +146,11 @@
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-TONACTIVATOR-IT-PAGE"
+      ],
+      "technicalChartStatus": "not_assessed"
     },
     {
       "productId": "ELGON-PRO-SCALP-CLEANSER",
@@ -120,7 +162,11 @@
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-SCALP-CLEANSER-EN-PAGE"
+      ],
+      "technicalChartStatus": "no_chart_link_found_on_inspected_page"
     },
     {
       "productId": "ELGON-PRO-ULTRA-SILVER-SHAMPOO",
@@ -132,7 +178,11 @@
       "marketApplicability": [],
       "revisionStatus": "unknown",
       "professionalReviewStatus": "not_reviewed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "evidenceSourceIds": [
+        "SRC-ELGON-ULTRA-SILVER-EN-PAGE"
+      ],
+      "technicalChartStatus": "not_assessed"
     }
   ]
 }
