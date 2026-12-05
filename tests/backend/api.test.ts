@@ -8,6 +8,7 @@ import type { LearningQualityReviewResult } from "../../backend/api/src/learning
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
 import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";
 import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
+import type { ArtifactTranscriptionInput, ArtifactTranscriptionResult } from "../../backend/api/src/evidence-artifact-transcription-write.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -201,7 +202,16 @@ function createTestApi(options: {
   ) => requestedTenantId === tenantId && requestedConsultationId === storedConsultation.id
     ? storedConsultation : null);
 
+  const recordArtifactTranscriptionEvent = vi.fn(async (
+    _input: ArtifactTranscriptionInput
+  ): Promise<ArtifactTranscriptionResult> => ({
+    kind: "created",
+    eventId: "11111111-2222-4333-8444-555555555555"
+  }));
+
   const app = createApi({
+    identityIssuer: "https://identity.example",
+    recordArtifactTranscriptionEvent,
     verifyAccessToken: async (token) => {
       if (token !== "valid-token") throw new Error("invalid_token");
       return { subject: "principal-1" };
@@ -256,7 +266,7 @@ function createTestApi(options: {
     resolveEvidenceScopeReadiness, createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, createConsultationCase, getConsultationCase, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
-    recordCaseLearningQualityReview, ingestServiceCase
+    recordCaseLearningQualityReview, ingestServiceCase, recordArtifactTranscriptionEvent
   };
 }
 
@@ -283,6 +293,8 @@ describe("Colorist API boundary", () => {
 
   it("returns readiness without exposing database details", async () => {
     const app = createApi({
+      identityIssuer: "https://identity.example",
+      recordArtifactTranscriptionEvent: async () => ({ kind: "created", eventId: "11111111-2222-4333-8444-555555555555" }),
       verifyAccessToken: async () => ({ subject: "principal-1" }),
       resolveMemberships: async () => [],
       resolveTenantMembership: async () => null,
@@ -1846,3 +1858,123 @@ describe("consultation create/read API boundary", () => {
   });
 });
 
+
+
+describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
+  const endpoint = "/v1/evidence/artifacts/oxi-cream/transcription-events";
+  const request = (
+    body: unknown,
+    token = "valid-token",
+    idempotencyKey = "artifact-transcription-test-001"
+  ) => new Request(`http://localhost${endpoint}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey
+    },
+    body: JSON.stringify(body)
+  });
+
+  it("binds the transcriber reference to the verified principal and fixed manifest locator", async () => {
+    const { app, recordArtifactTranscriptionEvent } = createTestApi();
+    const response = await app.request(request({
+      reviewerRef: "reviewer:transcriber-test-001",
+      cellId: "NL-2-DL-3",
+      printedContent: "  source transcription only  "
+    }));
+
+    expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toEqual({
+      eventId: "AREV-11111111-2222-4333-8444-555555555555",
+      status: "transcription_claim_recorded",
+      transcriptionStatus: "TRANSCRIBED",
+      independentReviewStatus: "NOT_REVIEWED",
+      reviewerIdentityStatus: "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED",
+      reviewMethod: "SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
+      technicalInterpretation: null,
+      executionStatus: "not_executable",
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+    expect(recordArtifactTranscriptionEvent).toHaveBeenCalledWith(expect.objectContaining({
+      sourceId: "SRC-ELGON-MODA-ITALY-PDF",
+      sourceArtifactSha256: "c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e",
+      productLineId: "Moda&Styling",
+      sourceMarketCode: "IT",
+      pageNumber: 12,
+      sectionName: "Oxi-Cream selector",
+      cellId: "NL-2-DL-3",
+      naturalLevel: 2,
+      desiredLift: 3,
+      printedContent: "  source transcription only  ",
+      reviewerRef: "reviewer:transcriber-test-001",
+      identityIssuer: "https://identity.example",
+      identitySubjectRef: "subject:principal-1",
+      idempotencyKey: "artifact-transcription-test-001",
+      requestFingerprint: expect.stringMatching(/^[a-f0-9]{64}$/)
+    }));
+  });
+
+  it("rejects unauthenticated callers before invoking the writer", async () => {
+    const { app, recordArtifactTranscriptionEvent } = createTestApi();
+    const response = await app.request(request({
+      reviewerRef: "reviewer:transcriber-test-001",
+      cellId: "NL-1-DL-1",
+      printedContent: "untrusted"
+    }, "invalid-token"));
+    expect(response.status).toBe(401);
+    expect(recordArtifactTranscriptionEvent).not.toHaveBeenCalled();
+  });
+
+  it("rejects missing idempotency, unknown cells, and client-supplied trust metadata", async () => {
+    const { app, recordArtifactTranscriptionEvent } = createTestApi();
+    const body = {
+      reviewerRef: "reviewer:transcriber-test-001",
+      cellId: "NL-1-DL-1",
+      printedContent: "transcribed",
+      reviewerRole: "independent_reviewer"
+    };
+    const forgedRole = await app.request(request(body));
+    const unknownCell = await app.request(request({
+      reviewerRef: "reviewer:transcriber-test-001",
+      cellId: "NL-10-DL-1",
+      printedContent: "transcribed"
+    }));
+    const missingKey = await app.request(new Request(`http://localhost${endpoint}`, {
+      method: "POST",
+      headers: { Authorization: "Bearer valid-token", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:transcriber-test-001",
+        cellId: "NL-1-DL-1",
+        printedContent: "transcribed"
+      })
+    }));
+    expect(forgedRole.status).toBe(400);
+    expect(unknownCell.status).toBe(400);
+    expect(missingKey.status).toBe(400);
+    expect(recordArtifactTranscriptionEvent).not.toHaveBeenCalled();
+  });
+
+  it("maps database authorization and idempotency outcomes without promotion", async () => {
+    const { app, recordArtifactTranscriptionEvent } = createTestApi();
+    const body = {
+      reviewerRef: "reviewer:transcriber-test-001",
+      cellId: "NL-1-DL-1",
+      printedContent: "transcribed"
+    };
+
+    recordArtifactTranscriptionEvent.mockResolvedValueOnce({ kind: "forbidden" });
+    expect((await app.request(request(body))).status).toBe(403);
+
+    recordArtifactTranscriptionEvent.mockResolvedValueOnce({ kind: "conflict" });
+    expect((await app.request(request(body, "valid-token", "artifact-transcription-test-002"))).status).toBe(409);
+
+    recordArtifactTranscriptionEvent.mockResolvedValueOnce({ kind: "invalid" });
+    expect((await app.request(request(body, "valid-token", "artifact-transcription-test-003"))).status).toBe(400);
+
+    recordArtifactTranscriptionEvent.mockRejectedValueOnce(new Error("database unavailable"));
+    expect((await app.request(request(body, "valid-token", "artifact-transcription-test-004"))).status).toBe(503);
+  });
+});

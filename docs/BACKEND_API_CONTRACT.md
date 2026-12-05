@@ -220,8 +220,23 @@ This route was merged by PR #58 and hardened by PRs #69 and #71. It does not ena
 The API does not update or delete consultation rows. Versioned diagnosis updates, formula-request linkage, service-case linkage, and the complete retention transaction remain separate future slices. Formula generation and chemical execution remain literal false; this endpoint is consultation persistence, not a formula engine.
 
 
-## Artifact reviewer authorization foundation (not an event API)
+## Authenticated Oxi-Cream artifact transcription event
 
-Migration 0018 adds the boolean-only database operation `app.verify_evidence_artifact_reviewer`. Its future API caller must pass the issuer and subject from a cryptographically verified bearer principal, never from request JSON or caller-controlled headers, together with the operator-provisioned reviewer reference, role, exact market/product-line scope, and a server-stamped review time.
+### `POST /v1/evidence/artifacts/oxi-cream/transcription-events`
 
-The runtime can execute the verifier but cannot read or mutate reviewer identity or scope tables. A true result means only that the authenticated identity is currently authorized for the specified artifact-review role and scope, and that the authorization was in force at the review timestamp. It is not professional credential verification, proof that source bytes were viewed, or proof that a review event was durably captured. No route is exposed and no event is promoted by this change.
+- Authentication: required Neon Managed Better Auth bearer token. The server derives the issuer from configured auth settings and the subject from the cryptographically verified token.
+- Tenant: not applicable; this is a global manufacturer-artifact review record, not salon/client data.
+- Required header: `Idempotency-Key` (16–160 ASCII characters from `[A-Za-z0-9._:-]`).
+- Content type: `application/json`.
+- Exact request keys:
+  - `reviewerRef`: operator-provisioned opaque reviewer reference. It is not authority by itself.
+  - `cellId`: one of the 81 cells present in the committed Oxi-Cream review manifest.
+  - `printedContent`: the transcriber-submitted text, 1–300 characters.
+- The API derives source ID, SHA-256 reference, product line, source market, page, section, row, and column from the validated static review manifest. The client cannot choose these values or submit reviewer role, issuer, subject, review time, technical interpretation, or execution state.
+- The database function binds the reviewer reference to the exact server-derived issuer and verified token subject, then checks current identity verification and the active `transcriber` grant for Italy / Moda&Styling before appending the event.
+- Same reviewer + idempotency key + same fingerprint returns the original event; same key with changed content returns 409.
+- Success returns an opaque `AREV-<uuid>` event ID, `TRANSCRIBED`, `NOT_REVIEWED`, `REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED`, null technical interpretation, and `not_executable`.
+- Errors: 400 invalid request/key, 401 missing/invalid token, 403 reviewer identity/scope not authorized, 404 manifest cell unavailable, 409 idempotency conflict, 503 unavailable source/dependency.
+- Responses are `Cache-Control: no-store`. The route has no application-level rate limiter in this slice; gateway/provider abuse limits are **UNKNOWN / NOT VERIFIED** and must be established before broad operational access.
+
+The method is recorded as `SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION`: this is the reviewer's assertion, not machine proof that the original PDF bytes were opened or inspected. The committed SHA is a reference binding, not a byte re-hash by this endpoint. No independent review endpoint exists in this slice. The event is not merged into the static manifest or evidence resolver, does not update technical interpretation, and cannot promote Manufacturer Knowledge or enable formulas. The database runtime receives no direct table access; it can execute only the constrained append function. Migration 0019 and the API route remain source-only until separately applied/deployed and verified.

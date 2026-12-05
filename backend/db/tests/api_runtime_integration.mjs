@@ -107,6 +107,30 @@ async function main() {
   }
 
   const identity = await startJwksServer();
+  await ownerPool.query(
+    `INSERT INTO app.evidence_reviewer_identities (
+       reviewer_ref, identity_issuer, identity_subject_ref
+     ) VALUES ($1, $2, $3)`,
+    ["reviewer:artifact-api-transcriber-a", identity.issuer, `subject:${subjectA}`]
+  );
+  await ownerPool.query(
+    `INSERT INTO app.evidence_reviewer_identity_events (
+       reviewer_ref, decision, verification_method, verification_reference, effective_at
+     ) VALUES ($1, 'verified', 'issuer_public_registry', $2, statement_timestamp() - interval '30 days')`,
+    ["reviewer:artifact-api-transcriber-a", "identity-check:artifact-api-transcriber-a"]
+  );
+  await ownerPool.query(
+    `INSERT INTO app.evidence_artifact_reviewer_scope_grants (
+       scope_grant_id, reviewer_ref, reviewer_role, market_code, product_line_id, valid_from
+     ) VALUES ($1::uuid, $2, 'transcriber', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days')`,
+    ["84000000-0000-4000-8000-000000000001", "reviewer:artifact-api-transcriber-a"]
+  );
+  await ownerPool.query(
+    `INSERT INTO app.evidence_artifact_reviewer_scope_events (
+       scope_grant_id, decision, effective_at
+     ) VALUES ($1::uuid, 'granted', statement_timestamp() - interval '30 days')`,
+    ["84000000-0000-4000-8000-000000000001"]
+  );
   process.env.NEON_AUTH_BASE_URL = identity.issuer;
   process.env.NEON_AUTH_JWKS_URL = `${identity.issuer}/.well-known/jwks.json`;
   process.env.COLORIST_ALLOWED_ORIGINS = "http://localhost:5173";
@@ -138,6 +162,114 @@ async function main() {
 
   const missingToken = await request("/v1/me", null);
   assert.equal(missingToken.status, 401, "identity routes must reject missing credentials");
+
+  const missingArtifactReviewerToken = await request(
+    "/v1/evidence/artifacts/oxi-cream/transcription-events", null, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-no-token-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-1-DL-1",
+        printedContent: "transcription fixture only"
+      })
+    }
+  );
+  assert.equal(missingArtifactReviewerToken.status, 401, "artifact transcription must reject missing credentials");
+
+  const submitArtifactTranscription = (token, key, printedContent, reviewerRef = "reviewer:artifact-api-transcriber-a") =>
+    request("/v1/evidence/artifacts/oxi-cream/transcription-events", token, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify({ reviewerRef, cellId: "NL-1-DL-1", printedContent })
+    });
+
+  const artifactTranscription = await submitArtifactTranscription(
+    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+  );
+  assert.equal(artifactTranscription.status, 201, "verified transcriber with exact scope may submit a transcription claim");
+  assert.equal(artifactTranscription.headers.get("cache-control"), "no-store");
+  const artifactTranscriptionBody = await artifactTranscription.json();
+  assert.match(artifactTranscriptionBody.eventId, /^AREV-[0-9A-F-]{36}$/);
+  assert.equal(artifactTranscriptionBody.transcriptionStatus, "TRANSCRIBED");
+  assert.equal(artifactTranscriptionBody.independentReviewStatus, "NOT_REVIEWED");
+  assert.equal(artifactTranscriptionBody.reviewerIdentityStatus, "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED");
+  assert.equal(artifactTranscriptionBody.technicalInterpretation, null);
+  assert.equal(artifactTranscriptionBody.executionStatus, "not_executable");
+  assert.equal(artifactTranscriptionBody.formulaGenerationAllowed, false);
+  assert.equal(artifactTranscriptionBody.chemicalExecutionAllowed, false);
+
+  const artifactTranscriptionReplay = await submitArtifactTranscription(
+    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+  );
+  assert.equal(artifactTranscriptionReplay.status, 200, "identical transcription retry must be idempotent");
+  assert.equal((await artifactTranscriptionReplay.json()).eventId, artifactTranscriptionBody.eventId);
+
+  const artifactTranscriptionConflict = await submitArtifactTranscription(
+    tokenA, "artifact-api-transcription-001", "different transcription fixture"
+  );
+  assert.equal(artifactTranscriptionConflict.status, 409, "same idempotency key with changed text must conflict");
+
+  const artifactTranscriptionRace = await Promise.all([
+    request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-transcription-race-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-1-DL-2",
+        printedContent: "concurrent transcription fixture"
+      })
+    }),
+    request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-transcription-race-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-1-DL-2",
+        printedContent: "concurrent transcription fixture"
+      })
+    })
+  ]);
+  assert.deepEqual(artifactTranscriptionRace.map((response) => response.status).sort(), [200, 201],
+    "concurrent identical submissions must create one event and replay the same event");
+  const artifactTranscriptionRaceBodies = await Promise.all(artifactTranscriptionRace.map((response) => response.json()));
+  assert.equal(artifactTranscriptionRaceBodies[0].eventId, artifactTranscriptionRaceBodies[1].eventId);
+
+  const forgedArtifactReviewer = await submitArtifactTranscription(
+    tokenB, "artifact-api-forged-reviewer-001", "forged identity attempt"
+  );
+  assert.equal(forgedArtifactReviewer.status, 403, "a different verified subject cannot submit under another reviewer reference");
+
+  const invalidArtifactCell = await request(
+    "/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-invalid-cell-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-10-DL-1",
+        printedContent: "invalid cell"
+      })
+    }
+  );
+  assert.equal(invalidArtifactCell.status, 400, "unknown selector coordinates must be rejected");
+
+  const storedArtifactTranscription = await ownerPool.query(
+    `SELECT reviewer_ref, identity_issuer, identity_subject_ref, cell_id,
+            printed_content, transcription_status, independent_review_status,
+            technical_interpretation, execution_status
+     FROM app.evidence_artifact_transcription_events
+     WHERE idempotency_key = $1`,
+    ["artifact-api-transcription-001"]
+  );
+  assert.equal(storedArtifactTranscription.rows.length, 1, "one immutable event must be persisted for an idempotent request");
+  assert.equal(storedArtifactTranscription.rows[0].reviewer_ref, "reviewer:artifact-api-transcriber-a");
+  assert.equal(storedArtifactTranscription.rows[0].identity_issuer, identity.issuer);
+  assert.equal(storedArtifactTranscription.rows[0].identity_subject_ref, `subject:${subjectA}`);
+  assert.equal(storedArtifactTranscription.rows[0].cell_id, "NL-1-DL-1");
+  assert.equal(storedArtifactTranscription.rows[0].printed_content, "transcription fixture only");
+  assert.equal(storedArtifactTranscription.rows[0].transcription_status, "TRANSCRIBED");
+  assert.equal(storedArtifactTranscription.rows[0].independent_review_status, "NOT_REVIEWED");
+  assert.equal(storedArtifactTranscription.rows[0].technical_interpretation, null);
+  assert.equal(storedArtifactTranscription.rows[0].execution_status, "not_executable");
 
   const memberships = await request("/v1/me", tokenA);
   assert.equal(memberships.status, 200);

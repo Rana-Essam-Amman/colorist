@@ -3,6 +3,7 @@ import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createConsultationCase, getConsultationCase } from "./consultation-write.js";
+import { recordArtifactTranscriptionEvent } from "./evidence-artifact-transcription-write.js";
 import { createNeonAuthVerifier } from "./auth.js";
 import { resolveMemberships, resolveTenantMembership } from "./database.js";
 import { resolveTenantCatalogContext } from "./tenant-catalog-context-read.js";
@@ -103,6 +104,8 @@ const learningParticipationAgreementVersion =
     : null;
 
 const app = createApi({
+  identityIssuer: issuer,
+  recordArtifactTranscriptionEvent: (input) => recordArtifactTranscriptionEvent(pool, input),
   verifyAccessToken: createNeonAuthVerifier(jwksUrl, issuer),
   resolveMemberships: (subject) => resolveMemberships(pool, subject),
   resolveTenantMembership: (subject, tenantId) =>
