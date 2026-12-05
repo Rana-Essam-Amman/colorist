@@ -231,7 +231,7 @@ The API does not update or delete consultation rows. Versioned diagnosis updates
 - Exact request keys:
   - `reviewerRef`: operator-provisioned opaque reviewer reference. It is not authority by itself.
   - `cellId`: one of the 81 cells present in the committed Oxi-Cream review manifest.
-  - `printedContent`: the transcriber-submitted text, 1–300 characters.
+  - `printedContent`: one exact allowlisted selector value: `R`, `S`, `D`, `3% / 10 Vol`, `3-6% / 10-20 Vol`, `6% / 20 Vol`, or `9% / 30 Vol`. Arbitrary free text is rejected to prevent unrelated data from entering the global evidence store.
 - The API derives source ID, SHA-256 reference, product line, source market, page, section, row, and column from the validated static review manifest. The client cannot choose these values or submit reviewer role, issuer, subject, review time, technical interpretation, or execution state.
 - The database function binds the reviewer reference to the exact server-derived issuer and verified token subject, then checks current identity verification and the active `transcriber` grant for Italy / Moda&Styling before appending the event.
 - Same reviewer + idempotency key + same fingerprint returns the original event; same key with changed content returns 409.
@@ -246,7 +246,7 @@ The method is recorded as `SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION`: t
 ### `POST /v1/evidence/artifacts/oxi-cream/independent-review-events`
 
 - Authentication: required Neon Managed Better Auth bearer token. Issuer and opaque subject are derived from server configuration and the verified token.
-- Required header: `Idempotency-Key`; request body is bounded JSON with exactly `reviewerRef`, `transcriptionEventId`, `cellId`, and `independentlyObservedContent`.
+- Required header: `Idempotency-Key`; request body is bounded JSON with exactly `reviewerRef`, `transcriptionEventId`, `cellId`, and `independentlyObservedContent`. The observed text must be one of the same seven exact printed selector values; arbitrary free text is rejected.
 - The client must reference one existing `AREV-<uuid>` transcriber event and the same cell ID. The server derives source scope and locator from the static manifest; the database loads the immutable transcription event and independently verifies the reviewer identity and active `independent_reviewer` scope.
 - The database rejects the original transcriber as reviewer, binds the reviewer reference to the exact authenticated issuer/subject, and records either `MATCHED` (exact text equality) or `DISCREPANCY`. Each reviewer can submit one review per transcription event; retries are idempotent and changed-payload reuse conflicts.
 - Success returns an opaque `ARVW-<uuid>` event ID. A match means text agreement only. A discrepancy remains an explicit conflict signal; neither outcome changes the transcription event, manifest, evidence resolver, or manufacturer knowledge.
