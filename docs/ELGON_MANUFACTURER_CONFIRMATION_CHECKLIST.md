@@ -1,6 +1,6 @@
-# Elgon manufacturer confirmation checklist — Moda&Styling
+# Elgon manufacturer confirmation checklist — global professional product directory
 
-**Status:** Prepared for an authorized human to send to Elgon/Pidielle. No request has been sent and no manufacturer response is recorded.  
+**Status:** Prepared for owner review only. No request has been sent and no manufacturer response is recorded. Do not send this checklist or contact Elgon/Pidielle unless the Product Owner explicitly authorizes that exact communication.  
 **Purpose:** Close source identity, revision, market, and technical-scope gaps without inferring answers from old PDFs, salon observations, or model consensus.
 
 ## Source pack to attach/reference
@@ -12,6 +12,25 @@
 5. Repository evidence conflict `CNF-MODA-COUNT-001` and the page-7 source locator for shade family `7/88`.
 
 Ask Elgon to identify which document is the controlled current source for each market and product line. Do not ask the recipient to infer equivalence from similar product names or packaging.
+
+
+## Official source pack — remaining professional product lines
+
+Use the official Elgon product page as the canonical parent source. Any CDN PDF is a child artifact only when its link was followed from that exact page.
+
+| Product line | Official Elgon page source ID | Official page | Chart/source status |
+|---|---|---|---|
+| LUMINUANCE | `SRC-ELGON-LUMINUANCE-EN-PAGE` | https://elgoncosmetic.com/en/products/luminuance | Linked chart registered: `SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF` |
+| TONALIGHT | `SRC-ELGON-TONALIGHT-EN-PAGE` | https://elgoncosmetic.com/en/products/tonalight | Linked chart registered: `SRC-ELGON-TONALIGHT-COLOR-CHART-PDF` |
+| GET THE COLOR | `SRC-ELGON-GET-THE-COLOR-EN-PAGE` | https://elgoncosmetic.com/en/products/get-the-color | Linked chart registered: `SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF` |
+| GET THE COLOR DOLCE | `SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE` | https://elgoncosmetic.com/en/products/get-the-color-dolce | Its page link currently resolves to a MODA&STYLING PDF: `SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF`; valid Dolce chart not established |
+| 10 MIN | `SRC-ELGON-10MIN-EN-PAGE` | https://elgoncosmetic.com/en/products/10min | Linked chart registered: `SRC-ELGON-10MIN-COLOR-CHART-PDF` |
+| OXI-CREAM | `SRC-ELGON-OXI-CREAM-EN-PAGE` | https://elgoncosmetic.com/en/products/oxi-cream-1 | No chart download link found on the inspected page |
+| TONACTIVATOR | `SRC-ELGON-TONACTIVATOR-IT-PAGE` | https://elgoncosmetic.com/products/tonactivator | Page exists, but its full contents/download links have not been independently assessed |
+| SCALP CLEANSER | `SRC-ELGON-SCALP-CLEANSER-EN-PAGE` | https://elgoncosmetic.com/en/products/scalp-cleanser | No chart download link found on the inspected page |
+| ULTRA SILVER SHAMPOO | `SRC-ELGON-ULTRA-SILVER-EN-PAGE` | https://elgoncosmetic.com/en/products/ultra-silver-shampoo | Product page inspected; no technical chart link registered |
+
+The five valid chart links above include the existing Moda&Styling chart link described in `ELGON_OFFICIAL_SOURCE_RECONCILIATION.md` plus the four linked chart artifacts for LUMINUANCE, TONALIGHT, GET THE COLOR, and 10 MIN. Their PDF bytes have not all been re-hashed in this pass; URL reachability is not a controlled revision or market-approval statement.
 
 ## Questions requiring written answers
 
@@ -82,6 +101,106 @@ Ask Elgon to identify which document is the controlled current source for each m
 - Please provide the current manufacturer safety/contraindication instructions for compromised, previously lightened, chemically treated, or otherwise unsuitable hair.
 - Please provide the current manufacturer instructions for allergy testing, warnings, professional-use restrictions, and any mandatory stop conditions.
 - Please identify the exact product/market revision to which each safety instruction applies.
+
+
+## Product-specific questions for all ten professional products
+
+These questions are separate from the Moda&Styling questions above. Answers must be product-line-specific; no response may be generalized to another Elgon line unless Elgon explicitly says so in writing.
+
+### L. LUMINUANCE
+
+Official references: `SRC-ELGON-LUMINUANCE-EN-PAGE`, `SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF`.
+
+- Confirm the current controlled shade chart, exact shade count, product identifiers/SKUs, and market/package variants.
+- Confirm the scope and operand basis of the page's 1:1 Oxi-Cream statement and 1:2 super-highlifting statement.
+- Confirm the chart's four service rows (gray-hair coverage, highlift up to three tones, toners, and Greys), including exact developer, ratio, time, conditions, and exclusions for each row.
+- The chart markets the formula as without ammonia and without PPD; the current product-page INCI includes `N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE`. Explain the manufacturer's intended meaning and scope of the PPD-free statement for each exact SKU/market. Do not answer by assuming chemical equivalence or non-equivalence.
+- Provide current package INCI, SDS, warnings, allergy-test instructions, and revision history for the Jordan and Italy SKUs.
+
+### M. TONALIGHT
+
+Official references: `SRC-ELGON-TONALIGHT-EN-PAGE`, `SRC-ELGON-TONALIGHT-COLOR-CHART-PDF`.
+
+- Confirm the current shade inventory and exact product/SKU identifiers.
+- Confirm the 1:1.5 statement's operand basis and the exclusive compatibility scope with TONACTIVATOR.
+- Confirm the chart's application matrix, including the 20-minute regrowth panel on a dry base and the 5–20-minute toning note without heat; provide every condition, zone, and exception in the controlled revision.
+- Provide the current TONALIGHT and TONACTIVATOR package labels, INCI, SDS, compatibility table, processing-time table, and market-specific differences.
+- Confirm whether the public page's first-grey coverage wording has any quantified limits or conditions; do not infer a percentage.
+
+### N. GET THE COLOR
+
+Official references: `SRC-ELGON-GET-THE-COLOR-EN-PAGE`, `SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF`.
+
+- Confirm the current controlled chart, exact shade count, SKU identifiers, and market-specific shade availability.
+- Confirm the exact scope and operand basis of the 1:1.5 standard ratio and 1:2 high-lift ratio.
+- Confirm the complete white-hair coverage table, including all percentage bands, natural-series requirements, developer labels, times, and exceptions.
+- The page and linked chart market the line as without PPD, while the page's displayed INCI lists `p-PHENYLENEDIAMINE`. Confirm whether the PPD-free wording is incorrect, stale, SKU-specific, or defined differently, and provide the exact current INCI for each market.
+- Confirm the exact conditions under which the chart's 100% white-hair coverage statement applies.
+
+### O. GET THE COLOR DOLCE
+
+Official references: `SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE`, `SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF`.
+
+- The official Dolce page's chart-download link resolves to a document titled MODA&STYLING. Confirm whether this is a website-linking error and provide the correct controlled Dolce chart and stable official download URL.
+- Confirm the current Dolce shade count, exact SKU/article identifiers, package sizes, and revision for each market.
+- Confirm the 1:1.5 statement's operand basis and the full developer, timing, application, and grey-coverage matrix for Dolce only.
+- The page's INCI includes `p-PHENYLENEDIAMINE`; confirm the current package INCI and exact ingredient disclosure for each market.
+- Confirm the scope of the ammonia-free claim separately. Do not infer PPD-free status from ammonia-free wording.
+
+### P. 10 MIN
+
+Official references: `SRC-ELGON-10MIN-EN-PAGE`, `SRC-ELGON-10MIN-COLOR-CHART-PDF`.
+
+- Confirm the current shade count and whether Neutral is included in or additional to the published shade count, plus exact SKUs and package identifiers.
+- Confirm exclusive Oxi-Cream compatibility and the scope/conditions of the page's "preferably 20 Vol" statement.
+- Confirm the root/regrowth application time, the optional lengths/ends refresh procedure, and the chart's additional five minutes for 100% white hair. State exact conditions and whether any exceptions apply.
+- Confirm the chart warning not to mix with standard hair dyes and identify the precise scope of "standard hair dyes".
+- The product page displays a PPD-free badge and also lists `p-PHENYLENEDIAMINE` in the INCI. Resolve this exact same-page discrepancy with the current package INCI and written market/SKU-specific clarification.
+- Provide the controlled 10 MIN chart revision, full application instructions, SDS, allergy-test directions, warnings, and market applicability.
+
+### Q. OXI-CREAM
+
+Official reference: `SRC-ELGON-OXI-CREAM-EN-PAGE`.
+
+- Confirm current product/SKU identifiers, package sizes, available concentrations/volumes, and market-specific differences.
+- Provide the exact compatibility and selection matrix for every Elgon product line that uses Oxi-Cream. Do not provide one universal selection rule if instructions differ by product.
+- For each matrix row, identify the color product, service, developer strength, mixing ratio and operand basis, application zone, timing, conditions, contraindications, and source revision.
+- Confirm whether all listed volumes are currently sold in the intended market and provide the exact labels and SDS for each strength.
+- Confirm storage, handling, peroxide warnings, and disposal requirements from current manufacturer documentation.
+
+### R. TONACTIVATOR
+
+Official reference: `SRC-ELGON-TONACTIVATOR-IT-PAGE`.
+
+- Provide the current accessible official product page and controlled technical chart/manual; the public Italian page was not fully retrievable during the evidence audit.
+- Confirm the listed 7 and 13 Vol variants, their exact package labels/SKUs, and whether use is exclusive to TONALIGHT.
+- Provide the complete TONALIGHT-to-TONACTIVATOR matrix: ratio, operand basis, application zone, processing times, conditions, and exclusions.
+- Confirm market-specific package/SDS and whether a separate English or Jordan-market technical document exists.
+
+### S. SCALP CLEANSER
+
+Official reference: `SRC-ELGON-SCALP-CLEANSER-EN-PAGE`.
+
+- Confirm current product/SKU identity, package size, and exact post-color use sequence.
+- Confirm whether the public instruction (after thoroughly rinsing color, apply to scalp, massage, rinse, then use COLORCARE shampoo) applies to every Elgon color line and every market.
+- Provide current label, INCI, SDS, warnings, contraindications, and any restrictions for irritated or compromised scalp.
+- Confirm whether a controlled professional protocol or training document exists beyond the product page.
+
+### T. ULTRA SILVER SHAMPOO
+
+Official reference: `SRC-ELGON-ULTRA-SILVER-EN-PAGE`.
+
+- Confirm current SKU/article number, package sizes, shade/product variants, and market availability.
+- Confirm the public instruction to apply to damp hair, massage, leave for 2–3 minutes, rinse, and repeat as needed; identify all conditions, maximum-use guidance, and warnings.
+- Identify the pigment(s) and the manufacturer's exact neutralisation claims, without translating them into a hair-dye formula or numeric corrector dose.
+- Provide current label, INCI, SDS, contraindications, and professional-use restrictions.
+
+### U. Cross-line compatibility and separation
+
+- Provide an explicit compatibility matrix across all ten professional directory products. Mark unsupported combinations as not approved/unknown; do not rely on product-family similarity.
+- Confirm which products are permanent oxidative colors, demi-permanent colors, developers, post-color cleansers, or toning shampoos, using the manufacturer's own product taxonomy.
+- Confirm that no chart, ratio, developer strength, timing, shade code, or corrector rule is transferable between lines unless the controlled document explicitly says so.
+- If a product has no published technical chart/manual, confirm that no such document is currently published and identify the correct source of current professional instructions.
 
 ## Evidence required for closure
 
