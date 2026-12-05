@@ -192,12 +192,24 @@ async function main() {
   );
   assert.equal(missingArtifactReviewerToken.status, 401, "artifact transcription must reject missing credentials");
 
-  const submitArtifactTranscription = (token, key, printedContent, reviewerRef = "reviewer:artifact-api-transcriber-a") =>
-    request("/v1/evidence/artifacts/oxi-cream/transcription-events", token, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-      body: JSON.stringify({ reviewerRef, cellId: "NL-1-DL-1", printedContent })
-    });
+  const submitArtifactTranscription = (
+    token, key, printedContent,
+    reviewerRef = "reviewer:artifact-api-transcriber-a",
+    cellId = "NL-1-DL-1"
+  ) => request("/v1/evidence/artifacts/oxi-cream/transcription-events", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ reviewerRef, cellId, printedContent })
+  });
+
+  const submitArtifactReview = (
+    token, key, transcriptionEventId, cellId, independentlyObservedContent,
+    reviewerRef = "reviewer:artifact-api-independent-c"
+  ) => request("/v1/evidence/artifacts/oxi-cream/independent-review-events", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ reviewerRef, transcriptionEventId, cellId, independentlyObservedContent })
+  });
 
   const artifactTranscription = await submitArtifactTranscription(
     tokenA, "artifact-api-transcription-001", "3% / 10 Vol"
@@ -219,6 +231,52 @@ async function main() {
   );
   assert.equal(artifactTranscriptionReplay.status, 200, "identical transcription retry must be idempotent");
   assert.equal((await artifactTranscriptionReplay.json()).eventId, artifactTranscriptionBody.eventId);
+
+  const artifactReview = await submitArtifactReview(
+    tokenC, "artifact-api-review-001", artifactTranscriptionBody.eventId, "NL-1-DL-1", "3% / 10 Vol"
+  );
+  assert.equal(artifactReview.status, 201, "a distinct authenticated independent reviewer with exact scope may record a visual comparison");
+  assert.equal(artifactReview.headers.get("cache-control"), "no-store");
+  const artifactReviewBody = await artifactReview.json();
+  assert.match(artifactReviewBody.eventId, /^ARVW-[0-9A-F-]{36}$/);
+  assert.equal(artifactReviewBody.reviewOutcome, "MATCHED");
+  assert.equal(artifactReviewBody.reviewEventStatus, "MATCHED");
+  assert.equal(artifactReviewBody.reviewMethodClaim, "INDEPENDENT_ORIGINAL_ARTIFACT_VISUAL_INSPECTION");
+  assert.equal(artifactReviewBody.technicalInterpretation, null);
+  assert.equal(artifactReviewBody.executionStatus, "not_executable");
+  assert.equal(artifactReviewBody.formulaGenerationAllowed, false);
+  assert.equal(artifactReviewBody.chemicalExecutionAllowed, false);
+
+  const artifactReviewReplay = await submitArtifactReview(
+    tokenC, "artifact-api-review-001", artifactTranscriptionBody.eventId, "NL-1-DL-1", "3% / 10 Vol"
+  );
+  assert.equal(artifactReviewReplay.status, 200, "identical independent review retry must replay");
+  assert.equal((await artifactReviewReplay.json()).eventId, artifactReviewBody.eventId);
+
+  const selfReview = await submitArtifactReview(
+    tokenA, "artifact-api-self-review-001", artifactTranscriptionBody.eventId,
+    "NL-1-DL-1", "3% / 10 Vol", "reviewer:artifact-api-transcriber-a"
+  );
+  assert.equal(selfReview.status, 403, "the original transcriber cannot independently review their own event");
+
+  const secondTranscription = await submitArtifactTranscription(
+    tokenA, "artifact-api-transcription-002", "6% / 20 Vol",
+    "reviewer:artifact-api-transcriber-a", "NL-1-DL-2"
+  );
+  assert.equal(secondTranscription.status, 201);
+  const secondTranscriptionBody = await secondTranscription.json();
+  const artifactDiscrepancy = await submitArtifactReview(
+    tokenC, "artifact-api-review-discrepancy-001", secondTranscriptionBody.eventId,
+    "NL-1-DL-2", "3% / 10 Vol"
+  );
+  assert.equal(artifactDiscrepancy.status, 201);
+  assert.equal((await artifactDiscrepancy.json()).reviewOutcome, "DISCREPANCY",
+    "different independent observation must be preserved as a discrepancy");
+
+  await assert.rejects(
+    () => apiPool.query("SELECT event_id FROM app.evidence_artifact_transcription_review_events"),
+    (error) => error?.code === "42501"
+  );
 
   const artifactTranscriptionConflict = await submitArtifactTranscription(
     tokenA, "artifact-api-transcription-001", "6% / 20 Vol"
@@ -286,6 +344,28 @@ async function main() {
   assert.equal(storedArtifactTranscription.rows[0].independent_review_status, "NOT_REVIEWED");
   assert.equal(storedArtifactTranscription.rows[0].technical_interpretation, null);
   assert.equal(storedArtifactTranscription.rows[0].execution_status, "not_executable");
+
+  const storedArtifactReviews = await ownerPool.query(
+    `SELECT reviewer_ref, transcription_event_id, independently_observed_content, review_outcome
+     FROM app.evidence_artifact_transcription_review_events
+     ORDER BY recorded_at`
+  );
+  assert.equal(storedArtifactReviews.rows.length, 2);
+  assert.deepEqual(storedArtifactReviews.rows.map((row) => row.review_outcome), ["MATCHED", "DISCREPANCY"]);
+  assert.ok(storedArtifactReviews.rows.every((row) => row.reviewer_ref === "reviewer:artifact-api-independent-c"));
+  assert.equal(storedArtifactReviews.rows[0].independently_observed_content, "3% / 10 Vol");
+
+  const originalTranscriptionState = await ownerPool.query(
+    `SELECT independent_review_status, technical_interpretation, execution_status
+     FROM app.evidence_artifact_transcription_events
+     WHERE event_id = $1::uuid`,
+    [artifactTranscriptionBody.eventId.slice(5)]
+  );
+  assert.deepEqual(originalTranscriptionState.rows[0], {
+    independent_review_status: "NOT_REVIEWED",
+    technical_interpretation: null,
+    execution_status: "not_executable"
+  });
 
   const memberships = await request("/v1/me", tokenA);
   assert.equal(memberships.status, 200);
@@ -709,6 +789,7 @@ try {
   if (jwksServer) {
     await new Promise((resolveClose) => jwksServer.close(resolveClose));
   }
+  await apiPool.end();
   await ownerPool.end();
 }
 
