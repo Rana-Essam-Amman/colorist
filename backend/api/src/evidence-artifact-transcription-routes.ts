@@ -92,8 +92,16 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         idempotencyKey,
         requestFingerprint: fingerprint({
           operation: "oxi_cream_artifact_transcription",
+          sourceId: manifest.sourceId,
+          sourceArtifactSha256: manifest.sourceArtifactSha256,
+          productLineId: manifest.productLine,
+          sourceMarketCode: manifest.sourceMarket,
+          pageNumber: cell.locator.page,
+          sectionName: cell.locator.section,
           reviewerRef: body.reviewerRef,
           cellId: cell.cellId,
+          naturalLevel: cell.naturalLevel,
+          desiredLift: cell.desiredLift,
           printedContent: body.printedContent
         })
       });
