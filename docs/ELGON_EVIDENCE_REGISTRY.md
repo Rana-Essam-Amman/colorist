@@ -235,3 +235,10 @@ All 81 cells begin with `NOT_TRANSCRIBED`, `NOT_REVIEWED`, and `UNVERIFIED` revi
 A structural validator requires exactly one record for each coordinate, rejects missing/duplicate/out-of-range cells and source-scope/digest mismatches, and prevents a cell from being populated, promoted, or marked executable through this manifest. Actual cell transcription requires access to the original artifact and a separate review event under the artifact-review process. Independent verification remains blocked until reviewer identity and role/scope authorization are verified server-side.
 
 No Oxi-Cream selector cell has been transcribed or independently verified by this change. Formula generation and chemical execution remain disabled.
+
+
+### Artifact reviewer role/scope authorization boundary (Stage B)
+
+Migration 0018 introduces operator-provisioned authorization for the `transcriber` and `independent_reviewer` roles, scoped to an exact reviewer identity, market, and product line. The database verifier binds the reviewer reference to the stored identity issuer and opaque subject reference and checks active identity/scope status at review time and current time.
+
+This is an authorization primitive only. It does not certify professional competence, manufacturer authority, visual inspection, source-byte identity, or review-event authenticity. No reviewer identities or role grants are seeded. No artifact-review write API or resolver promotion is introduced by this migration. Artifact fields remain `REVIEW_REQUIRED` until authenticated review-event capture, exact event-to-principal binding, and original-artifact inspection evidence are implemented and verified.

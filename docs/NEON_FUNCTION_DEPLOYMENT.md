@@ -10,7 +10,7 @@ The aggregate insights reader is exposed through authenticated `GET /v1/learning
 
 All data-changing capabilities remain server-gated. In `backend/api/src/index.ts`, case storage requires both `COLORIST_CASES_ENABLED=true` and a valid `COLORIST_CONSENT_POLICY_VERSION`; retention deletion, learning governance, quality review, and ingestion have separate gates. Quality review and ingestion also require valid server-only policy versions. The aggregate insights read route has its own independent gate. Missing gates resolve to disabled. The deployment workflow intentionally sets neither policy versions nor feature gates, so merging source does not activate these capabilities.
 
-CI applies migrations `0001–0012` to disposable PostgreSQL 17 and exercises the aggregate reader's role boundary, cohort threshold, and rare-category suppression. This proves the tested source/migration behavior in the disposable environment; it does not prove that the live Neon database has those migrations or that the deployed Function contains the current source.
+CI applies migrations `0001–0018` to disposable PostgreSQL 17 and exercises the aggregate reader's role boundary, cohort threshold, and rare-category suppression. This proves the tested source/migration behavior in the disposable environment; it does not prove that the live Neon database has those migrations or that the deployed Function contains the current source.
 
 ### Last verified live-state snapshot
 
@@ -84,3 +84,8 @@ Before production browser integration:
 9. Verify the exact production frontend origin is configured; do not treat the current localhost origin as production-ready.
 
 No customer or salon data may be entered until identity, tenant isolation, consent, retention/deletion, deployment, and release checks pass. Source implementation does not imply deployment, migration, or activation. Formula generation, chemical execution, AI prediction, and manufacturer-rule mutation remain outside the approved release boundary.
+
+
+## Artifact reviewer authorization migration 0018
+
+Migration `0018_artifact_reviewer_scope_authorization.sql` is included in the disposable PostgreSQL CI sequence. It adds operator-managed artifact-review role/scope authorization and a boolean-only verifier. It is not applied to live Neon by CI or by merging its PR. No reviewer identities or grants are provisioned, and no artifact-review route or production gate is enabled by this migration.

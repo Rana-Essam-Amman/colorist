@@ -107,7 +107,18 @@ The API runtime cannot read or write outcome rows directly. Formula request crea
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and explicitly authorize applying migrations 0004–0015 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
+5. Review and explicitly authorize applying migrations 0004–0018 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
 6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
 7. For trusted learning ingestion, separately review and approve migrations 0008–0010, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Review and approve migration 0012, deploy the API, and separately authorize the aggregate-insights gate only after the legal/privacy and professional requirements are satisfied. Review migration 0013 and the formula-request retention/UI integration separately; never enable its gate until those release blockers are closed.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
+
+
+## Artifact reviewer role/scope authorization foundation (migration 0018)
+
+Migration 0018 adds operator-managed, append-only role/scope grants for the two artifact-review roles: `transcriber` and `independent_reviewer`. A grant is exact to one reviewer identity, market, and product line, with an explicit validity interval and separate grant/revocation events.
+
+The API runtime receives only EXECUTE on `app.verify_evidence_artifact_reviewer`; it receives no direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE access to the new grant/event tables or the existing reviewer identity tables. The boolean verifier matches the supplied reviewer reference to the exact issuer and opaque subject reference, checks identity verification at review time and current time, and checks the role/scope grant at both times. The function pins `search_path` and returns no identity or grant rows.
+
+These assignments are **artifact-review authorization only**. They do not establish professional qualification, manufacturer representation, regulatory authority, or correctness of a transcription. The database migration does not provision any reviewers or grants. No review-event ingestion API is added here, and the static artifact resolver remains `REVIEW_REQUIRED` until authenticated event capture and event-to-identity binding are implemented and tested. Source bytes and original-artifact inspection are separate requirements.
+
+Migration 0018 is source-only until separately reviewed and applied. It has not been applied to live Neon, and no production API deployment or reviewer provisioning is asserted.
