@@ -240,3 +240,17 @@ The API does not update or delete consultation rows. Versioned diagnosis updates
 - Responses are `Cache-Control: no-store`. The route has no application-level rate limiter in this slice; gateway/provider abuse limits are **UNKNOWN / NOT VERIFIED** and must be established before broad operational access.
 
 The method is recorded as `SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION`: this is the reviewer's assertion, not machine proof that the original PDF bytes were opened or inspected. The committed SHA is a reference binding, not a byte re-hash by this endpoint. No independent review endpoint exists in this slice. The event is not merged into the static manifest or evidence resolver, does not update technical interpretation, and cannot promote Manufacturer Knowledge or enable formulas. The database runtime receives no direct table access; it can execute only the constrained append function. Migration 0019 and the API route remain source-only until separately applied/deployed and verified.
+
+## Independent Oxi-Cream transcription review event
+
+### `POST /v1/evidence/artifacts/oxi-cream/independent-review-events`
+
+- Authentication: required Neon Managed Better Auth bearer token. Issuer and opaque subject are derived from server configuration and the verified token.
+- Required header: `Idempotency-Key`; request body is bounded JSON with exactly `reviewerRef`, `transcriptionEventId`, `cellId`, and `independentlyObservedContent`.
+- The client must reference one existing `AREV-<uuid>` transcriber event and the same cell ID. The server derives source scope and locator from the static manifest; the database loads the immutable transcription event and independently verifies the reviewer identity and active `independent_reviewer` scope.
+- The database rejects the original transcriber as reviewer, binds the reviewer reference to the exact authenticated issuer/subject, and records either `MATCHED` (exact text equality) or `DISCREPANCY`. Each reviewer can submit one review per transcription event; retries are idempotent and changed-payload reuse conflicts.
+- Success returns an opaque `ARVW-<uuid>` event ID. A match means text agreement only. A discrepancy remains an explicit conflict signal; neither outcome changes the transcription event, manifest, evidence resolver, or manufacturer knowledge.
+- Errors: 400 invalid request/key, 401 missing/invalid token, 403 reviewer identity/scope not authorized or same reviewer as transcriber, 404 source transcription event/cell not found, 409 idempotency or duplicate-review conflict, 503 unavailable writer/dependency.
+- The review event is append-only, forced-RLS, and inaccessible directly to runtime roles. Runtime receives EXECUTE only on the narrowly scoped database function. Responses are `Cache-Control: no-store`.
+
+Artifact-review role/scope authorization is not professional qualification, manufacturer authority, or proof that the original PDF bytes were verified. The review method is a second person's self-attested visual comparison. Even `MATCHED` does not promote the field to `INDEPENDENTLY_VERIFIED`, `VERIFIED_FOR_SCOPE`, or executable knowledge. Migration 0020 and the route are source-only until separately applied/deployed and verified. No live migration, reviewer provisioning, or deployment is included.
