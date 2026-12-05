@@ -191,7 +191,7 @@ describe("Elgon evidence registry contract", () => {
 describe("English Moda&Styling product-page evidence", () => {
   it("records narrow application and compatibility statements without inferring market or revision", () => {
     const ids = new Set(initialRegistry.claims.map((claim) => claim.claimId));
-    expect(ids).toEqual(expect.objectContaining ? ids : ids);
+    expect(ids.has("CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE")).toBe(true);
     for (const id of [
       "CLM-MODA-EN-OXICREAM-USE",
       "CLM-MODA-EN-APPLICATION-DRY-UNWASHED",
