@@ -121,7 +121,7 @@ export function registerEvidenceArtifactTranscriptionReviewRoutes(
       }
 
       return context.json({
-        eventId: `AREV-REVIEW-${result.eventId.toUpperCase()}`,
+        eventId: `ARVW-${result.eventId.toUpperCase()}`,
         status: result.kind === "created" ? "independent_review_recorded" : "independent_review_already_recorded",
         reviewOutcome: result.reviewOutcome,
         independentReviewStatus: result.reviewOutcome === "MATCHED"
