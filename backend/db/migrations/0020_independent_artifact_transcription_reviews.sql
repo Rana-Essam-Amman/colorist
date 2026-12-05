@@ -5,6 +5,15 @@
 
 BEGIN;
 
+-- Limit both event paths to the finite set of literal values printed in the
+-- selector. NOT VALID avoids assuming historical rows are absent while still
+-- enforcing the constraint for all new writes and updates.
+ALTER TABLE app.evidence_artifact_transcription_events
+  ADD CONSTRAINT evidence_artifact_transcription_printed_content_allowlist
+  CHECK (printed_content IN (
+    'R', 'S', 'D', '3% / 10 Vol', '3-6% / 10-20 Vol', '6% / 20 Vol', '9% / 30 Vol'
+  )) NOT VALID;
+
 CREATE TABLE app.evidence_artifact_transcription_review_events (
   event_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   transcription_event_id uuid NOT NULL
@@ -20,9 +29,13 @@ CREATE TABLE app.evidence_artifact_transcription_review_events (
   natural_level smallint NOT NULL CHECK (natural_level BETWEEN 1 AND 9),
   desired_lift smallint NOT NULL CHECK (desired_lift BETWEEN 1 AND 9),
   transcribed_printed_content text NOT NULL
-    CHECK (length(btrim(transcribed_printed_content)) BETWEEN 1 AND 300),
+    CHECK (transcribed_printed_content IN (
+      'R', 'S', 'D', '3% / 10 Vol', '3-6% / 10-20 Vol', '6% / 20 Vol', '9% / 30 Vol'
+    )),
   independently_observed_content text NOT NULL
-    CHECK (length(btrim(independently_observed_content)) BETWEEN 1 AND 300),
+    CHECK (independently_observed_content IN (
+      'R', 'S', 'D', '3% / 10 Vol', '3-6% / 10-20 Vol', '6% / 20 Vol', '9% / 30 Vol'
+    )),
   review_outcome text NOT NULL CHECK (review_outcome IN ('MATCHED', 'DISCREPANCY')),
   reviewer_ref text NOT NULL
     REFERENCES app.evidence_reviewer_identities(reviewer_ref) ON DELETE RESTRICT,
@@ -110,6 +123,15 @@ BEGIN
 
   IF NOT FOUND THEN
     RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text;
+    RETURN;
+  END IF;
+
+  IF source_event.printed_content NOT IN (
+    'R', 'S', 'D', '3% / 10 Vol', '3-6% / 10-20 Vol', '6% / 20 Vol', '9% / 30 Vol'
+  ) OR p_independently_observed_content NOT IN (
+    'R', 'S', 'D', '3% / 10 Vol', '3-6% / 10-20 Vol', '6% / 20 Vol', '9% / 30 Vol'
+  ) THEN
+    RETURN QUERY SELECT 'invalid'::text, NULL::uuid, NULL::text;
     RETURN;
   END IF;
 
