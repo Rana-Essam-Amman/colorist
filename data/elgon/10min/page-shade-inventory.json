@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "brand": "Elgon",
+  "productLine": "10 MIN",
+  "marketApplicability": [],
+  "source": {
+    "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+    "publisher": "Elgon / Pidielle SpA",
+    "title": "10 MIN — official English product page",
+    "url": "https://elgoncosmetic.com/en/products/10min",
+    "retrievedAt": "2026-12-05",
+    "revisionStatus": "unknown",
+    "artifactSha256": null,
+    "locators": {
+      "declaredShadeCount": "Official English product page, product summary: Shades: 36 + Neutral",
+      "shadeCodes": "Official English product page, product variants displayed beneath the product summary",
+      "additionalVariant": "Official English product page, first displayed product variant label; code-to-name mapping not explicitly established in the captured page text"
+    }
+  },
+  "declaredInventory": {
+    "shadeCount": 36,
+    "additionalNamedVariant": "Neutral",
+    "exactStatement": "Shades: 36 + Neutral"
+  },
+  "shades": [
+    {
+      "shadeCode": "3",
+      "printedLabel": "3",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "4",
+      "printedLabel": "4",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "4CHO",
+      "printedLabel": "4CHO",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5.1",
+      "printedLabel": "5.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5.3",
+      "printedLabel": "5.3",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5.4",
+      "printedLabel": "5.4",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5.77",
+      "printedLabel": "5.77",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5",
+      "printedLabel": "5",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5CHO",
+      "printedLabel": "5CHO",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "5MK",
+      "printedLabel": "5MK",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6.1",
+      "printedLabel": "6.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6.4",
+      "printedLabel": "6.4",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6.23",
+      "printedLabel": "6.23",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6.55",
+      "printedLabel": "6.55",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6",
+      "printedLabel": "6",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "6CHO",
+      "printedLabel": "6CHO",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.1",
+      "printedLabel": "7.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.3",
+      "printedLabel": "7.3",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.23",
+      "printedLabel": "7.23",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.44",
+      "printedLabel": "7.44",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.48",
+      "printedLabel": "7.48",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7.82",
+      "printedLabel": "7.82",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7",
+      "printedLabel": "7",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7CHO",
+      "printedLabel": "7CHO",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "7MK",
+      "printedLabel": "7MK",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8.1",
+      "printedLabel": "8.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8.23",
+      "printedLabel": "8.23",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8.38",
+      "printedLabel": "8.38",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8.43",
+      "printedLabel": "8.43",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8",
+      "printedLabel": "8",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "8MK",
+      "printedLabel": "8MK",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "9.1",
+      "printedLabel": "9.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "9.3",
+      "printedLabel": "9.3",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "9",
+      "printedLabel": "9",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "10.1",
+      "printedLabel": "10.1",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "shadeCode": "10.3",
+      "printedLabel": "10.3",
+      "family": "UNKNOWN",
+      "sourceLocator": "Official English product page, product variants list",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "additionalVariantLabels": [
+    {
+      "printedLabel": "0.0",
+      "mappedProductName": "UNKNOWN",
+      "relationshipToNeutral": "unresolved",
+      "sourceLocator": "Official English product page, first displayed product variant label",
+      "verificationStatus": "page_label_observed",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "governance": {
+    "sourceMarket": "not_established",
+    "revisionStatus": "unknown",
+    "professionalReviewStatus": "not_reviewed",
+    "catalogStatus": "page_snapshot_only",
+    "formulaGenerationAllowed": false,
+    "chemicalExecutionAllowed": false,
+    "notes": [
+      "This is a product-page label inventory, not a transcription of the linked four-page technical chart.",
+      "The 36 shade codes are kept separate from the additional named Neutral variant.",
+      "The observed 0.0 variant label is not mapped to Neutral because the captured source text does not explicitly establish that equivalence.",
+      "No family names, product numbers, developer rules, ratios, timings, or shade chemistry are inferred."
+    ]
+  }
+}
