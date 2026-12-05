@@ -60,7 +60,8 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         !/^NL-[1-9]-DL-[1-9]$/.test(body.cellId) ||
         typeof body.printedContent !== "string" ||
         body.printedContent.trim().length < 1 ||
-        body.printedContent.length > 300) {
+        body.printedContent.length > 300 ||
+        body.printedContent.includes("\\u0000")) {
       return context.json({ error: "invalid_artifact_transcription" }, 400);
     }
 
@@ -84,7 +85,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         cellId: cell.cellId,
         naturalLevel: cell.naturalLevel,
         desiredLift: cell.desiredLift,
-        printedContent: body.printedContent.trim(),
+        printedContent: body.printedContent,
         reviewerRef: body.reviewerRef,
         identityIssuer: dependencies.identityIssuer,
         identitySubjectRef: principal.subject,
@@ -93,7 +94,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
           operation: "oxi_cream_artifact_transcription",
           reviewerRef: body.reviewerRef,
           cellId: cell.cellId,
-          printedContent: body.printedContent.trim()
+          printedContent: body.printedContent
         })
       });
 
