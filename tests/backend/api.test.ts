@@ -1908,7 +1908,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       cellId: "NL-2-DL-3",
       naturalLevel: 2,
       desiredLift: 3,
-      printedContent: "source transcription only",
+      printedContent: "  source transcription only  ",
       reviewerRef: "reviewer:transcriber-test-001",
       identityIssuer: "https://identity.example",
       identitySubjectRef: "principal-1",
