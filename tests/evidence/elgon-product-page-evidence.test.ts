@@ -71,11 +71,31 @@ describe("Elgon professional product-page evidence", () => {
     )).toBe(true);
   });
 
+  it("registers chart PDFs only when reached through official product-page links", () => {
+    const linked = registry.sources.filter((source) => source.linkedFromSourceId);
+    expect(linked).toHaveLength(5);
+    expect(linked.every((source) =>
+      source.sourceType === "manufacturer_document" &&
+      productPageSourceIds.includes(source.linkedFromSourceId) &&
+      source.marketApplicability.length === 0 &&
+      source.revisionStatus === "unknown" &&
+      source.artifactSha256 === null
+    )).toBe(true);
+    const dolceTarget = linked.find((source) => source.sourceId === "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF");
+    expect(dolceTarget).toMatchObject({
+      productLine: "Moda&Styling",
+      linkedFromSourceId: "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
+    });
+    expect(dolceTarget?.title).toContain("Moda&Styling");
+  });
+
   it("preserves the two page-internal PPD discrepancies as unresolved conflicts", () => {
     const getColor = registry.conflicts.find((conflict) => conflict.conflictId === "CNF-GET-COLOR-PPD-001");
     const tenMin = registry.conflicts.find((conflict) => conflict.conflictId === "CNF-10MIN-PPD-001");
     expect(getColor?.status).toBe("unresolved");
     expect(tenMin?.status).toBe("unresolved");
+    expect(getColor?.resolutionSourceIds).toEqual([]);
+    expect(tenMin?.resolutionSourceIds).toEqual([]);
     expect(getColor?.claimIds).toEqual(["CLM-GET-COLOR-PPD-FREE-MARKETING", "CLM-GET-COLOR-PPD-INCI"]);
     expect(tenMin?.claimIds).toEqual(["CLM-10MIN-PPD-FREE-MARKETING", "CLM-10MIN-PPD-INCI"]);
   });
