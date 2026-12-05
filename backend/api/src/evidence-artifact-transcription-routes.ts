@@ -55,7 +55,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
     const body = await readJsonObject(context.req.raw);
     if (!body || !hasExactKeys(body, ["reviewerRef", "cellId", "printedContent"]) ||
         typeof body.reviewerRef !== "string" ||
-        !/^reviewer:[A-Za-z0-9._:-]{1,120}$/.test(body.reviewerRef) ||
+        !/^reviewer:[A-Za-z0-9._:-]{1,112}$/.test(body.reviewerRef) ||
         typeof body.cellId !== "string" ||
         !/^NL-[1-9]-DL-[1-9]$/.test(body.cellId) ||
         typeof body.printedContent !== "string" ||
