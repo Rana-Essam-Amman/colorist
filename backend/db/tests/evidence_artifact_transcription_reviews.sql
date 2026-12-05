@@ -211,7 +211,12 @@ BEGIN
   BEGIN
     UPDATE app.evidence_artifact_transcription_review_events
       SET review_outcome = 'MATCHED'
-      WHERE event_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+      WHERE event_id = (
+        SELECT event_id
+        FROM app.evidence_artifact_transcription_review_events
+        ORDER BY recorded_at
+        LIMIT 1
+      );
     RAISE EXCEPTION 'transcription review event unexpectedly mutable';
   EXCEPTION WHEN SQLSTATE '55000' THEN
     NULL;
