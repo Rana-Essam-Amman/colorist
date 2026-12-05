@@ -13,6 +13,8 @@ const insight = {
 function api(enabled: boolean, members = [member]) {
   const readGlobalLearningInsights = vi.fn(async () => [insight]);
   const app = createApi({
+    identityIssuer: "https://identity.example",
+    recordArtifactTranscriptionEvent: async () => ({ kind: "invalid" }),
     verifyAccessToken: async (token) => token === "valid" ? { subject: "subject-1" } : Promise.reject(new Error("invalid")),
     resolveMemberships: async () => members,
     resolveTenantMembership: async () => null,
