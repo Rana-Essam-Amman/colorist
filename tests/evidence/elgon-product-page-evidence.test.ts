@@ -76,6 +76,7 @@ describe("Elgon professional product-page evidence", () => {
     expect(linked).toHaveLength(5);
     expect(linked.every((source) =>
       source.sourceType === "manufacturer_document" &&
+      typeof source.linkedFromSourceId === "string" &&
       productPageSourceIds.includes(source.linkedFromSourceId) &&
       source.marketApplicability.length === 0 &&
       source.revisionStatus === "unknown" &&
