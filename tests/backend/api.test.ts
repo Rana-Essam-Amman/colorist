@@ -1891,7 +1891,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       status: "transcription_claim_recorded",
       transcriptionStatus: "TRANSCRIBED",
       independentReviewStatus: "NOT_REVIEWED",
-      reviewerIdentityStatus: "IDENTITY_AND_SCOPE_VERIFIED",
+      reviewerIdentityStatus: "AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED",
       reviewMethod: "SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
       technicalInterpretation: null,
       executionStatus: "not_executable",
