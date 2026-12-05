@@ -1082,6 +1082,187 @@
       "reviewNotes": "The aggregate count and 95/6 classification are repository-derived inventory results, not a count stated by the manufacturer. The PDF has no controlled revision label and its bytes were not independently downloaded for hashing.",
       "reportAssertions": [],
       "contradictingSourceIds": []
+    },
+    {
+      "topic": "grey_coverage",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The page does not define shade, hair condition, product/market revision, or the conditions for omitting base color. Do not generalize this statement or use it to override the separate chart grid.",
+      "claimId": "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "The official English Moda&Styling product page states that 100% grey coverage can be achieved even without adding the base color.",
+      "reportedValue": {
+        "pageLevelGreyCoverageClaimPercent": 100,
+        "baseColorAdditionMayBeOmitted": true,
+        "conditionsSpecified": false
+      },
+      "unit": "percent grey coverage",
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Grey coverage statement",
+          "locatorDescription": "Product-page statement that 100% coverage can be achieved without adding base color",
+          "row": null,
+          "column": null
+        }
+      ]
+    },
+    {
+      "topic": "compatibility",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The statement does not independently establish a developer strength or resolve the 81 selector cells.",
+      "claimId": "CLM-MODA-EN-OXICREAM-USE",
+      "claimKind": "compatibility",
+      "normalizedStatement": "The official English Moda&Styling product page instructs users to mix the product with the specific Oxi-Cream indicated in its instructions/table.",
+      "reportedValue": {
+        "developerFamily": "Oxi-Cream",
+        "specificSelectionDelegatedTo": "page_table"
+      },
+      "unit": null,
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Application instructions",
+          "locatorDescription": "Instruction to mix with the specific Oxi-Cream according to the table",
+          "row": null,
+          "column": null
+        }
+      ]
+    },
+    {
+      "topic": "application_method",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Narrow product-page statement only. Controlled revision and market applicability are unknown; this claim does not authorize formula generation or chemical execution.",
+      "claimId": "CLM-MODA-EN-APPLICATION-DRY-UNWASHED",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official English Moda&Styling product page instructs application evenly to dry, unwashed hair.",
+      "reportedValue": {
+        "application": "evenly",
+        "hairState": "dry_and_unwashed"
+      },
+      "unit": null,
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Application instructions",
+          "locatorDescription": "Instruction to apply evenly to dry, unwashed hair",
+          "row": null,
+          "column": null
+        }
+      ]
+    },
+    {
+      "topic": "application_method",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Narrow product-page statement only. Controlled revision and market applicability are unknown; this claim does not authorize formula generation or chemical execution.",
+      "claimId": "CLM-MODA-EN-RINSE-THOROUGHLY",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official English Moda&Styling product page instructs rinsing thoroughly once the setting time has elapsed.",
+      "reportedValue": {
+        "rinse": "thoroughly",
+        "trigger": "setting_time_elapsed"
+      },
+      "unit": null,
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Application instructions",
+          "locatorDescription": "Instruction to rinse thoroughly after the setting time has elapsed",
+          "row": null,
+          "column": null
+        }
+      ]
     }
   ],
   "conflicts": [
@@ -1112,6 +1293,19 @@
       "resolutionSourceIds": [
         "SRC-ELGON-MODA-ITALY-PDF"
       ],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-MODA-GREY-BASE-001",
+      "topic": "The English Moda&Styling product page states that 100% grey coverage can be achieved without adding base color, while the supplied chart separately specifies natural-base fractions for the 40–70% and 70–100% white-hair bands. The page does not define conditions or scope sufficient to determine whether these statements are directly comparable.",
+      "claimIds": [
+        "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
+        "CLM-MODA-GREY-40-70",
+        "CLM-MODA-GREY-70-100"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [],
       "decisionRecord": null
     }
   ],
