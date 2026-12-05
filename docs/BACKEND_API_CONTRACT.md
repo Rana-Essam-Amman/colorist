@@ -237,6 +237,6 @@ The API does not update or delete consultation rows. Versioned diagnosis updates
 - Same reviewer + idempotency key + same fingerprint returns the original event; same key with changed content returns 409.
 - Success returns an opaque `AREV-<uuid>` event ID, `TRANSCRIBED`, `NOT_REVIEWED`, `AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED`, null technical interpretation, and `not_executable`.
 - Errors: 400 invalid request/key, 401 missing/invalid token, 403 reviewer identity/scope not authorized, 404 unknown cell, 409 idempotency conflict, 503 unavailable source/dependency.
-- Responses are `Cache-Control: no-store`.
+- Responses are `Cache-Control: no-store`. The route has no application-level rate limiter in this slice; gateway/provider abuse limits are **UNKNOWN / NOT VERIFIED** and must be established before broad operational access.
 
 The method is recorded as `SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION`: this is the reviewer's assertion, not machine proof that the original PDF bytes were opened or inspected. The committed SHA is a reference binding, not a byte re-hash by this endpoint. No independent review endpoint exists in this slice. The event is not merged into the static manifest or evidence resolver, does not update technical interpretation, and cannot promote Manufacturer Knowledge or enable formulas. The database runtime receives no direct table access; it can execute only the constrained append function. Migration 0019 and the API route remain source-only until separately applied/deployed and verified.
