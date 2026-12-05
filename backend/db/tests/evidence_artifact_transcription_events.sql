@@ -217,7 +217,7 @@ BEGIN
   END;
 
   BEGIN
-    TRUNCATE app.evidence_artifact_transcription_events;
+    TRUNCATE app.evidence_artifact_transcription_events CASCADE;
     RAISE EXCEPTION 'transcription event unexpectedly truncatable';
   EXCEPTION WHEN SQLSTATE '55000' THEN
     NULL;
