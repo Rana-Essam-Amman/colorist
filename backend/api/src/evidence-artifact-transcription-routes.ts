@@ -88,7 +88,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         printedContent: body.printedContent,
         reviewerRef: body.reviewerRef,
         identityIssuer: dependencies.identityIssuer,
-        identitySubjectRef: principal.subject,
+        identitySubjectRef: `subject:${principal.subject}`,
         idempotencyKey,
         requestFingerprint: fingerprint({
           operation: "oxi_cream_artifact_transcription",
@@ -121,7 +121,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         status: result.kind === "created" ? "transcription_claim_recorded" : "transcription_claim_already_recorded",
         transcriptionStatus: "TRANSCRIBED",
         independentReviewStatus: "NOT_REVIEWED",
-        reviewerIdentityStatus: "AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED",
+        reviewerIdentityStatus: "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED",
         reviewMethod: "SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
         technicalInterpretation: null,
         executionStatus: "not_executable",
