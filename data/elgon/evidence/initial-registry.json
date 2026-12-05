@@ -91,7 +91,8 @@
       "revisionStatus": "unknown",
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
-      "supersedesSourceIds": []
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
     },
     {
       "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
