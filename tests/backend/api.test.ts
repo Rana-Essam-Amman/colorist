@@ -1891,7 +1891,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       status: "transcription_claim_recorded",
       transcriptionStatus: "TRANSCRIBED",
       independentReviewStatus: "NOT_REVIEWED",
-      reviewerIdentityStatus: "AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED",
+      reviewerIdentityStatus: "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED",
       reviewMethod: "SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
       technicalInterpretation: null,
       executionStatus: "not_executable",
@@ -1911,7 +1911,7 @@ describe("authenticated Oxi-Cream artifact transcription API boundary", () => {
       printedContent: "  source transcription only  ",
       reviewerRef: "reviewer:transcriber-test-001",
       identityIssuer: "https://identity.example",
-      identitySubjectRef: "principal-1",
+      identitySubjectRef: "subject:principal-1",
       idempotencyKey: "artifact-transcription-test-001",
       requestFingerprint: expect.stringMatching(/^[a-f0-9]{64}$/)
     }));
