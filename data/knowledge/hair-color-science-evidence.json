@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "registryId": "colorist-general-hair-color-science",
+  "purpose": "A bounded register of general hair-dye safety and regulatory evidence from external authoritative sources. It is not an Elgon product instruction registry.",
+  "retrievedAt": "2026-12-05",
+  "executionStatus": "non_executable",
+  "sources": [
+    {
+      "sourceId": "SRC-FDA-HAIR-DYE-SAFETY-QA",
+      "publisher": "U.S. Food and Drug Administration",
+      "title": "Cosmetics Safety Q&A: Hair Dyes",
+      "url": "https://www.fda.gov/cosmetics/resources-consumers-cosmetics/cosmetics-safety-qa-hair-dyes",
+      "sourceType": "government_safety_guidance",
+      "jurisdiction": "United States",
+      "retrievedAt": "2026-12-05",
+      "limitations": [
+        "U.S. government guidance; not a Jordanian legal determination.",
+        "General safety guidance does not establish instructions for any specific Elgon product.",
+        "The FDA patch-test procedure is recorded as FDA guidance only and must not override a product label or applicable local law."
+      ]
+    },
+    {
+      "sourceId": "SRC-EU-SCCS-PPD-OPINION",
+      "publisher": "European Commission Scientific Committee on Consumer Safety",
+      "title": "Opinion on p-phenylenediamine (A7), SCCS/1443/11",
+      "url": "https://health.ec.europa.eu/document/download/b26cf806-b95b-4aef-abed-c4de9c7b442a_en?filename=sccs_o_094.pdf",
+      "sourceType": "scientific_committee_opinion",
+      "jurisdiction": "European Union scientific assessment",
+      "retrievedAt": "2026-12-05",
+      "limitations": [
+        "Scientific assessment of PPD; not proof that PPD is present or absent in a particular product.",
+        "Does not establish the ingredient composition of any Elgon SKU or market package."
+      ]
+    },
+    {
+      "sourceId": "SRC-EU-COSMETICS-REGULATION-CONSOLIDATED",
+      "publisher": "European Union",
+      "title": "Regulation (EC) No 1223/2009 on cosmetic products, consolidated text",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?qid=1436265231260&uri=CELEX%3A02009R1223-20260518",
+      "sourceType": "binding_regulation",
+      "jurisdiction": "European Union",
+      "retrievedAt": "2026-12-05",
+      "limitations": [
+        "EU legal requirements only; applicability to Jordan must not be inferred.",
+        "Regulatory annex entries are ingredient- and use-specific and must be checked against the exact current text."
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "HC-SAFE-001",
+      "statement": "Follow the directions and warnings supplied with the exact hair-dye product; do not extend processing beyond its stated directions.",
+      "claimClass": "general_hair_dye_safety",
+      "sourceIds": ["SRC-FDA-HAIR-DYE-SAFETY-QA"],
+      "scope": {
+        "jurisdiction": "United States FDA guidance",
+        "productSpecific": false,
+        "productLine": null,
+        "marketApplicability": []
+      },
+      "evidenceStatus": "externally_supported",
+      "limitations": [
+        "The exact product label remains controlling for product-specific directions.",
+        "This statement does not supply or infer a processing time."
+      ],
+      "downstreamUse": "safety_education_only",
+      "executionStatus": "non_executable"
+    },
+    {
+      "claimId": "HC-SAFE-002",
+      "statement": "FDA guidance advises wearing gloves, rinsing the scalp thoroughly after dyeing, and not mixing different hair-dye products.",
+      "claimClass": "general_hair_dye_safety",
+      "sourceIds": ["SRC-FDA-HAIR-DYE-SAFETY-QA"],
+      "scope": {
+        "jurisdiction": "United States FDA guidance",
+        "productSpecific": false,
+        "productLine": null,
+        "marketApplicability": []
+      },
+      "evidenceStatus": "externally_supported",
+      "limitations": [
+        "These are general FDA safety recommendations, not an Elgon application protocol.",
+        "Never infer compatibility between Elgon product lines from this claim."
+      ],
+      "downstreamUse": "safety_education_only",
+      "executionStatus": "non_executable"
+    },
+    {
+      "claimId": "HC-SAFE-003",
+      "statement": "PPD is a potent contact allergen and an important cause of allergic contact reactions associated with hair dye exposure.",
+      "claimClass": "ingredient_hazard_science",
+      "sourceIds": ["SRC-EU-SCCS-PPD-OPINION"],
+      "scope": {
+        "jurisdiction": "Scientific evidence; not product or market specific",
+        "productSpecific": false,
+        "productLine": null,
+        "marketApplicability": []
+      },
+      "evidenceStatus": "externally_supported",
+      "limitations": [
+        "This does not establish whether PPD is present in any product.",
+        "Ingredient presence or absence must be determined from the exact applicable package INCI or authoritative product documentation.",
+        "A marketing phrase such as PPD-free must not override a conflicting ingredient declaration."
+      ],
+      "downstreamUse": "hazard_awareness_only",
+      "executionStatus": "non_executable"
+    },
+    {
+      "claimId": "HC-SAFE-004",
+      "statement": "A history of previously tolerating hair dye does not guarantee that a later exposure will not cause an allergic reaction; sensitization can develop after repeated exposure.",
+      "claimClass": "allergy_risk_education",
+      "sourceIds": ["SRC-FDA-HAIR-DYE-SAFETY-QA"],
+      "scope": {
+        "jurisdiction": "United States FDA guidance",
+        "productSpecific": false,
+        "productLine": null,
+        "marketApplicability": []
+      },
+      "evidenceStatus": "externally_supported",
+      "limitations": [
+        "This does not diagnose allergy or replace medical assessment.",
+        "A negative skin test does not guarantee absence of a reaction.",
+        "Follow the exact product label and applicable local requirements for pre-use testing."
+      ],
+      "downstreamUse": "safety_education_only",
+      "executionStatus": "non_executable"
+    },
+    {
+      "claimId": "HC-REG-001",
+      "statement": "EU cosmetic hair-dye restrictions and mandatory warning/label provisions must be evaluated against the current EU Cosmetics Regulation and the exact ingredient and product use.",
+      "claimClass": "jurisdiction_specific_regulatory_reference",
+      "sourceIds": ["SRC-EU-COSMETICS-REGULATION-CONSOLIDATED"],
+      "scope": {
+        "jurisdiction": "European Union",
+        "productSpecific": true,
+        "productLine": null,
+        "marketApplicability": []
+      },
+      "evidenceStatus": "source_registered_scope_limited",
+      "limitations": [
+        "This registry does not implement a legal compliance determination.",
+        "No EU rule is automatically applicable to Jordan.",
+        "Ingredient-specific annex entries require a separate exact review."
+      ],
+      "downstreamUse": "regulatory_research_only",
+      "executionStatus": "non_executable"
+    }
+  ],
+  "globalBoundaries": [
+    "External science can explain general mechanisms and hazards; it cannot supply Elgon shade mappings, ratios, grams, oxidant strengths, developer compatibility, lift, processing times, or application sequences.",
+    "No external source in this registry can resolve a product-page versus INCI conflict without exact product and market evidence.",
+    "No claim in this registry can promote a manufacturer claim, AWR, formula rule, or catalog record.",
+    "No legal conclusion for Jordan is made by this registry.",
+    "All claims remain non-executable and cannot be consumed by formula generation or chemical execution."
+  ]
+}
