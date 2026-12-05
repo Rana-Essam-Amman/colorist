@@ -8,6 +8,7 @@ import type { LearningQualityReviewResult } from "../../backend/api/src/learning
 import type { LearningIngestionResult } from "../../backend/api/src/learning-ingestion-contracts.js";
 import type { FormulaRequestCreateResult, FormulaRequestOutcomeStatus } from "../../backend/api/src/formula-request-contracts.js";
 import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "../../backend/api/src/consultation-contracts.js";
+import type { ArtifactTranscriptionInput, ArtifactTranscriptionResult } from "../../backend/api/src/evidence-artifact-transcription-write.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const caseId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -201,7 +202,16 @@ function createTestApi(options: {
   ) => requestedTenantId === tenantId && requestedConsultationId === storedConsultation.id
     ? storedConsultation : null);
 
+  const recordArtifactTranscriptionEvent = vi.fn(async (
+    _input: ArtifactTranscriptionInput
+  ): Promise<ArtifactTranscriptionResult> => ({
+    kind: "created",
+    eventId: "11111111-2222-4333-8444-555555555555"
+  }));
+
   const app = createApi({
+    identityIssuer: "https://identity.example",
+    recordArtifactTranscriptionEvent,
     verifyAccessToken: async (token) => {
       if (token !== "valid-token") throw new Error("invalid_token");
       return { subject: "principal-1" };
@@ -256,7 +266,7 @@ function createTestApi(options: {
     resolveEvidenceScopeReadiness, createServiceCase, getServiceCase, listServiceCases, listTenantClients, listClientServiceCases, appendConsentEvent,
     deleteServiceCaseForRetention, createConsultationCase, getConsultationCase, readTenantLearningGovernance,
     recordTenantLearningParticipation, recordTenantLearningJurisdiction,
-    recordCaseLearningQualityReview, ingestServiceCase
+    recordCaseLearningQualityReview, ingestServiceCase, recordArtifactTranscriptionEvent
   };
 }
 
@@ -283,6 +293,8 @@ describe("Colorist API boundary", () => {
 
   it("returns readiness without exposing database details", async () => {
     const app = createApi({
+      identityIssuer: "https://identity.example",
+      recordArtifactTranscriptionEvent: async () => ({ kind: "created", eventId: "11111111-2222-4333-8444-555555555555" }),
       verifyAccessToken: async () => ({ subject: "principal-1" }),
       resolveMemberships: async () => [],
       resolveTenantMembership: async () => null,
