@@ -33,6 +33,11 @@ describe("Elgon professional product directory inventory", () => {
       typeof product.technicalChartStatus === "string"
     )).toBe(true);
 
+    expect(inventory.products.every((product) =>
+      product.technicalSourceInventoryStatus === "partially_assessed" &&
+      product.technicalKnowledgeRegistered === true
+    )).toBe(true);
+
     const linkedChartProducts = inventory.products.filter((product) => product.technicalChartStatus === "linked_chart_registered");
     expect(linkedChartProducts.map((product) => product.productId).sort()).toEqual([
       "ELGON-PRO-10-MIN",
