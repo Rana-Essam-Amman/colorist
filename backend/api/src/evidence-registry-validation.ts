@@ -79,7 +79,6 @@ export function isTrustedEvidenceRegistry(registry: EvidenceRegistry): boolean {
     "manufacturer_confirmed", "rejected", "superseded"];
   return registry.sources.every((source) =>
     validArtifactDigest(source.artifactSha256) &&
-    source.marketApplicability.length > 0 &&
     uniqueIds(source.marketApplicability) &&
     source.marketApplicability.every((market) => /^[A-Z0-9-]{2,8}$/.test(market)) &&
     uniqueIds(source.supersedesSourceIds) &&

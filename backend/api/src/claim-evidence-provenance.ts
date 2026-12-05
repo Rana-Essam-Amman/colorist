@@ -17,8 +17,11 @@ export function findClaimProvenanceGaps(
     }
     if (source.productLine !== claim.scope.productLine)
       gaps.push("claim_source_product_line_mismatch");
-    if (!source.marketApplicability.includes(claim.scope.market))
+    if (!claim.scope.market) {
+      gaps.push("claim_market_unidentified");
+    } else if (!source.marketApplicability.includes(claim.scope.market)) {
       gaps.push("claim_source_market_mismatch");
+    }
     if (source.revisionStatus !== "identified" || !source.revisionLabel?.trim())
       gaps.push("claim_source_revision_unidentified");
     if (!source.artifactSha256 || !sha256Pattern.test(source.artifactSha256))

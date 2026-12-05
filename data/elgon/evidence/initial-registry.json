@@ -1083,7 +1083,9 @@
         "reviewRecordIds": []
       },
       "executionStatus": "not_executable",
-      "reviewNotes": "The aggregate count and 95/6 classification are repository-derived inventory results, not a count stated by the manufacturer. The PDF has no controlled revision label and its bytes were not independently downloaded for hashing."
+      "reviewNotes": "The aggregate count and 95/6 classification are repository-derived inventory results, not a count stated by the manufacturer. The PDF has no controlled revision label and its bytes were not independently downloaded for hashing.",
+      "reportAssertions": [],
+      "contradictingSourceIds": []
     }
   ],
   "conflicts": [

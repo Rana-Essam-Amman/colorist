@@ -23,6 +23,16 @@ describe("evidence registry artifact digest metadata", () => {
     expect(isTrustedEvidenceRegistry(withArtifactDigest("a".repeat(64)))).toBe(true);
   });
 
+  it("accepts unknown market applicability as metadata without treating it as applicable", () => {
+    const withUnknownMarket: EvidenceRegistry = {
+      ...registry,
+      sources: registry.sources.map((source) => source.sourceId === chartSourceId
+        ? { ...source, marketApplicability: [] }
+        : source)
+    };
+    expect(isTrustedEvidenceRegistry(withUnknownMarket)).toBe(true);
+  });
+
   it("allows a missing digest for a source that is not a byte artifact", () => {
     expect(isTrustedEvidenceRegistry(withArtifactDigest(null))).toBe(true);
   });
