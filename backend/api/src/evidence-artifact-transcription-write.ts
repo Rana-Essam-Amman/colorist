@@ -63,8 +63,10 @@ export async function recordArtifactTranscriptionEvent(
     await client.query("COMMIT");
     const row = result.rows[0];
     if (!row) return { kind: "invalid" };
-    if ((row.result === "created" || row.result === "replayed") && row.event_id) {
-      return { kind: row.result, eventId: row.event_id };
+    if (row.result === "created" || row.result === "replayed") {
+      return row.event_id
+        ? { kind: row.result, eventId: row.event_id }
+        : { kind: "invalid" };
     }
     return { kind: row.result };
   } catch (error) {
