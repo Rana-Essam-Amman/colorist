@@ -31,6 +31,7 @@ const registry = registryData as EvidenceRegistry;
 const manifest = manifestData as OxiCreamReviewManifest;
 const source = registry.sources.find((item) => item.sourceId === manifest.sourceId);
 const manifestReady = isOxiCreamSelectorReviewManifestValid(manifest, source);
+const allowedCellContents = new Set(["R","S","D","3% / 10 Vol","3-6% / 10-20 Vol","6% / 20 Vol","9% / 30 Vol"]);
 
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
   const actual = Object.keys(value).sort();
@@ -61,6 +62,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         typeof body.printedContent !== "string" ||
         body.printedContent.trim().length < 1 ||
         body.printedContent.length > 300 ||
+        !allowedCellContents.has(body.printedContent) ||
         body.printedContent.includes("\u0000")) {
       return context.json({ error: "invalid_artifact_transcription" }, 400);
     }
