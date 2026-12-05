@@ -46,6 +46,17 @@ describe("Elgon Moda&Styling Italy visual catalog inventory", () => {
     expect(catalog.entries.every((entry) => entry.sourceLocator.trim().length > 0)).toBe(true);
   });
 
+
+  it("places 7/88 in Ash Brown as printed on PDF page 7", () => {
+    const shade = catalog.entries.find((entry) => entry.code === "7/88");
+    expect(shade).toMatchObject({
+      entryType: "shade",
+      family: "Ash Brown",
+      sourceLocator: "PDF page 7, swatch label",
+      verificationStatus: "visually_checked"
+    });
+  });
+
   it("preserves unique printed labels", () => {
     const codes = catalog.entries.map((entry) => entry.code);
     expect(new Set(codes).size).toBe(codes.length);
