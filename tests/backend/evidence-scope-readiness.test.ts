@@ -61,8 +61,13 @@ describe("tenant evidence scope readiness", () => {
       registry
     );
 
-    expect(result.status).toBe("no_applicable_claims");
+    expect(result.status).toBe("market_scope_unestablished");
     expect(result.evaluatedClaimCount).toBe(0);
+    expect(result.verifiedClaimCount).toBe(0);
+    expect(result.blockedClaimCount).toBe(0);
+    expect(result.unestablishedMarketClaimCount).toBe(20);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
     expect(connect).not.toHaveBeenCalled();
   });
 
@@ -79,10 +84,34 @@ describe("tenant evidence scope readiness", () => {
       registry
     );
 
-    expect(result.status).toBe("no_applicable_claims");
+    expect(result.status).toBe("market_scope_unestablished");
     expect(result.evaluatedClaimCount).toBe(0);
     expect(result.verifiedClaimCount).toBe(0);
     expect(result.blockedClaimCount).toBe(0);
+    expect(result.unestablishedMarketClaimCount).toBe(20);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it("reports no applicable claims only when no market-scoped or unestablished claims exist", async () => {
+    const { pool, connect } = createPool();
+    const registryWithOtherMarketClaims = structuredClone(registry);
+    for (const claim of registryWithOtherMarketClaims.claims) {
+      claim.scope.market = "US";
+    }
+    const result = await resolveEvidenceScopeReadiness(
+      pool,
+      catalogContext({ mappingBasis: "manufacturer_confirmation" }),
+      asOfDateTime,
+      registryWithOtherMarketClaims
+    );
+
+    expect(result.status).toBe("no_applicable_claims");
+    expect(result.evaluatedClaimCount).toBe(0);
+    expect(result.unestablishedMarketClaimCount).toBe(0);
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
     expect(connect).not.toHaveBeenCalled();
   });
 
