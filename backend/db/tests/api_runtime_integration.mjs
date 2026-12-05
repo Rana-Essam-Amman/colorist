@@ -209,6 +209,31 @@ async function main() {
   );
   assert.equal(artifactTranscriptionConflict.status, 409, "same idempotency key with changed text must conflict");
 
+  const artifactTranscriptionRace = await Promise.all([
+    request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-transcription-race-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-1-DL-2",
+        printedContent: "concurrent transcription fixture"
+      })
+    }),
+    request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": "artifact-api-transcription-race-001" },
+      body: JSON.stringify({
+        reviewerRef: "reviewer:artifact-api-transcriber-a",
+        cellId: "NL-1-DL-2",
+        printedContent: "concurrent transcription fixture"
+      })
+    })
+  ]);
+  assert.deepEqual(artifactTranscriptionRace.map((response) => response.status).sort(), [200, 201],
+    "concurrent identical submissions must create one event and replay the same event");
+  const artifactTranscriptionRaceBodies = await Promise.all(artifactTranscriptionRace.map((response) => response.json()));
+  assert.equal(artifactTranscriptionRaceBodies[0].eventId, artifactTranscriptionRaceBodies[1].eventId);
+
   const forgedArtifactReviewer = await submitArtifactTranscription(
     tokenB, "artifact-api-forged-reviewer-001", "forged identity attempt"
   );
