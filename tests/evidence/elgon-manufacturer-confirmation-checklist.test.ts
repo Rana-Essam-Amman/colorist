@@ -51,7 +51,7 @@ describe("Elgon manufacturer confirmation checklist", () => {
   });
 
   it("keeps the Dolce chart misdirection and PPD conflicts explicit", () => {
-    expect(checklist).toContain("wrong_product_chart_link");
+    expect(checklist).toContain("resolves to a MODA&STYLING PDF");
     expect(checklist).toContain("p-PHENYLENEDIAMINE");
     expect(checklist).toContain("N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE");
   });
