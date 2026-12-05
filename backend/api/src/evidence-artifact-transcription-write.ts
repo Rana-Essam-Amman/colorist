@@ -19,8 +19,11 @@ export interface ArtifactTranscriptionInput {
 }
 
 export type ArtifactTranscriptionResult =
-  | { kind: "created" | "replayed"; eventId: string }
-  | { kind: "conflict" | "forbidden" | "invalid" };
+  | { kind: "created"; eventId: string }
+  | { kind: "replayed"; eventId: string }
+  | { kind: "conflict" }
+  | { kind: "forbidden" }
+  | { kind: "invalid" };
 
 interface ArtifactTranscriptionRow {
   result: "created" | "replayed" | "conflict" | "forbidden" | "invalid";
