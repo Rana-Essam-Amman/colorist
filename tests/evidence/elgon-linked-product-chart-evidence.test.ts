@@ -58,6 +58,12 @@ describe("Elgon linked official color-chart evidence", () => {
     )).toBe(true);
   });
 
+  it("traces the existing Moda&Styling chart to its official product-page download link", () => {
+    const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF");
+    expect(source?.linkedFromSourceId).toBe("SRC-ELGON-MODA-EN-PRODUCT-PAGE");
+    expect(source?.productLine).toBe("Moda&Styling");
+  });
+
   it("preserves the GET THE COLOR PPD discrepancy after adding chart marketing evidence", () => {
     const conflict = registry.conflicts.find((item) => item.conflictId === "CNF-GET-COLOR-PPD-001");
     expect(conflict?.status).toBe("unresolved");
