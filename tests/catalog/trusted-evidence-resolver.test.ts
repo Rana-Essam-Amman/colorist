@@ -28,6 +28,8 @@ function approvedFixture() {
   const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-MODA-ITALY-PDF");
   if (!claim || !source) throw new Error("Expected seeded evidence fixture is missing");
 
+  source.marketApplicability = ["IT"]; // Synthetic test-only manufacturer scope; not production evidence.
+  claim.scope.market = "IT"; // Synthetic test-only claim scope.
   source.revisionStatus = "identified";
   source.revisionLabel = "Controlled manufacturer revision";
   claim.verification.claimStatus = "manufacturer_confirmed";
@@ -65,15 +67,18 @@ function approvedFixture() {
 describe("trusted evidence resolver", () => {
   it("does not promote current seeded Italy research to verified evidence", async () => {
     const result = await resolve("CLM-MODA-ROOTS-TIME");
-    expect(result.status).toBe("MANUFACTURER_CONFIRMATION_REQUIRED");
+    expect(result.status).toBe("EVIDENCE_INCOMPLETE");
+    expect(result.reasonCodes).toContain("claim_market_not_established");
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
-  it("rejects evidence outside the explicitly requested market", async () => {
+  it("keeps evidence blocked when the claim market has not been established", async () => {
     const result = await resolve("CLM-MODA-ROOTS-TIME", { ...context, market: "JO" });
-    expect(result.status).toBe("NOT_APPLICABLE");
-    expect(result.reasonCodes).toContain("claim_scope_mismatch");
+    expect(result.status).toBe("EVIDENCE_INCOMPLETE");
+    expect(result.reasonCodes).toContain("claim_market_not_established");
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
   it("blocks every claim participating in an unresolved conflict", async () => {

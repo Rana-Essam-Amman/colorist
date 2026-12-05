@@ -98,6 +98,11 @@ export async function resolveEvidenceClaim(
       claim.supportingSourceIds, openConflicts.map((conflict) => conflict.conflictId));
   }
 
+  if (claim.scope.market === null) {
+    return result(registry.registryVersion, claimId, "EVIDENCE_INCOMPLETE",
+      ["claim_market_not_established"], claim.supportingSourceIds);
+  }
+
   if (claim.scope.productLine !== context.productLine || claim.scope.market !== context.market) {
     return result(registry.registryVersion, claimId, "NOT_APPLICABLE", ["claim_scope_mismatch"], claim.supportingSourceIds);
   }

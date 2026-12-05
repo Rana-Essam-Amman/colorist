@@ -78,3 +78,8 @@ The official sources do not resolve these questions by themselves. No values are
 ## 6. Page-7 shade family source locator
 
 The official multilingual PDF's page 7 places `4/88`, `5/88`, and `6/88` beneath `MARRONI INTENSI | INTENSE BROWN`. The next heading is `MARRONI CENERE | ASH BROWN`, and `7/88` appears directly beneath that heading. This supports the literal family label `Ash Brown` for the printed source page. It does not infer a reflection, formula, or chemical behavior. The registered Italian copy's byte identity to the remote `new_FINAL` URL remains unverified.
+
+
+## Market-scope correction (2026-12-05)
+
+The language/identity of a document is not proof of the market in which its instructions are authorized. The salon-supplied Italian-language chart and the previously captured official Italian-language product page do not independently establish Jordan-market applicability or a controlled Italian-market authorization. Their source records therefore carry an empty `marketApplicability` list, and claims supported only by those sources use `scope.market: null` with `marketStatus: not_established`. This preserves their source-transcription value while preventing an assumed `IT` scope from being treated as an applicability assertion. English and multilingual source records already retain unknown market applicability. No claim is promoted, no formula rule is changed, and execution remains blocked.

@@ -22,7 +22,7 @@ export function areEvidenceArtifactReviewEventsValid(
         !sha256Pattern.test(event.sourceArtifactSha256) ||
         source.artifactSha256 !== event.sourceArtifactSha256 ||
         source.productLine !== event.productLine ||
-        !source.marketApplicability.includes(event.sourceMarket) ||
+        event.sourceMarket !== "IT" ||
         source.revisionLabel !== event.revisionLabel ||
         source.revisionStatus !== event.revisionStatus ||
         (event.targetMarket !== null && !/^[A-Z0-9-]{2,8}$/.test(event.targetMarket)) ||

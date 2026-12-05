@@ -66,7 +66,7 @@ describe("tenant evidence scope readiness", () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
-  it("evaluates only claims with exact market and product-line scope", async () => {
+  it("does not treat unestablished claim markets as applicable to Italy", async () => {
     const { pool, connect } = createPool();
     const result = await resolveEvidenceScopeReadiness(
       pool,
@@ -79,10 +79,10 @@ describe("tenant evidence scope readiness", () => {
       registry
     );
 
-    expect(result.status).toBe("conflict_detected");
-    expect(result.evaluatedClaimCount).toBe(15);
+    expect(result.status).toBe("no_applicable_claims");
+    expect(result.evaluatedClaimCount).toBe(0);
     expect(result.verifiedClaimCount).toBe(0);
-    expect(result.blockedClaimCount).toBe(15);
+    expect(result.blockedClaimCount).toBe(0);
     expect(connect).not.toHaveBeenCalled();
   });
 

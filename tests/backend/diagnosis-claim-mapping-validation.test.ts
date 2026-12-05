@@ -9,8 +9,14 @@ const identifiedEvidenceRegistry: EvidenceRegistry = {
   ...evidenceRegistry,
   sources: evidenceRegistry.sources.map((source) => ({
     ...source,
+    marketApplicability: ["IT"], // Synthetic test-only scope fixture.
     revisionLabel: "identified-copy-2026-11",
     revisionStatus: "identified"
+  })),
+  claims: evidenceRegistry.claims.map((claim) => ({
+    ...claim,
+    scope: { ...claim.scope, market: "IT" }, // Synthetic test-only scope fixture.
+    verification: { ...claim.verification, marketStatus: "applicable" }
   }))
 };
 const scope = { market: "IT", productLine: "Moda&Styling" };
