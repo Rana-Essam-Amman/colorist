@@ -33,7 +33,8 @@ export type EvidenceSource = Omit<SeedSource,
   supersedesSourceIds: string[];
 };
 
-export type EvidenceClaim = Omit<SeedClaim, "reportAssertions" | "verification"> & {
+export type EvidenceClaim = Omit<SeedClaim, "reportAssertions" | "verification" | "scope"> & {
+  scope: Omit<SeedClaim["scope"], "market"> & { market: string | null };
   reportAssertions: { reportId: string }[];
   verification: Omit<SeedClaim["verification"], "claimStatus" | "reviewRecordIds"> & {
     claimStatus: string;
