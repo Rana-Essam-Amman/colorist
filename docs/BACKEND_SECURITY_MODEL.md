@@ -107,7 +107,7 @@ The API runtime cannot read or write outcome rows directly. Formula request crea
 2. Re-verify the deployed function after API changes, including valid JWT membership lookup, revoked membership denial, and transaction-context reset.
 3. Complete the selected-tenant RLS authorization boundary and its regression tests.
 4. Configure the exact production frontend trusted origin only after the domain is selected.
-5. Review and explicitly authorize applying migrations 0004–0018 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
+5. Review and explicitly authorize applying migrations 0004–0019 to the live database only after the API changes are merged and the migrations are verified on disposable PostgreSQL. Do not treat PR merge as migration approval.
 6. Keep case persistence and retention deletion disabled until the consent policy, tombstone-retention policy, and deletion workflow are approved and the required live migration/deployment checks are completed.
 7. For trusted learning ingestion, separately review and approve migrations 0008–0010, deploy and smoke-test the API route, and configure its gates only after legal/privacy and professional approvals. Review and approve migration 0012, deploy the API, and separately authorize the aggregate-insights gate only after the legal/privacy and professional requirements are satisfied. Review migration 0013 and the formula-request retention/UI integration separately; never enable its gate until those release blockers are closed.
 8. Complete backup/restore, deletion, privacy, and production-readiness review before real customer data.
@@ -122,3 +122,12 @@ The API runtime receives only EXECUTE on `app.verify_evidence_artifact_reviewer`
 These assignments are **artifact-review authorization only**. They do not establish professional qualification, manufacturer representation, regulatory authority, or correctness of a transcription. The database migration does not provision any reviewers or grants. No review-event ingestion API is added here, and the static artifact resolver remains `REVIEW_REQUIRED` until authenticated event capture and event-to-identity binding are implemented and tested. Source bytes and original-artifact inspection are separate requirements.
 
 Migration 0018 is source-only until separately reviewed and applied. It has not been applied to live Neon, and no production API deployment or reviewer provisioning is asserted.
+
+
+## Authenticated artifact transcription events (migration 0019)
+
+Migration 0019 adds `app.evidence_artifact_transcription_events`, an append-only event table for transcriber-submitted text against the fixed Oxi-Cream selector manifest. The API runtime has no direct table privileges; it receives EXECUTE only on a pinned-search-path SECURITY DEFINER append function. The function checks the server-supplied verified issuer/subject against the reviewer identity registry and active transcriber scope grant before inserting. It stamps review/recording times in PostgreSQL and enforces reviewer-scoped idempotency.
+
+The route accepts only reviewer reference, manifest cell ID, and printed text. Source identity/digest, market/product line, locator, issuer, subject, reviewer role, and time are server-derived. The stored review method is explicitly self-attested; this does not prove that the original PDF bytes were opened, re-hashed, or visually inspected. It is not an independent review, professional qualification, manufacturer authority, or technical interpretation.
+
+Every new event remains `TRANSCRIBED` / `NOT_REVIEWED` / `not_executable`; no event is copied into the static manifest or consumed by the evidence resolver. The migration and route are source-only until separately applied/deployed and verified. No live Neon migration, reviewer provisioning, deployment, or feature activation is included.
