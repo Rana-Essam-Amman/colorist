@@ -269,6 +269,11 @@
             "type": "string",
             "pattern": "^SRC-[A-Z0-9-]+$"
           }
+        },
+        "linkedFromSourceId": {
+          "type": "string",
+          "pattern": "^SRC-[A-Z0-9-]+$",
+          "description": "The official manufacturer product page whose own link resolved to this document artifact."
         }
       }
     },
