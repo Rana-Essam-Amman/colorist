@@ -773,7 +773,7 @@ async function main() {
   const revokedCatalogContext = await request(`/v1/tenants/${tenantA}/catalog-context`, tokenA);
   assert.equal(revokedCatalogContext.status, 404, "revoked membership must stop catalog context access immediately");
 
-  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, consultation create/read/replay/conflict, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
+  process.stdout.write("PASS: built API runtime bundle, EdDSA/JWKS auth, membership/RLS, tenant catalog context, authenticated artifact transcription and independent review, matched/discrepancy outcomes, self-review denial, runtime table isolation, consultation create/read/replay/conflict, case persistence, idempotency, client history, CORS, and revocation against disposable PostgreSQL\n");
 }
 
 try {
