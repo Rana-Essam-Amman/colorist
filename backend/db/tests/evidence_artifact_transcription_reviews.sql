@@ -185,12 +185,12 @@ BEGIN
     RAISE EXCEPTION 'review must reference an existing exact transcription event';
   END IF;
 
-  SELECT count(*) INTO STRICT transcription_result
-  FROM app.evidence_artifact_transcription_events
-  WHERE event_id = transcription_id;
-  RAISE EXCEPTION 'runtime unexpectedly read transcription rows directly';
-EXCEPTION WHEN insufficient_privilege THEN
-  NULL;
+  BEGIN
+    PERFORM 1 FROM app.evidence_artifact_transcription_events;
+    RAISE EXCEPTION 'runtime unexpectedly read transcription rows directly';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 END;
 $block$;
 RESET ROLE;
