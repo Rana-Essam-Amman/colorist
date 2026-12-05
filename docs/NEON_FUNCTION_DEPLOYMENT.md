@@ -10,7 +10,7 @@ The aggregate insights reader is exposed through authenticated `GET /v1/learning
 
 All data-changing capabilities remain server-gated. In `backend/api/src/index.ts`, case storage requires both `COLORIST_CASES_ENABLED=true` and a valid `COLORIST_CONSENT_POLICY_VERSION`; retention deletion, learning governance, quality review, and ingestion have separate gates. Quality review and ingestion also require valid server-only policy versions. The aggregate insights read route has its own independent gate. Missing gates resolve to disabled. The deployment workflow intentionally sets neither policy versions nor feature gates, so merging source does not activate these capabilities.
 
-CI applies migrations `0001–0019` to disposable PostgreSQL 17 and exercises the aggregate reader's role boundary, cohort threshold, and rare-category suppression. This proves the tested source/migration behavior in the disposable environment; it does not prove that the live Neon database has those migrations or that the deployed Function contains the current source.
+CI applies migrations `0001–0020` to disposable PostgreSQL 17 and exercises the aggregate reader's role boundary, cohort threshold, and rare-category suppression. This proves the tested source/migration behavior in the disposable environment; it does not prove that the live Neon database has those migrations or that the deployed Function contains the current source.
 
 ### Last verified live-state snapshot
 
@@ -94,3 +94,9 @@ Migration `0018_artifact_reviewer_scope_authorization.sql` is included in the di
 ## Authenticated artifact transcription migration 0019
 
 Migration `0019_authenticated_artifact_transcription_events.sql` and its disposable PostgreSQL test are included in CI. It adds a source-located append-only transcription event store and a restricted database append function. The API route is included in source, but this does not imply a Neon migration, Function deployment, reviewer provisioning, or any production transcription. Before operational use, separately review and authorize migration 0019, provision reviewer identity/scope through the approved operator process, deploy the exact API source, and verify the authenticated route against a controlled non-customer test account. The route is not a source-byte verification system and does not promote evidence.
+
+## Independent artifact transcription review migration 0020
+
+Migration `0020_independent_artifact_transcription_reviews.sql` and its disposable PostgreSQL regression test are included in CI. The migration adds an append-only, forced-RLS review-event table and a restricted SECURITY DEFINER function. The API route accepts an exact transcriber event ID, cell ID, and independently observed printed text; the database verifies a distinct reviewer identity and active `independent_reviewer` scope and records `MATCHED` or `DISCREPANCY`.
+
+This remains source-only until separately approved and applied to live Neon. It does not provision reviewer identities/scopes, deploy the API, verify source bytes, establish professional qualification or manufacturer authority, update the static manifest/resolver, or enable formulas. Before operational use, provision both reviewer identities/scopes through an approved operator process, apply the exact reviewed migration set, deploy the exact API source, and test with controlled non-customer accounts. No live migration or deployment is included in CI or PR merge.
