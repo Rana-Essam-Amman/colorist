@@ -189,7 +189,7 @@ async function main() {
   assert.equal(artifactTranscription.status, 201, "verified transcriber with exact scope may submit a transcription claim");
   assert.equal(artifactTranscription.headers.get("cache-control"), "no-store");
   const artifactTranscriptionBody = await artifactTranscription.json();
-  assert.match(artifactTranscriptionBody.eventId, /^AREV-[0-9a-f-]{36}$/);
+  assert.match(artifactTranscriptionBody.eventId, /^AREV-[0-9A-F-]{36}$/);
   assert.equal(artifactTranscriptionBody.transcriptionStatus, "TRANSCRIBED");
   assert.equal(artifactTranscriptionBody.independentReviewStatus, "NOT_REVIEWED");
   assert.equal(artifactTranscriptionBody.reviewerIdentityStatus, "IDENTITY_AND_SCOPE_VERIFIED");
