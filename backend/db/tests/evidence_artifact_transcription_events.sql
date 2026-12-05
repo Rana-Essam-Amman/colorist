@@ -108,7 +108,7 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     'c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e',
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-1-DL-1', 1, 1, 'source transcription sample',
+    'NL-1-DL-1', 1, 1, '3% / 10 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:opaque-artifact-transcription-001',
     'artifact-transcription-001', repeat('a', 64)
@@ -122,7 +122,7 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     'c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e',
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-1-DL-1', 1, 1, 'source transcription sample',
+    'NL-1-DL-1', 1, 1, '3% / 10 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:opaque-artifact-transcription-001',
     'artifact-transcription-001', repeat('a', 64)
@@ -136,7 +136,7 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     'c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e',
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-1-DL-1', 1, 1, 'different transcription payload',
+    'NL-1-DL-1', 1, 1, '6% / 20 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:opaque-artifact-transcription-001',
     'artifact-transcription-001', repeat('b', 64)
@@ -150,7 +150,7 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     'c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e',
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-1-DL-2', 1, 2, 'forged identity attempt',
+    'NL-1-DL-2', 1, 2, '6% / 20 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:forged-subject',
     'artifact-transcription-forged-001', repeat('c', 64)
@@ -164,13 +164,13 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     'c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e',
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-2-DL-1', 1, 1, 'mismatched cell coordinates',
+    'NL-2-DL-1', 1, 1, '3% / 10 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:opaque-artifact-transcription-001',
     'artifact-transcription-invalid-001', repeat('d', 64)
   );
   IF invalid_result <> 'invalid' OR invalid_event IS NOT NULL THEN
-    RAISE EXCEPTION 'mismatched cell coordinates must fail closed';
+    RAISE EXCEPTION '3% / 10 Vol must fail closed';
   END IF;
 
   SELECT result, event_id INTO invalid_digest_result, invalid_digest_event
@@ -178,7 +178,7 @@ BEGIN
     'SRC-ELGON-MODA-ITALY-PDF',
     repeat('0', 64),
     'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
-    'NL-1-DL-2', 1, 2, 'wrong digest attempt',
+    'NL-1-DL-2', 1, 2, '3% / 10 Vol',
     'reviewer:artifact-transcription-001', 'https://identity.example',
     'subject:opaque-artifact-transcription-001',
     'artifact-transcription-digest-001', repeat('e', 64)
