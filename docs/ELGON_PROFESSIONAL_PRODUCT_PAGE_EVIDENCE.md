@@ -4,7 +4,7 @@
 
 ## Scope
 
-This record extends the existing Elgon evidence registry for the nine non-Modа&Styling entries in the official B2B technical-product directory. It does not treat the directory description as technical instructions and does not transfer instructions between product lines.
+This record extends the existing Elgon evidence registry for the nine non-Moda&Styling entries in the official B2B technical-product directory. It does not treat the directory description as technical instructions and does not transfer instructions between product lines.
 
 All pages were retrieved on 2026-12-05. They are manufacturer-primary web pages, but no controlled publisher revision or market applicability is identified. The manufacturer states that ingredient lists may change and packaging is the most up-to-date reference.
 
