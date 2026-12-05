@@ -83,3 +83,21 @@ The official multilingual PDF's page 7 places `4/88`, `5/88`, and `6/88` beneath
 ## Market-scope correction (2026-12-05)
 
 The language/identity of a document is not proof of the market in which its instructions are authorized. The salon-supplied Italian-language chart and the previously captured official Italian-language product page do not independently establish Jordan-market applicability or a controlled Italian-market authorization. Their source records therefore carry an empty `marketApplicability` list, and claims supported only by those sources use `scope.market: null` with `marketStatus: not_established`. This preserves their source-transcription value while preventing an assumed `IT` scope from being treated as an applicability assertion. English and multilingual source records already retain unknown market applicability. No claim is promoted, no formula rule is changed, and execution remains blocked.
+
+
+## 7. English product-page application statements and grey-coverage scope
+
+The official English Moda&Styling product page (source ID `SRC-ELGON-MODA-EN-PRODUCT-PAGE`) also states that:
+
+- 100% grey coverage can be achieved even without adding base color;
+- the product is to be mixed with the specific Oxi-Cream indicated by the page's instructions/table;
+- application is to be even and on dry, unwashed hair;
+- the product is to be rinsed thoroughly after the setting time has elapsed.
+
+These are recorded as four separate atomic claims: `CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE`, `CLM-MODA-EN-OXICREAM-USE`, `CLM-MODA-EN-APPLICATION-DRY-UNWASHED`, and `CLM-MODA-EN-RINSE-THOROUGHLY`. Each remains non-executable, with unknown revision, unestablished market, and no professional review.
+
+### Unresolved grey-base scope question
+
+The page-level statement about 100% grey coverage without adding base color does not specify the shades, hair conditions, market, controlled revision, or other conditions under which base color may be omitted. The supplied chart separately specifies natural-base fractions for the 40–70% and 70–100% white-hair bands. This is recorded as `CNF-MODA-GREY-BASE-001`, an **unresolved scope/interpretation conflict**, not a confirmed contradiction. Neither statement overrides the other. The affected claims remain blocked until Elgon supplies an atomic, revision- and market-scoped explanation and qualified professional review is recorded.
+
+The page's Oxi-Cream/application statements do not resolve the 81-cell selector review, exact developer selection, timing beyond the page's own reference to setting time, or any missing chart interpretation.
