@@ -36,7 +36,6 @@ export function isOxiCreamSelectorReviewManifestValid(
       value.productLine !== source.productLine ||
       value.productLine !== "Moda&Styling" ||
       value.sourceMarket !== "IT" ||
-      !source.marketApplicability.includes("IT") ||
       value.targetMarket !== null ||
       value.revisionStatus !== "unknown" ||
       source.revisionStatus !== "unknown" ||
