@@ -254,6 +254,101 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Luminuance_Cartella Colore Fotografica Digitale_03",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Luminuance_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1684331267",
+      "artifactSha256": null,
+      "pageCount": 1,
+      "productLine": "LUMINUANCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Cartella Colore Fotografica DIGITALE_Get The Color_2022 copia_01",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Get_The_Color_2022_low.pdf?v=1668436736",
+      "artifactSha256": null,
+      "pageCount": 11,
+      "productLine": "GET THE COLOR",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "10 MIN_Cartella Colore Digitale_2025_FINAL",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/10_MIN_Cartella_Colore_Digitale_2025_FINAL.pdf?v=1760628337",
+      "artifactSha256": null,
+      "pageCount": 4,
+      "productLine": "10 MIN",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-10MIN-EN-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Tonalight_Cartella Colore Fotografica Digitale_03",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885",
+      "artifactSha256": null,
+      "pageCount": 1,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-TONALIGHT-EN-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Moda&Styling_ Cartella Fotografica digitale 2_02 (linked from GET THE COLOR DOLCE page)",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554",
+      "artifactSha256": null,
+      "pageCount": 12,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
     }
   ],
   "claims": [
@@ -2568,9 +2663,7 @@
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
-      "resolutionSourceIds": [
-        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
-      ],
+      "resolutionSourceIds": [],
       "decisionRecord": null
     },
     {
@@ -2582,9 +2675,7 @@
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
-      "resolutionSourceIds": [
-        "SRC-ELGON-10MIN-EN-PAGE"
-      ],
+      "resolutionSourceIds": [],
       "decisionRecord": null
     }
   ],
