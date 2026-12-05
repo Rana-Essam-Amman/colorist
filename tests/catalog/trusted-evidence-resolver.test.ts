@@ -73,10 +73,12 @@ describe("trusted evidence resolver", () => {
     expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
-  it("rejects evidence outside the explicitly requested market", async () => {
+  it("keeps evidence blocked when the claim market has not been established", async () => {
     const result = await resolve("CLM-MODA-ROOTS-TIME", { ...context, market: "JO" });
-    expect(result.status).toBe("NOT_APPLICABLE");
-    expect(result.reasonCodes).toContain("claim_scope_mismatch");
+    expect(result.status).toBe("EVIDENCE_INCOMPLETE");
+    expect(result.reasonCodes).toContain("claim_market_not_established");
+    expect(result.formulaGenerationAllowed).toBe(false);
+    expect(result.chemicalExecutionAllowed).toBe(false);
   });
 
   it("blocks every claim participating in an unresolved conflict", async () => {
