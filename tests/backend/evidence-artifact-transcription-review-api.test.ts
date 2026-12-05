@@ -122,7 +122,7 @@ describe("authenticated independent Oxi-Cream transcription review API", () => {
     expect(await response.json()).toMatchObject({
       status: "independent_review_recorded",
       reviewOutcome: "MATCHED",
-      independentReviewStatus: "TRANSCRIPTION_MATCHED",
+      reviewEventStatus: "MATCHED",
       reviewerIdentityStatus: "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED",
       technicalInterpretation: null,
       executionStatus: "not_executable",
@@ -142,7 +142,7 @@ describe("authenticated independent Oxi-Cream transcription review API", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({
       reviewOutcome: "DISCREPANCY",
-      independentReviewStatus: "TRANSCRIPTION_DISCREPANCY",
+      reviewEventStatus: "DISCREPANCY",
       executionStatus: "not_executable",
       formulaGenerationAllowed: false,
       chemicalExecutionAllowed: false
