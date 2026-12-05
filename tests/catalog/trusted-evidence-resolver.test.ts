@@ -87,6 +87,20 @@ describe("trusted evidence resolver", () => {
     expect(result.conflictIds).toContain("CNF-MODA-INTENSIFIER-DEPTH-005");
   });
 
+  it("blocks page-level grey coverage and both chart bands while their scope conflict is unresolved", async () => {
+    for (const claimId of [
+      "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
+      "CLM-MODA-GREY-40-70",
+      "CLM-MODA-GREY-70-100"
+    ]) {
+      const result = await resolve(claimId);
+      expect(result.status).toBe("CONFLICT");
+      expect(result.conflictIds).toContain("CNF-MODA-GREY-BASE-001");
+      expect(result.formulaGenerationAllowed).toBe(false);
+      expect(result.chemicalExecutionAllowed).toBe(false);
+    }
+  });
+
   it("does not resolve unknown claim identifiers", async () => {
     expect((await resolve("CLM-UNREGISTERED")).status).toBe("NOT_FOUND");
   });

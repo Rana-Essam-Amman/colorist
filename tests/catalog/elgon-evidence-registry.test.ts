@@ -69,7 +69,7 @@ describe("Elgon evidence registry contract", () => {
 
   it("keeps all seeded claims non-executable and source-located", () => {
     const sourceIds = new Set(initialRegistry.sources.map((source) => source.sourceId));
-    expect(initialRegistry.claims).toHaveLength(20);
+    expect(initialRegistry.claims).toHaveLength(24);
     expect(initialRegistry.claims.every((claim) => claim.executionStatus === "not_executable")).toBe(true);
     expect(initialRegistry.claims.every((claim) =>
       claim.supportingSourceIds.every((sourceId) => sourceIds.has(sourceId)) &&
@@ -166,7 +166,7 @@ describe("Elgon evidence registry contract", () => {
 
   it("preserves unresolved source conflicts instead of averaging them", () => {
     const claimIds = new Set(initialRegistry.claims.map((claim) => claim.claimId));
-    expect(initialRegistry.conflicts).toHaveLength(2);
+    expect(initialRegistry.conflicts).toHaveLength(3);
     expect(initialRegistry.conflicts.every((conflict) =>
       conflict.status === "unresolved" &&
       conflict.claimIds.every((claimId) => claimIds.has(claimId)) &&
@@ -185,4 +185,50 @@ describe("Elgon evidence registry contract", () => {
     expect(intensifierRows.every((claim) => claim.verification.exactnessStatus === "conflicting")).toBe(true);
   });
 
+});
+
+
+describe("English Moda&Styling product-page evidence", () => {
+  it("records narrow application and compatibility statements without inferring market or revision", () => {
+    const ids = new Set(initialRegistry.claims.map((claim) => claim.claimId));
+    expect(ids.has("CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE")).toBe(true);
+    for (const id of [
+      "CLM-MODA-EN-OXICREAM-USE",
+      "CLM-MODA-EN-APPLICATION-DRY-UNWASHED",
+      "CLM-MODA-EN-RINSE-THOROUGHLY"
+    ]) {
+      const claim = initialRegistry.claims.find((item) => item.claimId === id);
+      expect(claim).toMatchObject({
+        executionStatus: "not_executable",
+        scope: { market: null },
+        verification: {
+          freshnessStatus: "unknown",
+          marketStatus: "not_established",
+          professionalStatus: "not_reviewed"
+        }
+      });
+    }
+  });
+
+  it("keeps the page-level no-base grey coverage statement in an unresolved scope conflict", () => {
+    const claim = initialRegistry.claims.find((item) =>
+      item.claimId === "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE"
+    );
+    const conflict = initialRegistry.conflicts.find((item) =>
+      item.conflictId === "CNF-MODA-GREY-BASE-001"
+    );
+    expect(claim?.reportedValue).toMatchObject({
+      pageLevelGreyCoverageClaimPercent: 100,
+      baseColorAdditionMayBeOmitted: true,
+      conditionsSpecified: false
+    });
+    expect(conflict).toMatchObject({
+      status: "unresolved",
+      claimIds: expect.arrayContaining([
+        "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
+        "CLM-MODA-GREY-40-70",
+        "CLM-MODA-GREY-70-100"
+      ])
+    });
+  });
 });
