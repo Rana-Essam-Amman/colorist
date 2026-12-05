@@ -22,6 +22,23 @@ All pages were retrieved on 2026-12-05. They are manufacturer-primary web pages,
 | SCALP CLEANSER | https://elgoncosmetic.com/en/products/scalp-cleanser | Post-color rinse scalp mousse procedure | Cosmetic post-color cleansing, not color chemistry |
 | ULTRA SILVER SHAMPOO | https://elgoncosmetic.com/en/products/ultra-silver-shampoo | Damp hair; leave 2–3 minutes; rinse; repeat if needed | Toning shampoo only; no color formula inference |
 
+
+## Official product-page download links followed
+
+The following document URLs were reached by opening the download link on the corresponding official Elgon product page. CDN URLs are recorded only as linked child artifacts, not as independent discovery sources. File hashes were not computed in this review, and all revision and market applicability fields remain unknown.
+
+| Official product page | Link target opened from that page | PDF pages | Registry relationship |
+|---|---|---:|---|
+| https://elgoncosmetic.com/en/products/luminuance | https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Luminuance_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1684331267 | 1 | `SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF` linked from `SRC-ELGON-LUMINUANCE-EN-PAGE` |
+| https://elgoncosmetic.com/en/products/get-the-color | https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Get_The_Color_2022_low.pdf?v=1668436736 | 11 | `SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF` linked from `SRC-ELGON-GET-THE-COLOR-EN-PAGE` |
+| https://elgoncosmetic.com/en/products/10min | https://cdn.shopify.com/s/files/1/0643/9390/4380/files/10_MIN_Cartella_Colore_Digitale_2025_FINAL.pdf?v=1760628337 | 4 | `SRC-ELGON-10MIN-COLOR-CHART-PDF` linked from `SRC-ELGON-10MIN-EN-PAGE` |
+| https://elgoncosmetic.com/en/products/tonalight | https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885 | 1 | `SRC-ELGON-TONALIGHT-COLOR-CHART-PDF` linked from `SRC-ELGON-TONALIGHT-EN-PAGE` |
+| https://elgoncosmetic.com/en/products/get-the-color-dolce | https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554 | 12 | `SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF` linked from `SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE`; **target content identifies Moda&Styling, not Dolce** |
+
+### GET THE COLOR DOLCE download-link discrepancy
+
+The official GET THE COLOR DOLCE page's own chart-download link resolves to a PDF whose title and page content identify MODA&STYLING. The registry preserves the link relationship while assigning the artifact's product line according to the document itself. This PDF is **not** accepted as a GET THE COLOR DOLCE technical chart; the correct Dolce chart remains unavailable/unverified. No data may be transferred from this file to Dolce.
+
 ## Explicit conflicts
 
 - `CNF-GET-COLOR-PPD-001`: marketing says without PPD; the same page's INCI names p-PHENYLENEDIAMINE.
