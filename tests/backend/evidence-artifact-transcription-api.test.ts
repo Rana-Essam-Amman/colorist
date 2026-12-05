@@ -26,7 +26,7 @@ function request(
   body: unknown = {
     reviewerRef: "reviewer:transcriber-001",
     cellId: "NL-1-DL-1",
-    printedContent: "Original printed cell text"
+    printedContent: "3% / 10 Vol"
   },
   headers: Record<string, string> = {}
 ) {
@@ -69,9 +69,15 @@ describe("authenticated Oxi-Cream transcription API", () => {
       cellId: "NL-1-DL-1",
       printedContent: "   "
     }));
+    const unsupportedText = await app.request(request({
+      reviewerRef: "reviewer:transcriber-001",
+      cellId: "NL-1-DL-1",
+      printedContent: "arbitrary free text"
+    }));
     expect(forged.status).toBe(400);
     expect(invalidCell.status).toBe(400);
     expect(invalidText.status).toBe(400);
+    expect(unsupportedText.status).toBe(400);
     expect(recordArtifactTranscriptionEvent).not.toHaveBeenCalled();
   });
 
@@ -99,7 +105,7 @@ describe("authenticated Oxi-Cream transcription API", () => {
       reviewerRef: "reviewer:transcriber-001",
       identityIssuer: "https://identity.example",
       identitySubjectRef: "subject:opaque-reviewer-subject",
-      printedContent: "Original printed cell text"
+      printedContent: "3% / 10 Vol"
     }));
     const payload = await response.json();
     expect(payload).toMatchObject({
