@@ -257,3 +257,12 @@ A separate authenticated API route now accepts an independent review against one
 This event proves only that two separately registered reviewer references submitted matching or differing text under the authenticated identity/scope checks. It does not prove professional qualification, manufacturer authority, current revision, Jordan applicability, or source-byte possession. It does not change the original transcription event's `NOT_REVIEWED` field, static manifest, technical-chart review state, or evidence resolver. No automatic promotion to `INDEPENDENTLY_VERIFIED` or `VERIFIED_FOR_SCOPE` is allowed. The original PDF must be visually inspected by the second reviewer; if identity distinctness, reviewer scope, or actual original-artifact inspection cannot be evidenced, the claim remains `REVIEW_REQUIRED`.
 
 Migration 0020 and the API route are source-only until separately approved for live application/deployment. No reviewer identities or scopes are provisioned by this change, and no formula or chemical execution path is enabled.
+
+
+## Assistant-only Oxi-Cream page-12 consistency comparison (2026-12-05)
+
+An assistant-only visual comparison of the salon-supplied PDF page 12 against `data/elgon/italy/moda-styling.technical-chart.json` found 81/81 literal cell values matching (45 oxidant labels and 36 R/S/D markers), with no mismatch detected. The source PDF bytes were re-hashed from the Library file and matched the registered digest `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`.
+
+The exact comparison method, limits, and retained expected matrix test are documented in `docs/ELGON_OXI_CREAM_SELECTOR_SOURCE_COMPARISON.md` and `tests/catalog/oxi-cream-selector-source-consistency.test.ts`.
+
+This is **not** a transcriber event, an authenticated human review, or an independent second-person review. It does not update the 81-cell manifest, technical interpretation, source verification status, market applicability, manufacturer confirmation, or execution state. The manifest remains `NOT_TRANSCRIBED / NOT_REVIEWED / UNVERIFIED`; all execution gates remain false.
