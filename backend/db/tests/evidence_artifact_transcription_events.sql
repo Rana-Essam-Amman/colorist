@@ -100,6 +100,8 @@ DECLARE
   forbidden_event uuid;
   invalid_result text;
   invalid_event uuid;
+  invalid_digest_result text;
+  invalid_digest_event uuid;
 BEGIN
   SELECT result, event_id INTO first_result, first_event
   FROM app.append_evidence_artifact_transcription_event(
@@ -169,6 +171,20 @@ BEGIN
   );
   IF invalid_result <> 'invalid' OR invalid_event IS NOT NULL THEN
     RAISE EXCEPTION 'mismatched cell coordinates must fail closed';
+  END IF;
+
+  SELECT result, event_id INTO invalid_digest_result, invalid_digest_event
+  FROM app.append_evidence_artifact_transcription_event(
+    'SRC-ELGON-MODA-ITALY-PDF',
+    repeat('0', 64),
+    'Moda&Styling', 'IT', 12, 'Oxi-Cream selector',
+    'NL-1-DL-2', 1, 2, 'wrong digest attempt',
+    'reviewer:artifact-transcription-001', 'https://identity.example',
+    'subject:opaque-artifact-transcription-001',
+    'artifact-transcription-digest-001', repeat('e', 64)
+  );
+  IF invalid_digest_result <> 'invalid' OR invalid_digest_event IS NOT NULL THEN
+    RAISE EXCEPTION 'source digest mismatch must fail closed';
   END IF;
 
   BEGIN
