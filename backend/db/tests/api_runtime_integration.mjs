@@ -18,6 +18,7 @@ const subjectB = "colorist-ci-api-integration-b";
 const subjectC = "colorist-ci-api-integration-c";
 const clientRef = "client-ci-000001";
 const ownerPool = new Pool({ connectionString: ownerUrl, max: 1 });
+const apiPool = new Pool({ connectionString: apiUrl, max: 1 });
 let jwksServer;
 let failure;
 
@@ -110,26 +111,41 @@ async function main() {
   await ownerPool.query(
     `INSERT INTO app.evidence_reviewer_identities (
        reviewer_ref, identity_issuer, identity_subject_ref
-     ) VALUES ($1, $2, $3)`,
-    ["reviewer:artifact-api-transcriber-a", identity.issuer, `subject:${subjectA}`]
+     ) VALUES ($1, $2, $3), ($4, $2, $5)`,
+    [
+      "reviewer:artifact-api-transcriber-a", identity.issuer, `subject:${subjectA}`,
+      "reviewer:artifact-api-independent-c", `subject:${subjectC}`
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_reviewer_identity_events (
        reviewer_ref, decision, verification_method, verification_reference, effective_at
-     ) VALUES ($1, 'verified', 'issuer_public_registry', $2, statement_timestamp() - interval '30 days')`,
-    ["reviewer:artifact-api-transcriber-a", "identity-check:artifact-api-transcriber-a"]
+     ) VALUES
+       ($1, 'verified', 'issuer_public_registry', $2, statement_timestamp() - interval '30 days'),
+       ($3, 'verified', 'issuer_public_registry', $4, statement_timestamp() - interval '30 days')`,
+    [
+      "reviewer:artifact-api-transcriber-a", "identity-check:artifact-api-transcriber-a",
+      "reviewer:artifact-api-independent-c", "identity-check:artifact-api-independent-c"
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_artifact_reviewer_scope_grants (
        scope_grant_id, reviewer_ref, reviewer_role, market_code, product_line_id, valid_from
-     ) VALUES ($1::uuid, $2, 'transcriber', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days')`,
-    ["84000000-0000-4000-8000-000000000001", "reviewer:artifact-api-transcriber-a"]
+     ) VALUES
+       ($1::uuid, $2, 'transcriber', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days'),
+       ($3::uuid, $4, 'independent_reviewer', 'IT', 'Moda&Styling', statement_timestamp() - interval '30 days')`,
+    [
+      "84000000-0000-4000-8000-000000000001", "reviewer:artifact-api-transcriber-a",
+      "84000000-0000-4000-8000-000000000002", "reviewer:artifact-api-independent-c"
+    ]
   );
   await ownerPool.query(
     `INSERT INTO app.evidence_artifact_reviewer_scope_events (
        scope_grant_id, decision, effective_at
-     ) VALUES ($1::uuid, 'granted', statement_timestamp() - interval '30 days')`,
-    ["84000000-0000-4000-8000-000000000001"]
+     ) VALUES
+       ($1::uuid, 'granted', statement_timestamp() - interval '30 days'),
+       ($2::uuid, 'granted', statement_timestamp() - interval '30 days')`,
+    ["84000000-0000-4000-8000-000000000001", "84000000-0000-4000-8000-000000000002"]
   );
   process.env.NEON_AUTH_BASE_URL = identity.issuer;
   process.env.NEON_AUTH_JWKS_URL = `${identity.issuer}/.well-known/jwks.json`;
@@ -170,7 +186,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-1",
-        printedContent: "transcription fixture only"
+        printedContent: "3% / 10 Vol"
       })
     }
   );
@@ -184,7 +200,7 @@ async function main() {
     });
 
   const artifactTranscription = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+    tokenA, "artifact-api-transcription-001", "3% / 10 Vol"
   );
   assert.equal(artifactTranscription.status, 201, "verified transcriber with exact scope may submit a transcription claim");
   assert.equal(artifactTranscription.headers.get("cache-control"), "no-store");
@@ -199,13 +215,13 @@ async function main() {
   assert.equal(artifactTranscriptionBody.chemicalExecutionAllowed, false);
 
   const artifactTranscriptionReplay = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "transcription fixture only"
+    tokenA, "artifact-api-transcription-001", "3% / 10 Vol"
   );
   assert.equal(artifactTranscriptionReplay.status, 200, "identical transcription retry must be idempotent");
   assert.equal((await artifactTranscriptionReplay.json()).eventId, artifactTranscriptionBody.eventId);
 
   const artifactTranscriptionConflict = await submitArtifactTranscription(
-    tokenA, "artifact-api-transcription-001", "different transcription fixture"
+    tokenA, "artifact-api-transcription-001", "6% / 20 Vol"
   );
   assert.equal(artifactTranscriptionConflict.status, 409, "same idempotency key with changed text must conflict");
 
@@ -216,7 +232,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-2",
-        printedContent: "concurrent transcription fixture"
+        printedContent: "3% / 10 Vol"
       })
     }),
     request("/v1/evidence/artifacts/oxi-cream/transcription-events", tokenA, {
@@ -225,7 +241,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-1-DL-2",
-        printedContent: "concurrent transcription fixture"
+        printedContent: "3% / 10 Vol"
       })
     })
   ]);
@@ -235,7 +251,7 @@ async function main() {
   assert.equal(artifactTranscriptionRaceBodies[0].eventId, artifactTranscriptionRaceBodies[1].eventId);
 
   const forgedArtifactReviewer = await submitArtifactTranscription(
-    tokenB, "artifact-api-forged-reviewer-001", "forged identity attempt"
+    tokenB, "artifact-api-forged-reviewer-001", "6% / 20 Vol"
   );
   assert.equal(forgedArtifactReviewer.status, 403, "a different verified subject cannot submit under another reviewer reference");
 
@@ -246,7 +262,7 @@ async function main() {
       body: JSON.stringify({
         reviewerRef: "reviewer:artifact-api-transcriber-a",
         cellId: "NL-10-DL-1",
-        printedContent: "invalid cell"
+        printedContent: "3% / 10 Vol"
       })
     }
   );
@@ -265,7 +281,7 @@ async function main() {
   assert.equal(storedArtifactTranscription.rows[0].identity_issuer, identity.issuer);
   assert.equal(storedArtifactTranscription.rows[0].identity_subject_ref, `subject:${subjectA}`);
   assert.equal(storedArtifactTranscription.rows[0].cell_id, "NL-1-DL-1");
-  assert.equal(storedArtifactTranscription.rows[0].printed_content, "transcription fixture only");
+  assert.equal(storedArtifactTranscription.rows[0].printed_content, "3% / 10 Vol");
   assert.equal(storedArtifactTranscription.rows[0].transcription_status, "TRANSCRIBED");
   assert.equal(storedArtifactTranscription.rows[0].independent_review_status, "NOT_REVIEWED");
   assert.equal(storedArtifactTranscription.rows[0].technical_interpretation, null);
