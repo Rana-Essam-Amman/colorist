@@ -126,11 +126,9 @@ export function registerEvidenceArtifactTranscriptionReviewRoutes(
         eventId: `ARVW-${result.eventId.toUpperCase()}`,
         status: result.kind === "created" ? "independent_review_recorded" : "independent_review_already_recorded",
         reviewOutcome: result.reviewOutcome,
-        independentReviewStatus: result.reviewOutcome === "MATCHED"
-          ? "TRANSCRIPTION_MATCHED"
-          : "TRANSCRIPTION_DISCREPANCY",
+        reviewEventStatus: result.reviewOutcome,
         reviewerIdentityStatus: "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED",
-        reviewMethod: "INDEPENDENT_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
+        reviewMethodClaim: "INDEPENDENT_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
         technicalInterpretation: null,
         executionStatus: "not_executable",
         formulaGenerationAllowed: false,
