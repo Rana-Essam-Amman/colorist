@@ -192,7 +192,7 @@ async function main() {
   assert.match(artifactTranscriptionBody.eventId, /^AREV-[0-9A-F-]{36}$/);
   assert.equal(artifactTranscriptionBody.transcriptionStatus, "TRANSCRIBED");
   assert.equal(artifactTranscriptionBody.independentReviewStatus, "NOT_REVIEWED");
-  assert.equal(artifactTranscriptionBody.reviewerIdentityStatus, "IDENTITY_AND_SCOPE_VERIFIED");
+  assert.equal(artifactTranscriptionBody.reviewerIdentityStatus, "REVIEWER_IDENTITY_AND_SCOPE_CHECK_PASSED");
   assert.equal(artifactTranscriptionBody.technicalInterpretation, null);
   assert.equal(artifactTranscriptionBody.executionStatus, "not_executable");
   assert.equal(artifactTranscriptionBody.formulaGenerationAllowed, false);
