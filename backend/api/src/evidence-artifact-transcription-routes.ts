@@ -61,7 +61,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         typeof body.printedContent !== "string" ||
         body.printedContent.trim().length < 1 ||
         body.printedContent.length > 300 ||
-        body.printedContent.includes("\\u0000")) {
+        body.printedContent.includes("\u0000")) {
       return context.json({ error: "invalid_artifact_transcription" }, 400);
     }
 
