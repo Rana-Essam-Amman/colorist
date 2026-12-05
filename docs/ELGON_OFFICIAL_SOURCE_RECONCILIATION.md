@@ -9,6 +9,7 @@
 |---|---|---|---|---|
 | `SRC-ELGON-MODA-ITALY-PDF` | Elgon; manufacturer document | Salon-supplied 12-page Italian chart; SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e` | Unknown | IT printed copy; applicability not independently confirmed |
 | `SRC-ELGON-MODA-EN-SALES-TOOLS-PDF` | Pidielle SRL / Elgon; manufacturer document | English Sales Tools PDF; URL-only capture, no byte digest | Unknown | Not established |
+| `SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF` | Elgon; manufacturer document | Official multilingual 12-page PDF at the older `...Cartella_Fotografica_digitale_low.pdf` URL; URL-only capture, no byte digest | Unknown | Not established |
 | `SRC-ELGON-MODA-EN-PRODUCT-PAGE` | Elgon / Pidielle SpA; manufacturer product page | Current English Moda&Styling product page | Unknown; page has no controlled revision label | Not established |
 
 The English Sales Tools PDF and the English product page are separate artifacts. No source states that one formally supersedes the other. The Sales Tools PDF is a historical-looking artifact, but without a publisher revision date it must remain `revisionStatus: unknown`, not be silently labelled superseded.
@@ -30,16 +31,18 @@ The official page displays **101 shades**, along with a 125 ml size and the page
 
 Source locator: `SRC-ELGON-MODA-EN-PRODUCT-PAGE`, Product summary.
 
-### Salon-supplied Italian chart
+### Official multilingual PDF and registered Italian chart copy
 
-The registered 12-page salon copy contains 101 printed labels classified in the repository as 95 shade entries plus six labels in the printed Correctors section. Its publisher revision remains unknown.
+The official multilingual 12-page PDF at the `Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554` URL contains the printed shade and Correctors sections. A repository inventory counts 101 printed labels, classified as 95 shade entries plus six Correctors labels. The PDF itself does not state this aggregate count. Its controlled revision and market applicability remain unknown.
+
+The separately registered Italian 12-page copy has SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e` and is linked in the registry to a different official `new_FINAL.pdf?v=1672736722` URL. The two official URLs are kept as separate source records; the low-PDF bytes were not independently downloaded, and byte identity between the URLs is not asserted.
 
 ### Decision
 
 These statements are not interchangeable:
 - 86 nuances in the English Sales Tools PDF;
 - 101 shades on the English product page;
-- 101 printed labels in the salon-held Italian chart, including six Correctors labels.
+- 101 printed labels counted in the official multilingual PDF and the registered Italian chart copy, including six Correctors labels; this is a repository-derived inventory count, not an explicit manufacturer count.
 
 The registry keeps `CNF-MODA-COUNT-001` **unresolved**. Do not average counts, infer that all three sources are the same revision, or treat the 101 printed labels as 101 dye shades. A manufacturer-controlled revision history and an explicit definition of what Elgon counts as a shade/nuance are required to close this conflict.
 
@@ -71,3 +74,7 @@ Registry claim: `CLM-MODA-EN-MIXING-RATIOS`; market applicability remains not es
 6. Qualified professional review and any required manufacturer confirmation for technical claims.
 
 The official sources do not resolve these questions by themselves. No values are promoted into executable formula logic. `APPROVED_FOR_FORMULA_EXECUTION` remains false.
+
+## 6. Page-7 shade family source locator
+
+The official multilingual PDF's page 7 places `4/88`, `5/88`, and `6/88` beneath `MARRONI INTENSI | INTENSE BROWN`. The next heading is `MARRONI CENERE | ASH BROWN`, and `7/88` appears directly beneath that heading. This supports the literal family label `Ash Brown` for the printed source page. It does not infer a reflection, formula, or chemical behavior. The registered Italian copy's byte identity to the remote `new_FINAL` URL remains unverified.
