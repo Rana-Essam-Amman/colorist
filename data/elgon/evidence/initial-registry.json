@@ -42,6 +42,42 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Pidielle SRL / Elgon",
+      "title": "Moda&Styling Sales Tools — English PDF",
+      "url": "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "MODA&STYLING — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/moda-e-styling",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -785,15 +821,209 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This records only the table's dimensions and axis labels. It does not activate or independently certify any of the 81 individual selector cells."
+    },
+    {
+      "reportAssertions": [],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "",
+      "claimId": "CLM-MODA-86-NUANCES-SALES-TOOLS",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "An official English Elgon Moda&Styling Sales Tools PDF states 86 nuances and separately describes 70 nuances plus 16 new ones.",
+      "reportedValue": {
+        "manufacturerDeclaredNuances": 86,
+        "baseNuances": 70,
+        "newNuances": 16
+      },
+      "unit": "nuances",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+          "page": 1,
+          "section": "Elgon and the color philosophy",
+          "locatorDescription": "Printed statement: Color Cream Moda&Styling 125 grams tube in 86 nuances",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+          "page": 2,
+          "section": "Moda&Styling coloration",
+          "locatorDescription": "Features section states 70 nuances + 16 new ones",
+          "row": "Features",
+          "column": "Composition"
+        }
+      ]
+    },
+    {
+      "reportAssertions": [],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "",
+      "claimId": "CLM-MODA-EN-101-SHADES",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official English Elgon Moda&Styling product page currently displays 101 shades.",
+      "reportedValue": {
+        "manufacturerDisplayedShadeCount": 101
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Displayed statement: 101 shades",
+          "row": null,
+          "column": null
+        }
+      ]
+    },
+    {
+      "reportAssertions": [],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "",
+      "claimId": "CLM-MODA-EN-MIXING-RATIOS",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official English Elgon Moda&Styling product page states a 1:1 mixing ratio with Oxi-Cream and 1:2 for high-lift lighteners.",
+      "reportedValue": {
+        "standard": {
+          "colorToOxicream": "1:1"
+        },
+        "highLiftLighteners": {
+          "colorToOxicream": "1:2"
+        }
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Displayed mixing ratio and high-lift lightener ratio",
+          "row": null,
+          "column": null
+        }
+      ]
+    },
+    {
+      "reportAssertions": [],
+      "contradictingSourceIds": [],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "",
+      "claimId": "CLM-MODA-EN-PPD-INCI-DISCLOSURE",
+      "topic": "ingredient_disclosure",
+      "claimKind": "other",
+      "normalizedStatement": "The official English Elgon Moda&Styling product page's displayed INCI list includes p-Phenylenediamine; the page warns that ingredients may change and directs users to the product packaging for the most up-to-date list.",
+      "reportedValue": {
+        "displayedIngredient": "p-Phenylenediamine",
+        "packagingIsMostCurrentReference": true
+      },
+      "unit": "ingredient listing",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "INCI",
+          "locatorDescription": "INCI list includes p-PHENYLENEDIAMINE; following note says list may change and to refer to packaging",
+          "row": null,
+          "column": null
+        }
+      ]
     }
   ],
   "conflicts": [
     {
       "conflictId": "CNF-MODA-COUNT-001",
-      "topic": "Manufacturer product-page nuance count versus supplied chart entry inventory",
+      "topic": "Officially displayed Moda&Styling counts (86 nuances in the English Sales Tools PDF; 101 shades on the English product page) versus the supplied chart inventory (101 printed labels: 95 shade entries plus six Correctors labels).",
       "claimIds": [
         "CLM-MODA-101-NUANCES",
-        "CLM-MODA-101-PRINTED-LABELS"
+        "CLM-MODA-101-PRINTED-LABELS",
+        "CLM-MODA-86-NUANCES-SALES-TOOLS",
+        "CLM-MODA-EN-101-SHADES"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
