@@ -235,7 +235,7 @@ The API does not update or delete consultation rows. Versioned diagnosis updates
 - The API derives source ID, SHA-256 reference, product line, source market, page, section, row, and column from the validated static review manifest. The client cannot choose these values or submit reviewer role, issuer, subject, review time, technical interpretation, or execution state.
 - The database function binds the reviewer reference to the exact server-derived issuer and verified token subject, then checks current identity verification and the active `transcriber` grant for Italy / Moda&Styling before appending the event.
 - Same reviewer + idempotency key + same fingerprint returns the original event; same key with changed content returns 409.
-- Success returns an opaque `AREV-<uuid>` event ID, `TRANSCRIBED`, `NOT_REVIEWED`, `IDENTITY_AND_SCOPE_VERIFIED`, null technical interpretation, and `not_executable`.
+- Success returns an opaque `AREV-<uuid>` event ID, `TRANSCRIBED`, `NOT_REVIEWED`, `AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED`, null technical interpretation, and `not_executable`.
 - Errors: 400 invalid request/key, 401 missing/invalid token, 403 reviewer identity/scope not authorized, 404 unknown cell, 409 idempotency conflict, 503 unavailable source/dependency.
 - Responses are `Cache-Control: no-store`.
 
