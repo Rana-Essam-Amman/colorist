@@ -106,3 +106,12 @@ Until the above evidence is received, independently reviewed, and approved throu
 - do not convert the 81-cell selector into formula instructions;
 - do not alter protected AWRs or use old Sales Tools technical values to fill current chart gaps;
 - preserve `APPROVED_FOR_FORMULA_EXECUTION = false`, `formulaGenerationAllowed = false`, and `chemicalExecutionAllowed = false`.
+
+
+### K. Product-page grey-coverage statement and application instructions
+
+- The current English Moda&Styling product page states that 100% grey coverage can be achieved without adding base color. Under exactly which shade, hair-condition, percentage, and application conditions is this statement valid?
+- How does this statement apply to, or differ from, the chart's 40–70% and 70–100% white-hair rows that specify natural-base fractions?
+- Does the page-level statement refer to a particular shade family, formulation update, or market? Please identify the controlled revision and scope.
+- Confirm the exact Oxi-Cream selection table referenced by the page and whether it is the same controlled revision as the salon-held chart.
+- Confirm the application instruction for dry, unwashed hair and the rinse instruction after the setting time for the exact Jordan-market SKU and revision.
