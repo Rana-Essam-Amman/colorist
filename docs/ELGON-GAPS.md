@@ -147,3 +147,12 @@ The separate Ultra Blondes row on page 11 explicitly prints 40 Vol with a 1:2 mi
 - Do not create formulas from website text. Do not transfer rules across Elgon product lines.
 - Shade identity is not formula authorization. All catalog and technical-chart data remain `in_review`; `executionEnabled: false`.
 - Missing, ambiguous, conflicting, or unsafe information blocks the affected formula path. It must not be completed by AI inference.
+
+## Source reconciliation addendum — shade family 7/88 (2026-12-05)
+
+A direct visual re-check of page 7 of the registered 12-page PDF confirms the printed grouping:
+
+- `4/88`, `5/88`, and `6/88` appear under `MARRONI INTENSI | INTENSE BROWN`.
+- The next heading is `MARRONI CENERE | ASH BROWN`; `7/88` appears in the swatch row immediately beneath that heading, alongside `4/81` and `5/81`.
+
+The catalog JSON's prior `7/88 → Intense Brown` label was inconsistent with the source page and is corrected to `Ash Brown`. This is a source-label transcription correction only. It does not infer a reflection, formula, compatibility, developer choice, or chemical behavior. Catalog verification remains `in_review`; the entry is not independently reviewed for technical use, and all execution gates remain closed.
