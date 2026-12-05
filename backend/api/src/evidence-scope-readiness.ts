@@ -54,13 +54,22 @@ export async function resolveEvidenceScopeReadiness(
     return buildEvidenceScopeReadiness("registry_invalid", catalogContext, productLine);
   }
 
-  const matchingClaims = registry.claims.filter((claim) =>
+  const productLineClaims = registry.claims.filter((claim) =>
     claim.scope.brand === "Elgon" &&
-    claim.scope.market === catalogContext.marketCode &&
     claim.scope.productLine === productLine
   );
+  const unestablishedMarketClaimCount = productLineClaims.filter(
+    (claim) => claim.scope.market === null
+  ).length;
+  const matchingClaims = productLineClaims.filter(
+    (claim) => claim.scope.market === catalogContext.marketCode
+  );
+  const scopeCounts = { unestablishedMarketClaimCount };
   if (matchingClaims.length === 0) {
-    return buildEvidenceScopeReadiness("no_applicable_claims", catalogContext, productLine);
+    const status = unestablishedMarketClaimCount > 0
+      ? "market_scope_unestablished"
+      : "no_applicable_claims";
+    return buildEvidenceScopeReadiness(status, catalogContext, productLine, scopeCounts);
   }
 
   const context: EvidenceResolutionContext = {
@@ -90,7 +99,8 @@ export async function resolveEvidenceScopeReadiness(
     evaluatedClaimCount: results.length,
     verifiedClaimCount,
     blockedClaimCount,
-    reviewerIdentityUnverifiedCount
+    reviewerIdentityUnverifiedCount,
+    ...scopeCounts
   };
 
   if (results.some((item) => item.status === "CONFLICT")) {
