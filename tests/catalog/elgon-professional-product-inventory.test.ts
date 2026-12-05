@@ -56,4 +56,46 @@ describe("Elgon professional product directory inventory", () => {
     expect(dolce?.technicalKnowledgeRegistered).toBe(true);
     expect(dolce?.technicalGap).toContain("Moda&Styling");
   });
+
+  it("separates manufacturer-declared shade counts from enumerated shade-code coverage", () => {
+    const expected = [
+      ["ELGON-PRO-LUMINUANCE", 50, "CLM-LUMINUANCE-SHADE-COUNT", "SRC-ELGON-LUMINUANCE-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-TONALIGHT", 35, "CLM-TONALIGHT-SHADE-COUNT", "SRC-ELGON-TONALIGHT-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-GET-THE-COLOR", 74, "CLM-GET-COLOR-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-GET-THE-COLOR-DOLCE", 54, "CLM-DOLCE-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-10-MIN", 36, "CLM-10MIN-SHADE-COUNT", "SRC-ELGON-10MIN-EN-PAGE", "page_labels_observed", 36, ["Neutral"]]
+    ] as const;
+
+    for (const [productId, count, claimId, sourceId, status, enumeratedCount, additionalVariants] of expected) {
+      const product = inventory.products.find((item) => item.productId === productId);
+      const shadeInventory = product?.shadeInventory;
+      const claim = registry.claims.find((item) => item.claimId === claimId);
+      const source = registry.sources.find((item) => item.sourceId === sourceId);
+
+      expect(shadeInventory?.declaredCount).toBe(count);
+      expect(shadeInventory?.countClaimId).toBe(claimId);
+      expect(shadeInventory?.sourceId).toBe(sourceId);
+      expect(shadeInventory?.enumerationStatus).toBe(status);
+      expect(shadeInventory?.enumeratedCodeCount).toBe(enumeratedCount);
+      expect(shadeInventory?.additionalNamedVariants).toEqual(additionalVariants);
+      expect(claim?.reportedValue.shades).toBe(count);
+      expect(claim?.supportingSourceIds).toContain(sourceId);
+      expect(claim?.executionStatus).toBe("not_executable");
+      expect(source?.authorityClass).toBe("manufacturer_primary");
+    }
+  });
+
+  it("does not invent a shade count where the Moda&Styling source count remains unresolved", () => {
+    const moda = inventory.products.find((product) => product.productId === "ELGON-PRO-MODA-STYLING");
+    expect(moda?.shadeInventory).toBeUndefined();
+  });
+
+  it("keeps all inventory records non-executable and market/revision scope unknown", () => {
+    expect(inventory.products.every((product) =>
+      product.marketApplicability.length === 0 &&
+      product.revisionStatus === "unknown" &&
+      product.professionalReviewStatus === "not_reviewed" &&
+      product.executionStatus === "not_executable"
+    )).toBe(true);
+  });
 });
