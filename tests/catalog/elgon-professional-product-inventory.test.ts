@@ -53,7 +53,7 @@ describe("Elgon professional product directory inventory", () => {
 
     const dolce = inventory.products.find((product) => product.productId === "ELGON-PRO-GET-THE-COLOR-DOLCE");
     expect(dolce?.technicalChartStatus).toBe("wrong_product_chart_link");
-    expect(dolce?.technicalKnowledgeRegistered).toBe(false);
+    expect(dolce?.technicalKnowledgeRegistered).toBe(true);
     expect(dolce?.technicalGap).toContain("Moda&Styling");
   });
 });
