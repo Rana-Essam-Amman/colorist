@@ -120,6 +120,7 @@ function createTestApi(options: {
     verifiedClaimCount: 0,
     blockedClaimCount: 0,
     reviewerIdentityUnverifiedCount: 0,
+    unestablishedMarketClaimCount: 0,
     diagnosisClaimMapping: "not_configured" as const,
     formulaGenerationAllowed: false as const,
     chemicalExecutionAllowed: false as const
@@ -1640,6 +1641,7 @@ describe("trusted diagnosis decision API boundary", () => {
       verifiedClaimCount: 15,
       blockedClaimCount: 0,
       reviewerIdentityUnverifiedCount: 0,
+      unestablishedMarketClaimCount: 0,
       diagnosisClaimMapping: "not_configured",
       formulaGenerationAllowed: false,
       chemicalExecutionAllowed: false

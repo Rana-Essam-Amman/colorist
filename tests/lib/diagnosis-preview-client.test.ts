@@ -8,7 +8,8 @@ const response = {
   evidenceResolution: {
     status: "mapping_confirmation_required", market: "JO", productLine: "Moda&Styling",
     mappingBasis: "project_owner_attestation", evaluatedClaimCount: 0, verifiedClaimCount: 0,
-    blockedClaimCount: 0, reviewerIdentityUnverifiedCount: 0, diagnosisClaimMapping: "not_configured",
+    blockedClaimCount: 0, reviewerIdentityUnverifiedCount: 0, unestablishedMarketClaimCount: 0,
+    diagnosisClaimMapping: "not_configured",
     formulaGenerationAllowed: false, chemicalExecutionAllowed: false
   },
   diagnosisClaimMapping: {

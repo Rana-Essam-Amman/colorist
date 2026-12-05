@@ -12,6 +12,7 @@ const response = () => ({
     verifiedClaimCount: 0,
     blockedClaimCount: 0,
     reviewerIdentityUnverifiedCount: 0,
+    unestablishedMarketClaimCount: 0,
     diagnosisClaimMapping: "not_configured",
     formulaGenerationAllowed: false,
     chemicalExecutionAllowed: false
@@ -49,6 +50,29 @@ describe("diagnosis preview mapping response", () => {
     ]);
     expect(parsed.formulaGenerationAllowed).toBe(false);
     expect(parsed.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("parses unestablished market scope and preserves its separate claim count", () => {
+    const input = {
+      ...response(),
+      evidenceResolution: {
+        ...response().evidenceResolution,
+        status: "market_scope_unestablished",
+        unestablishedMarketClaimCount: 20
+      }
+    };
+    const parsed = parseDiagnosisPreviewResponse(input);
+    expect(parsed.evidenceResolution.status).toBe("market_scope_unestablished");
+    expect(parsed.evidenceResolution.unestablishedMarketClaimCount).toBe(20);
+    expect(parsed.evidenceResolution.evaluatedClaimCount).toBe(0);
+    expect(parsed.formulaGenerationAllowed).toBe(false);
+    expect(parsed.chemicalExecutionAllowed).toBe(false);
+  });
+
+  it("rejects a response that omits the unestablished market count", () => {
+    const invalid = response();
+    delete (invalid.evidenceResolution as Partial<typeof invalid.evidenceResolution>).unestablishedMarketClaimCount;
+    expect(() => parseDiagnosisPreviewResponse(invalid)).toThrow("Invalid diagnosis evidence readiness");
   });
 
   it("accepts only the supported unresolved diagnosis field states", () => {

@@ -21,6 +21,7 @@ const evidenceLabels: Record<string, string> = {
   mapping_confirmation_required: "تأكيد نطاق السوق والمنتج مطلوب",
   product_line_not_supported: "خط المنتج غير مدعوم",
   registry_invalid: "سجل الأدلة غير صالح",
+  market_scope_unestablished: "نطاق السوق غير مثبت — توجد ادعاءات بانتظار تحديد السوق",
   no_applicable_claims: "لا توجد ادعاءات أدلة منطبقة",
   claims_blocked: "بعض الأدلة غير معتمدة",
   conflict_detected: "يوجد تعارض في الأدلة",
@@ -76,6 +77,8 @@ export default function DiagnosisDecisionPreview({
       <div className="server-preview-result">
         <strong>{decisionLabels[result.decision.status]}</strong>
         <span>{evidenceLabels[result.evidenceResolution.status] ?? "حالة الأدلة غير معروفة"}</span>
+        {result.evidenceResolution.unestablishedMarketClaimCount > 0 &&
+          <small>ادعاءات لم يثبت نطاق سوقها: {result.evidenceResolution.unestablishedMarketClaimCount}</small>}
         <small>تاريخ التقييم: {result.assessmentDate}</small>
       </div>
       <div className="server-preview-result">

@@ -5,6 +5,7 @@ export type EvidenceScopeReadinessStatus =
   | "mapping_confirmation_required"
   | "product_line_not_supported"
   | "registry_invalid"
+  | "market_scope_unestablished"
   | "no_applicable_claims"
   | "claims_blocked"
   | "conflict_detected"
@@ -19,6 +20,7 @@ export interface EvidenceScopeReadiness {
   verifiedClaimCount: number;
   blockedClaimCount: number;
   reviewerIdentityUnverifiedCount: number;
+  unestablishedMarketClaimCount: number;
   diagnosisClaimMapping: "not_configured";
   formulaGenerationAllowed: false;
   chemicalExecutionAllowed: false;
@@ -34,7 +36,7 @@ export function buildEvidenceScopeReadiness(
   productLine: string | null = null,
   counts: Partial<Pick<EvidenceScopeReadiness,
     "evaluatedClaimCount" | "verifiedClaimCount" | "blockedClaimCount" |
-    "reviewerIdentityUnverifiedCount">> = {}
+    "reviewerIdentityUnverifiedCount" | "unestablishedMarketClaimCount">> = {}
 ): EvidenceScopeReadiness {
   return {
     status,
@@ -45,6 +47,7 @@ export function buildEvidenceScopeReadiness(
     verifiedClaimCount: counts.verifiedClaimCount ?? 0,
     blockedClaimCount: counts.blockedClaimCount ?? 0,
     reviewerIdentityUnverifiedCount: counts.reviewerIdentityUnverifiedCount ?? 0,
+    unestablishedMarketClaimCount: counts.unestablishedMarketClaimCount ?? 0,
     diagnosisClaimMapping: "not_configured",
     formulaGenerationAllowed: false,
     chemicalExecutionAllowed: false

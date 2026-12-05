@@ -36,6 +36,7 @@ export interface DiagnosisPreviewResponse {
     verifiedClaimCount: number;
     blockedClaimCount: number;
     reviewerIdentityUnverifiedCount: number;
+    unestablishedMarketClaimCount: number;
     diagnosisClaimMapping: "not_configured";
     formulaGenerationAllowed: false;
     chemicalExecutionAllowed: false;
