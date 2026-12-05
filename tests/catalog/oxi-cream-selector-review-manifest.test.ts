@@ -52,6 +52,12 @@ describe("Oxi-Cream selector review manifest", () => {
     expect(isOxiCreamSelectorReviewManifestValid(manifestData, identifiedSource)).toBe(false);
   });
 
+
+  it("keeps source-locale metadata distinct from product-market applicability", () => {
+    const sourceWithUnconfirmedMarket = { ...source, marketApplicability: [] };
+    expect(isOxiCreamSelectorReviewManifestValid(manifestData, sourceWithUnconfirmedMarket)).toBe(true);
+  });
+
   it("rejects changing the source market or implying a target market", () => {
     const wrongSourceMarket = { ...structuredClone(manifestData), sourceMarket: "JO" };
     const assertedTargetMarket = { ...structuredClone(manifestData), targetMarket: "JO" };
