@@ -92,6 +92,168 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "LUMINUANCE — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/luminuance",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "LUMINUANCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "TONALIGHT — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/tonalight",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "GET THE COLOR — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/get-the-color",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "GET THE COLOR DOLCE — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/get-the-color-dolce",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR DOLCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "10 MIN — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/10min",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "10 MIN",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-OXI-CREAM-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "OXI-CREAM — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/oxi-cream-1",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "OXI-CREAM",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONACTIVATOR-IT-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "TONACTIVATOR — official Italian product page",
+      "url": "https://elgoncosmetic.com/products/tonactivator",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONACTIVATOR",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "SCALP CLEANSER — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/scalp-cleanser",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "SCALP CLEANSER",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "ULTRA SILVER SHAMPOO — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/ultra-silver-shampoo",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "ULTRA SILVER SHAMPOO",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -1263,6 +1425,1095 @@
           "column": null
         }
       ]
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-SHADE-COUNT",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official LUMINUANCE page lists 50 shades.",
+      "reportedValue": {
+        "shades": 50
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-MIXING",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official LUMINUANCE page states mixing 1:1 with Oxi-Cream and 1:2 for super highlifting.",
+      "reportedValue": {
+        "standard": "1:1",
+        "superHighlifting": "1:2"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level text only; ratio operand basis and detailed chart conditions are not independently established."
+    },
+    {
+      "claimId": "CLM-LUMINUANCE-APPLICATION",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official LUMINUANCE page instructs mixing with appropriate Oxi-Cream according to the table, applying evenly to dry unwashed hair, and rinsing thoroughly after setting time.",
+      "reportedValue": {
+        "mixingProduct": "Oxi-Cream",
+        "hairState": "dry_unwashed",
+        "rinse": "thoroughly_after_setting_time"
+      },
+      "unit": "procedure",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "LUMINUANCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-LUMINUANCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The page delegates exact selection to a table; no developer selection or processing time is inferred."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-SHADE-COUNT",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official TONALIGHT page lists 35 shades.",
+      "reportedValue": {
+        "shades": 35
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-TONALIGHT-MIXING",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official TONALIGHT page states a 1:1.5 mixing ratio with Tonactivator.",
+      "reportedValue": {
+        "colorToTonactivator": "1:1.5"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not transfer this ratio to other Elgon lines."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-APPLICATION",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official TONALIGHT page instructs mixing with the specific Tonactivator according to its table, applying evenly to dry unwashed hair, and rinsing thoroughly after setting time.",
+      "reportedValue": {
+        "mixingProduct": "Tonactivator",
+        "hairState": "dry_unwashed",
+        "rinse": "thoroughly_after_setting_time"
+      },
+      "unit": "procedure",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Processing time and activator selection by case remain dependent on the product table."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-SHADE-COUNT",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official GET THE COLOR page lists 74 shades.",
+      "reportedValue": {
+        "shades": 74
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-GET-COLOR-MIXING",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official GET THE COLOR page states a 1:1.5 mixing ratio with Oxi-Cream and 1:2 for high-lift lighteners.",
+      "reportedValue": {
+        "standard": "1:1.5",
+        "highLift": "1:2"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not treat this page-level ratio as a complete developer selection protocol."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-PPD-FREE-MARKETING",
+      "topic": "ppd_status",
+      "claimKind": "safety",
+      "normalizedStatement": "The official GET THE COLOR page markets the product as without PPD.",
+      "reportedValue": {
+        "marketingStatement": "without PPD"
+      },
+      "unit": "marketing claim",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+          "page": null,
+          "section": "Product title and summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Conflicts with the same page's INCI list naming p-PHENYLENEDIAMINE; PPD-free status is not established."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-PPD-INCI",
+      "topic": "ppd_status",
+      "claimKind": "safety",
+      "normalizedStatement": "The official GET THE COLOR page's INCI list includes p-PHENYLENEDIAMINE.",
+      "reportedValue": {
+        "inciIngredient": "p-PHENYLENEDIAMINE"
+      },
+      "unit": "INCI ingredient",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+          "page": null,
+          "section": "INCI",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a page transcription only; current package INCI remains authoritative per the manufacturer's disclaimer."
+    },
+    {
+      "claimId": "CLM-DOLCE-SHADE-COUNT",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official GET THE COLOR DOLCE page lists 54 shades.",
+      "reportedValue": {
+        "shades": 54
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR DOLCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-DOLCE-MIXING",
+      "topic": "mixing_ratio",
+      "claimKind": "mixing_ratio",
+      "normalizedStatement": "The official GET THE COLOR DOLCE page states a 1:1.5 mixing ratio with Oxi-Cream.",
+      "reportedValue": {
+        "colorToOxiCream": "1:1.5"
+      },
+      "unit": "ratio",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR DOLCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Product-line-specific page statement; not a universal Elgon ratio."
+    },
+    {
+      "claimId": "CLM-DOLCE-AMMONIA-FREE",
+      "topic": "ammonia_status",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official GET THE COLOR DOLCE page describes its formula as ammonia-free.",
+      "reportedValue": {
+        "marketingStatement": "ammonia-free"
+      },
+      "unit": "marketing claim",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR DOLCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not equate ammonia-free with non-oxidative or PPD-free."
+    },
+    {
+      "claimId": "CLM-10MIN-SHADE-COUNT",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official 10 MIN page lists 36 shades plus Neutral.",
+      "reportedValue": {
+        "shades": 36,
+        "additionalShade": "Neutral"
+      },
+      "unit": "shades",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": ""
+    },
+    {
+      "claimId": "CLM-10MIN-EXCLUSIVE-OXI",
+      "topic": "compatibility",
+      "claimKind": "compatibility",
+      "normalizedStatement": "The official 10 MIN page instructs mixing exclusively with Elgon Oxi-Cream and says 20 Vol is preferred for optimal coverage.",
+      "reportedValue": {
+        "mixingProduct": "Elgon Oxi-Cream",
+        "preferredDeveloper": "20 Vol"
+      },
+      "unit": "product compatibility and developer label",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The page says preferably; this is not a universal developer rule or authorization for other lines."
+    },
+    {
+      "claimId": "CLM-10MIN-ROOTS-TIME",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official 10 MIN page instructs applying only to regrowth and leaving for 10 minutes.",
+      "reportedValue": {
+        "applicationZone": "regrowth",
+        "minutes": 10
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This page instruction remains non-executable pending current market/package and professional review."
+    },
+    {
+      "claimId": "CLM-10MIN-LENGTHS-TIME",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official 10 MIN page describes refreshing mid-lengths and ends with shade plus Neutral in equal parts, followed by Oxi-Cream 20 Vol, for 5 minutes.",
+      "reportedValue": {
+        "applicationZone": "mid_lengths_and_ends",
+        "shadeToNeutral": "1:1",
+        "developer": "Oxi-Cream 20 Vol",
+        "minutes": 5
+      },
+      "unit": "procedure",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not generalize to other product lines or conditions."
+    },
+    {
+      "claimId": "CLM-10MIN-PPD-FREE-MARKETING",
+      "topic": "ppd_status",
+      "claimKind": "safety",
+      "normalizedStatement": "The official 10 MIN page labels the product PPD-free.",
+      "reportedValue": {
+        "marketingStatement": "PPD-free"
+      },
+      "unit": "marketing claim",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "INCI / product badges",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Conflicts with the same page's INCI list naming p-PHENYLENEDIAMINE; PPD-free status is not established."
+    },
+    {
+      "claimId": "CLM-10MIN-PPD-INCI",
+      "topic": "ppd_status",
+      "claimKind": "safety",
+      "normalizedStatement": "The official 10 MIN page's INCI list includes p-PHENYLENEDIAMINE.",
+      "reportedValue": {
+        "inciIngredient": "p-PHENYLENEDIAMINE"
+      },
+      "unit": "INCI ingredient",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "INCI",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a page transcription only; current package INCI remains authoritative per the manufacturer's disclaimer."
+    },
+    {
+      "claimId": "CLM-OXI-CREAM-VOLUME-RANGE",
+      "topic": "available_volumes",
+      "claimKind": "developer_strength",
+      "normalizedStatement": "The official OXI-CREAM page lists 5, 10, 20, 25, 30, 35, and 40 Vol variants.",
+      "reportedValue": {
+        "volumes": [
+          5,
+          10,
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "unit": "Vol",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "OXI-CREAM",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-OXI-CREAM-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-OXI-CREAM-EN-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Availability list only; it does not select a strength for any service."
+    },
+    {
+      "claimId": "CLM-OXI-CREAM-USE-SCOPE",
+      "topic": "mixing_scope",
+      "claimKind": "compatibility",
+      "normalizedStatement": "The official OXI-CREAM page says it is mixed with cream dyes, powders, and bleaches according to the specific use and respective mixing ratios.",
+      "reportedValue": {
+        "mixingScope": [
+          "cream dyes",
+          "powders",
+          "bleaches"
+        ],
+        "ratioRule": "according_to_specific_use"
+      },
+      "unit": "use scope",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "OXI-CREAM",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-OXI-CREAM-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-OXI-CREAM-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "No universal ratio or product-line compatibility is inferred."
+    },
+    {
+      "claimId": "CLM-TONACTIVATOR-VOLUME-RANGE",
+      "topic": "available_volumes",
+      "claimKind": "developer_strength",
+      "normalizedStatement": "The official TONACTIVATOR page lists 7 and 13 Vol variants.",
+      "reportedValue": {
+        "volumes": [
+          7,
+          13
+        ]
+      },
+      "unit": "Vol",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONACTIVATOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONACTIVATOR-IT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONACTIVATOR-IT-PAGE",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Availability list only; not a service selection."
+    },
+    {
+      "claimId": "CLM-TONACTIVATOR-EXCLUSIVE-TONALIGHT",
+      "topic": "compatibility",
+      "claimKind": "compatibility",
+      "normalizedStatement": "The official TONACTIVATOR page says the oxidising cream is to be mixed exclusively with Tonalight demi-permanent color.",
+      "reportedValue": {
+        "exclusiveColorLine": "TONALIGHT"
+      },
+      "unit": "product compatibility",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONACTIVATOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONACTIVATOR-IT-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONACTIVATOR-IT-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Do not transfer this activator to other Elgon lines."
+    },
+    {
+      "claimId": "CLM-SCALP-CLEANSER-USE",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official SCALP CLEANSER page instructs applying the mousse to scalp after thoroughly rinsing color, massaging, rinsing, then proceeding with COLORCARE shampoo.",
+      "reportedValue": {
+        "sequence": [
+          "rinse_color_thoroughly",
+          "apply_to_scalp",
+          "massage",
+          "rinse",
+          "use_COLORCARE_shampoo"
+        ]
+      },
+      "unit": "procedure",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "SCALP CLEANSER",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-SCALP-CLEANSER-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Post-color cleansing procedure only; not a chemical color formula."
+    },
+    {
+      "claimId": "CLM-ULTRA-SILVER-USE",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The official ULTRA SILVER SHAMPOO page instructs applying to damp hair, distributing by gentle massage, leaving 2–3 minutes, then rinsing; repeat if needed.",
+      "reportedValue": {
+        "hairState": "damp",
+        "minutes": {
+          "minimum": 2,
+          "maximum": 3
+        },
+        "repeat": "if_needed"
+      },
+      "unit": "minutes",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "ULTRA SILVER SHAMPOO",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-ULTRA-SILVER-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Exact statement in official product page"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Toning shampoo instructions only; not a color formula."
     }
   ],
   "conflicts": [
@@ -1306,6 +2557,34 @@
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
       "resolutionSourceIds": [],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-GET-COLOR-PPD-001",
+      "topic": "GET THE COLOR product page simultaneously markets the line as without PPD while its INCI section lists p-PHENYLENEDIAMINE; current package/SKU/market clarification is required.",
+      "claimIds": [
+        "CLM-GET-COLOR-PPD-FREE-MARKETING",
+        "CLM-GET-COLOR-PPD-INCI"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE"
+      ],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-10MIN-PPD-001",
+      "topic": "10 MIN product page labels the line PPD-free while its INCI section lists p-PHENYLENEDIAMINE; current package/SKU/market clarification is required.",
+      "claimIds": [
+        "CLM-10MIN-PPD-FREE-MARKETING",
+        "CLM-10MIN-PPD-INCI"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
       "decisionRecord": null
     }
   ],
