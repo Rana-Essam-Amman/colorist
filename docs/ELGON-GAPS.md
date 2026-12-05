@@ -156,3 +156,10 @@ A direct visual re-check of page 7 of the registered 12-page PDF confirms the pr
 - The next heading is `MARRONI CENERE | ASH BROWN`; `7/88` appears in the swatch row immediately beneath that heading, alongside `4/81` and `5/81`.
 
 The catalog JSON's prior `7/88 → Intense Brown` label was inconsistent with the source page and is corrected to `Ash Brown`. This is a source-label transcription correction only. It does not infer a reflection, formula, compatibility, developer choice, or chemical behavior. Catalog verification remains `in_review`; the entry is not independently reviewed for technical use, and all execution gates remain closed.
+
+
+## Assistant-only Oxi-Cream page-12 consistency audit (2026-12-05)
+
+The salon-supplied PDF bytes were re-hashed and match the registered SHA-256. An assistant-only visual comparison of page 12 against the repository's 9×9 technical-chart JSON found 81/81 literal cell values matching: 45 oxidant labels and 36 R/S/D markers, with zero mismatches detected. The exact method and test snapshot are recorded in `docs/ELGON_OXI_CREAM_SELECTOR_SOURCE_COMPARISON.md`.
+
+This is a non-authoritative consistency check only. It is not a human transcriber event, independent review event, professional approval, current-revision confirmation, or market applicability approval. The review manifest remains unchanged: all 81 cells are `NOT_TRANSCRIBED`, `NOT_REVIEWED`, and `UNVERIFIED`. No formula or chemical execution is enabled.
