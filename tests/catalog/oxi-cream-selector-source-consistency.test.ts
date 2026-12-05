@@ -19,7 +19,7 @@ const sourceObservedMatrix = [
 ] as const;
 
 function normalizeCell(cell: (typeof technicalChart.oxiCreamSelector.rows)[number]["cells"][number]): string {
-  return cell.kind === "marker" ? cell.marker : `${cell.concentration} / ${cell.volume}`;
+  return cell.kind === "marker" ? (cell.marker ?? "<missing-marker>") : `${cell.concentration} / ${cell.volume}`;
 }
 
 describe("Oxi-Cream selector assistant source-consistency audit", () => {
