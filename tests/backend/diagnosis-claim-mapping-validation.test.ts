@@ -15,7 +15,8 @@ const identifiedEvidenceRegistry: EvidenceRegistry = {
   })),
   claims: evidenceRegistry.claims.map((claim) => ({
     ...claim,
-    scope: { ...claim.scope, market: "IT" } // Synthetic test-only scope fixture.
+    scope: { ...claim.scope, market: "IT" }, // Synthetic test-only scope fixture.
+    verification: { ...claim.verification, marketStatus: "applicable" }
   }))
 };
 const scope = { market: "IT", productLine: "Moda&Styling" };
