@@ -136,12 +136,12 @@ BEGIN
 
   INSERT INTO app.evidence_artifact_transcription_events (
     source_id, source_artifact_sha256, product_line_id, source_market_code,
-    page_number, section_name, cell_id, natural_level, desired_lift,
+    revision_status, page_number, section_name, cell_id, natural_level, desired_lift,
     printed_content, reviewer_ref, identity_issuer, identity_subject_ref,
     idempotency_key, request_fingerprint
   ) VALUES (
     p_source_id, p_source_artifact_sha256, p_product_line_id, p_source_market_code,
-    p_page_number, p_section_name, p_cell_id, p_natural_level, p_desired_lift,
+    'unknown', p_page_number, p_section_name, p_cell_id, p_natural_level, p_desired_lift,
     p_printed_content, p_reviewer_ref, p_identity_issuer, p_identity_subject_ref,
     p_idempotency_key, p_request_fingerprint
   )
