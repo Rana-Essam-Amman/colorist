@@ -78,6 +78,24 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon",
+      "title": "Moda&Styling Cartella Fotografica digitale — multilingual PDF",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554",
+      "artifactSha256": null,
+      "pageCount": 12,
+      "productLine": "Moda&Styling",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-05",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -1013,17 +1031,71 @@
           "column": null
         }
       ]
+    },
+    {
+      "claimId": "CLM-MODA-LOW-PDF-101-LABELS",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "A direct inventory of the official multilingual Moda&Styling PDF yields 101 printed labels across the shade and Correctors sections; the repository classifies these as 95 shade entries and six Correctors labels. The source itself does not state this aggregate count.",
+      "reportedValue": {
+        "printedLabels": 101,
+        "repositoryShadeEntries": 95,
+        "repositoryCorrectorLabels": 6,
+        "countMethod": "repository_inventory"
+      },
+      "unit": "printed labels",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+          "page": 2,
+          "section": "Shade chart",
+          "locatorDescription": "Printed shade codes across the multilingual shade chart pages",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+          "page": 10,
+          "section": "Correctors",
+          "locatorDescription": "Printed Correctors labels and auxiliary codes",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "research_candidate",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "not_checked",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The aggregate count and 95/6 classification are repository-derived inventory results, not a count stated by the manufacturer. The PDF has no controlled revision label and its bytes were not independently downloaded for hashing."
     }
   ],
   "conflicts": [
     {
       "conflictId": "CNF-MODA-COUNT-001",
-      "topic": "Officially displayed Moda&Styling counts (86 nuances in the English Sales Tools PDF; 101 shades on the English product page) versus the supplied chart inventory (101 printed labels: 95 shade entries plus six Correctors labels).",
+      "topic": "Officially displayed Moda&Styling counts (86 nuances in the English Sales Tools PDF; 101 shades on the English product page) versus the 101 printed labels counted in the official multilingual PDF and the salon-copy inventory (95 shade entries plus six Correctors labels).",
       "claimIds": [
         "CLM-MODA-101-NUANCES",
         "CLM-MODA-101-PRINTED-LABELS",
         "CLM-MODA-86-NUANCES-SALES-TOOLS",
-        "CLM-MODA-EN-101-SHADES"
+        "CLM-MODA-EN-101-SHADES",
+        "CLM-MODA-LOW-PDF-101-LABELS"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
