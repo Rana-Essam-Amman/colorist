@@ -29,7 +29,7 @@ function proposal(overrides: Record<string, unknown> = {}) {
     productLine: "Moda&Styling",
     serviceType: "greyCoverage",
     requiredDiagnosisFields: ["service", "zones.roots.greyPercent"],
-    requiredClaimIds: ["CLM-MODA-GREY-40-70"],
+    requiredClaimIds: ["CLM-MODA-ROOTS-TIME"],
     status: "proposed",
     reviewStatus: "not_reviewed",
     executionStatus: "not_executable",
