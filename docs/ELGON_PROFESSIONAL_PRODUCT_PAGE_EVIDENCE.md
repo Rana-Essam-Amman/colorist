@@ -53,6 +53,10 @@ Four product-specific chart PDFs were opened by following their download links f
 
 The exact source locators and literal reported values are stored in the registry. PDF content was reviewed through the official page's link target, but the bytes were not downloaded into the repository during this pass; therefore the child-artifact SHA-256 fields remain null. Revision status and market applicability remain unknown for all four charts.
 
+### Existing Moda&Styling chart link traced to the official product page
+
+The official MODA&STYLING English product page's own "Download color chart" link was followed to the 12-page multilingual PDF. The existing `SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF` record now explicitly identifies `SRC-ELGON-MODA-EN-PRODUCT-PAGE` as its parent source. The original supplied Library copy and this current linked URL have not been proven byte-identical; their digests remain separate/unknown unless independently recomputed from each exact artifact.
+
 ### PPD terminology boundary — LUMINUANCE
 
 The LUMINUANCE chart markets the formula as without PPD. Its official product page's displayed INCI separately includes the exact ingredient name `N,N-BIS(2-HYDROXYETHYL)-P-PHENYLENEDIAMINE SULFATE`. This is recorded as a literal ingredient disclosure, not as proof that the marketing statement is false or that this ingredient is chemically equivalent to plain `p-PHENYLENEDIAMINE`. Manufacturer clarification and exact package INCI remain necessary.
