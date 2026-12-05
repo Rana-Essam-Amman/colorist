@@ -112,3 +112,4 @@ PR merge and disposable CI do not satisfy these release gates. No reviewer ident
 - No reviewer role or review outcome changes `APPROVED_FOR_FORMULA_EXECUTION`.
 - `technicalInterpretation` remains null unless a separate, source-backed interpretation workflow is implemented and approved.
 - `executionStatus` remains `not_executable`; formula generation and chemical execution remain false.
+The API response names the result `reviewEventStatus` and exposes the method as `reviewMethodClaim`. The original transcription event remains `independentReviewStatus=NOT_REVIEWED`; do not treat the review event response as a mutation or promotion of that source claim.
