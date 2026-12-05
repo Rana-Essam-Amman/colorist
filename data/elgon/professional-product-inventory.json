@@ -29,7 +29,16 @@
         "SRC-ELGON-LUMINUANCE-EN-PAGE",
         "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF"
       ],
-      "technicalChartStatus": "linked_chart_registered"
+      "technicalChartStatus": "linked_chart_registered",
+      "shadeInventory": {
+        "declaredCount": 50,
+        "declaredCountLabel": "50 shades",
+        "countClaimId": "CLM-LUMINUANCE-SHADE-COUNT",
+        "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+        "enumerationStatus": "count_only",
+        "enumeratedCodeCount": 0,
+        "additionalNamedVariants": []
+      }
     },
     {
       "productId": "ELGON-PRO-MODA-STYLING",
@@ -66,7 +75,16 @@
         "SRC-ELGON-TONALIGHT-EN-PAGE",
         "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
       ],
-      "technicalChartStatus": "linked_chart_registered"
+      "technicalChartStatus": "linked_chart_registered",
+      "shadeInventory": {
+        "declaredCount": 35,
+        "declaredCountLabel": "35 shades",
+        "countClaimId": "CLM-TONALIGHT-SHADE-COUNT",
+        "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+        "enumerationStatus": "count_only",
+        "enumeratedCodeCount": 0,
+        "additionalNamedVariants": []
+      }
     },
     {
       "productId": "ELGON-PRO-GET-THE-COLOR",
@@ -83,7 +101,16 @@
         "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
         "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
       ],
-      "technicalChartStatus": "linked_chart_registered"
+      "technicalChartStatus": "linked_chart_registered",
+      "shadeInventory": {
+        "declaredCount": 74,
+        "declaredCountLabel": "74 shades",
+        "countClaimId": "CLM-GET-COLOR-SHADE-COUNT",
+        "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+        "enumerationStatus": "count_only",
+        "enumeratedCodeCount": 0,
+        "additionalNamedVariants": []
+      }
     },
     {
       "productId": "ELGON-PRO-GET-THE-COLOR-DOLCE",
@@ -101,7 +128,16 @@
         "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF"
       ],
       "technicalChartStatus": "wrong_product_chart_link",
-      "technicalGap": "The official product-page chart link resolves to a Moda&Styling PDF; no valid Dolce chart is registered."
+      "technicalGap": "The official product-page chart link resolves to a Moda&Styling PDF; no valid Dolce chart is registered.",
+      "shadeInventory": {
+        "declaredCount": 54,
+        "declaredCountLabel": "54 shades",
+        "countClaimId": "CLM-DOLCE-SHADE-COUNT",
+        "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+        "enumerationStatus": "count_only",
+        "enumeratedCodeCount": 0,
+        "additionalNamedVariants": []
+      }
     },
     {
       "productId": "ELGON-PRO-10-MIN",
@@ -118,7 +154,18 @@
         "SRC-ELGON-10MIN-EN-PAGE",
         "SRC-ELGON-10MIN-COLOR-CHART-PDF"
       ],
-      "technicalChartStatus": "linked_chart_registered"
+      "technicalChartStatus": "linked_chart_registered",
+      "shadeInventory": {
+        "declaredCount": 36,
+        "declaredCountLabel": "36 shades + Neutral",
+        "countClaimId": "CLM-10MIN-SHADE-COUNT",
+        "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+        "enumerationStatus": "page_labels_observed",
+        "enumeratedCodeCount": 36,
+        "additionalNamedVariants": [
+          "Neutral"
+        ]
+      }
     },
     {
       "productId": "ELGON-PRO-OXI-CREAM",
