@@ -113,7 +113,7 @@ export function registerEvidenceArtifactTranscriptionRoutes(
         status: result.kind === "created" ? "transcription_claim_recorded" : "transcription_claim_already_recorded",
         transcriptionStatus: "TRANSCRIBED",
         independentReviewStatus: "NOT_REVIEWED",
-        reviewerIdentityStatus: "IDENTITY_AND_SCOPE_VERIFIED",
+        reviewerIdentityStatus: "AUTHENTICATED_SUBJECT_AND_SCOPE_MATCHED",
         reviewMethod: "SELF_ATTESTED_ORIGINAL_ARTIFACT_VISUAL_INSPECTION",
         technicalInterpretation: null,
         executionStatus: "not_executable",
