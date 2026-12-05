@@ -6,9 +6,10 @@
 ## Source pack to attach/reference
 
 1. Salon-held Italian Moda&Styling chart, 12 pages, SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`.
-2. Official English Sales Tools PDF, URL-only source record `SRC-ELGON-MODA-EN-SALES-TOOLS-PDF`; its publisher revision and immutable byte digest are not yet established.
-3. Official English Moda&Styling product page, source record `SRC-ELGON-MODA-EN-PRODUCT-PAGE`.
-4. Repository evidence conflict `CNF-MODA-COUNT-001` and the page-7 source locator for shade family `7/88`.
+2. Official multilingual 12-page shade chart at the `Moda_Styling__Cartella_Fotografica_digitale_low.pdf` URL, URL-only source record `SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF` (no byte digest; revision and market unknown).
+3. Official English Sales Tools PDF, URL-only source record `SRC-ELGON-MODA-EN-SALES-TOOLS-PDF`; its publisher revision and immutable byte digest are not yet established.
+4. Official English Moda&Styling product page, source record `SRC-ELGON-MODA-EN-PRODUCT-PAGE`.
+5. Repository evidence conflict `CNF-MODA-COUNT-001` and the page-7 source locator for shade family `7/88`.
 
 Ask Elgon to identify which document is the controlled current source for each market and product line. Do not ask the recipient to infer equivalence from similar product names or packaging.
 
