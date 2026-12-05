@@ -14,8 +14,12 @@ export interface ArtifactTranscriptionReviewInput {
 export type ArtifactTranscriptionReviewOutcome = "MATCHED" | "DISCREPANCY";
 
 export type ArtifactTranscriptionReviewResult =
-  | { kind: "created" | "replayed"; eventId: string; reviewOutcome: ArtifactTranscriptionReviewOutcome }
-  | { kind: "conflict" | "forbidden" | "not_found" | "invalid" };
+  | { kind: "created"; eventId: string; reviewOutcome: ArtifactTranscriptionReviewOutcome }
+  | { kind: "replayed"; eventId: string; reviewOutcome: ArtifactTranscriptionReviewOutcome }
+  | { kind: "conflict" }
+  | { kind: "forbidden" }
+  | { kind: "not_found" }
+  | { kind: "invalid" };
 
 interface ArtifactTranscriptionReviewRow {
   result: "created" | "replayed" | "conflict" | "forbidden" | "not_found" | "invalid";
