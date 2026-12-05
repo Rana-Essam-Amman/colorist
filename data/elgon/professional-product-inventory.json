@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-12-05",
+  "purpose": "Manufacturer-listed professional product directory inventory only; this file is not a technical instruction source.",
+  "source": {
+    "sourceId": "SRC-ELGON-PROFESSIONAL-B2B-DIRECTORY",
+    "publisher": "Elgon / Pidielle SpA",
+    "title": "Elgon professional technical products directory",
+    "url": "https://elgoncosmetic.com/en/pages/elgon-b2b",
+    "retrievedAt": "2026-12-05",
+    "authorityClass": "manufacturer_primary",
+    "revisionStatus": "unknown",
+    "marketApplicability": [],
+    "scopeNote": "The page is a public professional-product directory. It does not establish a controlled technical revision or applicability to Jordan or any other market."
+  },
+  "products": [
+    {
+      "productId": "ELGON-PRO-LUMINUANCE",
+      "name": "LUMINUANCE",
+      "manufacturerDescription": "PPD-free oil-based permanent hair color",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-MODA-STYLING",
+      "name": "MODA&STYLING",
+      "manufacturerDescription": "High-intensity permanent professional coloring",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "partially_assessed",
+      "technicalKnowledgeRegistered": true,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-TONALIGHT",
+      "name": "TONALIGHT",
+      "manufacturerDescription": "Professional demi-permanent oxidising color",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-GET-THE-COLOR",
+      "name": "GET THE COLOR",
+      "manufacturerDescription": "Permanent professional coloring cream without PPD",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-GET-THE-COLOR-DOLCE",
+      "name": "GET THE COLOR DOLCE",
+      "manufacturerDescription": "Professional permanent oxidising color",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-10-MIN",
+      "name": "10 MIN",
+      "manufacturerDescription": "Permanent professional coloring in 10 minutes",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-OXI-CREAM",
+      "name": "OXI-CREAM",
+      "manufacturerDescription": "Professional oxidiser",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-TONACTIVATOR",
+      "name": "TONACTIVATOR",
+      "manufacturerDescription": "Professional oxidiser",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-SCALP-CLEANSER",
+      "name": "SCALP CLEANSER",
+      "manufacturerDescription": "Post-coloring cleansing mousse",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "productId": "ELGON-PRO-ULTRA-SILVER-SHAMPOO",
+      "name": "ULTRA SILVER SHAMPOO",
+      "manufacturerDescription": "Ultra anti-yellow action",
+      "directoryStatus": "manufacturer_listed",
+      "technicalSourceInventoryStatus": "not_assessed",
+      "technicalKnowledgeRegistered": false,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    }
+  ]
+}
