@@ -67,7 +67,7 @@
         },
         "naturalBaseFraction": null,
         "targetShadeFraction": 0.25,
-        "notes": "The natural-base cell appears blank in the supplied chart; the target-shade cell displays 1/4. Do not infer the missing fraction."
+        "notes": "Literal transcription: Natural Base cell is blank; Target Shade tube is labelled 1/4. The graphic appears filled nearly to the full tube height, conflicting visually with the printed 1/4 label. The catalog does not define the meaning of the blank or authorize a completion; keep the complete row UNKNOWN / BLOCKED."
       },
       {
         "whiteHairPercent": {
@@ -86,16 +86,7 @@
         "targetShadeFraction": 0.5
       }
     ],
-    "executionEnabled": false,
-    "inferredCompletion": {
-      "naturalBaseFraction": 0,
-      "targetShadeFraction": 1,
-      "status": "INFERRED_NOT_QUOTED",
-      "basis": "backward extrapolation from the printed 40-70% and 70-100% rows plus the apparent full tube fill in the 0-40% target cell",
-      "sourceConflict": "The printed 0-40% row shows an empty Natural Base cell and a Target Shade tube labelled 1/4; the label, tube fill, and row arithmetic conflict.",
-      "executionEnabled": false,
-      "fallback": "Keep the literal transcription and leave the formula component BLOCKED pending Elgon clarification."
-    }
+    "executionEnabled": false
   },
   "correctors": {
     "sourceLocator": "PDF page 11, CORRETTORI / CORRECTORS",
@@ -174,14 +165,13 @@
         "column": 3
       }
     ],
-    "numericNeutralisationMappingStatus": "unresolved",
+    "numericNeutralisationMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG",
     "intensificationPrecedence": {
       "depth5PrintedRowGrams": 12,
       "overlappingPrintedRange": "7-4",
-      "interpretation": "A specific depth-5 row may be intended to override the broader 7-4 range.",
-      "status": "INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT",
+      "status": "UNKNOWN_BLOCKED",
       "executionEnabled": false,
-      "notes": "The catalog prints both rows but does not state precedence. Preserve both observations; do not resolve the overlap for execution without Elgon clarification."
+      "notes": "Both rows are directly printed. Depth 5 lies within the printed 7-4 range, but the catalog contains no precedence rule. Do not select either amount for depth 5 without an explicit manufacturer clarification."
     },
     "productNameMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG"
   },
@@ -190,13 +180,13 @@
     "status": "VISUAL_OBSERVATION_ONLY",
     "rowPairingStatus": "SAME_ROW_PAIRING_VISIBLE",
     "colorInterpretationStatus": "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED",
-    "manufacturerProductNameMappingStatus": "UNRESOLVED",
+    "manufacturerProductNameMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG",
     "executionEnabled": false,
     "rows": [
       {
         "naturalDepth": 1,
-        "undertoneVisual": "black",
-        "neutralisingVisual": "black/green-black"
+        "undertoneVisual": "very dark, appears black",
+        "neutralisingVisual": "very dark, appears black"
       },
       {
         "naturalDepth": 2,
@@ -205,23 +195,23 @@
       },
       {
         "naturalDepth": 3,
-        "undertoneVisual": "red",
+        "undertoneVisual": "dark red",
         "neutralisingVisual": "green"
       },
       {
         "naturalDepth": 4,
-        "undertoneVisual": "red-brown",
+        "undertoneVisual": "dark red",
         "neutralisingVisual": "green"
       },
       {
         "naturalDepth": 5,
-        "undertoneVisual": "red-orange",
-        "neutralisingVisual": "teal"
+        "undertoneVisual": "red",
+        "neutralisingVisual": "green-blue"
       },
       {
         "naturalDepth": 6,
         "undertoneVisual": "orange",
-        "neutralisingVisual": "dark teal/blue-green"
+        "neutralisingVisual": "dark green-blue"
       },
       {
         "naturalDepth": 7,
@@ -231,7 +221,7 @@
       {
         "naturalDepth": 8,
         "undertoneVisual": "yellow",
-        "neutralisingVisual": "dark blue/violet"
+        "neutralisingVisual": "dark blue-violet"
       },
       {
         "naturalDepth": 9,
@@ -244,7 +234,7 @@
         "neutralisingVisual": "light violet"
       }
     ],
-    "notes": "These are approximate visual descriptions of dots in the supplied PDF render, not printed text, calibrated colour measurements, or an approved mapping to named corrector products."
+    "notes": "Visual descriptions from the user-supplied independent Meta AI second-pass report. These are not printed color names, calibrated measurements, or product mappings."
   },
   "oxiCreamSelector": {
     "sourceLocator": "PDF page 12, TABELLA OXI-CREAM / OXI-CREAM SELECTOR",
@@ -803,11 +793,34 @@
       11,
       12
     ],
-    "notes": "The artifact explicitly distinguishes direct catalog observations from inference. Its derived interpretations must not be relabelled as literal manufacturer quotations."
+    "notes": "The artifact explicitly distinguishes direct catalog observations from inference. Its derived interpretations must not be relabelled as literal manufacturer quotations.",
+    "secondaryReview": {
+      "reviewer": "Meta AI",
+      "provenance": "Review text supplied by the project owner in conversation",
+      "scope": [
+        "PDF pages 10-12",
+        "White Hair Grid",
+        "Correctors / Intensify",
+        "Undertone matrix",
+        "Oxi-Cream 81-cell selector",
+        "Re-colour interval"
+      ],
+      "outcome": "Second AI visual/text pass supplied; confirms literal transcription distinctions and reports a cell-by-cell visual pass of the 81-cell selector.",
+      "reviewClass": "AI_SECOND_PASS_NOT_AUTHENTICATED_HUMAN_REVIEW",
+      "humanIndependentReviewStatus": "NOT_REVIEWED",
+      "executionAuthorization": false
+    }
   },
   "recolourInterval": {
     "status": "NOT_SPECIFIED_IN_THIS_CATALOG",
     "executionStatus": "BLOCKED",
     "notes": "The R marker means re-pigment before applying color. It is not a day/week interval. Absence in this 12-page catalog does not prove that no separate Elgon protocol exists."
+  },
+  "marketApplicability": {
+    "targetMarket": "JO",
+    "status": "USER_ATTESTED_MATCH",
+    "attestationSource": "PROJECT_OWNER_STATEMENT_IN_CONVERSATION",
+    "scope": "The project owner confirms that this exact 12-page Moda&Styling catalog matches the Jordan market assortment in use.",
+    "limitation": "This records project-owner market applicability; it does not identify the catalog revision or resolve technical ambiguities within the catalog."
   }
 }
