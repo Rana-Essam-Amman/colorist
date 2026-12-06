@@ -2,7 +2,7 @@
 
 **Scope:** Elgon Moda&Styling only. This record supersedes broader product-line summaries for decisions within this scoped workstream. It does not claim that every Elgon product line is complete.
 
-**Primary artifact:** *Moda&Styling Cartella Fotografica digitale*, 12-page catalog, source market IT, PDF SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`. Publisher revision is unknown. The source market and revision must remain visible; a project-owner Jordan applicability attestation is not manufacturer confirmation.
+**Primary artifact:** *Moda&Styling Cartella Fotografica digitale*, 12-page catalog, Italian-language/source metadata `IT`, PDF SHA-256 `c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e`. The project owner confirms that this exact catalog matches the Moda&Styling assortment used in Jordan (`USER_ATTESTED_MATCH`). Publisher revision remains unknown; the attestation establishes project applicability, not manufacturer revision identity or resolution of ambiguous technical content.
 
 ## 1. Facts directly recorded from this catalog
 
@@ -37,11 +37,11 @@ The 9×9 selector transcription currently contains 45 oxidant cells and 36 lette
 
 The user supplied `Elgon_PROOF_for_GPT.pdf`, SHA-256 `54d2da9a2838fd911b9b6b7f15181c81267139560aeca988188b88bf2e064b74`. It contains crops and transcriptions attributed to the official 12-page catalog. Treat it as a supporting review artifact, not as a separate manufacturer publication. The underlying catalog remains the primary source.
 
-The proof supports these distinctions:
+The supplied Meta AI second-pass report supports these distinctions (it is a secondary AI review, not a manufacturer source or authenticated human review):
 
-- **White-hair 0–40%:** literal observation is Natural Base blank and Target Shade labelled `1/4`; the tube graphic appears filled. The proposed Natural `0` / Target `1` completion is `INFERRED_NOT_QUOTED`, not a factory quote. Keep the formula component blocked; do not silently replace the printed `1/4` or activate the inference.
-- **Neutralise vs Intensify:** the page shows two separately labelled boxes with different units and purposes. The neutralisation scale is percentage-based; the intensification table is gram-based. Depth 5 has a separate printed `12 g` row, but because it overlaps the printed `7–4` range, the “specific row overrides range” precedence remains an inference and is non-executable pending Elgon clarification.
-- **Undertone:** each natural-depth row visibly pairs an Undertone dot with a Neutralising Tone dot. Approximate colour descriptions may be stored as visual observations only; they are not calibrated colour values or named Corrector product mappings.
+- **White-hair 0–40%:** literal observation is Natural Base blank and Target Shade labelled `1/4`; the tube graphic appears filled. The earlier proposed Natural `0` / Target `1` completion is withdrawn and must not be retained as a candidate formula. The graphic appears nearly full while the printed target label says `1/4`; the blank Natural cell has no defined meaning. Keep the entire row `UNKNOWN / BLOCKED`.
+- **Neutralise vs Intensify:** the page shows two separately labelled boxes with different units and purposes. The neutralisation scale is percentage-based; the intensification table is gram-based. Depth 5 has a separate printed `12 g` row, but because it overlaps the printed `7–4` range, the catalog provides no precedence rule at all. The overlap remains `UNKNOWN / BLOCKED`; neither amount may be selected for depth 5 from this catalog alone.
+- **Undertone:** each natural-depth row visibly pairs an Undertone dot with a Neutralising Tone dot. Meta AI supplied a second visual pass with approximate colour descriptions. Store them as visual observations only; they are not calibrated colour values or named Corrector product mappings. This AI pass is not an authenticated independent human review.
 - **Corrector indices:** indices 1–6 map to the printed percentage amounts. The named Corrector products on page 10 are not numbered; do not invent an index-to-product mapping.
 - **Oxi-Cream:** R/S/D are defined in the printed legend. Preserve `3–6% / 10–20 Vol` as a range; do not choose an endpoint using hair strength, porosity, or an unprinted criterion.
 - **Recolour interval:** R means re-pigmentation before applying colour, not an interval between services. The supplied 12-page catalog states no day/week interval; record `NOT_SPECIFIED_IN_THIS_CATALOG`, not a universal claim that no separate Elgon protocol exists.
@@ -49,16 +49,16 @@ The proof supports these distinctions:
 
 ## 2. Gaps closed as explicit source-bounded UNKNOWN/BLOCKED
 
-These are not missing numbers to be guessed. The catalog does not provide enough information to determine them.
+These are not missing numbers to be guessed. The catalog does not provide enough information to determine them. The project owner has separately attested that this catalog matches the Jordan market; that does not resolve its internal ambiguities.
 
 | Gap | Current disposition | Exact unblock evidence |
 |---|---|---|
-| Natural-base fraction for 0–40% white hair | Literal transcription remains blank + target label `1/4`. Candidate completion Natural `0` / Target `1` is `INFERRED_NOT_QUOTED`; formula use remains `UNKNOWN / BLOCKED`. | An applicable Elgon manufacturer clarification or revised Moda&Styling chart showing the intended row. |
+| Natural-base fraction for 0–40% white hair | Literal transcription remains blank + target label `1/4`. No completion is supported. Natural Base is blank, Target Shade is labelled `1/4`, and the tube graphic appears nearly full; the conflict remains `UNKNOWN / BLOCKED`. | An applicable Elgon manufacturer clarification or revised Moda&Styling chart showing the intended row. |
 | Intensifier at depth 5 | The separate 12 g row is directly printed, but the precedence over the overlapping 7–4 (8 g) range is `INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT`. Preserve both observations; execution remains `BLOCKED`. | Elgon clarification identifying the intended range boundaries and precedence. |
 | Undertone coloured-dot matrix | Same-row Undertone/Neutralising dot pairing is visually confirmed. Approximate dot colour descriptions are `VISUAL_OBSERVATION_ONLY`; calibrated colour values and named-product mapping remain `UNKNOWN / BLOCKED`. | Manufacturer legend or calibrated source mapping dots to exact tones/products. |
 | Corrector numeric index to named product swatch | The 1–6 index maps to percentage amount; the six product names are unnumbered on p. 10. No index-to-product mapping is present in this catalog. Keep type and amount separate. | A manufacturer chart/label explicitly pairing a numeric index with a named product, if such a mapping exists. |
-| Human review of Oxi-Cream 81 cells | The technical-chart JSON contains a working transcription, but the review manifest still has 81 `NOT_TRANSCRIBED` and 81 `NOT_REVIEWED` cells. This is not an authenticated independent review. | Qualified independent reviewer, authenticated identity, cell-by-cell review events, and exact artifact/page evidence. |
-| Current revision and Jordan applicability | Source revision remains unknown and the PDF identifies an Italian source. The project-owner attestation is not manufacturer confirmation. | Current Jordan-market package/technical document or manufacturer evidence tying this exact product and chart revision to Jordan. |
+| Human review of Oxi-Cream 81 cells | The technical-chart JSON contains a 9×9 transcription, and Meta AI's supplied report states that it performed a second visual pass over all 81 cells. The review manifest remains a human-review workflow: 81 cells are still `NOT_REVIEWED`, with reviewer identity `UNVERIFIED`. An AI second pass does not satisfy authenticated independent human review. | Qualified independent reviewer, authenticated identity, cell-by-cell review events, and exact artifact/page evidence. |
+| Current revision | The project owner attests that this catalog matches the Jordan market assortment. Publisher revision remains unknown. | Exact current publisher revision or manufacturer revision identifier, if revision-level provenance is required. |
 | Recolour interval / AWR-061 | `NOT_SPECIFIED_IN_THIS_CATALOG`; R is a pre-colour re-pigmentation marker, not a day/week interval. Return `UNKNOWN / BLOCKED`; do not invent days or claim no separate protocol exists. | Exact applicable Elgon Moda&Styling interval protocol with a reproducible source locator. |
 
 ## 3. Out-of-scope evidence
