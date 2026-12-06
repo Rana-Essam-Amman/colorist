@@ -441,6 +441,24 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TECHNICAL PRODUCTS — official Elgon collection page (English storefront)",
+      "url": "https://elgoncosmetic.com/en/collections/technical-products",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": null,
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -5428,6 +5446,53 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This is a product-line count observation from an official sales tool, not proof of the current shade chart revision, market applicability, or any technical formula rule."
+    },
+    {
+      "claimId": "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "On 2026-12-06, the official Elgon Technical Products collection page displayed a total label of 22 products; 16 product cards were visible on the first page and pagination to a second page was present.",
+      "reportedValue": {
+        "displayedCollectionCount": 22,
+        "firstPageVisibleProductCards": 16,
+        "secondPagePaginationPresent": true,
+        "inventoryCompleteness": "NOT_ESTABLISHED"
+      },
+      "unit": "displayed product count",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": null,
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN",
+          "page": null,
+          "section": "Collection: TECHNICAL PRODUCTS",
+          "locatorDescription": "Rendered collection count at page header and visible first-page product cards with page-two pagination",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This records a dated storefront observation only. The first page exposes 16 cards while the page displays 22 products and provides pagination; the remaining entries were not completely enumerated. One card's rendered title is MODA&STYLING while its image alt text and description identify a 10-minute coloring product; do not normalize this display mismatch into a verified product identity. This snapshot does not prove a complete global or Jordan-market technical inventory."
     }
   ],
   "conflicts": [
