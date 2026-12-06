@@ -60,7 +60,7 @@ describe("Elgon professional product directory inventory", () => {
   it("separates manufacturer-declared shade counts from enumerated shade-code coverage", () => {
     const expected = [
       ["ELGON-PRO-LUMINUANCE", 50, "CLM-LUMINUANCE-SHADE-COUNT", "SRC-ELGON-LUMINUANCE-EN-PAGE", "chart_labels_transcribed_unreviewed", 50, []],
-      ["ELGON-PRO-TONALIGHT", 35, "CLM-TONALIGHT-SHADE-COUNT", "SRC-ELGON-TONALIGHT-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-TONALIGHT", 35, "CLM-TONALIGHT-SHADE-COUNT", "SRC-ELGON-TONALIGHT-EN-PAGE", "chart_labels_transcribed_unreviewed", 34, ["CLEAR SHINE"]],
       ["ELGON-PRO-GET-THE-COLOR", 74, "CLM-GET-COLOR-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-EN-PAGE", "count_only", 0, []],
       ["ELGON-PRO-GET-THE-COLOR-DOLCE", 54, "CLM-DOLCE-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE", "count_only", 0, []],
       ["ELGON-PRO-10-MIN", 36, "CLM-10MIN-SHADE-COUNT", "SRC-ELGON-10MIN-EN-PAGE", "page_labels_observed", 36, ["Neutral"]]

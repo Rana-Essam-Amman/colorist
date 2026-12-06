@@ -35,13 +35,9 @@
         "declaredCountLabel": "50 shades",
         "countClaimId": "CLM-LUMINUANCE-SHADE-COUNT",
         "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
-        "enumerationStatus": "chart_labels_transcribed_unreviewed",
-        "enumeratedCodeCount": 50,
-        "additionalNamedVariants": [],
-        "enumerationDatasetId": "elgon-luminuance-page-chart-label-inventory",
-        "enumerationSourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
-        "transcriptionReviewStatus": "not_reviewed",
-        "professionalReviewStatus": "not_reviewed"
+        "enumerationStatus": "count_only",
+        "enumeratedCodeCount": 0,
+        "additionalNamedVariants": []
       }
     },
     {
@@ -85,9 +81,16 @@
         "declaredCountLabel": "35 shades",
         "countClaimId": "CLM-TONALIGHT-SHADE-COUNT",
         "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
-        "enumerationStatus": "count_only",
-        "enumeratedCodeCount": 0,
-        "additionalNamedVariants": []
+        "enumerationStatus": "chart_labels_transcribed_unreviewed",
+        "enumeratedCodeCount": 34,
+        "additionalNamedVariants": [
+          "CLEAR SHINE"
+        ],
+        "enumeratedPrintedLabelCount": 35,
+        "enumerationDatasetId": "elgon-tonalight-page-chart-label-inventory",
+        "enumerationSourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+        "transcriptionReviewStatus": "not_reviewed",
+        "professionalReviewStatus": "not_reviewed"
       }
     },
     {
