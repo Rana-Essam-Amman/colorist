@@ -19,6 +19,14 @@ This document is a status ledger, not an approval to generate or execute formula
 | I | LIGHT | Official English product page | 16 page-level shades (13 colorful shades + 3 filters); no individual code enumeration | Separate direct-color line, not part of the ten-card B2B directory snapshot. Market/revision and professional review unknown. |
 | Oxi-Cream | Official linked 12-page Moda&Styling PDF and structured selector matrix | 81 selector cells are present in the structured comparison; the source PDF digest matches the registered artifact | Assistant visual consistency check is not a human transcription or independent professional review. The review manifest must remain unapproved until authenticated independent events exist. |
 
+## Official technical-products collection snapshot — 2026-12-06
+
+The official [Elgon TECHNICAL PRODUCTS collection](https://elgoncosmetic.com/en/collections/technical-products) displayed **22 products** at retrieval. The first collection page exposed **16 visible product cards** and a pagination link to page 2. This is a dated storefront observation, not a complete inventory: the remaining entries were not fully enumerated in this review.
+
+One visible card displayed the title `MODA&STYLING`, while its image alt text and description referred to a 10-minute coloring product. Preserve that source-display mismatch; do not silently normalize it into a verified product identity or merge it with the separate `10 MIN` product-page record.
+
+The collection is presented in an Italy storefront context. It does not establish Jordan-market applicability, current SKU identity, product revision, technical instructions, or global portal completeness. The observation is registered as `SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN` and `CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06`. `BLK-PRODUCT-PORTAL-COMPLETENESS` remains `bounded_unknown` until every page and linked official technical document is reproducibly enumerated for a stated market and retrieval date.
+
 ## Resolved structural observations
 
 ### Moda&Styling label count
