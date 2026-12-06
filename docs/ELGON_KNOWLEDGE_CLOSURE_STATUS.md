@@ -15,7 +15,7 @@ This document is a status ledger, not an approval to generate or execute formula
 | TONALIGHT | Official English page and linked chart PDF | 34 numeric code strings + separate CLEAR SHINE label; 35 labels cross-checked against PDF text and chart image | Source bytes/SHA not persisted; market/revision and professional review not established. |
 | GET THE COLOR | Official English page and linked 11-page chart PDF | 74 extracted labels: 73 unambiguous code strings and one unresolved token, `102` | PDF image for the ambiguous final-page token unavailable; do not infer `10.2`. Source bytes/SHA, market, revision, and professional review remain unresolved. |
 | GET THE COLOR DOLCE | Official English and Italian product pages; official English sales tool; Italian page's Dolce-named chart link | 54 exact code strings enumerated from the official sales tool across 13 printed series | English page links to a Moda&Styling PDF while Italian page links to a Dolce-named PDF. The Dolce chart PDF itself is inaccessible; sales-tool list is not a chart transcription. Market/revision and professional review unknown. |
-| 10 MIN | Official English page and linked four-page chart PDF | 36 page-level shade labels plus separate Neutral variant | The linked technical chart has not been transcribed/reviewed. Do not treat page labels as chart transcription. Market/revision and professional review unknown. |
+| 10 MIN | Official English page and linked four-page 2025 chart PDF | 36 shade labels transcribed by eight printed families; separate 0.0 Neutral variant linked to the chart's NEUTRO / NEUTRAL section; source-only application labels, Neutral refresh block, and three gray-hair table rows captured | Assistant transcription is unreviewed; source bytes/SHA unavailable; market/revision and professional review unknown. The 7.28 colour-wheel label conflicts with 7.82 in the Beige family and remains unresolved. |
 | I | LIGHT | Official English product page | 16 page-level shades (13 colorful shades + 3 filters); no individual code enumeration | Separate direct-color line, not part of the ten-card B2B directory snapshot. Market/revision and professional review unknown. |
 | Oxi-Cream | Official linked 12-page Moda&Styling PDF and structured selector matrix | 81 selector cells are present in the structured comparison; the source PDF digest matches the registered artifact | Assistant visual consistency check is not a human transcription or independent professional review. The review manifest must remain unapproved until authenticated independent events exist. |
 
@@ -38,13 +38,24 @@ The registered original PDF SHA-256 is:
 
 The PDF bytes re-read from the Library match the registry digest. The structured 81-cell comparison is a machine-checkable consistency aid, not proof of a qualified human transcription. No review event is fabricated.
 
+### 10 MIN chart transcription
+
+The linked four-page chart is now represented in `data/elgon/10min/technical-chart-transcription.json` and documented in `docs/ELGON_10MIN_TECHNICAL_CHART_TRANSCRIPTION.md`.
+
+- The 36 chart shade labels are reconciled against the 36-label official page inventory.
+- The separate `0.0` variant is mapped to the chart's printed `NEUTRO / NEUTRAL` section; this is a catalog identity mapping only.
+- The page-3 `1:1`, `20 Vol`, and `10 MIN` labels, Neutral refresh block, gray-hair table, and cautions are retained as literal source transcription only.
+- The colour-wheel label `7.28` conflicts with the Beige-family swatch `7.82`; neither is normalized or added as an extra code.
+- PDF bytes were not acquired for hashing. Artifact SHA remains null; controlled revision and market applicability remain unknown.
+- Independent human transcription and professional review remain outstanding. No formula or application instruction is activated.
+
 ## Open evidence conflicts and gates
 
 1. **PPD marketing vs INCI:** GET THE COLOR and 10 MIN pages contain PPD-free marketing claims while the registered ingredient lists include p-phenylenediamine. Current package/SKU/market confirmation is absent. Conflicts remain unresolved.
-2. **Grey coverage:** The page-level 100% coverage-without-base statement, the chart's 40–70% and 70–100% natural-base rows, and the Sales Tools PDF's different bands (up to 30%, 31–60%, 61–100%) are not proven equivalent. The Sales Tools `==` cell is preserved literally; it is not converted to zero. The chart's missing 0–40% cell remains unknown.
-3. **Recolor interval (AWR-061):** No verified official Elgon interval is registered. If the last-color date or an applicable Elgon interval is missing, the result must remain BLOCKED/UNKNOWN. No 7/14/21-day interval is invented.
-4. **Market and revision:** Product-page language, source locale, or a CDN URL does not prove Jordan market applicability. All relevant manufacturer claims remain market-unestablished and revision-unknown until exact package/SKU/market/revision evidence exists.
-5. **Independent professional review:** Assistant transcription, PDF text extraction, image comparison, and passing tests do not count as authenticated human review events.
+2. **10 MIN chart label:** The colour wheel prints `7.28` while the Beige swatch family prints `7.82`; no manufacturer clarification or controlled revision resolves this. Both observations remain recorded and non-executable.\n3. **Grey coverage:** The page-level 100% coverage-without-base statement, the chart's 40–70% and 70–100% natural-base rows, and the Sales Tools PDF's different bands (up to 30%, 31–60%, 61–100%) are not proven equivalent. The Sales Tools `==` cell is preserved literally; it is not converted to zero. The chart's missing 0–40% cell remains unknown.
+4. **Recolor interval (AWR-061):** No verified official Elgon interval is registered. If the last-color date or an applicable Elgon interval is missing, the result must remain BLOCKED/UNKNOWN. No 7/14/21-day interval is invented.
+5. **Market and revision:** Product-page language, source locale, or a CDN URL does not prove Jordan market applicability. All relevant manufacturer claims remain market-unestablished and revision-unknown until exact package/SKU/market/revision evidence exists.
+6. **Independent professional review:** Assistant transcription, PDF text extraction, image comparison, and passing tests do not count as authenticated human review events.
 
 ## Non-negotiable execution state
 
