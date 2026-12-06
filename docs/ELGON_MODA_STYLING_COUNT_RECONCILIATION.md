@@ -35,3 +35,23 @@ Do not relabel the six correctors as shades merely to force the manufacturer's p
 - Catalog remains `in_review`.
 - All entries remain non-executable.
 - No formula, AWR, oxidant, ratio, dosage, processing time, or application instruction is changed.
+
+
+## Additional official manufacturer count claim: 86 nuances
+
+The official English Elgon **Moda&Styling Sales Tools** PDF states:
+
+- “COLOR CREAM MODA&STYLING 125 grams tube in 86 nuances” (PDF page 2, section “Elgon and the color philosophy”).
+- Its product overview also says “70 nuances + 16 new ones” (PDF page 3, Features / Composition).
+
+Source: https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf
+
+This is a separate manufacturer-primary document. Its controlled revision, source date, and market applicability are unknown. It is not safe to assume it is older than the product page or chart PDF, nor to infer that it describes the same catalog revision.
+
+The combined evidence now linked in `CNF-MODA-COUNT-001` is:
+
+1. Sales Tools PDF: 86 nuances.
+2. English product page: 101 shades.
+3. Supplied 12-page chart: 101 printed labels, structurally classified as 95 shade entries plus six auxiliary correctors.
+
+The numeric 101 match between the page and total printed labels does not resolve the 86-vs-101 manufacturer-source discrepancy or prove that correctors are included in “nuances”. The conflict remains unresolved; no averaging, majority vote, revision inference, or formula execution is permitted.
