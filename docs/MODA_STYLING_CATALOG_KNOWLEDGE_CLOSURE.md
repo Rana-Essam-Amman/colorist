@@ -13,13 +13,13 @@
 | Regrowth | `35–45 min`, `MIX 1:1`. | PDF p. 11 |
 | Lengths | `5–20 min`, `MIX 1:1`. | PDF p. 11 |
 | Ultra Blonde | Up to 4 levels, `45–60 min`, `MIX 1:2 (40 Vol.)`. | PDF p. 11 |
-| White hair 0–40% | Target shade `1/4`; the natural-base cell is blank in the supplied chart. | PDF p. 11 |
+| White hair 0–40% | Natural-base cell is blank; target-shade tube is labelled `1/4`. The tube graphic appears filled, creating a conflict between label, visual fill, and row arithmetic. | PDF p. 11 |
 | White hair 40–70% | Natural base `1/4`; target shade `3/4`. | PDF p. 11 |
 | White hair 70–100% | Natural base `1/2`; target shade `1/2`. | PDF p. 11 |
-| Corrector percentage scale | Printed shade indices 1–6 map to `1%, 2%, 4%, 6%, 8%, 10%`; the catalog says calculate the percentage on the total mixture. | PDF p. 11 |
-| Intensifier totals | Depth 10–8: `4 g`; depth 7–4: `8 g`; separate depth 5 row: `12 g`. | PDF p. 11 |
+| Corrector percentage scale | Separate `NEUTRALISE` box: printed shade indices 1–6 map to `1%, 2%, 4%, 6%, 8%, 10%`; percentage is calculated on the total mixture. The six named product swatches are listed separately on p. 10 without numeric pairing. | PDF pp. 10–11 |
+| Intensifier totals | Separate `INTENSIFY` box: depth 10–8: `4 g`; depth 7–4: `8 g`; separate depth 5 row: `12 g`. The depth-5 precedence over the overlapping 7–4 range is an interpretation, not explicit wording. | PDF p. 11 |
 | Oxi-Cream selector | 9 natural-level rows × 9 desired-lift columns = 81 cells. | PDF p. 12 |
-| Selector legend | `R`: re-pigment before applying color; `S`: use highlift; `D`: pre-lighten with bleach. | PDF p. 12 |
+| Selector legend | `R`: re-pigment before applying color; `S`: use highlift; `D`: pre-lighten with bleach. Printed `3–6% / 10–20 Vol` cells remain ranges; the catalog does not specify how to choose an endpoint. | PDF p. 12 |
 
 ### Oxidant units — do not conflate them
 
@@ -32,19 +32,34 @@ The 9×9 selector transcription currently contains 45 oxidant cells and 36 lette
 
 `Vol` and `%` are preserved as separate printed units. Never relabel `40 Vol` as `40%`, or infer an unprinted selector cell from the Ultra Blonde instruction.
 
+
+### Supplemental proof artifact review
+
+The user supplied `Elgon_PROOF_for_GPT.pdf`, SHA-256 `54d2da9a2838fd911b9b6b7f15181c81267139560aeca988188b88bf2e064b74`. It contains crops and transcriptions attributed to the official 12-page catalog. Treat it as a supporting review artifact, not as a separate manufacturer publication. The underlying catalog remains the primary source.
+
+The proof supports these distinctions:
+
+- **White-hair 0–40%:** literal observation is Natural Base blank and Target Shade labelled `1/4`; the tube graphic appears filled. The proposed Natural `0` / Target `1` completion is `INFERRED_NOT_QUOTED`, not a factory quote. Keep the formula component blocked; do not silently replace the printed `1/4` or activate the inference.
+- **Neutralise vs Intensify:** the page shows two separately labelled boxes with different units and purposes. The neutralisation scale is percentage-based; the intensification table is gram-based. Depth 5 has a separate printed `12 g` row, but because it overlaps the printed `7–4` range, the “specific row overrides range” precedence remains an inference and is non-executable pending Elgon clarification.
+- **Undertone:** each natural-depth row visibly pairs an Undertone dot with a Neutralising Tone dot. Approximate colour descriptions may be stored as visual observations only; they are not calibrated colour values or named Corrector product mappings.
+- **Corrector indices:** indices 1–6 map to the printed percentage amounts. The named Corrector products on page 10 are not numbered; do not invent an index-to-product mapping.
+- **Oxi-Cream:** R/S/D are defined in the printed legend. Preserve `3–6% / 10–20 Vol` as a range; do not choose an endpoint using hair strength, porosity, or an unprinted criterion.
+- **Recolour interval:** R means re-pigmentation before applying colour, not an interval between services. The supplied 12-page catalog states no day/week interval; record `NOT_SPECIFIED_IN_THIS_CATALOG`, not a universal claim that no separate Elgon protocol exists.
+
+
 ## 2. Gaps closed as explicit source-bounded UNKNOWN/BLOCKED
 
 These are not missing numbers to be guessed. The catalog does not provide enough information to determine them.
 
 | Gap | Current disposition | Exact unblock evidence |
 |---|---|---|
-| Natural-base fraction for 0–40% white hair | `UNKNOWN / BLOCKED`; preserve the blank cell and target fraction 1/4 as separate observations. | An applicable Elgon manufacturer clarification or revised Moda&Styling chart showing the missing cell. |
-| Intensifier at depth 5 | `CONFLICTED / BLOCKED`: depth 5 lies inside the printed 7–4 range (8 g) and also has a separate 12 g row. Do not select either value for depth 5. | Elgon clarification identifying the intended range boundaries and amount. |
-| Undertone coloured-dot matrix | `UNKNOWN / BLOCKED`; dots are not textual colour names or calibrated colour values. | Manufacturer legend or calibrated source that explicitly maps each dot to a tone. |
-| Corrector numeric index to named product swatch | Keep the 1–6 percentage scale and six printed swatch labels separate; their exact pairing is not established by this transcription. | Clear manufacturer chart/label pairing or Elgon clarification. |
-| Human review of Oxi-Cream 81 cells | The technical-chart JSON and assistant comparison test contain a working transcription, but the review manifest still has 81 `NOT_TRANSCRIBED` and 81 `NOT_REVIEWED` cells. This is not an authenticated independent review. | Qualified independent reviewer, authenticated identity, cell-by-cell review events, and exact artifact/page evidence. |
+| Natural-base fraction for 0–40% white hair | Literal transcription remains blank + target label `1/4`. Candidate completion Natural `0` / Target `1` is `INFERRED_NOT_QUOTED`; formula use remains `UNKNOWN / BLOCKED`. | An applicable Elgon manufacturer clarification or revised Moda&Styling chart showing the intended row. |
+| Intensifier at depth 5 | The separate 12 g row is directly printed, but the precedence over the overlapping 7–4 (8 g) range is `INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT`. Preserve both observations; execution remains `BLOCKED`. | Elgon clarification identifying the intended range boundaries and precedence. |
+| Undertone coloured-dot matrix | Same-row Undertone/Neutralising dot pairing is visually confirmed. Approximate dot colour descriptions are `VISUAL_OBSERVATION_ONLY`; calibrated colour values and named-product mapping remain `UNKNOWN / BLOCKED`. | Manufacturer legend or calibrated source mapping dots to exact tones/products. |
+| Corrector numeric index to named product swatch | The 1–6 index maps to percentage amount; the six product names are unnumbered on p. 10. No index-to-product mapping is present in this catalog. Keep type and amount separate. | A manufacturer chart/label explicitly pairing a numeric index with a named product, if such a mapping exists. |
+| Human review of Oxi-Cream 81 cells | The technical-chart JSON contains a working transcription, but the review manifest still has 81 `NOT_TRANSCRIBED` and 81 `NOT_REVIEWED` cells. This is not an authenticated independent review. | Qualified independent reviewer, authenticated identity, cell-by-cell review events, and exact artifact/page evidence. |
 | Current revision and Jordan applicability | Source revision remains unknown and the PDF identifies an Italian source. The project-owner attestation is not manufacturer confirmation. | Current Jordan-market package/technical document or manufacturer evidence tying this exact product and chart revision to Jordan. |
-| Recolour interval / AWR-061 | No Moda&Styling recolour interval is supplied in this catalog. Return `UNKNOWN / BLOCKED`; do not invent days. | Exact applicable Elgon Moda&Styling protocol with a reproducible source locator. |
+| Recolour interval / AWR-061 | `NOT_SPECIFIED_IN_THIS_CATALOG`; R is a pre-colour re-pigmentation marker, not a day/week interval. Return `UNKNOWN / BLOCKED`; do not invent days or claim no separate protocol exists. | Exact applicable Elgon Moda&Styling interval protocol with a reproducible source locator. |
 
 ## 3. Out-of-scope evidence
 
@@ -64,4 +79,4 @@ This record closes the *classification of knowledge gaps*, not the missing manuf
 
 ## 5. Acceptance checks
 
-The regression test `tests/catalog/moda-styling-knowledge-closure.test.ts` locks the catalog counts, source-located protocol facts, selector matrix counts, unit separation, and non-executable state. It does not claim human transcription review, current revision, Jordan manufacturer applicability, or formula approval.
+The regression test `tests/catalog/moda-styling-knowledge-closure.test.ts` locks catalog counts, the literal-versus-inferred white-hair distinction, the separate Correctors tables, row-local visual undertone observations, percentage/product-name separation, selector spot checks and ranges, unit separation, interval absence status, and non-executable state. It does not claim human transcription review, current revision, Jordan manufacturer applicability, or formula approval.
