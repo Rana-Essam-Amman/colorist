@@ -133,6 +133,36 @@ describe("Elgon evidence registry contract", () => {
   });
 
 
+
+  it("preserves the Sales Tools gray-coverage table separately from the chart's different bands", () => {
+    const claim = initialRegistry.claims.find((item) =>
+      item.claimId === "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE"
+    );
+    const conflict = initialRegistry.conflicts.find((item) =>
+      item.conflictId === "CNF-MODA-GREY-BASE-001"
+    );
+    expect(claim).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        bands: [
+          { grayPercent: "Up to 30%", naturalSeriesCell: "==", desiredTone: "50 ml" },
+          { grayPercent: "From 31 to 60%", naturalSeries: "15 ml", desiredTone: "30 ml" },
+          { grayPercent: "From 61 to 100%", naturalSeries: "25 ml", desiredTone: "25 ml" }
+        ]
+      },
+      scope: { market: null },
+      verification: {
+        freshnessStatus: "unknown",
+        marketStatus: "not_established",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    expect(conflict?.status).toBe("unresolved");
+    expect(conflict?.claimIds).toContain("CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE");
+    expect(conflict?.resolutionSourceIds).toEqual([]);
+  });
+
+
   it("keeps the multilingual official chart separate from the Italian source copy", () => {
     const source = initialRegistry.sources.find((item) =>
       item.sourceId === "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
