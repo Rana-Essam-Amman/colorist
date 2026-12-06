@@ -315,11 +315,12 @@
   "additionalVariantLabels": [
     {
       "printedLabel": "0.0",
-      "mappedProductName": "UNKNOWN",
-      "relationshipToNeutral": "unresolved",
+      "mappedProductName": "Neutral",
+      "relationshipToNeutral": "confirmed_by_linked_chart",
       "sourceLocator": "Official English product page, first displayed product variant label",
       "verificationStatus": "page_label_observed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "linkedChartSourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF"
     }
   ],
   "governance": {
