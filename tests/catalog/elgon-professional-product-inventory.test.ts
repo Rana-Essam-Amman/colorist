@@ -181,4 +181,30 @@ describe("Elgon professional product directory inventory", () => {
     });
   });
 
+  it("registers I | LIGHT as a separate direct-color line without inventing shade codes", () => {
+    const line = inventory.additionalOfficialColorLines.find((item) => item.lineId === "ELGON-DIRECT-I-LIGHT");
+    expect(line).toMatchObject({
+      name: "I | LIGHT",
+      category: "direct_color",
+      declaredShadeCount: 16,
+      shadeBreakdown: { colorfulShades: 13, filters: 3 },
+      shadeEnumerationStatus: "count_only",
+      enumeratedCodeCount: 0,
+      marketApplicability: [],
+      revisionStatus: "unknown",
+      professionalReviewStatus: "not_reviewed",
+      executionStatus: "not_executable"
+    });
+    const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-I-LIGHT-EN-PAGE");
+    expect(source).toMatchObject({
+      sourceType: "manufacturer_product_page",
+      authorityClass: "manufacturer_primary",
+      verificationStatus: "content_verified",
+      marketApplicability: [],
+      revisionStatus: "unknown"
+    });
+    expect(registry.claims.filter((claim) => claim.scope.productLine === "I | LIGHT")).toHaveLength(5);
+    expect(registry.claims.filter((claim) => claim.scope.productLine === "I | LIGHT").every((claim) => claim.executionStatus === "not_executable")).toBe(true);
+  });
+
 });
