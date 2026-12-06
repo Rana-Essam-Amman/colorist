@@ -15,7 +15,10 @@
       "source": {
         "name": "Elgon Canada Manual",
         "section": "COVERING GREY",
-        "provenance": "USER_SUPPLIED_SOURCE_EXCERPT"
+        "provenance": "USER_SUPPLIED_SOURCE_EXCERPT",
+        "artifactStatus": "NOT_ATTACHED_IN_REPOSITORY",
+        "artifactSha256": null,
+        "authenticationStatus": "USER_SUPPLIED_EXCERPT_NOT_INDEPENDENTLY_AUTHENTICATED"
       },
       "unit": "ml",
       "rows": [
@@ -136,7 +139,10 @@
         "S": "Use highlift",
         "D": "Pre-lighten with bleach"
       },
-      "reviewStatus": "DOCUMENTED_SECOND_REVIEW_COMPLETE"
+      "reviewStatus": "DOCUMENTED_SECOND_REVIEW_COMPLETE",
+      "reviewClassification": "AI_SECOND_PASS_NOT_AUTHENTICATED_HUMAN_REVIEW",
+      "humanIndependentReviewStatus": "NOT_REVIEWED",
+      "cellLevelTranscriptionStatus": "NOT_TRANSCRIBED"
     },
     {
       "id": "CATALOG_VERSION",
@@ -148,7 +154,10 @@
       "catalogShadeCount": 87,
       "currentShadeCountClaimed": 102,
       "publisherRevision": "UNKNOWN",
-      "presentationRule": "Do not present the 87-shade catalog as the current edition."
+      "presentationRule": "Do not present the 87-shade catalog as the current edition.",
+      "repositoryTranscribedShadeEntryCount": 95,
+      "repositoryTranscribedAuxiliaryLabelCount": 6,
+      "scopeNote": "The 87-shade count is owner-supplied comparison information and is not the 95 shade entries transcribed from the 12-page catalog currently stored in this repository. The claimed 102-shade count has no attached artifact or revision lineage here. Do not reconcile 87, 95, and 102 or present any as the current manufacturer edition without exact source identity."
     }
   ]
 }
