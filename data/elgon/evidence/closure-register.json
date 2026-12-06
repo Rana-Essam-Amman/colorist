@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "1.0.0",
+  "registerPurpose": "Close evidence uncertainty operationally without pretending the underlying fact is known.",
+  "policy": {
+    "allowedDispositions": [
+      "bounded_unknown",
+      "resolved_with_evidence"
+    ],
+    "defaultDisposition": "bounded_unknown",
+    "unresolvedConflictRule": "A conflict may be administratively closed only as bounded_unknown. Its source conflict status remains unresolved until admissible manufacturer evidence resolves it.",
+    "failClosedRule": "Every bounded_unknown item blocks only its affected technical/catalog capability. No inference, default, averaging, majority vote, or AI completion is permitted.",
+    "reopenRule": "Reopen only when the exact required evidence is attached, source identity/scope is verified, and the relevant independent review is recorded.",
+    "executionInvariant": {
+      "approvedForFormulaExecution": false,
+      "formulaGenerationAllowed": false,
+      "chemicalExecutionAllowed": false,
+      "aiChemicalPredictionAllowed": false,
+      "manufacturerRuleMutationAllowed": false
+    }
+  },
+  "items": [
+    {
+      "id": "CNF-MODA-COUNT-001",
+      "kind": "source_conflict",
+      "conflictId": "CNF-MODA-COUNT-001",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-evidence-review",
+      "affectedClaimIds": [
+        "CLM-MODA-101-NUANCES",
+        "CLM-MODA-101-PRINTED-LABELS",
+        "CLM-MODA-86-NUANCES-SALES-TOOLS",
+        "CLM-MODA-EN-101-SHADES",
+        "CLM-MODA-LOW-PDF-101-LABELS",
+        "CLM-MODA-PRINTED-LABEL-RECONCILIATION"
+      ],
+      "blockingEffect": "Do not assert that the manufacturer's 86 nuances and 101 shades describe the same revision or count basis. Keep 95 shade entries and six auxiliary labels as a structural transcription only.",
+      "requiredEvidence": [
+        "Manufacturer-controlled revision-specific catalogues for both count statements, or written Elgon clarification defining count basis and revision lineage."
+      ],
+      "reopenWhen": "A primary Elgon source explicitly reconciles both counts for the same product scope and revision."
+    },
+    {
+      "id": "CNF-MODA-INTENSIFIER-DEPTH-005",
+      "kind": "source_conflict",
+      "conflictId": "CNF-MODA-INTENSIFIER-DEPTH-005",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-evidence-review",
+      "affectedClaimIds": [
+        "CLM-MODA-INTENSIFIER-RANGE-7-4",
+        "CLM-MODA-INTENSIFIER-DEPTH-5"
+      ],
+      "blockingEffect": "Both intensifier quantity observations remain research candidates; no intensifier quantity or depth mapping may enter a formula.",
+      "requiredEvidence": [
+        "A legible, controlled Elgon technical chart or written clarification explicitly resolving the overlapping depth range and its applicable conditions."
+      ],
+      "reopenWhen": "The exact manufacturer source and locator resolve the overlap without inference."
+    },
+    {
+      "id": "CNF-MODA-GREY-BASE-001",
+      "kind": "source_conflict",
+      "conflictId": "CNF-MODA-GREY-BASE-001",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-evidence-review",
+      "affectedClaimIds": [
+        "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
+        "CLM-MODA-GREY-40-70",
+        "CLM-MODA-GREY-70-100",
+        "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE"
+      ],
+      "blockingEffect": "No grey-coverage base proportion, coverage guarantee, or cross-document table reconciliation may be derived.",
+      "requiredEvidence": [
+        "Applicable Elgon technical instructions identifying product, market, hair conditions, grey bands, and exact base requirements; the missing 0–40% value must be explicitly stated if applicable."
+      ],
+      "reopenWhen": "Manufacturer evidence defines equivalent conditions and resolves every disputed band."
+    },
+    {
+      "id": "CNF-GET-COLOR-PPD-001",
+      "kind": "source_conflict",
+      "conflictId": "CNF-GET-COLOR-PPD-001",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-safety-evidence",
+      "affectedClaimIds": [
+        "CLM-GET-COLOR-PPD-FREE-MARKETING",
+        "CLM-GET-COLOR-PPD-INCI",
+        "CLM-GET-COLOR-CHART-PPD-FREE"
+      ],
+      "blockingEffect": "PPD-free status is unknown; do not label this product PPD-free or use marketing language to override the INCI observation.",
+      "requiredEvidence": [
+        "Exact current package/INCI for the intended SKU and market, plus written Elgon clarification addressing the discrepancy."
+      ],
+      "reopenWhen": "Package identity and manufacturer clarification are both authenticated and agree for the exact SKU/market."
+    },
+    {
+      "id": "CNF-10MIN-PPD-001",
+      "kind": "source_conflict",
+      "conflictId": "CNF-10MIN-PPD-001",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-safety-evidence",
+      "affectedClaimIds": [
+        "CLM-10MIN-PPD-FREE-MARKETING",
+        "CLM-10MIN-PPD-INCI"
+      ],
+      "blockingEffect": "PPD-free status is unknown; do not label 10 MIN PPD-free or infer safety from the product-page badge.",
+      "requiredEvidence": [
+        "Exact current package/INCI for the intended SKU and market, plus written Elgon clarification addressing the discrepancy."
+      ],
+      "reopenWhen": "Package identity and manufacturer clarification are both authenticated and agree for the exact SKU/market."
+    },
+    {
+      "id": "CNF-10MIN-CHART-7-28-7-82",
+      "kind": "source_conflict",
+      "conflictId": "CNF-10MIN-CHART-7-28-7-82",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-catalog-evidence",
+      "affectedClaimIds": [
+        "CLM-10MIN-CHART-WHEEL-7-28",
+        "CLM-10MIN-CHART-BEIGE-7-82",
+        "CLM-10MIN-PAGE-VARIANT-7-82"
+      ],
+      "blockingEffect": "Preserve 7.28 and 7.82 as distinct observations. Do not normalize, alias, add an inferred shade, or use the conflict to select a formula.",
+      "requiredEvidence": [
+        "Manufacturer-controlled correction/revision or written Elgon clarification that identifies the intended code and explains the relationship among the chart locations and page variant."
+      ],
+      "reopenWhen": "A source with established revision lineage resolves the chart/page relationship."
+    },
+    {
+      "id": "BLK-DOLCE-CHART-IDENTITY",
+      "kind": "source_identity_gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-source-curation",
+      "affectedClaimIds": [],
+      "blockingEffect": "The separate official Dolce sales tools are now registered, but the linked Dolce color-chart PDF remains unverified. The English product-page chart link resolves to a Moda&Styling PDF; the Italian page exposes a Dolce-named PDF URL whose bytes were not retrievable in this review. Do not treat either sales tool or the Moda&Styling PDF as the missing Dolce chart.",
+      "requiredEvidence": [
+        "Acquire the exact Italian product-page linked Dolce chart PDF bytes; verify title, publisher, product line, page count, revision, URL/link relationship, and SHA-256.",
+        "Compare the acquired chart against the already registered official English and Italian Dolce sales tools without assuming they are the same document or revision."
+      ],
+      "reopenWhen": "The exact linked Dolce chart artifact is accessible, its identity is independently verified, and its relationship to both sales tools is recorded.",
+      "observedEvidence": [
+        "The official English product page's COLOR CHART download link resolves to the 12-page Moda&Styling PDF, not a Dolce chart: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554",
+        "The official Italian product page exposes a separate Dolce-named chart URL, but the linked PDF could not be retrieved in this review: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Get_The_Color_DOLCE_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1674033483",
+        "Separate official English and Italian Dolce sales-tool PDFs are accessible and identify themselves as DISCO DI VENDITA; they are sales tools and must not be relabelled as the linked color-chart artifact."
+      ]
+    },
+    {
+      "id": "BLK-GET-COLOR-AMBIGUOUS-102",
+      "kind": "transcription_gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-catalog-evidence",
+      "affectedClaimIds": [
+        "CLM-GET-COLOR-CHART-LABEL-EXTRACTION"
+      ],
+      "blockingEffect": "Keep the final token as unresolved `102`; do not reinterpret it as 10.2 or any other shade code.",
+      "requiredEvidence": [
+        "Legible original final-page chart image/PDF at sufficient resolution or an official manufacturer source listing the exact shade code."
+      ],
+      "reopenWhen": "The printed token can be read directly and independently checked against the exact artifact."
+    },
+    {
+      "id": "BLK-OXICREAM-81-CELLS",
+      "kind": "independent-transcription-review",
+      "disposition": "bounded_unknown",
+      "ownerRole": "independent-qualified-reviewer",
+      "affectedClaimIds": [],
+      "blockingEffect": "The 81-cell selector remains a machine-assisted transcription aid, not an approved human-verified selector; no unsupported selector cell may be used for technical selection.",
+      "requiredEvidence": [
+        "An authenticated independent reviewer checks all 81 cells against the immutable source PDF, records reviewer identity/qualification, date, exact artifact SHA, cell-level findings, and corrections."
+      ],
+      "reopenWhen": "All 81 cells have a complete independent review event tied to the exact source digest."
+    },
+    {
+      "id": "BLK-INDEPENDENT-TECHNICAL-REVIEW",
+      "kind": "professional-review-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "independent-qualified-reviewer",
+      "affectedClaimIds": [],
+      "blockingEffect": "Source transcription and tests do not constitute professional approval. Every technical claim requiring review remains non-executable.",
+      "requiredEvidence": [
+        "Authenticated independent professional review records scoped by product line, market, claim IDs, source revisions, reviewer qualification, date, decision, and rationale."
+      ],
+      "reopenWhen": "Each in-scope technical claim has a valid independent review record; no self-generated or fabricated review events."
+    },
+    {
+      "id": "BLK-DUAL-SOURCE-CHEMICAL-VERIFICATION",
+      "kind": "scientific-evidence-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "scientific-evidence-review",
+      "affectedClaimIds": [],
+      "blockingEffect": "A manufacturer transcription alone cannot satisfy Skill 27. Chemical/technical rules remain UNKNOWN/BLOCKED until exact claim-scoped scientific corroboration and manufacturer evidence both pass.",
+      "requiredEvidence": [
+        "For each independently testable chemical claim, a relevant scientific primary/review/regulatory source with exact locator and limitations, paired with applicable Elgon evidence; generic science must not be used to validate product-specific ratios/times."
+      ],
+      "reopenWhen": "Both evidence legs independently support the same scoped proposition and no material conflict remains."
+    },
+    {
+      "id": "BLK-JORDAN-MARKET-APPLICABILITY",
+      "kind": "market-scope-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-market-evidence",
+      "affectedClaimIds": [],
+      "blockingEffect": "Global/English/Italian page presence does not establish Jordan-market availability, SKU identity, formulation, or technical instructions. Jordan execution remains blocked.",
+      "requiredEvidence": [
+        "Exact Elgon/Pidielle manufacturer evidence for Jordan market, or authenticated current Jordan-market package/label plus manufacturer confirmation of SKU and applicable instructions."
+      ],
+      "reopenWhen": "Manufacturer-primary evidence establishes the exact SKU/product revision and technical scope applicable to Jordan."
+    },
+    {
+      "id": "BLK-SOURCE-REVISION-LINEAGE",
+      "kind": "source-provenance-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-source-curation",
+      "affectedClaimIds": [],
+      "blockingEffect": "Where revision/effective date is absent, source freshness and supersession remain unknown; do not claim currentness or silently combine chart editions.",
+      "requiredEvidence": [
+        "Immutable source artifact bytes and SHA-256, canonical official URL, retrieval timestamp, title, page count, language, market, revision/effective date, and explicit supersession lineage where claimed."
+      ],
+      "reopenWhen": "Every source used for a current technical decision has exact artifact identity and applicable revision lineage."
+    },
+    {
+      "id": "BLK-10MIN-CHART-ARTIFACT-DIGEST",
+      "kind": "source-provenance-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-source-curation",
+      "affectedClaimIds": [
+        "CLM-10MIN-CHART-DEVELOPER-20VOL",
+        "CLM-10MIN-CHART-PROCESSING-10MIN",
+        "CLM-10MIN-CHART-NEUTRAL-REFRESH",
+        "CLM-10MIN-CHART-GREY-0-40",
+        "CLM-10MIN-CHART-GREY-40-70",
+        "CLM-10MIN-CHART-GREY-70-100",
+        "CLM-10MIN-CHART-WHEEL-7-28",
+        "CLM-10MIN-CHART-BEIGE-7-82"
+      ],
+      "blockingEffect": "The chart remains source-transcribed but its exact PDF bytes/digest are unavailable; artifact identity and revision cannot be independently reproduced.",
+      "requiredEvidence": [
+        "Acquire the exact PDF linked from the official 10 MIN page, preserve immutable bytes, compute SHA-256, verify page count and chart title/revision, and re-check all page locators against that digest."
+      ],
+      "reopenWhen": "The exact official chart PDF is preserved and all claims are tied to its verified digest."
+    },
+    {
+      "id": "BLK-AWR-061-RECOLOR-INTERVAL",
+      "kind": "technical-rule-absence",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-technical-evidence",
+      "affectedClaimIds": [],
+      "blockingEffect": "If the last-color date is absent or the official Elgon interval is not present for the exact product/market, return BLOCKED/UNKNOWN. Never substitute 7, 14, or 21 days.",
+      "requiredEvidence": [
+        "Applicable official Elgon instruction specifying the recolor interval and its exact product, market, hair condition, and triggering event."
+      ],
+      "reopenWhen": "The exact applicable manufacturer interval is sourced and independently reviewed."
+    },
+    {
+      "id": "BLK-I-LIGHT-CATALOG-DETAIL",
+      "kind": "catalog-completeness-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-catalog-evidence",
+      "affectedClaimIds": [],
+      "blockingEffect": "The page-level 16 shade/filter observations do not constitute a complete code-level chart or technical mapping; do not infer missing shade codes or use the line as a formula catalog.",
+      "requiredEvidence": [
+        "Official Elgon I | LIGHT technical chart/catalogue with exact shade codes, names, product identity, market, and revision, if one is published."
+      ],
+      "reopenWhen": "The manufacturer publishes an accessible code-level source or explicitly confirms no such chart exists for the applicable scope."
+    },
+    {
+      "id": "BLK-PRODUCT-PORTAL-COMPLETENESS",
+      "kind": "catalog-completeness-gap",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-catalog-evidence",
+      "affectedClaimIds": [],
+      "blockingEffect": "The product-page directory snapshot and currently registered product lines do not prove a complete global Elgon technical-product inventory.",
+      "requiredEvidence": [
+        "A dated official Elgon professional-portal category/product export or reproducible enumeration of every current technical product page and linked official technical document, with inaccessible entries recorded."
+      ],
+      "reopenWhen": "The official portal inventory is fully enumerated for a stated market and retrieval date; completeness is scoped, never claimed globally without evidence."
+    }
+  ]
+}
