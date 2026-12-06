@@ -60,8 +60,9 @@ describe("Elgon 10 MIN page-level shade inventory", () => {
     expect(inventory.additionalVariantLabels).toEqual([
       expect.objectContaining({
         printedLabel: "0.0",
-        mappedProductName: "UNKNOWN",
-        relationshipToNeutral: "unresolved"
+        mappedProductName: "Neutral",
+        relationshipToNeutral: "confirmed_by_linked_chart",
+        linkedChartSourceId: "SRC-ELGON-10MIN-COLOR-CHART-PDF"
       })
     ]);
   });

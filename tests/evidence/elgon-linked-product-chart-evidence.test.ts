@@ -45,9 +45,10 @@ describe("Elgon linked official color-chart evidence", () => {
   it("keeps chart PDFs linked to the exact official product page and preserves unknown revision and market", () => {
     const chartSources = registry.sources.filter((source) =>
       source.sourceId.endsWith("-COLOR-CHART-PDF") ||
-      source.sourceId === "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      source.sourceId === "SRC-ELGON-10MIN-COLOR-CHART-PDF" ||
+      source.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF"
     );
-    expect(chartSources).toHaveLength(4);
+    expect(chartSources).toHaveLength(5);
     expect(chartSources.every((source) =>
       source.sourceType === "manufacturer_document" &&
       source.authorityClass === "manufacturer_primary" &&
@@ -76,6 +77,8 @@ describe("Elgon linked official color-chart evidence", () => {
     const dolce = inventory.products.find((product) => product.productId === "ELGON-PRO-GET-THE-COLOR-DOLCE");
     expect(source?.productLine).toBe("Moda&Styling");
     expect(source?.linkedFromSourceId).toBe("SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE");
-    expect(dolce?.technicalChartStatus).toBe("wrong_product_chart_link");
+    expect(dolce?.technicalChartStatus).toBe("locale_specific_chart_links_conflict");
+    expect(dolce?.evidenceSourceIds).toContain("SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE");
+    expect(dolce?.evidenceSourceIds).toContain("SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF");
   });
 });

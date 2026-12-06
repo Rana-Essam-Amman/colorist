@@ -46,7 +46,7 @@ The official English product page declares **36 shades + Neutral** and displays 
 - `10.1`
 - `10.3`
 
-The page also exposes an additional displayed variant label `0.0`. The captured page text does not explicitly map that label to the named Neutral variant, so the inventory preserves the label while leaving its product-name relationship unresolved.
+The page also exposes an additional displayed variant label `0.0`. The captured page text alone did not explicitly map that label to the named Neutral variant. The linked official 2025 chart now places the `0.0` swatch directly under `NEUTRO / NEUTRAL`, so the cross-source relationship is recorded as `confirmed_by_linked_chart`. This resolves the label-to-name relationship only; it does not establish technical execution or market applicability.
 
 ## Boundaries
 
@@ -62,5 +62,5 @@ The page also exposes an additional displayed variant label `0.0`. The captured 
 1. Compare the page-level labels against the original linked technical chart, page by page.
 2. Record an immutable PDF digest and exact chart revision if the bytes can be obtained.
 3. Independently review every transcribed label against the original rendered artifact.
-4. Resolve the `0.0` / Neutral mapping only if the manufacturer source explicitly connects them.
+4. Preserve the `0.0` / Neutral mapping as a source-linked catalog identity; do not infer any technical use beyond the linked chart's printed Neutral section.
 5. Keep all technical instructions and execution states blocked until their own evidence and professional-review gates pass.

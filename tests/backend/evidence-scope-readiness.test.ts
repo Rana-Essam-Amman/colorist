@@ -65,7 +65,7 @@ describe("tenant evidence scope readiness", () => {
     expect(result.evaluatedClaimCount).toBe(0);
     expect(result.verifiedClaimCount).toBe(0);
     expect(result.blockedClaimCount).toBe(0);
-    expect(result.unestablishedMarketClaimCount).toBe(24);
+    expect(result.unestablishedMarketClaimCount).toBe(26);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
     expect(connect).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("tenant evidence scope readiness", () => {
     expect(result.evaluatedClaimCount).toBe(0);
     expect(result.verifiedClaimCount).toBe(0);
     expect(result.blockedClaimCount).toBe(0);
-    expect(result.unestablishedMarketClaimCount).toBe(24);
+    expect(result.unestablishedMarketClaimCount).toBe(26);
     expect(result.formulaGenerationAllowed).toBe(false);
     expect(result.chemicalExecutionAllowed).toBe(false);
     expect(connect).not.toHaveBeenCalled();
