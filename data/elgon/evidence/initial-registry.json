@@ -5320,6 +5320,52 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Preserve as the swatch-family label. Do not treat it as proof that the page-3 7.28 graphic is a typo or alias."
+    },
+    {
+      "claimId": "CLM-10MIN-PAGE-VARIANT-7-82",
+      "topic": "catalog_identity",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official 10 MIN product page's selectable product-variant list includes shade code 7.82.",
+      "reportedValue": {
+        "selectableShadeCode": "7.82"
+      },
+      "unit": "selectable product variant",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [
+          "7.82"
+        ],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "Product variants",
+          "locatorDescription": "Official product page's selectable variant list includes 7.82",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This corroborates 7.82 as a page-listed selectable variant. It does not explain or correct the separate 7.28 colour-wheel label; the conflict remains unresolved."
     }
   ],
   "conflicts": [
@@ -5397,7 +5443,8 @@
       "topic": "The 10 MIN 2025 chart prints 7.28 in the page-3 colour wheel but 7.82 in the page-2 Beige swatch family. The relationship between these labels is not established; neither may be normalized or treated as an additional shade.",
       "claimIds": [
         "CLM-10MIN-CHART-WHEEL-7-28",
-        "CLM-10MIN-CHART-BEIGE-7-82"
+        "CLM-10MIN-CHART-BEIGE-7-82",
+        "CLM-10MIN-PAGE-VARIANT-7-82"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
