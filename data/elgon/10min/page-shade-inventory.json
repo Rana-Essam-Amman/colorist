@@ -315,11 +315,12 @@
   "additionalVariantLabels": [
     {
       "printedLabel": "0.0",
-      "mappedProductName": "UNKNOWN",
-      "relationshipToNeutral": "unresolved",
+      "mappedProductName": "Neutral",
+      "relationshipToNeutral": "confirmed_by_linked_chart",
       "sourceLocator": "Official English product page, first displayed product variant label",
       "verificationStatus": "page_label_observed",
-      "executionStatus": "not_executable"
+      "executionStatus": "not_executable",
+      "linkedChartSourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF"
     }
   ],
   "governance": {
@@ -332,7 +333,7 @@
     "notes": [
       "This is a product-page label inventory, not a transcription of the linked four-page technical chart.",
       "The 36 shade codes are kept separate from the additional named Neutral variant.",
-      "The observed 0.0 variant label is not mapped to Neutral because the captured source text does not explicitly establish that equivalence.",
+      "The linked official 2025 chart places 0.0 under NEUTRO / NEUTRAL, establishing the catalog identity as Neutral; this does not authorize technical execution.",
       "No family names, product numbers, developer rules, ratios, timings, or shade chemistry are inferred."
     ]
   }
