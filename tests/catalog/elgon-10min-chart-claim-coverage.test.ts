@@ -25,7 +25,7 @@ describe("10 MIN chart claim coverage", () => {
       const item = claim(id);
       expect(item.supportingSourceIds).toEqual(["SRC-ELGON-10MIN-COLOR-CHART-PDF"]);
       expect(item.sourceLocators).toHaveLength(1);
-      expect(sourceIds.has(item.sourceLocators[0].sourceId)).toBe(true);
+      expect(sourceIds.has(item.sourceLocators[0]?.sourceId ?? "")).toBe(true);
       expect(item.executionStatus).toBe("not_executable");
       expect(item.scope.market).toBeNull();
       expect(item.verification).toMatchObject({
