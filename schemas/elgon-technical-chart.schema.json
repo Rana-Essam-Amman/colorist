@@ -18,7 +18,10 @@
     "correctors",
     "undertoneNeutralisingMatrix",
     "oxiCreamSelector",
-    "reviewRequirements"
+    "reviewRequirements",
+    "marketApplicability",
+    "evidenceSupplement",
+    "recolourInterval"
   ],
   "properties": {
     "schemaVersion": {
@@ -334,7 +337,7 @@
           }
         },
         "numericNeutralisationMappingStatus": {
-          "const": "unresolved"
+          "const": "NOT_PRESENT_IN_THIS_CATALOG"
         }
       }
     },
