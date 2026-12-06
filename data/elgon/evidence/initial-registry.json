@@ -3903,6 +3903,732 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "The chart PDF's text extraction produces the token 102 on page 11. Visual inspection of that PDF page was unavailable, so no decimal point is inserted and the token is not classified as a shade code. Original PDF bytes were not persisted; artifact SHA remains null."
+    },
+    {
+      "claimId": "CLM-MODA-PRINTED-LABEL-RECONCILIATION",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The supplied official-linked 12-page Moda&Styling chart contains 101 printed labels: 95 shade entries and six auxiliary corrector products. This structurally reconciles the PDF labels but does not establish whether the manufacturer's '101 nuances' page wording includes the six auxiliary correctors.",
+      "reportedValue": {
+        "printedLabelCount": 101,
+        "shadeEntryCount": 95,
+        "auxiliaryColorProductCount": 6,
+        "auxiliaryLabels": [
+          "0/0",
+          "BLUE",
+          "ANTI-RED",
+          "ORANGE",
+          "RED",
+          "VIOLET"
+        ],
+        "entries": [
+          {
+            "code": "1",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "3",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "4",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "5",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "6",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "7",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "8",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "9",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "10",
+            "entryType": "shade",
+            "family": "Naturals",
+            "sourceLocator": "PDF page 2, swatch label"
+          },
+          {
+            "code": "5/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "6/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "7/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "8/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "9/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "10/00",
+            "entryType": "shade",
+            "family": "Intense Naturals",
+            "sourceLocator": "PDF page 2–3, swatch label"
+          },
+          {
+            "code": "5/1",
+            "entryType": "shade",
+            "family": "Ash",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "6/1",
+            "entryType": "shade",
+            "family": "Ash",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "7/1",
+            "entryType": "shade",
+            "family": "Ash",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "8/1",
+            "entryType": "shade",
+            "family": "Ash",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "9/1",
+            "entryType": "shade",
+            "family": "Ash",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "8/17",
+            "entryType": "shade",
+            "family": "Ash Pearl",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "9/17",
+            "entryType": "shade",
+            "family": "Ash Pearl",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "10/17",
+            "entryType": "shade",
+            "family": "Ash Pearl",
+            "sourceLocator": "PDF page 3, swatch label"
+          },
+          {
+            "code": "1/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "5/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "6/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "7/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "8/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "9/11",
+            "entryType": "shade",
+            "family": "Intense Gray",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "5/9",
+            "entryType": "shade",
+            "family": "Olive",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "6/9",
+            "entryType": "shade",
+            "family": "Olive",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "7/9",
+            "entryType": "shade",
+            "family": "Olive",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "8/9",
+            "entryType": "shade",
+            "family": "Olive",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "9/9",
+            "entryType": "shade",
+            "family": "Olive",
+            "sourceLocator": "PDF page 4, swatch label"
+          },
+          {
+            "code": "8/27",
+            "entryType": "shade",
+            "family": "Pearl",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "9/27",
+            "entryType": "shade",
+            "family": "Pearl",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "10/27",
+            "entryType": "shade",
+            "family": "Pearl",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "6/38",
+            "entryType": "shade",
+            "family": "Golden Blondes",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "7/38",
+            "entryType": "shade",
+            "family": "Golden Blondes",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "10/38",
+            "entryType": "shade",
+            "family": "Golden Blondes",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "8/31",
+            "entryType": "shade",
+            "family": "Golden Ash",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "9/31",
+            "entryType": "shade",
+            "family": "Golden Ash",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "10/31",
+            "entryType": "shade",
+            "family": "Golden Ash",
+            "sourceLocator": "PDF page 5, swatch label"
+          },
+          {
+            "code": "4/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "5/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "6/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "7/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "8/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "9/3",
+            "entryType": "shade",
+            "family": "Golden",
+            "sourceLocator": "PDF page 5–6, swatch label"
+          },
+          {
+            "code": "10/23",
+            "entryType": "shade",
+            "family": "Sand",
+            "sourceLocator": "PDF page 6, swatch label"
+          },
+          {
+            "code": "4/85",
+            "entryType": "shade",
+            "family": "Brown",
+            "sourceLocator": "PDF page 6, swatch label"
+          },
+          {
+            "code": "5/85",
+            "entryType": "shade",
+            "family": "Brown",
+            "sourceLocator": "PDF page 6, swatch label"
+          },
+          {
+            "code": "6/85",
+            "entryType": "shade",
+            "family": "Brown",
+            "sourceLocator": "PDF page 6, swatch label"
+          },
+          {
+            "code": "7/85",
+            "entryType": "shade",
+            "family": "Brown",
+            "sourceLocator": "PDF page 6, swatch label"
+          },
+          {
+            "code": "5/82",
+            "entryType": "shade",
+            "family": "Beige Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "7/82",
+            "entryType": "shade",
+            "family": "Beige Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "4/88",
+            "entryType": "shade",
+            "family": "Intense Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "5/88",
+            "entryType": "shade",
+            "family": "Intense Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "6/88",
+            "entryType": "shade",
+            "family": "Intense Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "7/88",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "4/81",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "5/81",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "6/81",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "7/81",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "9/81",
+            "entryType": "shade",
+            "family": "Ash Brown",
+            "sourceLocator": "PDF page 7, swatch label"
+          },
+          {
+            "code": "6/4",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "7/44",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "6/41",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "7/43",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "8/34",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "9/42",
+            "entryType": "shade",
+            "family": "Copper",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "5/5",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "6/5",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "5/555",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "6/55",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "7/55",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "6/57",
+            "entryType": "shade",
+            "family": "Red",
+            "sourceLocator": "PDF page 8, swatch label"
+          },
+          {
+            "code": "5/6",
+            "entryType": "shade",
+            "family": "Mahogany and Violet",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "5/61",
+            "entryType": "shade",
+            "family": "Mahogany and Violet",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "4/7",
+            "entryType": "shade",
+            "family": "Mahogany and Violet",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "6/7",
+            "entryType": "shade",
+            "family": "Mahogany and Violet",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/0",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/1",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/11",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/13",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/17",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "12/72",
+            "entryType": "shade",
+            "family": "Ultra Blondes",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "901",
+            "entryType": "shade",
+            "family": "Chroma",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "977",
+            "entryType": "shade",
+            "family": "Chroma",
+            "sourceLocator": "PDF page 9, swatch label"
+          },
+          {
+            "code": "10/105",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "10/107",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "10/011",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "10/112",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "10/18",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "10/71",
+            "entryType": "shade",
+            "family": "Toners",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "0/0",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "BLUE",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "ANTI-RED",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "ORANGE",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "RED",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          },
+          {
+            "code": "VIOLET",
+            "entryType": "auxiliary_color_product",
+            "family": "Correctors",
+            "sourceLocator": "PDF page 10, swatch label"
+          }
+        ]
+      },
+      "unit": "printed labels",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-ITALY-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 2,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 3,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 4,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 5,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 6,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 7,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 8,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 9,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+          "page": 10,
+          "section": "Color chart / printed swatch labels",
+          "locatorDescription": "Exact printed labels on the page; page 10 contains six separately classified corrector products.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Original 12-page PDF SHA-256 matches the registered artifact digest. The PDF contains 95 shade entries and six auxiliary corrector labels. The product-page declared 101 nuances wording remains semantically unresolved; no claim is made that auxiliary correctors are shades."
     }
   ],
   "conflicts": [
