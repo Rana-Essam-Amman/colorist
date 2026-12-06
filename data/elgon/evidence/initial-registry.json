@@ -3707,6 +3707,202 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Code-list observation from an official sales tool, not a transcription of the current physical color chart. Codes are preserved exactly as printed; no shade-depth/reflection parsing or technical rule inference is made."
+    },
+    {
+      "claimId": "CLM-GET-COLOR-CHART-LABEL-EXTRACTION",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official GET THE COLOR chart PDF text extraction yields 74 printed labels: 73 unambiguous shade-code strings and one unresolved token printed/extracted as '102'.",
+      "reportedValue": {
+        "printedLabelCount": 74,
+        "unambiguousShadeCodeCount": 73,
+        "unresolvedPrintedLabels": [
+          "102"
+        ],
+        "labels": [
+          "1",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "4.0",
+          "5.0",
+          "6.0",
+          "7.0",
+          "8.0",
+          "9.0",
+          "10.0",
+          "1.1",
+          "5.1",
+          "6.1",
+          "7.1",
+          "8.1",
+          "9.1",
+          "10.1",
+          "6.11",
+          "7.11",
+          "8.11",
+          "9.11",
+          "6.27",
+          "7.27",
+          "8.27",
+          "9.27",
+          "10.27",
+          "7.31",
+          "8.31",
+          "9.31",
+          "10.31",
+          "5.3",
+          "6.3",
+          "7.3",
+          "8.3",
+          "9.3",
+          "9.33",
+          "10.3",
+          "7.43",
+          "8.34",
+          "8.04",
+          "5.4",
+          "7.4",
+          "8.4",
+          "6.44",
+          "7.44",
+          "6.45",
+          "7.45",
+          "5.5",
+          "6.5",
+          "6.55",
+          "7.55",
+          "5.6",
+          "4.7",
+          "5.7",
+          "4.8",
+          "5.8",
+          "6.8",
+          "7.8",
+          "8.8",
+          "5.81",
+          "6.81",
+          "7.81",
+          "11.0",
+          "11.11",
+          "11.27",
+          "11.71",
+          "0.0",
+          "102"
+        ]
+      },
+      "unit": "printed labels",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 2,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 4,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 5,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 6,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 7,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 8,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 9,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 10,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+          "page": 11,
+          "section": "COLOR CHART",
+          "locatorDescription": "Printed shade-code labels on the corresponding chart page; PDF text extraction only.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "research_candidate",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "partial_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The chart PDF's text extraction produces the token 102 on page 11. Visual inspection of that PDF page was unavailable, so no decimal point is inserted and the token is not classified as a shade code. Original PDF bytes were not persisted; artifact SHA remains null."
     }
   ],
   "conflicts": [
