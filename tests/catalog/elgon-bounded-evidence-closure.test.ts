@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import registry from "../../data/elgon/evidence/initial-registry.json" with { type: "json" };
+import closure from "../../data/elgon/evidence/closure-register.json" with { type: "json" };
+import modaDecisions from "../../data/elgon/italy/moda-styling-closure-decisions.json" with { type: "json" };
+
+describe("Elgon bounded evidence closure", () => {
+  it("assigns every unresolved source conflict exactly one bounded disposition", () => {
+    const entries = closure.items.filter((item) => item.conflictId);
+    const entryIds = entries.map((item) => item.conflictId);
+    expect(new Set(entryIds).size).toBe(entryIds.length);
+    for (const conflict of registry.conflicts) {
+      const entry = entries.find((item) => item.conflictId === conflict.conflictId);
+      expect(entry, `missing closure disposition for ${conflict.conflictId}`).toBeDefined();
+      expect(entry).toMatchObject({
+        disposition: "bounded_unknown",
+        blockingEffect: expect.any(String),
+        requiredEvidence: expect.arrayContaining([expect.any(String)]),
+        reopenWhen: expect.any(String)
+      });
+      expect(conflict.status).toBe("unresolved");
+      expect(conflict.decisionRecord).toBeNull();
+    }
+    expect(entryIds.sort()).toEqual(registry.conflicts.map((item) => item.conflictId).sort());
+  });
+
+  it("keeps every evidence item fail-closed and every affected claim reference valid", () => {
+    expect(closure.policy.executionInvariant).toEqual({
+      approvedForFormulaExecution: false,
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false,
+      aiChemicalPredictionAllowed: false,
+      manufacturerRuleMutationAllowed: false
+    });
+    expect(registry.claims.every((item) => item.executionStatus === "not_executable")).toBe(true);
+    for (const item of closure.items) {
+      expect(item.id).toBeTruthy();
+      expect(item.disposition).toBe("bounded_unknown");
+      expect(item.blockingEffect.length).toBeGreaterThan(0);
+      expect(item.requiredEvidence.length).toBeGreaterThan(0);
+      expect(item.reopenWhen.length).toBeGreaterThan(0);
+      expect(new Set(item.affectedClaimIds).size).toBe(item.affectedClaimIds.length);
+      for (const claimId of item.affectedClaimIds) {
+        expect(registry.claims.some((claim) => claim.claimId === claimId), `unknown claim ${claimId}`).toBe(true);
+      }
+    }
+    expect(new Set(closure.items.map((item) => item.id)).size).toBe(closure.items.length);
+  });
+
+  it("retains owner-adopted grey and Intensify decisions without falsely authenticating their source", () => {
+    const grey = modaDecisions.closures.find((item) => item.id === "GREY_TABLE");
+    const intensify = modaDecisions.closures.find((item) => item.id === "INTENSIFY");
+    expect(grey).toMatchObject({
+      status: "SOLVED_BY_SECOND_ELGON_SOURCE",
+      source: {
+        provenance: "USER_SUPPLIED_SOURCE_EXCERPT",
+        artifactStatus: "NOT_ATTACHED_IN_REPOSITORY",
+        authenticationStatus: "USER_SUPPLIED_EXCERPT_NOT_INDEPENDENTLY_AUTHENTICATED"
+      },
+      unit: "ml"
+    });
+    expect(intensify).toMatchObject({
+      status: "ADOPTED_WORKING_RULE",
+      source: { manufacturerQuote: false }
+    });
+    expect(closure.items.find((item) => item.id === "CNF-MODA-GREY-BASE-001")
+      ?.blockingEffect).toContain("not independently authenticated");
+    expect(closure.items.find((item) => item.id === "CNF-MODA-INTENSIFIER-DEPTH-005")
+      ?.blockingEffect).toContain("ADOPTED_WORKING_RULE");
+    expect(modaDecisions.executionAuthorization).toEqual({
+      APPROVED_FOR_FORMULA_EXECUTION: false,
+      formulaGenerationAllowed: false,
+      chemicalExecutionAllowed: false
+    });
+  });
+});
