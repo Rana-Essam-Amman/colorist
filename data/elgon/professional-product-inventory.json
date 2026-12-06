@@ -132,10 +132,12 @@
       "executionStatus": "not_executable",
       "evidenceSourceIds": [
         "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
-        "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF"
+        "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF",
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE",
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF"
       ],
-      "technicalChartStatus": "wrong_product_chart_link",
-      "technicalGap": "The official product-page chart link resolves to a Moda&Styling PDF; no valid Dolce chart is registered.",
+      "technicalChartStatus": "locale_specific_chart_links_conflict",
+      "technicalGap": "The current English product page links a Moda&Styling PDF, while the current Italian product page links a Dolce-named PDF. The Italian chart URL is now registered, but its PDF bytes/content, revision, and market applicability remain unverified.",
       "shadeInventory": {
         "declaredCount": 54,
         "declaredCountLabel": "54 shades",
