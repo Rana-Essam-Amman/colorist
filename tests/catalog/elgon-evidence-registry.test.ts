@@ -104,8 +104,32 @@ describe("Elgon evidence registry contract", () => {
       "CLM-MODA-101-NUANCES",
       "CLM-MODA-101-PRINTED-LABELS",
       "CLM-MODA-86-NUANCES-SALES-TOOLS",
-      "CLM-MODA-EN-101-SHADES"
+      "CLM-MODA-EN-101-SHADES",
+      "CLM-MODA-PRINTED-LABEL-RECONCILIATION"
     ]));
+  });
+
+  it("links the 95-shade plus six-corrector structural inventory into the unresolved count conflict", () => {
+    const reconciliation = initialRegistry.claims.find((claim) =>
+      claim.claimId === "CLM-MODA-PRINTED-LABEL-RECONCILIATION"
+    );
+    const conflict = initialRegistry.conflicts.find((item) => item.conflictId === "CNF-MODA-COUNT-001");
+    expect(reconciliation).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        printedLabelCount: 101,
+        shadeEntryCount: 95,
+        auxiliaryColorProductCount: 6
+      },
+      verification: {
+        freshnessStatus: "unknown",
+        marketStatus: "not_established",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    expect(conflict?.status).toBe("unresolved");
+    expect(conflict?.claimIds).toContain("CLM-MODA-PRINTED-LABEL-RECONCILIATION");
+    expect(conflict?.resolutionSourceIds).toEqual([]);
   });
 
 
