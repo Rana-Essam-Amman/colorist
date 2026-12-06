@@ -129,11 +129,17 @@
       "disposition": "bounded_unknown",
       "ownerRole": "manufacturer-source-curation",
       "affectedClaimIds": [],
-      "blockingEffect": "The Dolce technical chart remains unavailable/unverified. Do not treat the English-page Moda&Styling PDF link as a Dolce chart or promote the sales-tool list into a technical chart.",
+      "blockingEffect": "The separate official Dolce sales tools are now registered, but the linked Dolce color-chart PDF remains unverified. The English product-page chart link resolves to a Moda&Styling PDF; the Italian page exposes a Dolce-named PDF URL whose bytes were not retrievable in this review. Do not treat either sales tool or the Moda&Styling PDF as the missing Dolce chart.",
       "requiredEvidence": [
-        "Retrieve the exact Italian Dolce-named PDF bytes from the official source; verify title, publisher, product line, page count, revision, URL/link relationship, and SHA-256; compare with the English-page link."
+        "Acquire the exact Italian product-page linked Dolce chart PDF bytes; verify title, publisher, product line, page count, revision, URL/link relationship, and SHA-256.",
+        "Compare the acquired chart against the already registered official English and Italian Dolce sales tools without assuming they are the same document or revision."
       ],
-      "reopenWhen": "The official Dolce chart artifact is accessible and its identity is independently verified."
+      "reopenWhen": "The exact linked Dolce chart artifact is accessible, its identity is independently verified, and its relationship to both sales tools is recorded.",
+      "observedEvidence": [
+        "The official English product page's COLOR CHART download link resolves to the 12-page Moda&Styling PDF, not a Dolce chart: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Moda_Styling__Cartella_Fotografica_digitale_low.pdf?v=1662737554",
+        "The official Italian product page exposes a separate Dolce-named chart URL, but the linked PDF could not be retrieved in this review: https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Get_The_Color_DOLCE_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1674033483",
+        "Separate official English and Italian Dolce sales-tool PDFs are accessible and identify themselves as DISCO DI VENDITA; they are sales tools and must not be relabelled as the linked color-chart artifact."
+      ]
     },
     {
       "id": "BLK-GET-COLOR-AMBIGUOUS-102",
