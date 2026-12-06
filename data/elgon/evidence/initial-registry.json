@@ -4629,6 +4629,66 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Original 12-page PDF SHA-256 matches the registered artifact digest. The PDF contains 95 shade entries and six auxiliary corrector labels. The product-page declared 101 nuances wording remains semantically unresolved; no claim is made that auxiliary correctors are shades."
+    },
+    {
+      "claimId": "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE",
+      "topic": "grey_coverage",
+      "claimKind": "application_instruction",
+      "normalizedStatement": "The official English Moda&Styling Sales Tools PDF prints a gray-coverage guide with bands 'Up to 30%', 'From 31 to 60%', and 'From 61 to 100%', alongside the corresponding natural-series and desired-tone quantities.",
+      "reportedValue": {
+        "bands": [
+          {
+            "grayPercent": "Up to 30%",
+            "naturalSeriesCell": "==",
+            "desiredTone": "50 ml"
+          },
+          {
+            "grayPercent": "From 31 to 60%",
+            "naturalSeries": "15 ml",
+            "desiredTone": "30 ml"
+          },
+          {
+            "grayPercent": "From 61 to 100%",
+            "naturalSeries": "25 ml",
+            "desiredTone": "25 ml"
+          }
+        ]
+      },
+      "unit": "printed table cells",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": "gray hair coverage",
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+          "page": 4,
+          "section": "Standard guide to gray hair coverage",
+          "locatorDescription": "Table rows Up to 30%, From 31 to 60%, and From 61 to 100%; exact natural-series and desired-tone cells.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This table uses different percentage bands from the supplied chart's 0–40%, 40–70%, and 70–100% grid. The '==' cell is preserved literally and not converted to zero or a quantity. It does not fill the missing 0–40% chart cell or authorize mixing across source revisions."
     }
   ],
   "conflicts": [
@@ -4668,7 +4728,8 @@
       "claimIds": [
         "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
         "CLM-MODA-GREY-40-70",
-        "CLM-MODA-GREY-70-100"
+        "CLM-MODA-GREY-70-100",
+        "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
