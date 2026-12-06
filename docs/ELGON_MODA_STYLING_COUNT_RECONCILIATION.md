@@ -59,7 +59,7 @@ The numeric 101 match between the page and total printed labels does not resolve
 
 ## Additional official Sales Tools grey-coverage table
 
-The official English Elgon Moda&Styling Sales Tools PDF contains a separate “Standard guide to gray hair coverage” (PDF page 4):
+The official English Elgon Moda&Styling Sales Tools PDF contains a separate “Standard guide to gray hair coverage” (page locator not established in the extracted PDF view):
 
 | Printed gray percentage band | Natural-series cell | Desired-tone cell |
 |---|---|---|
