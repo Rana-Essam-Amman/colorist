@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://colorist.invalid/schemas/elgon-technical-chart.schema.json",
-  "title": "Elgon Moda&Styling Italy technical chart transcription",
+  "title": "Elgon Moda&Styling technical chart evidence transcription",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,10 @@
     "correctors",
     "undertoneNeutralisingMatrix",
     "oxiCreamSelector",
-    "reviewRequirements"
+    "reviewRequirements",
+    "marketApplicability",
+    "evidenceSupplement",
+    "recolourInterval"
   ],
   "properties": {
     "schemaVersion": {
@@ -334,7 +337,7 @@
           }
         },
         "numericNeutralisationMappingStatus": {
-          "const": "unresolved"
+          "const": "NOT_PRESENT_IN_THIS_CATALOG"
         }
       }
     },
@@ -343,19 +346,66 @@
       "required": [
         "sourceLocator",
         "status",
-        "reason"
+        "rowPairingStatus",
+        "colorInterpretationStatus",
+        "manufacturerProductNameMappingStatus",
+        "executionEnabled",
+        "rows",
+        "notes"
       ],
       "properties": {
         "sourceLocator": {
           "type": "string"
         },
         "status": {
-          "const": "not_machine_transcribed"
+          "const": "VISUAL_OBSERVATION_ONLY"
         },
-        "reason": {
+        "rowPairingStatus": {
+          "const": "SAME_ROW_PAIRING_VISIBLE"
+        },
+        "colorInterpretationStatus": {
+          "const": "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED"
+        },
+        "manufacturerProductNameMappingStatus": {
+          "const": "NOT_PRESENT_IN_THIS_CATALOG"
+        },
+        "executionEnabled": {
+          "const": false
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "naturalDepth",
+              "undertoneVisual",
+              "neutralisingVisual"
+            ],
+            "properties": {
+              "naturalDepth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "undertoneVisual": {
+                "type": "string",
+                "minLength": 1
+              },
+              "neutralisingVisual": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "notes": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "oxiCreamSelector": {
       "type": "object",
@@ -508,6 +558,132 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "marketApplicability": {
+      "type": "object",
+      "required": [
+        "targetMarket",
+        "status",
+        "attestationSource",
+        "scope",
+        "limitation"
+      ],
+      "properties": {
+        "targetMarket": {
+          "const": "JO"
+        },
+        "status": {
+          "const": "USER_ATTESTED_MATCH"
+        },
+        "attestationSource": {
+          "const": "PROJECT_OWNER_STATEMENT_IN_CONVERSATION"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidenceSupplement": {
+      "type": "object",
+      "required": [
+        "artifactName",
+        "artifactSha256",
+        "artifactRole",
+        "authority",
+        "reviewedCatalogPages",
+        "notes",
+        "secondaryReview"
+      ],
+      "properties": {
+        "artifactName": {
+          "type": "string"
+        },
+        "artifactSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifactRole": {
+          "type": "string"
+        },
+        "authority": {
+          "type": "string"
+        },
+        "reviewedCatalogPages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "secondaryReview": {
+          "type": "object",
+          "required": [
+            "reviewer",
+            "provenance",
+            "scope",
+            "outcome",
+            "reviewClass",
+            "humanIndependentReviewStatus",
+            "executionAuthorization"
+          ],
+          "properties": {
+            "reviewer": {
+              "const": "Meta AI"
+            },
+            "provenance": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "outcome": {
+              "type": "string"
+            },
+            "reviewClass": {
+              "const": "AI_SECOND_PASS_NOT_AUTHENTICATED_HUMAN_REVIEW"
+            },
+            "humanIndependentReviewStatus": {
+              "const": "NOT_REVIEWED"
+            },
+            "executionAuthorization": {
+              "const": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "recolourInterval": {
+      "type": "object",
+      "required": [
+        "status",
+        "executionStatus",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "const": "NOT_SPECIFIED_IN_THIS_CATALOG"
+        },
+        "executionStatus": {
+          "const": "BLOCKED"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

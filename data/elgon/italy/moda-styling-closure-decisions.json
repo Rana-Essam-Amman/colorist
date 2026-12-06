@@ -1,0 +1,154 @@
+{
+  "recordId": "elgon-moda-styling-closure-decisions-2026-12",
+  "brand": "Elgon",
+  "productLine": "Moda&Styling",
+  "scope": "Knowledge closure decisions supplied and adopted by the project owner. These statuses close the listed knowledge decisions; they do not authorize chemical execution.",
+  "executionAuthorization": {
+    "APPROVED_FOR_FORMULA_EXECUTION": false,
+    "formulaGenerationAllowed": false,
+    "chemicalExecutionAllowed": false
+  },
+  "closures": [
+    {
+      "id": "GREY_TABLE",
+      "status": "SOLVED_BY_SECOND_ELGON_SOURCE",
+      "source": {
+        "name": "Elgon Canada Manual",
+        "section": "COVERING GREY",
+        "provenance": "USER_SUPPLIED_SOURCE_EXCERPT"
+      },
+      "unit": "ml",
+      "rows": [
+        {
+          "greyPercent": "0-40%",
+          "naturalMl": 0,
+          "targetMl": 60,
+          "oxiMl": 60
+        },
+        {
+          "greyPercent": "40-70%",
+          "naturalMl": 15,
+          "targetMl": 45,
+          "oxiMl": 60
+        },
+        {
+          "greyPercent": "70-100%",
+          "naturalMl": 30,
+          "targetMl": 30,
+          "oxiMl": 60
+        }
+      ],
+      "interpretation": "1/1 means the full amount is Target and no Natural shade is added. Do not convert ml to g."
+    },
+    {
+      "id": "INTENSIFY",
+      "status": "ADOPTED_WORKING_RULE",
+      "source": {
+        "name": "Elgon Moda&Styling chart plus Elgon Canada Manual",
+        "provenance": "PROJECT_OWNER_ADOPTED_INTERPRETATION",
+        "manufacturerQuote": false
+      },
+      "unit": "g",
+      "rules": [
+        {
+          "if": "depth == 5",
+          "grams": 12
+        },
+        {
+          "elseIf": "depth in 4..7",
+          "grams": 8
+        },
+        {
+          "elseIf": "depth in 8..10",
+          "grams": 4
+        }
+      ],
+      "precedence": "Depth 5 specific row is the adopted working rule; do not describe this precedence as a literal Elgon statement."
+    },
+    {
+      "id": "CORRECTOR",
+      "status": "SOLVED_BY_VISUAL_MATCH",
+      "source": {
+        "name": "Elgon Moda&Styling corrector swatches and visual undertone chart",
+        "provenance": "PROJECT_OWNER_ADOPTED_VISUAL_MATCH"
+      },
+      "numericIndexToProductMapping": "NOT_PRESENT_DO_NOT_INFER",
+      "productByNeutralisedColour": {
+        "Green": "ANTI-RED",
+        "Blue": "BLUE",
+        "Violet": "VIOLET",
+        "Orange": "ORANGE",
+        "Red": "RED",
+        "No pigment": "0/0"
+      },
+      "quantitySource": "Use the percentage table according to depth; numeric indices 1-6 are not product-name mappings."
+    },
+    {
+      "id": "OXI_10_20_VOL",
+      "status": "SOLVED",
+      "source": {
+        "name": "Elgon Canada Manual lift table and Moda&Styling Oxi-Cream selector",
+        "provenance": "USER_SUPPLIED_SOURCE_EXCERPT_PLUS_ADOPTED_SELECTION_RULE"
+      },
+      "rule": {
+        "applicableCell": "3-6% / 10-20 Vol",
+        "lift0to1OrDepositOnly": "10 Vol / 3%",
+        "lift1to2": "20 Vol / 6%",
+        "ambiguous": "DEFAULT 20 Vol",
+        "conflict": "AWR-017 and AWR-018 take precedence"
+      },
+      "protectedRules": {
+        "AWR-017": "DO_NOT_CHANGE",
+        "AWR-018": "DO_NOT_CHANGE"
+      }
+    },
+    {
+      "id": "RECOLOUR_INTERVAL",
+      "status": "SOLVED_AS_SALON_SAFETY_RULE",
+      "source": {
+        "name": "Professional standard",
+        "provenance": "USER_SUPPLIED_PROFESSIONAL_STANDARD_EXCERPT",
+        "isElgonProtocol": false
+      },
+      "interval": "4-6 weeks",
+      "application": "Regrowth only",
+      "lengths": "NO overlap on lengths",
+      "uiLabel": "Professional salon safety standard — not an Elgon manufacturer protocol"
+    },
+    {
+      "id": "OXI_CREAM_81_CELL_GRID",
+      "status": "DOCUMENTED_SECOND_REVIEW_COMPLETE",
+      "source": {
+        "name": "Elgon Moda&Styling Oxi-Cream selector",
+        "provenance": "CATALOG_TRANSCRIPTION_PLUS_DOCUMENTED_SECOND_REVIEW"
+      },
+      "totalCells": 81,
+      "counts": {
+        "R": 15,
+        "S": 6,
+        "D": 15,
+        "VolCells": 45,
+        "RangeCells": 8
+      },
+      "countInvariant": "15 + 6 + 15 + 45 = 81; RangeCells=8 is a subset of VolCells=45, not an additional category.",
+      "markers": {
+        "R": "Re-pigmenting before applying color",
+        "S": "Use highlift",
+        "D": "Pre-lighten with bleach"
+      },
+      "reviewStatus": "DOCUMENTED_SECOND_REVIEW_COMPLETE"
+    },
+    {
+      "id": "CATALOG_VERSION",
+      "status": "SOLVED_AS_NOT_PROVEN_CURRENT",
+      "source": {
+        "name": "Catalog file and user-supplied comparison",
+        "provenance": "PROJECT_OWNER_SUPPLIED_INFORMATION"
+      },
+      "catalogShadeCount": 87,
+      "currentShadeCountClaimed": 102,
+      "publisherRevision": "UNKNOWN",
+      "presentationRule": "Do not present the 87-shade catalog as the current edition."
+    }
+  ]
+}

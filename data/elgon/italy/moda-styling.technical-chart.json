@@ -67,7 +67,7 @@
         },
         "naturalBaseFraction": null,
         "targetShadeFraction": 0.25,
-        "notes": "The natural-base cell appears blank in the supplied chart; the target-shade cell displays 1/4. Do not infer the missing fraction."
+        "notes": "Literal transcription: Natural Base cell is blank; Target Shade tube is labelled 1/4. The graphic appears filled nearly to the full tube height, conflicting visually with the printed 1/4 label. The catalog does not define the meaning of the blank or authorize a completion; keep the complete row UNKNOWN / BLOCKED."
       },
       {
         "whiteHairPercent": {
@@ -165,12 +165,76 @@
         "column": 3
       }
     ],
-    "numericNeutralisationMappingStatus": "unresolved"
+    "numericNeutralisationMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG",
+    "intensificationPrecedence": {
+      "depth5PrintedRowGrams": 12,
+      "overlappingPrintedRange": "7-4",
+      "status": "UNKNOWN_BLOCKED",
+      "executionEnabled": false,
+      "notes": "Both rows are directly printed. Depth 5 lies within the printed 7-4 range, but the catalog contains no precedence rule. Do not select either amount for depth 5 without an explicit manufacturer clarification."
+    },
+    "productNameMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG"
   },
   "undertoneNeutralisingMatrix": {
     "sourceLocator": "PDF page 11, SOTTOTONI / UNDERTONE",
-    "status": "not_machine_transcribed",
-    "reason": "The supplied chart uses coloured dots without textual colour names or calibrated colour values. No undertone-to-corrector mapping is inferred."
+    "status": "VISUAL_OBSERVATION_ONLY",
+    "rowPairingStatus": "SAME_ROW_PAIRING_VISIBLE",
+    "colorInterpretationStatus": "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED",
+    "manufacturerProductNameMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG",
+    "executionEnabled": false,
+    "rows": [
+      {
+        "naturalDepth": 1,
+        "undertoneVisual": "very dark, appears black",
+        "neutralisingVisual": "very dark, appears black"
+      },
+      {
+        "naturalDepth": 2,
+        "undertoneVisual": "dark red-brown",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 3,
+        "undertoneVisual": "dark red",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 4,
+        "undertoneVisual": "dark red",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 5,
+        "undertoneVisual": "red",
+        "neutralisingVisual": "green-blue"
+      },
+      {
+        "naturalDepth": 6,
+        "undertoneVisual": "orange",
+        "neutralisingVisual": "dark green-blue"
+      },
+      {
+        "naturalDepth": 7,
+        "undertoneVisual": "orange-yellow",
+        "neutralisingVisual": "blue"
+      },
+      {
+        "naturalDepth": 8,
+        "undertoneVisual": "yellow",
+        "neutralisingVisual": "dark blue-violet"
+      },
+      {
+        "naturalDepth": 9,
+        "undertoneVisual": "pale yellow",
+        "neutralisingVisual": "violet"
+      },
+      {
+        "naturalDepth": 10,
+        "undertoneVisual": "very pale yellow",
+        "neutralisingVisual": "light violet"
+      }
+    ],
+    "notes": "Visual descriptions from the user-supplied independent Meta AI second-pass report. These are not printed color names, calibrated measurements, or product mappings."
   },
   "oxiCreamSelector": {
     "sourceLocator": "PDF page 12, TABELLA OXI-CREAM / OXI-CREAM SELECTOR",
@@ -698,13 +762,65 @@
       "S": "Use highlift",
       "D": "Pre-lighten with bleach"
     },
-    "executionEnabled": false
+    "executionEnabled": false,
+    "rangeHandling": {
+      "printedRangeCellsMustRemainRanges": true,
+      "rangeExamples": [
+        {
+          "concentration": "3-6%",
+          "volume": "10-20 Vol"
+        }
+      ],
+      "endpointSelection": "NOT_SPECIFIED",
+      "executionEnabled": false,
+      "notes": "Do not select 10 Vol or 20 Vol by hair strength, porosity, or another unstated criterion."
+    }
   },
   "reviewRequirements": [
     "Independent second-person cell-by-cell verification against the page image",
     "Confirm current Elgon package instructions and product equivalence for the intended market",
     "Resolve the 0-40% white-hair row's blank natural-base cell without inference",
-    "Professional review and explicit Jordan applicability approval before any Jordan execution",
+    "Professional review and explicit execution approval; Jordan market applicability is project-owner-attested while the publisher revision remains unknown",
     "Keep all imported tables non-executable until the above gates pass"
-  ]
+  ],
+  "evidenceSupplement": {
+    "artifactName": "Elgon_PROOF_for_GPT.pdf",
+    "artifactSha256": "54d2da9a2838fd911b9b6b7f15181c81267139560aeca988188b88bf2e064b74",
+    "artifactRole": "user-supplied supporting review artifact containing crops and transcriptions from the official 12-page catalog",
+    "authority": "supporting evidence only; not a separate Elgon manufacturer publication",
+    "reviewedCatalogPages": [
+      10,
+      11,
+      12
+    ],
+    "notes": "The artifact explicitly distinguishes direct catalog observations from inference. Its derived interpretations must not be relabelled as literal manufacturer quotations.",
+    "secondaryReview": {
+      "reviewer": "Meta AI",
+      "provenance": "Review text supplied by the project owner in conversation",
+      "scope": [
+        "PDF pages 10-12",
+        "White Hair Grid",
+        "Correctors / Intensify",
+        "Undertone matrix",
+        "Oxi-Cream 81-cell selector",
+        "Re-colour interval"
+      ],
+      "outcome": "Second AI visual/text pass supplied; confirms literal transcription distinctions and reports a cell-by-cell visual pass of the 81-cell selector.",
+      "reviewClass": "AI_SECOND_PASS_NOT_AUTHENTICATED_HUMAN_REVIEW",
+      "humanIndependentReviewStatus": "NOT_REVIEWED",
+      "executionAuthorization": false
+    }
+  },
+  "recolourInterval": {
+    "status": "NOT_SPECIFIED_IN_THIS_CATALOG",
+    "executionStatus": "BLOCKED",
+    "notes": "The R marker means re-pigment before applying color. It is not a day/week interval. Absence in this 12-page catalog does not prove that no separate Elgon protocol exists."
+  },
+  "marketApplicability": {
+    "targetMarket": "JO",
+    "status": "USER_ATTESTED_MATCH",
+    "attestationSource": "PROJECT_OWNER_STATEMENT_IN_CONVERSATION",
+    "scope": "The project owner confirms that this exact 12-page Moda&Styling catalog matches the Jordan market assortment in use.",
+    "limitation": "This records project-owner market applicability; it does not identify the catalog revision or resolve technical ambiguities within the catalog."
+  }
 }
