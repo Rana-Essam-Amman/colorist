@@ -35,7 +35,7 @@ describe("Elgon 10 MIN 2025 technical chart transcription", () => {
     const pageCodes = pageInventory.shades.map((shade) => shade.shadeCode).sort();
     expect(chartCodes).toEqual(pageCodes);
     expect(pageInventory.additionalVariantLabels).toMatchObject([
-      { printedLabel: "0.0", relationshipToNeutral: "unresolved" }
+      { printedLabel: "0.0", mappedProductName: "Neutral", relationshipToNeutral: "confirmed_by_linked_chart", linkedChartSourceId: "SRC-ELGON-10MIN-COLOR-CHART-PDF" }
     ]);
   });
 
