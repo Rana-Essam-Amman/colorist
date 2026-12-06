@@ -114,7 +114,7 @@ describe("Moda&Styling catalog knowledge closure", () => {
     expect(chart.undertoneNeutralisingMatrix.rows).toHaveLength(10);
     expect(chart.undertoneNeutralisingMatrix.rows[0]).toMatchObject({
       naturalDepth: 1,
-      undertoneVisual: "black"
+      undertoneVisual: "very dark, appears black"
     });
     expect(chart.undertoneNeutralisingMatrix.rows[9]).toMatchObject({
       naturalDepth: 10,
