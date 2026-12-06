@@ -45,7 +45,7 @@ The linked four-page chart is now represented in `data/elgon/10min/technical-cha
 - The 36 chart shade labels are reconciled against the 36-label official page inventory.
 - The separate `0.0` variant is mapped to the chart's printed `NEUTRO / NEUTRAL` section; this is a catalog identity mapping only.
 - The page-3 `1:1`, `20 Vol`, and `10 MIN` labels, Neutral refresh block, gray-hair table, and cautions are retained as literal source transcription only.
-- Eight additional source claims now cover the chart's developer and time labels, Neutral refresh block, all three gray-hair rows, and the two conflicting shade-like labels. The `7.28` colour-wheel label and Beige-family `7.82` swatch are linked by unresolved conflict `CNF-10MIN-CHART-7-28-7-82`; neither is normalized or added as an extra code.
+- Eight additional source claims now cover the chart's developer and time labels, Neutral refresh block, all three gray-hair rows, and the two conflicting shade-like labels. The `7.28` colour-wheel label and Beige-family `7.82` swatch remain linked by unresolved conflict `CNF-10MIN-CHART-7-28-7-82`. The official product page's selectable variant list also includes `7.82`; this is recorded as a third source observation, not as a correction of `7.28`.
 - PDF bytes were not acquired for hashing. Artifact SHA remains null; controlled revision and market applicability remain unknown.
 - Independent human transcription and professional review remain outstanding. No formula or application instruction is activated.
 
