@@ -55,3 +55,18 @@ The combined evidence now linked in `CNF-MODA-COUNT-001` is:
 3. Supplied 12-page chart: 101 printed labels, structurally classified as 95 shade entries plus six auxiliary correctors.
 
 The numeric 101 match between the page and total printed labels does not resolve the 86-vs-101 manufacturer-source discrepancy or prove that correctors are included in “nuances”. The conflict remains unresolved; no averaging, majority vote, revision inference, or formula execution is permitted.
+
+
+## Additional official Sales Tools grey-coverage table
+
+The official English Elgon Moda&Styling Sales Tools PDF contains a separate “Standard guide to gray hair coverage” (PDF page 4):
+
+| Printed gray percentage band | Natural-series cell | Desired-tone cell |
+|---|---|---|
+| Up to 30% | `==` | `50 ml` |
+| From 31 to 60% | `15 ml` | `30 ml` |
+| From 61 to 100% | `25 ml` | `25 ml` |
+
+The `==` cell is preserved literally; it is not converted to zero. These percentage bands differ from the supplied chart's 0–40%, 40–70%, and 70–100% bands. Therefore this sales-tool table does not fill the missing 0–40% chart cell and cannot be merged into the chart as if the bands were equivalent.
+
+The sales-tool claim is linked into `CNF-MODA-GREY-BASE-001`. The conflict remains unresolved because the source revision and market applicability are unknown and no independent professional review has been completed. The values remain non-executable.
