@@ -4939,6 +4939,387 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-DEVELOPER-20VOL",
+      "topic": "developer_strength",
+      "claimKind": "developer_strength",
+      "normalizedStatement": "The 10 MIN 2025 chart prints 20 Vol in its application block.",
+      "reportedValue": {
+        "developer": "20 Vol"
+      },
+      "unit": "developer strength",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Application",
+          "locatorDescription": "PDF page 3, APPLICAZIONE / APPLICATION block",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal manufacturer chart transcription only; not approved for formula generation or chemical execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-PROCESSING-10MIN",
+      "topic": "processing_time",
+      "claimKind": "processing_time",
+      "normalizedStatement": "The 10 MIN 2025 chart prints 10 MIN in its application block.",
+      "reportedValue": {
+        "printedProcessingTime": "10 MIN"
+      },
+      "unit": "time label",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Application",
+          "locatorDescription": "PDF page 3, APPLICAZIONE / APPLICATION block",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal manufacturer chart transcription only; not approved for formula generation or chemical execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-NEUTRAL-REFRESH",
+      "topic": "application_method",
+      "claimKind": "application_method",
+      "normalizedStatement": "The 10 MIN 2025 chart's Neutral block prints equal fractions of Neutral and the chosen 10 MIN shade, with Oxi Cream 20 Vol, for 5 minutes on lengths and ends.",
+      "reportedValue": {
+        "components": [
+          {
+            "label": "Neutral",
+            "fraction": "1/2"
+          },
+          {
+            "label": "chosen 10 MIN shade",
+            "fraction": "1/2"
+          }
+        ],
+        "developer": "Oxi Cream 20 Vol",
+        "processingTimeMinutes": 5,
+        "applicationZone": "lengths_and_ends"
+      },
+      "unit": "source procedure",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 2,
+          "section": "Neutral",
+          "locatorDescription": "PDF page 2, NEUTRO / NEUTRAL instruction block",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Keep separate from the general application block and page-level product statement. This is source transcription only."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-GREY-0-40",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 0–40% white-hair band, the 10 MIN chart prints target shade 4/4 and leaves the natural-series cell as a dash.",
+      "reportedValue": {
+        "whiteHairPercent": "0 - 40%",
+        "targetShadeFraction": "4/4",
+        "targetShadeVolumeMl": 60,
+        "naturalSeriesFraction": "-",
+        "naturalSeriesVolumeMl": null,
+        "oxiCreamVolumeMl": 60
+      },
+      "unit": "chart row",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Coverage of gray hair",
+          "locatorDescription": "PDF page 3, COVERAGE OF GRAY HAIR table, 0–40% row",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal manufacturer chart transcription only; not approved for formula generation or chemical execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-GREY-40-70",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 40–70% white-hair band, the 10 MIN chart prints natural series 1/4 and target shade 3/4.",
+      "reportedValue": {
+        "whiteHairPercent": "40 - 70%",
+        "naturalSeriesFraction": "1/4",
+        "targetShadeFraction": "3/4",
+        "naturalSeriesVolumeMl": 15,
+        "targetShadeVolumeMl": 45,
+        "oxiCreamVolumeMl": 60
+      },
+      "unit": "chart row",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Coverage of gray hair",
+          "locatorDescription": "PDF page 3, COVERAGE OF GRAY HAIR table, 40–70% row",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal manufacturer chart transcription only; not approved for formula generation or chemical execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-GREY-70-100",
+      "topic": "white_hair_grid",
+      "claimKind": "grey_coverage",
+      "normalizedStatement": "For the 70–100% white-hair band, the 10 MIN chart prints natural series 1/2 and target shade 1/2.",
+      "reportedValue": {
+        "whiteHairPercent": "70 - 100%",
+        "naturalSeriesFraction": "1/2",
+        "targetShadeFraction": "1/2",
+        "naturalSeriesVolumeMl": 30,
+        "targetShadeVolumeMl": 30,
+        "oxiCreamVolumeMl": 60
+      },
+      "unit": "chart row",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Coverage of gray hair",
+          "locatorDescription": "PDF page 3, COVERAGE OF GRAY HAIR table, 70–100% row",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal manufacturer chart transcription only; not approved for formula generation or chemical execution."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-WHEEL-7-28",
+      "topic": "shade_label_observation",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The 10 MIN chart's page-3 colour wheel contains the printed graphic label 7.28.",
+      "reportedValue": {
+        "printedLabel": "7.28",
+        "graphic": "colour wheel"
+      },
+      "unit": "printed shade-like label",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 3,
+          "section": "Colour wheel",
+          "locatorDescription": "PDF page 3, colour wheel graphic",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "conflicting",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Preserve as an observed graphic label only. Do not add to the shade inventory or normalize."
+    },
+    {
+      "claimId": "CLM-10MIN-CHART-BEIGE-7-82",
+      "topic": "shade_label_observation",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The 10 MIN chart's page-2 Beige swatch family contains the printed label 7.82.",
+      "reportedValue": {
+        "printedLabel": "7.82",
+        "graphic": "Beige swatch family"
+      },
+      "unit": "printed shade label",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "10 MIN",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "unknown"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+          "page": 2,
+          "section": "Beige swatch family",
+          "locatorDescription": "PDF page 2, BEIGE family",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "conflicting",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Preserve as the swatch-family label. Do not treat it as proof that the page-3 7.28 graphic is a typo or alias."
     }
   ],
   "conflicts": [
@@ -5005,6 +5386,18 @@
       "claimIds": [
         "CLM-10MIN-PPD-FREE-MARKETING",
         "CLM-10MIN-PPD-INCI"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-10MIN-CHART-7-28-7-82",
+      "topic": "The 10 MIN 2025 chart prints 7.28 in the page-3 colour wheel but 7.82 in the page-2 Beige swatch family. The relationship between these labels is not established; neither may be normalized or treated as an additional shade.",
+      "claimIds": [
+        "CLM-10MIN-CHART-WHEEL-7-28",
+        "CLM-10MIN-CHART-BEIGE-7-82"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
