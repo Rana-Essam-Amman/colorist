@@ -52,9 +52,11 @@ describe("Elgon professional product directory inventory", () => {
     )).toBe(true);
 
     const dolce = inventory.products.find((product) => product.productId === "ELGON-PRO-GET-THE-COLOR-DOLCE");
-    expect(dolce?.technicalChartStatus).toBe("wrong_product_chart_link");
+    expect(dolce?.technicalChartStatus).toBe("locale_specific_chart_links_conflict");
     expect(dolce?.technicalKnowledgeRegistered).toBe(true);
     expect(dolce?.technicalGap).toContain("Moda&Styling");
+    expect(dolce?.evidenceSourceIds).toContain("SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE");
+    expect(dolce?.evidenceSourceIds).toContain("SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF");
   });
 
   it("separates manufacturer-declared shade counts from enumerated shade-code coverage", () => {
@@ -97,5 +99,35 @@ describe("Elgon professional product directory inventory", () => {
       product.professionalReviewStatus === "not_reviewed" &&
       product.executionStatus === "not_executable"
     )).toBe(true);
+  });
+
+  it("preserves locale-specific Dolce chart links without claiming chart-content verification", () => {
+    const italianPage = registry.sources.find((source) =>
+      source.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE"
+    );
+    const italianChart = registry.sources.find((source) =>
+      source.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF"
+    );
+    const historicalEnglishLink = registry.sources.find((source) =>
+      source.sourceId === "SRC-ELGON-DOLCE-LINKED-MODA-CHART-PDF"
+    );
+    expect(italianPage).toMatchObject({
+      url: "https://elgoncosmetic.com/products/get-the-color-dolce",
+      authorityClass: "manufacturer_primary",
+      marketApplicability: [],
+      revisionStatus: "unknown"
+    });
+    expect(italianChart).toMatchObject({
+      url: "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Get_The_Color_DOLCE_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1674033483",
+      productLine: "GET THE COLOR DOLCE",
+      artifactSha256: null,
+      pageCount: null,
+      verificationStatus: "unverified",
+      marketApplicability: [],
+      revisionStatus: "unknown",
+      linkedFromSourceId: "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE"
+    });
+    expect(historicalEnglishLink?.url).toContain("Moda_Styling");
+    expect(historicalEnglishLink?.productLine).toBe("Moda&Styling");
   });
 });
