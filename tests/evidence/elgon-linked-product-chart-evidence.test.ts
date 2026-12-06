@@ -45,7 +45,8 @@ describe("Elgon linked official color-chart evidence", () => {
   it("keeps chart PDFs linked to the exact official product page and preserves unknown revision and market", () => {
     const chartSources = registry.sources.filter((source) =>
       source.sourceId.endsWith("-COLOR-CHART-PDF") ||
-      source.sourceId === "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+      source.sourceId === "SRC-ELGON-10MIN-COLOR-CHART-PDF" ||
+      source.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF"
     );
     expect(chartSources).toHaveLength(5);
     expect(chartSources.every((source) =>
