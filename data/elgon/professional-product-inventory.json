@@ -118,9 +118,15 @@
         "declaredCountLabel": "74 shades",
         "countClaimId": "CLM-GET-COLOR-SHADE-COUNT",
         "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
-        "enumerationStatus": "count_only",
-        "enumeratedCodeCount": 0,
-        "additionalNamedVariants": []
+        "enumerationStatus": "manufacturer_pdf_text_extracted_partial_unreviewed",
+        "enumeratedCodeCount": 73,
+        "additionalNamedVariants": [],
+        "enumeratedPrintedLabelCount": 74,
+        "unresolvedPrintedLabels": [
+          "102"
+        ],
+        "enumerationSourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+        "enumerationClaimId": "CLM-GET-COLOR-CHART-LABEL-EXTRACTION"
       }
     },
     {
