@@ -35,9 +35,13 @@
         "declaredCountLabel": "50 shades",
         "countClaimId": "CLM-LUMINUANCE-SHADE-COUNT",
         "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
-        "enumerationStatus": "count_only",
-        "enumeratedCodeCount": 0,
-        "additionalNamedVariants": []
+        "enumerationStatus": "chart_labels_transcribed_unreviewed",
+        "enumeratedCodeCount": 50,
+        "additionalNamedVariants": [],
+        "enumerationDatasetId": "elgon-luminuance-page-chart-label-inventory",
+        "enumerationSourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+        "transcriptionReviewStatus": "not_reviewed",
+        "professionalReviewStatus": "not_reviewed"
       }
     },
     {
