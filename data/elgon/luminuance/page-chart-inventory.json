@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "elgon-luminuance-page-chart-label-inventory",
+  "brand": "Elgon",
+  "productLine": "LUMINUANCE",
+  "sourceMarket": "IT",
+  "source": {
+    "sourceId": "SRC-ELGON-LUMINUANCE-COLOR-CHART-PDF",
+    "manufacturerPageSourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+    "documentTitle": "Luminuance_Cartella Colore Fotografica Digitale_03",
+    "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Luminuance_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1684331267",
+    "pageCount": 1,
+    "artifactSha256": null,
+    "artifactBytesRetrieved": false,
+    "revisionStatus": "unknown",
+    "sourceMarket": "IT"
+  },
+  "declaredShadeCount": 50,
+  "enumeratedPrintedLabels": 50,
+  "countReconciliationStatus": "count_matches_transcribed_labels",
+  "transcriptionMethod": "PDF text extraction cross-checked against the rendered official chart page",
+  "transcriptionStatus": "assistant_transcribed_unreviewed",
+  "professionalReviewStatus": "not_reviewed",
+  "marketApplicability": [],
+  "entries": [
+    {
+      "entryId": "LUM-001",
+      "printedCode": "1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-002",
+      "printedCode": "3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-003",
+      "printedCode": "4",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-004",
+      "printedCode": "5",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-005",
+      "printedCode": "6",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-006",
+      "printedCode": "7",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-007",
+      "printedCode": "8",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-008",
+      "printedCode": "9",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-009",
+      "printedCode": "10",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-010",
+      "printedCode": "1.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-011",
+      "printedCode": "5.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-012",
+      "printedCode": "6.01",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-013",
+      "printedCode": "7.01",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-014",
+      "printedCode": "6.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-015",
+      "printedCode": "7.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-016",
+      "printedCode": "8.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-017",
+      "printedCode": "9.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-018",
+      "printedCode": "GR 3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-019",
+      "printedCode": "GR 4",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-020",
+      "printedCode": "GR 5",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-021",
+      "printedCode": "GR 6",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-022",
+      "printedCode": "5.4",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-023",
+      "printedCode": "6.3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-024",
+      "printedCode": "7.3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-025",
+      "printedCode": "8.3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-026",
+      "printedCode": "9.3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-027",
+      "printedCode": "10.3",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-028",
+      "printedCode": "7.27",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-029",
+      "printedCode": "8.27",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-030",
+      "printedCode": "9.27",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-031",
+      "printedCode": "10.27",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-032",
+      "printedCode": "7.44",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-033",
+      "printedCode": "8.4",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-034",
+      "printedCode": "5.5",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-035",
+      "printedCode": "6.55",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-036",
+      "printedCode": "5.6",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-037",
+      "printedCode": "5.7",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-038",
+      "printedCode": "10.71",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-039",
+      "printedCode": "10.72",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-040",
+      "printedCode": "4.81",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-041",
+      "printedCode": "5.8",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-042",
+      "printedCode": "6.8",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-043",
+      "printedCode": "7.8",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-044",
+      "printedCode": "7.81",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-045",
+      "printedCode": "7.83",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-046",
+      "printedCode": "5.83",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-047",
+      "printedCode": "11.0",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-048",
+      "printedCode": "11.1",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-049",
+      "printedCode": "101",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "LUM-050",
+      "printedCode": "123",
+      "printedName": null,
+      "entryClassification": "shade_or_toner_label_unclassified",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed swatch label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "limitations": [
+    "This is an exact label inventory only; printed family assignment and shade-name interpretation are not encoded.",
+    "PDF bytes could not be downloaded into the repository verification environment; SHA-256 is therefore null.",
+    "No controlled publisher revision is identified.",
+    "The official storefront states Italy-only shipping; this source is not evidence of Jordan market applicability.",
+    "No formula, shade-to-corrector, developer, ratio, processing-time, or chemical interpretation is enabled."
+  ]
+}
