@@ -78,7 +78,7 @@ describe("Moda&Styling catalog knowledge closure", () => {
       targetShadeFraction: 0.25
     });
     expect(chart.whiteHairGrid).not.toHaveProperty("inferredCompletion");
-    expect(chart.whiteHairGrid.rows[0].notes).toContain("UNKNOWN / BLOCKED");
+    expect(chart.whiteHairGrid.rows[0]?.notes).toContain("UNKNOWN / BLOCKED");
     expect(chart.whiteHairGrid.executionEnabled).toBe(false);
   });
 
