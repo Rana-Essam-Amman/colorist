@@ -62,7 +62,22 @@
         "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
         "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
       ],
-      "technicalChartStatus": "linked_chart_registered"
+      "technicalChartStatus": "linked_chart_registered",
+      "shadeInventory": {
+        "declaredCount": 101,
+        "declaredCountLabel": "101 nuances",
+        "countClaimId": "CLM-MODA-EN-101-SHADES",
+        "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+        "enumerationStatus": "manufacturer_chart_95_shades_6_auxiliary_unreviewed",
+        "enumeratedCodeCount": 95,
+        "enumeratedPrintedLabelCount": 101,
+        "auxiliaryLabelCount": 6,
+        "additionalNamedVariants": [],
+        "enumerationSourceId": "SRC-ELGON-MODA-ITALY-PDF",
+        "enumerationClaimId": "CLM-MODA-PRINTED-LABEL-RECONCILIATION",
+        "structuralCountStatus": "reconciled",
+        "declaredNuanceInterpretation": "unresolved"
+      }
     },
     {
       "productId": "ELGON-PRO-TONALIGHT",
