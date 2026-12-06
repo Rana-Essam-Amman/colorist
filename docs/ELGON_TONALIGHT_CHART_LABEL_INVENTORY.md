@@ -55,3 +55,9 @@ The declared count (35) matches the number of printed labels (35), but the chart
 ## Non-inferences and review
 
 No family grouping, shade-name, depth/reflection parsing, product compatibility, dosage, ratio, oxidant selection, processing-time or formula mapping is inferred. The PDF text was cross-checked against its rendered image; transcription remains assistant-produced and awaits independent human and qualified professional review. Market applicability and publisher revision remain unknown. All records remain non-executable.
+
+## Independent source cross-check (2026-12-06)
+
+The official linked PDF was opened directly from the manufacturer product page. Its extracted PDF text and rendered one-page chart image were inspected independently against the structured entries above. All 35 labels match exactly and in the same order: 34 numeric shade-code strings plus the separately printed `CLEAR SHINE` label. No missing, additional, or duplicate labels were found.
+
+This cross-check verifies visible label transcription only. The original PDF bytes were not persisted locally, so no artifact SHA-256 or byte-level identity claim is made. The screenshot/text inspection is not a qualified professional review and does not establish market applicability or controlled revision.
