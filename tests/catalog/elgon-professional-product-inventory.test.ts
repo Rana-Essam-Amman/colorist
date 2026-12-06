@@ -64,7 +64,7 @@ describe("Elgon professional product directory inventory", () => {
       ["ELGON-PRO-LUMINUANCE", 50, "CLM-LUMINUANCE-SHADE-COUNT", "SRC-ELGON-LUMINUANCE-EN-PAGE", "chart_labels_transcribed_unreviewed", 50, []],
       ["ELGON-PRO-TONALIGHT", 35, "CLM-TONALIGHT-SHADE-COUNT", "SRC-ELGON-TONALIGHT-EN-PAGE", "chart_labels_transcribed_unreviewed", 34, ["CLEAR SHINE"]],
       ["ELGON-PRO-GET-THE-COLOR", 74, "CLM-GET-COLOR-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-EN-PAGE", "count_only", 0, []],
-      ["ELGON-PRO-GET-THE-COLOR-DOLCE", 54, "CLM-DOLCE-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE", "count_only", 0, []],
+      ["ELGON-PRO-GET-THE-COLOR-DOLCE", 54, "CLM-DOLCE-SHADE-COUNT", "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE", "manufacturer_sales_tool_codes_transcribed_unreviewed", 54, []],
       ["ELGON-PRO-10-MIN", 36, "CLM-10MIN-SHADE-COUNT", "SRC-ELGON-10MIN-EN-PAGE", "page_labels_observed", 36, ["Neutral"]]
     ] as const;
 
@@ -130,4 +130,36 @@ describe("Elgon professional product directory inventory", () => {
     expect(historicalEnglishLink?.url).toContain("Moda_Styling");
     expect(historicalEnglishLink?.productLine).toBe("Moda&Styling");
   });
+  it("links Dolce code enumeration to the official sales-tool source without upgrading chart or execution gates", () => {
+    const product = inventory.products.find((item) => item.productId === "ELGON-PRO-GET-THE-COLOR-DOLCE");
+    const source = registry.sources.find((item) => item.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL");
+    const claim = registry.claims.find((item) => item.claimId === "CLM-DOLCE-SALES-TOOL-54-CODES");
+    expect(product?.shadeInventory).toMatchObject({
+      declaredCount: 54,
+      enumerationStatus: "manufacturer_sales_tool_codes_transcribed_unreviewed",
+      enumeratedCodeCount: 54,
+      enumerationSourceId: "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL",
+      enumerationClaimId: "CLM-DOLCE-SALES-TOOL-54-CODES"
+    });
+    expect(source).toMatchObject({
+      sourceType: "manufacturer_document",
+      authorityClass: "manufacturer_primary",
+      verificationStatus: "content_verified",
+      artifactSha256: null,
+      revisionStatus: "unknown",
+      marketApplicability: []
+    });
+    expect(claim).toMatchObject({
+      executionStatus: "not_executable",
+      scope: { market: null },
+      verification: {
+        freshnessStatus: "unknown",
+        marketStatus: "not_established",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    expect(product?.technicalChartStatus).toBe("locale_specific_chart_links_conflict");
+    expect(product?.executionStatus).toBe("not_executable");
+  });
+
 });
