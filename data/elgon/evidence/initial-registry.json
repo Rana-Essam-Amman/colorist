@@ -423,6 +423,24 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-SALES-TOOL",
+      "sourceType": "manufacturer_document",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "DISCO DI VENDITA — GET THE COLOR DOLCE (Italian)",
+      "url": "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ITA/DV-GET_DOLCE_ITA.pdf",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR DOLCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -5366,6 +5384,50 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This corroborates 7.82 as a page-listed selectable variant. It does not explain or correct the separate 7.28 colour-wheel label; the conflict remains unresolved."
+    },
+    {
+      "claimId": "CLM-DOLCE-IT-SALES-TOOL-54-NUANCES",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official Italian GET THE COLOR DOLCE sales tool states that the line contains 54 nuances.",
+      "reportedValue": {
+        "nuances": 54
+      },
+      "unit": "printed nuance count",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR DOLCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-SALES-TOOL"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-SALES-TOOL",
+          "page": null,
+          "section": "Features / Caratteristiche",
+          "locatorDescription": "Italian sales tool states '54 nuance' in the features summary",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a product-line count observation from an official sales tool, not proof of the current shade chart revision, market applicability, or any technical formula rule."
     }
   ],
   "conflicts": [

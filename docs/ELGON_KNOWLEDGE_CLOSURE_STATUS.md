@@ -10,7 +10,7 @@ This document is a status ledger, not an approval to generate or execute formula
 
 | Product line | Manufacturer evidence currently registered | Structured inventory status | Remaining limitation |
 |---|---|---|---|
-| Moda&Styling | English product page, English Sales Tools PDF, multilingual 12-page chart PDF | 95 shade entries + 6 auxiliary corrector labels = 101 printed labels | Official sources disagree: Sales Tools says 86 nuances; English page says 101 shades. Whether correctors count as “nuances” is unresolved. Market/revision unknown; professional review incomplete. |
+| Moda&Styling | English product page, English Sales Tools PDF, multilingual 12-page chart PDF; owner-supplied excerpt attributed to Elgon Canada Manual | 95 shade entries + 6 auxiliary corrector labels = 101 printed labels; separate owner-adopted grey table (ml) and Intensify working rule | The 86/101 source-count basis and revision remain unresolved. The second-source excerpt is not attached or independently authenticated; owner-adopted grey values and Intensify precedence remain non-executable. Market/revision and independent professional review remain incomplete. |
 | LUMINUANCE | Official English page and linked chart PDF | 50 printed chart labels enumerated; labels checked against the chart image | Source bytes/SHA not persisted; independent professional review, market, and revision not established. |
 | TONALIGHT | Official English page and linked chart PDF | 34 numeric code strings + separate CLEAR SHINE label; 35 labels cross-checked against PDF text and chart image | Source bytes/SHA not persisted; market/revision and professional review not established. |
 | GET THE COLOR | Official English page and linked 11-page chart PDF | 74 extracted labels: 73 unambiguous code strings and one unresolved token, `102` | PDF image for the ambiguous final-page token unavailable; do not infer `10.2`. Source bytes/SHA, market, revision, and professional review remain unresolved. |
@@ -52,7 +52,7 @@ The linked four-page chart is now represented in `data/elgon/10min/technical-cha
 ## Open evidence conflicts and gates
 
 1. **PPD marketing vs INCI:** GET THE COLOR and 10 MIN pages contain PPD-free marketing claims while the registered ingredient lists include p-phenylenediamine. Current package/SKU/market confirmation is absent. Conflicts remain unresolved.
-2. **10 MIN chart label:** The colour wheel prints `7.28` while the Beige swatch family prints `7.82`; no manufacturer clarification or controlled revision resolves this. Both observations remain recorded and non-executable.\n3. **Grey coverage:** The page-level 100% coverage-without-base statement, the chart's 40–70% and 70–100% natural-base rows, and the Sales Tools PDF's different bands (up to 30%, 31–60%, 61–100%) are not proven equivalent. The Sales Tools `==` cell is preserved literally; it is not converted to zero. The chart's missing 0–40% cell remains unknown.
+2. **10 MIN chart label:** The colour wheel prints `7.28` while the Beige swatch family prints `7.82`; no manufacturer clarification or controlled revision resolves this. Both observations remain recorded and non-executable.\n3. **Grey coverage:** The original chart's 0–40% Natural Base cell remains blank and its printed/visual conflict is not retroactively completed. A separate owner-adopted table attributed to the Elgon Canada Manual records 0–40% = 0/60 ml, 40–70% = 15/45 ml, and 70–100% = 30/30 ml (Natural/Target), with 60 ml Oxi. The excerpt is not attached or independently authenticated; preserve it as a user-supplied source excerpt, do not convert ml to g, and do not treat it as an executable manufacturer rule. The original chart, page-level coverage statement, and Sales Tools bands are not assumed equivalent.
 4. **Recolor interval (AWR-061):** No verified official Elgon interval is registered. If the last-color date or an applicable Elgon interval is missing, the result must remain BLOCKED/UNKNOWN. No 7/14/21-day interval is invented.
 5. **Market and revision:** Product-page language, source locale, or a CDN URL does not prove Jordan market applicability. All relevant manufacturer claims remain market-unestablished and revision-unknown until exact package/SKU/market/revision evidence exists.
 6. **Independent professional review:** Assistant transcription, PDF text extraction, image comparison, and passing tests do not count as authenticated human review events.
@@ -79,3 +79,12 @@ Knowledge can be declared closed only when every applicable product line has:
 6. Green CI on the final merged commit, not merely on an earlier PR head.
 
 A gap with no available evidence is not “solved” by filling it with an assumption. It is closed operationally only when the system records the precise blocking reason and prevents unsafe use.
+
+
+## Owner-adopted Moda&Styling closure decisions
+
+The project owner has adopted a second-source grey table attributed to the *Elgon Canada Manual*, section COVERING GREY, and an Intensify depth-5 precedence rule. These are recorded in `data/elgon/italy/moda-styling-closure-decisions.json` and tested by `tests/catalog/moda-styling-closure-decisions.test.ts`.
+
+- Grey table values are preserved in **ml**, with the source classified as `USER_SUPPLIED_SOURCE_EXCERPT`; the artifact is not attached and has no independently authenticated digest.
+- Intensify precedence (depth 5 = 12 g; otherwise depth 4–7 = 8 g; depth 8–10 = 4 g) remains `ADOPTED_WORKING_RULE`, not a literal manufacturer priority statement.
+- Neither decision authorizes formula generation or chemical execution. The source conflict itself remains unresolved pending exact artifact authentication or manufacturer clarification.
