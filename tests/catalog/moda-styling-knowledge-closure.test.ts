@@ -108,7 +108,7 @@ describe("Moda&Styling catalog knowledge closure", () => {
       status: "VISUAL_OBSERVATION_ONLY",
       rowPairingStatus: "SAME_ROW_PAIRING_VISIBLE",
       colorInterpretationStatus: "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED",
-      manufacturerProductNameMappingStatus: "UNRESOLVED",
+      manufacturerProductNameMappingStatus: "NOT_PRESENT_IN_THIS_CATALOG",
       executionEnabled: false
     });
     expect(chart.undertoneNeutralisingMatrix.rows).toHaveLength(10);
