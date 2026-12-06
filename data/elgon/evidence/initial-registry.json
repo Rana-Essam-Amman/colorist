@@ -405,6 +405,24 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "I | LIGHT — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/i-light",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "I | LIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -4689,6 +4707,238 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This table uses different percentage bands from the supplied chart's 0–40%, 40–70%, and 70–100% grid. The '==' cell is preserved literally and not converted to zero or a quantity. It does not fill the missing 0–40% chart cell or authorize mixing across source revisions."
+    },
+    {
+      "claimId": "CLM-ILIGHT-16-SHADES",
+      "topic": "product_page_claim",
+      "claimKind": "manufacturer_instruction",
+      "normalizedStatement": "The official I | LIGHT page declares 16 shades, consisting of 13 colorful shades and three filters.",
+      "reportedValue": {
+        "shadeCount": 16,
+        "colorfulShades": 13,
+        "filters": 3
+      },
+      "unit": "manufacturer page statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "I | LIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-I-LIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "Product summary / range description",
+          "locatorDescription": "Displayed count: 16 shades; 13 colorful shades and 3 filters.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
+    },
+    {
+      "claimId": "CLM-ILIGHT-DIRECT-COLOR-NO-ACTIVATOR",
+      "topic": "product_page_claim",
+      "claimKind": "manufacturer_instruction",
+      "normalizedStatement": "The official I | LIGHT page describes the line as high-intensity direct coloring that does not require activation.",
+      "reportedValue": {
+        "productType": "high-intensity direct coloring",
+        "requiresActivator": false
+      },
+      "unit": "manufacturer page statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "I | LIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-I-LIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "Product description",
+          "locatorDescription": "Direct coloring; does not require activation.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
+    },
+    {
+      "claimId": "CLM-ILIGHT-APPLICATION-WET-TOWEL-DRIED",
+      "topic": "product_page_claim",
+      "claimKind": "manufacturer_instruction",
+      "normalizedStatement": "The official I | LIGHT page instructs application directly to wet and towel-dried hair, followed by thorough rinsing.",
+      "reportedValue": {
+        "applicationHairState": "wet and towel-dried",
+        "rinse": "rinse thoroughly"
+      },
+      "unit": "manufacturer page statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "I | LIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-I-LIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Apply directly to wet and towel-dried hair; rinse thoroughly.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
+    },
+    {
+      "claimId": "CLM-ILIGHT-SETTING-TIME-5-30-MIN",
+      "topic": "product_page_claim",
+      "claimKind": "manufacturer_instruction",
+      "normalizedStatement": "The official I | LIGHT page states a shade-dependent setting time of 5–30 minutes.",
+      "reportedValue": {
+        "settingTimeMinutes": {
+          "min": 5,
+          "max": 30
+        },
+        "qualification": "depending on the shade"
+      },
+      "unit": "manufacturer page statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "I | LIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-I-LIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "How to use",
+          "locatorDescription": "Leave on for 5–30 minutes depending on the shade.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
+    },
+    {
+      "claimId": "CLM-ILIGHT-FADE-3-15-WASHES",
+      "topic": "product_page_claim",
+      "claimKind": "manufacturer_instruction",
+      "normalizedStatement": "The official I | LIGHT page states that the color gradually fades within 3–15 washes.",
+      "reportedValue": {
+        "fadeWashes": {
+          "min": 3,
+          "max": 15
+        },
+        "qualification": "gradually"
+      },
+      "unit": "manufacturer page statement",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "I | LIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-I-LIGHT-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "Results / product description",
+          "locatorDescription": "Color gradually fades within 3–15 washes.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Page-level manufacturer statement only. Product revision and market applicability are unknown; not approved for formula or salon execution."
     }
   ],
   "conflicts": [
