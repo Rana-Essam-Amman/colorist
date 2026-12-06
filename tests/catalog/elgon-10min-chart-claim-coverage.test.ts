@@ -9,8 +9,7 @@ const ids = [
   "CLM-10MIN-CHART-GREY-40-70",
   "CLM-10MIN-CHART-GREY-70-100",
   "CLM-10MIN-CHART-WHEEL-7-28",
-  "CLM-10MIN-CHART-BEIGE-7-82",
-  "CLM-10MIN-PAGE-VARIANT-7-82"
+  "CLM-10MIN-CHART-BEIGE-7-82"
 ] as const;
 
 function claim(id: string) {
