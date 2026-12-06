@@ -85,9 +85,16 @@
         "declaredCountLabel": "35 shades",
         "countClaimId": "CLM-TONALIGHT-SHADE-COUNT",
         "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
-        "enumerationStatus": "count_only",
-        "enumeratedCodeCount": 0,
-        "additionalNamedVariants": []
+        "enumerationStatus": "chart_labels_transcribed_unreviewed",
+        "enumeratedCodeCount": 34,
+        "additionalNamedVariants": [
+          "CLEAR SHINE"
+        ],
+        "enumeratedPrintedLabelCount": 35,
+        "enumerationDatasetId": "elgon-tonalight-page-chart-label-inventory",
+        "enumerationSourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+        "transcriptionReviewStatus": "not_reviewed",
+        "professionalReviewStatus": "not_reviewed"
       }
     },
     {
