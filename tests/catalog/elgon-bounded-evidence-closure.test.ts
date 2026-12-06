@@ -63,7 +63,7 @@ describe("Elgon bounded evidence closure", () => {
       source: { manufacturerQuote: false }
     });
     expect(closure.items.find((item) => item.id === "CNF-MODA-GREY-BASE-001")
-      ?.blockingEffect).toContain("not independently authenticated");
+      ?.blockingEffect).toContain("not as an independently authenticated artifact");
     expect(closure.items.find((item) => item.id === "CNF-MODA-INTENSIFIER-DEPTH-005")
       ?.blockingEffect).toContain("ADOPTED_WORKING_RULE");
     expect(modaDecisions.executionAuthorization).toEqual({
