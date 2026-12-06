@@ -79,3 +79,10 @@ Knowledge can be declared closed only when every applicable product line has:
 6. Green CI on the final merged commit, not merely on an earlier PR head.
 
 A gap with no available evidence is not “solved” by filling it with an assumption. It is closed operationally only when the system records the precise blocking reason and prevents unsafe use.
+## Bounded closure register
+
+The structured register `data/elgon/evidence/closure-register.json` and policy `docs/ELGON_BOUNDED_EVIDENCE_CLOSURE.md` define an operational closure path for every currently registered conflict and material evidence gap. An item marked `bounded_unknown` is administratively contained, not factually resolved. Its affected capability remains blocked until the exact reopening evidence is supplied and independently reviewed.
+
+The register includes all six conflicts currently in `initial-registry.json`, plus the Dolce chart identity gap, GET THE COLOR `102` token, Oxi-Cream 81-cell review, independent professional and dual-source scientific review, Jordan market scope, source revision/artifact identity, 10 MIN PDF digest, AWR-061 interval, I | LIGHT code-level inventory, and product-portal completeness. The new test checks conflict coverage, blocker completeness, valid claim references, and the unchanged non-executable state. It does not claim that any missing source, human review, or market evidence has been obtained.
+
+**Closure label permitted after CI:** `OPERATIONALLY CLOSED — BOUNDED UNKNOWNS RETAINED`. This is not factual completion and does not authorize formula generation, chemical execution, AI chemical prediction, or manufacturer-rule mutation.
