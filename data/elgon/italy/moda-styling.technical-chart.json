@@ -86,7 +86,16 @@
         "targetShadeFraction": 0.5
       }
     ],
-    "executionEnabled": false
+    "executionEnabled": false,
+    "inferredCompletion": {
+      "naturalBaseFraction": 0,
+      "targetShadeFraction": 1,
+      "status": "INFERRED_NOT_QUOTED",
+      "basis": "backward extrapolation from the printed 40-70% and 70-100% rows plus the apparent full tube fill in the 0-40% target cell",
+      "sourceConflict": "The printed 0-40% row shows an empty Natural Base cell and a Target Shade tube labelled 1/4; the label, tube fill, and row arithmetic conflict.",
+      "executionEnabled": false,
+      "fallback": "Keep the literal transcription and leave the formula component BLOCKED pending Elgon clarification."
+    }
   },
   "correctors": {
     "sourceLocator": "PDF page 11, CORRETTORI / CORRECTORS",
@@ -165,12 +174,77 @@
         "column": 3
       }
     ],
-    "numericNeutralisationMappingStatus": "unresolved"
+    "numericNeutralisationMappingStatus": "unresolved",
+    "intensificationPrecedence": {
+      "depth5PrintedRowGrams": 12,
+      "overlappingPrintedRange": "7-4",
+      "interpretation": "A specific depth-5 row may be intended to override the broader 7-4 range.",
+      "status": "INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT",
+      "executionEnabled": false,
+      "notes": "The catalog prints both rows but does not state precedence. Preserve both observations; do not resolve the overlap for execution without Elgon clarification."
+    },
+    "productNameMappingStatus": "NOT_PRESENT_IN_THIS_CATALOG"
   },
   "undertoneNeutralisingMatrix": {
     "sourceLocator": "PDF page 11, SOTTOTONI / UNDERTONE",
-    "status": "not_machine_transcribed",
-    "reason": "The supplied chart uses coloured dots without textual colour names or calibrated colour values. No undertone-to-corrector mapping is inferred."
+    "status": "VISUAL_OBSERVATION_ONLY",
+    "rowPairingStatus": "SAME_ROW_PAIRING_VISIBLE",
+    "colorInterpretationStatus": "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED",
+    "manufacturerProductNameMappingStatus": "UNRESOLVED",
+    "executionEnabled": false,
+    "rows": [
+      {
+        "naturalDepth": 1,
+        "undertoneVisual": "black",
+        "neutralisingVisual": "black/green-black"
+      },
+      {
+        "naturalDepth": 2,
+        "undertoneVisual": "dark red-brown",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 3,
+        "undertoneVisual": "red",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 4,
+        "undertoneVisual": "red-brown",
+        "neutralisingVisual": "green"
+      },
+      {
+        "naturalDepth": 5,
+        "undertoneVisual": "red-orange",
+        "neutralisingVisual": "teal"
+      },
+      {
+        "naturalDepth": 6,
+        "undertoneVisual": "orange",
+        "neutralisingVisual": "dark teal/blue-green"
+      },
+      {
+        "naturalDepth": 7,
+        "undertoneVisual": "orange-yellow",
+        "neutralisingVisual": "blue"
+      },
+      {
+        "naturalDepth": 8,
+        "undertoneVisual": "yellow",
+        "neutralisingVisual": "dark blue/violet"
+      },
+      {
+        "naturalDepth": 9,
+        "undertoneVisual": "pale yellow",
+        "neutralisingVisual": "violet"
+      },
+      {
+        "naturalDepth": 10,
+        "undertoneVisual": "very pale yellow",
+        "neutralisingVisual": "light violet"
+      }
+    ],
+    "notes": "These are approximate visual descriptions of dots in the supplied PDF render, not printed text, calibrated colour measurements, or an approved mapping to named corrector products."
   },
   "oxiCreamSelector": {
     "sourceLocator": "PDF page 12, TABELLA OXI-CREAM / OXI-CREAM SELECTOR",
@@ -698,7 +772,19 @@
       "S": "Use highlift",
       "D": "Pre-lighten with bleach"
     },
-    "executionEnabled": false
+    "executionEnabled": false,
+    "rangeHandling": {
+      "printedRangeCellsMustRemainRanges": true,
+      "rangeExamples": [
+        {
+          "concentration": "3-6%",
+          "volume": "10-20 Vol"
+        }
+      ],
+      "endpointSelection": "NOT_SPECIFIED",
+      "executionEnabled": false,
+      "notes": "Do not select 10 Vol or 20 Vol by hair strength, porosity, or another unstated criterion."
+    }
   },
   "reviewRequirements": [
     "Independent second-person cell-by-cell verification against the page image",
@@ -706,5 +792,22 @@
     "Resolve the 0-40% white-hair row's blank natural-base cell without inference",
     "Professional review and explicit Jordan applicability approval before any Jordan execution",
     "Keep all imported tables non-executable until the above gates pass"
-  ]
+  ],
+  "evidenceSupplement": {
+    "artifactName": "Elgon_PROOF_for_GPT.pdf",
+    "artifactSha256": "54d2da9a2838fd911b9b6b7f15181c81267139560aeca988188b88bf2e064b74",
+    "artifactRole": "user-supplied supporting review artifact containing crops and transcriptions from the official 12-page catalog",
+    "authority": "supporting evidence only; not a separate Elgon manufacturer publication",
+    "reviewedCatalogPages": [
+      10,
+      11,
+      12
+    ],
+    "notes": "The artifact explicitly distinguishes direct catalog observations from inference. Its derived interpretations must not be relabelled as literal manufacturer quotations."
+  },
+  "recolourInterval": {
+    "status": "NOT_SPECIFIED_IN_THIS_CATALOG",
+    "executionStatus": "BLOCKED",
+    "notes": "The R marker means re-pigment before applying color. It is not a day/week interval. Absence in this 12-page catalog does not prove that no separate Elgon protocol exists."
+  }
 }
