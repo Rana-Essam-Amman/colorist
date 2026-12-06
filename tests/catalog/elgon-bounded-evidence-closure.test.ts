@@ -72,4 +72,50 @@ describe("Elgon bounded evidence closure", () => {
       chemicalExecutionAllowed: false
     });
   });
+
+  it("records the official technical-products snapshot without claiming catalog completeness", () => {
+    const source = registry.sources.find((item) =>
+      item.sourceId === "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"
+    );
+    expect(source).toMatchObject({
+      sourceType: "manufacturer_product_page",
+      publisher: "Pidielle SpA / Elgon",
+      productLine: null,
+      marketApplicability: [],
+      revisionStatus: "unknown",
+      verificationStatus: "content_verified"
+    });
+
+    const claim = registry.claims.find((item) =>
+      item.claimId === "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06"
+    );
+    expect(claim).toMatchObject({
+      reportedValue: {
+        displayedCollectionCount: 22,
+        firstPageVisibleProductCards: 16,
+        secondPagePaginationPresent: true,
+        inventoryCompleteness: "NOT_ESTABLISHED"
+      },
+      supportingSourceIds: ["SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"],
+      executionStatus: "not_executable",
+      verification: {
+        marketStatus: "not_established",
+        freshnessStatus: "unknown",
+        professionalStatus: "not_reviewed"
+      }
+    });
+
+    const gap = closure.items.find((item) =>
+      item.id === "BLK-PRODUCT-PORTAL-COMPLETENESS"
+    );
+    expect(gap?.disposition).toBe("bounded_unknown");
+    expect(gap?.affectedClaimIds).toContain(
+      "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06"
+    );
+    expect(gap?.observedEvidence).toEqual(expect.arrayContaining([
+      expect.stringContaining("16 visible product cards"),
+      expect.stringContaining("Italy storefront")
+    ]));
+    expect(gap?.blockingEffect).toContain("do not prove a complete global Elgon technical-product inventory");
+  });
 });
