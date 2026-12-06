@@ -98,14 +98,36 @@ describe("10 MIN chart claim coverage", () => {
     const conflict = registry.conflicts.find((item) => item.conflictId === "CNF-10MIN-CHART-7-28-7-82");
     expect(conflict).toMatchObject({
       status: "unresolved",
-      claimIds: [
+      claimIds: expect.arrayContaining([
         "CLM-10MIN-CHART-WHEEL-7-28",
-        "CLM-10MIN-CHART-BEIGE-7-82"
-      ],
+        "CLM-10MIN-CHART-BEIGE-7-82",
+        "CLM-10MIN-PAGE-VARIANT-7-82"
+      ]),
       resolutionPolicy: "no_averaging_no_majority_vote_no_formula_execution",
       resolutionSourceIds: [],
       decisionRecord: null
     });
+  });
+
+  it("records the official page's selectable 7.82 variant without resolving the chart conflict", () => {
+    const pageVariant = claim("CLM-10MIN-PAGE-VARIANT-7-82");
+    expect(pageVariant.supportingSourceIds).toEqual(["SRC-ELGON-10MIN-EN-PAGE"]);
+    expect(pageVariant.reportedValue).toEqual({ selectableShadeCode: "7.82" });
+    expect(pageVariant.sourceLocators[0]).toMatchObject({
+      sourceId: "SRC-ELGON-10MIN-EN-PAGE",
+      section: "Product variants"
+    });
+    expect(pageVariant.executionStatus).toBe("not_executable");
+    expect(pageVariant.verification).toMatchObject({
+      freshnessStatus: "unknown",
+      marketStatus: "not_established",
+      professionalStatus: "not_reviewed"
+    });
+    const conflict = registry.conflicts.find((item) => item.conflictId === "CNF-10MIN-CHART-7-28-7-82");
+    expect(conflict?.status).toBe("unresolved");
+    expect(conflict?.claimIds).toContain("CLM-10MIN-PAGE-VARIANT-7-82");
+    expect(conflict?.resolutionSourceIds).toEqual([]);
+    expect(conflict?.decisionRecord).toBeNull();
   });
 
   it("does not allow chart claims to become executable through evidence transcription", () => {
