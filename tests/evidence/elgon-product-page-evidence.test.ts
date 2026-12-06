@@ -6,6 +6,7 @@ const productPageSourceIds = [
   "SRC-ELGON-TONALIGHT-EN-PAGE",
   "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
   "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+  "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE",
   "SRC-ELGON-10MIN-EN-PAGE",
   "SRC-ELGON-OXI-CREAM-EN-PAGE",
   "SRC-ELGON-TONACTIVATOR-IT-PAGE",
@@ -46,8 +47,8 @@ describe("Elgon professional product-page evidence", () => {
   const claims = registry.claims.filter((claim) => productPageClaimIds.includes(claim.claimId));
 
   it("registers exactly nine manufacturer product pages without inventing market or revision scope", () => {
-    expect(sources).toHaveLength(9);
-    expect(new Set(sources.map((source) => source.sourceId)).size).toBe(9);
+    expect(sources).toHaveLength(10);
+    expect(new Set(sources.map((source) => source.sourceId)).size).toBe(10);
     expect(sources.every((source) =>
       source.sourceType === "manufacturer_product_page" &&
       source.authorityClass === "manufacturer_primary" &&
@@ -74,7 +75,7 @@ describe("Elgon professional product-page evidence", () => {
 
   it("registers chart PDFs only when reached through official product-page links", () => {
     const linked = registry.sources.filter((source) => source.linkedFromSourceId);
-    expect(linked).toHaveLength(6);
+    expect(linked).toHaveLength(7);
     expect(linked.every((source) =>
       source.sourceType === "manufacturer_document" &&
       typeof source.linkedFromSourceId === "string" &&
@@ -89,6 +90,16 @@ describe("Elgon professional product-page evidence", () => {
       linkedFromSourceId: "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
     });
     expect(dolceTarget?.title).toContain("Moda&Styling");
+    const dolceItalianTarget = linked.find((source) => source.sourceId === "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF");
+    expect(dolceItalianTarget).toMatchObject({
+      productLine: "GET THE COLOR DOLCE",
+      linkedFromSourceId: "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE",
+      verificationStatus: "unverified",
+      artifactSha256: null,
+      revisionStatus: "unknown",
+      marketApplicability: []
+    });
+
   });
 
   it("preserves the two page-internal PPD discrepancies as unresolved conflicts", () => {

@@ -350,6 +350,43 @@
       "verificationStatus": "content_verified",
       "supersedesSourceIds": [],
       "linkedFromSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "GET THE COLOR DOLCE — official Italian product page",
+      "url": "https://elgoncosmetic.com/products/get-the-color-dolce",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR DOLCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-CHART-PDF",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Get_The_Color_DOLCE_Cartella_Colore_Fotografica_Digitale_final",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Get_The_Color_DOLCE_Cartella_Colore_Fotografica_Digitale_final.pdf?v=1674033483",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR DOLCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "unverified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE"
     }
   ],
   "claims": [
