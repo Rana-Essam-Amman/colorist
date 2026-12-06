@@ -66,4 +66,14 @@ describe("Elgon Moda&Styling Italy visual catalog inventory", () => {
     expect(catalog.verificationStatus).toBe("in_review");
     expect(catalog.entries.every((entry) => entry.verificationStatus === "visually_checked")).toBe(true);
   });
+  it("structurally reconciles 101 printed labels as 95 shades plus six auxiliary correctors", () => {
+    expect(catalog.printedLabelCount).toBe(101);
+    expect(catalog.shadeEntryCount).toBe(95);
+    expect(catalog.auxiliaryColorProductCount).toBe(6);
+    expect(catalog.structuralLabelCountStatus).toBe("reconciled");
+    expect(catalog.manufacturerDeclaredNuanceInterpretation).toBe("unresolved");
+    expect(catalog.entries.filter((entry) => entry.entryType === "shade")).toHaveLength(95);
+    expect(catalog.entries.filter((entry) => entry.entryType === "auxiliary_color_product")).toHaveLength(6);
+  });
+
 });
