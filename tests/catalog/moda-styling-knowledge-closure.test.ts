@@ -77,12 +77,8 @@ describe("Moda&Styling catalog knowledge closure", () => {
       naturalBaseFraction: null,
       targetShadeFraction: 0.25
     });
-    expect(chart.whiteHairGrid.inferredCompletion).toMatchObject({
-      naturalBaseFraction: 0,
-      targetShadeFraction: 1,
-      status: "INFERRED_NOT_QUOTED",
-      executionEnabled: false
-    });
+    expect(chart.whiteHairGrid).not.toHaveProperty("inferredCompletion");
+    expect(chart.whiteHairGrid.rows[0].notes).toContain("UNKNOWN / BLOCKED");
     expect(chart.whiteHairGrid.executionEnabled).toBe(false);
   });
 
@@ -99,11 +95,11 @@ describe("Moda&Styling catalog knowledge closure", () => {
     expect(chart.correctors.intensificationPrecedence).toMatchObject({
       depth5PrintedRowGrams: 12,
       overlappingPrintedRange: "7-4",
-      status: "INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT",
+      status: "UNKNOWN_BLOCKED",
       executionEnabled: false
     });
     expect(chart.correctors.productNameMappingStatus).toBe("NOT_PRESENT_IN_THIS_CATALOG");
-    expect(chart.correctors.numericNeutralisationMappingStatus).toBe("unresolved");
+    expect(chart.correctors.numericNeutralisationMappingStatus).toBe("NOT_PRESENT_IN_THIS_CATALOG");
     expect(chart.correctors.executionEnabled).toBe(false);
   });
 
@@ -123,6 +119,10 @@ describe("Moda&Styling catalog knowledge closure", () => {
     expect(chart.undertoneNeutralisingMatrix.rows[9]).toMatchObject({
       naturalDepth: 10,
       neutralisingVisual: "light violet"
+    });
+    expect(chart.undertoneNeutralisingMatrix.rows[4]).toMatchObject({
+      naturalDepth: 5,
+      undertoneVisual: "red"
     });
   });
 
@@ -149,6 +149,24 @@ describe("Moda&Styling catalog knowledge closure", () => {
       printedRangeCellsMustRemainRanges: true,
       endpointSelection: "NOT_SPECIFIED",
       executionEnabled: false
+    });
+  });
+
+  it("records Jordan market applicability as project-owner-attested without changing source provenance", () => {
+    expect(chart.sourceMarket).toBe("IT");
+    expect(chart.marketApplicability).toMatchObject({
+      targetMarket: "JO",
+      status: "USER_ATTESTED_MATCH",
+      attestationSource: "PROJECT_OWNER_STATEMENT_IN_CONVERSATION"
+    });
+  });
+
+  it("records the Meta AI second pass without treating it as authenticated human review", () => {
+    expect(chart.evidenceSupplement.secondaryReview).toMatchObject({
+      reviewer: "Meta AI",
+      reviewClass: "AI_SECOND_PASS_NOT_AUTHENTICATED_HUMAN_REVIEW",
+      humanIndependentReviewStatus: "NOT_REVIEWED",
+      executionAuthorization: false
     });
   });
 
