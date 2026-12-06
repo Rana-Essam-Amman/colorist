@@ -268,5 +268,24 @@
       ],
       "technicalChartStatus": "not_assessed"
     }
+  ],
+  "additionalOfficialColorLines": [
+    {
+      "lineId": "ELGON-DIRECT-I-LIGHT",
+      "name": "I | LIGHT",
+      "category": "direct_color",
+      "productPageSourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+      "declaredShadeCount": 16,
+      "shadeBreakdown": {
+        "colorfulShades": 13,
+        "filters": 3
+      },
+      "shadeEnumerationStatus": "count_only",
+      "enumeratedCodeCount": 0,
+      "marketApplicability": [],
+      "revisionStatus": "unknown",
+      "professionalReviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    }
   ]
 }
