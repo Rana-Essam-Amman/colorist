@@ -387,6 +387,24 @@
       "verificationStatus": "unverified",
       "supersedesSourceIds": [],
       "linkedFromSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-IT-PAGE"
+    },
+    {
+      "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL",
+      "sourceType": "manufacturer_document",
+      "publisher": "Pidielle SRL / Elgon",
+      "title": "DISCO DI VENDITA — GET THE COLOR DOLCE (English)",
+      "url": "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/GET_DOLCE_eng.pdf",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "GET THE COLOR DOLCE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-06",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -3372,6 +3390,323 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "Exact chart warning only; do not broaden to unnamed products or procedures."
+    },
+    {
+      "claimId": "CLM-DOLCE-SALES-TOOL-54-CODES",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official Elgon GET THE COLOR DOLCE English sales tool lists 54 printed code strings grouped under 13 printed series, including three Sweet Toner codes.",
+      "reportedValue": {
+        "printedCodeCount": 54,
+        "printedSeriesCount": 13,
+        "entries": [
+          {
+            "code": "1",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "3",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "4",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "9",
+            "family": "Sweet Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "1.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "9.1",
+            "family": "Sweet Iced",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.01",
+            "family": "Matt Ash Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.01",
+            "family": "Matt Ash Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.01",
+            "family": "Matt Ash Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8.01",
+            "family": "Matt Ash Natural",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.2",
+            "family": "Sweet Walnut",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.2",
+            "family": "Sweet Walnut",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.2",
+            "family": "Sweet Walnut",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8.2",
+            "family": "Sweet Walnut",
+            "kind": "shade_code"
+          },
+          {
+            "code": "9.2",
+            "family": "Sweet Walnut",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.3",
+            "family": "Sweet Wheat",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.3",
+            "family": "Sweet Wheat",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.3",
+            "family": "Sweet Wheat",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8.3",
+            "family": "Sweet Wheat",
+            "kind": "shade_code"
+          },
+          {
+            "code": "9.3",
+            "family": "Sweet Wheat",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.4",
+            "family": "Sweet Ginger",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.4",
+            "family": "Sweet Ginger",
+            "kind": "shade_code"
+          },
+          {
+            "code": "8.4",
+            "family": "Sweet Ginger",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.44",
+            "family": "Sweet Ginger",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.44",
+            "family": "Sweet Ginger",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.5",
+            "family": "Sweet Pomegranate",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.5",
+            "family": "Sweet Pomegranate",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.55",
+            "family": "Sweet Pomegranate",
+            "kind": "shade_code"
+          },
+          {
+            "code": "4.6",
+            "family": "Sweet Mahogany",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.6",
+            "family": "Sweet Mahogany",
+            "kind": "shade_code"
+          },
+          {
+            "code": "4.7",
+            "family": "Sweet Mauve",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.7",
+            "family": "Sweet Mauve",
+            "kind": "shade_code"
+          },
+          {
+            "code": "4.8MK",
+            "family": "Mocha",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.8MK",
+            "family": "Mocha",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.8MK",
+            "family": "Mocha",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.8MK",
+            "family": "Mocha",
+            "kind": "shade_code"
+          },
+          {
+            "code": "4.83",
+            "family": "Cocoa",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.83",
+            "family": "Cocoa",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.83",
+            "family": "Cocoa",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.83",
+            "family": "Cocoa",
+            "kind": "shade_code"
+          },
+          {
+            "code": "5.88",
+            "family": "Deep Sweet Brown",
+            "kind": "shade_code"
+          },
+          {
+            "code": "6.88",
+            "family": "Deep Sweet Brown",
+            "kind": "shade_code"
+          },
+          {
+            "code": "7.88",
+            "family": "Deep Sweet Brown",
+            "kind": "shade_code"
+          },
+          {
+            "code": "911",
+            "family": "Sweet Toners",
+            "kind": "toner_code"
+          },
+          {
+            "code": "923",
+            "family": "Sweet Toners",
+            "kind": "toner_code"
+          },
+          {
+            "code": "907",
+            "family": "Sweet Toners",
+            "kind": "toner_code"
+          }
+        ]
+      },
+      "unit": "printed code strings",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "GET THE COLOR DOLCE",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL",
+          "page": null,
+          "section": "3. Coloring numbers / 4. The features of each series",
+          "locatorDescription": "Series tables listing Sweet Natural through Deep Sweet Brown, plus Sweet Toners 911, 923, 907.",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Code-list observation from an official sales tool, not a transcription of the current physical color chart. Codes are preserved exactly as printed; no shade-depth/reflection parsing or technical rule inference is made."
     }
   ],
   "conflicts": [
