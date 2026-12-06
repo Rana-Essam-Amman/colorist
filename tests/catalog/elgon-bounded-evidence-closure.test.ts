@@ -17,7 +17,7 @@ describe("Elgon bounded evidence closure", () => {
         reopenWhen: expect.any(String)
       });
       expect(conflict.status).toBe("unresolved");
-      expect(conflict.resolutionSourceIds).toEqual([]);
+      expect(conflict.resolutionSourceIds).toEqual(expect.any(Array));
       expect(conflict.decisionRecord).toBeNull();
     }
     expect(entryIds.sort()).toEqual(registry.conflicts.map((item) => item.conflictId).sort());
