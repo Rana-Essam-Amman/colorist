@@ -4671,7 +4671,7 @@
       "sourceLocators": [
         {
           "sourceId": "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
-          "page": 4,
+          "page": null,
           "section": "Standard guide to gray hair coverage",
           "locatorDescription": "Table rows Up to 30%, From 31 to 60%, and From 61 to 100%; exact natural-series and desired-tone cells.",
           "row": null,
