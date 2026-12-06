@@ -30,6 +30,9 @@ describe("Moda&Styling catalog knowledge closure", () => {
     const cells = chart.oxiCreamSelector.rows.flatMap((row) => row.cells);
     const counts = cells.reduce<Record<string, number>>((result, cell) => {
       const key = cell.kind === "marker" ? cell.marker : `${cell.concentration} / ${cell.volume}`;
+      if (key === undefined) {
+        throw new Error("Oxi-Cream selector cell has no stable label");
+      }
       result[key] = (result[key] ?? 0) + 1;
       return result;
     }, {});
