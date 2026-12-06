@@ -71,4 +71,93 @@ describe("Moda&Styling catalog knowledge closure", () => {
     expect(chart.executionEnabled).toBe(false);
     expect(chart.oxiCreamSelector.executionEnabled).toBe(false);
   });
+
+  it("keeps the 0-40% white-hair completion explicitly inferred and non-executable", () => {
+    expect(chart.whiteHairGrid.rows[0]).toMatchObject({
+      naturalBaseFraction: null,
+      targetShadeFraction: 0.25
+    });
+    expect(chart.whiteHairGrid.inferredCompletion).toMatchObject({
+      naturalBaseFraction: 0,
+      targetShadeFraction: 1,
+      status: "INFERRED_NOT_QUOTED",
+      executionEnabled: false
+    });
+    expect(chart.whiteHairGrid.executionEnabled).toBe(false);
+  });
+
+  it("keeps Neutralise percentages separate from Intensify gram totals", () => {
+    expect(chart.correctors.neutralisationPercentByPrintedShade).toEqual([
+      { printedShade: "1", percent: 1 },
+      { printedShade: "2", percent: 2 },
+      { printedShade: "3", percent: 4 },
+      { printedShade: "4", percent: 6 },
+      { printedShade: "5", percent: 8 },
+      { printedShade: "6", percent: 10 }
+    ]);
+    expect(chart.correctors.percentBasis).toBe("total_mixture");
+    expect(chart.correctors.intensificationPrecedence).toMatchObject({
+      depth5PrintedRowGrams: 12,
+      overlappingPrintedRange: "7-4",
+      status: "INFERRED_SPECIFIC_OVERRIDE_NOT_EXPLICIT",
+      executionEnabled: false
+    });
+    expect(chart.correctors.productNameMappingStatus).toBe("NOT_PRESENT_IN_THIS_CATALOG");
+    expect(chart.correctors.numericNeutralisationMappingStatus).toBe("unresolved");
+    expect(chart.correctors.executionEnabled).toBe(false);
+  });
+
+  it("records same-row undertone dots as approximate visual observations only", () => {
+    expect(chart.undertoneNeutralisingMatrix).toMatchObject({
+      status: "VISUAL_OBSERVATION_ONLY",
+      rowPairingStatus: "SAME_ROW_PAIRING_VISIBLE",
+      colorInterpretationStatus: "APPROXIMATE_VISUAL_LABELS_NOT_CALIBRATED",
+      manufacturerProductNameMappingStatus: "UNRESOLVED",
+      executionEnabled: false
+    });
+    expect(chart.undertoneNeutralisingMatrix.rows).toHaveLength(10);
+    expect(chart.undertoneNeutralisingMatrix.rows[0]).toMatchObject({
+      naturalDepth: 1,
+      undertoneVisual: "black"
+    });
+    expect(chart.undertoneNeutralisingMatrix.rows[9]).toMatchObject({
+      naturalDepth: 10,
+      neutralisingVisual: "light violet"
+    });
+  });
+
+  it("preserves Oxi-Cream spot checks, printed ranges, and R/S/D meanings", () => {
+    const cell = (naturalLevel: number, targetLift: number) =>
+      chart.oxiCreamSelector.rows
+        .find((row) => row.naturalLevel === naturalLevel)!
+        .cells.find((entry) => entry.targetLift === targetLift);
+
+    expect(cell(1, 4)).toMatchObject({ kind: "marker", marker: "S" });
+    expect(cell(1, 5)).toMatchObject({ kind: "marker", marker: "D" });
+    expect(cell(5, 1)).toMatchObject({ kind: "marker", marker: "R" });
+    expect(cell(9, 9)).toMatchObject({
+      kind: "oxidant",
+      concentration: "3-6%",
+      volume: "10-20 Vol"
+    });
+    expect(chart.oxiCreamSelector.markers).toEqual({
+      R: "Re-pigment before applying color",
+      S: "Use highlift",
+      D: "Pre-lighten with bleach"
+    });
+    expect(chart.oxiCreamSelector.rangeHandling).toMatchObject({
+      printedRangeCellsMustRemainRanges: true,
+      endpointSelection: "NOT_SPECIFIED",
+      executionEnabled: false
+    });
+  });
+
+  it("records the recolour interval as unspecified in this catalog, not as zero days", () => {
+    expect(chart.recolourInterval).toMatchObject({
+      status: "NOT_SPECIFIED_IN_THIS_CATALOG",
+      executionStatus: "BLOCKED"
+    });
+    expect(chart.executionEnabled).toBe(false);
+  });
+
 });
