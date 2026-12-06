@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import Ajv2020 from "ajv/dist/2020.js";
 import chart from "../../data/elgon/10min/technical-chart-transcription.json" with { type: "json" };
 import schema from "../../schemas/elgon-10min-technical-chart.schema.json" with { type: "json" };
+import pageInventory from "../../data/elgon/10min/page-shade-inventory.json" with { type: "json" };
 
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
 
@@ -27,6 +28,15 @@ describe("Elgon 10 MIN 2025 technical chart transcription", () => {
       manufacturerName: "NEUTRO / NEUTRAL / NEUTRAL",
       relationshipTo36ShadeCount: "separate_named_neutral_variant"
     });
+  });
+
+  it("reconciles the 36 chart labels against the separate 36-label official page snapshot", () => {
+    const chartCodes = chart.shadeFamilies.flatMap((family) => family.codes).sort();
+    const pageCodes = pageInventory.shades.map((shade) => shade.shadeCode).sort();
+    expect(chartCodes).toEqual(pageCodes);
+    expect(pageInventory.additionalVariantLabels).toMatchObject([
+      { printedLabel: "0.0", relationshipToNeutral: "unresolved" }
+    ]);
   });
 
   it("preserves the chart-only 7.28 versus 7.82 discrepancy without normalizing either label", () => {
