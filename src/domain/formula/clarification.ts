@@ -230,7 +230,7 @@ function getCorrector(input: DiagnosisInput, fashionGrams: number): { shade: str
   if (input.unwantedTone === "NONE" || input.unwantedTone === "YELLOW_ORANGE") return null;
   const shade = input.unwantedTone === "ORANGE" ? "BLUE" : input.unwantedTone === "YELLOW" ? "VIOLET" : "GREEN";
   const base = input.correctorStrength === "LIGHT" ? 2 : input.correctorStrength === "STRONG" ? 8 : 5;
-  const levelCap = input.targetLevel >= 9 ? 3 : 9; // AWR-102: 15% of 60g = 9g
+  const levelCap = input.targetLevel >= 9 ? 3 : input.totalColorGrams * 0.15; // AWR-102: 15% maximum
   const porosityCap = input.porosity === "HIGH" ? 5 : 9;
   const grams = Math.min(fashionGrams, roundGram(input.totalColorGrams * base / 60), levelCap, porosityCap);
   return { shade, grams };
