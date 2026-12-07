@@ -29,6 +29,6 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
       <small>canExport = {String(formula?.canExport ?? false)} · canPrint = {String(formula?.canPrint ?? false)}</small>
       <small>معاينة تعليمية فقط؛ لا تعتمد وصفة ولا تسمح بالتنفيذ أو التصدير أو الطباعة.</small>
     </div>
-    <ComplexColorCorrectionPreview />
+    <ComplexColorCorrectionPreview diagnosis={diagnosis} />
   </>;
 }
