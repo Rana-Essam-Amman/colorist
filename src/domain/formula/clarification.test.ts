@@ -74,7 +74,7 @@ describe("Moda calculation preview", () => {
       { shade: "6/3", grams: 30, role: "FASHION" },
       { shade: "6/00", grams: 30, role: "NATURAL" },
     ]);
-    expect(result.developer).toEqual({ product: "OXI_CREAM", vol: 20, grams: 60 });
+    expect(result.developer).toEqual({ product: "OXI_CREAM", vol: 20, lengthsVol: 20, grams: 60 });
     expect(result.timeMinutes).toBe(35);
     expect(result.timeSpec.nominalMinutes).toBe(35);
     expect(result.approved_for_formula_execution).toBe(false);
