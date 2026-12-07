@@ -203,4 +203,73 @@ describe("Elgon bounded evidence closure", () => {
     expect(document).not.toContain("\\n3. **Grey coverage:**");
     expect(document).toMatch(/\n2\. \*\*10 MIN chart label:?\*\*[^\n]*\n3\. \*\*Grey coverage:?\*\*/);
   });
+
+  it("preserves the current TONALIGHT 44-count and nine-page chart as unresolved dated evidence", () => {
+    const oldCount = registry.claims.find((item) =>
+      item.claimId === "CLM-TONALIGHT-SHADE-COUNT"
+    );
+    expect(oldCount).toMatchObject({ reportedValue: { shades: 35 } });
+
+    const currentCount = registry.claims.find((item) =>
+      item.claimId === "CLM-TONALIGHT-SHADE-COUNT-2026-12-07"
+    );
+    expect(currentCount).toMatchObject({
+      reportedValue: { shades: 44, englishLabel: "44 shades", italianLabel: "44 nuances" },
+      executionStatus: "not_executable",
+      verification: { marketStatus: "not_established", professionalStatus: "not_reviewed" }
+    });
+
+    const currentChart = registry.sources.find((item) =>
+      item.sourceId === "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026"
+    );
+    expect(currentChart).toMatchObject({
+      sourceType: "manufacturer_document",
+      pageCount: 9,
+      artifactSha256: null,
+      revisionLabel: "2026 (filename label only)",
+      revisionStatus: "unknown",
+      retrievedAt: "2026-12-07"
+    });
+
+    const oldChart = registry.sources.find((item) =>
+      item.sourceId === "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+    );
+    expect(oldChart).toMatchObject({ pageCount: 1 });
+
+    const chartLinkClaim = registry.claims.find((item) =>
+      item.claimId === "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07"
+    );
+    expect(chartLinkClaim).toMatchObject({
+      reportedValue: {
+        currentLinkedChartPageCount: 9,
+        previousRegisteredChartPageCount: 1,
+        revisionLineage: "UNKNOWN",
+        chartTranscriptionStatus: "NOT_PERFORMED",
+        artifactSha256: null
+      },
+      executionStatus: "not_executable"
+    });
+
+    const conflict = registry.conflicts.find((item) =>
+      item.conflictId === "CNF-TONALIGHT-COUNT-001"
+    );
+    expect(conflict).toMatchObject({
+      status: "unresolved",
+      claimIds: expect.arrayContaining([
+        "CLM-TONALIGHT-SHADE-COUNT",
+        "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+        "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07"
+      ])
+    });
+
+    const gap = closure.items.find((item) =>
+      item.id === "CNF-TONALIGHT-COUNT-001"
+    );
+    expect(gap).toMatchObject({
+      kind: "source_conflict",
+      disposition: "bounded_unknown",
+      conflictId: "CNF-TONALIGHT-COUNT-001"
+    });
+    expect(gap?.affectedClaimIds).toEqual(expect.arrayContaining(conflict?.claimIds ?? []));
+  });
 });
