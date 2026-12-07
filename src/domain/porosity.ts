@@ -33,7 +33,7 @@ export const ADOPTED_POROSITY_RULE =
 
 export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
   porosity: PorosityLevel | null;
-  hairCondition: PorosityHairCondition;
+  hairCondition: PorosityHairCondition | null;
 } {
   const zones = Object.values(diagnosis.zones);
   const porosities = zones.map(zone => zone.porosity);
@@ -43,7 +43,6 @@ export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
   const conditions = zones.map(zone => zone.condition);
   const hairCondition: PorosityHairCondition = conditions.includes("damaged") ? "DAMAGED"
     : conditions.includes("dry") ? "DRY"
-    : conditions.includes("elasticityConcern") ? "PREVIOUSLY_BURNT"
     : conditions.every(value => value === "healthy") ? "HEALTHY" : null;
   return { porosity, hairCondition };
 }
