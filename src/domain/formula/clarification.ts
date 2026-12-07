@@ -64,7 +64,7 @@ export type FormulaResult = {
   canExport: false;
   canPrint: false;
   colorParts: { shade: string; grams: number; role: "FASHION" | "NATURAL" | "CORRECTOR" | "INTENSIFIER" | "BOOSTER_0_0" }[];
-  developer: { product: "OXI_CREAM"; vol: OxiVol; grams: number };
+  developer: { product: "OXI_CREAM"; vol: OxiVol; lengthsVol: OxiVol; grams: number };
   totalColorGrams: number;
   totalMixGrams: number;
   timeMinutes: number;
@@ -255,7 +255,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     return {
       status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, grams: 0 },
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLOCKED", secondaryRoutes: [], planSteps: [], steps: [],
@@ -283,7 +283,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     return {
       status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-      colorParts: [], developer: { product: "OXI_CREAM", vol: 20, grams: 0 },
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 20, lengthsVol: 20, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: route.planSteps, steps: route.planSteps,
@@ -355,6 +355,10 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   }
   const ratio = getModaDeveloper(vol, input.highLift).ratio;
   const developerGrams = total * ratio;
+  const volSteps: OxiVol[] = [10, 20, 30, 40];
+  const lengthsVol = input.porosity === "HIGH"
+    ? volSteps[Math.max(0, volSteps.indexOf(vol) - 1)]
+    : vol;
   const timeSpec = buildModaTimeSpec(input, vol);
   trace.push(`AWR-104 [line_id=MODA]: Oxi-Cream ${vol} Vol; ratio 1:${ratio}; ${developerGrams}g.`);
   trace.push(`AWR-104/112 [line_id=MODA]: time ${timeSpec.nominalMinutes} minutes.`);
@@ -388,7 +392,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   return {
     status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
     approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-    colorParts, developer: { product: "OXI_CREAM", vol, grams: developerGrams },
+    colorParts, developer: { product: "OXI_CREAM", vol, lengthsVol, grams: developerGrams },
     totalColorGrams: total, totalMixGrams: total + developerGrams,
     timeMinutes: timeSpec.nominalMinutes, timeSpec,
     route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
