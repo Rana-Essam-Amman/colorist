@@ -44,7 +44,7 @@ function diagnosis(options: {
     greyPercent: options.grey ?? 0,
     porosity: options.porosity ?? "medium",
     condition: options.condition ?? "healthy",
-    pigmentObservation: { dominantFamily: options.pigment ?? "unclear", intensity: "medium" as const },
+    pigmentObservation: { dominantFamily: options.pigment ?? "unclear", intensity: "moderate" as const },
     resistantOrCoarse: options.resistant ?? false,
   };
   return {
