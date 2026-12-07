@@ -7,10 +7,10 @@ import {
   getGreyBand,
   getKeratinInterval,
   getRoute,
-  type DiagnosisDefaults,
+  type DiagnosisInput,
 } from "./clarification";
 
-const base: DiagnosisDefaults = {
+const base: DiagnosisInput = {
   line: "MODA",
   currentLevelRoots: 5,
   currentLevelLengths: 5,
