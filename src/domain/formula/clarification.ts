@@ -1,3 +1,6 @@
+import { assessDiagnosis } from "../diagnosis/client-diagnosis.js";
+import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
+
 /**
  * Closed salon catalogue and educational calculation layer.
  * Only Elgon Moda & Styling, Oxi-Cream, and the three listed powders are addressable.
@@ -40,6 +43,110 @@ export type DiagnosisInput = {
   keratinDaysAgo?: number | null;
   keratinSequence?: "KERATIN_THEN_DYE" | "DYE_THEN_KERATIN";
 };
+
+
+export type DiagnosisInputResolution =
+  | { status: "READY"; input: DiagnosisInput }
+  | { status: "BLOCKED"; missingFields: string[] };
+
+/**
+ * Bridge the existing salon diagnosis into the Moda preview contract.
+ * This maps recorded diagnosis data only; it does not calculate or authorize a formula.
+ */
+export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): DiagnosisInputResolution {
+  const assessment = assessDiagnosis(diagnosis);
+  const permittedDefaultIssues = new Set(["grey_percent_missing", "zone_porosity_unknown"]);
+  const missingFields = assessment.issues
+    .filter((issue) => !permittedDefaultIssues.has(issue.code))
+    .map((issue) => issue.field);
+
+  const root = diagnosis.zones.roots;
+  const midLengths = diagnosis.zones.midLengths;
+  const ends = diagnosis.zones.ends;
+  const currentLevelRoots = root.artificialLevel ?? root.naturalLevel;
+  const currentLevelLengths = midLengths.artificialLevel ?? midLengths.naturalLevel;
+  const targetMatch = diagnosis.targetSwatchId?.trim().match(/^(\\d{1,2})\\s*[/]/);
+  const targetLevel = targetMatch ? Number(targetMatch[1]) : null;
+
+  if (currentLevelRoots === null) missingFields.push("zones.roots.currentLevel");
+  if (currentLevelLengths === null) missingFields.push("zones.midLengths.currentLevel");
+  if (targetLevel === null || targetLevel < 1 || targetLevel > 12) missingFields.push("targetSwatchId.level");
+  if (root.resistantOrCoarse === null) missingFields.push("zones.roots.resistantOrCoarse");
+
+  const conditions = [root.condition, midLengths.condition, ends.condition];
+  const elasticity = conditions.every((condition) => condition === "healthy") ? "GOOD" : null;
+  if (elasticity === null) missingFields.push("zones.condition.elasticity");
+
+  const keratinEntries = diagnosis.chemicalHistory.entries.filter((entry) => entry.treatment === "keratin");
+  if (keratinEntries.length > 0) missingFields.push("chemicalHistory.keratinType");
+
+  const family = root.pigmentObservation?.dominantFamily;
+  const unwantedTone = family === "orange" ? "ORANGE"
+    : family === "yellow" ? "YELLOW"
+      : family === "red" ? "RED"
+        : family === undefined || family === "unclear" ? null : null;
+  if (unwantedTone === null) missingFields.push("zones.roots.pigmentObservation.dominantFamily");
+
+  const service = diagnosis.service === "rootRetouch" ? "RETOUCH"
+    : diagnosis.service === "fullColor" || diagnosis.service === "greyCoverage" || diagnosis.service === "colorUnification"
+      ? "FULL" : null;
+  if (service === null) missingFields.push("service");
+
+  if (missingFields.length > 0) {
+    return { status: "BLOCKED", missingFields: [...new Set(missingFields)] };
+  }
+
+  const knownTreatments = diagnosis.chemicalHistory.entries.filter((entry) => entry.treatment !== "none");
+  const previousColored = knownTreatments.length > 0;
+  const previousColorLevel = previousColored
+    ? root.artificialLevel ?? midLengths.artificialLevel ?? ends.artificialLevel
+    : null;
+
+  const zonePorosities = [root.porosity, midLengths.porosity, ends.porosity];
+  const porosity = zonePorosities.includes("unknown")
+    ? "MEDIUM"
+    : zonePorosities.includes("high")
+      ? "HIGH"
+      : zonePorosities.every((value) => value === "low")
+        ? "LOW" : "MEDIUM";
+
+  const greyPercent = root.greyPercent ?? 0;
+  const allergyTest = diagnosis.allergyAlertTest;
+  const testDurationMs = allergyTest.performedAt && allergyTest.observationCompletedAt
+    ? Date.parse(`${allergyTest.observationCompletedAt}T00:00:00.000Z`) -
+      Date.parse(`${allergyTest.performedAt}T00:00:00.000Z`)
+    : 0;
+  const patchTestPassed48h = allergyTest.status === "noReaction" &&
+    allergyTest.instructionsFollowed &&
+    Boolean(allergyTest.testedProductRef?.trim()) &&
+    Boolean(allergyTest.instructionSourceRef?.trim()) &&
+    testDurationMs >= 48 * 60 * 60 * 1000;
+
+  return {
+    status: "READY",
+    input: {
+      currentLevelRoots: currentLevelRoots!,
+      currentLevelLengths: currentLevelLengths!,
+      targetLevel: targetLevel!,
+      targetShade: diagnosis.targetSwatchId!,
+      greyPercent,
+      greyResistant: root.resistantOrCoarse!,
+      porosity,
+      elasticity: elasticity!,
+      patchTestPassed48h,
+      previousColored,
+      previousColorLevel,
+      keratinType: "NONE",
+      scalpCondition: diagnosis.scalpAssessment === "normal" ? "HEALTHY"
+        : diagnosis.scalpAssessment === "wounded" ? "WOUNDED" : "INFLAMED",
+      unwantedTone: unwantedTone!,
+      wantStrongerReflection: false,
+      service: service!,
+      bleachId: null,
+      totalColorGrams: 60
+    }
+  };
+}
 
 export type GreyBand = "[0,30)" | "[30,50)" | "[50,70)" | "[70,100]";
 export type CoverageSplit = {
