@@ -1,4 +1,4 @@
-import type { ClientDiagnosis, HairCondition as DiagnosisHairCondition, Porosity as DiagnosisPorosity } from "./diagnosis/client-diagnosis-types.js";
+import type { ClientDiagnosis } from "./diagnosis/client-diagnosis-types.js";
 
 export type PorosityLevel = "LOW" | "NORMAL" | "HIGH" | "ELASTIC";
 export type PorosityHairCondition = "HEALTHY" | "DRY" | "DAMAGED" | "PREVIOUSLY_BURNT";
@@ -7,7 +7,7 @@ export type LighteningUse = "FULL_HEAD" | "POST_LIGHTENING_YELLOW_CLEANUP" | "FR
 
 export interface PorosityInput {
   porosity: PorosityLevel | null;
-  hairCondition: PorosityHairCondition;
+  hairCondition: PorosityHairCondition | null;
   elasticityTest: ElasticityTest | null;
   lighteningUse: LighteningUse;
 }
@@ -44,7 +44,7 @@ export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
   const hairCondition: PorosityHairCondition = conditions.includes("damaged") ? "DAMAGED"
     : conditions.includes("dry") ? "DRY"
     : conditions.includes("elasticityConcern") ? "PREVIOUSLY_BURNT"
-    : conditions.every(value => value === "healthy") ? "HEALTHY" : "HEALTHY";
+    : conditions.every(value => value === "healthy") ? "HEALTHY" : null;
   return { porosity, hairCondition };
 }
 
