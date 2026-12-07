@@ -18,7 +18,7 @@ export default function ComplexColorCorrectionPreview() {
     hairCondition: condition, target, strandTest
   });
   return <section data-testid="complex-color-correction-preview">
-    <h3>تصحيح اللون المعقد — معاينة مسودة</h3>
+    <h3>تصحيح اللون المعقد — معاينة قاعدة عمل مؤقتة</h3>
     <label>اللون القديم <select value={previousColor} onChange={event => setPreviousColor(event.target.value as PreviousColor)}>
       <option value="BOX_BLACK">أسود صندوقي</option><option value="RED">أحمر</option>
       <option value="ORANGE">برتقالي</option><option value="DYED_DARK_BROWN">بني غامق مصبوغ</option>
@@ -34,11 +34,18 @@ export default function ComplexColorCorrectionPreview() {
     <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
-    <p>الجلسات: {result.sessions}</p>
-    <p>البودرة: UNKNOWN · النسبة: UNKNOWN · الأوكسجين: UNKNOWN · الغرامات: UNKNOWN · الوقت: UNKNOWN</p>
-    <p>الفيلر: {result.fillerRequired === true ? "مطلوب — الكمية UNKNOWN" : "UNKNOWN"} · خلطة Moda: UNKNOWN</p>
+    <p>حالة المعاينة: {result.status}</p>
+    <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
+    <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
+    <p>صحن كامل: {result.powderGrams.fullHead}غ بودرة + {result.developerGrams.fullHead}غ أوكسجين</p>
+    <p>جزئي: {result.powderGrams.partial}غ بودرة + {result.developerGrams.partial}غ أوكسجين</p>
+    <p>Vol: على الفروة حتى {result.developerVol.onScalpMaximum} Vol · خارج الفروة حتى {result.developerVol.offScalpMaximum} Vol · 40 Vol ممنوع على الفروة</p>
+    <p>الوقت: تشييك كل {result.sessionTiming.checkEveryMinutes} دقائق · الحد الأقصى {result.sessionTiming.maximumMinutes} دقيقة</p>
+    <p>الفيلر: {result.fillerRequired ? result.fillerFormula : "غير مطلوب لهذا المسار"}</p>
+    <p>خلطة Moda النهائية: {result.modaFinalFormula}</p>
     {result.stages.map(stage => <p key={stage}>{stage}</p>)}
     {result.warnings.map(warning => <small key={warning}>{warning}</small>)}
+    <small>ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard</small>
     <small>approved_for_formula_execution = false · canExport = false · canPrint = false</small>
   </section>;
 }
