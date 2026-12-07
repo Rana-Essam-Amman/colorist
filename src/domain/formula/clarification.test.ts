@@ -139,6 +139,7 @@ describe("Moda calculation preview", () => {
     const result = calculateFormula({ ...base, greyResistant: true });
     expect(result.developer.vol).toBe(20);
     expect(result.timeMinutes).toBe(45);
+    expect(result.developer.lengthsVol).toBe(10);
   });
 });
 
