@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import ModaFormulaPreview from "./ModaFormulaPreview.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 
 type PreviewReader = (tenantId: string, diagnosis: ClientDiagnosis) => Promise<DiagnosisPreviewResponse>;
@@ -63,6 +64,7 @@ export default function DiagnosisDecisionPreview({
   }
 
   return <section className="server-preview" aria-live="polite">
+    <ModaFormulaPreview diagnosis={diagnosis} />
     <div className="server-preview-heading">
       <div><span className="eyebrow">تقييم الخادم</span><h3>مراجعة قرار التشخيص</h3></div>
       <button type="button" className="secondary-button" onClick={() => void requestPreview()} disabled={loading}>
