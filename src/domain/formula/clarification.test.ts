@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateBleachPreview,
   calculateFormula,
+  createDiagnosisInputFromDiagnosis,
   getCoverageSplit,
   getGreyBand,
   getModaDeveloper,
@@ -211,5 +212,80 @@ describe("AWR-106 powder preview", () => {
       application: "FULL_HEAD", patchTestPassed48h: false,
     });
     expect(result.status).toBe("BLOCKED");
+  });
+});
+
+
+describe("existing diagnosis to Moda input bridge", () => {
+  const diagnosis = () => {
+    const zone = {
+      naturalLevel: 5,
+      artificialLevel: null,
+      shadeCode: "5/0",
+      greyPercent: null,
+      porosity: "unknown" as const,
+      condition: "healthy" as const,
+      pigmentObservation: { dominantFamily: "orange" as const, intensity: "moderate" as const },
+      resistantOrCoarse: false
+    };
+    return {
+      schemaVersion: 2 as const,
+      service: "fullColor" as const,
+      currentSwatchId: "5/0",
+      targetSwatchId: "6/3",
+      length: "medium" as const,
+      density: "medium" as const,
+      zones: { roots: { ...zone }, midLengths: { ...zone }, ends: { ...zone } },
+      chemicalHistory: { entries: [{ treatment: "none" as const, occurredAt: null, details: null }], completeness: "complete" as const },
+      strandTest: "passed" as const,
+      allergyAlertTest: {
+        status: "noReaction" as const,
+        performedAt: "2026-01-01",
+        observationCompletedAt: "2026-01-03",
+        testedProductRef: "ELGON-MODA",
+        instructionSourceRef: "ELGON-CURRENT-INSTRUCTIONS",
+        instructionsFollowed: true
+      },
+      scalpAssessment: "normal" as const,
+      assessmentLighting: "standardized" as const,
+      notes: ""
+    };
+  };
+
+  it("maps existing diagnosis and applies only the three agreed missing-field defaults", () => {
+    const result = createDiagnosisInputFromDiagnosis(diagnosis());
+    expect(result.status).toBe("READY");
+    if (result.status !== "READY") return;
+    expect(result.input).toMatchObject({
+      currentLevelRoots: 5,
+      currentLevelLengths: 5,
+      targetLevel: 6,
+      targetShade: "6/3",
+      greyPercent: 0,
+      porosity: "MEDIUM",
+      totalColorGrams: 60,
+      patchTestPassed48h: true,
+      previousColored: false,
+      elasticity: "GOOD",
+      unwantedTone: "ORANGE"
+    });
+  });
+
+  it("keeps the allergy-test gate false until a full 48-hour observation interval", () => {
+    const input = diagnosis();
+    input.allergyAlertTest.observationCompletedAt = "2026-01-02";
+    const result = createDiagnosisInputFromDiagnosis(input);
+    expect(result.status).toBe("READY");
+    if (result.status !== "READY") return;
+    expect(result.input.patchTestPassed48h).toBe(false);
+  });
+
+  it("blocks unsupported diagnosis values instead of inventing formula inputs", () => {
+    const input = diagnosis();
+    input.zones.ends.condition = "damaged";
+    const result = createDiagnosisInputFromDiagnosis(input);
+    expect(result.status).toBe("BLOCKED");
+    if (result.status !== "BLOCKED") return;
+    expect(result.missingFields).toContain("zones.condition.elasticity");
   });
 });
