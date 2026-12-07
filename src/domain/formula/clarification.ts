@@ -204,6 +204,16 @@ export function getRoute(input: DiagnosisInput): RouteResult {
   const liftNeeded = input.targetLevel - input.currentLevelRoots;
   const bleach = liftNeeded >= 4;
   const filler = input.currentLevelRoots >= 8 && input.currentLevelRoots - input.targetLevel >= 2;
+  const fillerShade = input.targetLevel === 6 && input.currentLevelRoots >= 9 && input.currentLevelRoots <= 10
+    ? "7/4"
+    : input.targetLevel === 5 && input.currentLevelRoots >= 8 && input.currentLevelRoots <= 9
+      ? "6/4"
+      : input.targetLevel === 4 && input.currentLevelRoots >= 8
+        ? "5/5"
+        : null;
+  const fillerStep = fillerShade
+    ? `2. Apply filler ${fillerShade} for 10-15 minutes; rinse without shampoo.`
+    : "2. Filler is required; no mapped shade is inferred for this level pair.";
 
   if (remover) {
     return {
@@ -211,7 +221,7 @@ export function getRoute(input: DiagnosisInput): RouteResult {
       secondaryRoutes: filler ? ["FILLER_THEN_COLOR"] : [],
       planSteps: [
         "1. Colour-removal route first; reassess hair before any subsequent service.",
-        ...(filler ? ["2. Filler before final colour, using AWR-111."] : []),
+        ...(filler ? [fillerStep] : []),
         `${filler ? "3" : "2"}. Reassess, then plan final colour.`,
       ],
       safetyReasons,
@@ -220,7 +230,7 @@ export function getRoute(input: DiagnosisInput): RouteResult {
   if (bleach) return { route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: ["Select one listed powder, then calculate its separate educational preview."], safetyReasons };
   if (filler) return {
     route: "FILLER_THEN_COLOR", secondaryRoutes: [],
-    planSteps: ["1. Filler according to AWR-111.", "2. Rinse without shampoo.", "3. Reassess, then final Moda colour."],
+    planSteps: ["1. Filler according to AWR-111.", fillerStep, "3. Reassess, then final Moda colour."],
     safetyReasons,
   };
   return { route: "DIRECT", secondaryRoutes: [], planSteps: ["Moda educational colour preview."], safetyReasons };
@@ -269,8 +279,8 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     return {
       status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, grams: 0 },
-      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps, steps: route.planSteps,
       warnings, awrUsed: route.secondaryRoutes.length ? ["AWR-108", "AWR-111"] : ["AWR-108"],
