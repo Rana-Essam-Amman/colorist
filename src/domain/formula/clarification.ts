@@ -65,7 +65,7 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
   const ends = diagnosis.zones.ends;
   const currentLevelRoots = root.artificialLevel ?? root.naturalLevel;
   const currentLevelLengths = midLengths.artificialLevel ?? midLengths.naturalLevel;
-  const targetMatch = diagnosis.targetSwatchId?.trim().match(/^(\\d{1,2})\\s*[/]/);
+  const targetMatch = diagnosis.targetSwatchId?.trim().match(/^(\d{1,2})\s*[/]/);
   const targetLevel = targetMatch ? Number(targetMatch[1]) : null;
 
   if (currentLevelRoots === null) missingFields.push("zones.roots.currentLevel");
