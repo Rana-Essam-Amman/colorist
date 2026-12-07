@@ -1,14 +1,12 @@
 /**
- * Elgon Clarification Layer.
- *
- * Calculation is an educational draft preview only. Chemical execution remains disabled.
- * Rule values are consumed as owner-provided working rules AWR-100..AWR-112;
- * this module does not certify them as manufacturer instructions.
+ * Closed salon catalogue and educational calculation layer.
+ * Only Elgon Moda & Styling, Oxi-Cream, and the three listed powders are addressable.
+ * Calculation previews never authorize chemical execution.
  */
 
-export type LineId = "MODA" | "GET_THE_COLOR" | "TEN_MIN" | "TONALIGHT" | "I_BLONDE";
-export type TargetDyeType = "PERMANENT" | "DEMI" | "BLEACH";
-export type GreyBand = "[0,30)" | "[30,50)" | "[50,70)" | "[70,100]";
+export type LineId = "MODA";
+export type BleachId = "BLEACH_GREEN_STRONG" | "BLEACH_PURPLE_ANTI_YELLOW" | "BLEACH_GREEN_CLAY";
+export type OxiVol = 10 | 20 | 30 | 40;
 export type TimeSpec = {
   nominalMinutes: number;
   minMinutes: number;
@@ -17,7 +15,6 @@ export type TimeSpec = {
 };
 
 export type DiagnosisInput = {
-  line: LineId;
   currentLevelRoots: number;
   currentLevelLengths: number;
   targetLevel: number;
@@ -30,71 +27,49 @@ export type DiagnosisInput = {
   previousColored: boolean;
   previousColorLevel: number | null;
   keratinType: "NONE" | "NORMAL" | "FORMALDEHYDE";
-  keratinDaysAgo: number | null;
   scalpCondition: "HEALTHY" | "WOUNDED" | "INFLAMED";
   unwantedTone: "NONE" | "ORANGE" | "YELLOW" | "RED" | "YELLOW_ORANGE";
   wantStrongerReflection: boolean;
   service: "FULL" | "RETOUCH";
+  bleachId: BleachId | null;
   totalColorGrams: number;
-  targetDyeType?: TargetDyeType;
-  productMode?: "STANDARD" | "HIGH_LIFT";
-  strandTestPassed?: boolean;
+  correctorStrength?: "LIGHT" | "MEDIUM" | "STRONG";
+  intensifierStrength?: "LIGHT" | "STRONG";
+  highLift?: boolean;
+  keratinDaysAgo?: number | null;
   keratinSequence?: "KERATIN_THEN_DYE" | "DYE_THEN_KERATIN";
 };
 
-export type DiagnosisDefaults = Partial<Omit<DiagnosisInput,
-  "line" | "currentLevelRoots" | "currentLevelLengths" | "targetLevel" | "targetShade" | "patchTestPassed48h"
->> & Pick<DiagnosisInput,
-  "line" | "currentLevelRoots" | "currentLevelLengths" | "targetLevel" | "targetShade" | "patchTestPassed48h"
->;
-
+export type GreyBand = "[0,30)" | "[30,50)" | "[50,70)" | "[70,100]";
 export type CoverageSplit = {
   band: GreyBand;
-  targetLevelForCoverage: number;
   fashionPercent: number;
   naturalPercent: number;
 };
 
-export type DeveloperSelection = {
-  product: "STANDARD" | "HIGH_LIFT" | "OXI_CREAM" | "TONACTIVATOR";
-  vol?: 5 | 7 | 10 | 13 | 20 | 30 | 40;
-};
-
-export type DeveloperMatrixResult =
-  | { status: "VALID"; ratio: number; developerType: "OXI_CREAM" | "TONACTIVATOR"; allowedVols: readonly number[] }
-  | { status: "INVALID_COMBINATION"; reason: string };
-
+export type Route = "DIRECT" | "COLOR_REMOVER_FIRST" | "BLEACH_CHECK" | "FILLER_THEN_COLOR" | "BLOCKED";
 export type RouteResult = {
-  route: "DIRECT" | "COLOR_REMOVER_FIRST" | "FILLER_THEN_COLOR" | "BLEACH_CHECK" | "BLOCKED";
+  route: Route;
   secondaryRoutes: string[];
   planSteps: string[];
   safetyReasons: string[];
-};
-
-export type KeratinIntervalResult = {
-  targetDyeType: TargetDyeType;
-  requiredDays: number | null;
-  elapsedDays: number | null;
-  waitingRequired: boolean;
-  reason: string;
 };
 
 export type FormulaResult = {
   status: "DRAFT_EDUCATIONAL_PREVIEW" | "BLOCKED";
   provenance: "INFERRED_PENDING_ELGON";
   lineId: LineId;
-  ruleApplications: { awrId: string; lineId: LineId }[];
   approved_for_formula_execution: false;
   executionAllowed: false;
   canExport: false;
   canPrint: false;
   colorParts: { shade: string; grams: number; role: "FASHION" | "NATURAL" | "CORRECTOR" | "INTENSIFIER" | "BOOSTER_0_0" }[];
-  developer: { type: "OXI_CREAM" | "TONACTIVATOR"; vol: number; grams: number };
+  developer: { product: "OXI_CREAM"; vol: OxiVol; grams: number };
   totalColorGrams: number;
   totalMixGrams: number;
   timeMinutes: number;
   timeSpec: TimeSpec;
-  route: RouteResult["route"];
+  route: Route;
   secondaryRoutes: string[];
   planSteps: string[];
   steps: string[];
@@ -103,9 +78,62 @@ export type FormulaResult = {
   trace: string[];
 };
 
+export type BleachPreviewInput = {
+  bleachId: BleachId;
+  powderGrams: number;
+  developerVol: OxiVol;
+  application: "FULL_HEAD" | "OFF_SCALP" | "BALAYAGE_FREEHAND_NO_FOIL";
+  startingLevel?: number;
+  targetLevel?: number;
+  deepLiftFromBlack?: boolean;
+};
+export type BleachPreviewResult = {
+  status: "DRAFT_EDUCATIONAL_PREVIEW" | "NOT_IN_SALON" | "INVALID_COMBINATION";
+  provenance: "INFERRED_PENDING_ELGON";
+  lineId: LineId;
+  bleachId: BleachId;
+  powderGrams: number;
+  developer: { product: "OXI_CREAM"; vol: OxiVol; grams: number };
+  ratio: "1:2";
+  timeSpec: TimeSpec;
+  checksEveryMinutes: 10;
+  maximumMinutes: 50;
+  warnings: string[];
+  awrUsed: string[];
+  trace: string[];
+  approved_for_formula_execution: false;
+  executionAllowed: false;
+  canExport: false;
+  canPrint: false;
+};
+
+export const SALON_CATALOGUE = {
+  dye: [{ id: "MODA", brand: "Elgon", name: "Moda & Styling", packageSizeMl: 125 }],
+  developer: [{ id: "OXI_CREAM", brand: "Elgon", name: "Oxi-Cream", volumes: [10, 20, 30, 40] as const }],
+  bleach: [
+    { id: "BLEACH_GREEN_STRONG", brand: "Elgon", name: "Super 9", identity: "green strong" },
+    { id: "BLEACH_PURPLE_ANTI_YELLOW", brand: "Elgon", name: "Ultra Violet", identity: "purple anti-yellow" },
+    { id: "BLEACH_GREEN_CLAY", brand: "Elgon", name: "Freehand Clay", identity: "green clay" },
+  ],
+} as const;
+
 const PREVIEW_WARNING = "Not Elgon official, requires licensed professional + patch test 48h + strand test.";
 const roundGram = (value: number): number => Math.round(value);
-const roundRatio = (value: number): number => Number(value.toFixed(2));
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+export type CatalogueResolution =
+  | { status: "AVAILABLE"; catalogueId: string }
+  | { status: "NOT_IN_SALON"; requested: string };
+
+export function resolveSalonProduct(requested: string): CatalogueResolution {
+  const ids = [
+    "MODA", "OXI_CREAM",
+    "BLEACH_GREEN_STRONG", "BLEACH_PURPLE_ANTI_YELLOW", "BLEACH_GREEN_CLAY",
+  ];
+  return ids.includes(requested)
+    ? { status: "AVAILABLE", catalogueId: requested }
+    : { status: "NOT_IN_SALON", requested };
+}
 
 export function getGreyBand(greyPercent: number): GreyBand {
   if (!Number.isFinite(greyPercent) || greyPercent < 0 || greyPercent > 100) {
@@ -117,252 +145,287 @@ export function getGreyBand(greyPercent: number): GreyBand {
   return "[70,100]";
 }
 
-/** AWR-100/101: exact left-inclusive, right-exclusive grey bands. */
-export function getCoverageSplit(line: LineId, greyPercent: number, targetLevel: number): CoverageSplit {
+/** AWR-100: Moda grey coverage bands are left-inclusive and right-exclusive, except 100. */
+export function getCoverageSplit(greyPercent: number): CoverageSplit {
   const band = getGreyBand(greyPercent);
-  const targetLevelForCoverage = line === "TEN_MIN" && greyPercent > 70 ? targetLevel - 1 : targetLevel;
-  const splits: Record<GreyBand, { fashionPercent: number; naturalPercent: number }> = {
+  const split: Record<GreyBand, Omit<CoverageSplit, "band">> = {
     "[0,30)": { fashionPercent: 100, naturalPercent: 0 },
     "[30,50)": { fashionPercent: 75, naturalPercent: 25 },
     "[50,70)": { fashionPercent: 50, naturalPercent: 50 },
     "[70,100]": { fashionPercent: 25, naturalPercent: 75 },
   };
-  return { band, targetLevelForCoverage, ...splits[band] };
+  return { band, ...split[band] };
 }
 
-/** AWR-104/105/106: supported line/product matrix only; no cross-line substitution. */
-export function getDeveloperMatrix(line: LineId, selection: DeveloperSelection): DeveloperMatrixResult {
-  const invalid = (): DeveloperMatrixResult => ({
-    status: "INVALID_COMBINATION",
-    reason: `Unsupported developer/product combination for ${line}: ${selection.product}`,
-  });
-  if (line === "MODA") {
-    if (selection.product === "STANDARD") return { status: "VALID", ratio: 1, developerType: "OXI_CREAM", allowedVols: [5, 10, 20, 30] };
-    if (selection.product === "HIGH_LIFT") return { status: "VALID", ratio: 2, developerType: "OXI_CREAM", allowedVols: [40] };
-    return invalid();
+/** AWR-104: Moda dye developer combinations only. */
+export function getModaDeveloper(vol: OxiVol, highLift = false): { ratio: 1 | 2; gramsForColor: (grams: number) => number } {
+  if (highLift) {
+    if (vol !== 40) throw new RangeError("INVALID_COMBINATION: Moda High-lift requires Oxi-Cream 40 Vol.");
+    return { ratio: 2, gramsForColor: grams => grams * 2 };
   }
-  if (line === "GET_THE_COLOR") {
-    if (selection.product === "STANDARD") return { status: "VALID", ratio: 1.5, developerType: "OXI_CREAM", allowedVols: [5, 10, 20, 30] };
-    if (selection.product === "HIGH_LIFT") return { status: "VALID", ratio: 2, developerType: "OXI_CREAM", allowedVols: [40] };
-    return invalid();
-  }
-  if (line === "TEN_MIN") {
-    if (selection.product !== "STANDARD") return invalid();
-    return { status: "VALID", ratio: 1, developerType: "OXI_CREAM", allowedVols: [10, 20] };
-  }
-  if (line === "TONALIGHT") {
-    if (selection.product !== "TONACTIVATOR") return invalid();
-    return { status: "VALID", ratio: 1.5, developerType: "TONACTIVATOR", allowedVols: [7, 13] };
-  }
-  if (line === "I_BLONDE") {
-    if (selection.product !== "OXI_CREAM") return invalid();
-    return { status: "VALID", ratio: 2, developerType: "OXI_CREAM", allowedVols: [10, 20, 30, 40] };
-  }
-  return invalid();
+  if (vol === 40) throw new RangeError("INVALID_COMBINATION: Oxi-Cream 40 Vol is reserved for Moda High-lift.");
+  return { ratio: 1, gramsForColor: grams => grams };
 }
 
-/** AWR-108: derive line default, while an explicit targetDyeType takes precedence. */
-export function getKeratinInterval(input: DiagnosisInput): KeratinIntervalResult {
-  const targetDyeType = input.targetDyeType ??
-    (input.line === "TONALIGHT" ? "DEMI" : input.line === "I_BLONDE" ? "BLEACH" : "PERMANENT");
-  const elapsedDays = input.keratinDaysAgo;
-  if (input.keratinType === "NONE") {
-    return { targetDyeType, requiredDays: 0, elapsedDays, waitingRequired: false, reason: "No keratin treatment recorded." };
-  }
-  if (input.keratinType === "FORMALDEHYDE") {
-    return { targetDyeType, requiredDays: 30, elapsedDays, waitingRequired: elapsedDays === null || elapsedDays < 30, reason: "AWR-108 formaldehyde interval: 30 days." };
-  }
-  if (input.keratinSequence === "DYE_THEN_KERATIN") {
-    return { targetDyeType, requiredDays: 14, elapsedDays, waitingRequired: elapsedDays === null || elapsedDays < 14, reason: "AWR-108 dye then keratin interval: 14 days." };
-  }
-  if (targetDyeType === "DEMI") {
-    return { targetDyeType, requiredDays: 14, elapsedDays, waitingRequired: elapsedDays === null || elapsedDays < 14, reason: "AWR-108 keratin then Demi interval: 14 days." };
-  }
-  if (targetDyeType === "PERMANENT") {
-    return { targetDyeType, requiredDays: 21, elapsedDays, waitingRequired: elapsedDays === null || elapsedDays < 21, reason: "AWR-108 keratin then Permanent interval: 21 days." };
-  }
-  return { targetDyeType, requiredDays: null, elapsedDays, waitingRequired: false, reason: "AWR-108 does not specify a bleach interval; no interval is inferred." };
-}
-
-/** Defaults are applied only to optional fields; patchTestPassed48h is intentionally mandatory. */
-export function applyDefaults(input: DiagnosisDefaults): DiagnosisInput {
+/** AWR-108: interval interpretation for the only supported permanent colour line. */
+export function getKeratinInterval(input: Pick<DiagnosisInput, "keratinType" | "keratinDaysAgo" | "keratinSequence">): {
+  requiredDays: number;
+  waitingRequired: boolean;
+  reason: string;
+} {
+  if (input.keratinType === "NONE") return { requiredDays: 0, waitingRequired: false, reason: "No keratin treatment recorded." };
+  const requiredDays = input.keratinType === "FORMALDEHYDE"
+    ? 30
+    : input.keratinSequence === "DYE_THEN_KERATIN" ? 14 : 21;
+  const elapsed = input.keratinDaysAgo ?? null;
   return {
-    ...input,
-    totalColorGrams: input.totalColorGrams ?? 60,
-    greyPercent: input.greyPercent ?? 0,
-    greyResistant: input.greyResistant ?? false,
-    porosity: input.porosity ?? "MEDIUM",
-    elasticity: input.elasticity ?? "GOOD",
-    previousColored: input.previousColored ?? false,
-    previousColorLevel: input.previousColorLevel ?? null,
-    keratinType: input.keratinType ?? "NONE",
-    keratinDaysAgo: input.keratinDaysAgo ?? null,
-    scalpCondition: input.scalpCondition ?? "HEALTHY",
-    unwantedTone: input.unwantedTone ?? "NONE",
-    wantStrongerReflection: input.wantStrongerReflection ?? false,
-    service: input.service ?? "FULL",
-    productMode: input.productMode ?? "STANDARD",
+    requiredDays,
+    waitingRequired: elapsed === null || elapsed < requiredDays,
+    reason: input.keratinType === "FORMALDEHYDE"
+      ? "AWR-108: formaldehyde keratin interval is 30 days."
+      : input.keratinSequence === "DYE_THEN_KERATIN"
+        ? "AWR-108: dye then keratin interval is 14 days."
+        : "AWR-108: keratin then permanent colour interval is 21 days.",
   };
 }
 
-/** AWR safety gates have highest route priority. */
 export function getRoute(input: DiagnosisInput): RouteResult {
   const safetyReasons: string[] = [];
   if (!input.patchTestPassed48h) safetyReasons.push("48-hour patch test has not passed.");
-  if (input.elasticity === "GUMMY" || input.elasticity === "BREAKS") safetyReasons.push(`Elasticity safety failure: ${input.elasticity}.`);
-  if (input.scalpCondition !== "HEALTHY") safetyReasons.push(`Scalp condition is ${input.scalpCondition}.`);
-  if (safetyReasons.length) {
-    return { route: "BLOCKED", secondaryRoutes: [], planSteps: [], safetyReasons };
-  }
+  if (input.elasticity === "GUMMY" || input.elasticity === "BREAKS") safetyReasons.push("Hair elasticity failed the safety gate.");
+  if (input.scalpCondition !== "HEALTHY") safetyReasons.push("Scalp is not healthy.");
+  if (safetyReasons.length) return { route: "BLOCKED", secondaryRoutes: [], planSteps: [], safetyReasons };
 
   const remover = input.previousColored && input.previousColorLevel !== null && input.targetLevel > input.previousColorLevel;
-  const bleach = input.targetLevel - input.currentLevelRoots >= 4;
-  const filler = input.targetLevel <= input.currentLevelRoots - 2 && input.currentLevelRoots >= 8;
+  const liftNeeded = input.targetLevel - input.currentLevelRoots;
+  const bleach = liftNeeded >= 4;
+  const filler = input.currentLevelRoots >= 8 && input.currentLevelRoots - input.targetLevel >= 2;
+
   if (remover) {
-    const secondaryRoutes = filler ? ["FILLER_THEN_COLOR"] : [];
-    const planSteps = ["1. Elgon colour remover first; follow verified product directions.", ...(filler ? ["2. Filler before final colour, according to AWR-111."] : []), `${filler ? "3" : "2"}. Final colour only after reassessment.`];
-    return { route: "COLOR_REMOVER_FIRST", secondaryRoutes, planSteps, safetyReasons };
+    return {
+      route: "COLOR_REMOVER_FIRST",
+      secondaryRoutes: filler ? ["FILLER_THEN_COLOR"] : [],
+      planSteps: [
+        "1. Colour-removal route first; reassess hair before any subsequent service.",
+        ...(filler ? ["2. Filler before final colour, using AWR-111."] : []),
+        `${filler ? "3" : "2"}. Reassess, then plan final colour.`,
+      ],
+      safetyReasons,
+    };
   }
-  if (bleach) return { route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: ["Assess a separate lightening service and strand-test result before any colour plan."], safetyReasons };
-  if (filler) return { route: "FILLER_THEN_COLOR", secondaryRoutes: [], planSteps: ["1. Apply the AWR-111 filler route.", "2. Rinse without shampoo as specified by AWR-111.", "3. Reassess, then final colour."], safetyReasons };
-  return { route: "DIRECT", secondaryRoutes: [], planSteps: ["Proceed to educational colour calculation, subject to professional assessment."], safetyReasons };
+  if (bleach) return { route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: ["Select one listed powder, then calculate its separate educational preview."], safetyReasons };
+  if (filler) return {
+    route: "FILLER_THEN_COLOR", secondaryRoutes: [],
+    planSteps: ["1. Filler according to AWR-111.", "2. Rinse without shampoo.", "3. Reassess, then final Moda colour."],
+    safetyReasons,
+  };
+  return { route: "DIRECT", secondaryRoutes: [], planSteps: ["Moda educational colour preview."], safetyReasons };
 }
 
-function getDeveloperVol(input: DiagnosisInput, selection: DeveloperSelection): number {
-  if (input.line === "TONALIGHT") return selection.vol ?? 7;
-  if (input.line === "TEN_MIN") return selection.vol ?? (input.targetLevel <= input.currentLevelRoots ? 10 : 20);
-  if (input.line === "I_BLONDE") {
-    const lift = input.targetLevel - input.currentLevelRoots;
-    return selection.vol ?? (lift <= 2 ? 10 : lift <= 4 ? 20 : lift <= 6 ? 30 : 40);
-  }
-  const lift = input.targetLevel - input.currentLevelRoots;
-  if (input.productMode === "HIGH_LIFT") return 40;
-  if (lift <= 0) return 10;
-  if (lift <= 2) return 20;
-  if (lift === 3) {
-    if (input.previousColored || input.porosity === "HIGH" || input.elasticity === "SLOW_RETURN") return 20;
-    return 30;
-  }
-  return 20;
+function getCorrector(input: DiagnosisInput, fashionGrams: number): { shade: string; grams: number } | null {
+  if (input.unwantedTone === "NONE" || input.unwantedTone === "YELLOW_ORANGE") return null;
+  const shade = input.unwantedTone === "ORANGE" ? "BLUE" : input.unwantedTone === "YELLOW" ? "VIOLET" : "GREEN";
+  const base = input.correctorStrength === "LIGHT" ? 2 : input.correctorStrength === "STRONG" ? 8 : 5;
+  const levelCap = input.targetLevel >= 9 ? 3 : 9; // AWR-102: 15% of 60g = 9g
+  const porosityCap = input.porosity === "HIGH" ? 5 : 9;
+  const grams = Math.min(fashionGrams, roundGram(input.totalColorGrams * base / 60), levelCap, porosityCap);
+  return { shade, grams };
 }
 
-function buildTimeSpec(input: DiagnosisInput, vol: number): TimeSpec {
-  if (input.line === "TONALIGHT") return { nominalMinutes: 20, minMinutes: 5, maxMinutes: 20, phases: [{ label: "Toning", minutes: 20 }] };
-  if (input.line === "TEN_MIN") {
-    const nominalMinutes = 10 + (input.greyResistant ? 10 : 0);
-    return { nominalMinutes, minMinutes: nominalMinutes, maxMinutes: nominalMinutes, phases: [{ label: "TEN_MIN processing", minutes: nominalMinutes }] };
-  }
-  const base = vol === 5 ? 10 : vol === 10 ? 20 : vol === 40 ? 45 : 35;
-  const adjustment = input.porosity === "HIGH" ? -5 : input.porosity === "LOW" ? 5 : 0;
-  const nominalMinutes = Math.max(5, base + adjustment);
-  return { nominalMinutes, minMinutes: nominalMinutes, maxMinutes: nominalMinutes, phases: [{ label: "Colour processing", minutes: nominalMinutes }] };
+function buildModaTimeSpec(input: DiagnosisInput, vol: OxiVol): TimeSpec {
+  const base = vol === 10 ? 20 : vol === 40 ? 45 : 35;
+  const porosityAdjustment = input.porosity === "HIGH" ? -5 : input.porosity === "LOW" ? 5 : 0;
+  const resistantGreyAdjustment = input.greyResistant ? 10 : 0;
+  const nominalMinutes = Math.max(5, base + porosityAdjustment + resistantGreyAdjustment);
+  return { nominalMinutes, minMinutes: nominalMinutes, maxMinutes: nominalMinutes, phases: [{ label: "Moda processing", minutes: nominalMinutes }] };
 }
 
-/** Produces an educational preview; never authorizes chemical execution. */
-export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
-  const input = applyDefaults(rawInput);
+/** Moda-only educational preview. Missing commercial data never causes BLOCKED. */
+export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const route = getRoute(input);
   const warnings = [PREVIEW_WARNING];
-  const awrUsed = ["AWR-100", "AWR-101"];
-  if (input.unwantedTone !== "NONE") awrUsed.push("AWR-102");
-  if (input.line === "MODA" || input.line === "GET_THE_COLOR" || input.line === "TEN_MIN") awrUsed.push("AWR-104");
-  if (input.line === "TONALIGHT") awrUsed.push("AWR-105");
-  if (input.line === "I_BLONDE") awrUsed.push("AWR-106");
-  if (input.keratinType !== "NONE") awrUsed.push("AWR-108");
-  if (route.route === "FILLER_THEN_COLOR" || route.secondaryRoutes.includes("FILLER_THEN_COLOR")) awrUsed.push("AWR-111");
-  if (input.porosity !== "MEDIUM") awrUsed.push("AWR-112");
+  const awrUsed = ["AWR-100", "AWR-104"];
   const trace: string[] = [];
+
   if (route.route === "BLOCKED") {
     return {
-      status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", lineId: input.line, ruleApplications: [{ awrId: "AWR-110", lineId: input.line }, { awrId: "AWR-112", lineId: input.line }], approved_for_formula_execution: false,
-      executionAllowed: false, canExport: false, canPrint: false, colorParts: [],
-      developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
+      status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+      approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLOCKED", secondaryRoutes: [], planSteps: [], steps: [],
-      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-110", "AWR-112"], trace: ["AWR-110: 48-hour patch test gate; safety block applied.", "AWR-112: elasticity/scalp safety assessment; safety block applied."],
+      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-SAFETY"],
+      trace: ["AWR-SAFETY [line_id=MODA]: explicit safety gate failed; calculation stopped."],
     };
   }
 
-  if (input.strandTestPassed === false) warnings.push("Strand test has not passed; preview only, reassess before any service.");
-  if (input.strandTestPassed === undefined) warnings.push("Strand test result was not supplied; professional strand test is required.");
   if (route.route === "COLOR_REMOVER_FIRST") {
-    const timeSpec: TimeSpec = { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] };
-    warnings.push("Remover-first route: direct colour formula intentionally omitted until hair is reassessed after removal.");
+    warnings.push("Remover-first route: direct Moda formula withheld pending reassessment; no unlisted remover product is selected.");
     return {
-      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: input.line,
-      ruleApplications: (route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111"] : []).map(awrId => ({ awrId, lineId: input.line })),
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-      colorParts: [], developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
-      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0, timeSpec,
-      route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
-      steps: route.planSteps, warnings, awrUsed: route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111"] : [],
-      trace: route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111: filler retained as a secondary route; remover-first route has priority.", "CLARIFICATION-ROUTE: direct colour formula withheld pending post-removal reassessment."] : ["CLARIFICATION-ROUTE: remover-first route has priority; direct colour formula withheld pending post-removal reassessment."],
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 10, grams: 0 },
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
+      timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
+      route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps, steps: route.planSteps,
+      warnings, awrUsed: route.secondaryRoutes.length ? ["AWR-108", "AWR-111"] : ["AWR-108"],
+      trace: ["AWR-ROUTE [line_id=MODA]: COLOR_REMOVER_FIRST has priority; direct formula withheld.", ...(route.secondaryRoutes.length ? ["AWR-111 [line_id=MODA]: filler retained as secondary step 2."] : [])],
     };
   }
 
-  const coverage = getCoverageSplit(input.line, input.greyPercent, input.targetLevel);
-  trace.push(`AWR-100/101: grey band ${coverage.band}; fashion ${coverage.fashionPercent}%; natural ${coverage.naturalPercent}%; coverage level ${coverage.targetLevelForCoverage}.`);
-  const total = input.totalColorGrams;
-  let fashionGrams = roundGram(total * coverage.fashionPercent / 100);
-  const naturalGrams = total - fashionGrams;
-  const colorParts: FormulaResult["colorParts"] = [];
-  const naturalShade = input.line === "MODA" ? `${coverage.targetLevelForCoverage}/00` : `${coverage.targetLevelForCoverage}.00`;
-  const coverageFashionShade = input.line === "TEN_MIN" && input.greyPercent > 70
-    ? input.targetShade.replace(/^\d+/, String(coverage.targetLevelForCoverage))
-    : input.targetShade;
-  if (fashionGrams > 0) colorParts.push({ shade: coverageFashionShade, grams: fashionGrams, role: "FASHION" });
-  if (naturalGrams > 0) colorParts.push({ shade: naturalShade, grams: naturalGrams, role: "NATURAL" });
-
-  if (input.unwantedTone !== "NONE") {
-    const correctorShade = input.unwantedTone === "ORANGE" ? "BLUE" :
-      input.unwantedTone === "YELLOW" ? "VIOLET" :
-      input.unwantedTone === "RED" ? "GREEN" : "BLUE-VIOLET";
-    const correctorGrams = Math.min(fashionGrams, roundGram(total * 5 / 60));
-    fashionGrams -= correctorGrams;
-    const fashionPart = colorParts.find(part => part.role === "FASHION");
-    if (fashionPart) fashionPart.grams = Math.max(0, fashionPart.grams - correctorGrams);
-    colorParts.push({ shade: correctorShade, grams: correctorGrams, role: "CORRECTOR" });
-    trace.push(`AWR-102: ${correctorShade} corrector ${correctorGrams}g deducted from fashion portion.`);
+  if (route.route === "BLEACH_CHECK") {
+    warnings.push("AWR-104 [line_id=MODA]: lift request is outside the direct Moda colour route; choose a listed powder for a separate preview.");
+    return {
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+      approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
+      colorParts: [], developer: { product: "OXI_CREAM", vol: 20, grams: 0 },
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
+      timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
+      route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: route.planSteps, steps: route.planSteps,
+      warnings, awrUsed: ["AWR-104", "AWR-106"],
+      trace: ["AWR-104 [line_id=MODA]: liftNeeded >= 4; direct dye formula withheld.", "AWR-106 [line_id=MODA]: powder selection is a separate catalogue-constrained calculation."],
+    };
   }
-  if (input.wantStrongerReflection) warnings.push("AWR-103 intensifier quantity is not specified by DiagnosisInput; no amount inferred.");
-  if (input.porosity === "HIGH") warnings.push("AWR-112: high porosity preview adjustment applies to timing and corrector cap; reduce developer strength on lengths for professional review.");
-  if (input.porosity === "LOW") trace.push("AWR-112: low porosity timing adjustment +5 minutes; begin with resistant areas.");
-  if (input.service === "RETOUCH") warnings.push("AWR-RETCH: apply to regrowth only; refresh lengths only if faded and only during the final minutes.");
 
-  const product: DeveloperSelection = input.line === "TONALIGHT"
-    ? { product: "TONACTIVATOR", vol: 7 }
-    : input.line === "I_BLONDE"
-      ? { product: "OXI_CREAM" }
-      : { product: input.productMode === "HIGH_LIFT" ? "HIGH_LIFT" : "STANDARD" };
-  const matrix = getDeveloperMatrix(input.line, product);
-  if (matrix.status === "INVALID_COMBINATION") warnings.push(matrix.reason);
-  const vol = getDeveloperVol(input, product);
-  const validVol = matrix.status === "VALID" && matrix.allowedVols.includes(vol);
-  if (!validVol) warnings.push(`AWR-104/105/106: selected ${vol} Vol is outside the line/product matrix; preview developer mass set to 0.`);
-  if (input.line === "TONALIGHT" && input.greyPercent > 50) warnings.push("AWR-105: grey above 50% may have incomplete coverage.");
-  if (input.line === "I_BLONDE" && input.targetLevel - input.currentLevelRoots >= 6) warnings.push("AWR-106: off-scalp professional-only range; check every 10 minutes, maximum 50 minutes.");
-  const developerGrams = validVol && matrix.status === "VALID" ? roundRatio(total * matrix.ratio) : 0;
-  const timeSpec = buildTimeSpec(input, vol);
-  trace.push(`AWR-104/105/106: ${input.line} ${product.product}; ${matrix.status}; ${vol} Vol; developer ${developerGrams}g.`);
-  trace.push(`AWR-112: porosity ${input.porosity}; nominal processing ${timeSpec.nominalMinutes} minutes.`);
+  const coverage = getCoverageSplit(input.greyPercent);
+  const total = input.totalColorGrams;
+  const fashionInitial = roundGram(total * coverage.fashionPercent / 100);
+  const naturalGrams = total - fashionInitial;
+  let fashionGrams = fashionInitial;
+  const colorParts: FormulaResult["colorParts"] = [];
+  if (fashionGrams > 0) colorParts.push({ shade: input.targetShade, grams: fashionGrams, role: "FASHION" });
+  if (naturalGrams > 0) colorParts.push({ shade: `${input.targetLevel}/00`, grams: naturalGrams, role: "NATURAL" });
+  trace.push(`AWR-100 [line_id=MODA]: grey=${input.greyPercent}; band=${coverage.band}; fashion=${coverage.fashionPercent}%; natural=${coverage.naturalPercent}%.`);
+
+  const corrector = getCorrector(input, fashionGrams);
+  if (input.unwantedTone === "YELLOW_ORANGE") {
+    warnings.push("AWR-102 [line_id=MODA]: no single corrector mapping was supplied for YELLOW_ORANGE; no corrector amount inferred.");
+  } else if (corrector) {
+    fashionGrams -= corrector.grams;
+    const fashionPart = colorParts.find(part => part.role === "FASHION");
+    if (fashionPart) fashionPart.grams -= corrector.grams;
+    colorParts.push({ shade: corrector.shade, grams: corrector.grams, role: "CORRECTOR" });
+    awrUsed.push("AWR-102");
+    trace.push(`AWR-102 [line_id=MODA]: ${corrector.shade} ${corrector.grams}g deducted from fashion portion.`);
+  }
+
+  if (input.wantStrongerReflection) {
+    const base = input.intensifierStrength === "STRONG" ? 10 : 5;
+    const grams = Math.min(fashionGrams, roundGram(total * base / 60), 15, input.targetShade.match(/^\d+\/\d{3}$/) ? 5 : 15);
+    const fashionPart = colorParts.find(part => part.role === "FASHION");
+    if (fashionPart) fashionPart.grams -= grams;
+    colorParts.push({ shade: "INTENSIFIER", grams, role: "INTENSIFIER" });
+    awrUsed.push("AWR-103");
+    trace.push(`AWR-103 [line_id=MODA]: intensifier ${grams}g replaces fashion mass.`);
+  }
+
+  if (input.porosity === "HIGH") {
+    warnings.push("AWR-112 [line_id=MODA]: high porosity; reduce developer strength by one step on lengths, reduce time by 5 minutes, corrector cap 5g.");
+    awrUsed.push("AWR-112");
+  } else if (input.porosity === "LOW") {
+    trace.push("AWR-112 [line_id=MODA]: low porosity; add 5 minutes.");
+    awrUsed.push("AWR-112");
+  }
+  if (input.greyResistant) {
+    trace.push("AWR-100 [line_id=MODA]: resistant grey adds 10 minutes and fixes developer at 20 Vol.");
+    awrUsed.push("AWR-100");
+  }
+  if (input.service === "RETOUCH") warnings.push("AWR-RETOUCH [line_id=MODA]: apply to roots only; refresh lengths only if faded during final minutes.");
+
+  const lift = input.targetLevel - input.currentLevelRoots;
+  let vol: OxiVol = lift <= 0 ? 10 : lift <= 2 ? 20 : 30;
+  if (input.greyResistant) vol = 20;
+  if (lift === 3 && (input.previousColored || input.porosity === "HIGH" || input.elasticity === "SLOW_RETURN")) {
+    vol = 20;
+    warnings.push("AWR-104 [line_id=MODA]: lift 3 reduced to 20 Vol due to hair history/condition.");
+  }
+  if (input.highLift) vol = 40;
+  if (vol === 30 && (input.previousColored || input.porosity === "HIGH" || input.elasticity !== "GOOD")) {
+    vol = 20;
+    warnings.push("AWR-104 [line_id=MODA]: 30 Vol restricted to virgin, healthy hair; preview reduced to 20 Vol.");
+  }
+  if (vol === 40 && !input.highLift) {
+    vol = 20;
+    warnings.push("AWR-104 [line_id=MODA]: 40 Vol is reserved for High-lift.");
+  }
+  const ratio = getModaDeveloper(vol, input.highLift).ratio;
+  const developerGrams = total * ratio;
+  const timeSpec = buildModaTimeSpec(input, vol);
+  trace.push(`AWR-104 [line_id=MODA]: Oxi-Cream ${vol} Vol; ratio 1:${ratio}; ${developerGrams}g.`);
+  trace.push(`AWR-104/112 [line_id=MODA]: time ${timeSpec.nominalMinutes} minutes.`);
 
   const keratin = getKeratinInterval(input);
-  if (keratin.waitingRequired) warnings.push(`AWR-108: wait interval not satisfied or unknown; required ${keratin.requiredDays} days (${keratin.reason}).`);
-  if (input.keratinType !== "NONE") trace.push(`AWR-108: target dye type ${keratin.targetDyeType}; required interval ${keratin.requiredDays ?? "unspecified"} days.`);
-  if (route.route === "COLOR_REMOVER_FIRST") warnings.push("Colour does not lift previously applied artificial colour; remover-first route. No direct lift formula is supplied.");
-  if (route.route === "BLEACH_CHECK") warnings.push("AWR-106: four or more levels of lift requires a separate lightening assessment; no direct permanent-colour formula.");
+  if (keratin.waitingRequired) warnings.push(`${keratin.reason} Required interval: ${keratin.requiredDays} days.`);
+  if (input.keratinType !== "NONE") {
+    awrUsed.push("AWR-108");
+    trace.push(`AWR-108 [line_id=MODA]: ${keratin.reason}`);
+  }
+  if (route.route === "FILLER_THEN_COLOR") {
+    awrUsed.push("AWR-111");
+    warnings.push("AWR-111 [line_id=MODA]: filler-first plan required; select the level-matched filler and reassess before final colour.");
+    trace.push("AWR-111 [line_id=MODA]: filler route selected before final colour.");
+  }
+
   const colorTotal = colorParts.reduce((sum, part) => sum + part.grams, 0);
-  if (colorTotal !== total) warnings.push(`AWR-100/102: rounding reconciliation required; colour parts total ${colorTotal}g, requested ${total}g.`);
+  if (colorTotal !== total) warnings.push(`AWR-100/102/103 [line_id=MODA]: colour mass reconciliation needed (${colorTotal}g of ${total}g).`);
   return {
-    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: input.line,
-    ruleApplications: awrUsed.map(awrId => ({ awrId, lineId: input.line })),
+    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
     approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
-    colorParts, developer: { type: matrix.status === "VALID" ? matrix.developerType : (input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM"), vol, grams: developerGrams },
+    colorParts, developer: { product: "OXI_CREAM", vol, grams: developerGrams },
     totalColorGrams: total, totalMixGrams: total + developerGrams,
-    timeMinutes: timeSpec.nominalMinutes, timeSpec, route: route.route,
-    secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
-    steps: [...route.planSteps, "Educational preview only; execution remains disabled."],
-    warnings, awrUsed, trace,
+    timeMinutes: timeSpec.nominalMinutes, timeSpec,
+    route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
+    steps: [...route.planSteps, "Educational preview only; execution/export/print remain disabled."],
+    warnings, awrUsed: [...new Set(awrUsed)], trace,
+  };
+}
+
+/** AWR-106: closed powder set, fixed 1:2 ratio, ten-minute checks, 50-minute ceiling. */
+export function calculateBleachPreview(input: BleachPreviewInput): BleachPreviewResult {
+  const warnings = [PREVIEW_WARNING];
+  const invalid = (message: string): BleachPreviewResult => ({
+    status: "INVALID_COMBINATION", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+    bleachId: input.bleachId, powderGrams: input.powderGrams,
+    developer: { product: "OXI_CREAM", vol: input.developerVol, grams: 0 }, ratio: "1:2",
+    timeSpec: { nominalMinutes: 10, minMinutes: 10, maxMinutes: 50, phases: [{ label: "Mandatory check interval", minutes: 10 }] },
+    checksEveryMinutes: 10, maximumMinutes: 50, warnings: [...warnings, message],
+    awrUsed: ["AWR-106"], trace: [`AWR-106 [line_id=MODA]: ${message}`],
+    approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
+  });
+  if (!["BLEACH_GREEN_STRONG", "BLEACH_PURPLE_ANTI_YELLOW", "BLEACH_GREEN_CLAY"].includes(input.bleachId)) {
+    return { ...invalid("NOT_IN_SALON"), status: "NOT_IN_SALON" };
+  }
+  if (!Number.isFinite(input.powderGrams) || input.powderGrams <= 0) return invalid("Powder grams must be a positive gram value.");
+  if (input.bleachId === "BLEACH_GREEN_CLAY" && input.application !== "BALAYAGE_FREEHAND_NO_FOIL") {
+    return invalid("Freehand Clay is restricted to freehand balayage without foil; it is not a full-head powder.");
+  }
+  if (input.bleachId === "BLEACH_PURPLE_ANTI_YELLOW" && input.deepLiftFromBlack) {
+    return invalid("Ultra Violet is not for deep lift from black.");
+  }
+  if (input.bleachId === "BLEACH_GREEN_CLAY" && input.developerVol === 40) return invalid("Freehand Clay does not support 40 Vol.");
+  if (input.bleachId === "BLEACH_GREEN_CLAY" && input.developerVol === 30 && input.application !== "BALAYAGE_FREEHAND_NO_FOIL") return invalid("Freehand Clay 30 Vol remains freehand-only.");
+  if (input.developerVol === 30 && input.application !== "OFF_SCALP" && input.bleachId !== "BLEACH_GREEN_CLAY") {
+    return invalid("30 Vol powder use is off-scalp only.");
+  }
+  if (input.developerVol === 40 && input.application !== "OFF_SCALP") return invalid("40 Vol powder use is off-scalp professional-only.");
+  const developerGrams = input.powderGrams * 2;
+  const timeSpec: TimeSpec = {
+    nominalMinutes: 10, minMinutes: 10, maxMinutes: 50,
+    phases: [{ label: "Check progress", minutes: 10 }],
+  };
+  warnings.push("AWR-106: inspect every 10 minutes; never exceed 50 minutes.");
+  if (input.developerVol === 40) warnings.push("AWR-106: 40 Vol is professional-only.");
+  if (input.developerVol === 30) warnings.push("AWR-106: 30 Vol is off-scalp only.");
+  if (input.bleachId === "BLEACH_PURPLE_ANTI_YELLOW") warnings.push("AWR-106: anti-yellow powder is for blonde work, not deep lift from black.");
+  if (input.bleachId === "BLEACH_GREEN_CLAY") warnings.push("AWR-106: Freehand Clay is for freehand balayage without foil; no full-head application.");
+  return {
+    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+    bleachId: input.bleachId, powderGrams: input.powderGrams,
+    developer: { product: "OXI_CREAM", vol: input.developerVol, grams: developerGrams },
+    ratio: "1:2", timeSpec, checksEveryMinutes: 10, maximumMinutes: 50,
+    warnings, awrUsed: ["AWR-106"],
+    trace: [`AWR-106 [line_id=MODA]: ${input.bleachId}; ${input.powderGrams}g powder + ${developerGrams}g Oxi-Cream ${input.developerVol} Vol; ratio 1:2.`],
+    approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
   };
 }
