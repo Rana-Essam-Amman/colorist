@@ -168,6 +168,18 @@ describe("Elgon bounded evidence closure", () => {
     expect(cards?.every((card) =>
       card.productPageUrl.startsWith("https://elgoncosmetic.com/en/products/")
     )).toBe(true);
+    expect(claim?.supportingSourceIds).toHaveLength(20);
+    for (const card of cards ?? []) {
+      const pageSource = registry.sources.find((source) =>
+        source.url === card.productPageUrl
+      );
+      expect(pageSource, `missing registered product page source for ${card.displayTitle}`)
+        .toMatchObject({
+          sourceType: "manufacturer_product_page",
+          publisher: "Pidielle SpA / Elgon",
+          authorityClass: "manufacturer_primary"
+        });
+    }
     expect(cards?.filter((card) => card.collectionPage === 1)).toHaveLength(16);
     expect(cards?.filter((card) => card.collectionPage === 2)).toHaveLength(3);
 
