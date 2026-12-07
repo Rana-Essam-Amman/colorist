@@ -291,13 +291,13 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
     warnings.push("Remover-first route: direct colour formula intentionally omitted until hair is reassessed after removal.");
     return {
       status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: input.line,
-      ruleApplications: [{ awrId: "AWR-111", lineId: input.line }],
+      ruleApplications: (route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111"] : []).map(awrId => ({ awrId, lineId: input.line })),
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0, timeSpec,
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
-      steps: route.planSteps, warnings, awrUsed: ["AWR-111"],
-      trace: ["AWR-111: preserve filler as a secondary route when applicable; remover-first route has priority.", "AWR-100: direct colour formula withheld pending post-removal reassessment."],
+      steps: route.planSteps, warnings, awrUsed: route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111"] : [],
+      trace: route.secondaryRoutes.includes("FILLER_THEN_COLOR") ? ["AWR-111: filler retained as a secondary route; remover-first route has priority.", "CLARIFICATION-ROUTE: direct colour formula withheld pending post-removal reassessment."] : ["CLARIFICATION-ROUTE: remover-first route has priority; direct colour formula withheld pending post-removal reassessment."],
     };
   }
 
