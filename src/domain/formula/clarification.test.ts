@@ -170,6 +170,17 @@ describe("Elgon clarification layer", () => {
     expect(result.approved_for_formula_execution).toBe(false);
   });
 
+  it("example TEN_MIN grey above 70% lowers both the coverage level and fashion shade", () => {
+    const result = calculateFormula({
+      ...base, line: "TEN_MIN", targetLevel: 7, targetShade: "7.3",
+      greyPercent: 71, totalColorGrams: 60,
+    });
+    expect(result.colorParts).toEqual([
+      { shade: "6.3", grams: 15, role: "FASHION" },
+      { shade: "6.00", grams: 45, role: "NATURAL" },
+    ]);
+  });
+
   it("retains the mandatory preview warning and never unlocks execution", () => {
     const result = calculateFormula(base);
     expect(result.warnings).toContain("Not Elgon official, requires licensed professional + patch test 48h + strand test.");
