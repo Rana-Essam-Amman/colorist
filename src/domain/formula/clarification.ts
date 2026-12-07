@@ -212,9 +212,9 @@ export function getRoute(input: DiagnosisInput): RouteResult {
       : input.targetLevel === 4 && input.currentLevelRoots >= 8
         ? "5/5"
         : null;
-  const fillerStep = fillerShade
-    ? `2. Apply filler ${fillerShade} for 10-15 minutes; rinse without shampoo.`
-    : "2. Filler is required; no mapped shade is inferred for this level pair.";
+  const fillerInstruction = fillerShade
+    ? `Apply filler ${fillerShade} for 10-15 minutes; rinse without shampoo.`
+    : "Filler is required; no mapped shade is inferred for this level pair.";
 
   if (remover) {
     return {
@@ -222,7 +222,7 @@ export function getRoute(input: DiagnosisInput): RouteResult {
       secondaryRoutes: filler ? ["FILLER_THEN_COLOR"] : [],
       planSteps: [
         "1. Colour-removal route first; reassess hair before any subsequent service.",
-        ...(filler ? [fillerStep] : []),
+        ...(filler ? [`2. ${fillerInstruction}`] : []),
         `${filler ? "3" : "2"}. Reassess, then plan final colour.`,
       ],
       safetyReasons,
@@ -231,7 +231,7 @@ export function getRoute(input: DiagnosisInput): RouteResult {
   if (bleach) return { route: "BLEACH_CHECK", secondaryRoutes: [], planSteps: ["Select one listed powder, then calculate its separate educational preview."], safetyReasons };
   if (filler) return {
     route: "FILLER_THEN_COLOR", secondaryRoutes: [],
-    planSteps: ["1. Filler according to AWR-111.", fillerStep, "3. Reassess, then final Moda colour."],
+    planSteps: [`1. ${fillerInstruction}`, "2. Reassess, then final Moda colour."],
     safetyReasons,
   };
   return { route: "DIRECT", secondaryRoutes: [], planSteps: ["Moda educational colour preview."], safetyReasons };
@@ -387,6 +387,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const lengthsVol = input.porosity === "HIGH"
     ? volSteps[Math.max(0, volSteps.indexOf(vol) - 1)]
     : vol;
+  if (lengthsVol !== vol) warnings.push("AWR-112 [line_id=MODA]: lengths use the reduced Vol; total Oxi-Cream grams are shown, but zone-specific mass split requires zone grams.");
   const timeSpec = buildModaTimeSpec(input, vol);
   trace.push(`AWR-104 [line_id=MODA]: Oxi-Cream ${vol} Vol; ratio 1:${ratio}; ${developerGrams}g.`);
   trace.push(`AWR-104/112 [line_id=MODA]: time ${timeSpec.nominalMinutes} minutes.`);
