@@ -1,55 +1,44 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyDefaults,
+  calculateBleachPreview,
   calculateFormula,
   getCoverageSplit,
-  getDeveloperMatrix,
   getGreyBand,
-  getKeratinInterval,
+  getModaDeveloper,
   getRoute,
+  resolveSalonProduct,
   type DiagnosisInput,
 } from "./clarification";
 
 const base: DiagnosisInput = {
-  line: "MODA",
   currentLevelRoots: 5,
   currentLevelLengths: 5,
   targetLevel: 6,
   targetShade: "6/3",
-  patchTestPassed48h: true,
   greyPercent: 0,
   greyResistant: false,
   porosity: "MEDIUM",
   elasticity: "GOOD",
+  patchTestPassed48h: true,
   previousColored: false,
   previousColorLevel: null,
   keratinType: "NONE",
-  keratinDaysAgo: null,
   scalpCondition: "HEALTHY",
   unwantedTone: "NONE",
   wantStrongerReflection: false,
   service: "FULL",
+  bleachId: null,
   totalColorGrams: 60,
 };
 
-describe("Elgon clarification layer", () => {
-  it("applies explicit defaults but never defaults the 48-hour patch test", () => {
-    const input = applyDefaults({
-      line: "MODA", currentLevelRoots: 5, currentLevelLengths: 5, targetLevel: 6,
-      targetShade: "6/3", patchTestPassed48h: true,
-    });
-    expect(input.totalColorGrams).toBe(60);
-    expect(input.greyPercent).toBe(0);
-    expect(input.greyResistant).toBe(false);
-    expect(input.porosity).toBe("MEDIUM");
-    expect(input.elasticity).toBe("GOOD");
-    expect(input.previousColored).toBe(false);
-    expect(input.keratinType).toBe("NONE");
-    expect(input.scalpCondition).toBe("HEALTHY");
-    expect(input.unwantedTone).toBe("NONE");
-    expect(input.wantStrongerReflection).toBe(false);
-    expect(input.service).toBe("FULL");
-    expect(input.patchTestPassed48h).toBe(true);
+describe("closed Elgon salon catalogue", () => {
+  it("accepts only Moda, Oxi-Cream and the three listed powders", () => {
+    expect(resolveSalonProduct("MODA")).toEqual({ status: "AVAILABLE", catalogueId: "MODA" });
+    expect(resolveSalonProduct("OXI_CREAM").status).toBe("AVAILABLE");
+    expect(resolveSalonProduct("BLEACH_GREEN_STRONG").status).toBe("AVAILABLE");
+    expect(resolveSalonProduct("BLEACH_PURPLE_ANTI_YELLOW").status).toBe("AVAILABLE");
+    expect(resolveSalonProduct("BLEACH_GREEN_CLAY").status).toBe("AVAILABLE");
+    expect(resolveSalonProduct("ANY_OTHER_PRODUCT")).toEqual({ status: "NOT_IN_SALON", requested: "ANY_OTHER_PRODUCT" });
   });
 
   it.each([
@@ -61,53 +50,23 @@ describe("Elgon clarification layer", () => {
     [70, "[70,100]"],
     [71, "[70,100]"],
     [100, "[70,100]"],
-  ] as const)("assigns grey %s to exactly one left-inclusive band", (grey, expected) => {
-    expect(getGreyBand(grey)).toBe(expected);
-    const coverage = getCoverageSplit("MODA", grey, 6);
-    expect(coverage.band).toBe(expected);
-    expect(coverage.fashionPercent + coverage.naturalPercent).toBe(100);
+  ] as const)("assigns grey %s to one and only one band", (grey, band) => {
+    expect(getGreyBand(grey)).toBe(band);
+    const result = getCoverageSplit(grey);
+    expect(result.band).toBe(band);
+    expect(result.fashionPercent + result.naturalPercent).toBe(100);
   });
 
-  it("applies TEN_MIN's greater-than-70 level reduction before the 70-100 coverage split", () => {
-    expect(getCoverageSplit("TEN_MIN", 70, 7)).toEqual({
-      band: "[70,100]", targetLevelForCoverage: 7, fashionPercent: 25, naturalPercent: 75,
-    });
-    expect(getCoverageSplit("TEN_MIN", 71, 7)).toEqual({
-      band: "[70,100]", targetLevelForCoverage: 6, fashionPercent: 25, naturalPercent: 75,
-    });
+  it("uses Moda 1:1 and High-lift 1:2 only with Oxi-Cream 40 Vol", () => {
+    expect(getModaDeveloper(20).gramsForColor(60)).toBe(60);
+    expect(getModaDeveloper(40, true).gramsForColor(60)).toBe(120);
+    expect(() => getModaDeveloper(40, false)).toThrow("INVALID_COMBINATION");
+    expect(() => getModaDeveloper(20, true)).toThrow("INVALID_COMBINATION");
   });
+});
 
-  it("returns only the fixed line/product developer combinations", () => {
-    expect(getDeveloperMatrix("MODA", { product: "STANDARD" })).toMatchObject({ status: "VALID", ratio: 1, developerType: "OXI_CREAM" });
-    expect(getDeveloperMatrix("MODA", { product: "HIGH_LIFT" })).toMatchObject({ status: "VALID", ratio: 2 });
-    expect(getDeveloperMatrix("GET_THE_COLOR", { product: "STANDARD" })).toMatchObject({ status: "VALID", ratio: 1.5 });
-    expect(getDeveloperMatrix("GET_THE_COLOR", { product: "HIGH_LIFT" })).toMatchObject({ status: "VALID", ratio: 2 });
-    expect(getDeveloperMatrix("TEN_MIN", { product: "STANDARD" })).toMatchObject({ status: "VALID", ratio: 1, allowedVols: [10, 20] });
-    expect(getDeveloperMatrix("TONALIGHT", { product: "TONACTIVATOR" })).toMatchObject({ status: "VALID", ratio: 1.5, developerType: "TONACTIVATOR", allowedVols: [7, 13] });
-    expect(getDeveloperMatrix("TONALIGHT", { product: "STANDARD" }).status).toBe("INVALID_COMBINATION");
-    expect(getDeveloperMatrix("I_BLONDE", { product: "OXI_CREAM" })).toMatchObject({ status: "VALID", ratio: 2 });
-  });
-
-  it("uses route priority and preserves filler as a secondary route", () => {
-    const route = getRoute({
-      ...base, previousColored: true, previousColorLevel: 4, targetLevel: 7,
-      currentLevelRoots: 9, elasticity: "GOOD", patchTestPassed48h: true,
-    });
-    expect(route.route).toBe("COLOR_REMOVER_FIRST");
-    expect(route.secondaryRoutes).toEqual(["FILLER_THEN_COLOR"]);
-    expect(route.planSteps).toHaveLength(3);
-  });
-
-  it("derives keratin interval from the line unless targetDyeType is explicit", () => {
-    const demi = getKeratinInterval({ ...base, line: "TONALIGHT", keratinType: "NORMAL", keratinDaysAgo: 10 });
-    expect(demi).toMatchObject({ targetDyeType: "DEMI", requiredDays: 14, waitingRequired: true });
-    const explicitPermanent = getKeratinInterval({ ...base, line: "TONALIGHT", targetDyeType: "PERMANENT", keratinType: "NORMAL", keratinDaysAgo: 20 });
-    expect(explicitPermanent).toMatchObject({ targetDyeType: "PERMANENT", requiredDays: 21, waitingRequired: true });
-    const formaldehyde = getKeratinInterval({ ...base, keratinType: "FORMALDEHYDE", keratinDaysAgo: 29 });
-    expect(formaldehyde).toMatchObject({ requiredDays: 30, waitingRequired: true });
-  });
-
-  it("example 1: calculates MODA 60% grey as 30g fashion + 30g natural and 60g 20 Vol", () => {
+describe("Moda calculation preview", () => {
+  it("example 1: 60% grey gives 30g fashion + 30g 6/00 + 60g Oxi-Cream 20 Vol + 35 minutes", () => {
     const result = calculateFormula({ ...base, greyPercent: 60 });
     expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
     expect(result.provenance).toBe("INFERRED_PENDING_ELGON");
@@ -115,7 +74,7 @@ describe("Elgon clarification layer", () => {
       { shade: "6/3", grams: 30, role: "FASHION" },
       { shade: "6/00", grams: 30, role: "NATURAL" },
     ]);
-    expect(result.developer).toEqual({ type: "OXI_CREAM", vol: 20, grams: 60 });
+    expect(result.developer).toEqual({ product: "OXI_CREAM", vol: 20, grams: 60 });
     expect(result.timeMinutes).toBe(35);
     expect(result.timeSpec.nominalMinutes).toBe(35);
     expect(result.approved_for_formula_execution).toBe(false);
@@ -124,66 +83,108 @@ describe("Elgon clarification layer", () => {
     expect(result.canPrint).toBe(false);
   });
 
-  it("example 2: calculates GET THE COLOR 60% grey at 1:1.5", () => {
-    const result = calculateFormula({ ...base, line: "GET_THE_COLOR", targetShade: "6.3", greyPercent: 60 });
-    expect(result.colorParts).toEqual([
-      { shade: "6.3", grams: 30, role: "FASHION" },
-      { shade: "6.00", grams: 30, role: "NATURAL" },
-    ]);
-    expect(result.developer).toEqual({ type: "OXI_CREAM", vol: 20, grams: 90 });
-    expect(result.totalMixGrams).toBe(150);
-    expect(result.timeSpec.nominalMinutes).toBe(35);
-  });
-
-  it("example 3: deducts 5g blue corrector from fashion mass", () => {
-    const result = calculateFormula({ ...base, targetLevel: 7, targetShade: "7/44", currentLevelRoots: 6, currentLevelLengths: 6, unwantedTone: "ORANGE" });
+  it("example 2: deducts 5g blue corrector from the fashion portion", () => {
+    const result = calculateFormula({
+      ...base,
+      currentLevelRoots: 6,
+      currentLevelLengths: 6,
+      targetLevel: 7,
+      targetShade: "7/44",
+      unwantedTone: "ORANGE",
+      correctorStrength: "MEDIUM",
+    });
     expect(result.colorParts).toEqual([
       { shade: "7/44", grams: 55, role: "FASHION" },
       { shade: "BLUE", grams: 5, role: "CORRECTOR" },
     ]);
     expect(result.colorParts.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
-    expect(result.trace.some(entry => entry.includes("AWR-102"))).toBe(true);
+    expect(result.trace.some(line => line.includes("AWR-102 [line_id=MODA]"))).toBe(true);
   });
 
-  it("example 4: TONALIGHT uses Tonactivator only and a 5-20 minute TimeSpec", () => {
-    const result = calculateFormula({ ...base, line: "TONALIGHT", targetLevel: 7, currentLevelRoots: 7, currentLevelLengths: 7, targetShade: "7/3", targetDyeType: "DEMI" });
-    expect(result.colorParts).toEqual([{ shade: "7/3", grams: 60, role: "FASHION" }]);
-    expect(result.developer).toEqual({ type: "TONACTIVATOR", vol: 7, grams: 90 });
-    expect(result.timeSpec).toEqual({ nominalMinutes: 20, minMinutes: 5, maxMinutes: 20, phases: [{ label: "Toning", minutes: 20 }] });
-    expect(result.trace.some(entry => entry.includes("TONACTIVATOR"))).toBe(true);
-  });
-
-  it("example 5: remover-first suppresses a direct colour formula", () => {
-    const result = calculateFormula({ ...base, currentLevelRoots: 4, currentLevelLengths: 4, targetLevel: 7, targetShade: "7/0", previousColored: true, previousColorLevel: 4 });
+  it("example 3: previously coloured level 4 to target 7 selects remover-first and withholds direct formula", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 4, currentLevelLengths: 4, targetLevel: 7,
+      targetShade: "7/0", previousColored: true, previousColorLevel: 4,
+    });
     expect(result.route).toBe("COLOR_REMOVER_FIRST");
     expect(result.colorParts).toEqual([]);
     expect(result.developer.grams).toBe(0);
-    expect(result.warnings.some(warning => warning.includes("direct colour formula intentionally omitted"))).toBe(true);
   });
 
-  it("example 6: blocks only for the explicit gummy-elasticity safety gate", () => {
-    const result = calculateFormula({ ...base, elasticity: "GUMMY" });
-    expect(result.status).toBe("BLOCKED");
-    expect(result.route).toBe("BLOCKED");
-    expect(result.colorParts).toEqual([]);
-    expect(result.approved_for_formula_execution).toBe(false);
-  });
-
-  it("example TEN_MIN grey above 70% lowers both the coverage level and fashion shade", () => {
-    const result = calculateFormula({
-      ...base, line: "TEN_MIN", targetLevel: 7, targetShade: "7.3",
-      greyPercent: 71, totalColorGrams: 60,
-    });
-    expect(result.colorParts).toEqual([
-      { shade: "6.3", grams: 15, role: "FASHION" },
-      { shade: "6.00", grams: 45, role: "NATURAL" },
-    ]);
-  });
-
-  it("retains the mandatory preview warning and never unlocks execution", () => {
+  it("keeps all preview outputs locked and labelled", () => {
     const result = calculateFormula(base);
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.provenance).toBe("INFERRED_PENDING_ELGON");
     expect(result.warnings).toContain("Not Elgon official, requires licensed professional + patch test 48h + strand test.");
     expect(result.approved_for_formula_execution).toBe(false);
-    expect(result.executionAllowed).toBe(false);
+    expect(result.canExport).toBe(false);
+    expect(result.canPrint).toBe(false);
+  });
+
+  it("blocks only explicit safety failures", () => {
+    expect(calculateFormula({ ...base, patchTestPassed48h: false }).status).toBe("BLOCKED");
+    expect(calculateFormula({ ...base, elasticity: "GUMMY" }).status).toBe("BLOCKED");
+    expect(calculateFormula({ ...base, scalpCondition: "WOUNDED" }).status).toBe("BLOCKED");
+    expect(calculateFormula({ ...base, greyPercent: 45 }).status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+  });
+
+  it("uses filler route for a return to darker colour from level 8 or above", () => {
+    const route = getRoute({ ...base, currentLevelRoots: 9, currentLevelLengths: 9, targetLevel: 6 });
+    expect(route.route).toBe("FILLER_THEN_COLOR");
+    const result = calculateFormula({ ...base, currentLevelRoots: 9, currentLevelLengths: 9, targetLevel: 6 });
+    expect(result.trace.some(line => line.includes("AWR-111 [line_id=MODA]: filler 7/4"))).toBe(true);
+  });
+
+  it("applies resistant-grey time and fixed 20 Vol", () => {
+    const result = calculateFormula({ ...base, greyResistant: true });
+    expect(result.developer.vol).toBe(20);
+    expect(result.timeMinutes).toBe(45);
+  });
+});
+
+describe("AWR-106 powder preview", () => {
+  it("example 4: green strong powder uses exactly 30g powder + 60g Oxi-Cream 20 Vol", () => {
+    const result = calculateBleachPreview({
+      bleachId: "BLEACH_GREEN_STRONG",
+      powderGrams: 30,
+      developerVol: 20,
+      application: "FULL_HEAD",
+      startingLevel: 2,
+      targetLevel: 5,
+      patchTestPassed48h: true,
+      strandTestPassed: true,
+      elasticity: "GOOD",
+      scalpCondition: "HEALTHY",
+    });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.powderGrams).toBe(30);
+    expect(result.developer).toEqual({ product: "OXI_CREAM", vol: 20, grams: 60 });
+    expect(result.ratio).toBe("1:2");
+    expect(result.checksEveryMinutes).toBe(10);
+    expect(result.maximumMinutes).toBe(50);
+    expect(result.approved_for_formula_execution).toBe(false);
+  });
+
+  it("rejects Freehand Clay outside freehand balayage without foil", () => {
+    const result = calculateBleachPreview({
+      bleachId: "BLEACH_GREEN_CLAY", powderGrams: 30, developerVol: 20, application: "FULL_HEAD",
+    });
+    expect(result.status).toBe("INVALID_COMBINATION");
+  });
+
+  it("rejects Ultra Violet for deep lift from black", () => {
+    const result = calculateBleachPreview({
+      bleachId: "BLEACH_PURPLE_ANTI_YELLOW", powderGrams: 30, developerVol: 20,
+      application: "FULL_HEAD", deepLiftFromBlack: true,
+    });
+    expect(result.status).toBe("INVALID_COMBINATION");
+  });
+
+  it("blocks powder calculation only for explicit safety failures", () => {
+    const result = calculateBleachPreview({
+      bleachId: "BLEACH_GREEN_STRONG", powderGrams: 30, developerVol: 20,
+      application: "FULL_HEAD", patchTestPassed48h: false,
+    });
+    expect(result.status).toBe("BLOCKED");
   });
 });
