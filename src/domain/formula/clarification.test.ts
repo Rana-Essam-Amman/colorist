@@ -30,7 +30,6 @@ const base: DiagnosisDefaults = {
   wantStrongerReflection: false,
   service: "FULL",
   totalColorGrams: 60,
-  targetDyeType: "PERMANENT",
 };
 
 describe("Elgon clarification layer", () => {
@@ -100,7 +99,7 @@ describe("Elgon clarification layer", () => {
   });
 
   it("derives keratin interval from the line unless targetDyeType is explicit", () => {
-    const demi = getKeratinInterval({ ...base, line: "TONALIGHT", targetDyeType: undefined, keratinType: "NORMAL", keratinDaysAgo: 10 });
+    const demi = getKeratinInterval({ ...base, line: "TONALIGHT", keratinType: "NORMAL", keratinDaysAgo: 10 });
     expect(demi).toMatchObject({ targetDyeType: "DEMI", requiredDays: 14, waitingRequired: true });
     const explicitPermanent = getKeratinInterval({ ...base, line: "TONALIGHT", targetDyeType: "PERMANENT", keratinType: "NORMAL", keratinDaysAgo: 20 });
     expect(explicitPermanent).toMatchObject({ targetDyeType: "PERMANENT", requiredDays: 21, waitingRequired: true });
