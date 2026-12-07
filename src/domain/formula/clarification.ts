@@ -360,6 +360,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     awrUsed.push("AWR-100");
   }
   if (input.service === "RETOUCH") warnings.push("AWR-RETOUCH [line_id=MODA]: apply to roots only; refresh lengths only if faded during final minutes.");
+  if (input.previousColored && input.previousColorLevel === null) warnings.push("AWR-ROUTE [line_id=MODA]: previous artificial-colour level was not supplied; remover-first eligibility could not be confirmed.");
 
   const lift = input.targetLevel - input.currentLevelRoots;
   let vol: OxiVol = lift <= 0 ? 10 : lift <= 2 ? 20 : 30;
@@ -368,7 +369,8 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     vol = 20;
     warnings.push("AWR-104 [line_id=MODA]: lift 3 reduced to 20 Vol due to hair history/condition.");
   }
-  if (input.highLift) vol = 40;
+  if (input.highLift && !input.greyResistant) vol = 40;
+  if (input.highLift && input.greyResistant) warnings.push("AWR-100/104 [line_id=MODA]: resistant grey fixes developer at 20 Vol; High-lift ratio is not applied.");
   if (vol === 30 && (input.previousColored || input.porosity === "HIGH" || input.elasticity !== "GOOD")) {
     vol = 20;
     warnings.push("AWR-104 [line_id=MODA]: 30 Vol restricted to virgin, healthy hair; preview reduced to 20 Vol.");
@@ -377,7 +379,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     vol = 20;
     warnings.push("AWR-104 [line_id=MODA]: 40 Vol is reserved for High-lift.");
   }
-  const ratio = getModaDeveloper(vol, input.highLift).ratio;
+  const ratio = getModaDeveloper(vol, input.highLift && !input.greyResistant).ratio;
   const developerGrams = total * ratio;
   const volSteps: OxiVol[] = [10, 20, 30, 40];
   const lengthsVol = input.porosity === "HIGH"
