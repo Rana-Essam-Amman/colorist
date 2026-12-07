@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import { salonSkills } from "../domain/skills.js";
 import ModaFormulaPreview from "./ModaFormulaPreview.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 
@@ -64,6 +65,18 @@ export default function DiagnosisDecisionPreview({
   }
 
   return <section className="server-preview" aria-live="polite">
+    <section className="salon-skills-suggestions" aria-label="اقتراحات مهارات الصالون">
+      <h3>مهارات صالون مقترحة — منفصلة عن الحساب</h3>
+      <ul>
+        {salonSkills.map((skill) => <li key={skill.id}>
+          <strong>{skill.id} · {skill.title}</strong>
+          <p><strong>متى تستخدم:</strong> {skill.whenToUse}</p>
+          <p><strong>مع Moda:</strong> {skill.withModa}</p>
+          <p><strong>متى يُمنع استخدامها:</strong> {skill.doNotUseWhen}</p>
+          <small>{skill.boundary}</small>
+        </li>)}
+      </ul>
+    </section>
     <ModaFormulaPreview diagnosis={diagnosis} />
     <div className="server-preview-heading">
       <div><span className="eyebrow">تقييم الخادم</span><h3>مراجعة قرار التشخيص</h3></div>
