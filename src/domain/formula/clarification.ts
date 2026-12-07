@@ -267,13 +267,13 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
   const trace: string[] = [];
   if (route.route === "BLOCKED") {
     return {
-      status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", approved_for_formula_execution: false,
+      status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", lineId: input.line, ruleApplications: [{ awrId: "AWR-110", lineId: input.line }, { awrId: "AWR-112", lineId: input.line }], approved_for_formula_execution: false,
       executionAllowed: false, canExport: false, canPrint: false, colorParts: [],
       developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLOCKED", secondaryRoutes: [], planSteps: [], steps: [],
-      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-SAFETY"], trace: ["AWR-110: 48-hour patch test gate; safety block applied.", "AWR-112: elasticity/scalp safety assessment; safety block applied."],
+      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-110", "AWR-112"], trace: ["AWR-110: 48-hour patch test gate; safety block applied.", "AWR-112: elasticity/scalp safety assessment; safety block applied."],
     };
   }
 
@@ -289,7 +289,7 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
       colorParts: [], developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0, timeSpec,
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
-      steps: route.planSteps, warnings, awrUsed: ["AWR-ROUTE", "AWR-100", "AWR-111"],
+      steps: route.planSteps, warnings, awrUsed: ["AWR-111"],
       trace: ["AWR-111: preserve filler as a secondary route when applicable; remover-first route has priority.", "AWR-100: direct colour formula withheld pending post-removal reassessment."],
     };
   }
