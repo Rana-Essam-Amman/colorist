@@ -273,12 +273,23 @@
       "kind": "catalog-completeness-gap",
       "disposition": "bounded_unknown",
       "ownerRole": "manufacturer-catalog-evidence",
-      "affectedClaimIds": [],
+      "affectedClaimIds": [
+        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06"
+      ],
       "blockingEffect": "The product-page directory snapshot and currently registered product lines do not prove a complete global Elgon technical-product inventory.",
       "requiredEvidence": [
         "A dated official Elgon professional-portal category/product export or reproducible enumeration of every current technical product page and linked official technical document, with inaccessible entries recorded."
       ],
-      "reopenWhen": "The official portal inventory is fully enumerated for a stated market and retrieval date; completeness is scoped, never claimed globally without evidence."
+      "reopenWhen": "The official portal inventory is fully enumerated for a stated market and retrieval date; completeness is scoped, never claimed globally without evidence.",
+      "observedEvidence": [
+        "On 2026-12-06, the official English TECHNICAL PRODUCTS collection page displayed a total label of 22 products.",
+        "The first collection page exposed 16 visible product cards and a page-two pagination link; the remaining product cards were not fully enumerated in this review.",
+        "One visible card rendered the title MODA&STYLING while its image alt text and description indicated a 10-minute coloring product; product identity is not normalized from this mismatch.",
+        "The page is an Italy storefront context and does not establish Jordan-market applicability."
+      ],
+      "sourceIds": [
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"
+      ]
     }
   ]
 }
