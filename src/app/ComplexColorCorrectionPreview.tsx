@@ -129,7 +129,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
       </select></label>
       <p>حالة الرينساج: {tonerResult.status}</p>
-      {tonerResult.directToningAllowed ? <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p> : <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p>}
+      {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
       <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
       <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
       <p>الوقت: UNKNOWN دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
