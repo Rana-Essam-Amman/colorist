@@ -19,13 +19,44 @@ This document is a status ledger, not an approval to generate or execute formula
 | I | LIGHT | Official English product page | 16 page-level shades (13 colorful shades + 3 filters); no individual code enumeration | Separate direct-color line, not part of the ten-card B2B directory snapshot. Market/revision and professional review unknown. |
 | Oxi-Cream | Official linked 12-page Moda&Styling PDF and structured selector matrix | 81 selector cells are present in the structured comparison; the source PDF digest matches the registered artifact | Assistant visual consistency check is not a human transcription or independent professional review. The review manifest must remain unapproved until authenticated independent events exist. |
 
-## Official technical-products collection snapshot — 2026-12-06
+## Official technical-products collection snapshots
 
-The official [Elgon TECHNICAL PRODUCTS collection](https://elgoncosmetic.com/en/collections/technical-products) displayed **22 products** at retrieval. The first collection page exposed **16 visible product cards** and a pagination link to page 2. This is a dated storefront observation, not a complete inventory: the remaining entries were not fully enumerated in this review.
+### 2026-12-06 observation
 
-One visible card displayed the title `MODA&STYLING`, while its image alt text and description referred to a 10-minute coloring product. Preserve that source-display mismatch; do not silently normalize it into a verified product identity or merge it with the separate `10 MIN` product-page record.
+The official [Elgon TECHNICAL PRODUCTS collection](https://elgoncosmetic.com/en/collections/technical-products) displayed **22 products** at retrieval. The first collection page exposed **16 visible product cards** and a pagination link to page 2. The remaining entries were not fully enumerated in that review.
 
-The collection is presented in an Italy storefront context. It does not establish Jordan-market applicability, current SKU identity, product revision, technical instructions, or global portal completeness. The observation is registered as `SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN` and `CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06`. `BLK-PRODUCT-PORTAL-COMPLETENESS` remains `bounded_unknown` until every page and linked official technical document is reproducibly enumerated for a stated market and retrieval date.
+One visible card displayed the title `MODA&STYLING`, while its image alt text and description referred to a 10-minute coloring product. Preserve this as a historical source-display mismatch; do not silently normalize it into a verified product identity or merge it with the separate `10 MIN` product-page record.
+
+### 2026-12-07 two-page enumeration
+
+A fresh retrieval of the same official English collection displayed **19 products** across two pages. Page 1 exposed 16 cards; page 2 exposed 3 cards. All 19 visible cards were enumerated, and each card link was opened to its corresponding official Elgon product page.
+
+Page 1:
+- LUMINUANCE
+- MODA&STYLING
+- TONALIGHT
+- GET THE COLOR
+- GET THE COLOR DOLCE
+- 10 MIN
+- OXI-CREAM
+- TONACTIVATOR
+- SCALP CLEANSER
+- ULTRA SILVER SHAMPOO
+- SKIN GUARD
+- LENITIVE CREAM
+- STAIN REMOVER
+- I | LIGHT
+- WHITE PLUS
+- ULTRAVIOLET
+
+Page 2:
+- SUPER 9
+- EXTRA BLUE
+- CREAM BLEACH
+
+The 2026-12-07 count of 19 differs from the 2026-12-06 observation of 22. Both are retained as dated storefront observations; no inference is made that three products were discontinued, removed, or superseded. The current two-page collection-card enumeration is registered as `SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07` and `CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07`.
+
+This completes enumeration of the 19 cards rendered in this collection snapshot only. It does not establish completeness of every global Elgon professional portal, all linked technical documents, Jordan-market applicability, current SKU identity, product revision, technical approval, or professional review. `BLK-PRODUCT-PORTAL-COMPLETENESS` remains `bounded_unknown` because linked-document coverage and market-scoped portal completeness remain unverified.
 
 ## Resolved structural observations
 
