@@ -135,6 +135,17 @@ describe("Moda calculation preview", () => {
     expect(result.trace.some(line => line.includes("AWR-111 [line_id=MODA]: filler 7/4"))).toBe(true);
   });
 
+  it("applies the 9-10 corrector cap and the 0/0 booster as deducted colour mass", () => {
+    const capped = calculateFormula({
+      ...base, currentLevelRoots: 9, currentLevelLengths: 9, targetLevel: 9,
+      targetShade: "9/1", unwantedTone: "YELLOW", correctorStrength: "STRONG",
+    });
+    expect(capped.colorParts.find(part => part.role === "CORRECTOR")?.grams).toBe(3);
+    const boosted = calculateFormula({ ...base, booster0_0Grams: 10 });
+    expect(boosted.colorParts).toContainEqual({ shade: "0/0", grams: 10, role: "BOOSTER_0_0" });
+    expect(boosted.colorParts.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
+  });
+
   it("applies resistant-grey time and fixed 20 Vol", () => {
     const result = calculateFormula({ ...base, greyResistant: true });
     expect(result.developer.vol).toBe(20);
