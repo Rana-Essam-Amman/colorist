@@ -33,7 +33,7 @@ function diagnosis(options: {
   resistant?: boolean;
   porosity?: Porosity;
   condition?: HairCondition;
-  pigment?: "brown" | "yellow" | "orange" | "red";
+  pigment?: "unclear" | "yellow" | "orange" | "red";
   history?: ChemicalHistoryEntry[];
   strandTest?: ClientDiagnosis["strandTest"];
 }): ClientDiagnosis {
@@ -44,7 +44,7 @@ function diagnosis(options: {
     greyPercent: options.grey ?? 0,
     porosity: options.porosity ?? "medium",
     condition: options.condition ?? "healthy",
-    pigmentObservation: { dominantFamily: options.pigment ?? "brown", intensity: "medium" },
+    pigmentObservation: { dominantFamily: options.pigment ?? "unclear", intensity: "medium" },
     resistantOrCoarse: options.resistant ?? false,
   };
   return {
