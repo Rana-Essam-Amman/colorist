@@ -459,6 +459,24 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TECHNICAL PRODUCTS — official Elgon collection page (English storefront), two-page enumeration",
+      "url": "https://elgoncosmetic.com/en/collections/technical-products",
+      "artifactSha256": null,
+      "pageCount": 2,
+      "productLine": null,
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
     }
   ],
   "claims": [
@@ -5493,6 +5511,159 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This records a dated storefront observation only. The first page exposes 16 cards while the page displays 22 products and provides pagination; the remaining entries were not completely enumerated. One card's rendered title is MODA&STYLING while its image alt text and description identify a 10-minute coloring product; do not normalize this display mismatch into a verified product identity. This snapshot does not prove a complete global or Jordan-market technical inventory."
+    },
+    {
+      "claimId": "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "On 2026-12-07, the official Elgon Technical Products collection displayed 19 products across two pages: 16 cards on page 1 and 3 cards on page 2. All 19 visible collection cards were enumerated and each card's linked official product page was opened.",
+      "reportedValue": {
+        "displayedCollectionCount": 19,
+        "firstPageVisibleProductCards": 16,
+        "secondPageVisibleProductCards": 3,
+        "pagesEnumerated": 2,
+        "productCards": [
+          {
+            "displayTitle": "LUMINUANCE",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/luminuance",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "MODA&STYLING",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/moda-e-styling",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "TONALIGHT",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/tonalight",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "GET THE COLOR",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/get-the-color",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "GET THE COLOR DOLCE",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/get-the-color-dolce",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "10 MIN - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/10min",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "OXI-CREAM",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/oxi-cream-1",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "TONACTIVATOR",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/tonactivator",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SCALP CLEANSER",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/scalp-cleanser",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "ULTRA SILVER SHAMPOO",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/ultra-silver-shampoo",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SKIN GUARD",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/skin-guard",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "LENITIVE CREAM",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/lenitive-cream",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "STAIN REMOVER",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/stain-remover",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "I | LIGHT",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/i-light",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "WHITE PLUS -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/white-plus-new",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "ULTRAVIOLET - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/ultraviolet-new",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SUPER 9 - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/super-9-new",
+            "collectionPage": 2
+          },
+          {
+            "displayTitle": "EXTRA BLUE -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/extra-blue-new",
+            "collectionPage": 2
+          },
+          {
+            "displayTitle": "CREAM BLEACH -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/cream-bleach-new",
+            "collectionPage": 2
+          }
+        ],
+        "inventoryCompleteness": "COLLECTION_PAGES_ENUMERATED"
+      },
+      "unit": "displayed product count",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": null,
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+          "page": 1,
+          "section": "Collection: TECHNICAL PRODUCTS",
+          "locatorDescription": "Rendered collection count and 16 product cards; each product-card link opened to its official product page",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+          "page": 2,
+          "section": "Collection: TECHNICAL PRODUCTS",
+          "locatorDescription": "Three product cards visible on the second collection page; each product-card link opened to its official product page",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a dated enumeration of the two rendered collection pages and their 19 visible card links only. It supersedes neither the separate 2026-12-06 observation of 22 products nor the uncertainty about why the storefront count changed. It does not establish a complete global technical-product inventory, linked-document completeness, Jordan-market applicability, current SKU identity, product revision, or professional approval. Product-page links are identity/navigation evidence, not formula or application authorization."
     }
   ],
   "conflicts": [
