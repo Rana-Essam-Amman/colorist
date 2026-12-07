@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
 import {
   calculateBleachPreview,
   calculateFormula,
@@ -217,7 +218,7 @@ describe("AWR-106 powder preview", () => {
 
 
 describe("existing diagnosis to Moda input bridge", () => {
-  const diagnosis = () => {
+  const diagnosis = (): ClientDiagnosis => {
     const zone = {
       naturalLevel: 5,
       artificialLevel: null,
