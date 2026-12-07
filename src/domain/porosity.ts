@@ -20,7 +20,7 @@ export interface PorosityPreview {
   maximumProcessingMinutes: null;
   mixingPlan: "STANDARD_BOWL" | "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" | "NO_MIXTURE";
   filler: { required: boolean; shadeLevelsDarker: 2 | null; ratio: "1:1" | null; minutes: 10 | null };
-  powder: { name: string; use: string; scalpAllowed: boolean } | null;
+  powder: { name: string; use: string; scalpAllowed: boolean | null } | null;
   warnings: string[];
   adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
   approved_for_formula_execution: false;
@@ -82,9 +82,9 @@ export function previewPorosity(input: PorosityInput): PorosityPreview {
   if (damaged) warnings.push("الشعر التالف أو المحروق سابقاً: ممنوع 30 و40 Vol، والحد الأقصى 20 Vol؛ استخدمي صحنين صغيرين دون افتراض أوزان.");
 
   const powder = input.lighteningUse === "FULL_HEAD"
-    ? { name: "I-Blonde Super 9", use: "تفتيح قوي للراس الكامل", scalpAllowed: true }
+    ? { name: "I-Blonde Super 9", use: "تفتيح قوي للراس الكامل", scalpAllowed: null }
     : input.lighteningUse === "POST_LIGHTENING_YELLOW_CLEANUP"
-      ? { name: "I-Blonde Ultra Violet", use: "تنظيف الاصفرار بعد التفتيح", scalpAllowed: false }
+      ? { name: "I-Blonde Ultra Violet", use: "تنظيف الاصفرار بعد التفتيح", scalpAllowed: null }
       : { name: "I-Blonde Freehand Clay", use: "فري هاند وبلاياج خارج الفروة فقط", scalpAllowed: false };
 
   return {
