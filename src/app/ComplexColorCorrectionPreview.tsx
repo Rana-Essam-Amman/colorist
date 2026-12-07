@@ -31,7 +31,7 @@ export default function ComplexColorCorrectionPreview() {
     <label>الهدف <select value={target} onChange={event => setTarget(event.target.value as CorrectionTarget)}>
       <option value="BLONDE">أشقر</option><option value="GREY">رمادي</option><option value="LIGHT_BROWN">بني فاتح</option>
     </select></label>
-    <label>اختبار الخصلة <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
+    <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
     <p>الجلسات: {result.sessions}</p>
