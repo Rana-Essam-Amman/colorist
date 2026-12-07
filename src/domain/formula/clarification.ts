@@ -309,7 +309,7 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
   const colorParts: FormulaResult["colorParts"] = [];
   const naturalShade = input.line === "MODA" ? `${coverage.targetLevelForCoverage}/00` : `${coverage.targetLevelForCoverage}.00`;
   const coverageFashionShade = input.line === "TEN_MIN" && input.greyPercent > 70
-    ? input.targetShade.replace(/^\\d+/, String(coverage.targetLevelForCoverage))
+    ? input.targetShade.replace(/^\d+/, String(coverage.targetLevelForCoverage))
     : input.targetShade;
   if (fashionGrams > 0) colorParts.push({ shade: coverageFashionShade, grams: fashionGrams, role: "FASHION" });
   if (naturalGrams > 0) colorParts.push({ shade: naturalShade, grams: naturalGrams, role: "NATURAL" });
