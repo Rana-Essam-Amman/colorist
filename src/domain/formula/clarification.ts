@@ -35,6 +35,7 @@ export type DiagnosisInput = {
   totalColorGrams: number;
   correctorStrength?: "LIGHT" | "MEDIUM" | "STRONG";
   intensifierStrength?: "LIGHT" | "STRONG";
+  booster0_0Grams?: number;
   highLift?: boolean;
   keratinDaysAgo?: number | null;
   keratinSequence?: "KERATIN_THEN_DYE" | "DYE_THEN_KERATIN";
@@ -332,6 +333,19 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     colorParts.push({ shade: "INTENSIFIER", grams, role: "INTENSIFIER" });
     awrUsed.push("AWR-103");
     trace.push(`AWR-103 [line_id=MODA]: intensifier ${grams}g replaces fashion mass.`);
+  }
+
+  if (input.booster0_0Grams !== undefined) {
+    const requestedBooster = Number.isFinite(input.booster0_0Grams) ? input.booster0_0Grams : 5;
+    const boosterGrams = Math.min(
+      fashionGrams,
+      clamp(requestedBooster, 5 * total / 60, 15 * total / 60),
+    );
+    const fashionPart = colorParts.find(part => part.role === "FASHION");
+    if (fashionPart) fashionPart.grams -= boosterGrams;
+    colorParts.push({ shade: "0/0", grams: boosterGrams, role: "BOOSTER_0_0" });
+    awrUsed.push("AWR-103");
+    trace.push(`AWR-103 [line_id=MODA]: 0/0 booster ${boosterGrams}g replaces part of fashion mass.`);
   }
 
   if (input.porosity === "HIGH") {
