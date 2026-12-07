@@ -274,7 +274,8 @@
       "disposition": "bounded_unknown",
       "ownerRole": "manufacturer-catalog-evidence",
       "affectedClaimIds": [
-        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06"
+        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06",
+        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07"
       ],
       "blockingEffect": "The product-page directory snapshot and currently registered product lines do not prove a complete global Elgon technical-product inventory.",
       "requiredEvidence": [
@@ -285,10 +286,14 @@
         "On 2026-12-06, the official English TECHNICAL PRODUCTS collection page displayed a total label of 22 products.",
         "The first collection page exposed 16 visible product cards and a page-two pagination link; the remaining product cards were not fully enumerated in this review.",
         "One visible card rendered the title MODA&STYLING while its image alt text and description indicated a 10-minute coloring product; product identity is not normalized from this mismatch.",
-        "The page is an Italy storefront context and does not establish Jordan-market applicability."
+        "The page is an Italy storefront context and does not establish Jordan-market applicability.",
+        "On 2026-12-07, the official English TECHNICAL PRODUCTS collection displayed 19 products across two pages: 16 cards on page 1 and 3 cards on page 2; all 19 visible cards were enumerated.",
+        "Each of the 19 collection cards linked to an official Elgon product page that was opened and recorded in CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07.",
+        "The 2026-12-07 storefront count of 19 differs from the 2026-12-06 observation of 22; preserve both dated observations and do not infer why the displayed count changed."
       ],
       "sourceIds": [
-        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN",
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07"
       ]
     }
   ]
