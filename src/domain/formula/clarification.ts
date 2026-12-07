@@ -86,9 +86,13 @@ export type BleachPreviewInput = {
   startingLevel?: number;
   targetLevel?: number;
   deepLiftFromBlack?: boolean;
+  patchTestPassed48h?: boolean;
+  elasticity?: "GOOD" | "SLOW_RETURN" | "GUMMY" | "BREAKS";
+  scalpCondition?: "HEALTHY" | "WOUNDED" | "INFLAMED";
+  strandTestPassed?: boolean;
 };
 export type BleachPreviewResult = {
-  status: "DRAFT_EDUCATIONAL_PREVIEW" | "NOT_IN_SALON" | "INVALID_COMBINATION";
+  status: "DRAFT_EDUCATIONAL_PREVIEW" | "NOT_IN_SALON" | "INVALID_COMBINATION" | "BLOCKED";
   provenance: "INFERRED_PENDING_ELGON";
   lineId: LineId;
   bleachId: BleachId;
@@ -363,8 +367,20 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   }
   if (route.route === "FILLER_THEN_COLOR") {
     awrUsed.push("AWR-111");
-    warnings.push("AWR-111 [line_id=MODA]: filler-first plan required; select the level-matched filler and reassess before final colour.");
-    trace.push("AWR-111 [line_id=MODA]: filler route selected before final colour.");
+    const fillerShade = input.targetLevel === 6 && input.currentLevelRoots >= 9 && input.currentLevelRoots <= 10
+      ? "7/4"
+      : input.targetLevel === 5 && input.currentLevelRoots >= 8 && input.currentLevelRoots <= 9
+        ? "6/4"
+        : input.targetLevel === 4 && input.currentLevelRoots >= 8
+          ? "5/5"
+          : null;
+    if (fillerShade) {
+      warnings.push(`AWR-111 [line_id=MODA]: filler preview ${fillerShade}, 10-15 minutes, rinse without shampoo, then reassess.`);
+      trace.push(`AWR-111 [line_id=MODA]: filler ${fillerShade}; 10-15 minutes; rinse without shampoo before final colour.`);
+    } else {
+      warnings.push("AWR-111 [line_id=MODA]: filler route applies, but this target/current-level pair has no supplied filler mapping; no shade inferred.");
+      trace.push("AWR-111 [line_id=MODA]: filler route selected; no mapped shade inferred.");
+    }
   }
 
   const colorTotal = colorParts.reduce((sum, part) => sum + part.grams, 0);
@@ -384,8 +400,8 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
 /** AWR-106: closed powder set, fixed 1:2 ratio, ten-minute checks, 50-minute ceiling. */
 export function calculateBleachPreview(input: BleachPreviewInput): BleachPreviewResult {
   const warnings = [PREVIEW_WARNING];
-  const invalid = (message: string): BleachPreviewResult => ({
-    status: "INVALID_COMBINATION", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+  const invalid = (message: string, status: BleachPreviewResult["status"] = "INVALID_COMBINATION"): BleachPreviewResult => ({
+    status, provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
     bleachId: input.bleachId, powderGrams: input.powderGrams,
     developer: { product: "OXI_CREAM", vol: input.developerVol, grams: 0 }, ratio: "1:2",
     timeSpec: { nominalMinutes: 10, minMinutes: 10, maxMinutes: 50, phases: [{ label: "Mandatory check interval", minutes: 10 }] },
@@ -394,8 +410,13 @@ export function calculateBleachPreview(input: BleachPreviewInput): BleachPreview
     approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
   });
   if (!["BLEACH_GREEN_STRONG", "BLEACH_PURPLE_ANTI_YELLOW", "BLEACH_GREEN_CLAY"].includes(input.bleachId)) {
-    return { ...invalid("NOT_IN_SALON"), status: "NOT_IN_SALON" };
+    return invalid("NOT_IN_SALON", "NOT_IN_SALON");
   }
+  const safetyReasons: string[] = [];
+  if (input.patchTestPassed48h === false) safetyReasons.push("48-hour patch test has not passed.");
+  if (input.elasticity === "GUMMY" || input.elasticity === "BREAKS") safetyReasons.push("Hair elasticity failed the safety gate.");
+  if (input.scalpCondition !== undefined && input.scalpCondition !== "HEALTHY") safetyReasons.push("Scalp is not healthy.");
+  if (safetyReasons.length) return invalid(`Safety gate: ${safetyReasons.join(" ")}`, "BLOCKED");
   if (!Number.isFinite(input.powderGrams) || input.powderGrams <= 0) return invalid("Powder grams must be a positive gram value.");
   if (input.bleachId === "BLEACH_GREEN_CLAY" && input.application !== "BALAYAGE_FREEHAND_NO_FOIL") {
     return invalid("Freehand Clay is restricted to freehand balayage without foil; it is not a full-head powder.");
@@ -404,6 +425,13 @@ export function calculateBleachPreview(input: BleachPreviewInput): BleachPreview
     return invalid("Ultra Violet is not for deep lift from black.");
   }
   if (input.bleachId === "BLEACH_GREEN_CLAY" && input.developerVol === 40) return invalid("Freehand Clay does not support 40 Vol.");
+  if (input.startingLevel !== undefined && input.targetLevel !== undefined) {
+    const lift = input.targetLevel - input.startingLevel;
+    const allowed = input.bleachId === "BLEACH_GREEN_CLAY"
+      ? (input.developerVol === 10 ? [1, 2] : input.developerVol === 20 ? [2, 3] : input.developerVol === 30 ? [3, 4] : [])
+      : (input.developerVol === 10 ? [1, 2] : input.developerVol === 20 ? [2, 3, 4] : input.developerVol === 30 ? [4, 5, 6] : [6, 7]);
+    if (!allowed.includes(lift)) return invalid(`AWR-106 lift range mismatch: requested ${lift} levels is not in the supplied range for this powder/Vol combination.`);
+  }
   if (input.bleachId === "BLEACH_GREEN_CLAY" && input.developerVol === 30 && input.application !== "BALAYAGE_FREEHAND_NO_FOIL") return invalid("Freehand Clay 30 Vol remains freehand-only.");
   if (input.developerVol === 30 && input.application !== "OFF_SCALP" && input.bleachId !== "BLEACH_GREEN_CLAY") {
     return invalid("30 Vol powder use is off-scalp only.");
@@ -415,6 +443,8 @@ export function calculateBleachPreview(input: BleachPreviewInput): BleachPreview
     phases: [{ label: "Check progress", minutes: 10 }],
   };
   warnings.push("AWR-106: inspect every 10 minutes; never exceed 50 minutes.");
+  if (input.strandTestPassed === false) warnings.push("AWR-106: strand test did not pass; do not proceed.");
+  if (input.strandTestPassed === undefined) warnings.push("AWR-106: strand-test result not supplied; licensed professional assessment required.");
   if (input.developerVol === 40) warnings.push("AWR-106: 40 Vol is professional-only.");
   if (input.developerVol === 30) warnings.push("AWR-106: 30 Vol is off-scalp only.");
   if (input.bleachId === "BLEACH_PURPLE_ANTI_YELLOW") warnings.push("AWR-106: anti-yellow powder is for blonde work, not deep lift from black.");
