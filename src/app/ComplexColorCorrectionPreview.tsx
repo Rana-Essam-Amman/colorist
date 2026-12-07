@@ -15,6 +15,13 @@ import {
   type PorosityLevel
 } from "../domain/porosity.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
+import {
+  previewToner,
+  type LiftedLevel,
+  type UnderlyingYellow,
+  type TonerTarget,
+  type TonerPorosity
+} from "../domain/toner.js";
 
 export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis?: ClientDiagnosis }) {
   const diagnosisDefaults = diagnosis
@@ -25,6 +32,13 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [elasticityTest, setElasticityTest] = useState<ElasticityTest | null>(null);
   const [lighteningUse, setLighteningUse] = useState<LighteningUse>("FULL_HEAD");
   const porosityResult = previewPorosity({ porosity, hairCondition: porosityCondition, elasticityTest, lighteningUse });
+  const [liftedLevel, setLiftedLevel] = useState<LiftedLevel | null>(null);
+  const [underlyingYellow, setUnderlyingYellow] = useState<UnderlyingYellow | null>(null);
+  const [tonerTarget, setTonerTarget] = useState<TonerTarget | null>(null);
+  const [tonerPorosity, setTonerPorosity] = useState<TonerPorosity>(
+    diagnosisDefaults.porosity === "HIGH" ? "HIGH" : diagnosisDefaults.porosity ? "OTHER" : "UNKNOWN"
+  );
+  const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity });
 
   const [previousColor, setPreviousColor] = useState<PreviousColor>("BOX_BLACK");
   const [applications, setApplications] = useState("3");
@@ -96,6 +110,34 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {result.stages.map(stage => <p key={stage}>{stage}</p>)}
       {result.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
     </>}
+    <section data-testid="toner-preview">
+      <h4>التونر والرينساج — بعد التصحيح والمسامية</h4>
+      <label>المستوى بعد السحب <select value={liftedLevel ?? ""} onChange={event => setLiftedLevel(event.target.value ? Number(event.target.value) as LiftedLevel : null)}>
+        <option value="">اختر المستوى</option><option value="7">7</option><option value="8">8</option>
+        <option value="9">9</option><option value="10">10</option>
+      </select></label>
+      <label>الصبغة الظاهرة تحت <select value={underlyingYellow ?? ""} onChange={event => setUnderlyingYellow((event.target.value || null) as UnderlyingYellow | null)}>
+        <option value="">اختر الخلفية</option><option value="DARK_YELLOW">أصفر غامق</option>
+        <option value="YELLOW_ORANGE">أصفر برتقالي</option><option value="LIGHT_YELLOW">أصفر فاتح</option>
+        <option value="PALE_YELLOW">أصفر شاحب</option>
+      </select></label>
+      <label>الهدف <select value={tonerTarget ?? ""} onChange={event => setTonerTarget((event.target.value || null) as TonerTarget | null)}>
+        <option value="">اختر الهدف</option><option value="GREY">رمادي</option>
+        <option value="BEIGE">بيج</option><option value="PLATINUM">بلاتيني</option><option value="PEARL">لؤلؤي</option>
+      </select></label>
+      <label>مسامية الشعر للرينساج <select value={tonerPorosity} onChange={event => setTonerPorosity(event.target.value as TonerPorosity)}>
+        <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
+      </select></label>
+      <p>حالة الرينساج: {tonerResult.status}</p>
+      {tonerResult.directToningAllowed ? <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p> : <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p>}
+      <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
+      <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
+      <p>الوقت: UNKNOWN دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
+      <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم ومتى يمنع الرينساج المباشر.</p>
+      <p>جلسة سحب ثانية: UNKNOWN — لا تُقرر دون تقييم الخلفية وبروتوكول التفتيح.</p>
+      {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
+    </section>
     <small>ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard</small>
     <small>approved_for_formula_execution = false · canExport = false · canPrint = false</small>
   </section>;
