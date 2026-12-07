@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import registry from "../../data/elgon/evidence/initial-registry.json" with { type: "json" };
 import closure from "../../data/elgon/evidence/closure-register.json" with { type: "json" };
 import modaDecisions from "../../data/elgon/italy/moda-styling-closure-decisions.json" with { type: "json" };
@@ -192,5 +193,14 @@ describe("Elgon bounded evidence closure", () => {
       expect.stringContaining("19 products across two pages"),
       expect.stringContaining("differs from the 2026-12-06 observation of 22")
     ]));
+  });
+
+  it("keeps the numbered source conflicts on separate Markdown lines", () => {
+    const document = readFileSync(
+      new URL("../../docs/ELGON_KNOWLEDGE_CLOSURE_STATUS.md", import.meta.url),
+      "utf8"
+    );
+    expect(document).not.toContain("\\n3. **Grey coverage:**");
+    expect(document).toMatch(/\\n2\\. \\*\\*10 MIN chart label:?\\*\\*[^\\n]*\\n3\\. \\*\\*Grey coverage:?\\*\\*/);
   });
 });
