@@ -277,6 +277,20 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
 
   if (input.strandTestPassed === false) warnings.push("Strand test has not passed; preview only, reassess before any service.");
   if (input.strandTestPassed === undefined) warnings.push("Strand test result was not supplied; professional strand test is required.");
+  if (route.route === "COLOR_REMOVER_FIRST") {
+    const timeSpec: TimeSpec = { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] };
+    warnings.push("Remover-first route: direct colour formula intentionally omitted until hair is reassessed after removal.");
+    return {
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON",
+      approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
+      colorParts: [], developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0, timeSpec,
+      route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
+      steps: route.planSteps, warnings, awrUsed: ["AWR-ROUTE", "AWR-100", "AWR-111"],
+      trace: ["AWR-ROUTE: COLOR_REMOVER_FIRST has priority; direct formula withheld pending reassessment.", "AWR-111: retain filler as a secondary route when applicable."],
+    };
+  }
+
   const coverage = getCoverageSplit(input.line, input.greyPercent, input.targetLevel);
   trace.push(`AWR-100/101: grey band ${coverage.band}; fashion ${coverage.fashionPercent}%; natural ${coverage.naturalPercent}%; coverage level ${coverage.targetLevelForCoverage}.`);
   const total = input.totalColorGrams;
@@ -291,7 +305,7 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
     const correctorShade = input.unwantedTone === "ORANGE" ? "BLUE" :
       input.unwantedTone === "YELLOW" ? "VIOLET" :
       input.unwantedTone === "RED" ? "GREEN" : "BLUE-VIOLET";
-    const correctorGrams = Math.min(input.porosity === "HIGH" ? 5 : 5, roundGram(total * 5 / 60));
+    const correctorGrams = Math.min(fashionGrams, roundGram(total * 5 / 60));
     fashionGrams -= correctorGrams;
     const fashionPart = colorParts.find(part => part.role === "FASHION");
     if (fashionPart) fashionPart.grams = Math.max(0, fashionPart.grams - correctorGrams);
