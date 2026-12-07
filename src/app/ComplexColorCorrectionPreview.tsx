@@ -16,6 +16,14 @@ import {
 } from "../domain/porosity.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
 import {
+  previewSafety,
+  safetyDefaultsFromDiagnosis,
+  type HennaType,
+  type FashionColor,
+  type FashionLiftLevel,
+  type SafetyHairCondition
+} from "../domain/safety.js";
+import {
   previewToner,
   type LiftedLevel,
   type UnderlyingYellow,
@@ -39,6 +47,28 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     diagnosisDefaults.porosity === "HIGH" ? "HIGH" : diagnosisDefaults.porosity ? "OTHER" : "UNKNOWN"
   );
   const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity });
+  const safetyDefaults = diagnosis
+    ? safetyDefaultsFromDiagnosis(diagnosis)
+    : { hasHenna: false, hasMetallicOrCheapBoxDye: false, hennaLastAppliedAt: null };
+  const [hasHenna, setHasHenna] = useState(safetyDefaults.hasHenna);
+  const [hennaType, setHennaType] = useState<HennaType>(safetyDefaults.hasHenna ? "UNKNOWN" : "NONE");
+  const [hennaLastAppliedAt, setHennaLastAppliedAt] = useState<string>(safetyDefaults.hennaLastAppliedAt ?? "");
+  const [hennaApplications, setHennaApplications] = useState("");
+  const [hasMetallicOrCheapBoxDye, setHasMetallicOrCheapBoxDye] = useState(safetyDefaults.hasMetallicOrCheapBoxDye);
+  const [wantsFashionColor, setWantsFashionColor] = useState(false);
+  const [fashionColor, setFashionColor] = useState<FashionColor>("PINK");
+  const [fashionLiftLevel, setFashionLiftLevel] = useState<FashionLiftLevel | null>(null);
+  const [underlyingIsOrange, setUnderlyingIsOrange] = useState(false);
+  const [safetyHairCondition, setSafetyHairCondition] = useState<SafetyHairCondition>("HEALTHY");
+  const [safetyStrandTest, setSafetyStrandTest] = useState<"NOT_DONE" | "PASSED" | "FAILED">("NOT_DONE");
+  const [serviceIncludesLightening, setServiceIncludesLightening] = useState(true);
+  const safetyResult = previewSafety({
+    hasHenna, hennaType, hennaLastAppliedAt: hennaLastAppliedAt || null,
+    hennaApplications: hennaApplications === "" ? null : Number(hennaApplications),
+    hasMetallicOrCheapBoxDye, fashionColor: wantsFashionColor ? fashionColor : null,
+    wantsFashionColor, liftedLevel: fashionLiftLevel, underlyingIsOrange,
+    hairCondition: safetyHairCondition, strandTest: safetyStrandTest, serviceIncludesLightening
+  });
 
   const [previousColor, setPreviousColor] = useState<PreviousColor>("BOX_BLACK");
   const [applications, setApplications] = useState("3");
@@ -52,6 +82,45 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
 
   return <section data-testid="complex-color-correction-preview">
     <h3>تصحيح اللون المعقد — معاينة قاعدة عمل مؤقتة</h3>
+    <section data-testid="safety-preview" aria-label="أمان الحنة والصبغات المعدنية والفاشن">
+      <h4>الأمان — الحنة والصبغات المعدنية وألوان الفاشن</h4>
+      <label><input type="checkbox" checked={hasHenna} onChange={event => setHasHenna(event.target.checked)} /> هل استُخدمت الحنة سابقاً؟</label>
+      <label>نوع الحنة <select value={hennaType} onChange={event => setHennaType(event.target.value as HennaType)}>
+        <option value="NONE">لا توجد</option><option value="NATURAL">طبيعية</option>
+        <option value="BLACK">سوداء</option><option value="UNKNOWN">غير معروف</option>
+      </select></label>
+      <label>تاريخ آخر حنة <input type="date" value={hennaLastAppliedAt} onChange={event => setHennaLastAppliedAt(event.target.value)} /></label>
+      <label>عدد مرات الحنة <input type="number" min="0" step="1" value={hennaApplications} onChange={event => setHennaApplications(event.target.value)} /></label>
+      <label><input type="checkbox" checked={hasMetallicOrCheapBoxDye} onChange={event => setHasMetallicOrCheapBoxDye(event.target.checked)} /> صبغة معدنية أو صندوقية رخيصة سابقة</label>
+      <label>حالة الشعر <select value={safetyHairCondition} onChange={event => setSafetyHairCondition(event.target.value as SafetyHairCondition)}>
+        <option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
+        <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
+      </select></label>
+      <label><input type="checkbox" checked={serviceIncludesLightening} onChange={event => setServiceIncludesLightening(event.target.checked)} /> الخدمة تتضمن سحب لون</label>
+      <label>نتيجة اختبار الخصلة <select value={safetyStrandTest} onChange={event => setSafetyStrandTest(event.target.value as "NOT_DONE" | "PASSED" | "FAILED")}>
+        <option value="NOT_DONE">لم يُجرَ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
+      </select></label>
+      <label><input type="checkbox" checked={wantsFashionColor} onChange={event => setWantsFashionColor(event.target.checked)} /> ترغب بلون فاشن</label>
+      {wantsFashionColor ? <>
+        <label>لون الفاشن <select value={fashionColor} onChange={event => setFashionColor(event.target.value as FashionColor)}>
+          <option value="PINK">وردي</option><option value="BLUE">أزرق</option>
+          <option value="VIOLET">بنفسجي</option><option value="GREEN">أخضر</option>
+        </select></label>
+        <label>المستوى بعد السحب <select value={fashionLiftLevel ?? ""} onChange={event => setFashionLiftLevel(event.target.value ? Number(event.target.value) as FashionLiftLevel : null)}>
+          <option value="">غير محدد</option><option value="7">7</option><option value="8">8</option>
+          <option value="9">9</option><option value="10">10</option>
+        </select></label>
+        <label><input type="checkbox" checked={underlyingIsOrange} onChange={event => setUnderlyingIsOrange(event.target.checked)} /> الخلفية برتقالية</label>
+      </> : null}
+      <p>حالة الأمان: {safetyResult.status}</p>
+      {safetyResult.redWarning ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>{safetyResult.redWarning}</p> : null}
+      {safetyResult.strandTestRequired ? <p>اختبار خصلة إجباري قبل أي خلطة.</p> : null}
+      <p>حالة الفاشن: {safetyResult.fashionStatus}</p>
+      {safetyResult.fashionMethod ? <p>التطبيق: Moda فقط؛ لا تتم إضافة منتج فاشن جديد. يجب الرينساج أولاً قبل الفاشن.</p> : null}
+      {safetyResult.fashionMaintenanceWarning ? <p>{safetyResult.fashionMaintenanceWarning}</p> : null}
+      {safetyResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
+    </section>
     <section data-testid="porosity-preview">
       <h4>المسامية والتلف — قبل خلطة التصحيح</h4>
       <label>مسامية الشعر <select value={porosity ?? ""} onChange={event => setPorosity((event.target.value || null) as PorosityLevel | null)}>
@@ -97,7 +166,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
-    {porosityResult.status === "STOP" ? <p>تم حجب تفاصيل خلطة التصحيح بسبب نتيجة المطاطية. لا تُعطى خلطة.</p> : <>
+    {porosityResult.status === "STOP" || !safetyResult.mixtureAllowedInPreview ? <p>تم حجب تفاصيل الخلطة بسبب حاجز الأمان. لا تُعرض أي خلطة.</p> : <>
       <p>حالة المعاينة: {result.status}</p>
       <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
       <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
