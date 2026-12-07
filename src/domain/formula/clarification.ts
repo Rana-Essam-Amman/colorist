@@ -277,12 +277,13 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
 
   if (route.route === "COLOR_REMOVER_FIRST") {
     warnings.push("Remover-first route: direct Moda formula withheld pending reassessment; no unlisted remover product is selected.");
+    const timeSpec = buildModaTimeSpec(input, 10);
     return {
       status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
-      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
-      timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: timeSpec.nominalMinutes,
+      timeSpec,
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps, steps: route.planSteps,
       warnings, awrUsed: route.secondaryRoutes.length ? ["AWR-108", "AWR-111"] : ["AWR-108"],
       trace: ["AWR-ROUTE [line_id=MODA]: COLOR_REMOVER_FIRST has priority; direct formula withheld.", ...(route.secondaryRoutes.length ? ["AWR-111 [line_id=MODA]: filler retained as secondary step 2."] : [])],
@@ -384,8 +385,9 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const ratio = getModaDeveloper(vol, input.highLift && !input.greyResistant).ratio;
   const developerGrams = total * ratio;
   const volSteps: OxiVol[] = [10, 20, 30, 40];
-  const lengthsVol = input.porosity === "HIGH"
-    ? (volSteps[Math.max(0, volSteps.indexOf(vol) - 1)] ?? vol)
+  // OxiVol is restricted to the complete volSteps set; HIGH porosity steps down one level, floored at 10 Vol.
+  const lengthsVol: OxiVol = input.porosity === "HIGH"
+    ? volSteps[Math.max(0, volSteps.indexOf(vol) - 1)]!
     : vol;
   if (lengthsVol !== vol) warnings.push("AWR-112 [line_id=MODA]: lengths use the reduced Vol; total Oxi-Cream grams are shown, but zone-specific mass split requires zone grams.");
   const timeSpec = buildModaTimeSpec(input, vol);
