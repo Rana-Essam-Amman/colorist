@@ -639,6 +639,61 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TONALIGHT — official English product page (2026-12-07 snapshot)",
+      "url": "https://elgoncosmetic.com/en/products/tonalight",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TONALIGHT — official Italian product page (2026-12-07 snapshot)",
+      "url": "https://elgoncosmetic.com/products/tonalight",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Cartella Colore Fotografica DIGITALE_Tonalight_2026 low",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Tonalight_2026_low.pdf?v=1789477313",
+      "artifactSha256": null,
+      "pageCount": 9,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": "2026 (filename label only)",
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07"
     }
   ],
   "claims": [
@@ -5845,6 +5900,143 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This is a dated enumeration of the two rendered collection pages and their 19 visible card links only. It supersedes neither the separate 2026-12-06 observation of 22 products nor the uncertainty about why the storefront count changed. It does not establish a complete global technical-product inventory, linked-document completeness, Jordan-market applicability, current SKU identity, product revision, or professional approval. Product-page links are identity/navigation evidence, not formula or application authorization. All 19 linked product pages are also registered as individual manufacturer-primary page sources; this records identity/navigation evidence only, not product approval."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official TONALIGHT English and Italian product pages, observed on 2026-12-07, each state that the line contains 44 shades/nuances.",
+      "reportedValue": {
+        "shades": 44,
+        "englishLabel": "44 shades",
+        "italianLabel": "44 nuances"
+      },
+      "unit": "shades / nuances",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07"
+      ],
+      "contradictingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Current English page states '44 shades'",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Current Italian page states '44 nuances'",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a new dated page observation. The earlier 2026-12-05 page snapshot claim of 35 shades is preserved; no revision lineage or explanation for the changed displayed count is established."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07",
+      "topic": "catalog_document_identity",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "On 2026-12-07, the official TONALIGHT English and Italian product pages both linked to the same nine-page PDF titled 'Cartella Colore Fotografica DIGITALE_Tonalight_2026 low'; the previously registered TONALIGHT chart PDF is a separate one-page artifact.",
+      "reportedValue": {
+        "currentLinkedChartTitle": "Cartella Colore Fotografica DIGITALE_Tonalight_2026 low",
+        "currentLinkedChartPageCount": 9,
+        "currentLinkedChartFilenameLabel": "2026",
+        "currentLinkedChartUrl": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Tonalight_2026_low.pdf?v=1789477313",
+        "previousRegisteredChartTitle": "Tonalight_Cartella Colore Fotografica Digitale_03",
+        "previousRegisteredChartPageCount": 1,
+        "previousRegisteredChartUrl": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885",
+        "artifactSha256": null,
+        "revisionLineage": "UNKNOWN",
+        "chartTranscriptionStatus": "NOT_PERFORMED"
+      },
+      "unit": "linked manufacturer document identity",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+          "page": null,
+          "section": "COLOR CHART",
+          "locatorDescription": "Download link opens the nine-page 2026-named PDF",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+          "page": null,
+          "section": "CARTELLA COLORE",
+          "locatorDescription": "Download link opens the same nine-page 2026-named PDF",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+          "page": null,
+          "section": "PDF metadata and extracted text",
+          "locatorDescription": "Opened PDF reports nine pages and 2026 in the filename",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Existing registered chart",
+          "locatorDescription": "Previously registered chart is a separate one-page PDF",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The 2026 filename label is not authenticated as a controlled revision. The PDF bytes were not acquired for SHA-256. Do not overwrite or merge the one-page chart transcription, infer supersession, or use the new chart until its bytes, revision lineage, complete content, and independent review are established."
     }
   ],
   "conflicts": [
@@ -5924,6 +6116,19 @@
         "CLM-10MIN-CHART-WHEEL-7-28",
         "CLM-10MIN-CHART-BEIGE-7-82",
         "CLM-10MIN-PAGE-VARIANT-7-82"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-TONALIGHT-COUNT-001",
+      "topic": "TONALIGHT page count and chart artifact changed across dated observations: the 2026-12-05 registry snapshot records 35 shades and a one-page chart, while current 2026-12-07 English and Italian pages each state 44 shades/nuances and link to a separate nine-page PDF with 2026 in its filename. Revision lineage and market scope are not established.",
+      "claimIds": [
+        "CLM-TONALIGHT-SHADE-COUNT",
+        "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+        "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
