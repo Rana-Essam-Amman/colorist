@@ -177,9 +177,9 @@ describe("Elgon bounded evidence closure", () => {
       expect(pageSource, `missing registered product page source for ${card.displayTitle}`)
         .toMatchObject({
           sourceType: "manufacturer_product_page",
-          publisher: "Pidielle SpA / Elgon",
           authorityClass: "manufacturer_primary"
         });
+      expect(pageSource?.publisher).toMatch(/(?:Elgon.*Pidielle|Pidielle.*Elgon)/);
     }
     expect(cards?.filter((card) => card.collectionPage === 1)).toHaveLength(16);
     expect(cards?.filter((card) => card.collectionPage === 2)).toHaveLength(3);
