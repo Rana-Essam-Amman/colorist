@@ -281,7 +281,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
       status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
-      totalColorGrams: input.totalColorGrams, totalMixGrams: 0,
+      totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps, steps: route.planSteps,
       warnings, awrUsed: route.secondaryRoutes.length ? ["AWR-108", "AWR-111"] : ["AWR-108"],
@@ -385,7 +385,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const developerGrams = total * ratio;
   const volSteps: OxiVol[] = [10, 20, 30, 40];
   const lengthsVol = input.porosity === "HIGH"
-    ? volSteps[Math.max(0, volSteps.indexOf(vol) - 1)]
+    ? (volSteps[Math.max(0, volSteps.indexOf(vol) - 1)] ?? vol)
     : vol;
   if (lengthsVol !== vol) warnings.push("AWR-112 [line_id=MODA]: lengths use the reduced Vol; total Oxi-Cream grams are shown, but zone-specific mass split requires zone grams.");
   const timeSpec = buildModaTimeSpec(input, vol);
