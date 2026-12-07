@@ -49,7 +49,6 @@ describe("henna, metallic dye and fashion safety adopted rules", () => {
       ...base, hasHenna: false, hennaType: "NONE", serviceIncludesLightening: false,
       wantsFashionColor: true, fashionColor: "PINK", liftedLevel: 9, tonerCompleted: true
     });
-    expect(result.fashionStatus).toBe("TONER_REQUIRED");
     expect(result.fashionMethod).toBe("MODA_ONLY");
     expect(result.fashionStatus).toBe("READY_FOR_PROFESSIONAL_REVIEW");
     expect(result.mixtureAllowedInPreview).toBe(true);
