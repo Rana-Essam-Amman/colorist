@@ -98,7 +98,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
       </select></label>
       <label><input type="checkbox" checked={serviceIncludesLightening} onChange={event => setServiceIncludesLightening(event.target.checked)} /> الخدمة تتضمن سحب لون</label>
-      <label>نتيجة اختبار الخصلة <select value={safetyStrandTest} onChange={event => setSafetyStrandTest(event.target.value as "NOT_DONE" | "PASSED" | "FAILED")}>
+      <label>حالة اختبار الأمان <select value={safetyStrandTest} onChange={event => setSafetyStrandTest(event.target.value as "NOT_DONE" | "PASSED" | "FAILED")}>
         <option value="NOT_DONE">لم يُجرَ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
       </select></label>
       <label><input type="checkbox" checked={wantsFashionColor} onChange={event => setWantsFashionColor(event.target.checked)} /> ترغب بلون فاشن</label>
