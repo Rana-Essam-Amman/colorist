@@ -6,8 +6,26 @@ import {
   type PreviousColor,
   type StrandTestStatus
 } from "../domain/correction/correction.js";
+import {
+  porosityDefaultsFromDiagnosis,
+  previewPorosity,
+  type ElasticityTest,
+  type LighteningUse,
+  type PorosityHairCondition,
+  type PorosityLevel
+} from "../domain/porosity.js";
+import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
 
-export default function ComplexColorCorrectionPreview() {
+export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis?: ClientDiagnosis }) {
+  const diagnosisDefaults = diagnosis
+    ? porosityDefaultsFromDiagnosis(diagnosis)
+    : { porosity: null, hairCondition: null };
+  const [porosity, setPorosity] = useState<PorosityLevel | null>(diagnosisDefaults.porosity);
+  const [porosityCondition, setPorosityCondition] = useState<PorosityHairCondition | null>(diagnosisDefaults.hairCondition);
+  const [elasticityTest, setElasticityTest] = useState<ElasticityTest | null>(null);
+  const [lighteningUse, setLighteningUse] = useState<LighteningUse>("FULL_HEAD");
+  const porosityResult = previewPorosity({ porosity, hairCondition: porosityCondition, elasticityTest, lighteningUse });
+
   const [previousColor, setPreviousColor] = useState<PreviousColor>("BOX_BLACK");
   const [applications, setApplications] = useState("3");
   const [condition, setCondition] = useState<CorrectionCondition>("HEALTHY");
@@ -17,14 +35,45 @@ export default function ComplexColorCorrectionPreview() {
     previousColor, previousColorApplications: applications === "" ? null : Number(applications),
     hairCondition: condition, target, strandTest
   });
+
   return <section data-testid="complex-color-correction-preview">
     <h3>تصحيح اللون المعقد — معاينة قاعدة عمل مؤقتة</h3>
+    <section data-testid="porosity-preview">
+      <h4>المسامية والتلف — قبل خلطة التصحيح</h4>
+      <label>مسامية الشعر <select value={porosity ?? ""} onChange={event => setPorosity((event.target.value || null) as PorosityLevel | null)}>
+        <option value="">اختر من التشخيص</option><option value="LOW">منخفضة</option>
+        <option value="NORMAL">طبيعية</option><option value="HIGH">عالية</option><option value="ELASTIC">مطاطي</option>
+      </select></label>
+      <label>حالة الشعر <select value={porosityCondition ?? ""} onChange={event => setPorosityCondition((event.target.value || null) as PorosityHairCondition | null)}>
+        <option value="">غير محددة</option><option value="HEALTHY">سليم</option><option value="DRY">جاف</option>
+        <option value="DAMAGED">تالف</option><option value="PREVIOUSLY_BURNT">محروق سابقاً</option>
+      </select></label>
+      <label>اختبار المطاطية <select value={elasticityTest ?? ""} onChange={event => setElasticityTest((event.target.value || null) as ElasticityTest | null)}>
+        <option value="">غير منفذ</option><option value="STRETCHES_AND_RETURNS">بيتمدد وبيرجع</option>
+        <option value="STRETCHES_AND_DOES_NOT_RETURN">بيتمدد وما بيرجع</option>
+      </select></label>
+      <label>استخدام بودرة Elgon <select value={lighteningUse} onChange={event => setLighteningUse(event.target.value as LighteningUse)}>
+        <option value="FULL_HEAD">تفتيح قوي — راس كامل</option>
+        <option value="POST_LIGHTENING_YELLOW_CLEANUP">تنظيف الاصفرار بعد التفتيح</option>
+        <option value="FREEHAND_BALAYAGE">فري هاند / بالياج</option>
+      </select></label>
+      <p>حالة طبقة المسامية: {porosityResult.status}</p>
+      {porosityResult.status === "STOP" ? <p>توقيف كامل — اختبار خصلة إجباري — لا توجد خلطة معروضة.</p> : null}
+      {porosityResult.developerAdjustment ? <p>تعديل Vol: {porosityResult.developerAdjustment.fromVol} إلى {porosityResult.developerAdjustment.toVol} · تشييك كل {porosityResult.checkEveryMinutes} دقائق</p> : null}
+      {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
+      {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
+      {porosityResult.filler.required ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
+      {porosityResult.powder ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed ? "" : " — خارج الفروة فقط"}</p> : null}
+      {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
+    </section>
+    <h4>خلطة التصحيح</h4>
     <label>اللون القديم <select value={previousColor} onChange={event => setPreviousColor(event.target.value as PreviousColor)}>
       <option value="BOX_BLACK">أسود صندوقي</option><option value="RED">أحمر</option>
       <option value="ORANGE">برتقالي</option><option value="DYED_DARK_BROWN">بني غامق مصبوغ</option>
     </select></label>
     <label>عدد مرات الصبغ <input type="number" min="0" step="1" value={applications} onChange={event => setApplications(event.target.value)} /></label>
-    <label>حالة الشعر <select value={condition} onChange={event => setCondition(event.target.value as CorrectionCondition)}>
+    <label>حالة الشعر في التصحيح <select value={condition} onChange={event => setCondition(event.target.value as CorrectionCondition)}>
       <option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
       <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
     </select></label>
@@ -34,17 +83,19 @@ export default function ComplexColorCorrectionPreview() {
     <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
-    <p>حالة المعاينة: {result.status}</p>
-    <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
-    <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
-    <p>صحن كامل: {result.powderGrams.fullHead}غ بودرة + {result.developerGrams.fullHead}غ أوكسجين</p>
-    <p>جزئي: {result.powderGrams.partial}غ بودرة + {result.developerGrams.partial}غ أوكسجين</p>
-    <p>Vol: على الفروة حتى {result.developerVol.onScalpMaximum} Vol · خارج الفروة حتى {result.developerVol.offScalpMaximum} Vol · 40 Vol ممنوع على الفروة</p>
-    <p>الوقت: تشييك كل {result.sessionTiming.checkEveryMinutes} دقائق · الحد الأقصى {result.sessionTiming.maximumMinutes} دقيقة</p>
-    <p>الفيلر: {result.fillerRequired ? result.fillerFormula : "غير مطلوب لهذا المسار"}</p>
-    <p>خلطة Moda النهائية: {result.modaFinalFormula}</p>
-    {result.stages.map(stage => <p key={stage}>{stage}</p>)}
-    {result.warnings.map(warning => <small key={warning}>{warning}</small>)}
+    {porosityResult.status === "STOP" ? <p>تم حجب تفاصيل خلطة التصحيح بسبب نتيجة المطاطية. لا تُعطى خلطة.</p> : <>
+      <p>حالة المعاينة: {result.status}</p>
+      <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
+      <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
+      <p>صحن كامل: {result.powderGrams.fullHead}غ بودرة + {result.developerGrams.fullHead}غ أوكسجين</p>
+      <p>جزئي: {result.powderGrams.partial}غ بودرة + {result.developerGrams.partial}غ أوكسجين</p>
+      <p>Vol: على الفروة حتى {result.developerVol.onScalpMaximum} Vol · خارج الفروة حتى {result.developerVol.offScalpMaximum} Vol · 40 Vol ممنوع على الفروة</p>
+      <p>الوقت: تشييك كل {result.sessionTiming.checkEveryMinutes} دقائق · الحد الأقصى {result.sessionTiming.maximumMinutes} دقيقة</p>
+      <p>الفيلر: {result.fillerRequired ? result.fillerFormula : "غير مطلوب لهذا المسار"}</p>
+      <p>خلطة Moda النهائية: {result.modaFinalFormula}</p>
+      {result.stages.map(stage => <p key={stage}>{stage}</p>)}
+      {result.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+    </>}
     <small>ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard</small>
     <small>approved_for_formula_execution = false · canExport = false · canPrint = false</small>
   </section>;
