@@ -118,4 +118,61 @@ describe("Elgon bounded evidence closure", () => {
     ]));
     expect(gap?.blockingEffect).toContain("do not prove a complete global Elgon technical-product inventory");
   });
+
+  it("records the 2026-12-07 two-page Elgon collection inventory without claiming global completeness", () => {
+    const sourceId = "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07";
+    const claimId = "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07";
+    const source = registry.sources.find((item) => item.sourceId === sourceId);
+    expect(source).toMatchObject({
+      sourceType: "manufacturer_product_page",
+      publisher: "Pidielle SpA / Elgon",
+      retrievedAt: "2026-12-07",
+      pageCount: 2,
+      marketApplicability: [],
+      revisionStatus: "unknown",
+      verificationStatus: "content_verified"
+    });
+
+    const claim = registry.claims.find((item) => item.claimId === claimId);
+    expect(claim).toMatchObject({
+      reportedValue: {
+        displayedCollectionCount: 19,
+        firstPageVisibleProductCards: 16,
+        secondPageVisibleProductCards: 3,
+        pagesEnumerated: 2,
+        inventoryCompleteness: "COLLECTION_PAGES_ENUMERATED"
+      },
+      supportingSourceIds: [sourceId],
+      executionStatus: "not_executable",
+      verification: {
+        marketStatus: "not_established",
+        freshnessStatus: "unknown",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    const cards = claim?.reportedValue.productCards;
+    expect(cards).toHaveLength(19);
+    expect(cards?.map((card) => card.displayTitle)).toEqual([
+      "LUMINUANCE", "MODA&STYLING", "TONALIGHT", "GET THE COLOR",
+      "GET THE COLOR DOLCE", "10 MIN - NEW!", "OXI-CREAM", "TONACTIVATOR",
+      "SCALP CLEANSER", "ULTRA SILVER SHAMPOO", "SKIN GUARD", "LENITIVE CREAM",
+      "STAIN REMOVER", "I | LIGHT", "WHITE PLUS -NEW!", "ULTRAVIOLET - NEW!",
+      "SUPER 9 - NEW!", "EXTRA BLUE -NEW!", "CREAM BLEACH -NEW!"
+    ]);
+    expect(cards?.every((card) =>
+      card.productPageUrl.startsWith("https://elgoncosmetic.com/en/products/")
+    )).toBe(true);
+    expect(cards?.filter((card) => card.collectionPage === 1)).toHaveLength(16);
+    expect(cards?.filter((card) => card.collectionPage === 2)).toHaveLength(3);
+
+    const gap = closure.items.find((item) =>
+      item.id === "BLK-PRODUCT-PORTAL-COMPLETENESS"
+    );
+    expect(gap?.disposition).toBe("bounded_unknown");
+    expect(gap?.affectedClaimIds).toContain(claimId);
+    expect(gap?.observedEvidence).toEqual(expect.arrayContaining([
+      expect.stringContaining("19 products across two pages"),
+      expect.stringContaining("differs from the 2026-12-06 observation of 22")
+    ]));
+  });
 });
