@@ -250,7 +250,7 @@ function getCorrector(input: DiagnosisInput, fashionGrams: number): { shade: str
 function buildModaTimeSpec(input: DiagnosisInput, vol: OxiVol): TimeSpec {
   const base = vol === 10 ? 20 : vol === 40 ? 45 : 35;
   const porosityAdjustment = input.porosity === "HIGH" ? -5 : input.porosity === "LOW" ? 5 : 0;
-  const resistantGreyAdjustment = input.greyResistant ? 10 : 0;
+  const resistantGreyAdjustment = input.greyResistant && vol === 20 ? 10 : 0;
   const nominalMinutes = Math.max(5, base + porosityAdjustment + resistantGreyAdjustment);
   return { nominalMinutes, minMinutes: nominalMinutes, maxMinutes: nominalMinutes, phases: [{ label: "Moda processing", minutes: nominalMinutes }] };
 }
