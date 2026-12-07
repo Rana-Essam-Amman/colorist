@@ -150,7 +150,14 @@ describe("Moda calculation preview", () => {
     const result = calculateFormula({ ...base, greyResistant: true });
     expect(result.developer.vol).toBe(20);
     expect(result.timeMinutes).toBe(45);
+    expect(result.developer.lengthsVol).toBe(20);
+  });
+
+  it("reduces developer strength by one step on high-porosity lengths", () => {
+    const result = calculateFormula({ ...base, porosity: "HIGH" });
+    expect(result.developer.vol).toBe(20);
     expect(result.developer.lengthsVol).toBe(10);
+    expect(result.timeMinutes).toBe(30);
   });
 });
 
