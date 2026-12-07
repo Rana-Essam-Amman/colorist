@@ -150,7 +150,13 @@ describe("Elgon bounded evidence closure", () => {
         professionalStatus: "not_reviewed"
       }
     });
-    const cards = claim?.reportedValue.productCards;
+    const cards = (claim?.reportedValue as {
+      productCards?: Array<{
+        displayTitle: string;
+        productPageUrl: string;
+        collectionPage: number;
+      }>;
+    } | undefined)?.productCards;
     expect(cards).toHaveLength(19);
     expect(cards?.map((card) => card.displayTitle)).toEqual([
       "LUMINUANCE", "MODA&STYLING", "TONALIGHT", "GET THE COLOR",
