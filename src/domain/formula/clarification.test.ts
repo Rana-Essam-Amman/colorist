@@ -153,6 +153,12 @@ describe("Moda calculation preview", () => {
     expect(result.developer.lengthsVol).toBe(20);
   });
 
+  it("keeps resistant grey fixed at 20 Vol even when High-lift is requested", () => {
+    const result = calculateFormula({ ...base, greyResistant: true, highLift: true });
+    expect(result.developer.vol).toBe(20);
+    expect(result.developer.grams).toBe(60);
+  });
+
   it("reduces developer strength by one step on high-porosity lengths", () => {
     const result = calculateFormula({ ...base, porosity: "HIGH" });
     expect(result.developer.vol).toBe(20);
