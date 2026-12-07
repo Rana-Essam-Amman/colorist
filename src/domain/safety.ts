@@ -13,6 +13,7 @@ export interface SafetyInput {
   wantsFashionColor: boolean;
   liftedLevel: FashionLiftLevel | null;
   underlyingIsOrange: boolean;
+  tonerCompleted: boolean;
   hairCondition: SafetyHairCondition;
   strandTest: "NOT_DONE" | "PASSED" | "FAILED";
   serviceIncludesLightening: boolean;
@@ -106,9 +107,12 @@ export function previewSafety(input: SafetyInput): SafetyPreview {
     } else if (input.liftedLevel !== 9 && input.liftedLevel !== 10) {
       fashionStatus = "BLOCKED_LEVEL";
       warnings.push("لون الفاشن يتطلب الوصول أولاً إلى مستوى 9 أو 10.");
-    } else {
+    } else if (!input.tonerCompleted) {
       fashionStatus = "TONER_REQUIRED";
       warnings.push("يجب إتمام الرينساج أولاً قبل لون الفاشن؛ ألوان الفاشن تُنفذ بـ Moda فقط دون إضافة منتج جديد.");
+    } else {
+      fashionStatus = "READY_FOR_PROFESSIONAL_REVIEW";
+      warnings.push("وصل الشعر إلى مستوى 9 أو 10 وتم تسجيل إتمام الرينساج؛ لون الفاشن بـ Moda فقط.");
       warnings.push("ألوان الفاشن قد تبهت بسرعة وتتطلب صيانة دورية.");
     }
   }
@@ -118,7 +122,7 @@ export function previewSafety(input: SafetyInput): SafetyPreview {
     status,
     stopReason,
     strandTestRequired,
-    mixtureAllowedInPreview: !isStopped && fashionStatus !== "BLOCKED_LEVEL" && fashionStatus !== "BLOCKED_ORANGE",
+    mixtureAllowedInPreview: !isStopped && fashionStatus !== "BLOCKED_LEVEL" && fashionStatus !== "BLOCKED_ORANGE" && fashionStatus !== "TONER_REQUIRED",
     redWarning: isStopped ? "وقفي — اختبار خصلة إجباري — ممنوع عرض الخلطة حالياً." : null,
     fashionStatus,
     fashionMethod: input.wantsFashionColor ? "MODA_ONLY" : null,
