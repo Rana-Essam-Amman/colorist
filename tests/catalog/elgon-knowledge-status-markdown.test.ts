@@ -9,6 +9,6 @@ describe("Elgon knowledge status markdown integrity", () => {
     );
 
     expect(document).not.toContain("\\n3. **Grey coverage**");
-    expect(document).toMatch(/\n2\. \*\*10 MIN chart label\*\*[^\n]*\n3\. \*\*Grey coverage\*\*/);
+    expect(document).toMatch(/\n2\. \*\*10 MIN chart label:\*\*[^\n]*\n3\. \*\*Grey coverage\*\*/);
   });
 });
