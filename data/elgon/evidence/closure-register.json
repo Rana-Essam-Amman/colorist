@@ -289,11 +289,21 @@
         "The page is an Italy storefront context and does not establish Jordan-market applicability.",
         "On 2026-12-07, the official English TECHNICAL PRODUCTS collection displayed 19 products across two pages: 16 cards on page 1 and 3 cards on page 2; all 19 visible cards were enumerated.",
         "Each of the 19 collection cards linked to an official Elgon product page that was opened and recorded in CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07.",
-        "The 2026-12-07 storefront count of 19 differs from the 2026-12-06 observation of 22; preserve both dated observations and do not infer why the displayed count changed."
+        "The 2026-12-07 storefront count of 19 differs from the 2026-12-06 observation of 22; preserve both dated observations and do not infer why the displayed count changed.",
+        "All 19 product-card links now have individual manufacturer-primary product-page source records; these records establish page identity/navigation only, not market applicability, controlled revision, or technical approval."
       ],
       "sourceIds": [
         "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN",
-        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07"
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+        "SRC-ELGON-TONACTIVATOR-EN-PAGE",
+        "SRC-ELGON-SKIN-GUARD-EN-PAGE",
+        "SRC-ELGON-LENITIVE-CREAM-EN-PAGE",
+        "SRC-ELGON-STAIN-REMOVER-EN-PAGE",
+        "SRC-ELGON-WHITE-PLUS-EN-PAGE",
+        "SRC-ELGON-ULTRAVIOLET-EN-PAGE",
+        "SRC-ELGON-SUPER-9-EN-PAGE",
+        "SRC-ELGON-EXTRA-BLUE-EN-PAGE",
+        "SRC-ELGON-CREAM-BLEACH-EN-PAGE"
       ]
     }
   ]
