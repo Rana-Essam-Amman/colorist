@@ -12,63 +12,109 @@ export interface ComplexCorrectionInput {
 }
 
 export interface ComplexCorrectionPreview {
-  status: "DRAFT_BLOCKED";
-  sessions: "ONE_SESSION" | "TWO_SESSIONS_OR_STOP" | "PROHIBITED" | "UNKNOWN";
-  powder: null;
-  powderRatio: null;
-  developerVol: null;
-  developerGrams: null;
-  powderGrams: null;
-  sessionMinutes: null;
-  fillerRequired: boolean | null;
-  fillerGrams: null;
-  modaDyeGrams: null;
-  modaDeveloperGrams: null;
+  status: "DRAFT_ADOPTED_WORKING_RULE";
+  sessions: "TWO_SESSIONS" | "STOP" | "ASSESS_AFTER_STRAND_TEST";
+  powder: "ELGON_LIGHTENING_POWDER_SKU_TO_BE_CONFIRMED_FROM_STOCK";
+  powderRatio: "1:2";
+  powderGrams: { fullHead: 60; partial: 30 };
+  developerGrams: { fullHead: 120; partial: 60 };
+  developerVol: {
+    onScalpMaximum: 20;
+    offScalpMaximum: 30;
+    fortyVolAllowedOnScalp: false;
+  };
+  sessionTiming: { checkEveryMinutes: 10; maximumMinutes: 45 };
+  fillerRequired: boolean;
+  fillerShadeOffsetLevels: 2 | null;
+  fillerRatio: "1:1" | null;
+  fillerMinutes: 10 | null;
+  fillerFormula: string | null;
+  modaFinalRatio: "1:1";
+  modaFinalFormula: string;
   stages: string[];
   warnings: string[];
+  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
 }
 
-export function previewComplexCorrection(input: ComplexCorrectionInput): ComplexCorrectionPreview {
-  const warnings = [
-    "قيم البودرة والنسبة والأوكسجين والغرامات والأوقات والفيلر وخلطة Moda UNKNOWN / BLOCKED لغياب مرجع Elgon المعتمد لكل قيمة.",
-    "لا تكملي بدون اختبار خصلة موثق."
-  ];
-  let sessions: ComplexCorrectionPreview["sessions"] = "UNKNOWN";
-  let fillerRequired: boolean | null = null;
-  const stages: string[] = [];
+const adoptedWorkingRule =
+  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
 
-  if (input.hairCondition === "ELASTIC" || input.strandTest === "FAILED") {
-    sessions = "PROHIBITED";
+/**
+ * Temporary salon working rules supplied by the project owner.
+ * These are not represented as official Elgon instructions and cannot authorize execution.
+ * Moda colour mixture remains 1:1; lightening powder mixture remains 1:2.
+ */
+export function previewComplexCorrection(input: ComplexCorrectionInput): ComplexCorrectionPreview {
+  const stages: string[] = [];
+  const warnings: string[] = [
+    adoptedWorkingRule,
+    "صحن التفتيح القياسي: 60غ بودرة + 120غ Oxi-Cream للراس الكامل، أو 30غ + 60غ للجزئي.",
+    "حدود الأوكسجين: على الفروة حتى 20 Vol؛ خارج الفروة حتى 30 Vol؛ 40 Vol ممنوع على الفروة.",
+    "تشييك كل 10 دقائق، والحد الأقصى 45 دقيقة. أوقفي الخدمة فور ظهور علامة ضرر."
+  ];
+
+  let sessions: ComplexCorrectionPreview["sessions"] = "ASSESS_AFTER_STRAND_TEST";
+  let fillerRequired = false;
+  let fillerShadeOffsetLevels: 2 | null = null;
+  let fillerRatio: "1:1" | null = null;
+  let fillerMinutes: 10 | null = null;
+  let fillerFormula: string | null = null;
+
+  if (input.strandTest === "FAILED" || input.hairCondition === "ELASTIC") {
+    sessions = "STOP";
     warnings.push(input.hairCondition === "ELASTIC"
-      ? "الشعر المطاطي: توقيف كامل وطلب تقييم اختبار خصلة؛ لا تعرضي خطة تفتيح."
-      : "اختبار الخصلة فشل: توقيف كامل.");
-  } else if (
-    input.previousColor === "BOX_BLACK" &&
-    input.previousColorApplications === 3 &&
-    input.hairCondition === "DAMAGED" &&
-    input.target === "BLONDE"
-  ) {
-    sessions = "TWO_SESSIONS_OR_STOP";
-    warnings.push("أسود صندوقي 3 مرات مع شعر تالف: ممنوع بلاتيني بجلسة واحدة؛ جلستان كحد أقصى للتخطيط أو توقيف الخدمة، ولا يبدأ أي تنفيذ دون اختبار خصلة ومراجعة مختصة.");
+      ? "الشعر المطاطي: توقيف كامل؛ اختبار خصلة إلزامي قبل أي إعادة تقييم. لا تبدئي التفتيح."
+      : "اختبار الخصلة فشل: توقيف كامل وعدم متابعة التفتيح.");
+  } else if (input.previousColor === "BOX_BLACK" && input.hairCondition === "DAMAGED") {
+    sessions = "STOP";
+    warnings.push("أسود صندوقي مع شعر تالف: توقيف الخدمة؛ لا تخططي لجلسة تفتيح.");
+  } else if (input.previousColor === "BOX_BLACK" && input.hairCondition === "HEALTHY") {
+    sessions = "TWO_SESSIONS";
+    warnings.push("أسود صندوقي مع شعر سليم: خطّة جلستين، مع إعادة تقييم واختبار خصلة قبل الجلسة الثانية.");
   } else if (input.strandTest === "NOT_DONE") {
-    warnings.push("اختبار الخصلة غير مسجل؛ الحالة محجوبة حتى تسجيل نتيجته.");
+    warnings.push("اختبار الخصلة غير مسجل؛ لا تبدئي الخدمة قبل الاختبار وتوثيق نتيجته.");
   }
 
   if (input.previousColor === "RED" && input.target === "GREY") {
     fillerRequired = true;
-    stages.push("مرحلة تنضيف اللون القديم: مطلوبة، تفاصيلها UNKNOWN / BLOCKED.");
-    stages.push("مرحلة الفيلر قبل الرمادي: مطلوبة، الكمية UNKNOWN / BLOCKED.");
-    stages.push("مرحلة Moda النهائية: UNKNOWN / BLOCKED.");
-    warnings.push("الأحمر القديم إلى الرمادي لا ينتقل مباشرة إلى الرمادي.");
+    fillerShadeOffsetLevels = 2;
+    fillerRatio = "1:1";
+    fillerMinutes = 10;
+    fillerFormula = "Moda بدرجة أغمق بدرجتين من الهدف + Oxi-Cream بوزن مساوٍ (1:1)؛ 10 دقائق.";
+    stages.push("تنظيف اللون الأحمر القديم: مرحلة مطلوبة؛ التنفيذ يحدد بعد اختبار الخصلة.");
+    stages.push("فيلر Moda بدرجتين أغمق من الهدف، بنسبة 1:1، لمدة 10 دقائق.");
+    stages.push("خلطة Moda النهائية بنسبة 1:1 بعد تقييم نتيجة الفيلر.");
+    warnings.push("الأحمر القديم إلى الرمادي: ممنوع الانتقال مباشرة إلى الرمادي دون التنظيف والفيلر.");
+  }
+
+  if (input.strandTest === "NOT_DONE" && input.hairCondition !== "ELASTIC") {
+    warnings.push("اختبار الخصلة مطلوب قبل التنفيذ؛ هذه معاينة قاعدة عمل مؤقتة فقط.");
   }
 
   return {
-    status: "DRAFT_BLOCKED", sessions, powder: null, powderRatio: null,
-    developerVol: null, developerGrams: null, powderGrams: null, sessionMinutes: null,
-    fillerRequired, fillerGrams: null, modaDyeGrams: null, modaDeveloperGrams: null,
-    stages, warnings, approved_for_formula_execution: false, canExport: false, canPrint: false
+    status: "DRAFT_ADOPTED_WORKING_RULE",
+    sessions,
+    powder: "ELGON_LIGHTENING_POWDER_SKU_TO_BE_CONFIRMED_FROM_STOCK",
+    powderRatio: "1:2",
+    powderGrams: { fullHead: 60, partial: 30 },
+    developerGrams: { fullHead: 120, partial: 60 },
+    developerVol: { onScalpMaximum: 20, offScalpMaximum: 30, fortyVolAllowedOnScalp: false },
+    sessionTiming: { checkEveryMinutes: 10, maximumMinutes: 45 },
+    fillerRequired,
+    fillerShadeOffsetLevels,
+    fillerRatio,
+    fillerMinutes,
+    fillerFormula,
+    modaFinalRatio: "1:1",
+    modaFinalFormula: "Moda X غ + Oxi-Cream X غ (وزنان متساويان؛ الكمية النهائية حسب كمية اللون المطلوبة).",
+    stages,
+    warnings,
+    adoptedWorkingRule,
+    approved_for_formula_execution: false,
+    canExport: false,
+    canPrint: false
   };
 }
