@@ -11,6 +11,7 @@ const base = {
   wantsFashionColor: false,
   liftedLevel: null,
   underlyingIsOrange: false,
+  tonerCompleted: false,
   hairCondition: "HEALTHY" as const,
   strandTest: "NOT_DONE" as const,
   serviceIncludesLightening: true
@@ -46,10 +47,11 @@ describe("henna, metallic dye and fashion safety adopted rules", () => {
   it("allows fashion color at level 9 after toning, using Moda only", () => {
     const result = previewSafety({
       ...base, hasHenna: false, hennaType: "NONE", serviceIncludesLightening: false,
-      wantsFashionColor: true, fashionColor: "PINK", liftedLevel: 9
+      wantsFashionColor: true, fashionColor: "PINK", liftedLevel: 9, tonerCompleted: true
     });
     expect(result.fashionStatus).toBe("TONER_REQUIRED");
     expect(result.fashionMethod).toBe("MODA_ONLY");
+    expect(result.fashionStatus).toBe("READY_FOR_PROFESSIONAL_REVIEW");
     expect(result.mixtureAllowedInPreview).toBe(true);
     expect(result.fashionMaintenanceWarning).toContain("يبهت بسرعة");
   });
@@ -57,7 +59,7 @@ describe("henna, metallic dye and fashion safety adopted rules", () => {
   it("blocks fashion color on orange even when the lift level is 9", () => {
     const result = previewSafety({
       ...base, hasHenna: false, hennaType: "NONE", serviceIncludesLightening: false,
-      wantsFashionColor: true, fashionColor: "BLUE", liftedLevel: 9, underlyingIsOrange: true
+      wantsFashionColor: true, fashionColor: "BLUE", liftedLevel: 9, underlyingIsOrange: true, tonerCompleted: true
     });
     expect(result.fashionStatus).toBe("BLOCKED_ORANGE");
     expect(result.mixtureAllowedInPreview).toBe(false);
