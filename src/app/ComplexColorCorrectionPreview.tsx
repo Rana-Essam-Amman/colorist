@@ -63,7 +63,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
       {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
       {porosityResult.filler.required ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
-      {porosityResult.powder ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed ? "" : " — خارج الفروة فقط"}</p> : null}
+      {porosityResult.powder ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
       {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
