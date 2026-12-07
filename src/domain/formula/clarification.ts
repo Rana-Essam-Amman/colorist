@@ -330,6 +330,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     const grams = Math.min(fashionGrams, roundGram(total * base / 60), roundGram(15 * total / 60), input.targetShade.match(/^\d+\/\d{3}$/) ? 5 : roundGram(15 * total / 60));
     const fashionPart = colorParts.find(part => part.role === "FASHION");
     if (fashionPart) fashionPart.grams -= grams;
+    fashionGrams -= grams;
     colorParts.push({ shade: "INTENSIFIER", grams, role: "INTENSIFIER" });
     awrUsed.push("AWR-103");
     trace.push(`AWR-103 [line_id=MODA]: intensifier ${grams}g replaces fashion mass.`);
@@ -343,6 +344,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     );
     const fashionPart = colorParts.find(part => part.role === "FASHION");
     if (fashionPart) fashionPart.grams -= boosterGrams;
+    fashionGrams -= boosterGrams;
     colorParts.push({ shade: "0/0", grams: boosterGrams, role: "BOOSTER_0_0" });
     awrUsed.push("AWR-103");
     trace.push(`AWR-103 [line_id=MODA]: 0/0 booster ${boosterGrams}g replaces part of fashion mass.`);
