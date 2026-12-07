@@ -41,14 +41,14 @@ export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
     : porosities.includes("medium") ? "NORMAL"
     : porosities.every(value => value === "low") ? "LOW" : null;
   const conditions = zones.map(zone => zone.condition);
-  const hairCondition: PorosityHairCondition = conditions.includes("damaged") ? "DAMAGED"
+  const hairCondition: PorosityHairCondition | null = conditions.includes("damaged") ? "DAMAGED"
     : conditions.includes("dry") ? "DRY"
     : conditions.every(value => value === "healthy") ? "HEALTHY" : null;
   return { porosity, hairCondition };
 }
 
 export function previewPorosity(input: PorosityInput): PorosityPreview {
-  const warnings = [ADOPTED_POROSITY_RULE];
+  const warnings: string[] = [ADOPTED_POROSITY_RULE];
   const elasticStop = input.porosity === "ELASTIC" ||
     input.elasticityTest === "STRETCHES_AND_DOES_NOT_RETURN";
   if (elasticStop) {
