@@ -59,6 +59,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [fashionColor, setFashionColor] = useState<FashionColor>("PINK");
   const [fashionLiftLevel, setFashionLiftLevel] = useState<FashionLiftLevel | null>(null);
   const [underlyingIsOrange, setUnderlyingIsOrange] = useState(false);
+  const [tonerCompleted, setTonerCompleted] = useState(false);
   const [safetyHairCondition, setSafetyHairCondition] = useState<SafetyHairCondition>("HEALTHY");
   const [safetyStrandTest, setSafetyStrandTest] = useState<"NOT_DONE" | "PASSED" | "FAILED">("NOT_DONE");
   const [serviceIncludesLightening, setServiceIncludesLightening] = useState(true);
@@ -66,7 +67,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     hasHenna, hennaType, hennaLastAppliedAt: hennaLastAppliedAt || null,
     hennaApplications: hennaApplications === "" ? null : Number(hennaApplications),
     hasMetallicOrCheapBoxDye, fashionColor: wantsFashionColor ? fashionColor : null,
-    wantsFashionColor, liftedLevel: fashionLiftLevel, underlyingIsOrange,
+    wantsFashionColor, liftedLevel: fashionLiftLevel, underlyingIsOrange, tonerCompleted,
     hairCondition: safetyHairCondition, strandTest: safetyStrandTest, serviceIncludesLightening
   });
 
@@ -111,6 +112,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
           <option value="9">9</option><option value="10">10</option>
         </select></label>
         <label><input type="checkbox" checked={underlyingIsOrange} onChange={event => setUnderlyingIsOrange(event.target.checked)} /> الخلفية برتقالية</label>
+        <label><input type="checkbox" checked={tonerCompleted} onChange={event => setTonerCompleted(event.target.checked)} /> تم إتمام الرينساج قبل الفاشن</label>
       </> : null}
       <p>حالة الأمان: {safetyResult.status}</p>
       {safetyResult.redWarning ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>{safetyResult.redWarning}</p> : null}
