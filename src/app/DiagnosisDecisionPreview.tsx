@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
+import { calculateFormula, createDiagnosisInputFromDiagnosis } from "../domain/formula/clarification.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 
 type PreviewReader = (tenantId: string, diagnosis: ClientDiagnosis) => Promise<DiagnosisPreviewResponse>;
@@ -48,6 +49,12 @@ export default function DiagnosisDecisionPreview({
   preview: PreviewReader;
 }) {
   const [state, setState] = useState<PreviewState>({ status: "idle" });
+  const diagnosisInput = useMemo(() => createDiagnosisInputFromDiagnosis(diagnosis), [diagnosis]);
+  const formula = useMemo(
+    () => diagnosisInput.status === "READY" ? calculateFormula(diagnosisInput.input) : null,
+    [diagnosisInput]
+  );
+  const formulaExecutionAllowed = false;
   const visible = state.status !== "idle" && state.diagnosis === diagnosis;
   const loading = state.status === "loading";
   const result = visible && state.status === "ready" ? state.result : null;
@@ -63,6 +70,22 @@ export default function DiagnosisDecisionPreview({
   }
 
   return <section className="server-preview" aria-live="polite">
+    <div className="server-preview-result" data-testid="formula-educational-preview">
+      <strong>DRAFT_EDUCATIONAL_PREVIEW</strong>
+      {formula ? <>
+        <span>المسار: {formula.route}</span>
+        <span>الألوان: {formula.colorParts.length > 0
+          ? formula.colorParts.map(part => `${part.shade} · ${part.grams}غ`).join(" + ")
+          : "لا توجد تركيبة مباشرة لهذا المسار"}</span>
+        <span>المؤكسد: {formula.developer.product} · {formula.developer.vol} Vol · {formula.developer.grams}غ</span>
+        <span>الوقت المعروض في المحرك: {formula.timeMinutes} دقيقة</span>
+        {formula.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      </> : <span>المعاينة الحسابية متوقفة — حقول التشخيص المطلوبة غير مكتملة: {diagnosisInput.status === "BLOCKED" ? diagnosisInput.missingFields.join("، ") : ""}</span>}
+      <small>formulaExecutionAllowed = {String(formulaExecutionAllowed)}</small>
+      <small>approved_for_formula_execution = {String(formula?.approved_for_formula_execution ?? false)}</small>
+      <small>canExport = {String(formula?.canExport ?? false)} · canPrint = {String(formula?.canPrint ?? false)}</small>
+      <small>معاينة تعليمية فقط؛ لا تعتمد وصفة ولا تسمح بالتنفيذ أو التصدير أو الطباعة.</small>
+    </div>
     <div className="server-preview-heading">
       <div><span className="eyebrow">تقييم الخادم</span><h3>مراجعة قرار التشخيص</h3></div>
       <button type="button" className="secondary-button" onClick={() => void requestPreview()} disabled={loading}>
