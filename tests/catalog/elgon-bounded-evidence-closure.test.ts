@@ -201,6 +201,6 @@ describe("Elgon bounded evidence closure", () => {
       "utf8"
     );
     expect(document).not.toContain("\\n3. **Grey coverage:**");
-    expect(document).toMatch(/\\n2\\. \\*\\*10 MIN chart label:?\\*\\*[^\\n]*\\n3\\. \\*\\*Grey coverage:?\\*\\*/);
+    expect(document).toMatch(/\n2\. \*\*10 MIN chart label:?\*\*[^\n]*\n3\. \*\*Grey coverage:?\*\*/);
   });
 });
