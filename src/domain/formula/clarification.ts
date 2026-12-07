@@ -327,7 +327,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
 
   if (input.wantStrongerReflection) {
     const base = input.intensifierStrength === "STRONG" ? 10 : 5;
-    const grams = Math.min(fashionGrams, roundGram(total * base / 60), 15, input.targetShade.match(/^\d+\/\d{3}$/) ? 5 : 15);
+    const grams = Math.min(fashionGrams, roundGram(total * base / 60), roundGram(15 * total / 60), input.targetShade.match(/^\d+\/\d{3}$/) ? 5 : roundGram(15 * total / 60));
     const fashionPart = colorParts.find(part => part.role === "FASHION");
     if (fashionPart) fashionPart.grams -= grams;
     colorParts.push({ shade: "INTENSIFIER", grams, role: "INTENSIFIER" });
