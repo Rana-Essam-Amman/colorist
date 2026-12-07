@@ -263,7 +263,14 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
   const input = applyDefaults(rawInput);
   const route = getRoute(input);
   const warnings = [PREVIEW_WARNING];
-  const awrUsed = ["AWR-100", "AWR-101", "AWR-102", "AWR-104", "AWR-105", "AWR-106", "AWR-108", "AWR-111", "AWR-112"];
+  const awrUsed = ["AWR-100", "AWR-101"];
+  if (input.unwantedTone !== "NONE") awrUsed.push("AWR-102");
+  if (input.line === "MODA" || input.line === "GET_THE_COLOR" || input.line === "TEN_MIN") awrUsed.push("AWR-104");
+  if (input.line === "TONALIGHT") awrUsed.push("AWR-105");
+  if (input.line === "I_BLONDE") awrUsed.push("AWR-106");
+  if (input.keratinType !== "NONE") awrUsed.push("AWR-108");
+  if (route.route === "FILLER_THEN_COLOR" || route.secondaryRoutes.includes("FILLER_THEN_COLOR")) awrUsed.push("AWR-111");
+  if (input.porosity !== "MEDIUM") awrUsed.push("AWR-112");
   const trace: string[] = [];
   if (route.route === "BLOCKED") {
     return {
