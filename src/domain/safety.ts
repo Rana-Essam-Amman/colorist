@@ -52,7 +52,7 @@ export function safetyDefaultsFromDiagnosis(diagnosis: {
 }
 
 export function previewSafety(input: SafetyInput): SafetyPreview {
-  const warnings = [ADOPTED_SAFETY_RULE];
+  const warnings: string[] = [ADOPTED_SAFETY_RULE];
   let stopReason: SafetyPreview["stopReason"] = null;
   let status: SafetyPreview["status"] = "CLEAR_FOR_REVIEW";
   let strandTestRequired = false;
