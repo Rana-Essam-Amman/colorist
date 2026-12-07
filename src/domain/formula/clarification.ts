@@ -82,6 +82,8 @@ export type KeratinIntervalResult = {
 export type FormulaResult = {
   status: "DRAFT_EDUCATIONAL_PREVIEW" | "BLOCKED";
   provenance: "INFERRED_PENDING_ELGON";
+  lineId: LineId;
+  ruleApplications: { awrId: string; lineId: LineId }[];
   approved_for_formula_execution: false;
   executionAllowed: false;
   canExport: false;
@@ -271,7 +273,7 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLOCKED", secondaryRoutes: [], planSteps: [], steps: [],
-      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-SAFETY"], trace: ["AWR-SAFETY: Calculation blocked by an explicit safety gate."],
+      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-SAFETY"], trace: ["AWR-110: 48-hour patch test gate; safety block applied.", "AWR-112: elasticity/scalp safety assessment; safety block applied."],
     };
   }
 
@@ -281,13 +283,14 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
     const timeSpec: TimeSpec = { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] };
     warnings.push("Remover-first route: direct colour formula intentionally omitted until hair is reassessed after removal.");
     return {
-      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON",
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: input.line,
+      ruleApplications: [{ awrId: "AWR-111", lineId: input.line }],
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { type: input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM", vol: 0, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0, timeSpec,
       route: route.route, secondaryRoutes: route.secondaryRoutes, planSteps: route.planSteps,
       steps: route.planSteps, warnings, awrUsed: ["AWR-ROUTE", "AWR-100", "AWR-111"],
-      trace: ["AWR-ROUTE: COLOR_REMOVER_FIRST has priority; direct formula withheld pending reassessment.", "AWR-111: retain filler as a secondary route when applicable."],
+      trace: ["AWR-111: preserve filler as a secondary route when applicable; remover-first route has priority.", "AWR-100: direct colour formula withheld pending post-removal reassessment."],
     };
   }
 
@@ -342,7 +345,8 @@ export function calculateFormula(rawInput: DiagnosisDefaults): FormulaResult {
   const colorTotal = colorParts.reduce((sum, part) => sum + part.grams, 0);
   if (colorTotal !== total) warnings.push(`AWR-100/102: rounding reconciliation required; colour parts total ${colorTotal}g, requested ${total}g.`);
   return {
-    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON",
+    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: input.line,
+    ruleApplications: awrUsed.map(awrId => ({ awrId, lineId: input.line })),
     approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
     colorParts, developer: { type: matrix.status === "VALID" ? matrix.developerType : (input.line === "TONALIGHT" ? "TONACTIVATOR" : "OXI_CREAM"), vol, grams: developerGrams },
     totalColorGrams: total, totalMixGrams: total + developerGrams,
