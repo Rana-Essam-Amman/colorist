@@ -53,7 +53,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [underlyingYellow, setUnderlyingYellow] = useState<UnderlyingYellow | null>(tonerDefaults.underlyingYellow);
   const [tonerTarget, setTonerTarget] = useState<TonerTarget | null>(tonerDefaults.target);
   const [tonerPorosity, setTonerPorosity] = useState<TonerPorosity>(tonerDefaults.porosity);
-  const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity });
+  const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity, hairLength: diagnosis?.length, hairDensity: diagnosis?.density });
   const safetyDefaults = diagnosis
     ? safetyDefaultsFromDiagnosis(diagnosis)
     : { hasHenna: false, hennaType: "NONE" as HennaType, hennaLastAppliedAt: null, hennaApplications: null, hasMetallicOrCheapBoxDye: false, hairCondition: "UNKNOWN" as SafetyHairCondition };
@@ -261,11 +261,13 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {!previewBlocked ? <>
         <p>حالة الرينساج: {tonerResult.status}</p>
         {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
-        <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
-        <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
-        <p>الوقت: UNKNOWN دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
-        <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم ومتى يمنع الرينساج المباشر.</p>
-        <p>جلسة سحب ثانية: UNKNOWN — لا تُقرر دون تقييم الخلفية وبروتوكول التفتيح.</p>
+        <p>صحن الرينساج الستاندرد: {tonerResult.modaGrams}g Moda + {tonerResult.oxidantGrams}g أوكسجين 10 Vol · النسبة 1:1.</p>
+        <p>وقت الرينساج: {tonerResult.processingTimeMinutes[0]}–{tonerResult.processingTimeMinutes[1]} دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
+        <p>أوقفي فور الوصول للدرجة المطلوبة؛ لا تنتظري نهاية المدى إذا وصل اللون قبلها.</p>
+        <p>ممنوع 20 و30 و40 Vol للرينساج.</p>
+        <p>درجة Moda: UNKNOWN — لا يتم تخمين كود الدرجة دون خريطة Elgon الرسمية.</p>
+        <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم.</p>
+        <p>جلسة سحب ثانية: UNKNOWN — تُحدد بعد تقييم الخلفية وبروتوكول التفتيح.</p>
         {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       </> : null}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
