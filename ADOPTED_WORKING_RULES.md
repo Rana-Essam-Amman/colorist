@@ -167,3 +167,25 @@ AWR-018 - حسم 10 ولا 20 Vol: فرق رفع درجتين + شيب + تون 
 **Non-inference boundary:** This rule does not define or authorize grams, mixing ratios, bleach identity selection, additional developer volumes, processing times, session counts, or a silver-toner shade code. Any missing value remains UNKNOWN / BLOCKED pending an applicable Elgon source and professional review.
 
 **Execution gate:** approved_for_formula_execution = false. Formula execution, export, and print remain disabled. This entry does not change V2 logic or any previously recorded AWR.
+
+
+## AWR-155 - Root Melt التعليمي بعد السحب
+
+**Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.  
+**Scope:** مرجع تعليمي فقط ضمن Moda & Styling؛ لا يمثل تعليمات Elgon رسمية ولا وصفة تشغيلية.
+
+- **10 Vol** هو أقل Vol مسموح به داخل النطاق المغلق لهذا المسار بدل 5 Vol المستبعد — **PENDING ELGON CONFIRMATION - التنفيذ محظور**. هذا اختيار نطاق تعليمي من مالك المشروع، وليس إثبات توافقه مع Chroma.
+- **5 Vol** مستبعد من النطاق المغلق لهذا المسار.
+- يوصف عمق Chroma بأنه أعمق بدرجة أو درجتين من الشعر المسحوب — **PENDING ELGON CONFIRMATION - التنفيذ محظور** لكل قيمة.
+- نسبة **1:1** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
+- مدة **5-10 دقائق** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
+- الفحص كل **3-5 دقائق** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
+- الوصف التعليمي لطريقة الدمج: شعر رطب بعد التجفيف بالمنشفة؛ وصف التوزيع من الجذور للخارج باستخدام مشط واسع؛ تمويه الحافة السفلية حتى تذوب؛ وتجنب انتقال الوصف إلى الأطوال لمسافة بعيدة لتفادي البهتان. هذه أوصاف تعليمية وليست خطوات تنفيذ أو تصريح تطبيق.
+
+**Closed catalog:** Moda & Styling فقط؛ Oxi-Cream 10/20/30/40 Vol فقط؛ والمنتجات الثلاثة الحالية فقط: BLEACH_GREEN_STRONG وBLEACH_PURPLE_ANTI_YELLOW وBLEACH_GREEN_CLAY. لا Get The Color ولا Tonalight ولا أي علامة أخرى. استبعاد 5 Vol هنا هو قيد نطاق المشروع، وليس ادعاءً بأن Elgon لم تنشره في أي سوق.
+
+**Isolation:** Root Melt Skill تعليمية فوق العقل الكيميائي وليست جزءًا منه. يمنع إدخال أي Vol أو نسبة أو عمق أو مدة أو فاصل فحص من هذا البند إلى محرك الحساب أو منطق المطور أو تتبع التركيبة أو أوامر العمل أو التصدير أو الطباعة.
+
+**Evidence boundary:** سجل الكتالوج الحالي يذكر عائلة Chroma، لكن Moda & Styling catalog حالته `in_review`. لا يثبت ذلك كود درجة محددًا أو توافق Chroma مع 10 Vol أو النسبة أو الوقت أو طريقة التطبيق. كل هذه الادعاءات تبقى UNKNOWN / BLOCKED حتى توفر دليل Elgon الحالي المحدد للسوق والمنتج، مع اجتياز بوابات التحقق العلمي والسلامة والمراجعة المهنية.
+
+**Execution gate:** `approved_for_formula_execution = false`. توليد التركيبات والتنفيذ الكيميائي والتصدير والطباعة تبقى مغلقة. لا تغيير على V2 ولا على أي AWR سابق.
