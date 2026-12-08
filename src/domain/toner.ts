@@ -71,7 +71,7 @@ function standardBowlGrams(length: Length | null | undefined, density: Density |
 export function previewToner(input: TonerInput): TonerPreview {
   const highPorosity = input.porosity === "HIGH";
   const grams = standardBowlGrams(input.hairLength, input.hairDensity);
-  const checkEveryMinutes = highPorosity ? 3 : 5;
+  const checkEveryMinutes: 3 | 5 = highPorosity ? 3 : 5;
   const common = {
     modaShade: "UNKNOWN_PENDING_ELGON_MAPPING" as const,
     modaGrams: grams,
