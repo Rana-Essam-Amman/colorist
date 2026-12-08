@@ -1,5 +1,7 @@
-export type PreviousColor = "BOX_BLACK" | "RED" | "ORANGE" | "DYED_DARK_BROWN";
-export type CorrectionCondition = "HEALTHY" | "POROUS" | "DAMAGED" | "ELASTIC";
+import type { ClientDiagnosis } from "../diagnosis/client-diagnosis-types.js";
+
+export type PreviousColor = "BOX_BLACK" | "RED" | "ORANGE" | "DYED_DARK_BROWN" | "UNKNOWN";
+export type CorrectionCondition = "HEALTHY" | "POROUS" | "DAMAGED" | "ELASTIC" | "UNKNOWN";
 export type CorrectionTarget = "BLONDE" | "GREY" | "LIGHT_BROWN";
 export type StrandTestStatus = "NOT_DONE" | "PASSED" | "FAILED";
 
@@ -39,6 +41,34 @@ export interface ComplexCorrectionPreview {
   canPrint: false;
 }
 
+
+export function correctionDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): ComplexCorrectionInput {
+  const entries = diagnosis.chemicalHistory.entries.filter(entry => entry.treatment !== "none");
+  const historyText = entries.map(entry => entry.details ?? "").join(" ").toLowerCase();
+  const previousColor: PreviousColor = /black\\s*box|box\\s*black|black dye|أسود صندوقي|صبغة سوداء/.test(historyText)
+    ? "BOX_BLACK"
+    : /red|أحمر/.test(historyText) ? "RED"
+      : /orange|برتقالي/.test(historyText) ? "ORANGE"
+        : entries.length > 0 ? "DYED_DARK_BROWN" : "UNKNOWN";
+  const countMatch = historyText.match(/(\\d+)\\s*(?:times|applications|مرات)/i);
+  const wordCount = /three/.test(historyText) ? 3 : /two/.test(historyText) ? 2 : /once|one/.test(historyText) ? 1 : null;
+  const previousColorApplications = entries.length === 0 ? null
+    : countMatch ? Number(countMatch[1]) : wordCount ?? entries.length;
+  const conditions = Object.values(diagnosis.zones).map(zone => zone.condition);
+  const hairCondition: CorrectionCondition = conditions.includes("elasticityConcern") ? "ELASTIC"
+    : conditions.includes("damaged") ? "DAMAGED"
+      : conditions.includes("unknown") ? "UNKNOWN"
+        : conditions.includes("porous") || conditions.includes("dry") ? "POROUS"
+          : conditions.every(value => value === "healthy") ? "HEALTHY" : "UNKNOWN";
+  const targetText = `${diagnosis.targetSwatchId ?? ""} ${diagnosis.notes}`.toLowerCase();
+  const targetLevel = Number(/^\\s*(\\d{1,2})/.exec(diagnosis.targetSwatchId ?? "")?.[1] ?? NaN);
+  const target: CorrectionTarget = /grey|gray|رمادي/.test(targetText) ? "GREY"
+    : Number.isFinite(targetLevel) && targetLevel >= 8 ? "BLONDE" : "LIGHT_BROWN";
+  const strandTest: StrandTestStatus = diagnosis.strandTest === "passed" ? "PASSED"
+    : diagnosis.strandTest === "failed" ? "FAILED" : "NOT_DONE";
+  return { previousColor, previousColorApplications, hairCondition, target, strandTest };
+}
+
 const adoptedWorkingRule =
   "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
 
@@ -68,9 +98,15 @@ export function previewComplexCorrection(input: ComplexCorrectionInput): Complex
     warnings.push(input.hairCondition === "ELASTIC"
       ? "الشعر المطاطي: توقيف كامل؛ اختبار خصلة إلزامي قبل أي إعادة تقييم. لا تبدئي التفتيح."
       : "اختبار الخصلة فشل: توقيف كامل وعدم متابعة التفتيح.");
+  } else if (input.hairCondition === "UNKNOWN" || input.previousColor === "UNKNOWN") {
+    sessions = "ASSESS_AFTER_STRAND_TEST";
+    warnings.push("التشخيص لا يحدد حالة الشعر أو تاريخ اللون القديم بما يكفي؛ لا تفترضي HEALTHY أو نوع صبغة سابق.");
   } else if (input.previousColor === "BOX_BLACK" && input.hairCondition === "DAMAGED") {
     sessions = "STOP";
     warnings.push("أسود صندوقي مع شعر تالف: توقيف الخدمة؛ لا تخططي لجلسة تفتيح.");
+  } else if (input.previousColor === "BOX_BLACK" && input.hairCondition === "POROUS") {
+    sessions = "ASSESS_AFTER_STRAND_TEST";
+    warnings.push("أسود صندوقي مع مسامية عالية/حالة مسامية: اختبار خصلة وتقييم النتيجة قبل تحديد عدد جلسات السحب.");
   } else if (input.previousColor === "BOX_BLACK" && input.hairCondition === "HEALTHY") {
     sessions = "TWO_SESSIONS";
     warnings.push("أسود صندوقي مع شعر سليم: خطّة جلستين، مع إعادة تقييم واختبار خصلة قبل الجلسة الثانية.");
