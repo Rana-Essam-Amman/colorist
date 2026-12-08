@@ -21,7 +21,7 @@ export interface SafetyInput {
 
 export interface SafetyPreview {
   status: "CLEAR_FOR_REVIEW" | "HOLD_TEMPORARY" | "STOP";
-  stopReason: "BLACK_HENNA" | "NATURAL_HENNA_LIGHTENING" | "METALLIC_DYE_LIGHTENING" | "DAMAGED_HAIR" | "ELASTIC_HAIR" | null;
+  stopReason: "BLACK_HENNA" | "NATURAL_HENNA_LIGHTENING" | "METALLIC_DYE_LIGHTENING" | "DAMAGED_HAIR" | "ELASTIC_HAIR" | "UNKNOWN_HAIR_CONDITION" | null;
   strandTestRequired: boolean;
   mixtureAllowedInPreview: boolean;
   redWarning: string | null;
