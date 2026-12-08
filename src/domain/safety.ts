@@ -51,7 +51,7 @@ export function safetyDefaultsFromDiagnosis(diagnosis: {
     : /natural|\u0637\u0628\u064a\u0639\u064a\u0629|\u0637\u0628\u064a\u0639\u064a/.test(hennaDetails)
       ? "NATURAL"
       : henna.length > 0 ? "UNKNOWN" : "NONE";
-  const countMatch = hennaDetails.match(/(\\d+)\\s*(?:times|applications|\\u0645\\u0631\\u0627\\u062a)/i);
+  const countMatch = hennaDetails.match(/(\d+)\s*(?:times|applications|مرات)/i);
   const hennaApplications = henna.length === 0 ? null : countMatch ? Number(countMatch[1]) : henna.length;
   const conditions = Object.values(diagnosis.zones).map(zone => zone.condition);
   const hairCondition: SafetyHairCondition = conditions.includes("elasticityConcern") ? "ELASTIC"
