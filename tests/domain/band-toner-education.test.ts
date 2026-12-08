@@ -20,7 +20,7 @@ describe("band, seepage, and toner-weight educational boundary", () => {
       "copper reference"
     ];
 
-    const lines = skill.split("\\n");
+    const lines = skill.split("\n");
     for (const claim of requiredClaims) {
       const matchingLines = lines.filter((candidate) => candidate.includes(claim));
       expect(matchingLines.length, `missing educational claim: ${claim}`).toBeGreaterThan(0);
