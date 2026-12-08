@@ -94,6 +94,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [strandTest, setStrandTest] = useState<StrandTestStatus>(correctionDefaults.strandTest);
   const skills = diagnosis ? salonSkillsForDiagnosis(diagnosis) : [];
   const safetyBlocked = safetyResult.status !== "CLEAR_FOR_REVIEW" || porosityResult.status === "STOP";
+  const previewBlocked = safetyBlocked || skills.length === 0;
 
   useEffect(() => {
     if (!diagnosis) return;
@@ -203,8 +204,8 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {porosityResult.developerAdjustment ? <p>تعديل Vol: {porosityResult.developerAdjustment.fromVol} إلى {porosityResult.developerAdjustment.toVol} · تشييك كل {porosityResult.checkEveryMinutes} دقائق</p> : null}
       {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
       {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
-      {porosityResult.filler.required && !safetyBlocked ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
-      {porosityResult.powder && !safetyBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
+      {porosityResult.filler.required && !previewBlocked ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
+      {porosityResult.powder && !previewBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
       {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
@@ -215,7 +216,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     </select></label>
     <label>عدد مرات الصبغ <input type="number" min="0" step="1" value={applications} onChange={event => setApplications(event.target.value)} /></label>
     <label>حالة الشعر في التصحيح <select value={condition} onChange={event => setCondition(event.target.value as CorrectionCondition)}>
-      <option value="UNKNOWN">غير محدد</option><option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
+      <option value="UNKNOWN">غير محدد</option><option value="UNKNOWN">غير محدد</option><option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
       <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
     </select></label>
     <label>الهدف <select value={target} onChange={event => setTarget(event.target.value as CorrectionTarget)}>
@@ -224,7 +225,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
-    {safetyBlocked || !safetyResult.mixtureAllowedInPreview ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>وقفي — اختبار خصلة إجباري — تم إخفاء كل البودرات والخلطات بسبب حاجز الأمان.</p> : <>
+    {previewBlocked || !safetyResult.mixtureAllowedInPreview ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>{safetyBlocked ? "وقفي — اختبار خصلة إجباري — تم إخفاء كل البودرات والخلطات بسبب حاجز الأمان." : "المعاينة محجوبة: لا توجد مهارة مرتبطة بالتشخيص."}</p> : <>
       <p>حالة المعاينة: {result.status}</p>
       <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
       <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
@@ -257,7 +258,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <label>مسامية الشعر للرينساج <select value={tonerPorosity} onChange={event => setTonerPorosity(event.target.value as TonerPorosity)}>
         <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
       </select></label>
-      {!safetyBlocked ? <>
+      {!previewBlocked ? <>
         <p>حالة الرينساج: {tonerResult.status}</p>
         {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
         <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
