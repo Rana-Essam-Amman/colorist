@@ -1,5 +1,5 @@
 export type HennaType = "NONE" | "NATURAL" | "BLACK" | "UNKNOWN";
-export type SafetyHairCondition = "HEALTHY" | "POROUS" | "DAMAGED" | "ELASTIC";
+export type SafetyHairCondition = "HEALTHY" | "POROUS" | "DAMAGED" | "ELASTIC" | "UNKNOWN";
 export type FashionColor = "PINK" | "BLUE" | "VIOLET" | "GREEN";
 export type FashionLiftLevel = 7 | 8 | 9 | 10;
 
@@ -40,14 +40,31 @@ export const ADOPTED_SAFETY_RULE =
 
 export function safetyDefaultsFromDiagnosis(diagnosis: {
   chemicalHistory: { entries: Array<{ treatment: string; occurredAt: string | null; details: string | null }> };
-}): Pick<SafetyInput, "hasHenna" | "hasMetallicOrCheapBoxDye" | "hennaLastAppliedAt"> {
+  zones: Record<string, { condition: string }>;
+}): Pick<SafetyInput, "hasHenna" | "hennaType" | "hennaLastAppliedAt" | "hennaApplications" | "hasMetallicOrCheapBoxDye" | "hairCondition"> {
   const henna = diagnosis.chemicalHistory.entries.filter(entry => entry.treatment === "henna");
   const metallic = diagnosis.chemicalHistory.entries.some(entry => entry.treatment === "metallicDye");
   const latestHennaDate = henna.map(entry => entry.occurredAt).filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
+  const hennaDetails = henna.map(entry => entry.details ?? "").join(" ").toLowerCase();
+  const hennaType: HennaType = /black|\u0623\u0633\u0648\u062f|\u0633\u0648\u062f\u0627\u0621/.test(hennaDetails)
+    ? "BLACK"
+    : /natural|\u0637\u0628\u064a\u0639\u064a\u0629|\u0637\u0628\u064a\u0639\u064a/.test(hennaDetails)
+      ? "NATURAL"
+      : henna.length > 0 ? "UNKNOWN" : "NONE";
+  const countMatch = hennaDetails.match(/(\\d+)\\s*(?:times|applications|\\u0645\\u0631\\u0627\\u062a)/i);
+  const hennaApplications = henna.length === 0 ? null : countMatch ? Number(countMatch[1]) : henna.length;
+  const conditions = Object.values(diagnosis.zones).map(zone => zone.condition);
+  const hairCondition: SafetyHairCondition = conditions.includes("elasticityConcern") ? "ELASTIC"
+    : conditions.includes("damaged") ? "DAMAGED"
+      : conditions.includes("unknown") ? "UNKNOWN"
+        : conditions.every(condition => condition === "healthy") ? "HEALTHY" : "POROUS";
   return {
     hasHenna: henna.length > 0,
+    hennaType,
+    hennaLastAppliedAt: latestHennaDate,
+    hennaApplications,
     hasMetallicOrCheapBoxDye: metallic,
-    hennaLastAppliedAt: latestHennaDate
+    hairCondition
   };
 }
 
@@ -57,7 +74,12 @@ export function previewSafety(input: SafetyInput): SafetyPreview {
   let status: SafetyPreview["status"] = "CLEAR_FOR_REVIEW";
   let strandTestRequired = false;
 
-  if (input.hairCondition === "ELASTIC") {
+  if (input.hairCondition === "UNKNOWN") {
+    stopReason = "UNKNOWN_HAIR_CONDITION";
+    status = "STOP";
+    strandTestRequired = true;
+    warnings.push("حالة الشعر غير محسومة في التشخيص؛ توقيف المعاينة الكيميائية وطلب تقييم واختبار خصلة.");
+  } else if (input.hairCondition === "ELASTIC") {
     stopReason = "ELASTIC_HAIR";
     status = "STOP";
     strandTestRequired = true;
