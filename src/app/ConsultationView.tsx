@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import ConsultationSafetyFields from "./ConsultationSafetyFields.js";
+import GreyServiceStrategyFields from "./GreyServiceStrategyFields.js";
 import DiagnosisDecisionPreview from "./DiagnosisDecisionPreview.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
@@ -89,6 +90,7 @@ export default function ConsultationView({
       </section>
 
       <ConsultationSafetyFields diagnosis={diagnosis} onDiagnosisChange={setDiagnosis} />
+      {diagnosis.service === "greyCoverage" && <GreyServiceStrategyFields diagnosis={diagnosis} />}
 
       <section className="assessment-panel" aria-live="polite">
         <div className="assessment-heading"><div><span className="eyebrow">نتيجة التقييم الآلي للمدخلات</span><h3>{assessment.status === "ready_for_professional_review" ? "مكتمل للمراجعة المهنية" : assessment.status === "hold_for_professional_assessment" ? "توقّف — يلزم تقييم مهني حضوري" : "التشخيص غير مكتمل"}</h3></div><span className={assessment.status === "ready_for_professional_review" ? "assessment-count ready" : "assessment-count"}>{assessment.issues.length} ملاحظة</span></div>
