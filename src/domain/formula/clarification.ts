@@ -99,8 +99,11 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
   if (unwantedTone === null) missingFields.push("zones.roots.pigmentObservation.dominantFamily");
 
   const service = diagnosis.service === "rootRetouch" ? "RETOUCH"
-    : diagnosis.service === "fullColor" || diagnosis.service === "greyCoverage" || diagnosis.service === "colorUnification"
-      ? "FULL" : null;
+    : diagnosis.service !== null && [
+      "fullColor", "greyCoverage", "colorUnification", "lightening", "bleachAndColor",
+      "colorCorrection", "highlightsOnly", "babylights", "balayage", "ombre", "foilyage",
+      "partialHighlights", "fullHighlights", "lowlights", "repigmentation"
+    ].includes(diagnosis.service) ? "FULL" : null;
   if (service === null) missingFields.push("service");
 
   if (missingFields.length > 0) {
