@@ -44,7 +44,7 @@ The following values are recorded only as owner-supplied educational hypotheses.
 - Faded copper: add **10%** — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — to **20%** — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — from a shade **two levels darker** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
 - Hair lifted beyond the intended level and tending green: add **10%** — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — to **20%** — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — copper reference — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
 
-These percentages are not grams, are not a mass/volume basis, and do not define a mixing ratio. No amount, shade code, exact reflection, product compatibility, or calculation may be inferred from them. “Base 8”, “two levels darker”, “ash”, “natural”, and “copper” are descriptive labels here, not verified Elgon shade identities.
+These percentages are not grams, are not a mass/volume basis, and do not define a mixing ratio. No amount, shade code, exact reflection, product compatibility, or calculation may be inferred from them. “Base 8” — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — and “two levels darker” — **PENDING ELGON CONFIRMATION - التنفيذ محظور** — are descriptive labels here, not verified Elgon shade identities. “Ash”, “natural”, and “copper” are also descriptive labels, not verified Elgon shade identities.
 
 ## 5. Evidence and product boundary
 
