@@ -1,5 +1,6 @@
 import { assessDiagnosis } from "../diagnosis/client-diagnosis.js";
 import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
+import { interpretElgonShadeCode } from "./elgon-shade-code.js";
 
 /**
  * Closed salon catalogue and educational calculation layer.
@@ -65,8 +66,17 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
   const ends = diagnosis.zones.ends;
   const currentLevelRoots = root.artificialLevel ?? root.naturalLevel;
   const currentLevelLengths = midLengths.artificialLevel ?? midLengths.naturalLevel;
-  const targetMatch = diagnosis.targetSwatchId?.trim().match(/^(\d{1,2})\s*[/]/);
-  const targetLevel = targetMatch ? Number(targetMatch[1]) : null;
+  const parsedTarget = diagnosis.targetSwatchId
+    ? interpretElgonShadeCode(diagnosis.targetSwatchId, "MODA_STYLING")
+    : null;
+  const targetLevel = parsedTarget?.status === "KNOWN" ? parsedTarget.level : null;
+  // Moda catalog records natural 6 as "6"; accept salon notation 6.0/6/0
+  // as the same existing natural shade, without inventing a new catalogue entry.
+  const targetShade = parsedTarget?.status === "KNOWN" &&
+    parsedTarget.primaryReflection === "NATURAL" &&
+    /^\d{1,2}[.,/]0$/.test(diagnosis.targetSwatchId ?? "")
+      ? String(parsedTarget.level)
+      : diagnosis.targetSwatchId;
 
   if (currentLevelRoots === null) missingFields.push("zones.roots.currentLevel");
   if (currentLevelLengths === null) missingFields.push("zones.midLengths.currentLevel");
@@ -74,8 +84,9 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
   if (root.resistantOrCoarse === null) missingFields.push("zones.roots.resistantOrCoarse");
 
   const conditions = [root.condition, midLengths.condition, ends.condition];
-  const elasticity = conditions.every((condition) => condition === "healthy") ? "GOOD" : null;
-  if (elasticity === null) missingFields.push("zones.condition.elasticity");
+  const elasticity = conditions.includes("elasticityConcern") ? "GUMMY"
+    : conditions.includes("damaged") ? "BREAKS"
+      : conditions.every((condition) => condition === "healthy") ? "GOOD" : "SLOW_RETURN";
 
   const keratinEntries = diagnosis.chemicalHistory.entries.filter((entry) => entry.treatment === "keratin");
   if (keratinEntries.length > 0) missingFields.push("chemicalHistory.keratinType");
@@ -88,8 +99,11 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
   if (unwantedTone === null) missingFields.push("zones.roots.pigmentObservation.dominantFamily");
 
   const service = diagnosis.service === "rootRetouch" ? "RETOUCH"
-    : diagnosis.service === "fullColor" || diagnosis.service === "greyCoverage" || diagnosis.service === "colorUnification"
-      ? "FULL" : null;
+    : diagnosis.service !== null && [
+      "fullColor", "greyCoverage", "colorUnification", "lightening", "bleachAndColor",
+      "colorCorrection", "highlightsOnly", "babylights", "balayage", "ombre", "foilyage",
+      "partialHighlights", "fullHighlights", "lowlights", "repigmentation"
+    ].includes(diagnosis.service) ? "FULL" : null;
   if (service === null) missingFields.push("service");
 
   if (missingFields.length > 0) {
@@ -128,7 +142,7 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
       currentLevelRoots: currentLevelRoots!,
       currentLevelLengths: currentLevelLengths!,
       targetLevel: targetLevel!,
-      targetShade: diagnosis.targetSwatchId!,
+      targetShade: targetShade!,
       greyPercent,
       greyResistant: root.resistantOrCoarse!,
       porosity,
