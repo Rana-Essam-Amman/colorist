@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  correctionDefaultsFromDiagnosis,
   previewComplexCorrection,
   type CorrectionCondition,
   type CorrectionTarget,
@@ -15,6 +16,7 @@ import {
   type PorosityLevel
 } from "../domain/porosity.js";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
+import { salonSkillsForDiagnosis } from "../domain/skills.js";
 import {
   previewSafety,
   safetyDefaultsFromDiagnosis,
@@ -25,6 +27,7 @@ import {
 } from "../domain/safety.js";
 import {
   previewToner,
+  tonerDefaultsFromDiagnosis,
   type LiftedLevel,
   type UnderlyingYellow,
   type TonerTarget,
@@ -38,31 +41,39 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [porosity, setPorosity] = useState<PorosityLevel | null>(diagnosisDefaults.porosity);
   const [porosityCondition, setPorosityCondition] = useState<PorosityHairCondition | null>(diagnosisDefaults.hairCondition);
   const [elasticityTest, setElasticityTest] = useState<ElasticityTest | null>(null);
-  const [lighteningUse, setLighteningUse] = useState<LighteningUse>("FULL_HEAD");
-  const porosityResult = previewPorosity({ porosity, hairCondition: porosityCondition, elasticityTest, lighteningUse });
-  const [liftedLevel, setLiftedLevel] = useState<LiftedLevel | null>(null);
-  const [underlyingYellow, setUnderlyingYellow] = useState<UnderlyingYellow | null>(null);
-  const [tonerTarget, setTonerTarget] = useState<TonerTarget | null>(null);
-  const [tonerPorosity, setTonerPorosity] = useState<TonerPorosity>(
-    diagnosisDefaults.porosity === "HIGH" ? "HIGH" : diagnosisDefaults.porosity ? "OTHER" : "UNKNOWN"
+  const [lighteningUse, setLighteningUse] = useState<LighteningUse>(
+    diagnosis?.service === "tonerAfterLightening" ? "POST_LIGHTENING_YELLOW_CLEANUP"
+      : diagnosis?.service === "balayage" ? "FREEHAND_BALAYAGE" : "FULL_HEAD"
   );
+  const porosityResult = previewPorosity({ porosity, hairCondition: porosityCondition, elasticityTest, lighteningUse });
+  const tonerDefaults = diagnosis ? tonerDefaultsFromDiagnosis(diagnosis) : {
+    liftedLevel: null, underlyingYellow: null, target: null, porosity: "UNKNOWN" as TonerPorosity
+  };
+  const [liftedLevel, setLiftedLevel] = useState<LiftedLevel | null>(tonerDefaults.liftedLevel);
+  const [underlyingYellow, setUnderlyingYellow] = useState<UnderlyingYellow | null>(tonerDefaults.underlyingYellow);
+  const [tonerTarget, setTonerTarget] = useState<TonerTarget | null>(tonerDefaults.target);
+  const [tonerPorosity, setTonerPorosity] = useState<TonerPorosity>(tonerDefaults.porosity);
   const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity });
   const safetyDefaults = diagnosis
     ? safetyDefaultsFromDiagnosis(diagnosis)
     : { hasHenna: false, hasMetallicOrCheapBoxDye: false, hennaLastAppliedAt: null };
   const [hasHenna, setHasHenna] = useState(safetyDefaults.hasHenna);
-  const [hennaType, setHennaType] = useState<HennaType>(safetyDefaults.hasHenna ? "UNKNOWN" : "NONE");
+  const [hennaType, setHennaType] = useState<HennaType>(safetyDefaults.hennaType);
   const [hennaLastAppliedAt, setHennaLastAppliedAt] = useState<string>(safetyDefaults.hennaLastAppliedAt ?? "");
-  const [hennaApplications, setHennaApplications] = useState("");
+  const [hennaApplications, setHennaApplications] = useState(safetyDefaults.hennaApplications === null ? "" : String(safetyDefaults.hennaApplications));
   const [hasMetallicOrCheapBoxDye, setHasMetallicOrCheapBoxDye] = useState(safetyDefaults.hasMetallicOrCheapBoxDye);
   const [wantsFashionColor, setWantsFashionColor] = useState(false);
   const [fashionColor, setFashionColor] = useState<FashionColor>("PINK");
   const [fashionLiftLevel, setFashionLiftLevel] = useState<FashionLiftLevel | null>(null);
   const [underlyingIsOrange, setUnderlyingIsOrange] = useState(false);
   const [tonerCompleted, setTonerCompleted] = useState(false);
-  const [safetyHairCondition, setSafetyHairCondition] = useState<SafetyHairCondition>("HEALTHY");
-  const [safetyStrandTest, setSafetyStrandTest] = useState<"NOT_DONE" | "PASSED" | "FAILED">("NOT_DONE");
-  const [serviceIncludesLightening, setServiceIncludesLightening] = useState(true);
+  const [safetyHairCondition, setSafetyHairCondition] = useState<SafetyHairCondition>(safetyDefaults.hairCondition);
+  const [safetyStrandTest, setSafetyStrandTest] = useState<"NOT_DONE" | "PASSED" | "FAILED">(
+    diagnosis?.strandTest === "passed" ? "PASSED" : diagnosis?.strandTest === "failed" ? "FAILED" : "NOT_DONE"
+  );
+  const [serviceIncludesLightening, setServiceIncludesLightening] = useState(
+    diagnosis ? ["lightening", "bleachAndColor", "highlightsOnly", "fullHighlights", "partialHighlights", "balayage", "foilyage", "colorCorrection"].includes(diagnosis.service ?? "") : true
+  );
   const safetyResult = previewSafety({
     hasHenna, hennaType, hennaLastAppliedAt: hennaLastAppliedAt || null,
     hennaApplications: hennaApplications === "" ? null : Number(hennaApplications),
@@ -71,11 +82,45 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     hairCondition: safetyHairCondition, strandTest: safetyStrandTest, serviceIncludesLightening
   });
 
-  const [previousColor, setPreviousColor] = useState<PreviousColor>("BOX_BLACK");
-  const [applications, setApplications] = useState("3");
-  const [condition, setCondition] = useState<CorrectionCondition>("HEALTHY");
-  const [target, setTarget] = useState<CorrectionTarget>("BLONDE");
-  const [strandTest, setStrandTest] = useState<StrandTestStatus>("NOT_DONE");
+  const correctionDefaults = diagnosis ? correctionDefaultsFromDiagnosis(diagnosis) : {
+    previousColor: "UNKNOWN" as PreviousColor, previousColorApplications: null,
+    hairCondition: "UNKNOWN" as CorrectionCondition, target: "BLONDE" as CorrectionTarget,
+    strandTest: "NOT_DONE" as StrandTestStatus
+  };
+  const [previousColor, setPreviousColor] = useState<PreviousColor>(correctionDefaults.previousColor);
+  const [applications, setApplications] = useState(correctionDefaults.previousColorApplications === null ? "" : String(correctionDefaults.previousColorApplications));
+  const [condition, setCondition] = useState<CorrectionCondition>(correctionDefaults.hairCondition);
+  const [target, setTarget] = useState<CorrectionTarget>(correctionDefaults.target);
+  const [strandTest, setStrandTest] = useState<StrandTestStatus>(correctionDefaults.strandTest);
+  const skills = diagnosis ? salonSkillsForDiagnosis(diagnosis) : [];
+  const safetyBlocked = safetyResult.status !== "CLEAR_FOR_REVIEW" || porosityResult.status === "STOP";
+
+  useEffect(() => {
+    if (!diagnosis) return;
+    const nextSafety = safetyDefaultsFromDiagnosis(diagnosis);
+    const nextCorrection = correctionDefaultsFromDiagnosis(diagnosis);
+    const nextToner = tonerDefaultsFromDiagnosis(diagnosis);
+    const nextPorosity = porosityDefaultsFromDiagnosis(diagnosis);
+    setPorosity(nextPorosity.porosity);
+    setPorosityCondition(nextPorosity.hairCondition);
+    setHasHenna(nextSafety.hasHenna);
+    setHennaType(nextSafety.hennaType);
+    setHennaLastAppliedAt(nextSafety.hennaLastAppliedAt ?? "");
+    setHennaApplications(nextSafety.hennaApplications === null ? "" : String(nextSafety.hennaApplications));
+    setHasMetallicOrCheapBoxDye(nextSafety.hasMetallicOrCheapBoxDye);
+    setSafetyHairCondition(nextSafety.hairCondition);
+    setSafetyStrandTest(diagnosis.strandTest === "passed" ? "PASSED" : diagnosis.strandTest === "failed" ? "FAILED" : "NOT_DONE");
+    setServiceIncludesLightening(["lightening", "bleachAndColor", "highlightsOnly", "fullHighlights", "partialHighlights", "balayage", "foilyage", "colorCorrection"].includes(diagnosis.service ?? ""));
+    setPreviousColor(nextCorrection.previousColor);
+    setApplications(nextCorrection.previousColorApplications === null ? "" : String(nextCorrection.previousColorApplications));
+    setCondition(nextCorrection.hairCondition);
+    setTarget(nextCorrection.target);
+    setStrandTest(nextCorrection.strandTest);
+    setLiftedLevel(nextToner.liftedLevel);
+    setUnderlyingYellow(nextToner.underlyingYellow);
+    setTonerTarget(nextToner.target);
+    setTonerPorosity(nextToner.porosity);
+  }, [diagnosis]);
   const result = previewComplexCorrection({
     previousColor, previousColorApplications: applications === "" ? null : Number(applications),
     hairCondition: condition, target, strandTest
@@ -83,6 +128,17 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
 
   return <section data-testid="complex-color-correction-preview">
     <h3>تصحيح اللون المعقد — معاينة قاعدة عمل مؤقتة</h3>
+    <section data-testid="salon-skills-preview" aria-label="المهارات المقترحة قبل المعاينة">
+      <h4>المهارات المناسبة للتشخيص</h4>
+      {skills.length === 0 ? <p>لا توجد مهارة مطابقة مثبتة لهذا التشخيص؛ لا تعرض المعاينة دون مهارة.</p> : skills.map(skill => (
+        <article key={skill.id} data-skill-id={skill.id}>
+          <strong>{skill.id} — {skill.title}</strong>
+          <p>{skill.whenToUse}</p>
+          <p>{skill.withModa}</p>
+          <small>{skill.boundary}</small>
+        </article>
+      ))}
+    </section>
     <section data-testid="safety-preview" aria-label="أمان الحنة والصبغات المعدنية والفاشن">
       <h4>الأمان — الحنة والصبغات المعدنية وألوان الفاشن</h4>
       <label><input type="checkbox" checked={hasHenna} onChange={event => setHasHenna(event.target.checked)} /> هل استُخدمت الحنة سابقاً؟</label>
@@ -95,7 +151,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <label><input type="checkbox" checked={hasMetallicOrCheapBoxDye} onChange={event => setHasMetallicOrCheapBoxDye(event.target.checked)} /> صبغة معدنية أو صندوقية رخيصة سابقة</label>
       <label>حالة الشعر <select value={safetyHairCondition} onChange={event => setSafetyHairCondition(event.target.value as SafetyHairCondition)}>
         <option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
-        <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
+        <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option><option value="UNKNOWN">غير معروف</option>
       </select></label>
       <label><input type="checkbox" checked={serviceIncludesLightening} onChange={event => setServiceIncludesLightening(event.target.checked)} /> الخدمة تتضمن سحب لون</label>
       <label>حالة اختبار الأمان <select value={safetyStrandTest} onChange={event => setSafetyStrandTest(event.target.value as "NOT_DONE" | "PASSED" | "FAILED")}>
@@ -131,7 +187,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       </select></label>
       <label>حالة الشعر <select value={porosityCondition ?? ""} onChange={event => setPorosityCondition((event.target.value || null) as PorosityHairCondition | null)}>
         <option value="">غير محددة</option><option value="HEALTHY">سليم</option><option value="DRY">جاف</option>
-        <option value="DAMAGED">تالف</option><option value="PREVIOUSLY_BURNT">محروق سابقاً</option>
+        <option value="POROUS">مسامي</option><option value="DAMAGED">تالف</option><option value="PREVIOUSLY_BURNT">محروق سابقاً</option>
       </select></label>
       <label>اختبار المطاطية <select value={elasticityTest ?? ""} onChange={event => setElasticityTest((event.target.value || null) as ElasticityTest | null)}>
         <option value="">غير منفذ</option><option value="STRETCHES_AND_RETURNS">بيتمدد وبيرجع</option>
@@ -148,7 +204,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
       {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
       {porosityResult.filler.required ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
-      {porosityResult.powder ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
+      {porosityResult.powder && !safetyBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
       {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
@@ -168,7 +224,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     <label>اختبار خصلة التصحيح <select value={strandTest} onChange={event => setStrandTest(event.target.value as StrandTestStatus)}>
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
-    {porosityResult.status === "STOP" || !safetyResult.mixtureAllowedInPreview ? <p>تم حجب تفاصيل الخلطة بسبب حاجز الأمان. لا تُعرض أي خلطة.</p> : <>
+    {safetyBlocked || !safetyResult.mixtureAllowedInPreview ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>وقفي — اختبار خصلة إجباري — تم إخفاء كل البودرات والخلطات بسبب حاجز الأمان.</p> : <>
       <p>حالة المعاينة: {result.status}</p>
       <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
       <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
@@ -183,6 +239,8 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     </>}
     <section data-testid="toner-preview">
       <h4>التونر والرينساج — بعد التصحيح والمسامية</h4>
+      {skills.some(skill => skill.id === "SKILL-006") ? <p>مهارة الرينساج: SKILL-006 — تقييم الرينساج قبل المعاينة.</p> : null}
+      {safetyBlocked ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>وقفي — اختبار خصلة إجباري — لا تُعرض خلطة تونر أو بودرة مع حاجز الأمان.</p> : null}
       <label>المستوى بعد السحب <select value={liftedLevel ?? ""} onChange={event => setLiftedLevel(event.target.value ? Number(event.target.value) as LiftedLevel : null)}>
         <option value="">اختر المستوى</option><option value="7">7</option><option value="8">8</option>
         <option value="9">9</option><option value="10">10</option>
@@ -199,7 +257,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <label>مسامية الشعر للرينساج <select value={tonerPorosity} onChange={event => setTonerPorosity(event.target.value as TonerPorosity)}>
         <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
       </select></label>
-      <p>حالة الرينساج: {tonerResult.status}</p>
+      {!safetyBlocked ? <p>حالة الرينساج: {tonerResult.status}</p> : null}
       {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
       <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
       <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
