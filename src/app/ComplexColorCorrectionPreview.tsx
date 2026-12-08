@@ -215,7 +215,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
     </select></label>
     <label>عدد مرات الصبغ <input type="number" min="0" step="1" value={applications} onChange={event => setApplications(event.target.value)} /></label>
     <label>حالة الشعر في التصحيح <select value={condition} onChange={event => setCondition(event.target.value as CorrectionCondition)}>
-      <option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
+      <option value="UNKNOWN">غير محدد</option><option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
       <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option>
     </select></label>
     <label>الهدف <select value={target} onChange={event => setTarget(event.target.value as CorrectionTarget)}>
@@ -257,14 +257,16 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <label>مسامية الشعر للرينساج <select value={tonerPorosity} onChange={event => setTonerPorosity(event.target.value as TonerPorosity)}>
         <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
       </select></label>
-      {!safetyBlocked ? <p>حالة الرينساج: {tonerResult.status}</p> : null}
-      {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
-      <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
-      <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
-      <p>الوقت: UNKNOWN دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
-      <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم ومتى يمنع الرينساج المباشر.</p>
-      <p>جلسة سحب ثانية: UNKNOWN — لا تُقرر دون تقييم الخلفية وبروتوكول التفتيح.</p>
-      {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      {!safetyBlocked ? <>
+        <p>حالة الرينساج: {tonerResult.status}</p>
+        {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
+        <p>الوزن: الصبغة UNKNOWN غ + الأوكسجين UNKNOWN غ · النسبة 1:1.</p>
+        <p>الأوكسجين: حد أقصى 10 Vol؛ ممنوع 20 و30 و40 Vol.</p>
+        <p>الوقت: UNKNOWN دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
+        <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم ومتى يمنع الرينساج المباشر.</p>
+        <p>جلسة سحب ثانية: UNKNOWN — لا تُقرر دون تقييم الخلفية وبروتوكول التفتيح.</p>
+        {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      </> : null}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
     <small>ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard</small>
