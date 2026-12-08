@@ -53,7 +53,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const [underlyingYellow, setUnderlyingYellow] = useState<UnderlyingYellow | null>(tonerDefaults.underlyingYellow);
   const [tonerTarget, setTonerTarget] = useState<TonerTarget | null>(tonerDefaults.target);
   const [tonerPorosity, setTonerPorosity] = useState<TonerPorosity>(tonerDefaults.porosity);
-  const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity, hairLength: diagnosis?.length, hairDensity: diagnosis?.density });
+  const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity, hairLength: diagnosis?.length ?? null, hairDensity: diagnosis?.density ?? null });
   const safetyDefaults = diagnosis
     ? safetyDefaultsFromDiagnosis(diagnosis)
     : { hasHenna: false, hennaType: "NONE" as HennaType, hennaLastAppliedAt: null, hennaApplications: null, hasMetallicOrCheapBoxDye: false, hairCondition: "UNKNOWN" as SafetyHairCondition };
