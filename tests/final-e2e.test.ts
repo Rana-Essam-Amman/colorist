@@ -119,7 +119,7 @@ describe("Final six-client diagnosis-to-preview journeys (read-only audit)", () 
     expect(defaults.previousColor).toBe("BOX_BLACK");
     expect(defaults.previousColorApplications).toBe(3);
     expect(correction.sessions).toBe("TWO_SESSIONS");
-    expect(correction.warnings.some(warning => warning.includes("اختبار الخصلة"))).toBe(true);
+    expect(correction.warnings.some(warning => warning.includes("اختبار خصلة"))).toBe(true);
     expect(skills).toContain("SKILL-005");
     expect(skills).toContain("SKILL-003");
     expect(bridge.formula?.route).toBe("COLOR_REMOVER_FIRST");
