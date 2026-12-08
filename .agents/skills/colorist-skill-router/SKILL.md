@@ -85,6 +85,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 | 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
+| 38 | band-toner-education | .agents/skills/band-toner-education/SKILL.md | Educational-only overlay for band correction, owner-described seepage/double-toning, and toner-weight hypotheses; never routes to calculation or execution |
 
 The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
 - PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
@@ -159,6 +160,13 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - Skill 37 is an educational-only overlay above the chemical decision system. It is not a formula skill and must not feed any value into formula math, developer logic, formula traces, work orders, export, or print.
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
 - Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
+
+### 5.5 Band correction, “سيبيج”, and toner-weight educational overlay
+- Educational explanation only: skill 38 — `band-toner-education`.
+- Skill 38 records owner-supplied hypotheses; all numeric values and technical sequences remain PENDING ELGON CONFIRMATION and execution-prohibited.
+- Never route skill 38 values into formula math, the existing toner preview, developer logic, formula traces, work orders, export, or print.
+- If the user asks to perform or calculate these services, use the normal safety/diagnosis/product/source/scientific/professional/lab gates. Missing evidence returns UNKNOWN / BLOCKED.
+- A band must not be re-lightened without a documented porosity/fibre assessment; an assessment does not itself authorize re-lightening.
 
 ### 5.4 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
