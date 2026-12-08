@@ -1,7 +1,7 @@
 import type { ClientDiagnosis } from "./diagnosis/client-diagnosis-types.js";
 
 export type PorosityLevel = "LOW" | "NORMAL" | "HIGH" | "ELASTIC";
-export type PorosityHairCondition = "HEALTHY" | "DRY" | "DAMAGED" | "PREVIOUSLY_BURNT";
+export type PorosityHairCondition = "HEALTHY" | "DRY" | "POROUS" | "DAMAGED" | "PREVIOUSLY_BURNT";
 export type ElasticityTest = "STRETCHES_AND_RETURNS" | "STRETCHES_AND_DOES_NOT_RETURN";
 export type LighteningUse = "FULL_HEAD" | "POST_LIGHTENING_YELLOW_CLEANUP" | "FREEHAND_BALAYAGE";
 
@@ -37,13 +37,15 @@ export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
 } {
   const zones = Object.values(diagnosis.zones);
   const porosities = zones.map(zone => zone.porosity);
-  const porosity: PorosityLevel | null = porosities.includes("high") ? "HIGH"
-    : porosities.includes("medium") ? "NORMAL"
-    : porosities.every(value => value === "low") ? "LOW" : null;
   const conditions = zones.map(zone => zone.condition);
+  const porosity: PorosityLevel | null = conditions.includes("elasticityConcern") ? "ELASTIC"
+    : porosities.includes("high") ? "HIGH"
+      : porosities.includes("medium") ? "NORMAL"
+        : porosities.every(value => value === "low") ? "LOW" : null;
   const hairCondition: PorosityHairCondition | null = conditions.includes("damaged") ? "DAMAGED"
     : conditions.includes("dry") ? "DRY"
-    : conditions.every(value => value === "healthy") ? "HEALTHY" : null;
+      : conditions.includes("porous") ? "POROUS"
+        : conditions.every(value => value === "healthy") ? "HEALTHY" : null;
   return { porosity, hairCondition };
 }
 
