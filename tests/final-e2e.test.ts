@@ -122,7 +122,7 @@ describe("Final six-client diagnosis-to-preview journeys (read-only audit)", () 
     expect(correction.warnings.some(warning => warning.includes("اختبار الخصلة"))).toBe(true);
     expect(skills).toContain("SKILL-005");
     expect(skills).toContain("SKILL-003");
-    expect(bridge.formula?.route).toBe("BLEACH_CHECK");
+    expect(bridge.formula?.route).toBe("COLOR_REMOVER_FIRST");
     expect(correction.approved_for_formula_execution).toBe(false);
     expect(correction.canExport).toBe(false);
     expect(correction.canPrint).toBe(false);
