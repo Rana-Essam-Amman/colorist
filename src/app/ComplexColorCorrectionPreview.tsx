@@ -56,7 +56,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   const tonerResult = previewToner({ liftedLevel, underlyingYellow, target: tonerTarget, porosity: tonerPorosity });
   const safetyDefaults = diagnosis
     ? safetyDefaultsFromDiagnosis(diagnosis)
-    : { hasHenna: false, hasMetallicOrCheapBoxDye: false, hennaLastAppliedAt: null };
+    : { hasHenna: false, hennaType: "NONE" as HennaType, hennaLastAppliedAt: null, hennaApplications: null, hasMetallicOrCheapBoxDye: false, hairCondition: "UNKNOWN" as SafetyHairCondition };
   const [hasHenna, setHasHenna] = useState(safetyDefaults.hasHenna);
   const [hennaType, setHennaType] = useState<HennaType>(safetyDefaults.hennaType);
   const [hennaLastAppliedAt, setHennaLastAppliedAt] = useState<string>(safetyDefaults.hennaLastAppliedAt ?? "");
@@ -150,7 +150,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <label>عدد مرات الحنة <input type="number" min="0" step="1" value={hennaApplications} onChange={event => setHennaApplications(event.target.value)} /></label>
       <label><input type="checkbox" checked={hasMetallicOrCheapBoxDye} onChange={event => setHasMetallicOrCheapBoxDye(event.target.checked)} /> صبغة معدنية أو صندوقية رخيصة سابقة</label>
       <label>حالة الشعر <select value={safetyHairCondition} onChange={event => setSafetyHairCondition(event.target.value as SafetyHairCondition)}>
-        <option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
+        <option value="UNKNOWN">غير محدد</option><option value="HEALTHY">سليم</option><option value="POROUS">مسامي</option>
         <option value="DAMAGED">تالف</option><option value="ELASTIC">مطاطي</option><option value="UNKNOWN">غير معروف</option>
       </select></label>
       <label><input type="checkbox" checked={serviceIncludesLightening} onChange={event => setServiceIncludesLightening(event.target.checked)} /> الخدمة تتضمن سحب لون</label>
@@ -203,14 +203,14 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {porosityResult.developerAdjustment ? <p>تعديل Vol: {porosityResult.developerAdjustment.fromVol} إلى {porosityResult.developerAdjustment.toVol} · تشييك كل {porosityResult.checkEveryMinutes} دقائق</p> : null}
       {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
       {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
-      {porosityResult.filler.required ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
+      {porosityResult.filler.required && !safetyBlocked ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
       {porosityResult.powder && !safetyBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
       {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
     <h4>خلطة التصحيح</h4>
     <label>اللون القديم <select value={previousColor} onChange={event => setPreviousColor(event.target.value as PreviousColor)}>
-      <option value="BOX_BLACK">أسود صندوقي</option><option value="RED">أحمر</option>
+      <option value="UNKNOWN">غير محدد</option><option value="BOX_BLACK">أسود صندوقي</option><option value="RED">أحمر</option>
       <option value="ORANGE">برتقالي</option><option value="DYED_DARK_BROWN">بني غامق مصبوغ</option>
     </select></label>
     <label>عدد مرات الصبغ <input type="number" min="0" step="1" value={applications} onChange={event => setApplications(event.target.value)} /></label>
