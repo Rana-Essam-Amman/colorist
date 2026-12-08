@@ -23,11 +23,10 @@ export interface GreyStrategyDecision {
     | "NEEDS_CHOICE"
     | "NEEDS_GREY_PERCENT"
     | "INVALID_GREY_PERCENT"
-    | "BOUNDARY_REVIEW_REQUIRED"
     | "COVERAGE_REFERENCE_ONLY"
     | "BLENDING_ADOPTED_WORKING_RULE";
   strategy: GreyServiceStrategy | null;
-  band: "40" | "70" | "0-40" | "40-70" | "70-100" | null;
+  band: "0-40" | "41-70" | "71-100" | null;
   title: string;
   details: string[];
   provenance: "EXISTING_MODA_TABLE_IN_REVIEW" | "ADOPTED_WORKING_RULE - pending Elgon confirmation" | null;
@@ -57,25 +56,16 @@ export function resolveGreyStrategy(
   if (!Number.isInteger(greyPercent) || greyPercent < 0 || greyPercent > 100) {
     return blocked("INVALID_GREY_PERCENT", strategy, "نسبة الشيب غير صالحة", ["النسبة المقبولة رقم صحيح من 0 إلى 100."]);
   }
-  if (greyPercent === 40 || greyPercent === 70) {
-    return {
-      status: "BOUNDARY_REVIEW_REQUIRED", strategy, band: String(greyPercent) as "40" | "70",
-      title: "مراجعة حدّ النسبة مطلوبة",
-      details: ["الجدول يشارك النسبتين 40% و70% بين نطاقين؛ لا يختار النظام نطاقاً بالافتراض."],
-      provenance: null, approved_for_formula_execution: false
-    };
-  }
-
-  const band = greyPercent < 40 ? "0-40" : greyPercent < 70 ? "40-70" : "70-100";
+  const band = greyPercent <= 40 ? "0-40" : greyPercent <= 70 ? "41-70" : "71-100";
   if (strategy === "FULL_COVERAGE") {
     const details = band === "0-40"
-      ? ["نسبة 1:1 كما وردت في جدول الطلب؛ معنى مكوّنات النسبة غير مفترض.", "جدول Moda&Styling الحالي في المستودع ما زال in_review؛ مرجع معلوماتي فقط."]
-      : band === "40-70"
+      ? ["نسبة 1:1 كما وردت في جدول التغطية الحالي؛ مرجع معلوماتي فقط.", "جدول Moda&Styling الحالي في المستودع ما زال in_review؛ مرجع معلوماتي فقط."]
+      : band === "41-70"
         ? ["45 مل درجة مستهدفة + 15 مل درجة طبيعية.", "جدول Moda&Styling الحالي في المستودع ما زال in_review؛ مرجع معلوماتي فقط."]
         : ["30 مل درجة مستهدفة + 30 مل درجة طبيعية.", "جدول Moda&Styling الحالي في المستودع ما زال in_review؛ مرجع معلوماتي فقط."];
     return {
       status: "COVERAGE_REFERENCE_ONLY", strategy, band,
-      title: band === "0-40" ? "تغطية كاملة · 0–40%" : band === "40-70" ? "تغطية كاملة · 40–70%" : "تغطية كاملة · 70–100%",
+      title: band === "0-40" ? "تغطية كاملة · 0–40%" : band === "40-70" ? "تغطية كاملة · 41–70%" : "تغطية كاملة · 71–100%",
       details, provenance: "EXISTING_MODA_TABLE_IN_REVIEW",
       approved_for_formula_execution: false
     };
@@ -88,7 +78,7 @@ export function resolveGreyStrategy(
       : ["Total Blending: سحب خفيف + تونر فضي + لو لايت."];
   return {
     status: "BLENDING_ADOPTED_WORKING_RULE", strategy, band,
-    title: band === "0-40" ? "First Blending · 0–40%" : band === "40-70" ? "Retouch Blending · 40–70%" : "Total Blending · 70–100%",
+    title: band === "0-40" ? "First Blending · 0–40%" : band === "40-70" ? "Retouch Blending · 41–70%" : "Total Blending · 71–100%",
     details: [
       ...details,
       "ADOPTED_WORKING_RULE - pending Elgon confirmation.",
