@@ -84,6 +84,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 33 | grey-coverage-rules | .agents/skills/grey-coverage-rules/SKILL.md | Route only after its PR is merged and file is present on main |
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
+| 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
 
 The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
 - PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
@@ -152,6 +153,12 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - Ask about grey coverage, Natural/N fractions, or pre-pigmentation: skill 33.
 - Ask if a mixture or service is safe: skill 34 first.
 - Ask whether a proposed result is proven on a strand: skill 35.
+
+### 5.4 Root Melt educational overlay
+- Root Melt concept explanation after lightening, when the user asks for educational context: skill 37 — `root-melt-education`.
+- Skill 37 is an educational-only overlay above the chemical decision system. It is not a formula skill and must not feed any value into formula math, developer logic, formula traces, work orders, export, or print.
+- If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
+- Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
 
 ### 5.4 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
