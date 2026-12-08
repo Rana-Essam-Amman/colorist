@@ -1,3 +1,5 @@
+import type { ClientDiagnosis } from "./diagnosis/client-diagnosis-types.js";
+
 export type LiftedLevel = 7 | 8 | 9 | 10;
 export type UnderlyingYellow =
   | "DARK_YELLOW"
@@ -32,6 +34,26 @@ export interface TonerPreview {
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
+}
+
+export function tonerDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): TonerInput {
+  const root = diagnosis.zones.roots;
+  const level = root.artificialLevel ?? root.naturalLevel;
+  const liftedLevel: LiftedLevel | null = level === 7 || level === 8 || level === 9 || level === 10 ? level : null;
+  const observation = root.pigmentObservation;
+  const underlyingYellow: UnderlyingYellow | null = observation?.dominantFamily !== "yellow" ? null
+    : observation.intensity === "subtle" ? "PALE_YELLOW"
+      : observation.intensity === "moderate" ? "LIGHT_YELLOW"
+        : observation.intensity === "strong" ? "DARK_YELLOW" : null;
+  const targetText = `${diagnosis.targetSwatchId ?? ""} ${diagnosis.notes}`.toLowerCase();
+  const target: TonerTarget | null = /grey|gray|رمادي/.test(targetText) ? "GREY"
+    : /beige|بيج/.test(targetText) ? "BEIGE"
+      : /platinum|بلاتيني/.test(targetText) ? "PLATINUM"
+        : /pearl|لؤلؤي/.test(targetText) ? "PEARL" : null;
+  const porosities = Object.values(diagnosis.zones).map(zone => zone.porosity);
+  const porosity: TonerPorosity = porosities.includes("high") ? "HIGH"
+    : porosities.every(value => value !== "unknown") ? "OTHER" : "UNKNOWN";
+  return { liftedLevel, underlyingYellow, target, porosity };
 }
 
 export const ADOPTED_TONER_RULE =
