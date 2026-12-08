@@ -20,10 +20,13 @@ describe("band, seepage, and toner-weight educational boundary", () => {
       "copper reference"
     ];
 
+    const lines = skill.split("\\n");
     for (const claim of requiredClaims) {
-      const line = skill.split("\n").find((candidate) => candidate.includes(claim));
-      expect(line, `missing educational claim: ${claim}`).toBeDefined();
-      expect(line).toContain("PENDING ELGON CONFIRMATION - التنفيذ محظور");
+      const matchingLines = lines.filter((candidate) => candidate.includes(claim));
+      expect(matchingLines.length, `missing educational claim: ${claim}`).toBeGreaterThan(0);
+      for (const line of matchingLines) {
+        expect(line).toContain("PENDING ELGON CONFIRMATION - التنفيذ محظور");
+      }
     }
   });
 
