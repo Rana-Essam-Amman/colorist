@@ -167,3 +167,34 @@ AWR-018 - حسم 10 ولا 20 Vol: فرق رفع درجتين + شيب + تون 
 **Non-inference boundary:** This rule does not define or authorize grams, mixing ratios, bleach identity selection, additional developer volumes, processing times, session counts, or a silver-toner shade code. Any missing value remains UNKNOWN / BLOCKED pending an applicable Elgon source and professional review.
 
 **Execution gate:** approved_for_formula_execution = false. Formula execution, export, and print remain disabled. This entry does not change V2 logic or any previously recorded AWR.
+
+## AWR-155 — Root Melt After Lightening
+
+**Status:** ADOPTED_WORKING_RULE — user-supplied educational technique; pending Elgon confirmation.  
+**Execution status:** NON_EXECUTABLE / BLOCKED. This entry records the user's requested technique only. It is not an Elgon manufacturer instruction, a scientifically dual-source-verified claim, a professional approval, or a validated salon protocol.
+
+**Trigger (user-supplied):** After a lightening service, if a visible demarcation line remains, a root-melt technique is proposed. The visible-line observation is a user-supplied trigger, not an automatic diagnosis or authorization to apply a product.
+
+**User-supplied technique details — preserved as unverified inputs:**
+- **Product/shade family:** Chroma, described by the user as the root-melt colour family. The repository's Moda&Styling catalogue contains Chroma family entries, but that catalogue is marked `in_review`; this does not verify the exact current product identity, market applicability, or root-melt use.
+- **Depth:** Chroma is described as one or two levels deeper than the lifted hair.
+- **Oxidant and ratio:** the user-supplied range is 5–10 Vol at 1:1. The ratio basis (mass or volume) is UNKNOWN. No Elgon source in the repository establishes this exact Chroma/root-melt compatibility, strength, ratio, or ratio basis.
+- **Application:** user-supplied description is to apply to towel-dried damp hair, from the roots outward, comb through with a wide-tooth comb, and soften the lower edge so the transition dissolves rather than stopping as a hard line.
+- **Timing/checks:** user-supplied duration is 5–10 minutes, with a check every 3–5 minutes. These values are not verified Elgon processing instructions.
+- **Migration control:** user-supplied caution is to prevent the root-melt mixture from travelling far into the lengths to avoid a dull result. This is not a verified Elgon safety or application instruction.
+
+**Closed catalog boundary:**
+- Moda&Styling shades only, including the Chroma family only as a catalogue reference pending its existing review.
+- Oxi-Cream 10/20/30/40 Vol only.
+- The three existing Elgon bleach products only: `BLEACH_GREEN_STRONG`, `BLEACH_PURPLE_ANTI_YELLOW`, and `BLEACH_GREEN_CLAY`.
+- All other brands and product lines remain excluded.
+- The user-supplied 5 Vol endpoint is outside this closed catalog boundary and must not be selectable or introduced as a product option. The presence of Oxi-Cream 10 Vol in the allowed catalog does not establish its compatibility with Chroma root melt; that use remains UNKNOWN / BLOCKED.
+
+**Non-inference and stop conditions:**
+- Do not infer or calculate a shade code, exact Chroma product, depth selection, oxidant choice, ratio basis, grams, millilitres, processing time, application sequence, or compatibility.
+- Do not turn the visible-line trigger into automatic product selection or automatic application.
+- Do not display this entry as an approved or executable formula/procedure. Every technical field remains user-supplied and unverified until the exact claim passes the Elgon manufacturer + independent scientific verification, applicable-market review, professional review, and required strand/lab validation.
+- If any required evidence is absent, conflicting, stale, or outside the exact product/market scope, the affected field remains UNKNOWN / BLOCKED.
+- This entry does not change V2 logic, any previous AWR, product catalog data, formula calculations, or UI execution controls.
+
+**Execution gate:** `approved_for_formula_execution = false`. Formula generation, chemical execution, export, and print remain disabled. This entry is a registration of a user-supplied working technique only; it does not authorize salon application.
