@@ -18,13 +18,21 @@ export const GREY_STRATEGY_CATALOG_SCOPE = {
   ]
 } as const;
 
-export type GreyStrategyDecision =
-  | { status: "NEEDS_CHOICE"; strategy: null; band: null; title: string; details: string[]; provenance: null; approved_for_formula_execution: false }
-  | { status: "NEEDS_GREY_PERCENT"; strategy: GreyServiceStrategy; band: null; title: string; details: string[]; provenance: null; approved_for_formula_execution: false }
-  | { status: "INVALID_GREY_PERCENT"; strategy: GreyServiceStrategy; band: null; title: string; details: string[]; provenance: null; approved_for_formula_execution: false }
-  | { status: "BOUNDARY_REVIEW_REQUIRED"; strategy: GreyServiceStrategy; band: "40" | "70"; title: string; details: string[]; provenance: null; approved_for_formula_execution: false }
-  | { status: "COVERAGE_REFERENCE_ONLY"; strategy: "FULL_COVERAGE"; band: "0-40" | "40-70" | "70-100"; title: string; details: string[]; provenance: "EXISTING_MODA_TABLE_IN_REVIEW"; approved_for_formula_execution: false }
-  | { status: "BLENDING_ADOPTED_WORKING_RULE"; strategy: "GREY_BLENDING"; band: "0-40" | "40-70" | "70-100"; title: string; details: string[]; provenance: "ADOPTED_WORKING_RULE - pending Elgon confirmation"; approved_for_formula_execution: false };
+export interface GreyStrategyDecision {
+  status:
+    | "NEEDS_CHOICE"
+    | "NEEDS_GREY_PERCENT"
+    | "INVALID_GREY_PERCENT"
+    | "BOUNDARY_REVIEW_REQUIRED"
+    | "COVERAGE_REFERENCE_ONLY"
+    | "BLENDING_ADOPTED_WORKING_RULE";
+  strategy: GreyServiceStrategy | null;
+  band: "40" | "70" | "0-40" | "40-70" | "70-100" | null;
+  title: string;
+  details: string[];
+  provenance: "EXISTING_MODA_TABLE_IN_REVIEW" | "ADOPTED_WORKING_RULE - pending Elgon confirmation" | null;
+  approved_for_formula_execution: false;
+}
 
 const blocked = (
   status: "NEEDS_CHOICE" | "NEEDS_GREY_PERCENT" | "INVALID_GREY_PERCENT",
