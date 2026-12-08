@@ -161,13 +161,6 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
 - Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
 
-### 5.5 Band correction, “سيبيج”, and toner-weight educational overlay
-- Educational explanation only: skill 38 — `band-toner-education`.
-- Skill 38 records owner-supplied hypotheses; all numeric values and technical sequences remain PENDING ELGON CONFIRMATION and execution-prohibited.
-- Never route skill 38 values into formula math, the existing toner preview, developer logic, formula traces, work orders, export, or print.
-- If the user asks to perform or calculate these services, use the normal safety/diagnosis/product/source/scientific/professional/lab gates. Missing evidence returns UNKNOWN / BLOCKED.
-- A band must not be re-lightened without a documented porosity/fibre assessment; an assessment does not itself authorize re-lightening.
-
 ### 5.4 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
 - Architecture/platform decision: skill 5.
@@ -190,6 +183,13 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - Notifications: skill 24.
 - External integrations: skill 25.
 - Skill 19 is the existing formula-engine governance skill; do not confuse it with skill 31, which is the bounded arithmetic engine. A formula request must still follow the chemical dependency chain above.
+
+### 5.5 Band correction, “سيبيج”, and toner-weight educational overlay
+- Educational explanation only: skill 38 — `band-toner-education`.
+- Skill 38 records owner-supplied hypotheses; all numeric values and technical sequences remain PENDING ELGON CONFIRMATION and execution-prohibited.
+- Never route skill 38 values into formula math, the existing toner preview, developer logic, formula traces, work orders, export, or print.
+- If the user asks to perform or calculate these services, use the normal safety/diagnosis/product/source/scientific/professional/lab gates. Missing evidence returns UNKNOWN / BLOCKED.
+- A band must not be re-lightened without a documented porosity/fibre assessment; an assessment does not itself authorize re-lightening.
 
 ## 6. Route result contract
 
