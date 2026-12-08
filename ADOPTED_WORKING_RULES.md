@@ -147,3 +147,19 @@ AWR-017 - الأوكسي: 1-2 درجة = 10 أو 20 Vol، 2-3 درجات = 30 Vo
 AWR-018 - حسم 10 ولا 20 Vol: فرق رفع درجتين + شيب + تون رمادي = 20 Vol (6%) فقط، ممنوع 10 Vol. 10 Vol للترسيب والتغميق ورفع درجة وحدة بس. 20 Vol بيرفع 1-2 درجة، وبيغطي الشيب، وبيسمح للتون الرمادي يبين. مصدر: Wella + Schwarzkopf + Keune.
 
 مأخوذ من Wella + Schwarzkopf + Keune، بانتظار تأكيد Elgon، قابل للتعديل إذا Elgon قالت غير هيك
+
+
+## AWR-154 - دمج الشيب (Grey Blending)
+
+**Status:** ADOPTED_WORKING_RULE - pending Elgon confirmation.  
+**Scope:** Moda&Styling salon workflow only. This is a user-supplied salon working rule, not an official Elgon instruction. No official Elgon blending evidence is currently recorded in the repository.
+
+- **0–40% grey — First Blending:** ميش خفيف + لو لايت خفيف.
+- **40–70% grey — Retouch Blending:** درجة طبيعية + درجة انعكاسية مع Oxi-Cream 10 Vol.
+- **70–100% grey — Total Blending:** سحب خفيف + تونر فضي + لو لايت.
+
+**Closed catalog boundary:** Moda&Styling shades only; Elgon Oxi-Cream 10/20/30/40 Vol only; the three existing Elgon bleach products only (BLEACH_GREEN_STRONG, BLEACH_PURPLE_ANTI_YELLOW, BLEACH_GREEN_CLAY). Excluded: Get The Color, Tonalight, and every non-Elgon/other-brand product.
+
+**Non-inference boundary:** This rule does not define or authorize grams, mixing ratios, bleach identity selection, additional developer volumes, processing times, session counts, or a silver-toner shade code. Any missing value remains UNKNOWN / BLOCKED pending an applicable Elgon source and professional review.
+
+**Execution gate:** approved_for_formula_execution = false. Formula execution, export, and print remain disabled. This entry does not change V2 logic or any previously recorded AWR.
