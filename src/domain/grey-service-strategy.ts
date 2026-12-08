@@ -65,7 +65,7 @@ export function resolveGreyStrategy(
         : ["30 مل درجة مستهدفة + 30 مل درجة طبيعية.", "جدول Moda&Styling الحالي في المستودع ما زال in_review؛ مرجع معلوماتي فقط."];
     return {
       status: "COVERAGE_REFERENCE_ONLY", strategy, band,
-      title: band === "0-40" ? "تغطية كاملة · 0–40%" : band === "40-70" ? "تغطية كاملة · 41–70%" : "تغطية كاملة · 71–100%",
+      title: band === "0-40" ? "تغطية كاملة · 0–40%" : band === "41-70" ? "تغطية كاملة · 41–70%" : "تغطية كاملة · 71–100%",
       details, provenance: "EXISTING_MODA_TABLE_IN_REVIEW",
       approved_for_formula_execution: false
     };
@@ -73,12 +73,12 @@ export function resolveGreyStrategy(
 
   const details = band === "0-40"
     ? ["First Blending: ميش خفيف + لو لايت خفيف."]
-    : band === "40-70"
+    : band === "41-70"
       ? ["Retouch Blending: درجة طبيعية + درجة انعكاسية مع Oxi-Cream 10 Vol."]
       : ["Total Blending: سحب خفيف + تونر فضي + لو لايت."];
   return {
     status: "BLENDING_ADOPTED_WORKING_RULE", strategy, band,
-    title: band === "0-40" ? "First Blending · 0–40%" : band === "40-70" ? "Retouch Blending · 41–70%" : "Total Blending · 71–100%",
+    title: band === "0-40" ? "First Blending · 0–40%" : band === "41-70" ? "Retouch Blending · 41–70%" : "Total Blending · 71–100%",
     details: [
       ...details,
       "ADOPTED_WORKING_RULE - pending Elgon confirmation.",
