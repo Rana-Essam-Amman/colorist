@@ -71,7 +71,7 @@ export function salonSkillsForDiagnosis(diagnosis: ClientDiagnosis): readonly Sa
     selected.add("SKILL-002");
   }
   const artificialLevel = root.artificialLevel ?? diagnosis.zones.midLengths.artificialLevel ?? diagnosis.zones.ends.artificialLevel;
-  const targetLevel = Number(/^\\s*(\\d{1,2})/.exec(diagnosis.targetSwatchId ?? "")?.[1] ?? NaN);
+  const targetLevel = Number(/^\s*(\d{1,2})/.exec(diagnosis.targetSwatchId ?? "")?.[1] ?? NaN);
   const hasOldColor = diagnosis.chemicalHistory.entries.some(entry =>
     entry.treatment === "permanentColor" || entry.treatment === "demiPermanentColor" ||
     entry.treatment === "semiPermanentColor" || entry.treatment === "directDye"
