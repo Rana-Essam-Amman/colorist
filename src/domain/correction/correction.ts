@@ -45,12 +45,12 @@ export interface ComplexCorrectionPreview {
 export function correctionDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): ComplexCorrectionInput {
   const entries = diagnosis.chemicalHistory.entries.filter(entry => entry.treatment !== "none");
   const historyText = entries.map(entry => entry.details ?? "").join(" ").toLowerCase();
-  const previousColor: PreviousColor = /black\\s*box|box\\s*black|black dye|أسود صندوقي|صبغة سوداء/.test(historyText)
+  const previousColor: PreviousColor = /black\s*box|box\s*black|black dye|أسود صندوقي|صبغة سوداء/.test(historyText)
     ? "BOX_BLACK"
     : /red|أحمر/.test(historyText) ? "RED"
       : /orange|برتقالي/.test(historyText) ? "ORANGE"
         : entries.length > 0 ? "DYED_DARK_BROWN" : "UNKNOWN";
-  const countMatch = historyText.match(/(\\d+)\\s*(?:times|applications|مرات)/i);
+  const countMatch = historyText.match(/(\d+)\s*(?:times|applications|مرات)/i);
   const wordCount = /three/.test(historyText) ? 3 : /two/.test(historyText) ? 2 : /once|one/.test(historyText) ? 1 : null;
   const previousColorApplications = entries.length === 0 ? null
     : countMatch ? Number(countMatch[1]) : wordCount ?? entries.length;
@@ -61,7 +61,7 @@ export function correctionDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): Com
         : conditions.includes("porous") || conditions.includes("dry") ? "POROUS"
           : conditions.every(value => value === "healthy") ? "HEALTHY" : "UNKNOWN";
   const targetText = `${diagnosis.targetSwatchId ?? ""} ${diagnosis.notes}`.toLowerCase();
-  const targetLevel = Number(/^\\s*(\\d{1,2})/.exec(diagnosis.targetSwatchId ?? "")?.[1] ?? NaN);
+  const targetLevel = Number(/^\s*(\d{1,2})/.exec(diagnosis.targetSwatchId ?? "")?.[1] ?? NaN);
   const target: CorrectionTarget = /grey|gray|رمادي/.test(targetText) ? "GREY"
     : Number.isFinite(targetLevel) && targetLevel >= 8 ? "BLONDE" : "LIGHT_BROWN";
   const strandTest: StrandTestStatus = diagnosis.strandTest === "passed" ? "PASSED"
