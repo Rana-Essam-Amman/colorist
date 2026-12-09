@@ -158,12 +158,12 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 ### 5.3 Product and source requests
 - Elgon product list, shade identity, product number, family, source catalogue: skill 26.
 - Verify a chemical or technical claim: skill 27.
-- Ask about the colour wheel, complementary hues, warm/cool, neutralisation concepts: skill 28.
+- Ask about general colour-science fundamentals that are not specifically asking what a supplied reel claims: skill 28. For the specific reel-based colour-wheel/complementary-hue examples, use the educational overlay in section 5.5.
 - Ask to diagnose hair, natural level, porosity, grey distribution, or history: skill 29.
 - Ask what pigment is exposed at a given lift level: skill 30; if no exact mapping is verified, return UNKNOWN / BLOCKED.
 - Ask for a numeric mixture calculation: skill 31 only after approved inputs exist.
 - Ask which developer/oxidant to use: skill 32.
-- Ask about grey coverage, Natural/N fractions, or pre-pigmentation: skill 33.
+- Ask about general grey-coverage rules, Natural/N fractions, or pre-pigmentation outside the third-party reel claims: skill 33. For the specific grey-correction reel claims, use the educational overlay in section 5.5.
 - Ask if a mixture or service is safe: skill 34 first.
 - Ask whether a proposed result is proven on a strand: skill 35.
 
@@ -176,7 +176,7 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 ### 5.5 Reel education routing — explanation only
 
 Classify by the user's requested explanation, not by a colour word in isolation:
-- General colour-wheel/complementary-colour theory, colour terminology, and educational reel examples about reflections or shade-code terminology: load `colorist-reel-color-theory-education`.
+- Specific reel-based colour-wheel/complementary-colour examples, reflection terminology, and shade-code terminology claims from the educational reels: load `colorist-reel-color-theory-education`.
 - Grey-focused educational claims, grey-correction concepts, and the reel's grey/undertone examples: load `colorist-reel-grey-correction-education`.
 - Brown/red colour-mixture claims and the arithmetic-average illustration that appears in that reel: load `colorist-reel-brown-red-education`. The arithmetic illustration is explanation of the reel's numbers only; it is not a route to salon shade averaging or formula math.
 - CMY model, three-primary neutral concepts, warm-neutral versus cool-grey distinctions, reciprocal red/green claims, or the staged correction/oxidative-toner reel claim: load `colorist-reel-cmy-neutralization-education`.
