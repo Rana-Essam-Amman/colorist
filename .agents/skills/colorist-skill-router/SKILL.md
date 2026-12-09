@@ -84,7 +84,9 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 33 | grey-coverage-rules | .agents/skills/grey-coverage-rules/SKILL.md | Route only after its PR is merged and file is present on main |
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
-| 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |\n| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |\n| 39 | salon-application-maintenance-education | .agents/skills/salon-application-maintenance-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
+| 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
+| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
+| 39 | salon-application-maintenance-education | .agents/skills/salon-application-maintenance-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
 
 The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
 - PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
@@ -160,7 +162,13 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
 - Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
 
-### 5.5 Salon application and maintenance educational overlay\n- Application-order, repigmentation/filler, and maintenance concepts: skill 39 — `salon-application-maintenance-education`.\n- Skill 39 records user-adopted concepts only. It cannot provide application order, developer selection, a timer, filler trigger, maintenance schedule, shampoo SKU, or client recommendation. Missing exact Elgon evidence remains UNKNOWN / BLOCKED.\n- The four synthetic journeys are displayed separately from the six legacy salon-skill entries. They are educational records only and cannot feed diagnosis decisions, application plans, formulas, work orders, reminders, export, or print.\n- Band correction / double-toning educational concepts: skill 38 — `band-correction-double-toning-education`; this remains isolated from formula math and execution.\n\n### 5.6 Platform and product engineering
+### 5.5 Salon application and maintenance educational overlay
+- Application-order, repigmentation/filler, and maintenance concepts: skill 39 — `salon-application-maintenance-education`.
+- Skill 39 records user-adopted concepts only. It cannot provide application order, developer selection, a timer, filler trigger, maintenance schedule, shampoo SKU, or client recommendation. Missing exact Elgon evidence remains UNKNOWN / BLOCKED.
+- The four synthetic journeys are displayed separately from the six legacy salon-skill entries. They are educational records only and cannot feed diagnosis decisions, application plans, formulas, work orders, reminders, export, or print.
+- Band correction / double-toning educational concepts: skill 38 — `band-correction-double-toning-education`; this remains isolated from formula math and execution.
+
+### 5.6 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
 - Architecture/platform decision: skill 5.
 - Backend, database, storage, jobs, backup: skill 6.
