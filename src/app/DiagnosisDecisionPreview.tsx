@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
-import { salonSkills } from "../domain/skills.js";
+import { salonSkills } from "../domain/skills.js";\nimport { SALON_EDUCATIONAL_JOURNEYS } from "../domain/scenarios/salon-educational-journeys.js";
 import ModaFormulaPreview from "./ModaFormulaPreview.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 
