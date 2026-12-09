@@ -61,6 +61,38 @@ export const salonSkills: readonly SalonSkill[] = [
     doNotUseWhen: "لا تعرضي خلطة أو تكملي إذا كانت خريطة Moda أو بيانات الخلفية أو تعليمات المنتج غير مكتملة، أو إذا ظهر حاجز أمان.",
     boundary: "مهارة تقييم وتنظيم فقط؛ لا تحدد غرامات أو Vol أو وقت معالجة أو عدد جلسات."
   },
+  {
+    id: "SKILL-007",
+    title: "رحلة تعليمية: دمج الشيب 60%",
+    whenToUse: "مرجع تعليمي لحالة شيب بنسبة 60%؛ النسبة مدخلة كقاعدة عمل معلّقة وليست عتبة تغطية أو وصفة.",
+    withModa: "ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION. موضوع التعلّم هو الفرق بين دمج الشيب وتغطيته بالكامل، مع إبقاء توزيع الشيب ونتيجة التغطية UNKNOWN إلى أن يتوفر دليل Elgon الدقيق.",
+    doNotUseWhen: "ممنوع تحويل 60% إلى نسبة خلط أو اختيار درجة/قاعدة طبيعية أو جرعات أو أوكسجين أو وقت. لا تُنشأ خطة خدمة أو وعد بنتيجة.",
+    boundary: "EDUCATIONAL ONLY — EXECUTION PROHIBITED. لا تدخل هذه الرحلة في محرك الحساب."
+  },
+  {
+    id: "SKILL-008",
+    title: "رحلة تعليمية: Root Melt بعد السحب",
+    whenToUse: "مرجع تعليمي لفهم مفهوم الانتقال البصري عند الجذور بعد خدمة تفتيح.",
+    withModa: "ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION. تُشرح الفكرة بصرياً فقط مع فصل منطقة الجذور عن الأطوال المفتحة؛ لا يتم اختيار منتج أو درجة أو ترتيب تطبيق.",
+    doNotUseWhen: "ممنوع تحديد عمق Chroma أو المطوّر أو النسبة أو مكان التطبيق أو التوقيت أو إنشاء أمر عمل. أي نقص في تعليمات Elgon يبقى UNKNOWN / BLOCKED.",
+    boundary: "EDUCATIONAL ONLY — EXECUTION PROHIBITED. راجع حدود مهارة Root Melt التعليمية القائمة دون ترقية أي قيمة للتنفيذ."
+  },
+  {
+    id: "SKILL-009",
+    title: "رحلة تعليمية: باند برتقالي",
+    whenToUse: "مرجع تعليمي لتشخيص شريط برتقالي ظاهر دون افتراض سبب اللون أو طريقة تصحيحه.",
+    withModa: "ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION. موضوع التعلّم هو وصف موضع الباند وعمقه وأصل الصبغة والمسامية والتاريخ الكيميائي كعناصر منفصلة.",
+    doNotUseWhen: "ممنوع اقتراح إعادة سحب أو تونر تصحيحي أو مصحح أو منتج أو مطوّر أو جرعة أو وقت. الحالة غير الموثقة UNKNOWN / BLOCKED.",
+    boundary: "EDUCATIONAL ONLY — EXECUTION PROHIBITED. لا توجد خطوات تطبيق أو تعليمات Elgon معتمدة."
+  },
+  {
+    id: "SKILL-010",
+    title: "رحلة تعليمية: تونر أبيض على أصفر",
+    whenToUse: "مرجع تعليمي لحالة خلفية صفراء مع هدف بصري أبيض، دون ضمان الوصول للنتيجة.",
+    withModa: "ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION. يركّز التعلّم على التمييز بين الخلفية الصفراء المشاهدة والهدف اللوني المطلوب وحالة الشعر.",
+    doNotUseWhen: "ممنوع اختيار كود تونر أو معادل لوني أو كمية أو مطوّر أو نسبة أو توقيت أو إنشاء عينة لون محاكية. التوافق والنتيجة UNKNOWN / BLOCKED.",
+    boundary: "EDUCATIONAL ONLY — EXECUTION PROHIBITED. لا تُستخدم هذه الرحلة لإنشاء تركيبة أو خطة تطبيق."
+  },
 ] as const;
 
 export function salonSkillsForDiagnosis(diagnosis: ClientDiagnosis): readonly SalonSkill[] {
