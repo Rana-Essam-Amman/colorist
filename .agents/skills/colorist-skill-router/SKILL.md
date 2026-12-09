@@ -49,9 +49,9 @@ The numbered map is an index, not proof that every skill is present or runnable.
 
 | No. | Skill name | Repository path | Availability rule |
 |---:|---|---|---|
-| 1 | elgon-color-science | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
-| 2 | elgon-formula-validation | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
-| 3 | colorist-engineering | SKILL.md path not present on current main | Identity/numbering adopted provisionally under AWR-015 from COLORIST-SYSTEM.md + founding conversations; do not invoke as a file-based skill until its SKILL.md is present on main |
+| 1 | elgon-color-science | .agents/skills/elgon-color-science/SKILL.md | Present on current main; load the complete file before use. Identity/numbering remains provisional under AWR-015 |
+| 2 | elgon-formula-validation | .agents/skills/elgon-formula-validation/SKILL.md | Present on current main; load the complete file before use. Identity/numbering remains provisional under AWR-015 |
+| 3 | colorist-engineering | .agents/skills/colorist-engineering/SKILL.md | Present on current main; load the complete file before use. Identity/numbering remains provisional under AWR-015 |
 | 4 | colorist-ui-design | .agents/skills/colorist-ui-design/SKILL.md | Load from current main |
 | 5 | colorist-platform-architecture | .agents/skills/colorist-platform-architecture/SKILL.md | Load from current main |
 | 6 | colorist-backend-platform | .agents/skills/colorist-backend-platform/SKILL.md | Load from current main |
@@ -85,6 +85,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 | 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
+| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; all values and sequences are non-executable and pending exact Elgon confirmation |
 
 ### Educational-only reel overlays (un-numbered)
 
@@ -97,16 +98,26 @@ These four files are separate educational overlays. They are intentionally **not
 | Brown/red colour-mixture claims and the reel's arithmetic-average illustration | colorist-reel-brown-red-education | .agents/skills/colorist-reel-brown-red-education/SKILL.md | Load only when present on current main; read the complete file before use |
 | CMY neutralisation, three-primary concepts, warm-neutral versus cool-grey distinctions, reciprocal red/green claims, and the staged correction/toner claim | colorist-reel-cmy-neutralization-education | .agents/skills/colorist-reel-cmy-neutralization-education/SKILL.md | Load only when present on current main; read the complete file before use |
 
-These overlays are documentation/education routes only. Their presence in this table does not make them numbered skills 38–41, executable rules, manufacturer sources, or approved technical knowledge.
+These four reel overlays are documentation/education routes only and remain unnumbered. Their presence does not make them executable rules, manufacturer sources, or approved technical knowledge.
+
+### Additional available skills (un-numbered)
+
+| Intent | Skill name | Repository path | Availability rule |
+|---|---|---|---|
+| Educational explanation of application order, filler/repigmentation concepts, maintenance intervals, and the four learning journeys | colorist-application-maintenance-education | .agents/skills/colorist-application-maintenance-education/SKILL.md | Educational-only; `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`; no recommendations, reminders, formulas, or execution |
+| Investigate and safely reproduce a reported platform or chemical-intelligence defect | colorist-bug-investigation | .agents/skills/colorist-bug-investigation/SKILL.md | Load for defect investigations; synthetic data only; chemical-intelligence changes remain UNKNOWN/BLOCKED without required evidence and review |
+| Inspect or implement runtime formula-trace integrity and AWR-linked trace contracts | colorist-formula-trace | .agents/skills/colorist-formula-trace/SKILL.md | Trace-integrity governance only; does not approve formulas or execution and preserves protected AWR calculations and the false execution gate |
+
+Resolve each path against the exact current main tree and read the complete file before use. These entries do not add numbered skills or authorize chemical execution.
 
 The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
 - PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
 - PR #2 (merged 2026-11-28): deterministic domain core and initial tests; added integer-milligram formula arithmetic, rule provenance, safety decision logic, tests, and the original CI workflow. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/2
 - PR #3 (merged 2026-11-28): Elgon Italy catalog foundation; added the catalog manifest, import protocol, chart audit, and JSON Schema. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/3
 
-The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping is an ADOPTED_WORKING_RULE, not proof that the final authoritative 1–36 list has been recovered; it remains revisable if that list is found.
+The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping remains an ADOPTED_WORKING_RULE; it is not proof that the final authoritative 1–36 list has been recovered.
 
-Recursive inspection of current main found no SKILL.md files at the corresponding skill paths. Therefore the identities/numbers are known provisionally, but file availability and callable implementation remain NOT_PRESENT_ON_MAIN. Do not invent paths, claim these skills are installed, or invoke them as file-based skills until their exact SKILL.md files exist on main. Keep the AWR-015 qualification visible. The final authoritative 1–36 list remains pending; its absence does not erase the adopted provisional mapping.
+The exact SKILL.md files for skills 1–3 are now present on current main at the paths recorded in the numbered registry. Their file availability is confirmed; their historical numbering remains provisional under AWR-015. Load the complete current-main file before invoking each one. The final authoritative 1–36 list remains pending; do not infer or renumber other skills from this correction.
 
 Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
 
@@ -214,6 +225,15 @@ These overlays are educational descriptions of third-party reel claims, not scie
 - External integrations: skill 25.
 - Skill 19 is the existing formula-engine governance skill; do not confuse it with skill 31, which is the bounded arithmetic engine. A formula request must still follow the chemical dependency chain above.
 
+### 5.7 Additional registered skill routing
+
+- Band-correction, C-Base/double-toning, and toner-weighting explanations: load skill 38, `band-correction-double-toning-education`, for education only. Do not route it to formula math, product selection, application instructions, or execution.
+- Application-order, filler/repigmentation, maintenance-interval, or its educational-journey questions: load `colorist-application-maintenance-education` for read-only education only. Do not create recommendations, reminders, timers, formulas, or work orders from its working claims.
+- A reported platform or chemical-intelligence defect: load `colorist-bug-investigation`; classify the defect before proposing a fix, use synthetic data only, and block unsupported chemical-intelligence changes.
+- A request to inspect or implement trace integrity, AWR-linked trace serialization, or trace CI evidence: load `colorist-formula-trace`. This skill governs trace integrity only; it does not authorize formula generation, change protected AWR calculations, or enable execution.
+
+Resolve each selected file from current main and read it completely before acting. These routes do not change the chemical dependency order or any execution gate.
+
 ## 6. Route result contract
 
 Before execution, create an internal route record with:
@@ -281,9 +301,12 @@ For future executable router implementation, test:
 - multi-skill formula routing respects the dependency order;
 - safety concern routes to skill 34 before formula or arithmetic;
 - skill 31 cannot run before the formula prerequisites pass;
-- skills 1–3 retain the AWR-015 provisional identities, while missing SKILL.md files return SKILL_NOT_FOUND / BLOCKED without invented paths;
+- skills 1–3 retain their AWR-015 provisional identities and resolve to the exact current-main SKILL.md paths in the registry; if any file later disappears from main, return SKILL_NOT_FOUND / BLOCKED rather than inventing a path;
 - skills 27–35 on unmerged branches return PR_NOT_MERGED and are not represented as available on main;
 - each of the four un-numbered reel overlays is selected for its stated educational intent in Arabic and English;
+- the four additional registered skills (38 and the three un-numbered entries) resolve to their exact current-main paths and preserve their documented non-execution boundaries;
+- Skill 38 is selected only for educational band-correction, C-Base/double-toning, or toner-weighting explanations and never for formula or application instructions;
+- the application/maintenance education overlay, bug-investigation workflow, and formula-trace governance skill are routed only for their documented intents and remain isolated from unsupported chemical execution;
 - overlapping colour terms are disambiguated by requested outcome and topic, not by a single keyword;
 - a request to compare two reel topics loads only those two relevant overlays;
 - a practical formula/correction request never stops at an educational overlay and still requires the complete chemical dependency chain;
