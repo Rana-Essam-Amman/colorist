@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis.js";
-import { salonSkills } from "../domain/skills.js";\nimport { SALON_EDUCATIONAL_JOURNEYS } from "../domain/scenarios/salon-educational-journeys.js";
+import { salonSkills } from "../domain/skills.js";
+import { SALON_EDUCATIONAL_JOURNEYS } from "../domain/scenarios/salon-educational-journeys.js";
 import ModaFormulaPreview from "./ModaFormulaPreview.js";
 import type { DiagnosisPreviewResponse } from "../lib/api/diagnosis-preview-contract.js";
 
@@ -74,6 +75,18 @@ export default function DiagnosisDecisionPreview({
           <p><strong>مع Moda:</strong> {skill.withModa}</p>
           <p><strong>متى يُمنع استخدامها:</strong> {skill.doNotUseWhen}</p>
           <small>{skill.boundary}</small>
+        </li>)}
+      </ul>
+    </section>
+    <section className="salon-educational-journeys" aria-label="رحلات تعليمية جديدة">
+      <h3>رحلات تعليمية جديدة — غير قابلة للتنفيذ</h3>
+      <ul>
+        {SALON_EDUCATIONAL_JOURNEYS.map((journey) => <li key={journey.id}>
+          <strong>{journey.id} · {journey.title}</strong>
+          <p><strong>الهدف التعليمي:</strong> {journey.clientGoal}</p>
+          <p><strong>محور التشخيص:</strong> {journey.diagnosisFocus.join("، ")}</p>
+          <p>{journey.educationalBoundary}</p>
+          <small>ADOPTED_WORKING_RULE — بانتظار تأكيد Elgon · تعليمي فقط · التنفيذ والحساب محظوران.</small>
         </li>)}
       </ul>
     </section>
