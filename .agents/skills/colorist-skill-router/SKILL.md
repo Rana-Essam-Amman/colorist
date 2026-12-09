@@ -202,15 +202,6 @@ These overlays are educational descriptions of third-party reel claims, not scie
 - Preserve the closed catalog only: Elgon Moda & Styling; Elgon Oxi-Cream 10/20/30/40 Vol; `BLEACH_GREEN_STRONG`, `BLEACH_PURPLE_ANTI_YELLOW`, and `BLEACH_GREEN_CLAY`. This list does not establish compatibility with any reel claim. Do not add 60 Vol or another brand/product line.
 - Keep `approved_for_formula_execution = false`. These overlays cannot change that gate.
 
-### 5.7 Additional registered skill routing
-
-- Band-correction, C-Base/double-toning, and toner-weighting explanations: load skill 38, `band-correction-double-toning-education`, for education only. Do not route it to formula math, product selection, application instructions, or execution.
-- Application-order, filler/repigmentation, maintenance-interval, or its educational-journey questions: load `colorist-application-maintenance-education` for read-only education only. Do not create recommendations, reminders, timers, formulas, or work orders from its working claims.
-- A reported platform or chemical-intelligence defect: load `colorist-bug-investigation`; classify the defect before proposing a fix, use synthetic data only, and block unsupported chemical-intelligence changes.
-- A request to inspect or implement trace integrity, AWR-linked trace serialization, or trace CI evidence: load `colorist-formula-trace`. This skill governs trace integrity only; it does not authorize formula generation, change protected AWR calculations, or enable execution.
-
-Resolve each selected file from current main and read it completely before acting. These routes do not change the chemical dependency order or any execution gate.
-
 ### 5.6 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
 - Architecture/platform decision: skill 5.
@@ -233,6 +224,15 @@ Resolve each selected file from current main and read it completely before actin
 - Notifications: skill 24.
 - External integrations: skill 25.
 - Skill 19 is the existing formula-engine governance skill; do not confuse it with skill 31, which is the bounded arithmetic engine. A formula request must still follow the chemical dependency chain above.
+
+### 5.7 Additional registered skill routing
+
+- Band-correction, C-Base/double-toning, and toner-weighting explanations: load skill 38, `band-correction-double-toning-education`, for education only. Do not route it to formula math, product selection, application instructions, or execution.
+- Application-order, filler/repigmentation, maintenance-interval, or its educational-journey questions: load `colorist-application-maintenance-education` for read-only education only. Do not create recommendations, reminders, timers, formulas, or work orders from its working claims.
+- A reported platform or chemical-intelligence defect: load `colorist-bug-investigation`; classify the defect before proposing a fix, use synthetic data only, and block unsupported chemical-intelligence changes.
+- A request to inspect or implement trace integrity, AWR-linked trace serialization, or trace CI evidence: load `colorist-formula-trace`. This skill governs trace integrity only; it does not authorize formula generation, change protected AWR calculations, or enable execution.
+
+Resolve each selected file from current main and read it completely before acting. These routes do not change the chemical dependency order or any execution gate.
 
 ## 6. Route result contract
 
