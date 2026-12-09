@@ -1,12 +1,12 @@
 ---
 name: colorist-skill-router
-description: Route natural-language Arabic or English Colorist requests to the smallest correct skill set from the numbered 1–35 skill map, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
+description: Route natural-language Arabic or English Colorist requests to the smallest correct set of available numbered skills and educational-only overlays, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
 ---
 
 # Colorist Skill Router
 
 **Skill status:** REVIEW_REQUIRED  
-**Scope:** Skill 36 — natural-language intent routing across skills 1–35.  
+**Scope:** Skill 36 — natural-language intent routing across the available numbered skill map and approved un-numbered educational overlays.  
 **Execution status:** Routing and orchestration only. The router is not a source of product, chemical, medical, or engineering facts and cannot override any selected skill's gates.
 
 ## 1. Mission
@@ -86,6 +86,19 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 | 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
 
+### Educational-only reel overlays (un-numbered)
+
+These four files are separate educational overlays. They are intentionally **not assigned new skill numbers** and do not alter the historical numbered registry.
+
+| Educational intent | Skill name | Repository path | Availability rule |
+|---|---|---|---|
+| Colour wheel, complementary hues, general colour-theory explanations and reel terminology | colorist-reel-color-theory-education | .agents/skills/colorist-reel-color-theory-education/SKILL.md | Load only when present on current main; read the complete file before use |
+| Grey-related reel claims, grey correction concepts and visual balancing examples | colorist-reel-grey-correction-education | .agents/skills/colorist-reel-grey-correction-education/SKILL.md | Load only when present on current main; read the complete file before use |
+| Brown/red colour-mixture claims and the reel's arithmetic-average illustration | colorist-reel-brown-red-education | .agents/skills/colorist-reel-brown-red-education/SKILL.md | Load only when present on current main; read the complete file before use |
+| CMY neutralisation, three-primary concepts, warm-neutral versus cool-grey distinctions, reciprocal red/green claims, and the staged correction/toner claim | colorist-reel-cmy-neutralization-education | .agents/skills/colorist-reel-cmy-neutralization-education/SKILL.md | Load only when present on current main; read the complete file before use |
+
+These overlays are documentation/education routes only. Their presence in this table does not make them numbered skills 38–41, executable rules, manufacturer sources, or approved technical knowledge.
+
 The repository's first three historical foundation PRs are known and merged, but they are **not agent skills** and contain no `SKILL.md` files:
 - PR #1 (merged 2026-11-28): engineering/product/Elgon safety foundation; added `docs/ARCHITECTURE.md`, `docs/ELGON_ACCEPTANCE.md`, `docs/PRODUCT_VISION.md`, `docs/SAFETY_POLICY.md`, and `docs/SOURCES.md`. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/1
 - PR #2 (merged 2026-11-28): deterministic domain core and initial tests; added integer-milligram formula arithmetic, rule provenance, safety decision logic, tests, and the original CI workflow. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/2
@@ -145,12 +158,12 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 ### 5.3 Product and source requests
 - Elgon product list, shade identity, product number, family, source catalogue: skill 26.
 - Verify a chemical or technical claim: skill 27.
-- Ask about the colour wheel, complementary hues, warm/cool, neutralisation concepts: skill 28.
+- Ask about general colour-science fundamentals that are not specifically asking what a supplied reel claims: skill 28. For the specific reel-based colour-wheel/complementary-hue examples, use the educational overlay in section 5.5.
 - Ask to diagnose hair, natural level, porosity, grey distribution, or history: skill 29.
 - Ask what pigment is exposed at a given lift level: skill 30; if no exact mapping is verified, return UNKNOWN / BLOCKED.
 - Ask for a numeric mixture calculation: skill 31 only after approved inputs exist.
 - Ask which developer/oxidant to use: skill 32.
-- Ask about grey coverage, Natural/N fractions, or pre-pigmentation: skill 33.
+- Ask about general grey-coverage rules, Natural/N fractions, or pre-pigmentation outside the third-party reel claims: skill 33. For the specific grey-correction reel claims, use the educational overlay in section 5.5.
 - Ask if a mixture or service is safe: skill 34 first.
 - Ask whether a proposed result is proven on a strand: skill 35.
 
@@ -160,7 +173,25 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
 - Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
 
-### 5.4 Platform and product engineering
+### 5.5 Reel education routing — explanation only
+
+Classify by the user's requested explanation, not by a colour word in isolation:
+- Specific reel-based colour-wheel/complementary-colour examples, reflection terminology, and shade-code terminology claims from the educational reels: load `colorist-reel-color-theory-education`.
+- Grey-focused educational claims, grey-correction concepts, and the reel's grey/undertone examples: load `colorist-reel-grey-correction-education`.
+- Brown/red colour-mixture claims and the arithmetic-average illustration that appears in that reel: load `colorist-reel-brown-red-education`. The arithmetic illustration is explanation of the reel's numbers only; it is not a route to salon shade averaging or formula math.
+- CMY model, three-primary neutral concepts, warm-neutral versus cool-grey distinctions, reciprocal red/green claims, or the staged correction/oxidative-toner reel claim: load `colorist-reel-cmy-neutralization-education`.
+- For a request explicitly comparing two of these topics, load only the relevant two overlays. Do not load all four by default. If a single concept is shared, select the overlay whose stated scope best matches the user's question and use a second overlay only when the user asks for the comparison.
+
+These overlays are educational descriptions of third-party reel claims, not scientific proof or Elgon manufacturer instructions. Preserve each file's `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION` status. Use "يعادل بصرياً" or "يخفف الانعكاس"; do not say "يلغي الصبغة".
+
+**Hard boundary for every reel overlay:**
+- Never use its claims, examples, codes, numbers, arithmetic, or terminology as inputs to V2, formula-math-engine, developer/oxidant logic, diagnosis, product selection, formula traces, work orders, export, or print.
+- Never convert an educational example into a dose, ratio, quantity, developer choice, processing time, application sequence, or recommendation for a client.
+- If the user asks what to apply, mix, calculate, recommend, or execute on hair, leave the educational route and follow the full applicable chemical safety/diagnosis/product/source-verification/formula/lab dependency chain. Missing evidence or required skills means UNKNOWN / BLOCKED; the educational overlay cannot satisfy a missing dependency or approve execution.
+- Preserve the closed catalog only: Elgon Moda & Styling; Elgon Oxi-Cream 10/20/30/40 Vol; `BLEACH_GREEN_STRONG`, `BLEACH_PURPLE_ANTI_YELLOW`, and `BLEACH_GREEN_CLAY`. This list does not establish compatibility with any reel claim. Do not add 60 Vol or another brand/product line.
+- Keep `approved_for_formula_execution = false`. These overlays cannot change that gate.
+
+### 5.6 Platform and product engineering
 - UI screen/component/interaction: skill 4, with skill 15 when shared design tokens/system are affected.
 - Architecture/platform decision: skill 5.
 - Backend, database, storage, jobs, backup: skill 6.
@@ -252,13 +283,17 @@ For future executable router implementation, test:
 - skill 31 cannot run before the formula prerequisites pass;
 - skills 1–3 retain the AWR-015 provisional identities, while missing SKILL.md files return SKILL_NOT_FOUND / BLOCKED without invented paths;
 - skills 27–35 on unmerged branches return PR_NOT_MERGED and are not represented as available on main;
+- each of the four un-numbered reel overlays is selected for its stated educational intent in Arabic and English;
+- overlapping colour terms are disambiguated by requested outcome and topic, not by a single keyword;
+- a request to compare two reel topics loads only those two relevant overlays;
+- a practical formula/correction request never stops at an educational overlay and still requires the complete chemical dependency chain;
 - a PR merge or new main SHA triggers fresh skill availability resolution;
 - ambiguous requests ask one focused clarification;
 - missing chemical data disables formula action but leaves unrelated workflows available;
 - no route result can authorize deployment, migration, payment, external message, data deletion, or chemical execution;
 - all outputs preserve the exact Arabic safety/unavailable messages.
 
-This documentation-only PR does not implement a runtime router or execute these tests. Runtime integration, natural-language evaluation, and end-to-end routing remain NOT_TESTED.
+This documentation-only PR does not implement a runtime router or execute these routing tests. Runtime integration, natural-language evaluation, and end-to-end routing remain NOT_TESTED.
 
 ## 10. Repository authorities
 
