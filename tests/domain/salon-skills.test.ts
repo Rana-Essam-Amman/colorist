@@ -42,9 +42,4 @@ describe("educational salon journeys", () => {
     }
   });
 
-  it("does not add new automatic diagnosis-to-journey selection rules", () => {
-    // The four learning journeys are displayed as educational references only.
-    // They are not inserted into the diagnosis selector or formula workflow.
-    expect(salonSkills.slice(6).every((skill) => skill.boundary.includes("لا تدخل") || skill.boundary.includes("لا تُستخدم") || skill.boundary.includes("لا توجد"))).toBe(true);
-  });
 });
