@@ -6,7 +6,7 @@ description: Educational-only reference for band correction, C-Base double tonin
 # Band Correction, C-Base Double Toning & Toner Weighting
 
 **Skill status:** REVIEW_REQUIRED  
-**Scope:** Educational overlay for salon colour-learning concepts.  
+**Scope:** Skill 38 — educational overlay for salon colour-learning concepts.  
 **Authority:** ADOPTED_WORKING_RULE AWR-156 only; user-supplied working concepts pending exact Elgon confirmation.  
 **Execution status:** EDUCATION ONLY — all listed values and sequences are non-executable.
 
