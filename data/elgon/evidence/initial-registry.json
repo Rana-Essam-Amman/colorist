@@ -5493,6 +5493,122 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This records a dated storefront observation only. The first page exposes 16 cards while the page displays 22 products and provides pagination; the remaining entries were not completely enumerated. One card's rendered title is MODA&STYLING while its image alt text and description identify a 10-minute coloring product; do not normalize this display mismatch into a verified product identity. This snapshot does not prove a complete global or Jordan-market technical inventory."
+    },
+    {
+      "claimId": "CLM-MODA-DOUBLE-ZERO-INTENSE-NATURALS",
+      "topic": "shade_family_identity",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official Elgon-linked Moda&Styling chart lists 5/00, 6/00, 7/00, 8/00, 9/00 and 10/00 under the Intense Naturals family.",
+      "reportedValue": {
+        "family": "Intense Naturals",
+        "shadeNotation": "/00",
+        "shadeCodes": [
+          "5/00",
+          "6/00",
+          "7/00",
+          "8/00",
+          "9/00",
+          "10/00"
+        ]
+      },
+      "unit": "shade-family identity",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [
+          "5/00",
+          "6/00",
+          "7/00",
+          "8/00",
+          "9/00",
+          "10/00"
+        ],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+          "page": 2,
+          "section": "Intense Naturals",
+          "locatorDescription": "Printed swatch labels 5/00, 6/00 and 7/00 directly beneath the Intense Naturals heading.",
+          "row": "Intense Naturals",
+          "column": "shade code"
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+          "page": 3,
+          "section": "Intense Naturals",
+          "locatorDescription": "Printed swatch labels 8/00, 9/00 and 10/00 directly beneath the Intense Naturals heading.",
+          "row": "Intense Naturals",
+          "column": "shade code"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Shade-family identity only. The White Hair Grid uses a separate Natural Base column and does not explicitly map that column to the /00 family. This claim does not establish a /00 grey-coverage formula, Natural/N weighting, guaranteed 100% coverage for 7/00, or any application rule."
+    },
+    {
+      "claimId": "CLM-MODA-0-0-CORRECTOR-IDENTITY",
+      "topic": "shade_family_identity",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official linked Moda&Styling chart prints the literal code 0/0 separately in the Correctors section; it is not one of the /00 Intense Naturals shade codes.",
+      "reportedValue": {
+        "code": "0/0",
+        "family": "Correctors",
+        "distinctFromDoubleNaturalShadeNotation": true
+      },
+      "unit": "catalog identity",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "Moda&Styling",
+        "market": null,
+        "shadeOrProductCodes": [
+          "0/0"
+        ],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-MODA-MULTILINGUAL-LOW-PDF",
+          "page": 10,
+          "section": "Correctors",
+          "locatorDescription": "The chart places the literal 0/0 label in the Correctors section, separately from the /00 Intense Naturals swatches.",
+          "row": "Correctors",
+          "column": "code"
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "Literal code distinction only. No technical use, dose, compatibility, or grey-coverage role is asserted."
     }
   ],
   "conflicts": [
@@ -5528,12 +5644,14 @@
     },
     {
       "conflictId": "CNF-MODA-GREY-BASE-001",
-      "topic": "The English Moda&Styling product page states that 100% grey coverage can be achieved without adding base color, while the supplied chart separately specifies natural-base fractions for the 40–70% and 70–100% white-hair bands. The page does not define conditions or scope sufficient to determine whether these statements are directly comparable.",
+      "topic": "The English Moda&Styling product page states that 100% grey coverage can be achieved without adding base color, while official charts show different grey-coverage bands. The linked chart lists /00 shades under Intense Naturals but does not map them to the White Hair Grid's Natural Base column; it lists 0/0 separately under Correctors. Conditions, market and revision do not resolve the relationship.",
       "claimIds": [
         "CLM-MODA-EN-GREY-COVERAGE-WITHOUT-BASE",
         "CLM-MODA-GREY-40-70",
         "CLM-MODA-GREY-70-100",
-        "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE"
+        "CLM-MODA-SALES-TOOLS-GREY-COVERAGE-GUIDE",
+        "CLM-MODA-DOUBLE-ZERO-INTENSE-NATURALS",
+        "CLM-MODA-0-0-CORRECTOR-IDENTITY"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
