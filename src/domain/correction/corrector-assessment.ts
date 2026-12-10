@@ -1,4 +1,4 @@
-import correctorPercentagePolicy from "../../../data/elgon/policies/moda-styling-corrector-percentage-policy.json";
+import { guardCorrectorShare, hasVerifiedMapping, isValidDepth } from "./corrector-assessment-guards.js";
 
 export const OBSERVED_REFLECTS = ["red", "orange", "yellow", "green", "blue", "violet", "neutral", "mixed", "unclear"] as const;
 export type ObservedReflect = (typeof OBSERVED_REFLECTS)[number];
@@ -58,66 +58,13 @@ export interface CorrectorAssessment {
   readonly formulaGenerationAllowed: false;
 }
 
-const isCalendarDate = (value: string): boolean => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-};
-
-const isValidDepth = (value: number | null): value is number =>
-  value !== null && Number.isInteger(value) && value >= 1 && value <= 12;
-
-const hasVerifiedMapping = (
-  mapping: CorrectorMappingEvidence,
-  market: CorrectorReviewMarket
-): boolean =>
-  mapping.productCode.trim().length > 0 &&
-  mapping.productDisplayName.trim().length > 0 &&
-  mapping.sourceDocument.trim().length > 0 &&
-  mapping.sourceUrl.startsWith("https://") &&
-  mapping.sourceRevision.trim().length > 0 &&
-  mapping.sourceLocator.trim().length > 0 &&
-  isCalendarDate(mapping.accessedOn) &&
-  mapping.sourceMarket === "IT" &&
-  mapping.productLineId === "moda-styling-125ml" &&
-  mapping.reviewer.trim().length > 0 &&
-  isCalendarDate(mapping.reviewedAt) &&
-  mapping.approvedMarkets.includes(market);
-
-const blockedCorrectorShare = (
-  input: CorrectorAssessmentInput,
-  status: "blocked_invalid_corrector_share" | "rejected_corrector_share_over_limit",
-  reason: string
-): CorrectorAssessment => ({
-  zone: input.zone,
-  status,
-  candidateProductCodes: [],
-  reasons: [reason],
-  formulaGenerationAllowed: false
-});
-
 /**
  * Screens evidence for a possible correction review.
  * It does not calculate product quantities, formula percentages, developer or timing.
  */
 export const assessCorrectorEvidence = (input: CorrectorAssessmentInput): CorrectorAssessment => {
-  const requestedShare = input.requestedCorrectorPercent;
-  if (requestedShare !== undefined) {
-    if (!Number.isFinite(requestedShare) || requestedShare < 0 || requestedShare > 100) {
-      return blockedCorrectorShare(
-        input,
-        "blocked_invalid_corrector_share",
-        "BLOCKED: نسبة المصحح المطلوبة غير صالحة."
-      );
-    }
-    if (requestedShare > correctorPercentagePolicy.approvedMaximumPercent) {
-      return blockedCorrectorShare(
-        input,
-        "rejected_corrector_share_over_limit",
-        "REJECTED: طلب المصحح يتجاوز الحد المعتمد 25% من إجمالي الخليط."
-      );
-    }
-  }
+  const shareBlock = guardCorrectorShare(input);
+  if (shareBlock) return shareBlock;
 
   const observation = input.unwantedReflect;
 
