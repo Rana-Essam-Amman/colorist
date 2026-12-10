@@ -1,0 +1,29 @@
+{
+  "policyId": "MODA-STYLING-CORRECTOR-LIMIT-OWNER-APPROVED",
+  "productLine": "Moda&Styling",
+  "approvedMaximumPercent": 25,
+  "percentageBasis": "TOTAL_MIXTURE",
+  "manufacturerEvidence": {
+    "publisher": "Elgon / Pidielle",
+    "title": "Moda&Styling Sales Tools — English",
+    "url": "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf",
+    "locator": "Page 7, Correctors, Quantity: up to 1/4 of the Moda&Styling color mixture.",
+    "sourceStatus": "SOURCE_VERIFIED"
+  },
+  "ownerDecision": "The project owner adopts 25% of the total mixture as a hard rejection ceiling. This is a validation boundary only; it does not calculate or recommend a corrector amount.",
+  "conflictingClaim": {
+    "reportedPercent": 50,
+    "origin": "Elgon UK video claim, as reported by the project owner",
+    "status": "BLOCKED",
+    "reason": "Conflicts with the official English guide ceiling; it must not authorize a 50% request."
+  },
+  "doubleZeroClassification": {
+    "slash00": "Intense Naturals",
+    "zeroSlashZero": "Correctors",
+    "slash00GreyCoverageRole": "NOT_ESTABLISHED",
+    "naturalBaseColumnMapping": "BLOCKED",
+    "conflictId": "CNF-MODA-GREY-BASE-001",
+    "conflictStatus": "unresolved"
+  },
+  "approved_for_formula_execution": false
+}
