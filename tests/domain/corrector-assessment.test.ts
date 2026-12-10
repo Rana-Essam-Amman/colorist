@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assessCorrectorEvidence, type CorrectorAssessmentInput, type CorrectorMappingEvidence } from "../../src/domain/correction/corrector-assessment.js";
+import correctorPolicy from "../../data/elgon/policies/moda-styling-corrector-percentage-policy.json";
 
 const base = (): CorrectorAssessmentInput => ({
   zone: "midLengths",
@@ -87,8 +88,15 @@ describe("evidence-gated corrector assessment", () => {
       .toBe("rejected_corrector_share_over_limit");
     expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 50 }).status)
       .toBe("rejected_corrector_share_over_limit");
-    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 25 }).status)
-      .toBe("blocked_no_verified_product_mapping");
+    expect(assessCorrectorEvidence({ ...base(), mappingEvidence: [approvedMapping()], requestedCorrectorPercent: 25 }).status)
+      .toBe("professional_review_required");
+    expect(correctorPolicy.conflictingClaim).toMatchObject({ reportedPercent: 50, status: "BLOCKED" });
+    expect(correctorPolicy.doubleZeroClassification).toMatchObject({
+      slash00GreyCoverageRole: "NOT_ESTABLISHED",
+      naturalBaseColumnMapping: "BLOCKED",
+      conflictId: "CNF-MODA-GREY-BASE-001",
+      conflictStatus: "unresolved"
+    });
   });
 
   it("blocks invalid corrector share values and never enables formula generation", () => {
