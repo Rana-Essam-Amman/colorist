@@ -6,7 +6,8 @@ This module captures salon-professional diagnosis inputs before any formula engi
 ## Required diagnosis
 - Service type, current and target catalog swatch IDs.
 - Hair length and density.
-- Separate roots, mid-lengths and ends profiles: natural/artificial level, shade code, grey percentage, porosity, condition/elasticity, resistant/coarse status, and observed underlying pigment family/intensity.
+- Separate roots, mid-lengths and ends profiles: natural/artificial level, shade code, grey coverage band (`0-40`, `41-70`, or `71-100`) or a legacy exact percentage, porosity, condition/elasticity, resistant/coarse status, and observed underlying pigment family/intensity.
+- Grey coverage bands are diagnostic descriptors only. They do not infer Natural/N weight, coverage performance, formula fractions, developer, timing, or any application instruction. A band-only diagnosis cannot satisfy formula-calculation prerequisites.
 - Dated chemical history and an explicit completeness declaration.
 - Scalp assessment, strand-test result, and standardized neutral-lighting confirmation.
 - A separate Allergy Alert Test record; it is not interchangeable with the strand test.
