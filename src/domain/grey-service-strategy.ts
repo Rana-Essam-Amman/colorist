@@ -1,3 +1,5 @@
+import { descriptiveNaturalBalance, doubleZeroEvidenceNote } from "./grey-coverage-description.js";
+
 export type GreyServiceStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
 export type GreyZone = "roots" | "midLengths" | "ends";
 
@@ -42,15 +44,6 @@ const blocked = (
   status, strategy, band: null, title, details, provenance: null,
   approved_for_formula_execution: false
 });
-
-const descriptiveNaturalBalance = (band: "0-40" | "41-70" | "71-100"): string => {
-  if (band === "0-40") return "الطبيعي جزء صغير مع الانعكاس المطلوب.";
-  if (band === "41-70") return "الطبيعي جزء متوسط مع الانعكاس المطلوب.";
-  return "الطبيعي غالب مع الانعكاس المطلوب.";
-};
-
-const doubleZeroEvidenceNote =
-  "/00 مصنف في كتالوج Elgon ضمن Intense Naturals، و0/0 ضمن Correctors. هذا تصنيف وصفي فقط؛ لا يثبت دور /00 كـ Natural Base أو وزن تغطية. التعارض CNF-MODA-GREY-BASE-001 ما زال unresolved.";
 
 export function resolveGreyStrategy(
   strategy: GreyServiceStrategy | null,
