@@ -121,6 +121,32 @@ The exact SKILL.md files for skills 1–3 are now present on current main at the
 
 Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
 
+---
+name: colorist-skill-router
+description: Route natural-language Arabic or English Colorist requests to the smallest correct set of available numbered skills and educational-only overlays, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
+---
+
+# Colorist Skill Router
+
+**Skill status:** REVIEW_REQUIRED  
+**Scope:** Skill 36 — natural-language intent routing across the available numbered skill map and approved un-numbered educational overlays.  
+**Execution status:** Routing and orchestration only. The router is not a source of product, chemical, medical, or engineering facts and cannot override any selected skill's gates.
+
+## Additional un-numbered educational overlay
+
+| Intent | Skill name | Repository path | Availability rule |
+|---|---|---|---|
+| Educational discussion of the seven user-supplied reel claims about grey blending, shade-number averaging, warm-reflection examples, -00 notation, level-based visual balancing, and dimensional mixtures | colorist-mixing-development-education | .agents/skills/colorist-mixing-development-education/SKILL.md | Educational-only; every claim remains `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`; execution and calculation are prohibited |
+
+### Mixing-development education routing
+
+- For a request to explain or review the seven specific reel claims recorded in `colorist-mixing-development-education`, load that exact file from current `main` and use it as an educational-only overlay.
+- Do not load it for general formula calculation, product selection, grey diagnosis, developer selection, or practical application.
+- Never use its codes, arithmetic, percentages, ratios, Vol references, or example timing as inputs to V2, `formula-math-engine`, developer/oxidant logic, grey-coverage logic, diagnosis, product selection, Formula Trace, work orders, export, or print.
+- If the user asks what to mix or apply to a client, leave the educational route and follow the full applicable chemical dependency chain. Missing evidence or approval returns `UNKNOWN / BLOCKED`; this overlay cannot satisfy a chemical prerequisite.
+- Preserve the closed catalog only: Elgon Moda & Styling; Elgon Oxi-Cream 10/20/30/40 Vol; `BLEACH_GREEN_STRONG`, `BLEACH_PURPLE_ANTI_YELLOW`, and `BLEACH_GREEN_CLAY`. No 60 Vol and no other brand/product line.
+- Keep `approved_for_formula_execution = false`.
+
 ## 4. Intent classification
 
 Classify every request using these dimensions:
