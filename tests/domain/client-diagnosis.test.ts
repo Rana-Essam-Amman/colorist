@@ -41,6 +41,31 @@ describe("client diagnosis assessment", () => {
     ]));
   });
 
+  it("accepts a diagnostic grey band without requiring an exact percentage", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.roots.greyPercent = null;
+    diagnosis.zones.roots.greyCoverageBand = "0-40";
+    const result = assessDiagnosis(diagnosis);
+    expect(result.issues.some((issue) =>
+      issue.code === "grey_percent_missing" && issue.field === "zones.roots.greyCoverageBand"
+    )).toBe(false);
+    expect(result.formulaExecutionAllowed).toBe(false);
+  });
+
+  it("rejects invalid or contradictory grey coverage bands", () => {
+    const diagnosis = completeDiagnosis();
+    diagnosis.zones.roots.greyPercent = 41;
+    diagnosis.zones.roots.greyCoverageBand = "0-40";
+    const mismatch = assessDiagnosis(diagnosis);
+    expect(mismatch.issues.some((issue) => issue.code === "grey_band_percent_mismatch")).toBe(true);
+
+    diagnosis.zones.roots.greyPercent = null;
+    Reflect.set(diagnosis.zones.roots, "greyCoverageBand", "40-70");
+    const invalid = assessDiagnosis(diagnosis);
+    expect(invalid.issues.some((issue) => issue.code === "grey_band_invalid")).toBe(true);
+    expect(invalid.formulaExecutionAllowed).toBe(false);
+  });
+
   it("blocks unclear or missing underlying pigment observations by hair zone", () => {
     const diagnosis = completeDiagnosis();
     diagnosis.zones.roots.pigmentObservation = { dominantFamily: "unclear", intensity: "moderate" };
