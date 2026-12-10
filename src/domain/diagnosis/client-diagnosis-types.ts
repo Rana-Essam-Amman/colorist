@@ -29,6 +29,8 @@ export type Porosity = "low" | "medium" | "high" | "unknown";
 export type HairCondition = "healthy" | "dry" | "porous" | "damaged" | "elasticityConcern" | "unknown";
 export type Density = "light" | "medium" | "dense";
 export type Length = "short" | "medium" | "long";
+export const GREY_COVERAGE_BANDS = ["0-40", "41-70", "71-100"] as const;
+export type GreyCoverageBand = (typeof GREY_COVERAGE_BANDS)[number];
 export type ChemicalTreatment =
   | "permanentColor"
   | "demiPermanentColor"
@@ -50,6 +52,8 @@ export interface ZoneDiagnosis {
   artificialLevel: number | null;
   shadeCode: string | null;
   greyPercent: number | null;
+  /** Diagnostic-only band; never an input to formula or coverage calculations. */
+  greyCoverageBand?: GreyCoverageBand | null;
   porosity: Porosity;
   condition: HairCondition;
   pigmentObservation?: PigmentObservation;
@@ -103,6 +107,8 @@ export type DiagnosisIssueCode =
   | "zone_pigment_unclear"
   | "grey_percent_missing"
   | "grey_percent_invalid"
+  | "grey_band_invalid"
+  | "grey_band_percent_mismatch"
   | "chemical_history_incomplete"
   | "chemical_history_unknown"
   | "chemical_history_date_missing"
