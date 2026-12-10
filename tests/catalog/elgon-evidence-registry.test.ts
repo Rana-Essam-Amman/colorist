@@ -286,3 +286,55 @@ describe("English Moda&Styling product-page evidence", () => {
     });
   });
 });
+
+
+describe("Moda&Styling double-zero evidence boundary", () => {
+  it("distinguishes /00 Intense Naturals from the separate 0/0 Correctors code without inventing a grey-coverage mapping", () => {
+    const doubleZero = initialRegistry.claims.find((claim) =>
+      claim.claimId === "CLM-MODA-DOUBLE-ZERO-INTENSE-NATURALS"
+    );
+    const zeroSlashZero = initialRegistry.claims.find((claim) =>
+      claim.claimId === "CLM-MODA-0-0-CORRECTOR-IDENTITY"
+    );
+    const conflict = initialRegistry.conflicts.find((item) =>
+      item.conflictId === "CNF-MODA-GREY-BASE-001"
+    );
+
+    expect(doubleZero).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        family: "Intense Naturals",
+        shadeNotation: "/00",
+        shadeCodes: ["5/00", "6/00", "7/00", "8/00", "9/00", "10/00"]
+      },
+      scope: { productLine: "Moda&Styling", market: null },
+      verification: {
+        claimStatus: "source_verified",
+        freshnessStatus: "unknown",
+        marketStatus: "not_established",
+        professionalStatus: "not_reviewed"
+      }
+    });
+    expect(zeroSlashZero).toMatchObject({
+      executionStatus: "not_executable",
+      reportedValue: {
+        code: "0/0",
+        family: "Correctors",
+        distinctFromDoubleNaturalShadeNotation: true
+      }
+    });
+    expect(doubleZero?.reportedValue).not.toMatchObject({
+      shadeCodes: expect.arrayContaining(["0/0"])
+    });
+    expect(conflict).toMatchObject({
+      status: "unresolved",
+      resolutionSourceIds: []
+    });
+    expect(conflict?.claimIds).toEqual(expect.arrayContaining([
+      "CLM-MODA-DOUBLE-ZERO-INTENSE-NATURALS",
+      "CLM-MODA-0-0-CORRECTOR-IDENTITY",
+      "CLM-MODA-GREY-40-70",
+      "CLM-MODA-GREY-70-100"
+    ]));
+  });
+});
