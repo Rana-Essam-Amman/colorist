@@ -5,7 +5,14 @@ import type {
   DiagnosisIssue,
   DiagnosisIssueCode
 } from "./client-diagnosis-types.js";
-import { HAIR_ZONES } from "./client-diagnosis-types.js";
+import { GREY_COVERAGE_BANDS, HAIR_ZONES } from "./client-diagnosis-types.js";
+import type { GreyCoverageBand } from "./client-diagnosis-types.js";
+
+const isGreyCoverageBand = (value: unknown): value is GreyCoverageBand =>
+  typeof value === "string" && GREY_COVERAGE_BANDS.some((band) => band === value);
+
+const greyBandForPercent = (percentage: number): GreyCoverageBand =>
+  percentage <= 40 ? "0-40" : percentage <= 70 ? "41-70" : "71-100";
 
 const isValidCalendarDate = (value: string | null): boolean => {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -58,14 +65,27 @@ export const assessDiagnosis = (
     if (profile.greyPercent !== null && (!Number.isInteger(profile.greyPercent) || profile.greyPercent < 0 || profile.greyPercent > 100)) {
       addIssue(issues, "grey_percent_invalid", `zones.${zone}.greyPercent`, "blocking", "Grey percentage must be a whole number from 0 to 100.");
     }
+    const greyBandProvided = profile.greyCoverageBand !== null && profile.greyCoverageBand !== undefined;
+    const greyBandValid = isGreyCoverageBand(profile.greyCoverageBand);
+    if (greyBandProvided && !greyBandValid) {
+      addIssue(issues, "grey_band_invalid", `zones.${zone}.greyCoverageBand`, "blocking",
+        "Grey coverage band must be 0-40, 41-70, or 71-100.");
+    }
+    if (profile.greyPercent !== null && Number.isInteger(profile.greyPercent) &&
+        profile.greyPercent >= 0 && profile.greyPercent <= 100 && greyBandValid &&
+        greyBandForPercent(profile.greyPercent) !== profile.greyCoverageBand) {
+      addIssue(issues, "grey_band_percent_mismatch", `zones.${zone}.greyCoverageBand`, "blocking",
+        "The recorded grey band conflicts with the separately recorded percentage; reconcile the diagnosis.");
+    }
     if (profile.porosity === "unknown") {
       addIssue(issues, "zone_porosity_unknown", `zones.${zone}.porosity`, "blocking", "Assess porosity professionally for this zone.");
     }
     if (profile.condition === "unknown") {
       addIssue(issues, "zone_condition_unknown", `zones.${zone}.condition`, "blocking", "Assess condition and elasticity for this zone.");
     }
-    if (profile.greyPercent === null) {
-      addIssue(issues, "grey_percent_missing", `zones.${zone}.greyPercent`, "blocking", "Record grey percentage for this zone.");
+    if (profile.greyPercent === null && !greyBandProvided) {
+      addIssue(issues, "grey_percent_missing", `zones.${zone}.greyCoverageBand`, "blocking",
+        "Record a grey coverage band for this zone; exact percentage is optional.");
     }
   }
 
