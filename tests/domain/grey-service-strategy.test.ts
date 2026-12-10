@@ -11,57 +11,34 @@ describe("grey service strategy decision", () => {
     expect(result.approved_for_formula_execution).toBe(false);
   });
 
-  it("keeps the coverage reference separate from the blending rule", () => {
-    const low = resolveGreyStrategy("FULL_COVERAGE", 25);
-    const middle = resolveGreyStrategy("FULL_COVERAGE", 55);
-    const high = resolveGreyStrategy("FULL_COVERAGE", 85);
-
-    expect(low.status).toBe("COVERAGE_REFERENCE_ONLY");
-    expect(low.details[0]).toContain("1:1");
-    expect(resolveGreyStrategy("FULL_COVERAGE", 40).details[0]).toContain("1:1");
-    expect(middle.details[0]).toBe("45 مل درجة مستهدفة + 15 مل درجة طبيعية.");
-    expect(resolveGreyStrategy("FULL_COVERAGE", 41).details[0]).toBe("45 مل درجة مستهدفة + 15 مل درجة طبيعية.");
-    expect(resolveGreyStrategy("FULL_COVERAGE", 70).details[0]).toBe("45 مل درجة مستهدفة + 15 مل درجة طبيعية.");
-    expect(high.details[0]).toBe("30 مل درجة مستهدفة + 30 مل درجة طبيعية.");
-    expect(resolveGreyStrategy("FULL_COVERAGE", 71).details[0]).toBe("30 مل درجة مستهدفة + 30 مل درجة طبيعية.");
-    expect([low, middle, high].every(result => result.approved_for_formula_execution === false)).toBe(true);
-  });
-
-  it("routes the three blending bands using only the adopted pending-Elgon rule", () => {
-    const first = resolveGreyStrategy("GREY_BLENDING", 25);
-    const retouch = resolveGreyStrategy("GREY_BLENDING", 55);
-    const total = resolveGreyStrategy("GREY_BLENDING", 85);
-
-    expect(first.title).toContain("First Blending");
-    expect(first.details[0]).toContain("ميش خفيف + لو لايت خفيف");
-    expect(resolveGreyStrategy("GREY_BLENDING", 40).title).toContain("First Blending");
-    expect(retouch.title).toContain("Retouch Blending");
-    expect(retouch.details[0]).toContain("10 Vol");
-    expect(resolveGreyStrategy("GREY_BLENDING", 41).title).toContain("Retouch Blending");
-    expect(resolveGreyStrategy("GREY_BLENDING", 70).title).toContain("Retouch Blending");
-    expect(total.title).toContain("Total Blending");
-    expect(total.details[0]).toContain("سحب خفيف + تونر فضي + لو لايت");
-    expect(resolveGreyStrategy("GREY_BLENDING", 71).title).toContain("Total Blending");
-    for (const result of [first, retouch, total]) {
-      expect(result.status).toBe("BLENDING_ADOPTED_WORKING_RULE");
-      expect(result.provenance).toBe("ADOPTED_WORKING_RULE - pending Elgon confirmation");
-      expect(result.details.join(" ")).toContain("لا توجد غرامات أو نسب خلط أو أوقات أو عدد جلسات");
-      expect(result.approved_for_formula_execution).toBe(false);
-    }
-  });
-
-  it("assigns inclusive non-overlapping percentage boundaries without choosing a strategy", () => {
+  it("returns descriptive natural balance only for the three coverage bands", () => {
     const expected = [
-      [0, "0-40"], [40, "0-40"],
-      [41, "41-70"], [70, "41-70"],
-      [71, "71-100"], [100, "71-100"]
+      [0, "0-40", "الطبيعي جزء صغير مع الانعكاس المطلوب."],
+      [40, "0-40", "الطبيعي جزء صغير مع الانعكاس المطلوب."],
+      [41, "41-70", "الطبيعي جزء متوسط مع الانعكاس المطلوب."],
+      [70, "41-70", "الطبيعي جزء متوسط مع الانعكاس المطلوب."],
+      [71, "71-100", "الطبيعي غالب مع الانعكاس المطلوب."],
+      [100, "71-100", "الطبيعي غالب مع الانعكاس المطلوب."]
     ] as const;
-    for (const [percent, band] of expected) {
-      expect(resolveGreyStrategy("FULL_COVERAGE", percent).band).toBe(band);
-      expect(resolveGreyStrategy("GREY_BLENDING", percent).band).toBe(band);
+
+    for (const [percent, band, description] of expected) {
+      for (const strategy of ["FULL_COVERAGE", "GREY_BLENDING"] as const) {
+        const result = resolveGreyStrategy(strategy, percent);
+        expect(result.band).toBe(band);
+        expect(result.details[0]).toBe(description);
+        expect(result.details.join(" ")).not.toMatch(/\b(?:ml|g|vol)\b|غرام|مل|فوليوم|نسبة خلط/i);
+        expect(result.approved_for_formula_execution).toBe(false);
+      }
     }
-    expect(resolveGreyStrategy(null, 40).status).toBe("NEEDS_CHOICE");
-    expect(resolveGreyStrategy(null, 70).status).toBe("NEEDS_CHOICE");
+  });
+
+  it("preserves /00 and 0/0 identity without mapping /00 to Natural Base", () => {
+    const result = resolveGreyStrategy("FULL_COVERAGE", 75);
+    expect(result.details.join(" ")).toContain("/00 مصنف");
+    expect(result.details.join(" ")).toContain("0/0 ضمن Correctors");
+    expect(result.details.join(" ")).toContain("CNF-MODA-GREY-BASE-001 ما زال unresolved");
+    expect(result.details.join(" ")).toContain("لا يستخدم 0/0 بديلاً عن /00");
+    expect(result.details.join(" ")).not.toContain("Natural Base = /00");
   });
 
   it("blocks missing or invalid zone percentages", () => {
@@ -69,7 +46,7 @@ describe("grey service strategy decision", () => {
     expect(resolveGreyStrategy("GREY_BLENDING", 101).status).toBe("INVALID_GREY_PERCENT");
   });
 
-  it("limits the strategy catalog to Moda, Oxi-Cream 10/20/30/40, and the three Elgon bleaches", () => {
+  it("preserves the catalog scope without enabling chemical execution", () => {
     expect(GREY_STRATEGY_CATALOG_SCOPE).toEqual({
       colorLine: "MODA_STYLING",
       oxidantProduct: "OXI_CREAM",
