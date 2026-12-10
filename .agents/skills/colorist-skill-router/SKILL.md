@@ -121,17 +121,6 @@ The exact SKILL.md files for skills 1–3 are now present on current main at the
 
 Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
 
----
-name: colorist-skill-router
-description: Route natural-language Arabic or English Colorist requests to the smallest correct set of available numbered skills and educational-only overlays, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
----
-
-# Colorist Skill Router
-
-**Skill status:** REVIEW_REQUIRED  
-**Scope:** Skill 36 — natural-language intent routing across the available numbered skill map and approved un-numbered educational overlays.  
-**Execution status:** Routing and orchestration only. The router is not a source of product, chemical, medical, or engineering facts and cannot override any selected skill's gates.
-
 ## Additional un-numbered educational overlay
 
 | Intent | Skill name | Repository path | Availability rule |
