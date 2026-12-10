@@ -274,7 +274,8 @@
       "disposition": "bounded_unknown",
       "ownerRole": "manufacturer-catalog-evidence",
       "affectedClaimIds": [
-        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06"
+        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-SNAPSHOT-2026-12-06",
+        "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07"
       ],
       "blockingEffect": "The product-page directory snapshot and currently registered product lines do not prove a complete global Elgon technical-product inventory.",
       "requiredEvidence": [
@@ -285,10 +286,57 @@
         "On 2026-12-06, the official English TECHNICAL PRODUCTS collection page displayed a total label of 22 products.",
         "The first collection page exposed 16 visible product cards and a page-two pagination link; the remaining product cards were not fully enumerated in this review.",
         "One visible card rendered the title MODA&STYLING while its image alt text and description indicated a 10-minute coloring product; product identity is not normalized from this mismatch.",
-        "The page is an Italy storefront context and does not establish Jordan-market applicability."
+        "The page is an Italy storefront context and does not establish Jordan-market applicability.",
+        "On 2026-12-07, the official English TECHNICAL PRODUCTS collection displayed 19 products across two pages: 16 cards on page 1 and 3 cards on page 2; all 19 visible cards were enumerated.",
+        "Each of the 19 collection cards linked to an official Elgon product page that was opened and recorded in CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07.",
+        "The 2026-12-07 storefront count of 19 differs from the 2026-12-06 observation of 22; preserve both dated observations and do not infer why the displayed count changed.",
+        "All 19 product-card links now have individual manufacturer-primary product-page source records; these records establish page identity/navigation only, not market applicability, controlled revision, or technical approval."
       ],
       "sourceIds": [
-        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN"
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN",
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+        "SRC-ELGON-TONACTIVATOR-EN-PAGE",
+        "SRC-ELGON-SKIN-GUARD-EN-PAGE",
+        "SRC-ELGON-LENITIVE-CREAM-EN-PAGE",
+        "SRC-ELGON-STAIN-REMOVER-EN-PAGE",
+        "SRC-ELGON-WHITE-PLUS-EN-PAGE",
+        "SRC-ELGON-ULTRAVIOLET-EN-PAGE",
+        "SRC-ELGON-SUPER-9-EN-PAGE",
+        "SRC-ELGON-EXTRA-BLUE-EN-PAGE",
+        "SRC-ELGON-CREAM-BLEACH-EN-PAGE"
+      ]
+    },
+    {
+      "id": "CNF-TONALIGHT-COUNT-001",
+      "kind": "source_conflict",
+      "conflictId": "CNF-TONALIGHT-COUNT-001",
+      "disposition": "bounded_unknown",
+      "ownerRole": "manufacturer-catalog-evidence",
+      "affectedClaimIds": [
+        "CLM-TONALIGHT-SHADE-COUNT",
+        "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+        "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07"
+      ],
+      "blockingEffect": "Do not replace the previously registered 35-shade/one-page TONALIGHT chart evidence with the current 44-shade/nine-page observations until the 2026-named PDF is acquired, hashed, transcribed, and its controlled revision and market lineage are established. Keep both dated observations separate and non-executable.",
+      "requiredEvidence": [
+        "Acquire the exact nine-page PDF bytes and record a SHA-256 digest.",
+        "Obtain manufacturer-controlled revision and market applicability for the 2026-named chart.",
+        "Transcribe and compare the complete nine-page chart against the previously registered one-page chart without assuming supersession.",
+        "Obtain an independent authenticated professional review of the new chart transcription."
+      ],
+      "reopenWhen": "The new chart's exact bytes, controlled revision lineage, market scope, complete source-located transcription, and required independent review are established.",
+      "observedEvidence": [
+        "The 2026-12-05 registry snapshot records the TONALIGHT page as 35 shades and links a one-page chart PDF.",
+        "On 2026-12-07, the official English TONALIGHT page states 44 shades and the official Italian page states 44 nuances.",
+        "Both current language pages link to the same nine-page PDF whose filename contains 2026.",
+        "The new PDF bytes were not acquired for SHA-256; the filename label alone does not establish a controlled revision or supersession."
+      ],
+      "sourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE",
+        "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026"
       ]
     }
   ]

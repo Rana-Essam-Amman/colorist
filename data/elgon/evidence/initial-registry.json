@@ -459,6 +459,241 @@
       "authorityClass": "manufacturer_primary",
       "verificationStatus": "content_verified",
       "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TECHNICAL PRODUCTS — official Elgon collection page (English storefront), two-page enumeration",
+      "url": "https://elgoncosmetic.com/en/collections/technical-products",
+      "artifactSha256": null,
+      "pageCount": 2,
+      "productLine": null,
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONACTIVATOR-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TONACTIVATOR — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/tonactivator",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONACTIVATOR",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-SKIN-GUARD-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "SKIN GUARD — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/skin-guard",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "SKIN GUARD",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-LENITIVE-CREAM-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "LENITIVE CREAM — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/lenitive-cream",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "LENITIVE CREAM",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-STAIN-REMOVER-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "STAIN REMOVER — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/stain-remover",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "STAIN REMOVER",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-WHITE-PLUS-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "WHITE PLUS -NEW! — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/white-plus-new",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "WHITE PLUS",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-ULTRAVIOLET-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "ULTRAVIOLET - NEW! — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/ultraviolet-new",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "ULTRAVIOLET",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-SUPER-9-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "SUPER 9 - NEW! — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/super-9-new",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "SUPER 9",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-EXTRA-BLUE-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "EXTRA BLUE -NEW! — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/extra-blue-new",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "EXTRA BLUE",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-CREAM-BLEACH-EN-PAGE",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "CREAM BLEACH -NEW! — official English product page",
+      "url": "https://elgoncosmetic.com/en/products/cream-bleach-new",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "CREAM BLEACH",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TONALIGHT — official English product page (2026-12-07 snapshot)",
+      "url": "https://elgoncosmetic.com/en/products/tonalight",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+      "sourceType": "manufacturer_product_page",
+      "publisher": "Pidielle SpA / Elgon",
+      "title": "TONALIGHT — official Italian product page (2026-12-07 snapshot)",
+      "url": "https://elgoncosmetic.com/products/tonalight",
+      "artifactSha256": null,
+      "pageCount": null,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": null,
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": []
+    },
+    {
+      "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+      "sourceType": "manufacturer_document",
+      "publisher": "Elgon / Pidielle SpA",
+      "title": "Cartella Colore Fotografica DIGITALE_Tonalight_2026 low",
+      "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Tonalight_2026_low.pdf?v=1789477313",
+      "artifactSha256": null,
+      "pageCount": 9,
+      "productLine": "TONALIGHT",
+      "marketApplicability": [],
+      "sourceDate": null,
+      "retrievedAt": "2026-12-07",
+      "revisionLabel": "2026 (filename label only)",
+      "revisionStatus": "unknown",
+      "authorityClass": "manufacturer_primary",
+      "verificationStatus": "content_verified",
+      "supersedesSourceIds": [],
+      "linkedFromSourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07"
     }
   ],
   "claims": [
@@ -5493,6 +5728,315 @@
       },
       "executionStatus": "not_executable",
       "reviewNotes": "This records a dated storefront observation only. The first page exposes 16 cards while the page displays 22 products and provides pagination; the remaining entries were not completely enumerated. One card's rendered title is MODA&STYLING while its image alt text and description identify a 10-minute coloring product; do not normalize this display mismatch into a verified product identity. This snapshot does not prove a complete global or Jordan-market technical inventory."
+    },
+    {
+      "claimId": "CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07",
+      "topic": "catalog_inventory",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "On 2026-12-07, the official Elgon Technical Products collection displayed 19 products across two pages: 16 cards on page 1 and 3 cards on page 2. All 19 visible collection cards were enumerated and each card's linked official product page was opened.",
+      "reportedValue": {
+        "displayedCollectionCount": 19,
+        "firstPageVisibleProductCards": 16,
+        "secondPageVisibleProductCards": 3,
+        "pagesEnumerated": 2,
+        "productCards": [
+          {
+            "displayTitle": "LUMINUANCE",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/luminuance",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "MODA&STYLING",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/moda-e-styling",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "TONALIGHT",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/tonalight",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "GET THE COLOR",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/get-the-color",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "GET THE COLOR DOLCE",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/get-the-color-dolce",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "10 MIN - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/10min",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "OXI-CREAM",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/oxi-cream-1",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "TONACTIVATOR",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/tonactivator",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SCALP CLEANSER",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/scalp-cleanser",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "ULTRA SILVER SHAMPOO",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/ultra-silver-shampoo",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SKIN GUARD",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/skin-guard",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "LENITIVE CREAM",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/lenitive-cream",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "STAIN REMOVER",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/stain-remover",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "I | LIGHT",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/i-light",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "WHITE PLUS -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/white-plus-new",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "ULTRAVIOLET - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/ultraviolet-new",
+            "collectionPage": 1
+          },
+          {
+            "displayTitle": "SUPER 9 - NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/super-9-new",
+            "collectionPage": 2
+          },
+          {
+            "displayTitle": "EXTRA BLUE -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/extra-blue-new",
+            "collectionPage": 2
+          },
+          {
+            "displayTitle": "CREAM BLEACH -NEW!",
+            "productPageUrl": "https://elgoncosmetic.com/en/products/cream-bleach-new",
+            "collectionPage": 2
+          }
+        ],
+        "inventoryCompleteness": "COLLECTION_PAGES_ENUMERATED"
+      },
+      "unit": "displayed product count",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": null,
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+        "SRC-ELGON-LUMINUANCE-EN-PAGE",
+        "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+        "SRC-ELGON-TONALIGHT-EN-PAGE",
+        "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+        "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+        "SRC-ELGON-10MIN-EN-PAGE",
+        "SRC-ELGON-OXI-CREAM-EN-PAGE",
+        "SRC-ELGON-TONACTIVATOR-EN-PAGE",
+        "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
+        "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
+        "SRC-ELGON-SKIN-GUARD-EN-PAGE",
+        "SRC-ELGON-LENITIVE-CREAM-EN-PAGE",
+        "SRC-ELGON-STAIN-REMOVER-EN-PAGE",
+        "SRC-ELGON-I-LIGHT-EN-PAGE",
+        "SRC-ELGON-WHITE-PLUS-EN-PAGE",
+        "SRC-ELGON-ULTRAVIOLET-EN-PAGE",
+        "SRC-ELGON-SUPER-9-EN-PAGE",
+        "SRC-ELGON-EXTRA-BLUE-EN-PAGE",
+        "SRC-ELGON-CREAM-BLEACH-EN-PAGE"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+          "page": 1,
+          "section": "Collection: TECHNICAL PRODUCTS",
+          "locatorDescription": "Rendered collection count and 16 product cards; each product-card link opened to its official product page",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07",
+          "page": 2,
+          "section": "Collection: TECHNICAL PRODUCTS",
+          "locatorDescription": "Three product cards visible on the second collection page; each product-card link opened to its official product page",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a dated enumeration of the two rendered collection pages and their 19 visible card links only. It supersedes neither the separate 2026-12-06 observation of 22 products nor the uncertainty about why the storefront count changed. It does not establish a complete global technical-product inventory, linked-document completeness, Jordan-market applicability, current SKU identity, product revision, or professional approval. Product-page links are identity/navigation evidence, not formula or application authorization. All 19 linked product pages are also registered as individual manufacturer-primary page sources; this records identity/navigation evidence only, not product approval."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+      "topic": "catalog_count",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "The official TONALIGHT English and Italian product pages, observed on 2026-12-07, each state that the line contains 44 shades/nuances.",
+      "reportedValue": {
+        "shades": 44,
+        "englishLabel": "44 shades",
+        "italianLabel": "44 nuances"
+      },
+      "unit": "shades / nuances",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07"
+      ],
+      "contradictingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE"
+      ],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Current English page states '44 shades'",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+          "page": null,
+          "section": "Product summary",
+          "locatorDescription": "Current Italian page states '44 nuances'",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "This is a new dated page observation. The earlier 2026-12-05 page snapshot claim of 35 shades is preserved; no revision lineage or explanation for the changed displayed count is established."
+    },
+    {
+      "claimId": "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07",
+      "topic": "catalog_document_identity",
+      "claimKind": "catalog_identity",
+      "normalizedStatement": "On 2026-12-07, the official TONALIGHT English and Italian product pages both linked to the same nine-page PDF titled 'Cartella Colore Fotografica DIGITALE_Tonalight_2026 low'; the previously registered TONALIGHT chart PDF is a separate one-page artifact.",
+      "reportedValue": {
+        "currentLinkedChartTitle": "Cartella Colore Fotografica DIGITALE_Tonalight_2026 low",
+        "currentLinkedChartPageCount": 9,
+        "currentLinkedChartFilenameLabel": "2026",
+        "currentLinkedChartUrl": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Tonalight_2026_low.pdf?v=1789477313",
+        "previousRegisteredChartTitle": "Tonalight_Cartella Colore Fotografica Digitale_03",
+        "previousRegisteredChartPageCount": 1,
+        "previousRegisteredChartUrl": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885",
+        "artifactSha256": null,
+        "revisionLineage": "UNKNOWN",
+        "chartTranscriptionStatus": "NOT_PERFORMED"
+      },
+      "unit": "linked manufacturer document identity",
+      "scope": {
+        "brand": "Elgon",
+        "productLine": "TONALIGHT",
+        "market": null,
+        "shadeOrProductCodes": [],
+        "hairCondition": null,
+        "applicationZone": "not_applicable"
+      },
+      "reportAssertions": [],
+      "supportingSourceIds": [
+        "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+        "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF"
+      ],
+      "contradictingSourceIds": [],
+      "sourceLocators": [
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07",
+          "page": null,
+          "section": "COLOR CHART",
+          "locatorDescription": "Download link opens the nine-page 2026-named PDF",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-IT-PAGE-2026-12-07",
+          "page": null,
+          "section": "CARTELLA COLORE",
+          "locatorDescription": "Download link opens the same nine-page 2026-named PDF",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026",
+          "page": null,
+          "section": "PDF metadata and extracted text",
+          "locatorDescription": "Opened PDF reports nine pages and 2026 in the filename",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+          "page": 1,
+          "section": "Existing registered chart",
+          "locatorDescription": "Previously registered chart is a separate one-page PDF",
+          "row": null,
+          "column": null
+        }
+      ],
+      "verification": {
+        "claimStatus": "source_verified",
+        "authorityStatus": "manufacturer_primary",
+        "freshnessStatus": "unknown",
+        "marketStatus": "not_established",
+        "exactnessStatus": "exact_text_match",
+        "professionalStatus": "not_reviewed",
+        "reviewRecordIds": []
+      },
+      "executionStatus": "not_executable",
+      "reviewNotes": "The 2026 filename label is not authenticated as a controlled revision. The PDF bytes were not acquired for SHA-256. Do not overwrite or merge the one-page chart transcription, infer supersession, or use the new chart until its bytes, revision lineage, complete content, and independent review are established."
     }
   ],
   "conflicts": [
@@ -5572,6 +6116,19 @@
         "CLM-10MIN-CHART-WHEEL-7-28",
         "CLM-10MIN-CHART-BEIGE-7-82",
         "CLM-10MIN-PAGE-VARIANT-7-82"
+      ],
+      "status": "unresolved",
+      "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
+      "resolutionSourceIds": [],
+      "decisionRecord": null
+    },
+    {
+      "conflictId": "CNF-TONALIGHT-COUNT-001",
+      "topic": "TONALIGHT page count and chart artifact changed across dated observations: the 2026-12-05 registry snapshot records 35 shades and a one-page chart, while current 2026-12-07 English and Italian pages each state 44 shades/nuances and link to a separate nine-page PDF with 2026 in its filename. Revision lineage and market scope are not established.",
+      "claimIds": [
+        "CLM-TONALIGHT-SHADE-COUNT",
+        "CLM-TONALIGHT-SHADE-COUNT-2026-12-07",
+        "CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07"
       ],
       "status": "unresolved",
       "resolutionPolicy": "no_averaging_no_majority_vote_no_formula_execution",
