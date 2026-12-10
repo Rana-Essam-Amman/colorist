@@ -81,4 +81,21 @@ describe("evidence-gated corrector assessment", () => {
     expect(result.candidateProductCodes).toEqual(["ELGON-EXAMPLE"]);
     expect(result.formulaGenerationAllowed).toBe(false);
   });
+
+  it("rejects corrector shares above 25% of the total mixture", () => {
+    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 25.01 }).status)
+      .toBe("rejected_corrector_share_over_limit");
+    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 50 }).status)
+      .toBe("rejected_corrector_share_over_limit");
+    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 25 }).status)
+      .toBe("blocked_no_verified_product_mapping");
+  });
+
+  it("blocks invalid corrector share values and never enables formula generation", () => {
+    for (const value of [-1, 100.1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const result = assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: value });
+      expect(result.status).toBe("blocked_invalid_corrector_share");
+      expect(result.formulaGenerationAllowed).toBe(false);
+    }
+  });
 });
