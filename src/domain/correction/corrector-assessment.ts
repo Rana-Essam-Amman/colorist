@@ -1,3 +1,5 @@
+import correctorPercentagePolicy from "../../../data/elgon/policies/moda-styling-corrector-percentage-policy.json";
+
 export const OBSERVED_REFLECTS = ["red", "orange", "yellow", "green", "blue", "violet", "neutral", "mixed", "unclear"] as const;
 export type ObservedReflect = (typeof OBSERVED_REFLECTS)[number];
 export type CorrectorHue = "red" | "orange" | "yellow" | "green" | "blue" | "violet";
@@ -36,12 +38,15 @@ export interface CorrectorAssessmentInput {
   readonly observedDepth: number | null;
   readonly mappingEvidence: readonly CorrectorMappingEvidence[];
   readonly market: CorrectorReviewMarket;
+  readonly requestedCorrectorPercent?: number;
 }
 
 export type CorrectorAssessmentStatus =
   | "blocked_insufficient_observation"
   | "blocked_depth_mismatch"
   | "blocked_no_verified_product_mapping"
+  | "blocked_invalid_corrector_share"
+  | "rejected_corrector_share_over_limit"
   | "professional_review_required"
   | "no_neutralisation_indicated";
 
@@ -79,11 +84,41 @@ const hasVerifiedMapping = (
   isCalendarDate(mapping.reviewedAt) &&
   mapping.approvedMarkets.includes(market);
 
+const blockedCorrectorShare = (
+  input: CorrectorAssessmentInput,
+  status: "blocked_invalid_corrector_share" | "rejected_corrector_share_over_limit",
+  reason: string
+): CorrectorAssessment => ({
+  zone: input.zone,
+  status,
+  candidateProductCodes: [],
+  reasons: [reason],
+  formulaGenerationAllowed: false
+});
+
 /**
  * Screens evidence for a possible correction review.
  * It does not calculate product quantities, formula percentages, developer or timing.
  */
 export const assessCorrectorEvidence = (input: CorrectorAssessmentInput): CorrectorAssessment => {
+  const requestedShare = input.requestedCorrectorPercent;
+  if (requestedShare !== undefined) {
+    if (!Number.isFinite(requestedShare) || requestedShare < 0 || requestedShare > 100) {
+      return blockedCorrectorShare(
+        input,
+        "blocked_invalid_corrector_share",
+        "BLOCKED: نسبة المصحح المطلوبة غير صالحة."
+      );
+    }
+    if (requestedShare > correctorPercentagePolicy.approvedMaximumPercent) {
+      return blockedCorrectorShare(
+        input,
+        "rejected_corrector_share_over_limit",
+        "REJECTED: طلب المصحح يتجاوز الحد المعتمد 25% من إجمالي الخليط."
+      );
+    }
+  }
+
   const observation = input.unwantedReflect;
 
   if (
