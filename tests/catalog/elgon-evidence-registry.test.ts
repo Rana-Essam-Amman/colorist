@@ -323,7 +323,9 @@ describe("Moda&Styling double-zero evidence boundary", () => {
         distinctFromDoubleNaturalShadeNotation: true
       }
     });
-    expect(doubleZero?.reportedValue.shadeCodes).not.toContain("0/0");
+    expect(doubleZero?.reportedValue).not.toMatchObject({
+      shadeCodes: expect.arrayContaining(["0/0"])
+    });
     expect(conflict).toMatchObject({
       status: "unresolved",
       resolutionSourceIds: []
