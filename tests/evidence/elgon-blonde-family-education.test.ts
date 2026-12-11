@@ -83,8 +83,8 @@ describe("Elgon blonde-family educational record", () => {
     expect(record).toContain("existing 25% corrector ceiling");
     expect(record).toContain("remains unchanged");
     expect(record).toContain("No AWR is added, edited, renumbered, or reinterpreted");
-    expect(record).not.toMatch(/\\b\\d+(?:\\.\\d+)?\\s*(?:g|gr|gram|grams)\\b/i);
-    expect(record).not.toMatch(/\\b\\d+\\s*(?:minutes?|mins?)\\b/i);
-    expect(record).not.toMatch(/AWR-\\d+/);
+    expect(record).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:g|gr|gram|grams)\b/i);
+    expect(record).not.toMatch(/\b\d+\s*(?:minutes?|mins?)\b/i);
+    expect(record).not.toMatch(/AWR-\d+/);
   });
 });
