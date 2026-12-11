@@ -75,7 +75,7 @@ These phrases must not be converted into a formula, guaranteed result, product r
 - Do not add grams, processing duration, client-specific amounts, or application steps.
 - The existing source-recorded \`40 Vol\` and \`1:2\` values are documentation provenance only; they must never be passed to runtime logic or used to produce an actionable output.
 - Do not feed these observations into the formula engine, formula math, developer/oxidant logic, diagnosis, product selection, corrector selection, application planning, Formula Trace, work orders, export, or print.
-- The current technical chart remains \`in_review\` with \`executionEnabled = false\`; the source revision/freshness and target-market applicability limitations remain unresolved.
+- The catalog's `verificationStatus` remains `in_review`. The linked high-lift evidence claim separately remains `not_executable`; the source revision/freshness and target-market applicability limitations remain unresolved.
 - The existing Jordan applicability record is a project-owner attestation, not an Elgon manufacturer confirmation.
 - The existing 25% corrector ceiling is outside this document and remains unchanged.
 - No AWR is added, edited, renumbered, or reinterpreted. This is a separate educational record only.
