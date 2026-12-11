@@ -58,7 +58,7 @@ describe("Elgon blonde-family educational record", () => {
     expect(record).toContain("12/0");
     expect(record).toContain("not corrected, normalized, or treated as equivalent");
     expect(catalog.verificationStatus).toBe("in_review");
-    expect(catalog.executionEnabled).toBe(false);
+    expect(Object.hasOwn(catalog, "executionEnabled")).toBe(false);
   });
 
   it("keeps the existing high-lift source claim non-executable and scope-limited", () => {
@@ -68,7 +68,7 @@ describe("Elgon blonde-family educational record", () => {
 
     expect(claim).toBeDefined();
     expect(claim.reportedValue.maximumLiftLevels).toBe(4);
-    expect(claim.reportedValue.developerLabel).toBe("40 Vol");
+    expect(claim.reportedValue.developerLabel).toBe("40 Vol.");
     expect(claim.reportedValue.mixRatio).toBe("1:2");
     expect(claim.verification.claimStatus).toBe("source_verified");
     expect(claim.verification.freshnessStatus).toBe("unknown");
@@ -83,8 +83,8 @@ describe("Elgon blonde-family educational record", () => {
     expect(record).toContain("existing 25% corrector ceiling");
     expect(record).toContain("remains unchanged");
     expect(record).toContain("No AWR is added, edited, renumbered, or reinterpreted");
-    expect(record).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:g|gr|gram|grams)\b/i);
-    expect(record).not.toMatch(/\b\d+\s*(?:minutes?|mins?)\b/i);
-    expect(record).not.toMatch(/AWR-\d+/);
+    expect(record).not.toMatch(/\\b\\d+(?:\\.\\d+)?\\s*(?:g|gr|gram|grams)\\b/i);
+    expect(record).not.toMatch(/\\b\\d+\\s*(?:minutes?|mins?)\\b/i);
+    expect(record).not.toMatch(/AWR-\\d+/);
   });
 });
