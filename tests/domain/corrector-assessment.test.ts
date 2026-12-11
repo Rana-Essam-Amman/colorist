@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assessCorrectorEvidence, type CorrectorAssessmentInput, type CorrectorMappingEvidence } from "../../src/domain/correction/corrector-assessment.js";
+import correctorPolicy from "../../data/elgon/policies/moda-styling-corrector-percentage-policy.json";
 
 const base = (): CorrectorAssessmentInput => ({
   zone: "midLengths",
@@ -80,5 +81,29 @@ describe("evidence-gated corrector assessment", () => {
     expect(result.status).toBe("professional_review_required");
     expect(result.candidateProductCodes).toEqual(["ELGON-EXAMPLE"]);
     expect(result.formulaGenerationAllowed).toBe(false);
+  });
+
+  it("rejects corrector shares above 25% of the total mixture", () => {
+    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 25.01 }).status)
+      .toBe("rejected_corrector_share_over_limit");
+    expect(assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: 50 }).status)
+      .toBe("rejected_corrector_share_over_limit");
+    expect(assessCorrectorEvidence({ ...base(), mappingEvidence: [approvedMapping()], requestedCorrectorPercent: 25 }).status)
+      .toBe("professional_review_required");
+    expect(correctorPolicy.conflictingClaim).toMatchObject({ reportedPercent: 50, status: "BLOCKED" });
+    expect(correctorPolicy.doubleZeroClassification).toMatchObject({
+      slash00GreyCoverageRole: "NOT_ESTABLISHED",
+      naturalBaseColumnMapping: "BLOCKED",
+      conflictId: "CNF-MODA-GREY-BASE-001",
+      conflictStatus: "unresolved"
+    });
+  });
+
+  it("blocks invalid corrector share values and never enables formula generation", () => {
+    for (const value of [-1, 100.1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const result = assessCorrectorEvidence({ ...base(), requestedCorrectorPercent: value });
+      expect(result.status).toBe("blocked_invalid_corrector_share");
+      expect(result.formulaGenerationAllowed).toBe(false);
+    }
   });
 });
