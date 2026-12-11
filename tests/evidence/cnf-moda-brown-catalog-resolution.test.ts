@@ -48,7 +48,7 @@ describe("CNF-MODA-BROWN-CATALOG-001", () => {
     expect(Object.keys(expected)).not.toContain(shade.family);
     expect(resolution).toContain("6/7");
     expect(resolution).toContain("Mahogany and Violet");
-    expect(resolution).not.toContain("medium ash-brown");
+    expect(resolution).toContain("Do not label 6/7 as ash-brown.");
     expect(education).toContain('the earlier "medium ash-brown" description is not accepted');
   });
 
