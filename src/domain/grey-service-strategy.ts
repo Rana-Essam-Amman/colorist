@@ -63,7 +63,7 @@ export function resolveGreyStrategy(
   const details = [
     descriptiveNaturalBalance(band),
     doubleZeroEvidenceNote,
-    "وصف تعليمي فقط: لا يحدد كوداً أو وزناً أو غرامات أو Vol أو نسبة خلط أو وقت تطبيق.",
+    "وصف فقط، بدون مقادير تنفيذية.",
     "لا يستخدم 0/0 بديلاً عن /00، ولا يتم ربط /00 بعمود Natural Base."
   ];
 
