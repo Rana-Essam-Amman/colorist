@@ -2,7 +2,7 @@
 
 **Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION  
 **Scope:** Historical owner-supplied descriptions are retained only as unverified source notes. They are not Elgon shade names, verified shade-family mappings, or technical instructions.  
-**Execution:** وصف فقط، بدون مقادير تنفيذية. approved_for_formula_execution = false.
+**Execution:** وصف فقط، بدون مقادير تنفيذية. UNKNOWN / BLOCKED where Elgon evidence is absent. approved_for_formula_execution = false.
 
 ## Catalog authority and conflict resolution
 
@@ -12,7 +12,13 @@ Use only the exact catalog displayName and family values. Do not turn shade code
 
 ## Historical owner-supplied observations — not accepted as catalog labels
 
-The following observations were supplied earlier by the project owner. They remain unverified and must not be used as product identity, shade-family labels, selection rules, diagnosis, or recommendations:
+The following observations were supplied earlier by the project owner. They remain unverified and must not be used as product identity, shade-family labels, selection rules, diagnosis, or recommendations. Preserve the exact historical phrases for traceability only; they are not accepted catalog labels:
+
+- بدها بني غامق، انعكاس طبيعي
+- بدها بني وسط، انعكاس بارد
+- بدها بني فاتح، انعكاس بارد
+- بدها بني على قاعدة غامقة
+- بدها بني، مع احتمال انعكاس أدفى بسبب الأورانج الظاهر
 
 - 4/0 and 5/0: not present in the current structured catalog.
 - 6/0: not present in the current structured catalog.
@@ -30,11 +36,11 @@ The codes below are listed under the exact family values in the current structur
 - Intense Brown: 4/88, 5/88, 6/88.
 - Ash Brown: 7/88, 4/81, 5/81, 6/81, 7/81, 9/81.
 
-6/7 is not listed under any of those four brown families. Its catalog family remains "Mahogany and Violet".
+6/7 is not listed under any of those four brown families. Its catalog family remains "Mahogany and Violet"; the catalog does not currently label it as ash-brown.
 
 ## Notation distinction
 
-Preserve 12/0 and 12/00 as different literal strings. 12/0 exists in the current structured catalog under Ultra Blondes; 12/00 is not present. Do not normalize, merge, or infer equivalence.
+Preserve `12/0` and `12/00` as different literal strings. `12/0` exists in the current structured catalog under Ultra Blondes; `12/00` is not present and is not equivalent to `12/0`. Do not normalize, merge, or infer equivalence.
 
 ## Boundaries
 
