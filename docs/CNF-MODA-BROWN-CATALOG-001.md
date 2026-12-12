@@ -32,6 +32,8 @@ This is a repository-catalog transcription, not a claim that the catalog has com
 
 - Preserve 12/0 and 12/00 as distinct literal strings. The catalog contains 12/0 under Ultra Blondes and does not contain 12/00.
 - The existing 25% corrector ceiling remains unchanged.
+
+No AWR is added, edited, renumbered, or reinterpreted.
 - No catalog edit and no AWR edit is part of this conflict resolution.
 - No grams, Vol, mixing ratios, durations, application instructions, or ready-made mixtures.
 - No use in formula math, formula engine, diagnosis, developer logic, corrector selection, application planning, Formula Trace, export, or print.
