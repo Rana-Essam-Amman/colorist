@@ -77,7 +77,7 @@ describe("CNF-MODA-BROWN-CATALOG-001", () => {
       expect(record).toContain("وصف فقط، بدون مقادير تنفيذية");
       expect(record).toContain("approved_for_formula_execution = false");
       expect(record).toContain("25%");
-      expect(record).toContain("No AWR");
+      expect(record).toContain("No AWR is added, edited, renumbered, or reinterpreted.");
       expect(record).not.toMatch(/\b\d+(?:\.\d+)?\s*(?:g|gr|gram|grams|ml|vol)\b/i);
       expect(record).not.toMatch(/\b\d+\s*(?:minutes?|mins?)\b/i);
       expect(record).not.toMatch(/\b\d+\s*:\s*\d+\b/);
