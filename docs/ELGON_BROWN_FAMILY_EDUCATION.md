@@ -1,67 +1,55 @@
 # Elgon brown family — descriptive education only
 
-**Status:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
-**Scope:** Owner-supplied descriptions attributed to the Elgon Moda&Styling catalogue. They are preserved as reported observations, not promoted to verified shade-name mappings or chemical instructions.  
-**Execution:** Descriptive only. `approved_for_formula_execution = false`.
+**Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION  
+**Scope:** Historical owner-supplied descriptions are retained only as unverified source notes. They are not Elgon shade names, verified shade-family mappings, or technical instructions.  
+**Execution:** وصف فقط، بدون مقادير تنفيذية. UNKNOWN / BLOCKED where Elgon evidence is absent. approved_for_formula_execution = false.
 
-## Purpose
+## Catalog authority and conflict resolution
 
-Record salon-facing language for the visual brown family without generating a ready-made mixture, product recommendation, formula, or application plan. Shade strings are preserved exactly as supplied. The descriptions do not establish shade compatibility, guaranteed results, or a technical rule for a particular hair history.
+CNF-MODA-BROWN-CATALOG-001 is the controlling record for brown-family catalog naming. The current structured catalog is data/elgon/italy/moda-styling.catalog.json and remains in_review.
 
-## Reported shade-family observations
+Use only the exact catalog displayName and family values. Do not turn shade codes into descriptive names such as "dark brown", "medium ash-brown", "light ash-brown", "natural reflection", or "cool reflection" unless an applicable Elgon source explicitly prints and verifies that name.
 
-### Dark brown
+## Historical owner-supplied observations — not accepted as catalog labels
 
-Reported shade codes: `4/0` and `5/0`.
+The following observations were supplied earlier by the project owner. They remain unverified and must not be used as product identity, shade-family labels, selection rules, diagnosis, or recommendations. Preserve the exact historical phrases for traceability only; they are not accepted catalog labels:
 
-- Described in the supplied text as dark-base browns with a natural reflection.
-- Descriptive consultation language: **«بدها بني غامق، انعكاس طبيعي»**.
+- بدها بني غامق، انعكاس طبيعي
+- بدها بني وسط، انعكاس بارد
+- بدها بني فاتح، انعكاس بارد
+- بدها بني على قاعدة غامقة
+- بدها بني، مع احتمال انعكاس أدفى بسبب الأورانج الظاهر
 
-### Medium brown
+- 4/0 and 5/0: not present in the current structured catalog.
+- 6/0: not present in the current structured catalog.
+- 6/7: present as a shade code, but the catalog family is exactly "Mahogany and Violet"; the earlier "medium ash-brown" description is not accepted.
+- 7/0 and 7/7: not present in the current structured catalog.
 
-Reported shade codes: `6/0` and `6/7`.
+The prior descriptive groupings and phrases are superseded for catalog-facing use by the catalog-only rule in CNF-MODA-BROWN-CATALOG-001. Preserve them only as historical user-supplied notes, never as confirmed Elgon naming.
 
-- `6/7` is described in the supplied text as medium ash-brown.
-- Its reported visual description is that it softens the warm reflection visually.
-- Descriptive consultation language: **«بدها بني وسط، انعكاس بارد»**.
+## Catalog-listed brown families
 
-### Light brown
+The codes below are listed under the exact family values in the current structured catalog. The catalog displayName for each listed shade is the exact code shown:
 
-Reported shade codes: `7/0` and `7/7`.
+- Brown: 4/85, 5/85, 6/85, 7/85.
+- Beige Brown: 5/82, 7/82.
+- Intense Brown: 4/88, 5/88, 6/88.
+- Ash Brown: 7/88, 4/81, 5/81, 6/81, 7/81, 9/81.
 
-- `7/7` is described in the supplied text as light ash-brown.
-- Descriptive consultation language: **«بدها بني فاتح، انعكاس بارد»**.
+6/7 is not listed under any of those four brown families. Its catalog family remains "Mahogany and Violet"; the catalog does not currently label it as ash-brown.
 
-## Reported base-colour observation
+## Notation distinction
 
-The supplied text describes brown as not requiring the same lightening step associated with blonde goals, and as visually achievable over a darker base. It also notes that visible orange in the hair may make the resulting brown appear warmer.
+Preserve `12/0` and `12/00` as different literal strings. `12/0` exists in the current structured catalog under Ultra Blondes; `12/00` is not present and is not equivalent to `12/0`. Do not normalize, merge, or infer equivalence.
 
-This is recorded only as a pending visual observation. It is not a guarantee that a brown target will be achieved on every dark base, does not establish lift or deposit behaviour for a specific client, and does not authorize neutralisation, shade selection, or application. Record the observed starting colour and resulting warmth separately; do not claim that a shade removes underlying pigment.
+## Boundaries
 
-Descriptive consultation language:
-- **«بدها بني على قاعدة غامقة»**
-- **«بدها بني، مع احتمال انعكاس أدفى بسبب الأورانج الظاهر»**
+- This record is descriptive only: وصف فقط، بدون مقادير تنفيذية.
+- No formula, grams, Vol, ratios, duration, application order, product compatibility, or client recommendation is defined.
+- Do not feed this record into formula math, formula engine, diagnosis, developer logic, corrector selection, application planning, Formula Trace, export, or print.
+- The existing 25% corrector ceiling remains unchanged.
+- No AWR is added, edited, renumbered, or reinterpreted.
+- The catalog file is not modified by this change.
+- No Instagram link was opened or used.
 
-## Catalog cross-check and unresolved discrepancy
-
-The current structured repository file `data/elgon/italy/moda-styling.catalog.json` is marked `in_review`.
-
-- Of the brown-family codes listed above, the current structured catalog contains `6/7`, but classifies its family as `Mahogany and Violet`; it does not currently label it as ash-brown.
-- The current structured catalog lookup did not find `4/0`, `5/0`, `6/0`, `7/0`, or `7/7`.
-- Therefore the supplied shade names/descriptions remain owner-provided transcriptions pending exact Elgon confirmation. The catalog was not edited, and no missing code or shade name was added.
-- Preserve the exact notation distinction: `12/0` is present in the structured catalog as an Ultra Blondes shade; `12/00` is not present there and is not equivalent to `12/0`. Do not normalize, merge, or reinterpret these strings.
-
-This cross-check records repository state only; it does not settle whether the supplied brown descriptions appear in another Elgon document revision or market catalogue.
-
-## Mandatory boundaries
-
-- Every observation in this document remains `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`.
-- Do not turn any observation into a ready-made mixture, formula, client recommendation, shade-code mapping, compatibility claim, lift claim, corrector choice, or application instruction.
-- Do not feed these observations into formula math, the formula engine, diagnosis, developer logic, corrector selection, application planning, Formula Trace, export, or print.
-- No grams, Vol values, mixing ratios, or processing durations are defined here.
-- Any practical or technical use remains `UNKNOWN / BLOCKED` until exact Elgon manufacturer evidence, the required independent scientific evidence, scope review, and professional approval are available.
-- The existing 25% corrector ceiling is outside this document and remains unchanged.
-- No AWR is added, edited, renumbered, or reinterpreted by this record.
-- No Instagram or other social-media source was opened or used.
-
-**Execution gate remains:** `approved_for_formula_execution = false`.
+Execution gate remains: approved_for_formula_execution = false.
