@@ -253,8 +253,8 @@ describe("existing diagnosis to Moda input bridge", () => {
     };
   };
 
-  it("maps existing diagnosis and applies only the three agreed missing-field defaults", () => {
-    const result = createDiagnosisInputFromDiagnosis(diagnosis());
+  it("maps diagnosis without inventing a dye quantity", () => {
+    const result = createDiagnosisInputFromDiagnosis(diagnosis(), 0);
     expect(result.status).toBe("READY");
     if (result.status !== "READY") return;
     expect(result.input).toMatchObject({
@@ -264,7 +264,7 @@ describe("existing diagnosis to Moda input bridge", () => {
       targetShade: "6/3",
       greyPercent: 0,
       porosity: "MEDIUM",
-      totalColorGrams: 60,
+      totalColorGrams: 0,
       patchTestPassed48h: true,
       previousColored: false,
       elasticity: "GOOD",
@@ -275,7 +275,7 @@ describe("existing diagnosis to Moda input bridge", () => {
   it("keeps the allergy-test gate false until a full 48-hour observation interval", () => {
     const input = diagnosis();
     input.allergyAlertTest.observationCompletedAt = "2026-01-02";
-    const result = createDiagnosisInputFromDiagnosis(input);
+    const result = createDiagnosisInputFromDiagnosis(input, 0);
     expect(result.status).toBe("READY");
     if (result.status !== "READY") return;
     expect(result.input.patchTestPassed48h).toBe(false);
