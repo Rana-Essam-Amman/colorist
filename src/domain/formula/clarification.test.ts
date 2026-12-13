@@ -284,7 +284,7 @@ describe("existing diagnosis to Moda input bridge", () => {
   it("blocks unsupported diagnosis values instead of inventing formula inputs", () => {
     const input = diagnosis();
     input.zones.ends.condition = "damaged";
-    const result = createDiagnosisInputFromDiagnosis(input);
+    const result = createDiagnosisInputFromDiagnosis(input, 0);
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
     expect(result.missingFields).toContain("zones.condition.elasticity");
