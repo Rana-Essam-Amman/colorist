@@ -54,7 +54,7 @@ export type DiagnosisInputResolution =
  * Bridge the existing salon diagnosis into the Moda preview contract.
  * This maps recorded diagnosis data only; it does not calculate or authorize a formula.
  */
-export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): DiagnosisInputResolution {
+export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis, totalColorGrams: number): DiagnosisInputResolution {
   const assessment = assessDiagnosis(diagnosis);
   const permittedDefaultIssues = new Set(["grey_percent_missing", "zone_porosity_unknown"]);
   const missingFields = assessment.issues
@@ -157,7 +157,7 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis): D
       wantStrongerReflection: false,
       service: service!,
       bleachId: null,
-      totalColorGrams: 60
+      totalColorGrams
     }
   };
 }
