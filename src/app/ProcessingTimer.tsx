@@ -1,6 +1,4 @@
-import {
-  formatProcessingTime
-} from "../domain/timer/processing-timer.js";
+import { formatProcessingTime } from "../domain/timer/processing-timer-controls.js";
 import { useProcessingTimer } from "./useProcessingTimer.js";
 
 export default function ProcessingTimer({
