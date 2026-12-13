@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  acknowledgeProcessingCheck,
   advanceProcessingTimer,
   createIdleProcessingTimer,
-  dismissProcessingTimerAlarm,
-  formatProcessingTime,
   hasIntermediateCheck,
   startProcessingTimer
 } from "../../src/domain/timer/processing-timer.js";
+import {
+  acknowledgeProcessingCheck,
+  dismissProcessingTimerAlarm,
+  formatProcessingTime
+} from "../../src/domain/timer/processing-timer-controls.js";
 
 describe("salon processing timer", () => {
   it("starts from the formula development time", () => {
