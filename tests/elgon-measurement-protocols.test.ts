@@ -14,6 +14,9 @@ describe("Elgon measurement protocol documentation guard", () => {
     expect(
       existsSync(resolve(process.cwd(), "docs/ELGON_BROWN_15_CODES_MEASUREMENT_PROTOCOL.md")),
     ).toBe(true);
+    expect(
+      existsSync(resolve(process.cwd(), "docs/ELGON_BROWN_DENSITY_RESULTS.md")),
+    ).toBe(true);
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
   });
 });
