@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  acknowledgeProcessingCheck,
   advanceProcessingTimer,
   createIdleProcessingTimer,
+  startProcessingTimer
+} from "../domain/timer/processing-timer.js";
+import {
+  acknowledgeProcessingCheck,
   dismissProcessingTimerAlarm,
   finishProcessingEarly,
   pauseProcessingTimer,
   resetProcessingTimer,
-  resumeProcessingTimer,
-  startProcessingTimer
-} from "../domain/timer/processing-timer.js";
+  resumeProcessingTimer
+} from "../domain/timer/processing-timer-controls.js";
 
 export function useProcessingTimer(durationMinutes: number, hasIntermediateCheck: boolean) {
   const [timer, setTimer] = useState(() => createIdleProcessingTimer(durationMinutes, hasIntermediateCheck));
