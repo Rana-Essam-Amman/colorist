@@ -22,10 +22,18 @@ export function hasIntermediateCheck(phases: readonly ProcessingPhase[]): boolea
   return phases.some((phase) => /check|inspect|فحص/i.test(phase.label));
 }
 
-export function createIdleProcessingTimer(durationMinutes: number, hasCheck: boolean): ProcessingTimerState {
+export function createIdleProcessingTimer(
+  durationMinutes: number,
+  checkAfterMinutes: number | null
+): ProcessingTimerState {
   const durationSeconds = Number.isFinite(durationMinutes) && durationMinutes > 0
     ? Math.floor(durationMinutes * 60) : 0;
-  const checkAtElapsedSeconds = hasCheck && durationSeconds > 1 ? Math.floor(durationSeconds / 2) : null;
+  const requestedCheckSeconds = checkAfterMinutes !== null &&
+    Number.isFinite(checkAfterMinutes) && checkAfterMinutes > 0
+    ? Math.floor(checkAfterMinutes * 60) : null;
+  const checkAtElapsedSeconds = requestedCheckSeconds !== null &&
+    requestedCheckSeconds <= durationSeconds && durationSeconds > 1
+    ? requestedCheckSeconds : null;
   return {
     durationSeconds, remainingSeconds: durationSeconds, status: "idle", deadlineAtMs: null,
     checkAtElapsedSeconds, checkAcknowledged: checkAtElapsedSeconds === null, alarmDismissed: false

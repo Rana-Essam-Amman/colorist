@@ -3,13 +3,15 @@ import { useProcessingTimer } from "./useProcessingTimer.js";
 
 export default function ProcessingTimer({
   durationMinutes,
-  hasIntermediateCheck
+  checkAfterMinutes,
+  checkMessage
 }: {
   durationMinutes: number;
-  hasIntermediateCheck: boolean;
+  checkAfterMinutes: number | null;
+  checkMessage: string;
 }) {
   const { timer, start, pause, resume, acknowledgeCheck, finishEarly, reset, dismissAlarm } =
-    useProcessingTimer(durationMinutes, hasIntermediateCheck);
+    useProcessingTimer(durationMinutes, checkAfterMinutes);
   const active = ["running", "paused", "check_due"].includes(timer.status);
 
   return <section className="processing-timer" data-testid="processing-timer" aria-label="مؤقت وقت الصبغة">
@@ -22,7 +24,7 @@ export default function ProcessingTimer({
         <strong data-testid="processing-time">{formatProcessingTime(timer.remainingSeconds)}</strong>
       </div>
       {timer.status === "check_due" && <div className="processing-timer-alert check" role="alert" aria-live="assertive">
-        <strong>Check Please - افحصي اللون هسا</strong>
+        <strong>Check Please - افحصي اللون هسا: {checkMessage}</strong>
         <button type="button" className="primary-button" onClick={acknowledgeCheck}>تم الفحص</button>
       </div>}
       {timer.status === "finished" && <div className="processing-timer-alert finished" role="alert" aria-live="assertive">
