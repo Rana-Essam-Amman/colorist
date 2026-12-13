@@ -33,6 +33,7 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
       diagnosis.zones.ends.porosity
     ]
   }, formula.timeMinutes) : null;
+  const formulaData = formula && checkStage ? { ...formula, check_stage: checkStage } : null;
 
   return <>
     <div className="server-preview-result" data-testid="formula-educational-preview">
@@ -45,17 +46,17 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
           : "لا توجد تركيبة مباشرة لهذا المسار"}</span>
         <span>المؤكسد: {formula.developer.product} · {formula.developer.vol} Vol · {formula.developer.grams}غ</span>
         <span>الوقت المعروض في المحرك: {formula.timeMinutes} دقيقة</span>
-        {checkStage && <span data-testid="formula-check-stage">
-          مرحلة الفحص: {checkStage.check_required
-            ? `بعد ${checkStage.check_after_minutes} دقيقة — ${checkStage.check_message}`
+        {formulaData && <span data-testid="formula-check-stage">
+          مرحلة الفحص: {formulaData.check_stage.check_required
+            ? `بعد ${formulaData.check_stage.check_after_minutes} دقيقة — ${formulaData.check_stage.check_message}`
             : "لا يلزم فحص وسيط حسب بيانات التشخيص المسجلة."}
         </span>}
         {formula.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
-        {formula.timeMinutes > 0 && formula.colorParts.length > 0 && checkStage && <ProcessingTimer
-          key={`${formula.timeMinutes}:${formula.colorParts.map(part => `${part.shade}-${part.grams}`).join("|")}:${formula.developer.grams}:${checkStage.check_after_minutes}:${checkStage.check_message}`}
+        {formula.timeMinutes > 0 && formula.colorParts.length > 0 && formulaData && <ProcessingTimer
+          key={`${formula.timeMinutes}:${formula.colorParts.map(part => `${part.shade}-${part.grams}`).join("|")}:${formula.developer.grams}:${formulaData.check_stage.check_after_minutes}:${formulaData.check_stage.check_message}`}
           durationMinutes={formula.timeMinutes}
-          checkAfterMinutes={checkStage.check_after_minutes}
-          checkMessage={checkStage.check_message}
+          checkAfterMinutes={formulaData.check_stage.check_after_minutes}
+          checkMessage={formulaData.check_stage.check_message}
         />}
       </> : <span>المعاينة الحسابية متوقفة — حقول التشخيص المطلوبة غير مكتملة: {input.status === "BLOCKED" ? input.missingFields.join("، ") : ""}</span>}
       <small>formulaExecutionAllowed = {String(formulaExecutionAllowed)}</small>
