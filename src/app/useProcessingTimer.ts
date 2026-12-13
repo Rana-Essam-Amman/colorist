@@ -13,8 +13,8 @@ import {
   resumeProcessingTimer
 } from "../domain/timer/processing-timer-controls.js";
 
-export function useProcessingTimer(durationMinutes: number, hasIntermediateCheck: boolean) {
-  const [timer, setTimer] = useState(() => createIdleProcessingTimer(durationMinutes, hasIntermediateCheck));
+export function useProcessingTimer(durationMinutes: number, checkAfterMinutes: number | null) {
+  const [timer, setTimer] = useState(() => createIdleProcessingTimer(durationMinutes, checkAfterMinutes));
   const audioRef = useRef<AudioContext | null>(null);
 
   function playTone(frequency: number, durationMs: number) {
