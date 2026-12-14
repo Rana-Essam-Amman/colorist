@@ -71,7 +71,7 @@ function diagnosis(options: {
 }
 
 function formulaObservation(value: ClientDiagnosis) {
-  const resolution = createDiagnosisInputFromDiagnosis(value);
+  const resolution = createDiagnosisInputFromDiagnosis(value, 0);
   return resolution.status === "READY"
     ? { resolution, formula: calculateFormula(resolution.input) }
     : { resolution, formula: null };
