@@ -54,7 +54,7 @@ export const targetReflectionOptions = [...reflectionMap.entries()]
   .sort(([left], [right]) => left.localeCompare(right, "en"))
   .map(([suffix, family]) => ({
     value: suffix || "NATURAL",
-    label: `${suffix ? suffix.slice(1) : "00"} · ${familyLabels[family] ?? family}`,
+    label: suffix ? `${suffix.slice(1)} · ${familyLabels[family] ?? family}` : (familyLabels[family] ?? family),
   }));
 
 export function catalogHasShade(code: string): boolean {
