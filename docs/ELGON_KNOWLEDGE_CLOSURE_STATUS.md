@@ -60,7 +60,8 @@ The linked four-page chart is now represented in `data/elgon/10min/technical-cha
 ## Open evidence conflicts and gates
 
 1. **PPD marketing vs INCI:** GET THE COLOR and 10 MIN pages contain PPD-free marketing claims while the registered ingredient lists include p-phenylenediamine. Current package/SKU/market confirmation is absent. Conflicts remain unresolved.
-2. **10 MIN chart label:** The colour wheel prints `7.28` while the Beige swatch family prints `7.82`; no manufacturer clarification or controlled revision resolves this. Both observations remain recorded and non-executable.\n3. **Grey coverage:** The original chart's 0–40% Natural Base cell remains blank and its printed/visual conflict is not retroactively completed. A separate owner-adopted table attributed to the Elgon Canada Manual records 0–40% = 0/60 ml, 40–70% = 15/45 ml, and 70–100% = 30/30 ml (Natural/Target), with 60 ml Oxi. The excerpt is not attached or independently authenticated; preserve it as a user-supplied source excerpt, do not convert ml to g, and do not treat it as an executable manufacturer rule. The original chart, page-level coverage statement, and Sales Tools bands are not assumed equivalent.
+2. **10 MIN chart label:** The colour wheel prints `7.28` while the Beige swatch family prints `7.82`; no manufacturer clarification or controlled revision resolves this. Both observations remain recorded and non-executable.\n
+3. **Grey coverage:** The original chart's 0–40% Natural Base cell remains blank and its printed/visual conflict is not retroactively completed. A separate owner-adopted table attributed to the Elgon Canada Manual records 0–40% = 0/60 ml, 40–70% = 15/45 ml, and 70–100% = 30/30 ml (Natural/Target), with 60 ml Oxi. The excerpt is not attached or independently authenticated; preserve it as a user-supplied source excerpt, do not convert ml to g, and do not treat it as an executable manufacturer rule. The original chart, page-level coverage statement, and Sales Tools bands are not assumed equivalent.
 4. **Recolor interval (AWR-061):** No verified official Elgon interval is registered. If the last-color date or an applicable Elgon interval is missing, the result must remain BLOCKED/UNKNOWN. No 7/14/21-day interval is invented.
 5. **Market and revision:** Product-page language, source locale, or a CDN URL does not prove Jordan market applicability. All relevant manufacturer claims remain market-unestablished and revision-unknown until exact package/SKU/market/revision evidence exists.
 6. **Independent professional review:** Assistant transcription, PDF text extraction, image comparison, and passing tests do not count as authenticated human review events.
@@ -96,3 +97,43 @@ The project owner has adopted a second-source grey table attributed to the *Elgo
 - Grey table values are preserved in **ml**, with the source classified as `USER_SUPPLIED_SOURCE_EXCERPT`; the artifact is not attached and has no independently authenticated digest.
 - Intensify precedence (depth 5 = 12 g; otherwise depth 4–7 = 8 g; depth 8–10 = 4 g) remains `ADOPTED_WORKING_RULE`, not a literal manufacturer priority statement.
 - Neither decision authorizes formula generation or chemical execution. The source conflict itself remains unresolved pending exact artifact authentication or manufacturer clarification.
+
+### 2026-12-07 two-page enumeration
+
+A fresh retrieval of the same official English collection displayed **19 products** across two pages. Page 1 exposed 16 cards; page 2 exposed 3 cards. All 19 visible cards were enumerated, and each card link was opened to its corresponding official Elgon product page.
+
+Page 1:
+- LUMINUANCE
+- MODA&STYLING
+- TONALIGHT
+- GET THE COLOR
+- GET THE COLOR DOLCE
+- 10 MIN
+- OXI-CREAM
+- TONACTIVATOR
+- SCALP CLEANSER
+- ULTRA SILVER SHAMPOO
+- SKIN GUARD
+- LENITIVE CREAM
+- STAIN REMOVER
+- I | LIGHT
+- WHITE PLUS
+- ULTRAVIOLET
+
+Page 2:
+- SUPER 9
+- EXTRA BLUE
+- CREAM BLEACH
+
+The 2026-12-07 count of 19 differs from the 2026-12-06 observation of 22. Both are retained as dated storefront observations; no inference is made that three products were discontinued, removed, or superseded. The current two-page collection-card enumeration is registered as `SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07` and `CLM-ELGON-TECHNICAL-PRODUCTS-COLLECTION-INVENTORY-2026-12-07`.
+
+This completes enumeration of the 19 cards rendered in this collection snapshot only. It does not establish completeness of every global Elgon professional portal, all linked technical documents, Jordan-market applicability, current SKU identity, product revision, technical approval, or professional review. `BLK-PRODUCT-PORTAL-COMPLETENESS` remains `bounded_unknown` because linked-document coverage and market-scoped portal completeness remain unverified.
+
+## TONALIGHT current page/chart revision conflict — 2026-12-07
+
+The prior registry snapshot (2026-12-05) records **35 shades** and a separate one-page chart PDF. The current official English product page states **44 shades**; the current official Italian product page states **44 nuances**. Both pages link to the same nine-page PDF titled `Cartella Colore Fotografica DIGITALE_Tonalight_2026 low`.
+
+The new PDF is registered as `SRC-ELGON-TONALIGHT-COLOR-CHART-PDF-2026`; the dated page observations and chart-link observation are registered as `CLM-TONALIGHT-SHADE-COUNT-2026-12-07` and `CLM-TONALIGHT-CURRENT-CHART-LINK-2026-12-07`. The previous 35-label transcription and one-page PDF remain preserved.
+
+The new PDF bytes were not acquired for SHA-256, the `2026` filename label is not proof of a controlled revision, and the nine-page chart has not been transcribed or independently reviewed. Do not merge the 35- and 44-count observations, overwrite the older chart, or infer market applicability or supersession. `CNF-TONALIGHT-COUNT-001` remains `bounded_unknown` and non-executable.
+
