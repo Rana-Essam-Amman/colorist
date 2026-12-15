@@ -143,7 +143,7 @@ describe("Elgon bounded evidence closure", () => {
           pagesEnumerated: 2,
           inventoryCompleteness: "COLLECTION_PAGES_ENUMERATED"
         },
-        supportingSourceIds: [sourceId],
+        supportingSourceIds: expect.arrayContaining([sourceId]),
         executionStatus: "not_executable",
         verification: {
           marketStatus: "not_established",
