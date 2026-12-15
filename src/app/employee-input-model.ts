@@ -19,6 +19,13 @@ export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null,
+      explanation: ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."],
+      approvedForFormulaExecution: false,
+    };
+  }
   const targetNumber = Number(values.targetLevel);
   if (!Number.isFinite(targetNumber) || targetNumber <= 1 || targetNumber >= 12 ||
       Number.isInteger(targetNumber)) {
