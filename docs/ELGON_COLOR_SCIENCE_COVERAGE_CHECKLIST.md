@@ -31,3 +31,17 @@ This checklist describes document coverage, not implementation or chemical appro
 - [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
 
 This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
+
+
+## Blonde / Ash / Grey family
+
+- [x] Added `docs/ELGON_BLONDE_ASH_COVERAGE.md` for the in-scope Moda & Styling Ash, Ash Pearl, Intense Gray, Pearl, Golden Blondes, and Golden Ash catalog families.
+- [x] Cross-referenced Ash Brown `4/81`, `5/81`, `6/81`, `7/81`, and `9/81` as already covered in the brown-family inventory; not duplicated as new blonde-family entries.
+- [x] Blonde / ash education and lightening warnings are documented as PENDING ELGON CONFIRMATION; no invented grams, density, ratio basis, developer selection, or processing time.
+- [x] Proposed lift/Vol, 35–40 minute, 1:1-by-grams, damp-toner/20-minute, and Double Zero percentage claims remain UNKNOWN / BLOCKED where applicable Elgon evidence is absent.
+- [x] Existing 25% corrector ceiling remains unchanged; any unverified 50% claim remains CONFLICT — NOT ADOPTED.
+- [x] Shade-specific operational confidence remains red; general colour-science context is yellow only; no green executable rule is claimed.
+- [ ] Elgon confirms the exact family-specific pigment, neutralisation, developer, processing-time, ratio-basis, toner, and grey-coverage instructions.
+- [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
+
+This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
