@@ -84,7 +84,7 @@ function parseDecimal(value: string): { whole: number; numerator: number; denomi
 }
 
 function parseFractionalReflectionTarget(value: string): { whole: number; numerator: number; denominator: number; reflection: string } | null {
-  const match = /^(\\d{1,2})(?:\\.(\\d{1,2}))?\\/(\\d{1,3})$/.exec(value.trim());
+  const match = /^(\d{1,2})(?:\.(\d{1,2}))?\/(\d{1,3})$/.exec(value.trim());
   if (!match) return null;
   const whole = Number(match[1]);
   const decimals = match[2] ?? "";
@@ -113,7 +113,7 @@ function adjustIntensiveReflectionForPorosity(
   let adjusted = false;
 
   for (const component of formula) {
-    const match = /^(\\d{1,2})\\/(55|555|44)$/.exec(component.code);
+    const match = /^(\d{1,2})\/(55|555|44)$/.exec(component.code);
     if (!match) {
       adjustedFormula.push(component);
       continue;
@@ -127,15 +127,15 @@ function adjustIntensiveReflectionForPorosity(
       code: component.code,
       fraction: multiplyFractions(component.fraction, intensityFraction),
       explanation: porosity === "HIGH"
-        ? "مِسامية عالية: خُفّضت كثافة الانعكاس المكثف إلى النصف؛ لأن الشعر عالي المسامية قد يلتقط الصبغة بسرعة وبترسّب أشد، فمُزج معه الطبيعي لتقليل فرط التشبع أو التغميق."
-        : "مِسامية منخفضة: رُفعت حصة الانعكاس المكثف إلى ثلاثة أرباع؛ لأن الشعر منخفض المسامية قد يقاوم دخول اللون، فتقوّي الحصة الأعلى وضوح الانعكاس.",
+        ? "Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+        : "Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
     });
     adjustedFormula.push({
       code: naturalCode,
       fraction: multiplyFractions(component.fraction, naturalFraction),
       explanation: porosity === "HIGH"
-        ? "الجزء الطبيعي يخفف تركيز الانعكاس المكثف ويوازن الترسب المحتمل على الشعر عالي المسامية."
-        : "الجزء الطبيعي يحافظ على عمق المستوى مع إبقاء الانعكاس المكثف هو الغالب للشعر منخفض المسامية.",
+        ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+        : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
     });
   }
   return { formula: adjustedFormula, adjusted };
@@ -181,39 +181,39 @@ function catalogHas(code: string): boolean {
  */
 export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainResult {
   const trace: Array<{ rule: string; detail: string }> = [
-    { rule: "CATALOG_ONLY", detail: "مصدر الأكواد الوحيد هو كتالوج Elgon Moda&Styling الكامل." },
-    { rule: "REEL_ISOLATION", detail: "أمثلة Instagram لا تدخل اختيار الأكواد أو الحساب أو إنشاء التركيبة." },
+    { rule: "CATALOG_ONLY", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Elgon Moda&Styling Catalog explanation." },
+    { rule: "REEL_ISOLATION", detail: "Catalog explanation Instagram Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." },
   ];
 
   const currentRaw = input.currentHairColor.trim();
   const targetRaw = input.targetColor.trim();
   if (!currentRaw || !targetRaw) {
-    return blocked("BLOCKED - NO VALID DERIVATION: لون الشعر الحالي واللون المطلوب إلزاميان.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
   }
 
   if (currentRaw.includes("/") && !catalogHas(currentRaw)) {
-    trace.push({ rule: "CURRENT_SHADE_CATALOG_CHECK", detail: `كود اللون الحالي ${currentRaw} غير موجود في Moda&Styling.` });
+    trace.push({ rule: "CURRENT_SHADE_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${currentRaw} Catalog explanation Catalog explanation Catalog explanation Moda&Styling.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
   const currentLevel = parseLevel(currentRaw);
   if (currentLevel === null) {
-    return blocked("BLOCKED - NO VALID DERIVATION: تعذّر تحديد مستوى الشعر الحالي من مدخل صالح.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
   }
 
   if (!Number.isFinite(input.greyPercentage) || input.greyPercentage < 0 || input.greyPercentage > 100) {
-    return blocked("BLOCKED - NO VALID DERIVATION: نسبة الشيب يجب أن تكون بين 0 و100.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation 0 Catalog explanation100.", trace);
   }
 
   if (input.porosity === "UNKNOWN") {
-    trace.push({ rule: "POROSITY_GATE", detail: "المسامية UNKNOWN؛ لا يمكن اختيار تعديل كمي آمن." });
-    return blocked("BLOCKED - NO VALID DERIVATION: المسامية غير معروفة؛ لا يتم تخمين تعديل كيميائي.", trace);
+    trace.push({ rule: "POROSITY_GATE", detail: "Catalog explanation UNKNOWNCatalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." });
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
   }
   trace.push({
     rule: "POROSITY_GATE",
     detail: input.porosity === "NORMAL"
-      ? "المسامية NORMAL؛ لا يُطبّق تعديل كمي للمسامية."
-      : `المسامية ${input.porosity}؛ يُعدّل فقط الانعكاس المكثف /55 أو /555 أو /44 وفق النسبة المحددة.`,
+      ? "Catalog explanation NORMALCatalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+      : `Catalog explanation ${input.porosity}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /55 Catalog explanation /555 Catalog explanation /44 Catalog explanation Catalog explanation Catalog explanation.`,
   });
 
   const exactTarget = shadeByCode.get(targetRaw);
@@ -226,16 +226,16 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   if (targetLevel === null || targetLevel === undefined) {
     if (targetRaw.includes("/") && !exactTarget) {
-      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `كود الهدف ${targetRaw} غير موجود حرفياً في الكتالوج.` });
+      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
       return blocked("NOT IN CATALOG", trace);
     }
-    return blocked("BLOCKED - NO VALID DERIVATION: صيغة مستوى الهدف غير صالحة أو لا يمكن تحليل عمقها.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
   }
 
   if (fractionalReflectionTarget && input.greyPercentage > 0) {
     return blocked(
-      "BLOCKED - NO VALID DERIVATION: الهدف انعكاسي كسري مع وجود شيب؛ لا توجد نسبة معتمدة لمزج الانعكاس مع /00.",
-      [...trace, { rule: "GREY_00", detail: "لم يتم اختراع نسبة مزج بين الانعكاس الكسري ودرجات /00." }],
+      "BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00.",
+      [...trace, { rule: "GREY_00", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00." }],
     );
   }
 
@@ -244,7 +244,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     if (input.greyPercentage > 0 && !targetRaw.endsWith("/00")) {
       const naturalCoverageCode = `${targetLevel}/00`;
       if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود التغطية الناتج ${naturalCoverageCode} غير موجود في الكتالوج.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
         return blocked("NOT IN CATALOG", trace);
       }
     }
@@ -252,10 +252,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     const preflightTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
     if (!preflightTarget) {
       if (targetRaw.includes("/") && !catalogHas(targetRaw)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود الهدف ${targetRaw} غير موجود في الكتالوج.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
         return blocked("NOT IN CATALOG", trace);
       }
-      return blocked("BLOCKED - NO VALID DERIVATION: الهدف ليس كوداً موجوداً ولا مستوى رقمياً صالحاً.", trace);
+      return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
     }
 
     if (preflightTarget.numerator === 0) {
@@ -263,7 +263,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         ? `${preflightTarget.whole}/00`
         : String(preflightTarget.whole);
       if (!catalogHas(outputCode)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود الناتج ${outputCode} غير موجود في الكتالوج.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${outputCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
         return blocked("NOT IN CATALOG", trace);
       }
     } else {
@@ -278,7 +278,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       if (missingCodes.length > 0 || invalidNaturalFamily) {
         trace.push({
           rule: "OUTPUT_CATALOG_CHECK",
-          detail: `أكواد الناتج غير المتاحة: ${missingCodes.join(", ") || "ليست من درجات Naturals"}.`,
+          detail: `Catalog explanation Catalog explanation Catalog explanation Catalog explanation: ${missingCodes.join(", ") || "Catalog explanation Catalog explanation Catalog explanation Naturals"}.`,
         });
         return blocked("NOT IN CATALOG", trace);
       }
@@ -286,13 +286,13 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   }
 
   const liftDifference = currentLevel - targetLevel;
-  trace.push({ rule: "LEVEL_DISTANCE", detail: `مستوى الشعر الحالي ${currentLevel}؛ مستوى الهدف ${targetLevel}؛ فرق الفتح المطلوب ${liftDifference}.` });
+  trace.push({ rule: "LEVEL_DISTANCE", detail: `Catalog explanation Catalog explanation Catalog explanation ${currentLevel}Catalog explanation Catalog explanation Catalog explanation ${targetLevel}Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${liftDifference}.` });
   if (liftDifference > 2) {
     return {
       status: "NEEDS LIGHTENING FIRST",
       formula: null,
-      explanation: ["الشعر الحالي أفتح من الهدف بأكثر من درجتين؛ لا يُشتق لون كحل بديل عن تقييم التفتيح."],
-      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "تجاوز فرق المستوى درجتين؛ يلزم مسار تفتيح منفصل قبل اشتقاق اللون." }],
+      explanation: ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
+      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -302,7 +302,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     if (input.greyPercentage > 0 && !targetRaw.endsWith("/00")) {
       const naturalCoverageCode = `${targetLevel}/00`;
       if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "GREY_00", detail: `كود التغطية الطبيعي ${naturalCoverageCode} غير موجود في الكتالوج.` });
+        trace.push({ rule: "GREY_00", detail: `Catalog explanation Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
         return blocked("NOT IN CATALOG", trace);
       }
       if (targetRaw === String(targetLevel)) {
@@ -311,35 +311,35 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
           formula: [{
             code: naturalCoverageCode,
             fraction: { numerator: 1, denominator: 1 },
-            explanation: "تم اختيار كود /00 الطبيعي الموجود في الكتالوج لنفس المستوى عند وجود الشيب؛ لا تُضاف نسبة مزج غير منصوص عليها.",
+            explanation: "Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
           }],
-          explanation: ["اختيار مباشر لقاعدة /00 الطبيعية عند وجود الشيب."],
-          trace: [...trace, { rule: "GREY_00", detail: `تم اختيار ${naturalCoverageCode} من الكتالوج لنفس المستوى.` }],
+          explanation: ["Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
+          trace: [...trace, { rule: "GREY_00", detail: `Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` }],
           approvedForFormulaExecution: false,
           trainingExamplesUsedForCalculation: false,
         };
       }
       return blocked(
-        "BLOCKED - NO VALID DERIVATION: الهدف انعكاسي مع وجود شيب؛ قاعدة 00 لا تحدد نسبة مزج مع الانعكاس، ولن يتم اختراعها.",
-        `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.`,
-        [...trace, { rule: "GREY_00", detail: `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.` }],
+        "BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation 00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+        `Catalog explanation ${naturalCoverageCode}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation.`,
+        [...trace, { rule: "GREY_00", detail: `Catalog explanation ${naturalCoverageCode}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation.` }],
       );
     }
     const adjusted = adjustIntensiveReflectionForPorosity([{
       code: targetRaw,
       fraction: { numerator: 1, denominator: 1 },
-      explanation: "الكود المطلوب موجود حرفياً في كتالوج Moda&Styling.",
+      explanation: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Moda&Styling.",
     }], input.porosity);
     if (adjusted.missingNaturalCode) {
-      trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `كود الطبيعي ${adjusted.missingNaturalCode} المطلوب لموازنة الانعكاس المكثف غير موجود في الكتالوج.` });
+      trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${adjusted.missingNaturalCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
       return blocked("NOT IN CATALOG", trace);
     }
     if (adjusted.adjusted) {
       trace.push({
         rule: "POROSITY_INTENSIVE_REFLECTION",
         detail: input.porosity === "HIGH"
-          ? "تم تخفيف الانعكاس المكثف: نصف الكمية من كود الانعكاس ونصفها من الطبيعي لنفس المستوى."
-          : "تم تقوية الانعكاس المكثف: ثلاثة أرباع الكمية من كود الانعكاس وربعها من الطبيعي لنفس المستوى.",
+          ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+          : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
       });
     }
     return {
@@ -347,10 +347,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       formula: adjusted.formula,
       explanation: adjusted.adjusted
         ? [input.porosity === "HIGH"
-            ? "المسامية العالية قد تزيد سرعة التقاط الصبغة وشدة ترسبها؛ لذلك خُفّف الانعكاس المكثف بالطبيعي لتقليل فرط التشبع أو التغميق."
-            : "المسامية المنخفضة قد تحد من دخول الصبغة؛ لذلك زادت حصة الانعكاس المكثف لدعم وضوح الانعكاس."]
-        : ["مطابقة مباشرة لكود موجود في كتالوج Moda&Styling."],
-      trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `تم العثور على ${targetRaw} حرفياً في الكتالوج.` }],
+            ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+            : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]
+        : ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Moda&Styling."],
+      trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -358,7 +358,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   const parsedTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
   if (!parsedTarget) {
-    return blocked("BLOCKED - NO VALID DERIVATION: الهدف ليس كوداً موجوداً ولا مستوى رقمياً صالحاً.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
   }
 
   const fractionalPart = parsedTarget.numerator / parsedTarget.denominator;
@@ -368,7 +368,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       ? `${naturalCode}/${fractionalReflectionTarget.reflection}`
       : input.greyPercentage > 0 ? `${naturalCode}/00` : naturalCode;
     if (!catalogHas(chosenCode)) {
-      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `كود الدرجة الطبيعية ${chosenCode} غير موجود في الكتالوج.` });
+      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${chosenCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
       return blocked("NOT IN CATALOG", trace);
     }
     return {
@@ -377,11 +377,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         code: chosenCode,
         fraction: { numerator: 1, denominator: 1 },
         explanation: input.greyPercentage > 0
-          ? "اختيرت الدرجة الطبيعية المضاعفة /00 وفق قاعدة الشيب، والكود موجود في الكتالوج."
-          : "اختيرت الدرجة الطبيعية المطابقة للمستوى، والكود موجود في الكتالوج.",
+          ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+          : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
       }],
-      explanation: ["مستوى صحيح؛ لا حاجة إلى مزج كسري بين مستويين."],
-      trace: [...trace, { rule: input.greyPercentage > 0 ? "GREY_00" : "DIRECT_NATURAL_LEVEL", detail: `الكود المختار ${chosenCode}.` }],
+      explanation: ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
+      trace: [...trace, { rule: input.greyPercentage > 0 ? "GREY_00" : "DIRECT_NATURAL_LEVEL", detail: `Catalog explanation Catalog explanation ${chosenCode}.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -401,7 +401,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   if (!catalogHas(lowerCode) || !catalogHas(upperCode) ||
       (input.greyPercentage === 0 && !fractionalReflectionTarget && (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode)))) {
     const missing = [lowerCode, upperCode].filter((code) => !catalogHas(code));
-    trace.push({ rule: "FRACTIONAL_LEVEL_CATALOG_CHECK", detail: `أكواد المستوى الكسري غير المكتملة: ${missing.join(", ") || "ليست من درجات Naturals"}.` });
+    trace.push({ rule: "FRACTIONAL_LEVEL_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation: ${missing.join(", ") || "Catalog explanation Catalog explanation Catalog explanation Naturals"}.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
@@ -409,49 +409,49 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     {
       code: lowerCode,
       fraction: lowerFraction,
-      explanation: `يمثل المستوى الأدنى ${lowerLevel}، ووزنه الكسري ${lowerFraction.numerator}/${lowerFraction.denominator} يحافظ على قرب المتوسط من الهدف.`,
+      explanation: `Catalog explanation Catalog explanation Catalog explanation ${lowerLevel}Catalog explanation Catalog explanation Catalog explanation ${lowerFraction.numerator}/${lowerFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
     },
     {
       code: upperCode,
       fraction: upperFraction,
       explanation: input.greyPercentage > 0
-        ? `يمثل المستوى الأعلى ${upperLevel} بصيغة /00 الطبيعية لدعم قاعدة الشيب؛ وزنه الكسري ${upperFraction.numerator}/${upperFraction.denominator} يكمل متوسط المستوى المطلوب.`
-        : `يمثل المستوى الأعلى ${upperLevel}، ووزنه الكسري ${upperFraction.numerator}/${upperFraction.denominator} يكمل متوسط المستوى المطلوب.`,
+        ? `Catalog explanation Catalog explanation Catalog explanation ${upperLevel} Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${upperFraction.numerator}/${upperFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`
+        : `Catalog explanation Catalog explanation Catalog explanation ${upperLevel}Catalog explanation Catalog explanation Catalog explanation ${upperFraction.numerator}/${upperFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
     },
   ];
 
   const porosityAdjusted = adjustIntensiveReflectionForPorosity(formula, input.porosity);
   if (porosityAdjusted.missingNaturalCode) {
-    trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `كود الطبيعي ${porosityAdjusted.missingNaturalCode} المطلوب لموازنة الانعكاس المكثف غير موجود في الكتالوج.` });
+    trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${porosityAdjusted.missingNaturalCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
   trace.push({
     rule: "FRACTIONAL_LEVEL_INTERPOLATION",
-    detail: `تمثيل ${targetRaw} حسابياً بين ${lowerCode} و${upperCode} بكسور دقيقة ومختزلة مع الحفاظ على الانعكاس نفسه لكل مستوى.`,
+    detail: `Catalog explanation ${targetRaw} Catalog explanation Catalog explanation ${lowerCode} Catalog explanation${upperCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
   });
   if (porosityAdjusted.adjusted) {
     trace.push({
       rule: "POROSITY_INTENSIVE_REFLECTION",
       detail: input.porosity === "HIGH"
-        ? "تم تخفيف كل مكوّن انعكاسي مكثف إلى النصف وإضافة النصف الطبيعي من المستوى نفسه."
-        : "تم تخصيص ثلاثة أرباع كل مكوّن انعكاسي مكثف له وإضافة ربع طبيعي من المستوى نفسه.",
+        ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+        : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
     });
   }
   if (input.greyPercentage > 0) {
-    trace.push({ rule: "GREY_00", detail: "استُخدمت درجات /00 الموجودة في الكتالوج؛ لم تُخترع نسبة إضافية للشيب." });
+    trace.push({ rule: "GREY_00", detail: "Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." });
   }
   return {
     status: "DERIVED_FRACTIONAL_LEVEL",
     formula: porosityAdjusted.formula,
     explanation: [
-      "الاشتقاق محصور في الاستيفاء الحسابي بين مستويين متجاورين من الكتالوج، مع إبقاء الانعكاس نفسه على الجزأين عند طلب مستوى كسري انعكاسي.",
+      "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
       ...(porosityAdjusted.adjusted
         ? [input.porosity === "HIGH"
-            ? "المسامية العالية قد تزيد التقاط الصبغة وترسبها؛ خُفّف الانعكاس المكثف بالطبيعي لتقليل فرط التشبع أو التغميق."
-            : "المسامية المنخفضة قد تقاوم دخول اللون؛ زادت حصة الانعكاس المكثف لدعم وضوحه."]
-        : ["لا يُطبّق تعديل مسامية على الانعكاسات غير المكثفة أو عند المسامية الطبيعية."]),
-      ...(input.greyPercentage > 0 ? ["تم اختيار /00 لكل مستوى لأن الشيب موجود؛ لا توجد نسبة منفصلة مضافة للشيب."] : []),
+            ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
+            : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]
+        : ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]),
+      ...(input.greyPercentage > 0 ? ["Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."] : []),
     ],
     trace,
     approvedForFormulaExecution: false,
