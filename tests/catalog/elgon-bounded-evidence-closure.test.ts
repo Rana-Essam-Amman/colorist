@@ -170,6 +170,7 @@ describe("Elgon bounded evidence closure", () => {
         card.productPageUrl.startsWith("https://elgoncosmetic.com/en/products/")
       )).toBe(true);
       expect(claim?.supportingSourceIds).toHaveLength(20);
+      expect(new Set(claim?.sourceLocators.map((locator) => locator.sourceId)).size).toBe(20);
       for (const card of cards ?? []) {
         const pageSource = registry.sources.find((source) =>
           source.url === card.productPageUrl
