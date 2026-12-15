@@ -1,0 +1,125 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { deriveChemicalBrain, APPROVED_FOR_FORMULA_EXECUTION } from "../../src/domain/formula/chemical-brain";
+import { compareDerivedResultWithReelLogic } from "../../src/domain/formula/chemical-brain-reel-validation";
+import modaCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
+
+const catalogCodes = new Set(
+  modaCatalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code),
+);
+
+const base = {
+  currentHairColor: "5",
+  greyPercentage: 0,
+  porosity: "NORMAL" as const,
+};
+
+describe("Chemical Brain: catalog-bounded fractional derivation", () => {
+  it("derives 6.5 as one half level 6 and one half level 7", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6", { numerator: 1, denominator: 2 }],
+      ["7", { numerator: 1, denominator: 2 }],
+    ]);
+  });
+
+  it("derives 6.25 as three quarters level 6 and one quarter level 7", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6.25" });
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6", { numerator: 3, denominator: 4 }],
+      ["7", { numerator: 1, denominator: 4 }],
+    ]);
+  });
+
+  it("returns an exact target shade directly when it is listed", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6/81" });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => item.code)).toEqual(["6/81"]);
+    expect(result.formula?.[0]?.fraction).toEqual({ numerator: 1, denominator: 1 });
+  });
+
+  it("uses only catalogued /00 shades for fractional levels with grey", () => {
+    const result = deriveChemicalBrain({ ...base, greyPercentage: 35, targetColor: "6.25" });
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/00", { numerator: 3, denominator: 4 }],
+      ["7/00", { numerator: 1, denominator: 4 }],
+    ]);
+  });
+
+  it("blocks an exact fashion shade with grey when no approved /00 blending fraction exists", () => {
+    const result = deriveChemicalBrain({ ...base, greyPercentage: 30, targetColor: "6/81" });
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+    expect(result.explanation.join(" ")).toContain("نسبة مزجه");
+  });
+
+  it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
+    const result = deriveChemicalBrain({ ...base, currentHairColor: "9", targetColor: "6.5" });
+    expect(result.status).toBe("NEEDS LIGHTENING FIRST");
+    expect(result.formula).toBeNull();
+  });
+
+  it("rejects a target shade code not present in the Moda&Styling catalog", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6/999" });
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+  });
+
+  it.each(["HIGH", "LOW", "UNKNOWN"] as const)("blocks unsupported porosity %s", (porosity) => {
+    const result = deriveChemicalBrain({ ...base, porosity, targetColor: "6.5" });
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+  });
+
+  it("returns NOT IN CATALOG when a fractional natural level requires a missing natural shade", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "2.5" });
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+  });
+
+  it("ensures every code in every generated mix exists in the complete Moda&Styling shade inventory", () => {
+    const inputs = [
+      { ...base, targetColor: "6.5" },
+      { ...base, targetColor: "6.25" },
+      { ...base, targetColor: "6/81" },
+      { ...base, greyPercentage: 35, targetColor: "6.25" },
+      { ...base, greyPercentage: 0, targetColor: "9.75" },
+    ];
+    for (const input of inputs) {
+      const result = deriveChemicalBrain(input);
+      for (const component of result.formula ?? []) {
+        expect(catalogCodes.has(component.code), `Output code not in Moda&Styling catalog: ${component.code}`).toBe(true);
+      }
+    }
+  });
+
+  it("keeps the reel examples out of calculation and compares only against Reel #3 afterward", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6.25" });
+    expect(result.trainingExamplesUsedForCalculation).toBe(false);
+    const comparison = compareDerivedResultWithReelLogic(result);
+    expect(comparison.comparedReferenceId).toBe("USER-IG-MIX-003");
+    expect(comparison.excludedReferenceIds).toEqual([
+      "USER-IG-MIX-001", "USER-IG-MIX-002", "USER-IG-MIX-004",
+    ]);
+    expect(comparison.status).toBe("DIFFERENT");
+    expect(comparison.detail).toContain("لا تعدّل");
+  });
+
+  it("does not import reel evidence into the calculation source file", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/domain/formula/chemical-brain.ts"), "utf8");
+    expect(source).not.toContain("user-verified-instagram");
+    expect(source).not.toContain("instagram.com");
+    expect(source).not.toContain("USER-IG-MIX");
+  });
+
+  it("keeps formula execution disabled and never emits fixed gram quantities", () => {
+    const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
+    expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(JSON.stringify(result)).not.toMatch(/\b\d+\s*g\b/i);
+  });
+});
