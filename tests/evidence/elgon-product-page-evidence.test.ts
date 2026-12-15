@@ -13,7 +13,7 @@ const productPageSourceIds = [
   "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
   "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
 ];
-const officialPageSourceIds = [...productPageSourceIds, "SRC-ELGON-MODA-EN-PRODUCT-PAGE"];
+const officialPageSourceIds = [...productPageSourceIds, "SRC-ELGON-MODA-EN-PRODUCT-PAGE", "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07"];
 const productPageClaimIds = [
   "CLM-LUMINUANCE-SHADE-COUNT",
   "CLM-LUMINUANCE-MIXING",
@@ -75,7 +75,7 @@ describe("Elgon professional product-page evidence", () => {
 
   it("registers chart PDFs only when reached through official product-page links", () => {
     const linked = registry.sources.filter((source) => source.linkedFromSourceId);
-    expect(linked).toHaveLength(7);
+    expect(linked).toHaveLength(8);
     expect(linked.every((source) =>
       source.sourceType === "manufacturer_document" &&
       typeof source.linkedFromSourceId === "string" &&
