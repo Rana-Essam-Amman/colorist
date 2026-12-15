@@ -4,7 +4,8 @@ const shades = catalog.entries.filter(
   (entry) => entry.entryType === "shade" && typeof entry.depth === "number",
 );
 const naturalLevels = new Set(
-  shades.filter((entry) => entry.family === "Naturals").map((entry) => entry.depth),
+  shades.filter((entry) => entry.family === "Naturals")
+    .flatMap((entry) => typeof entry.depth === "number" ? [entry.depth] : []),
 );
 
 const familyLabels: Record<string, string> = {
