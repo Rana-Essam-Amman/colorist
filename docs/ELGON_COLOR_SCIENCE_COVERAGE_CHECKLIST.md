@@ -45,3 +45,20 @@ This is documentation coverage only, not formula coverage or execution approval.
 - [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
 
 This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
+
+
+
+## Naturals / Intense Naturals / Double Zero family
+
+- [x] Added `docs/ELGON_NATURALS_DOUBLE_ZERO_COVERAGE.md` for the Moda & Styling Naturals and Intense Naturals catalog entries only.
+- [x] Preserved exact printed Natural and `/00` catalog codes; previously covered Ash Brown `/81` codes are cross-referenced only and are not duplicated.
+- [x] Added general colour-science education and a non-overlapping grey-percentage table; all concepts remain PENDING ELGON CONFIRMATION.
+- [x] Natural / Double Zero selection thresholds, developer strengths, processing time, and ratio-by-grams claims remain UNKNOWN / BLOCKED where applicable Elgon evidence is absent.
+- [x] The claimed equal-parts Double Zero rule was not found in AWR-001 or AWR-154 and was not adopted.
+- [x] No invented grams, weights, density factors, or zone splits; staff determines actual consumption from observed hair without changing unknown chemical rules.
+- [x] Existing 25% corrector ceiling remains unchanged; any unverified 50% claim remains CONFLICT — NOT ADOPTED.
+- [x] Shade-specific operational confidence remains red; educational context is yellow only; no green executable rule is claimed.
+- [ ] Elgon confirms the exact Natural / Intense Natural shade, grey-percentage, Double Zero trigger, developer, processing-time, and ratio-basis instructions.
+- [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
+
+This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
