@@ -46,6 +46,10 @@ for (const entry of shades) {
 }
 
 export const targetReflectionOptions = [...reflectionMap.entries()]
+  .filter(([suffix]) => [...naturalLevels].some((level) =>
+    catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `${level}${suffix}`) &&
+    catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `${level + 1}${suffix}`),
+  ))
   .sort(([left], [right]) => left.localeCompare(right, "en"))
   .map(([suffix, family]) => ({
     value: suffix || "NATURAL",
