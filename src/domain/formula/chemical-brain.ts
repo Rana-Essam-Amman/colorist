@@ -163,10 +163,14 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   const liftDifference = currentLevel - targetLevel;
   trace.push({ rule: "LEVEL_DISTANCE", detail: `مستوى الشعر الحالي ${currentLevel}؛ مستوى الهدف ${targetLevel}؛ فرق الفتح المطلوب ${liftDifference}.` });
   if (liftDifference > 2) {
-    return blocked(
-      "NEEDS LIGHTENING FIRST",
-      [{ rule: "LEVEL_DISTANCE", detail: "الشعر الحالي أفتح من الهدف بأكثر من درجتين؛ لا يُشتق لون كحل بديل عن تقييم التفتيح." }],
-    );
+    return {
+      status: "NEEDS LIGHTENING FIRST",
+      formula: null,
+      explanation: ["الشعر الحالي أفتح من الهدف بأكثر من درجتين؛ لا يُشتق لون كحل بديل عن تقييم التفتيح."],
+      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "تجاوز فرق المستوى درجتين؛ يلزم مسار تفتيح منفصل قبل اشتقاق اللون." }],
+      approvedForFormulaExecution: false,
+      trainingExamplesUsedForCalculation: false,
+    };
   }
 
   if (exactTarget) {
@@ -176,9 +180,24 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         trace.push({ rule: "GREY_00", detail: `كود التغطية الطبيعي ${naturalCoverageCode} غير موجود في الكتالوج.` });
         return blocked("NOT IN CATALOG", trace);
       }
+      if (targetRaw === String(targetLevel)) {
+        return {
+          status: "DIRECT_MATCH",
+          formula: [{
+            code: naturalCoverageCode,
+            fraction: { numerator: 1, denominator: 1 },
+            explanation: "تم اختيار كود /00 الطبيعي الموجود في الكتالوج لنفس المستوى عند وجود الشيب؛ لا تُضاف نسبة مزج غير منصوص عليها.",
+          }],
+          explanation: ["اختيار مباشر لقاعدة /00 الطبيعية عند وجود الشيب."],
+          trace: [...trace, { rule: "GREY_00", detail: `تم اختيار ${naturalCoverageCode} من الكتالوج لنفس المستوى.` }],
+          approvedForFormulaExecution: false,
+          trainingExamplesUsedForCalculation: false,
+        };
+      }
       return blocked(
         "BLOCKED - NO VALID DERIVATION: الهدف انعكاسي مع وجود شيب؛ قاعدة 00 لا تحدد نسبة مزج مع الانعكاس، ولن يتم اختراعها.",
-        [{ rule: "GREY_00", detail: `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.` }],
+        `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.`,
+        [...trace, { rule: "GREY_00", detail: `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.` }],
       );
     }
     return {
