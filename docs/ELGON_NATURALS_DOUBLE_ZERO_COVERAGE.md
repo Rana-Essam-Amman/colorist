@@ -277,3 +277,90 @@ Do not infer a Double Zero trigger from a percentage band alone. Do not auto-sel
 - `approved_for_formula_execution = false` remains unchanged.
 
 **Final state:** NATURALS / INTENSE NATURALS DOCUMENTATION COVERED — PENDING ELGON CONFIRMATION — EXECUTION BLOCKED.
+
+
+---
+
+## Addendum — evidence update (same PR #299)
+
+This addendum supersedes any earlier wording in this document that says the Double Zero equal-parts source was not found, unavailable, or only an unverified strand-test hypothesis. It does not alter any AWR, catalog entry, technical chart, Gate, or executable formula logic.
+
+### A. Double Zero equal-parts option — limited to approximately 50% grey
+
+**Status: ADOPTED_WORKING_RULE PENDING ELGON CONFIRMATION.**
+
+**Manufacturer source supplied:** Elgon Professional UK Education, Facebook Reel:
+https://www.facebook.com/reel/2268566480614064/
+
+The source statement is: “using the 'double zero' base at equal parts.”
+
+Documented interpretation:
+
+- Double Zero at equal parts is **ONE option** for grey coverage at approximately **50% grey**.
+- 50/50 is not a universal rule for every grey percentage and must not be generalized to the 25%, 75%, or 100% grey cases.
+- The video also states that Elgon colour strength can achieve up to 100% coverage without adding a Natural base. This remains a manufacturer-video claim pending confirmation for the exact product, shade, market, and current instructions.
+- The general colour-science segmentation below is educational context only; it is not an Elgon formula or a quantity instruction.
+
+| Grey percentage | General colour-science context only |
+|---|---|
+| Up to 25% | 1/4 Natural |
+| 26–50% | 1/2 Natural |
+| 51–75% | 3/4 Natural |
+| Above 76% | 100% Natural |
+
+The above fractions must not be converted into grams, auto-selected, or treated as Moda&Styling-specific operating instructions. The video’s equal-parts Double Zero option applies only to the stated approximately-50%-grey context.
+
+**Notation distinction — mandatory:**
+
+- **/00** (for example, 5/00–10/00) means the Intense Natural / Double Natural shade family.
+- **0/0** is the separate unifying base / shade diluter / Corrector product.
+- The Elgon Color Manual page-24 example (30 g 7/38 + 30 g 0/0 + 60 g Oxi-Cream) uses **0/0**, not an Intense Natural /00 shade. That example is not the evidence for the Double Zero equal-parts statement.
+
+The equal-parts video statement supplies no gram amount, Oxi-Cream amount, developer strength, processing time, or client application instruction. Do not infer any of these. The working rule remains non-executable under the unchanged execution gate.
+
+### B. 1:1 by weight in grams — Elgon example
+
+**Status: 1:1 BY WEIGHT IN GRAMS — PROVEN BY ELGON EXAMPLE.**
+
+The Elgon Moda&Styling Color Manual states regular shades mix 1:1 with Oxi-Cream (page 12). Its page-24 worked example records:
+
+- 30 g 7/38
+- 30 g 0/0
+- 60 g Oxi-Cream
+
+This proves the gram basis and quantities of that published example only. It does not establish a new Natural + /00 formula or authorize generalizing the example beyond its stated 0/0 shade-diluter context.
+
+A graduated cup measures volume (ml); the manual example records mass (g). **The cup is not a substitute for the scale without documented, product-specific density.** The density-results file remains blank; do not claim that a numerical density difference has been measured, and do not use 1 ml = 1 g or any ml-to-g conversion.
+
+### C. Elgon ratios and times — keep product lines and services separate
+
+These source statements are evidence notes, not a new universal ratio/time rule for Naturals or Intense Naturals.
+
+| Elgon product / service | Published information | Scope |
+|---|---|---|
+| Moda&Styling regular permanent shades | 1:1 colour : Oxi-Cream | Color Manual page 12. |
+| Moda&Styling first colouring | 50 ml colour + 50 ml 20 vol; 35 minutes | Moda&Styling Sales Tools, English, PDF page 7. The source uses ml here; do not rewrite as grams. |
+| Moda&Styling toning or darkening | 50 ml colour + 50 ml 10 vol; 30 minutes | Same Sales Tools table; specific service. |
+| Moda&Styling retouch | 50 ml colour + 50 ml 20 vol; 25 minutes roots + 10 minutes lengths | Same Sales Tools table; specific service. |
+| Moda&Styling higher grey / higher lift guidance | Up to 35–40 minutes for higher grey percentages; about 45 minutes for higher desired lift | Same Sales Tools guidance; not a replacement for exact product instructions. |
+| Get The Color / Get The Color Dolce | 1:1.5 is stated for that separate product line | Do not transfer this ratio to Moda&Styling. |
+| Semi-permanent / semi / high-lift as a blanket category | A blanket 1:2 ratio is not established by the Moda&Styling sources cited in this document | Keep blocked until the exact Elgon product-specific document is attached. |
+| Super-lightening | About 45 minutes is stated in the Moda&Styling Sales Tools higher-lift guidance; a separate Elgon catalogue gives 50 minutes for super-lighteners | Keep the product/source contexts distinct; do not collapse 45 and 50 minutes into one rule. |
+| Toners / toner products | Moda&Styling toning/darkening table states 30 minutes | A general 5–20 minute toner time is not verified for Moda&Styling by the sources cited here. |
+
+Official references:
+1. Elgon Moda&Styling Color Manual: https://static1.squarespace.com/static/521f9a0ee4b070b588434e3a/t/5e260f965ec2f06b13649336/1579552717009/Moda%26Styling%2BColor%2BManual.pdf
+2. Elgon Moda&Styling Sales Tools (English), PDF page 7: https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf
+3. Elgon Get The Color Dolce official material (separate product line): https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/GET_DOLCE_eng.pdf
+4. Elgon Professional UK Education Facebook Reel: https://www.facebook.com/reel/2268566480614064/
+
+### D. Change-control and execution invariants
+
+- Same PR #299 and same branch; no new PR.
+- Documentation-only update to this file.
+- No AWR changed, deleted, or reinterpreted.
+- No catalog, technical chart, Gate, or formula-engine code changed.
+- No new gram amount was invented; the only gram amounts are the Elgon-published page-24 example.
+- No density value or ml-to-g conversion was invented.
+- The Double Zero equal-parts option is limited to approximately 50% grey and remains pending Elgon confirmation.
+- **approved_for_formula_execution = false** remains unchanged.
