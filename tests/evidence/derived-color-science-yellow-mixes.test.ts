@@ -84,7 +84,7 @@ describe("derived color-science yellow mix evidence", () => {
     expect(evidence.ratioHandling.representation).toContain("exactly as supplied");
     expect(evidence.ratioHandling.representation).toContain("Do not persist fixed gram quantities");
     expect(evidence.ratioHandling.implementedInApplication).toBe(false);
-    expect(JSON.stringify(evidence)).not.toMatch(/\\b\\d+\\s*g\\b/i);
+    expect(JSON.stringify(evidence)).not.toMatch(/\b\d+\s*g\b/i);
   });
 
   it("keeps all six records evidence-only, non-executable, and outside application integration", () => {
