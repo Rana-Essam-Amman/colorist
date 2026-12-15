@@ -13,7 +13,7 @@ const productPageSourceIds = [
   "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
   "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
 ];
-const officialPageSourceIds = [...productPageSourceIds, "SRC-ELGON-MODA-EN-PRODUCT-PAGE", "SRC-ELGON-TECHNICAL-PRODUCTS-COLLECTION-EN-2026-12-07"];
+const officialPageSourceIds = [...productPageSourceIds, "SRC-ELGON-MODA-EN-PRODUCT-PAGE", "SRC-ELGON-TONALIGHT-EN-PAGE-2026-12-07"];
 const productPageClaimIds = [
   "CLM-LUMINUANCE-SHADE-COUNT",
   "CLM-LUMINUANCE-MIXING",
