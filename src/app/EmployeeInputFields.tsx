@@ -41,7 +41,9 @@ export default function EmployeeInputFields({
     </fieldset>
     <label className="employee-input-field">نسبة الشيب <output>{greyPercentage === null ? "لم تُحدد بعد" : `${greyPercentage}%`}</output>
       <input type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
-        onChange={(event) => onGreyPercentage(Number(event.target.value))} />
+        aria-label="نسبة الشيب من صفر إلى مئة بالمئة"
+        onChange={(event) => onGreyPercentage(Number(event.target.value))}
+        onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
     </label>
     <fieldset className="employee-input-field employee-porosity">
       <legend>المسامية</legend>
