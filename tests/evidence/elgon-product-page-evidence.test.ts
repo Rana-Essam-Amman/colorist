@@ -75,7 +75,7 @@ describe("Elgon professional product-page evidence", () => {
 
   it("registers chart PDFs only when reached through official product-page links", () => {
     const linked = registry.sources.filter((source) => source.linkedFromSourceId);
-    expect(linked).toHaveLength(7);
+    expect(linked).toHaveLength(8);
     expect(linked.every((source) =>
       source.sourceType === "manufacturer_document" &&
       typeof source.linkedFromSourceId === "string" &&
