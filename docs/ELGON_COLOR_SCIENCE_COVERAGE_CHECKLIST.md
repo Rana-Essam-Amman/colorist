@@ -62,3 +62,17 @@ This is documentation coverage only, not formula coverage or execution approval.
 - [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
 
 This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
+
+
+## Correctors / Fashion family
+
+- [x] Added `docs/ELGON_CORRECTORS_FASHION_COVERAGE.md` for the six exact Moda & Styling Correctors catalog labels only; no other catalog family was added.
+- [x] Coverage documented as: مغطاة بعلم ألوان + سقف 25% محفوظ + تعارض 50% مسجل كـ CONFLICT، كلها PENDING ELGON CONFIRMATION، بدون غرامات مخترعة.
+- [x] Catalog identity is separated from educational colour-wheel concepts and from operational formula approval; ARANCIO, 0/01, and 0/00 are not silently added as catalog labels.
+- [x] Existing 25% corrector ceiling and the policy's TOTAL_MIXTURE basis remain unchanged; reported 50% claim remains CONFLICT — NOT ADOPTED.
+- [x] Corrector / Oxi-Cream denominator wording is documented as non-executable pending reconciliation with the existing policy; no corrector grams are calculated.
+- [x] No AWR, catalog, corrector policy, technical chart, Gate, or other family document was changed.
+- [ ] Elgon confirms the exact corrective action, shade compatibility, ratio basis, corrector percentage denominator, and application instructions for each Correctors product.
+- [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
+
+This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
