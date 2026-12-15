@@ -18,7 +18,7 @@ export default function ProcessingTimer({
 
   return <section className="processing-timer" data-testid="processing-timer" aria-label="مؤقت وقت الصبغة">
     {timer.status === "idle" && <button type="button" className="primary-button processing-timer-start" onClick={start}>
-      تم وضع الصبغة - Start Timer
+      {startLabel}
     </button>}
     {timer.status !== "idle" && <>
       <div className="processing-timer-clock" aria-live="off">
