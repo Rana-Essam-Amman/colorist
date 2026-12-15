@@ -46,6 +46,12 @@ describe("employee input presentation adapter", () => {
     expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
   });
 
+  it("blocks an unselected porosity instead of assuming normal", () => {
+    const result = deriveEmployeeInput({ ...base, porosity: "UNKNOWN" }, 60);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+  });
+
   it("blocks unsupported high and low porosity without changing the engine", () => {
     for (const porosity of ["HIGH", "LOW"] as const) {
       const result = deriveEmployeeInput({ ...base, porosity }, 60);
