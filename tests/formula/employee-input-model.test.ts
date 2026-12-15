@@ -38,7 +38,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("returns NOT IN CATALOG when the requested reflection pair is not catalogued", () => {
-    const result = deriveEmployeeInput({ ...base, targetReflection: "/9", targetLevel: "6.5" }, 60);
+    const result = deriveEmployeeInput({ ...base, targetReflection: "/82", targetLevel: "6.5" }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
   });
