@@ -54,7 +54,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     const result = deriveChemicalBrain({ ...base, greyPercentage: 30, targetColor: "6/81" });
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
-    expect(result.explanation.join(" ")).toContain("نسبة مزجه");
+    expect(result.explanation.join(" ")).toContain("no approved blend ratio");
   });
 
   it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
@@ -69,10 +69,53 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula).toBeNull();
   });
 
-  it.each(["HIGH", "LOW", "UNKNOWN"] as const)("blocks unsupported porosity %s", (porosity) => {
-    const result = deriveChemicalBrain({ ...base, porosity, targetColor: "6.5" });
+  it("blocks unknown porosity without guessing a chemical adjustment", () => {
+    const result = deriveChemicalBrain({ ...base, porosity: "UNKNOWN", targetColor: "6.5" });
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
+  });
+
+  it("keeps the same reflection on both catalogued levels for fractional reflective targets", () => {
+    const half = deriveChemicalBrain({ ...base, targetColor: "6.5/85" });
+    expect(half.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(half.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/85", { numerator: 1, denominator: 2 }],
+      ["7/85", { numerator: 1, denominator: 2 }],
+    ]);
+
+    const quarter = deriveChemicalBrain({ ...base, targetColor: "6.25/81" });
+    expect(quarter.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(quarter.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/81", { numerator: 3, denominator: 4 }],
+      ["7/81", { numerator: 1, denominator: 4 }],
+    ]);
+  });
+
+  it("dilutes an intense reflection with natural shade for high porosity", () => {
+    const result = deriveChemicalBrain({ ...base, porosity: "HIGH", targetColor: "6/55" });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/55", { numerator: 1, denominator: 2 }],
+      ["6", { numerator: 1, denominator: 2 }],
+    ]);
+    expect(result.formula?.every((item) => item.explanation.length > 0)).toBe(true);
+    expect(result.explanation.join(" ")).toContain("High porosity");
+    expect(result.trace.some((item) => item.rule === "POROSITY_INTENSIVE_REFLECTION")).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+
+  it("increases the intense reflection share for low porosity", () => {
+    const result = deriveChemicalBrain({ ...base, porosity: "LOW", targetColor: "6/55" });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/55", { numerator: 3, denominator: 4 }],
+      ["6", { numerator: 1, denominator: 4 }],
+    ]);
+    expect(result.formula?.every((item) => item.explanation.length > 0)).toBe(true);
+    expect(result.explanation.join(" ")).toContain("Low porosity");
+    expect(result.trace.some((item) => item.rule === "POROSITY_INTENSIVE_REFLECTION")).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
   });
 
   it("returns NOT IN CATALOG before lightening when a fractional output code is missing", () => {
