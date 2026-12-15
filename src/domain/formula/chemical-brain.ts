@@ -166,6 +166,50 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     return blocked("BLOCKED - NO VALID DERIVATION: صيغة مستوى الهدف غير صالحة أو لا يمكن تحليل عمقها.", trace);
   }
 
+  // Validate every code that the requested derivation could emit before level-distance gating.
+  if (exactTarget) {
+    if (input.greyPercentage > 0 && !targetRaw.endsWith("/00")) {
+      const naturalCoverageCode = `${targetLevel}/00`;
+      if (!catalogHas(naturalCoverageCode)) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود التغطية الناتج ${naturalCoverageCode} غير موجود في الكتالوج.` });
+        return blocked("NOT IN CATALOG", trace);
+      }
+    }
+  } else {
+    const preflightTarget = parseDecimal(targetRaw);
+    if (!preflightTarget) {
+      if (targetRaw.includes("/") && !catalogHas(targetRaw)) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود الهدف ${targetRaw} غير موجود في الكتالوج.` });
+        return blocked("NOT IN CATALOG", trace);
+      }
+      return blocked("BLOCKED - NO VALID DERIVATION: الهدف ليس كوداً موجوداً ولا مستوى رقمياً صالحاً.", trace);
+    }
+
+    if (preflightTarget.numerator === 0) {
+      const outputCode = input.greyPercentage > 0
+        ? `${preflightTarget.whole}/00`
+        : String(preflightTarget.whole);
+      if (!catalogHas(outputCode)) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود الناتج ${outputCode} غير موجود في الكتالوج.` });
+        return blocked("NOT IN CATALOG", trace);
+      }
+    } else {
+      const suffix = input.greyPercentage > 0 ? "/00" : "";
+      const lowerCode = `${preflightTarget.whole}${suffix}`;
+      const upperCode = `${preflightTarget.whole + 1}${suffix}`;
+      const missingCodes = [lowerCode, upperCode].filter((code) => !catalogHas(code));
+      const invalidNaturalFamily = input.greyPercentage === 0 &&
+        (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode));
+      if (missingCodes.length > 0 || invalidNaturalFamily) {
+        trace.push({
+          rule: "OUTPUT_CATALOG_CHECK",
+          detail: `أكواد الناتج غير المتاحة: ${missingCodes.join(", ") || "ليست من درجات Naturals"}.`,
+        });
+        return blocked("NOT IN CATALOG", trace);
+      }
+    }
+  }
+
   const liftDifference = currentLevel - targetLevel;
   trace.push({ rule: "LEVEL_DISTANCE", detail: `مستوى الشعر الحالي ${currentLevel}؛ مستوى الهدف ${targetLevel}؛ فرق الفتح المطلوب ${liftDifference}.` });
   if (liftDifference > 2) {
