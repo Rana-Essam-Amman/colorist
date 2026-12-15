@@ -10,7 +10,7 @@ export default function EmployeeInputFields({
   onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
 }: {
   currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number; porosity: HairPorosity; weight: string;
+  greyPercentage: number | null; porosity: HairPorosity; weight: string;
   onCurrentShade: (value: string) => void; onTargetLevel: (value: string) => void;
   onTargetReflection: (value: string) => void; onGreyPercentage: (value: number) => void;
   onPorosity: (value: HairPorosity) => void; onWeight: (value: string) => void;
@@ -39,8 +39,8 @@ export default function EmployeeInputFields({
         </label>
       </div>
     </fieldset>
-    <label className="employee-input-field">نسبة الشيب <output>{greyPercentage}%</output>
-      <input type="range" min="0" max="100" step="1" value={greyPercentage}
+    <label className="employee-input-field">نسبة الشيب <output>{greyPercentage === null ? "لم تُحدد بعد" : `${greyPercentage}%`}</output>
+      <input type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
         onChange={(event) => onGreyPercentage(Number(event.target.value))} />
     </label>
     <fieldset className="employee-input-field employee-porosity">
