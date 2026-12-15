@@ -13,7 +13,7 @@ import {
   resumeProcessingTimer
 } from "../domain/timer/processing-timer-controls.js";
 
-export function useProcessingTimer(durationMinutes: number, checkAfterMinutes: number | null) {
+export function useProcessingTimer(durationMinutes: number, checkAfterMinutes: number | null, autoResumeAfterCheck = false) {
   const [timer, setTimer] = useState(() => createIdleProcessingTimer(durationMinutes, checkAfterMinutes));
   const audioRef = useRef<AudioContext | null>(null);
 
@@ -48,6 +48,14 @@ export function useProcessingTimer(durationMinutes: number, checkAfterMinutes: n
     const interval = window.setInterval(() => setTimer((current) => advanceProcessingTimer(current, Date.now())), 250);
     return () => window.clearInterval(interval);
   }, [timer.status]);
+
+  useEffect(() => {
+    if (!autoResumeAfterCheck || timer.status !== "check_due") return;
+    const timeout = window.setTimeout(() => {
+      setTimer((current) => acknowledgeProcessingCheck(current, Date.now()));
+    }, 8_000);
+    return () => window.clearTimeout(timeout);
+  }, [autoResumeAfterCheck, timer.status]);
 
   useEffect(() => {
     if (timer.status !== "check_due") return;
