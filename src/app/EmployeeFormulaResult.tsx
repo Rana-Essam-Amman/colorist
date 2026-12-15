@@ -9,11 +9,13 @@ export default function EmployeeFormulaResult({ result }: { result: EmployeeInpu
       <span>{isFormula ? "نتيجة اشتقاق محدودة" : "حالة الطلب"}</span>
       <strong>{result.status}</strong>
     </div>
+    {isFormula && result.formula?.every((component) => component.grams === null) &&
+      <p className="employee-result-empty">لم يتم إدخال وزن كلي؛ تظهر الكسور فقط دون تحويل إلى غرامات.</p>}
     {isFormula && <ul className="employee-formula-list">
       {result.formula?.map((component) => <li key={component.code}>
         <div><b dir="ltr">{component.fraction.numerator}/{component.fraction.denominator} · {component.code}</b>
           <span>{component.explanation}</span></div>
-        {component.grams !== null && <strong>{component.grams.toLocaleString("en-US", { maximumFractionDigits: 3 })} غ</strong>}
+        {component.grams !== null && <strong>{component.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ</strong>}
       </li>)}
     </ul>}
     <ul className="employee-result-explanations">
