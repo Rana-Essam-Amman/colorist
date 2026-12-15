@@ -5,7 +5,7 @@ export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export type ChemicalBrainStatus =
   | "DIRECT_MATCH"
   | "DERIVED_FRACTIONAL_LEVEL"
-  | "NEEDS_LIGHTENING_FIRST"
+  | "NEEDS LIGHTENING FIRST"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
