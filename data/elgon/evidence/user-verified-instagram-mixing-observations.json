@@ -1,0 +1,120 @@
+{
+  "evidenceSetId": "ELGON-USER-VERIFIED-INSTAGRAM-MIXES-2026-12-15",
+  "title": "Four user-verified Elgon salon mixing observations",
+  "provenanceLabel": "USER VERIFIED FROM INSTAGRAM",
+  "provenance": {
+    "verificationActor": "user",
+    "statement": "The user states that they opened and verified the referenced Instagram posts and supplied the transcriptions and URLs.",
+    "assistantIndependentAccess": "not_performed",
+    "assistantIndependentVerification": "not_claimed"
+  },
+  "productScope": [
+    "Elgon Moda&Styling",
+    "Elgon Tonalight"
+  ],
+  "evidenceOnly": true,
+  "applicationIntegration": "not_integrated",
+  "executionStatus": "not_executable",
+  "safetyNote": "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon - ممنوع التنفيذ على زبونة مباشرة",
+  "ratioHandling": {
+    "representation": "Preserve source fractions/parts exactly as supplied; do not persist fixed gram quantities.",
+    "futureWeightConversion": "If a separately approved workflow later uses these observations, convert each fraction to grams only from the total mix weight entered by salon staff.",
+    "implementedInApplication": false
+  },
+  "observations": [
+    {
+      "id": "USER-IG-MIX-001",
+      "label": "أحمر غامق",
+      "exactFormula": "5/555 + 5/5 + 6/5",
+      "components": [
+        "5/555",
+        "5/5",
+        "6/5"
+      ],
+      "productLine": "Moda&Styling",
+      "sourceUrl": "https://www.instagram.com/p/DQWSMxejBIx/",
+      "oxidant": "غير مذكور",
+      "processingTime": "غير مذكور",
+      "sourceAttribution": "USER VERIFIED FROM INSTAGRAM",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "USER-IG-MIX-002",
+      "label": "خمري",
+      "exactFormula": "5/555 + 6/55 + 7/55",
+      "components": [
+        "5/555",
+        "6/55",
+        "7/55"
+      ],
+      "productLine": "Moda&Styling",
+      "sourceUrl": "https://www.instagram.com/p/DU0S4nvCfYy/",
+      "oxidant": "غير مذكور",
+      "processingTime": "غير مذكور",
+      "sourceAttribution": "USER VERIFIED FROM INSTAGRAM",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "USER-IG-MIX-003",
+      "label": "بني محمر",
+      "exactFormula": "1/4 6/5 + 1/4 5/5 + 1/2 6/57",
+      "components": [
+        "6/5",
+        "5/5",
+        "6/57"
+      ],
+      "fractionsAsSupplied": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "productLine": "Moda&Styling",
+      "sourceUrl": "https://www.instagram.com/p/DPv4SCXDBak/",
+      "oxidant": "غير مذكور",
+      "processingTime": "غير مذكور",
+      "sourceAttribution": "USER VERIFIED FROM INSTAGRAM",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "USER-IG-MIX-004",
+      "label": "Tonalight",
+      "exactFormula": "3 أجزاء 6.55 + 1 جزء 5.5 - Tonalight، مع جذر 6/00 + 20 Vol",
+      "components": [
+        {
+          "code": "6.55",
+          "productLine": "Tonalight",
+          "parts": "3 أجزاء"
+        },
+        {
+          "code": "5.5",
+          "productLine": "Tonalight",
+          "parts": "1 جزء"
+        },
+        {
+          "code": "6/00",
+          "productLine": "Moda&Styling",
+          "applicationArea": "الجذر"
+        },
+        {
+          "code": "20 Vol",
+          "productLine": "Moda&Styling",
+          "componentType": "oxidant",
+          "applicationArea": "الجذر"
+        }
+      ],
+      "productLine": "Tonalight + Moda&Styling root formula",
+      "sourceUrl": "https://www.instagram.com/p/DTnQayJDJUx/",
+      "oxidant": "20 Vol مذكور للجذر فقط؛ غير مذكور لخلطة الأطوال",
+      "processingTime": "غير مذكور",
+      "sourceAttribution": "USER VERIFIED FROM INSTAGRAM",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "constraints": {
+    "noAwrChanges": true,
+    "noCatalogChanges": true,
+    "noGateChanges": true,
+    "approved_for_formula_execution": false,
+    "excludedObservationStoredSeparately": true
+  }
+}
