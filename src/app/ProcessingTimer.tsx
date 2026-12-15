@@ -5,15 +5,17 @@ export default function ProcessingTimer({
   durationMinutes,
   checkAfterMinutes,
   checkMessage,
-  startLabel = "تم وضع الصبغة - Start Timer"
+  startLabel = "تم وضع الصبغة - Start Timer",
+  autoResumeAfterCheck = false
 }: {
   durationMinutes: number;
   checkAfterMinutes: number | null;
   checkMessage: string;
   startLabel?: string;
+  autoResumeAfterCheck?: boolean;
 }) {
   const { timer, start, pause, resume, acknowledgeCheck, finishEarly, reset, dismissAlarm } =
-    useProcessingTimer(durationMinutes, checkAfterMinutes);
+    useProcessingTimer(durationMinutes, checkAfterMinutes, autoResumeAfterCheck);
   const active = ["running", "paused", "check_due"].includes(timer.status);
 
   return <section className="processing-timer" data-testid="processing-timer" aria-label="مؤقت وقت الصبغة">
