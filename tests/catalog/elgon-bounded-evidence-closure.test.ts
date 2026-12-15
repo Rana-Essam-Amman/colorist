@@ -189,11 +189,13 @@ describe("Elgon bounded evidence closure", () => {
         item.id === "BLK-PRODUCT-PORTAL-COMPLETENESS"
       );
       expect(gap?.disposition).toBe("bounded_unknown");
-      expect(gap?.affectedClaimIds).toContain(claimId);
-      expect(gap?.observedEvidence).toEqual(expect.arrayContaining([
-        expect.stringContaining("19 products across two pages"),
-        expect.stringContaining("differs from the 2026-12-06 observation of 22")
-      ]));
+      expect(gap?.affectedClaimIds?.includes(claimId)).toBe(true);
+      expect(gap?.observedEvidence?.some((entry) =>
+        entry.includes("19 products across two pages")
+      )).toBe(true);
+      expect(gap?.observedEvidence?.some((entry) =>
+        entry.includes("differs from the 2026-12-06 observation of 22")
+      )).toBe(true);
     });
   
     it("keeps the numbered source conflicts on separate Markdown lines", () => {
