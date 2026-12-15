@@ -4,11 +4,13 @@ import { useProcessingTimer } from "./useProcessingTimer.js";
 export default function ProcessingTimer({
   durationMinutes,
   checkAfterMinutes,
-  checkMessage
+  checkMessage,
+  startLabel = "تم وضع الصبغة - Start Timer"
 }: {
   durationMinutes: number;
   checkAfterMinutes: number | null;
   checkMessage: string;
+  startLabel?: string;
 }) {
   const { timer, start, pause, resume, acknowledgeCheck, finishEarly, reset, dismissAlarm } =
     useProcessingTimer(durationMinutes, checkAfterMinutes);
