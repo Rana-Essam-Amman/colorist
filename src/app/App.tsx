@@ -121,7 +121,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         {active === "learning" && <LearningView api={api} />}
         {active === "preview" && <ColorPreviewView />}
         {active === "experience" && <ExperienceTrackerView />}
-        {active === "employee" && <EmployeeInputView />}
+        <div hidden={active !== "employee"}><EmployeeInputView /></div>
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView
             diagnosis={diagnosis}
