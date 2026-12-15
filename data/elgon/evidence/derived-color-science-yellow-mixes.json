@@ -1,0 +1,196 @@
+{
+  "evidenceSetId": "ELGON-DERIVED-COLOR-SCIENCE-YELLOW-MIXES-2026-12-15",
+  "title": "Six Elgon Moda&Styling color-science-derived salon mix hypotheses",
+  "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+  "provenance": {
+    "origin": "project-owner-supplied corrected formulas and explanations",
+    "derivationType": "general color-science interpretation",
+    "manufacturerFormulaStatus": "not_manufacturer_published",
+    "independentProfessionalReview": "not_recorded",
+    "swatchTestStatus": "required_pending"
+  },
+  "productScope": [
+    "Elgon Moda&Styling"
+  ],
+  "evidenceOnly": true,
+  "applicationIntegration": "not_integrated",
+  "executionStatus": "not_executable",
+  "safetyNote": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST; educational evidence only; do not use as a customer formula or execution instruction.",
+  "ratioHandling": {
+    "representation": "Preserve each internal fraction exactly as supplied. Do not persist fixed gram quantities.",
+    "distinction": "The internal fractions describe the color components. The manufacturer guide's 1:1 ratio describes color mixture to Oxi-Cream and is a separate ratio.",
+    "futureWeightConversion": "If a separately approved workflow later supports this, convert component fractions to grams only from a total color-mixture weight entered by salon staff.",
+    "implementedInApplication": false
+  },
+  "manufacturerGuide": {
+    "sourceIds": [
+      "SRC-ELGON-MODA-EN-SALES-TOOLS-PDF",
+      "SRC-ELGON-MODA-EN-PRODUCT-PAGE"
+    ],
+    "sourceUrls": [
+      "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf",
+      "https://elgoncosmetic.com/en/products/moda-e-styling"
+    ],
+    "mixingRatio": "1:1 color to Oxi-Cream",
+    "oxidant": "20 Vol for the guide's first-coloring standard process",
+    "processingTime": "35 minutes for first coloring; up to 35–40 minutes where a higher grey percentage calls for longer development",
+    "applicabilityBoundary": "This is general manufacturer guidance, not a per-formula or per-client approval. The same guide specifies a different retouch schedule (25 minutes roots + 10 minutes lengths) and 10 Vol/30 minutes for toning or darkening. Select no developer or time from this evidence alone.",
+    "sourceScope": "Moda&Styling English Sales Tools; market applicability and document revision status remain unspecified in the repository."
+  },
+  "observations": [
+    {
+      "id": "DERIVED-CS-YELLOW-001",
+      "label": "بني رمادي",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "targetShadeCode": "6/81",
+      "exactFormula": "1/2 6 + 1/2 6/1",
+      "components": [
+        {
+          "fraction": "1/2",
+          "code": "6"
+        },
+        {
+          "fraction": "1/2",
+          "code": "6/1"
+        }
+      ],
+      "shadeCodes": [
+        "6/81",
+        "6",
+        "6/1"
+      ],
+      "colorScienceExplanation": "6 طبيعي، 6/1 رمادي، نص بنص بيعطي رمادي خفيف.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "DERIVED-CS-YELLOW-002",
+      "label": "بني بيج",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "targetShadeCode": "7/82",
+      "exactFormula": "1/2 7 + 1/2 7/38",
+      "components": [
+        {
+          "fraction": "1/2",
+          "code": "7"
+        },
+        {
+          "fraction": "1/2",
+          "code": "7/38"
+        }
+      ],
+      "shadeCodes": [
+        "7/82",
+        "7",
+        "7/38"
+      ],
+      "colorScienceExplanation": "7 طبيعي، 7/38 ذهبي رمادي. الذهبي بيدفي والرمادي بيبرد.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "DERIVED-CS-YELLOW-003",
+      "label": "نحاسي",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "targetShadeCode": "6/4",
+      "exactFormula": "1/2 6 + 1/2 6/4",
+      "components": [
+        {
+          "fraction": "1/2",
+          "code": "6"
+        },
+        {
+          "fraction": "1/2",
+          "code": "6/4"
+        }
+      ],
+      "shadeCodes": [
+        "6/4",
+        "6"
+      ],
+      "colorScienceExplanation": "6/4 نحاسي، لو حطيتيه لحاله بيطلع قوي. نص بنص مع طبيعي بيخففه وبيخليه نحاسي طبيعي. لا تستخدم 6/44، لأنه مش موجود بالكتالوج.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "DERIVED-CS-YELLOW-004",
+      "label": "أحمر كرزي",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "exactFormula": "1/2 5/555 + 1/2 6/57",
+      "components": [
+        {
+          "fraction": "1/2",
+          "code": "5/555"
+        },
+        {
+          "fraction": "1/2",
+          "code": "6/57"
+        }
+      ],
+      "shadeCodes": [
+        "5/555",
+        "6/57"
+      ],
+      "colorScienceExplanation": "5/555 أحمر ثلاثي، 6/57 أحمر بنفسجي. البنفسجي بيبرد الأحمر وبيخليه كرزي. لا تستخدم 5/57، لأنه مش موجود، استخدم 6/57.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "DERIVED-CS-YELLOW-005",
+      "label": "أشقر رمادي",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "targetShadeCode": "9/1",
+      "exactFormula": "3/4 9 + 1/4 9/11",
+      "components": [
+        {
+          "fraction": "3/4",
+          "code": "9"
+        },
+        {
+          "fraction": "1/4",
+          "code": "9/11"
+        }
+      ],
+      "shadeCodes": [
+        "9/1",
+        "9",
+        "9/11"
+      ],
+      "colorScienceExplanation": "9 طبيعي، 9/11 رمادي مكثف. ربع بس بيكفي يعطي انعكاس رمادي خفيف، بدون ما يقلب أزرق.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    },
+    {
+      "id": "DERIVED-CS-YELLOW-006",
+      "label": "تغطية شيب مع أحمر",
+      "provenanceLabel": "DERIVED FROM COLOR SCIENCE - YELLOW - NEEDS SWATCH TEST",
+      "exactFormula": "1/2 6/00 + 1/2 6/55",
+      "components": [
+        {
+          "fraction": "1/2",
+          "code": "6/00"
+        },
+        {
+          "fraction": "1/2",
+          "code": "6/55"
+        }
+      ],
+      "shadeCodes": [
+        "6/00",
+        "6/55"
+      ],
+      "colorScienceExplanation": "6/00 طبيعي مضاعف بيغطي الشيب، و6/55 أحمر مكثف بيعطي اللون. بدون 00، الأحمر بيهرب من الشيب.",
+      "manufacturerGuideReference": "ELGON-MODA-GENERAL-GUIDE",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "constraints": {
+    "noAwrChanges": true,
+    "noCatalogChanges": true,
+    "noGateChanges": true,
+    "approved_for_formula_execution": false,
+    "noFixedGramQuantities": true,
+    "noApplicationIntegration": true,
+    "swatchTestRequired": true
+  }
+}
