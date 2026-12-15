@@ -52,7 +52,7 @@ export default function EmployeeInputView() {
     <EmployeeFormulaResult result={result} />
     <section className="employee-timer-panel">
       <div><h3>مؤقت الصبغة</h3><p>مؤقت يدوي مدته 35 دقيقة حسب طلب الموظفة، وليس توصية بزمن المعالجة.</p></div>
-      <ProcessingTimer durationMinutes={35} checkAfterMinutes={17.5} checkMessage="منتصف الوقت" startLabel="داي انحط" />
+      <ProcessingTimer durationMinutes={35} checkAfterMinutes={17.5} checkMessage="منتصف الوقت" startLabel="داي انحط" autoResumeAfterCheck />
     </section>
   </section>;
 }
