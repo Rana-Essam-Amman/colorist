@@ -29,6 +29,7 @@ export default function ProcessingTimer({
       </div>
       {timer.status === "check_due" && <div className="processing-timer-alert check" role="alert" aria-live="assertive">
         <strong>Check Please - افحصي اللون هسا: {checkMessage}</strong>
+        {autoResumeAfterCheck && <small>سيكمل المؤقت تلقائياً بعد 8 ثوانٍ.</small>}
         <button type="button" className="primary-button" onClick={acknowledgeCheck}>تم الفحص</button>
       </div>}
       {timer.status === "finished" && <div className="processing-timer-alert finished" role="alert" aria-live="assertive">
