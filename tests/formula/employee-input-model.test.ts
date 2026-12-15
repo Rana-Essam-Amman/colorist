@@ -71,4 +71,10 @@ describe("employee input presentation adapter", () => {
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.every((part) => part.grams === null)).toBe(true);
   });
+
+  it("blocks non-positive employee-entered weights", () => {
+    const result = deriveEmployeeInput(base, -10);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+  });
 });
