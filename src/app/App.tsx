@@ -8,11 +8,12 @@ import ClientDirectoryView from "./ClientDirectoryView.js";
 import LearningView from "./LearningView.js";
 import ColorPreviewView from "./ColorPreviewView.js";
 import ExperienceTrackerView from "./ExperienceTrackerView.js";
+import EmployeeInputView from "./EmployeeInputView.js";
 import type { CurrentUser, TenantMembership } from "../lib/api/client.js";
 import type { createColoristApiClient } from "../lib/api/client.js";
 type ColoristApi = ReturnType<typeof createColoristApiClient>;
 
-type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning" | "preview" | "experience";
+type SectionId = "home" | "clients" | "consultation" | "services" | "history" | "learning" | "preview" | "experience" | "employee";
 const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "home", label: "الرئيسية", icon: "⌂" },
   { id: "clients", label: "الزبائن", icon: "♙" },
@@ -21,11 +22,12 @@ const navigation: { id: SectionId; label: string; icon: string }[] = [
   { id: "history", label: "سجل النتائج", icon: "◷" },
   { id: "learning", label: "تعلّم Colorist", icon: "⌁" },
   { id: "preview", label: "معاينة اللون", icon: "◉" },
-  { id: "experience", label: "تتبّع تجارب الصالون", icon: "▤" }
+  { id: "experience", label: "تتبّع تجارب الصالون", icon: "▤" },
+  { id: "employee", label: "إدخال الموظفة", icon: "◈" }
 ];
 const sectionTitles: Record<SectionId, string> = {
   home: "مساحة العمل", clients: "ملفات الزبائن", consultation: "استشارة وتشخيص جديد",
-  services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist", preview: "معاينة اللون", experience: "تتبّع تجربة الصالون"
+  services: "توثيق التنفيذ والنتيجة", history: "سجل النتائج", learning: "تعلّم Colorist", preview: "معاينة اللون", experience: "تتبّع تجربة الصالون", employee: "إدخال الموظفة"
 };
 
 function HomeView({
@@ -119,6 +121,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         {active === "learning" && <LearningView api={api} />}
         {active === "preview" && <ColorPreviewView />}
         {active === "experience" && <ExperienceTrackerView />}
+        {active === "employee" && <EmployeeInputView />}
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView
             diagnosis={diagnosis}
