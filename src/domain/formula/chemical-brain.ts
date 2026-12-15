@@ -83,6 +83,64 @@ function parseDecimal(value: string): { whole: number; numerator: number; denomi
   return { whole, numerator, denominator };
 }
 
+function parseFractionalReflectionTarget(value: string): { whole: number; numerator: number; denominator: number; reflection: string } | null {
+  const match = /^(\\d{1,2})(?:\\.(\\d{1,2}))?\\/(\\d{1,3})$/.exec(value.trim());
+  if (!match) return null;
+  const whole = Number(match[1]);
+  const decimals = match[2] ?? "";
+  const denominator = decimals.length === 0 ? 1 : 10 ** decimals.length;
+  const numerator = decimals.length === 0 ? 0 : Number(decimals);
+  if (whole < 1 || whole > 12 || whole + numerator / denominator > 12) return null;
+  return { whole, numerator, denominator, reflection: match[3] };
+}
+
+function multiplyFractions(left: Fraction, right: Fraction): Fraction {
+  return fraction(left.numerator * right.numerator, left.denominator * right.denominator);
+}
+
+function adjustIntensiveReflectionForPorosity(
+  formula: ChemicalBrainComponent[],
+  porosity: HairPorosity,
+): { formula: ChemicalBrainComponent[]; adjusted: boolean; missingNaturalCode?: string } {
+  if (porosity === "NORMAL") return { formula, adjusted: false };
+  const intensityFraction: Fraction = porosity === "HIGH"
+    ? { numerator: 1, denominator: 2 }
+    : { numerator: 3, denominator: 4 };
+  const naturalFraction: Fraction = porosity === "HIGH"
+    ? { numerator: 1, denominator: 2 }
+    : { numerator: 1, denominator: 4 };
+  const adjustedFormula: ChemicalBrainComponent[] = [];
+  let adjusted = false;
+
+  for (const component of formula) {
+    const match = /^(\\d{1,2})\\/(55|555|44)$/.exec(component.code);
+    if (!match) {
+      adjustedFormula.push(component);
+      continue;
+    }
+    adjusted = true;
+    const naturalCode = String(Number(match[1]));
+    if (!catalogHas(naturalCode) || !naturalCodes.has(naturalCode)) {
+      return { formula: [], adjusted: true, missingNaturalCode: naturalCode };
+    }
+    adjustedFormula.push({
+      code: component.code,
+      fraction: multiplyFractions(component.fraction, intensityFraction),
+      explanation: porosity === "HIGH"
+        ? "مِسامية عالية: خُفّضت كثافة الانعكاس المكثف إلى النصف؛ لأن الشعر عالي المسامية قد يلتقط الصبغة بسرعة وبترسّب أشد، فمُزج معه الطبيعي لتقليل فرط التشبع أو التغميق."
+        : "مِسامية منخفضة: رُفعت حصة الانعكاس المكثف إلى ثلاثة أرباع؛ لأن الشعر منخفض المسامية قد يقاوم دخول اللون، فتقوّي الحصة الأعلى وضوح الانعكاس.",
+    });
+    adjustedFormula.push({
+      code: naturalCode,
+      fraction: multiplyFractions(component.fraction, naturalFraction),
+      explanation: porosity === "HIGH"
+        ? "الجزء الطبيعي يخفف تركيز الانعكاس المكثف ويوازن الترسب المحتمل على الشعر عالي المسامية."
+        : "الجزء الطبيعي يحافظ على عمق المستوى مع إبقاء الانعكاس المكثف هو الغالب للشعر منخفض المسامية.",
+    });
+  }
+  return { formula: adjustedFormula, adjusted };
+}
+
 function blocked(
   status: ChemicalBrainStatus | `BLOCKED - NO VALID DERIVATION: ${string}`,
   reasonOrTrace: string | Array<{ rule: string; detail: string }>,
@@ -147,16 +205,24 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     return blocked("BLOCKED - NO VALID DERIVATION: نسبة الشيب يجب أن تكون بين 0 و100.", trace);
   }
 
-  if (input.porosity !== "NORMAL") {
-    trace.push({ rule: "POROSITY_GATE", detail: `المسامية ${input.porosity}: لا توجد قاعدة معتمدة هنا لتعديل التركيبة حسب المسامية.` });
-    return blocked("BLOCKED - NO VALID DERIVATION: المسامية غير طبيعية أو غير معروفة؛ لا يتم تخمين تعديل كيميائي.", trace);
+  if (input.porosity === "UNKNOWN") {
+    trace.push({ rule: "POROSITY_GATE", detail: "المسامية UNKNOWN؛ لا يمكن اختيار تعديل كمي آمن." });
+    return blocked("BLOCKED - NO VALID DERIVATION: المسامية غير معروفة؛ لا يتم تخمين تعديل كيميائي.", trace);
   }
-  trace.push({ rule: "POROSITY_GATE", detail: "المسامية NORMAL؛ لا يُطبّق تعديل كمي للمسامية." });
+  trace.push({
+    rule: "POROSITY_GATE",
+    detail: input.porosity === "NORMAL"
+      ? "المسامية NORMAL؛ لا يُطبّق تعديل كمي للمسامية."
+      : `المسامية ${input.porosity}؛ يُعدّل فقط الانعكاس المكثف /55 أو /555 أو /44 وفق النسبة المحددة.`,
+  });
 
   const exactTarget = shadeByCode.get(targetRaw);
+  const fractionalReflectionTarget = parseFractionalReflectionTarget(targetRaw);
   const targetLevel = exactTarget && typeof exactTarget.depth === "number"
     ? exactTarget.depth
-    : parseLevel(targetRaw);
+    : fractionalReflectionTarget
+      ? fractionalReflectionTarget.whole + fractionalReflectionTarget.numerator / fractionalReflectionTarget.denominator
+      : parseLevel(targetRaw);
 
   if (targetLevel === null || targetLevel === undefined) {
     if (targetRaw.includes("/") && !exactTarget) {
@@ -164,6 +230,13 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       return blocked("NOT IN CATALOG", trace);
     }
     return blocked("BLOCKED - NO VALID DERIVATION: صيغة مستوى الهدف غير صالحة أو لا يمكن تحليل عمقها.", trace);
+  }
+
+  if (fractionalReflectionTarget && input.greyPercentage > 0) {
+    return blocked(
+      "BLOCKED - NO VALID DERIVATION: الهدف انعكاسي كسري مع وجود شيب؛ لا توجد نسبة معتمدة لمزج الانعكاس مع /00.",
+      [...trace, { rule: "GREY_00", detail: "لم يتم اختراع نسبة مزج بين الانعكاس الكسري ودرجات /00." }],
+    );
   }
 
   // Validate every code that the requested derivation could emit before level-distance gating.
@@ -176,7 +249,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       }
     }
   } else {
-    const preflightTarget = parseDecimal(targetRaw);
+    const preflightTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
     if (!preflightTarget) {
       if (targetRaw.includes("/") && !catalogHas(targetRaw)) {
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `كود الهدف ${targetRaw} غير موجود في الكتالوج.` });
@@ -194,11 +267,13 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         return blocked("NOT IN CATALOG", trace);
       }
     } else {
-      const suffix = input.greyPercentage > 0 ? "/00" : "";
+      const suffix = fractionalReflectionTarget
+        ? `/${fractionalReflectionTarget.reflection}`
+        : input.greyPercentage > 0 ? "/00" : "";
       const lowerCode = `${preflightTarget.whole}${suffix}`;
       const upperCode = `${preflightTarget.whole + 1}${suffix}`;
       const missingCodes = [lowerCode, upperCode].filter((code) => !catalogHas(code));
-      const invalidNaturalFamily = input.greyPercentage === 0 &&
+      const invalidNaturalFamily = input.greyPercentage === 0 && !fractionalReflectionTarget &&
         (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode));
       if (missingCodes.length > 0 || invalidNaturalFamily) {
         trace.push({
@@ -250,21 +325,38 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         [...trace, { rule: "GREY_00", detail: `يوجد ${naturalCoverageCode}، لكن نسبة مزجه مع ${targetRaw} غير محددة.` }],
       );
     }
+    const adjusted = adjustIntensiveReflectionForPorosity([{
+      code: targetRaw,
+      fraction: { numerator: 1, denominator: 1 },
+      explanation: "الكود المطلوب موجود حرفياً في كتالوج Moda&Styling.",
+    }], input.porosity);
+    if (adjusted.missingNaturalCode) {
+      trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `كود الطبيعي ${adjusted.missingNaturalCode} المطلوب لموازنة الانعكاس المكثف غير موجود في الكتالوج.` });
+      return blocked("NOT IN CATALOG", trace);
+    }
+    if (adjusted.adjusted) {
+      trace.push({
+        rule: "POROSITY_INTENSIVE_REFLECTION",
+        detail: input.porosity === "HIGH"
+          ? "تم تخفيف الانعكاس المكثف: نصف الكمية من كود الانعكاس ونصفها من الطبيعي لنفس المستوى."
+          : "تم تقوية الانعكاس المكثف: ثلاثة أرباع الكمية من كود الانعكاس وربعها من الطبيعي لنفس المستوى.",
+      });
+    }
     return {
       status: "DIRECT_MATCH",
-      formula: [{
-        code: targetRaw,
-        fraction: { numerator: 1, denominator: 1 },
-        explanation: "الكود المطلوب موجود حرفياً في كتالوج Moda&Styling؛ أُعيد كما هو دون اشتقاق مكونات إضافية.",
-      }],
-      explanation: ["مطابقة مباشرة لكود موجود في كتالوج Moda&Styling."],
+      formula: adjusted.formula,
+      explanation: adjusted.adjusted
+        ? [input.porosity === "HIGH"
+            ? "المسامية العالية قد تزيد سرعة التقاط الصبغة وشدة ترسبها؛ لذلك خُفّف الانعكاس المكثف بالطبيعي لتقليل فرط التشبع أو التغميق."
+            : "المسامية المنخفضة قد تحد من دخول الصبغة؛ لذلك زادت حصة الانعكاس المكثف لدعم وضوح الانعكاس."]
+        : ["مطابقة مباشرة لكود موجود في كتالوج Moda&Styling."],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `تم العثور على ${targetRaw} حرفياً في الكتالوج.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
   }
 
-  const parsedTarget = parseDecimal(targetRaw);
+  const parsedTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
   if (!parsedTarget) {
     return blocked("BLOCKED - NO VALID DERIVATION: الهدف ليس كوداً موجوداً ولا مستوى رقمياً صالحاً.", trace);
   }
@@ -272,7 +364,9 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   const fractionalPart = parsedTarget.numerator / parsedTarget.denominator;
   if (fractionalPart === 0) {
     const naturalCode = String(parsedTarget.whole);
-    const chosenCode = input.greyPercentage > 0 ? `${naturalCode}/00` : naturalCode;
+    const chosenCode = fractionalReflectionTarget
+      ? `${naturalCode}/${fractionalReflectionTarget.reflection}`
+      : input.greyPercentage > 0 ? `${naturalCode}/00` : naturalCode;
     if (!catalogHas(chosenCode)) {
       trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `كود الدرجة الطبيعية ${chosenCode} غير موجود في الكتالوج.` });
       return blocked("NOT IN CATALOG", trace);
@@ -298,12 +392,14 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   const scale = parsedTarget.denominator;
   const upperFraction = fraction(parsedTarget.numerator, scale);
   const lowerFraction = fraction(scale - parsedTarget.numerator, scale);
-  const suffix = input.greyPercentage > 0 ? "/00" : "";
+  const suffix = fractionalReflectionTarget
+    ? `/${fractionalReflectionTarget.reflection}`
+    : input.greyPercentage > 0 ? "/00" : "";
   const lowerCode = `${lowerLevel}${suffix}`;
   const upperCode = `${upperLevel}${suffix}`;
 
   if (!catalogHas(lowerCode) || !catalogHas(upperCode) ||
-      (input.greyPercentage === 0 && (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode)))) {
+      (input.greyPercentage === 0 && !fractionalReflectionTarget && (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode)))) {
     const missing = [lowerCode, upperCode].filter((code) => !catalogHas(code));
     trace.push({ rule: "FRACTIONAL_LEVEL_CATALOG_CHECK", detail: `أكواد المستوى الكسري غير المكتملة: ${missing.join(", ") || "ليست من درجات Naturals"}.` });
     return blocked("NOT IN CATALOG", trace);
@@ -324,19 +420,37 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     },
   ];
 
+  const porosityAdjusted = adjustIntensiveReflectionForPorosity(formula, input.porosity);
+  if (porosityAdjusted.missingNaturalCode) {
+    trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `كود الطبيعي ${porosityAdjusted.missingNaturalCode} المطلوب لموازنة الانعكاس المكثف غير موجود في الكتالوج.` });
+    return blocked("NOT IN CATALOG", trace);
+  }
+
   trace.push({
     rule: "FRACTIONAL_LEVEL_INTERPOLATION",
-    detail: `تمثيل ${targetRaw} حسابياً بين ${lowerCode} و${upperCode} بكسور دقيقة ومختزلة.`,
+    detail: `تمثيل ${targetRaw} حسابياً بين ${lowerCode} و${upperCode} بكسور دقيقة ومختزلة مع الحفاظ على الانعكاس نفسه لكل مستوى.`,
   });
+  if (porosityAdjusted.adjusted) {
+    trace.push({
+      rule: "POROSITY_INTENSIVE_REFLECTION",
+      detail: input.porosity === "HIGH"
+        ? "تم تخفيف كل مكوّن انعكاسي مكثف إلى النصف وإضافة النصف الطبيعي من المستوى نفسه."
+        : "تم تخصيص ثلاثة أرباع كل مكوّن انعكاسي مكثف له وإضافة ربع طبيعي من المستوى نفسه.",
+    });
+  }
   if (input.greyPercentage > 0) {
     trace.push({ rule: "GREY_00", detail: "استُخدمت درجات /00 الموجودة في الكتالوج؛ لم تُخترع نسبة إضافية للشيب." });
   }
   return {
     status: "DERIVED_FRACTIONAL_LEVEL",
-    formula,
+    formula: porosityAdjusted.formula,
     explanation: [
-      "الاشتقاق محصور في الاستيفاء الحسابي بين مستويين متجاورين من الكتالوج.",
-      "مزج الانعكاسات أو تطفية المتضاد أو تخفيف الانعكاس المكثف يحتاج نسبة صريحة معتمدة؛ لا يتم اختراع نسبة.",
+      "الاشتقاق محصور في الاستيفاء الحسابي بين مستويين متجاورين من الكتالوج، مع إبقاء الانعكاس نفسه على الجزأين عند طلب مستوى كسري انعكاسي.",
+      ...(porosityAdjusted.adjusted
+        ? [input.porosity === "HIGH"
+            ? "المسامية العالية قد تزيد التقاط الصبغة وترسبها؛ خُفّف الانعكاس المكثف بالطبيعي لتقليل فرط التشبع أو التغميق."
+            : "المسامية المنخفضة قد تقاوم دخول اللون؛ زادت حصة الانعكاس المكثف لدعم وضوحه."]
+        : ["لا يُطبّق تعديل مسامية على الانعكاسات غير المكثفة أو عند المسامية الطبيعية."]),
       ...(input.greyPercentage > 0 ? ["تم اختيار /00 لكل مستوى لأن الشيب موجود؛ لا توجد نسبة منفصلة مضافة للشيب."] : []),
     ],
     trace,
