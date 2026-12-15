@@ -4,19 +4,23 @@ import { useProcessingTimer } from "./useProcessingTimer.js";
 export default function ProcessingTimer({
   durationMinutes,
   checkAfterMinutes,
-  checkMessage
+  checkMessage,
+  startLabel = "تم وضع الصبغة - Start Timer",
+  autoResumeAfterCheck = false
 }: {
   durationMinutes: number;
   checkAfterMinutes: number | null;
   checkMessage: string;
+  startLabel?: string;
+  autoResumeAfterCheck?: boolean;
 }) {
   const { timer, start, pause, resume, acknowledgeCheck, finishEarly, reset, dismissAlarm } =
-    useProcessingTimer(durationMinutes, checkAfterMinutes);
+    useProcessingTimer(durationMinutes, checkAfterMinutes, autoResumeAfterCheck);
   const active = ["running", "paused", "check_due"].includes(timer.status);
 
   return <section className="processing-timer" data-testid="processing-timer" aria-label="مؤقت وقت الصبغة">
     {timer.status === "idle" && <button type="button" className="primary-button processing-timer-start" onClick={start}>
-      تم وضع الصبغة - Start Timer
+      {startLabel}
     </button>}
     {timer.status !== "idle" && <>
       <div className="processing-timer-clock" aria-live="off">
@@ -25,6 +29,7 @@ export default function ProcessingTimer({
       </div>
       {timer.status === "check_due" && <div className="processing-timer-alert check" role="alert" aria-live="assertive">
         <strong>Check Please - افحصي اللون هسا: {checkMessage}</strong>
+        {autoResumeAfterCheck && <small>سيكمل المؤقت تلقائياً بعد 8 ثوانٍ.</small>}
         <button type="button" className="primary-button" onClick={acknowledgeCheck}>تم الفحص</button>
       </div>}
       {timer.status === "finished" && <div className="processing-timer-alert finished" role="alert" aria-live="assertive">

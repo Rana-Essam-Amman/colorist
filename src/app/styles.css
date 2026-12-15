@@ -198,3 +198,39 @@
 .processing-timer-alert .processing-timer-actions{justify-content:center}
 .processing-timer-note{margin:0;color:#7e8178;font-size:10px;line-height:1.8}
 @media(max-width:650px){.processing-timer-clock{align-items:flex-start;flex-direction:column}.processing-timer-clock strong{font-size:48px}.processing-timer-actions{display:grid;grid-template-columns:1fr 1fr}.processing-timer-actions button{width:100%;font-size:11px}.processing-timer-alert .processing-timer-actions{grid-template-columns:1fr}}
+
+/* Employee input — catalog-first, Arabic RTL staff workspace. */
+.employee-input-view{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.employee-input-intro h2{font-size:22px;margin:7px 0;color:#24312e}
+.employee-input-intro p{margin:0;color:#64736b;font-size:12px;line-height:1.8}
+.employee-input-form{display:grid;gap:14px;padding:20px;background:#fffefa;border:1px solid #e7e5dc;border-radius:12px}
+.employee-input-field{display:grid;gap:8px;min-width:0;border:0;padding:0;margin:0;color:#43544b;font-size:13px;font-weight:650}
+.employee-input-field select,.employee-weight-field input{width:100%;min-height:50px;padding:10px 12px;border:1px solid #d8d8ce;border-radius:8px;background:#fff;color:#24312e;font:inherit;font-size:14px}
+.employee-input-field select:focus,.employee-weight-field input:focus{outline:2px solid #b99d6c;outline-offset:2px}
+.employee-target-field legend,.employee-porosity legend{padding:0;margin-bottom:8px;color:#43544b;font-size:13px;font-weight:650}
+.employee-target-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.employee-target-pair label{display:grid;gap:7px;font-size:11px;color:#68736b}
+.employee-input-field output{justify-self:start;color:#172b28;font:700 18px Manrope,Arial,sans-serif}
+.employee-input-field input[type=range]{width:100%;min-height:38px;accent-color:#68816d}
+.employee-porosity-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.employee-porosity-options button{min-height:50px;border:1px solid #d9d4c7;border-radius:8px;background:#fffefa;color:#5d675f;font:inherit;font-size:13px}
+.employee-porosity-options button.selected{border-color:#172b28;background:#e9eee9;color:#172b28;font-weight:700}
+.employee-calculate{min-height:52px;width:100%;font-size:14px}
+.employee-result,.employee-result-empty{padding:18px;background:#fffefa;border:1px solid #e7e5dc;border-radius:11px}
+.employee-result-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.employee-result-heading span{font-size:12px;color:#68736b}
+.employee-result-heading strong{font:700 12px Manrope,Arial,sans-serif;color:#31443b}
+.employee-result-blocked{border-color:#d9b8a9;background:#fbf6f2}
+.employee-result-blocked .employee-result-heading strong{color:#8a5e50}
+.employee-formula-list,.employee-result-explanations{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.employee-formula-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-top:1px solid #eeece4;padding-top:10px}
+.employee-formula-list li div{display:grid;gap:6px;min-width:0}
+.employee-formula-list li b{font:700 15px Manrope,Arial,sans-serif;color:#24312e}
+.employee-formula-list li span,.employee-result-explanations li{font-size:11px;line-height:1.8;color:#606a61}
+.employee-formula-list li>strong{white-space:nowrap;font:700 14px Manrope,Arial,sans-serif;color:#31443b}
+.employee-result-empty{margin:0;color:#85887f;font-size:12px}
+.employee-execution-lock{margin:14px 0 0;padding-top:11px;border-top:1px solid #e6e2d8;color:#896c4e;font-size:11px;line-height:1.8}
+.employee-timer-panel{padding:16px;background:#f4f2eb;border:1px solid #e5e0d4;border-radius:11px}
+.employee-timer-panel h3{margin:0 0 5px;color:#35463e;font-size:15px}
+.employee-timer-panel>div p{margin:0;color:#777f76;font-size:11px;line-height:1.8}
+@media(max-width:650px){.employee-input-form{padding:15px}.employee-target-pair{grid-template-columns:1fr}.employee-porosity-options{gap:7px}.employee-porosity-options button{font-size:12px}.employee-result{padding:14px}.employee-formula-list li{display:grid}.employee-formula-list li>strong{justify-self:start}.employee-timer-panel{padding:13px}}
