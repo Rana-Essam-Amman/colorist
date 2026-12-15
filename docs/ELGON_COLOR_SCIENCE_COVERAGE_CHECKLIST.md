@@ -18,3 +18,16 @@
 - [ ] Formula execution remains disabled until all separate approval gates are satisfied.
 
 This checklist describes document coverage, not implementation or chemical approval. No AWR or catalog mutation is included.
+
+
+## Red / Copper / Mahogany & Burgundy family
+
+- [x] Added `docs/ELGON_RED_COPPER_BURGUNDY_COVERAGE.md` for the Moda & Styling Copper, Red, and catalog-named Mahogany and Violet entries only.
+- [x] Documentation coverage includes general color-science context and five user-supplied reel observations; all five are `CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION`, without invented grams or ratios.
+- [x] The requested developer, timing, mass-ratio, and Double Zero claims remain UNKNOWN / BLOCKED where no applicable Elgon evidence exists.
+- [x] Existing 25% corrector ceiling is unchanged; unverified 50% claim remains CONFLICT — NOT ADOPTED.
+- [x] Shade-specific formula confidence remains red for all in-scope catalog codes; no green executable rule is claimed.
+- [ ] Elgon confirms the exact family-specific shade, developer, processing-time, ratio-basis, corrector, and grey-coverage instructions.
+- [ ] Independent scientific corroboration and professional/lab review are completed for each proposed technical rule.
+
+This is documentation coverage only, not formula coverage or execution approval. `approved_for_formula_execution = false` remains unchanged.
