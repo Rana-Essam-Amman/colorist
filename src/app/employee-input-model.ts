@@ -42,6 +42,9 @@ export function deriveEmployeeInput(
   totalWeight: number | null,
 ): EmployeeInputResult {
   const targetNumber = Number(values.targetLevel);
+  if (!Number.isFinite(targetNumber) || targetNumber <= 1 || targetNumber >= 12 || Number.isInteger(targetNumber)) {
+    return blocked("BLOCKED - NO VALID DERIVATION", ["اختاري مستوى كسرياً صالحاً بين درجتين متجاورتين."]);
+  }
   const lowerLevel = Math.floor(targetNumber);
   const upperLevel = lowerLevel + 1;
   const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
