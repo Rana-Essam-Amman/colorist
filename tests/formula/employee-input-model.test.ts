@@ -52,11 +52,15 @@ describe("employee input presentation adapter", () => {
     expect(result.formula).toBeNull();
   });
 
-  it("blocks unsupported high and low porosity without changing the engine", () => {
+  it("accepts natural fractional levels with high or low porosity without adjusting the natural mix", () => {
     for (const porosity of ["HIGH", "LOW"] as const) {
       const result = deriveEmployeeInput({ ...base, porosity }, 60);
-      expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
-      expect(result.formula).toBeNull();
+      expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([
+        ["6", 30],
+        ["7", 30],
+      ]);
+      expect(result.approvedForFormulaExecution).toBe(false);
     }
   });
 
