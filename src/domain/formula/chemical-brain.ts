@@ -84,12 +84,18 @@ function parseDecimal(value: string): { whole: number; numerator: number; denomi
 }
 
 function blocked(
-  status: ChemicalBrainStatus,
-  reason: string,
-  trace: Array<{ rule: string; detail: string }>,
+  status: ChemicalBrainStatus | `BLOCKED - NO VALID DERIVATION: ${string}`,
+  reasonOrTrace: string | Array<{ rule: string; detail: string }>,
+  traceArgument?: Array<{ rule: string; detail: string }>,
 ): ChemicalBrainResult {
+  const normalizedStatus: ChemicalBrainStatus =
+    status.startsWith("BLOCKED - NO VALID DERIVATION")
+      ? "BLOCKED - NO VALID DERIVATION"
+      : status as ChemicalBrainStatus;
+  const reason = typeof reasonOrTrace === "string" ? reasonOrTrace : status;
+  const trace = Array.isArray(reasonOrTrace) ? reasonOrTrace : traceArgument ?? [];
   return {
-    status,
+    status: normalizedStatus,
     formula: null,
     explanation: [reason],
     trace,
