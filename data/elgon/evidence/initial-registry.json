@@ -6003,6 +6003,158 @@
           "locatorDescription": "Three product cards visible on the second collection page; each product-card link opened to its official product page",
           "row": null,
           "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-LUMINUANCE-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for LUMINUANCE",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-MODA-EN-PRODUCT-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for MODA&STYLING",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for TONALIGHT",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for GET THE COLOR",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for GET THE COLOR DOLCE",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-10MIN-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for 10 MIN - NEW!",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-OXI-CREAM-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for OXI-CREAM",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-TONACTIVATOR-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for TONACTIVATOR",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-SCALP-CLEANSER-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for SCALP CLEANSER",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-ULTRA-SILVER-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for ULTRA SILVER SHAMPOO",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-SKIN-GUARD-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for SKIN GUARD",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-LENITIVE-CREAM-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for LENITIVE CREAM",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-STAIN-REMOVER-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for STAIN REMOVER",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-I-LIGHT-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for I | LIGHT",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-WHITE-PLUS-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for WHITE PLUS -NEW!",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-ULTRAVIOLET-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the first collection page card for ULTRAVIOLET - NEW!",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-SUPER-9-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the second collection page card for SUPER 9 - NEW!",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-EXTRA-BLUE-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the second collection page card for EXTRA BLUE -NEW!",
+          "row": null,
+          "column": null
+        },
+        {
+          "sourceId": "SRC-ELGON-CREAM-BLEACH-EN-PAGE",
+          "page": null,
+          "section": "Official product page linked from TECHNICAL PRODUCTS collection",
+          "locatorDescription": "Official product-page URL opened from the second collection page card for CREAM BLEACH -NEW!",
+          "row": null,
+          "column": null
         }
       ],
       "verification": {
