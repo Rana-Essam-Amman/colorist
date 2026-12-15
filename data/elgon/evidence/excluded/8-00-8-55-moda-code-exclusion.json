@@ -1,0 +1,9 @@
+{
+  "status": "EXCLUDED - CODE 8/55 NOT IN MODA CATALOG",
+  "exactFormula": "8/00 + 8/55",
+  "reason": "Code 8/55 is absent from data/elgon/italy/moda-styling.catalog.json at base commit 1c1b6d52d17a21e8d98fac1c5d6d4f9289d3263f and is not admitted into this evidence set.",
+  "sourceUrl": "https://www.instagram.com/reel/DNvZcv0Wi96/",
+  "applicationIntegration": "not_integrated",
+  "catalogMutation": "none",
+  "executionStatus": "not_executable"
+}
