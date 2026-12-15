@@ -54,7 +54,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     const result = deriveChemicalBrain({ ...base, greyPercentage: 30, targetColor: "6/81" });
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
-    expect(result.explanation.join(" ")).toContain("نسبة مزجه");
+    expect(result.explanation.join(" ")).toContain("no approved blend ratio");
   });
 
   it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
@@ -99,7 +99,21 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       ["6", { numerator: 1, denominator: 2 }],
     ]);
     expect(result.formula?.every((item) => item.explanation.length > 0)).toBe(true);
-    expect(result.explanation.join(" ")).toContain("المسامية العالية");
+    expect(result.explanation.join(" ")).toContain("High porosity");
+    expect(result.trace.some((item) => item.rule === "POROSITY_INTENSIVE_REFLECTION")).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+
+  it("increases the intense reflection share for low porosity", () => {
+    const result = deriveChemicalBrain({ ...base, porosity: "LOW", targetColor: "6/55" });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/55", { numerator: 3, denominator: 4 }],
+      ["6", { numerator: 1, denominator: 4 }],
+    ]);
+    expect(result.formula?.every((item) => item.explanation.length > 0)).toBe(true);
+    expect(result.explanation.join(" ")).toContain("Low porosity");
     expect(result.trace.some((item) => item.rule === "POROSITY_INTENSIVE_REFLECTION")).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
