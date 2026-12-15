@@ -350,7 +350,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       explanation: adjusted.adjusted
         ? [input.porosity === "HIGH"
             ? "High porosity can increase pigment uptake and deposit intensity; the intense reflection was balanced with the same-level natural shade."
-            : "Low porosity can resist color penetration; the intense reflection remains the larger share to support visible reflect."]
+            : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."]
         : ["The requested shade matches a code listed in the Moda&Styling catalog."],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
       approvedForFormulaExecution: false,
