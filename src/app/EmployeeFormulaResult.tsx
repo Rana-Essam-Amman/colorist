@@ -1,0 +1,24 @@
+import type { EmployeeInputResult } from "./employee-input-model.js";
+
+export default function EmployeeFormulaResult({ result }: { result: EmployeeInputResult | null }) {
+  if (!result) return <p className="employee-result-empty">أدخلي البيانات ثم اضغطي «عرض النتيجة».</p>;
+
+  const isFormula = result.formula !== null;
+  return <section className={isFormula ? "employee-result" : "employee-result employee-result-blocked"} aria-live="polite">
+    <div className="employee-result-heading">
+      <span>{isFormula ? "نتيجة اشتقاق محدودة" : "حالة الطلب"}</span>
+      <strong>{result.status}</strong>
+    </div>
+    {isFormula && <ul className="employee-formula-list">
+      {result.formula?.map((component) => <li key={component.code}>
+        <div><b dir="ltr">{component.fraction.numerator}/{component.fraction.denominator} · {component.code}</b>
+          <span>{component.explanation}</span></div>
+        {component.grams !== null && <strong>{component.grams.toLocaleString("en-US", { maximumFractionDigits: 3 })} غ</strong>}
+      </li>)}
+    </ul>}
+    <ul className="employee-result-explanations">
+      {result.explanation.map((line) => <li key={line}>{line}</li>)}
+    </ul>
+    <p className="employee-execution-lock">غير معتمدة للتنفيذ الكيميائي · القرار المهني يبقى بيد المختصة.</p>
+  </section>;
+}
