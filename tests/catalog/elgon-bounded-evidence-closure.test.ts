@@ -189,7 +189,7 @@ describe("Elgon bounded evidence closure", () => {
         item.id === "BLK-PRODUCT-PORTAL-COMPLETENESS"
       );
       expect(gap?.disposition).toBe("bounded_unknown");
-      expect(gap?.affectedClaimIds?.includes(claimId)).toBe(true);
+      expect((gap?.affectedClaimIds as string[] | undefined)?.includes(claimId)).toBe(true);
       expect(gap?.observedEvidence?.some((entry) =>
         entry.includes("19 products across two pages")
       )).toBe(true);
