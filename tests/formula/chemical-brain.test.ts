@@ -76,7 +76,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
   });
 
   it("returns NOT IN CATALOG when a fractional natural level requires a missing natural shade", () => {
-    const result = deriveChemicalBrain({ ...base, targetColor: "2.5" });
+    const result = deriveChemicalBrain({ ...base, currentHairColor: "2", targetColor: "2.5" });
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
   });
