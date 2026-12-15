@@ -9,13 +9,13 @@ export default function EmployeeInputView() {
   const [currentShade, setCurrentShade] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
   const [targetReflection, setTargetReflection] = useState("");
-  const [greyPercentage, setGreyPercentage] = useState(0);
-  const [porosity, setPorosity] = useState<HairPorosity>("NORMAL");
+  const [greyPercentage, setGreyPercentage] = useState<number | null>(null);
+  const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
 
   function calculate() {
-    if (!currentShade || !targetLevel || !targetReflection) {
+    if (!currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       setResult({ status: "BLOCKED - NO VALID DERIVATION", formula: null,
         explanation: ["أكملي لون الشعر الحالي والمستوى والانعكاس المطلوب من الكتالوج أولاً."],
         approvedForFormulaExecution: false });
