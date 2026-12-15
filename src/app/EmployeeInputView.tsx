@@ -17,7 +17,7 @@ export default function EmployeeInputView() {
   function calculate() {
     if (!currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       setResult({ status: "BLOCKED - NO VALID DERIVATION", formula: null,
-        explanation: ["أكملي لون الشعر الحالي والمستوى والانعكاس المطلوب من الكتالوج أولاً."],
+        explanation: ["أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false });
       return;
     }
