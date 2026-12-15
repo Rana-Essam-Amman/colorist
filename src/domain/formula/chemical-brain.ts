@@ -129,15 +129,15 @@ function adjustIntensiveReflectionForPorosity(
       code: component.code,
       fraction: multiplyFractions(component.fraction, intensityFraction),
       explanation: porosity === "HIGH"
-        ? "Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-        : "Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+        ? "High porosity can increase pigment uptake and deposit intensity. Reduce the intense reflection by blending it with the same-level natural shade."
+        : "Low porosity can resist color penetration. Keep the intense reflection dominant while adding a smaller same-level natural portion."
     });
     adjustedFormula.push({
       code: naturalCode,
       fraction: multiplyFractions(component.fraction, naturalFraction),
       explanation: porosity === "HIGH"
-        ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-        : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+        ? "The natural component reduces intense pigment concentration and helps limit excessive deposit on highly porous hair."
+        : "The natural component maintains level depth while the intense reflection remains dominant on low-porosity hair."
     });
   }
   return { formula: adjustedFormula, adjusted };
@@ -183,39 +183,39 @@ function catalogHas(code: string): boolean {
  */
 export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainResult {
   const trace: Array<{ rule: string; detail: string }> = [
-    { rule: "CATALOG_ONLY", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Elgon Moda&Styling Catalog explanation." },
-    { rule: "REEL_ISOLATION", detail: "Catalog explanation Instagram Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." },
+    { rule: "CATALOG_ONLY", detail: "All shade codes must come directly from the Elgon Moda&Styling catalog." },
+    { rule: "REEL_ISOLATION", detail: "Instagram examples are excluded from shade selection, calculations, and formula generation." },
   ];
 
   const currentRaw = input.currentHairColor.trim();
   const targetRaw = input.targetColor.trim();
   if (!currentRaw || !targetRaw) {
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Current hair color and target color are required.", trace);
   }
 
   if (currentRaw.includes("/") && !catalogHas(currentRaw)) {
-    trace.push({ rule: "CURRENT_SHADE_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${currentRaw} Catalog explanation Catalog explanation Catalog explanation Moda&Styling.` });
+    trace.push({ rule: "CURRENT_SHADE_CATALOG_CHECK", detail: `Current shade code ${currentRaw} is not listed in the Moda&Styling catalog.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
   const currentLevel = parseLevel(currentRaw);
   if (currentLevel === null) {
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: The current hair level could not be determined from a valid input.", trace);
   }
 
   if (!Number.isFinite(input.greyPercentage) || input.greyPercentage < 0 || input.greyPercentage > 100) {
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation 0 Catalog explanation100.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: Grey percentage must be between 0 and 100.", trace);
   }
 
   if (input.porosity === "UNKNOWN") {
-    trace.push({ rule: "POROSITY_GATE", detail: "Catalog explanation UNKNOWNCatalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." });
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+    trace.push({ rule: "POROSITY_GATE", detail: "Porosity is UNKNOWN; a safe adjustment cannot be selected." });
+    return blocked("BLOCKED - NO VALID DERIVATION: Porosity is unknown, so no chemical adjustment will be guessed.", trace);
   }
   trace.push({
     rule: "POROSITY_GATE",
     detail: input.porosity === "NORMAL"
-      ? "Catalog explanation NORMALCatalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-      : `Catalog explanation ${input.porosity}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /55 Catalog explanation /555 Catalog explanation /44 Catalog explanation Catalog explanation Catalog explanation.`,
+      ? "NORMAL porosity requires no porosity adjustment."
+      : `Porosity is ${input.porosity}; only intense reflections /55, /555, and /44 are eligible for adjustment.`,
   });
 
   const exactTarget = shadeByCode.get(targetRaw);
@@ -228,16 +228,16 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   if (targetLevel === null || targetLevel === undefined) {
     if (targetRaw.includes("/") && !exactTarget) {
-      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Target shade code ${targetRaw} is not listed in the catalog.` });
       return blocked("NOT IN CATALOG", trace);
     }
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: The target level format is invalid or its depth cannot be parsed.", trace);
   }
 
   if (fractionalReflectionTarget && input.greyPercentage > 0) {
     return blocked(
-      "BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00.",
-      [...trace, { rule: "GREY_00", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00." }],
+      "BLOCKED - NO VALID DERIVATION: A fractional reflective target with grey hair is blocked because no approved blend ratio with /00 shades is documented.",
+      [...trace, { rule: "GREY_00", detail: "No blend ratio between a fractional reflection and /00 shades has been approved." }],
     );
   }
 
@@ -246,7 +246,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     if (input.greyPercentage > 0 && !targetRaw.endsWith("/00")) {
       const naturalCoverageCode = `${targetLevel}/00`;
       if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required natural coverage code ${naturalCoverageCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
       }
     }
@@ -254,10 +254,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     const preflightTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
     if (!preflightTarget) {
       if (targetRaw.includes("/") && !catalogHas(targetRaw)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Target output code ${targetRaw} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
       }
-      return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+      return blocked("BLOCKED - NO VALID DERIVATION: The target is neither a catalog shade nor a valid numeric level.", trace);
     }
 
     if (preflightTarget.numerator === 0) {
@@ -265,7 +265,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         ? `${preflightTarget.whole}/00`
         : String(preflightTarget.whole);
       if (!catalogHas(outputCode)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${outputCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required output code ${outputCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
       }
     } else {
@@ -280,7 +280,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       if (missingCodes.length > 0 || invalidNaturalFamily) {
         trace.push({
           rule: "OUTPUT_CATALOG_CHECK",
-          detail: `Catalog explanation Catalog explanation Catalog explanation Catalog explanation: ${missingCodes.join(", ") || "Catalog explanation Catalog explanation Catalog explanation Naturals"}.`,
+          detail: `Required output codes are unavailable: ${missingCodes.join(", ") || "the codes are not in the Naturals family"}.`,
         });
         return blocked("NOT IN CATALOG", trace);
       }
@@ -288,13 +288,13 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   }
 
   const liftDifference = currentLevel - targetLevel;
-  trace.push({ rule: "LEVEL_DISTANCE", detail: `Catalog explanation Catalog explanation Catalog explanation ${currentLevel}Catalog explanation Catalog explanation Catalog explanation ${targetLevel}Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${liftDifference}.` });
+  trace.push({ rule: "LEVEL_DISTANCE", detail: `Current level ${currentLevel}; target level ${targetLevel}; required lift difference ${liftDifference}.` });
   if (liftDifference > 2) {
     return {
       status: "NEEDS LIGHTENING FIRST",
       formula: null,
-      explanation: ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
-      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." }],
+      explanation: ["The current hair level is more than two levels lighter than the target. A separate lightening assessment is required."],
+      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "The level difference exceeds two levels; use a separate lightening assessment before deriving a color." }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -304,7 +304,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     if (input.greyPercentage > 0 && !targetRaw.endsWith("/00")) {
       const naturalCoverageCode = `${targetLevel}/00`;
       if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "GREY_00", detail: `Catalog explanation Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+        trace.push({ rule: "GREY_00", detail: `Natural coverage code ${naturalCoverageCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
       }
       if (targetRaw === String(targetLevel)) {
@@ -313,35 +313,35 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
           formula: [{
             code: naturalCoverageCode,
             fraction: { numerator: 1, denominator: 1 },
-            explanation: "Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+            explanation: "The catalog contains the natural /00 shade at the requested level. No undocumented blending ratio has been added.",
           }],
-          explanation: ["Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
-          trace: [...trace, { rule: "GREY_00", detail: `Catalog explanation Catalog explanation ${naturalCoverageCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` }],
+          explanation: ["A direct /00 natural shade was selected for grey coverage."],
+          trace: [...trace, { rule: "GREY_00", detail: `Selected ${naturalCoverageCode} from the catalog at the matching level.` }],
           approvedForFormulaExecution: false,
           trainingExamplesUsedForCalculation: false,
         };
       }
       return blocked(
-        "BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation 00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
-        `Catalog explanation ${naturalCoverageCode}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation.`,
-        [...trace, { rule: "GREY_00", detail: `Catalog explanation ${naturalCoverageCode}Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation.` }],
+        "BLOCKED - NO VALID DERIVATION: The target is a reflective shade and grey is present. The /00 rule does not specify a blend ratio, so none will be invented.",
+        `The catalog contains ${naturalCoverageCode}, but no approved blend ratio with ${targetRaw} is available.`,
+        [...trace, { rule: "GREY_00", detail: `The catalog contains ${naturalCoverageCode}, but no approved blend ratio with ${targetRaw} is available.` }],
       );
     }
     const adjusted = adjustIntensiveReflectionForPorosity([{
       code: targetRaw,
       fraction: { numerator: 1, denominator: 1 },
-      explanation: "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Moda&Styling.",
+      explanation: "The requested shade code is listed exactly in the Moda&Styling catalog.",
     }], input.porosity);
     if (adjusted.missingNaturalCode) {
-      trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${adjusted.missingNaturalCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+      trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Natural shade code ${adjusted.missingNaturalCode}, required to balance the intense reflection, is not listed in the catalog.` });
       return blocked("NOT IN CATALOG", trace);
     }
     if (adjusted.adjusted) {
       trace.push({
         rule: "POROSITY_INTENSIVE_REFLECTION",
         detail: input.porosity === "HIGH"
-          ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-          : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+          ? "High porosity increases the risk of rapid pigment uptake and heavy deposit. Blend the intense reflection with the same-level natural shade to reduce over-saturation or darkening."
+          : "Low porosity can resist pigment entry. A larger share of the intense reflection helps maintain visible reflect.",
       });
     }
     return {
@@ -349,10 +349,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       formula: adjusted.formula,
       explanation: adjusted.adjusted
         ? [input.porosity === "HIGH"
-            ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-            : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]
-        : ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Moda&Styling."],
-      trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Catalog explanation Catalog explanation Catalog explanation ${targetRaw} Catalog explanation Catalog explanation Catalog explanation.` }],
+            ? "High porosity can increase pigment uptake and deposit intensity; the intense reflection was balanced with the same-level natural shade."
+            : "Low porosity can resist color penetration; the intense reflection remains the larger share to support visible reflect."]
+        : ["The requested shade matches a code listed in the Moda&Styling catalog."],
+      trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -360,7 +360,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   const parsedTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
   if (!parsedTarget) {
-    return blocked("BLOCKED - NO VALID DERIVATION: Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.", trace);
+    return blocked("BLOCKED - NO VALID DERIVATION: The target is neither a catalog shade nor a valid numeric level.", trace);
   }
 
   const fractionalPart = parsedTarget.numerator / parsedTarget.denominator;
@@ -370,7 +370,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       ? `${naturalCode}/${fractionalReflectionTarget.reflection}`
       : input.greyPercentage > 0 ? `${naturalCode}/00` : naturalCode;
     if (!catalogHas(chosenCode)) {
-      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation ${chosenCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+      trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Selected shade code ${chosenCode} is missing from the catalog.` });
       return blocked("NOT IN CATALOG", trace);
     }
     return {
@@ -379,11 +379,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         code: chosenCode,
         fraction: { numerator: 1, denominator: 1 },
         explanation: input.greyPercentage > 0
-          ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-          : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+          ? "The catalogued /00 natural shade was selected because grey is present."
+          : "The catalogued natural shade matches the requested whole-number level.",
       }],
-      explanation: ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."],
-      trace: [...trace, { rule: input.greyPercentage > 0 ? "GREY_00" : "DIRECT_NATURAL_LEVEL", detail: `Catalog explanation Catalog explanation ${chosenCode}.` }],
+      explanation: ["A whole-number target level requires no interpolation between adjacent levels."],
+      trace: [...trace, { rule: input.greyPercentage > 0 ? "GREY_00" : "DIRECT_NATURAL_LEVEL", detail: `Selected catalog shade ${chosenCode}.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
@@ -403,7 +403,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   if (!catalogHas(lowerCode) || !catalogHas(upperCode) ||
       (input.greyPercentage === 0 && !fractionalReflectionTarget && (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode)))) {
     const missing = [lowerCode, upperCode].filter((code) => !catalogHas(code));
-    trace.push({ rule: "FRACTIONAL_LEVEL_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation: ${missing.join(", ") || "Catalog explanation Catalog explanation Catalog explanation Naturals"}.` });
+    trace.push({ rule: "FRACTIONAL_LEVEL_CATALOG_CHECK", detail: `Required fractional-level shades are unavailable: ${missing.join(", ") || "the shades are not in the Naturals family"}.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
@@ -411,49 +411,49 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     {
       code: lowerCode,
       fraction: lowerFraction,
-      explanation: `Catalog explanation Catalog explanation Catalog explanation ${lowerLevel}Catalog explanation Catalog explanation Catalog explanation ${lowerFraction.numerator}/${lowerFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
+      explanation: `The lower adjacent level is ${lowerLevel}; its fraction ${lowerFraction.numerator}/${lowerFraction.denominator} contributes to the requested target depth.`,
     },
     {
       code: upperCode,
       fraction: upperFraction,
       explanation: input.greyPercentage > 0
-        ? `Catalog explanation Catalog explanation Catalog explanation ${upperLevel} Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation ${upperFraction.numerator}/${upperFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`
-        : `Catalog explanation Catalog explanation Catalog explanation ${upperLevel}Catalog explanation Catalog explanation Catalog explanation ${upperFraction.numerator}/${upperFraction.denominator} Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
+        ? `The upper adjacent level is ${upperLevel} in the natural /00 family for grey coverage; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
+        : `The upper adjacent level is ${upperLevel}; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the requested target depth.`,
     },
   ];
 
   const porosityAdjusted = adjustIntensiveReflectionForPorosity(formula, input.porosity);
   if (porosityAdjusted.missingNaturalCode) {
-    trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Catalog explanation Catalog explanation ${porosityAdjusted.missingNaturalCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.` });
+    trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Natural shade code ${porosityAdjusted.missingNaturalCode}, required to balance an intense reflection, is not listed in the catalog.` });
     return blocked("NOT IN CATALOG", trace);
   }
 
   trace.push({
     rule: "FRACTIONAL_LEVEL_INTERPOLATION",
-    detail: `Catalog explanation ${targetRaw} Catalog explanation Catalog explanation ${lowerCode} Catalog explanation${upperCode} Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.`,
+    detail: `Target ${targetRaw} is interpolated between catalog shades ${lowerCode} and ${upperCode} using exact reduced fractions while preserving the requested reflection.`,
   });
   if (porosityAdjusted.adjusted) {
     trace.push({
       rule: "POROSITY_INTENSIVE_REFLECTION",
       detail: input.porosity === "HIGH"
-        ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-        : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+        ? "High porosity adjustment: each intense-reflection component is reduced to one half and balanced with one half of the same-level natural shade."
+        : "Low porosity adjustment: three quarters of each intense-reflection component are retained, with one quarter of the same-level natural shade.",
     });
   }
   if (input.greyPercentage > 0) {
-    trace.push({ rule: "GREY_00", detail: "Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation." });
+    trace.push({ rule: "GREY_00", detail: "Catalogued /00 shades were used because grey is present; no additional grey blend ratio was invented." });
   }
   return {
     status: "DERIVED_FRACTIONAL_LEVEL",
     formula: porosityAdjusted.formula,
     explanation: [
-      "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation.",
+      "The result uses mathematical interpolation between adjacent catalog levels. For fractional reflective targets, both components retain the same reflection.",
       ...(porosityAdjusted.adjusted
         ? [input.porosity === "HIGH"
-            ? "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."
-            : "Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]
-        : ["Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."]),
-      ...(input.greyPercentage > 0 ? ["Catalog explanation Catalog explanation /00 Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation Catalog explanation."] : []),
+            ? "High porosity can increase pigment uptake and deposit; intense reflections are balanced with natural shades to reduce excessive saturation or darkening."
+            : "Low porosity can resist color penetration; the intense reflection remains dominant to support visible reflect."]
+        : ["No porosity adjustment is applied to non-intense reflections or to normal porosity."]),
+      ...(input.greyPercentage > 0 ? ["Catalogued /00 shades were selected because grey is present; no separate grey blend ratio was added."] : []),
     ],
     trace,
     approvedForFormulaExecution: false,
