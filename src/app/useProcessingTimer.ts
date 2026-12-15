@@ -32,10 +32,6 @@ export function useProcessingTimer(durationMinutes: number, checkAfterMinutes: n
     return () => window.clearTimeout(timeout);
   }, [autoResumeAfterCheck, timer.status]);
 
-  useEffect(() => () => {
-    if (audioRef.current && audioRef.current.state !== "closed") void audioRef.current.close();
-  }, []);
-
   return {
     timer,
     start: () => {
