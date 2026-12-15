@@ -91,7 +91,9 @@ function parseFractionalReflectionTarget(value: string): { whole: number; numera
   const denominator = decimals.length === 0 ? 1 : 10 ** decimals.length;
   const numerator = decimals.length === 0 ? 0 : Number(decimals);
   if (whole < 1 || whole > 12 || whole + numerator / denominator > 12) return null;
-  return { whole, numerator, denominator, reflection: match[3] };
+  const reflection = match[3];
+  if (reflection === undefined) return null;
+  return { whole, numerator, denominator, reflection };
 }
 
 function multiplyFractions(left: Fraction, right: Fraction): Fraction {
