@@ -75,10 +75,20 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula).toBeNull();
   });
 
-  it("returns NOT IN CATALOG when a fractional natural level requires a missing natural shade", () => {
-    const result = deriveChemicalBrain({ ...base, currentHairColor: "2", targetColor: "2.5" });
+  it("returns NOT IN CATALOG before lightening when a fractional output code is missing", () => {
+    const result = deriveChemicalBrain({ ...base, currentHairColor: "6", targetColor: "2.5" });
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "LIGHTENING_REQUIRED")).toBe(false);
+  });
+
+  it("returns NEEDS LIGHTENING FIRST when all fractional output codes exist in the catalog", () => {
+    const result = deriveChemicalBrain({ ...base, currentHairColor: "9", targetColor: "6.5" });
+    expect(result.status).toBe("NEEDS LIGHTENING FIRST");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(false);
+    expect(result.trace.some((item) => item.rule === "LIGHTENING_REQUIRED")).toBe(true);
   });
 
   it("ensures every code in every generated mix exists in the complete Moda&Styling shade inventory", () => {
