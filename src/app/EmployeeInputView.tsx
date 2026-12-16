@@ -4,30 +4,8 @@ import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, type EmployeeInputResult } from "./employee-input-model.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
-
-type SalonTrialAuditEntry = {
-  at: string;
-  event: string;
-  detail: string;
-};
-
-function auditDetail(result: EmployeeInputResult): string {
-  if (!result.formula) return `${result.status}: ${result.explanation.join(" ")}`;
-  return result.formula.map((component) =>
-    `${component.code} ${component.fraction.numerator}/${component.fraction.denominator}`,
-  ).join(" + ");
-}
-
-function timerAuditDetail(status: ProcessingTimerStatus, remainingSeconds: number, checkAcknowledged: boolean): string {
-  if (status === "running" && checkAcknowledged) return "استؤنف المؤقت بعد Check Please.";
-  if (status === "running") return "داي انحط — بدأ المؤقت.";
-  if (status === "check_due") return `Check Please — بقي ${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}.`;
-  if (status === "finished") return "انتهى المؤقت عند 00:00 — تم إطلاق تنبيه النهاية.";
-  if (status === "paused") return "تم إيقاف المؤقت مؤقتاً.";
-  if (status === "finished_early") return "تم إنهاء المؤقت مبكراً.";
-  return `حالة المؤقت: ${status}.`;
-}
 
 export default function EmployeeInputView() {
   const [currentShade, setCurrentShade] = useState("");
@@ -52,7 +30,7 @@ export default function EmployeeInputView() {
       };
       setResult(blocked);
       recordAudit("المدخلات", "مدخلات غير مكتملة؛ لم يبدأ اشتقاق الخلطة.");
-      recordAudit("الخلطة المشتقة", auditDetail(blocked));
+      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked));
       recordAudit("الغرامات", "غير متاحة — لا يوجد اشتقاق صالح.");
       return;
     }
@@ -70,7 +48,7 @@ export default function EmployeeInputView() {
     }, parsedWeight);
     setResult(derived);
     recordAudit("المدخلات", inputSummary);
-    recordAudit("الخلطة المشتقة", auditDetail(derived));
+    recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula
       ? derived.formula.map((component) => `${component.code}: ${component.grams === null ? "لم يُحوّل" : `${component.grams} غ`}`).join(" · ")
       : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل 60 غ أو أي وزن آخر إلى مكونات.");
@@ -86,7 +64,7 @@ export default function EmployeeInputView() {
     remainingSeconds: number;
     checkAcknowledged: boolean;
   }) {
-    recordAudit("المؤقت", timerAuditDetail(event.status, event.remainingSeconds, event.checkAcknowledged));
+    recordAudit("المؤقت", describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
   }
 
   return <section className="employee-input-view" dir="rtl">
