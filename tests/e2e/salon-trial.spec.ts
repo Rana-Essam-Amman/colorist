@@ -23,6 +23,7 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
   await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
   await expect(result.getByText(/لم يشتق الانعكاس الذي اخترتِه/)).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
   await expect(audit.getByText(/الشعر الحالي: 7\/3/)).toBeVisible();
@@ -36,9 +37,11 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
 
   await page.getByRole("button", { name: "داي انحط" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
+  await expect(page.getByTestId("processing-time")).toHaveText("35:00");
 
   await page.clock.fastForward(17.5 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
+  await expect(page.getByTestId("processing-time")).toHaveText("17:30");
   await expect(audit.getByText(/Check Please/)).toBeVisible();
 
   await page.clock.fastForward(8_000);
@@ -46,6 +49,7 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
   await page.clock.fastForward(17.5 * 60 * 1000);
 
   await expect(page.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
+  await expect(page.getByTestId("processing-time")).toHaveText("00:00");
   await expect(audit.getByText(/انتهى المؤقت عند 00:00/)).toBeVisible();
   await expect(audit.getByText(/استؤنف المؤقت بعد Check Please/)).toBeVisible();
 });
