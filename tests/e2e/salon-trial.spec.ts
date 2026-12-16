@@ -32,7 +32,7 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
   await expect(audit.getByText(/المسامية: NORMAL/)).toBeVisible();
   await expect(audit.getByText(/الوزن المدخل: 60 غ/)).toBeVisible();
   await expect(audit.getByText("الخلطة المشتقة")).toBeVisible();
-  await expect(audit.getByText("الغرامات")).toBeVisible();
+  await expect(audit.getByText("الغرامات", { exact: true })).toBeVisible();
   await expect(audit.getByText(/غير متاحة — الاشتقاق محجوب/)).toBeVisible();
 
   await page.getByRole("button", { name: "داي انحط" }).click();
