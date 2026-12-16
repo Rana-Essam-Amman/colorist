@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey/reflection guard, and runs the 35-minute timer", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6.5");
+  // /55 is a catalog-listed test selection only; this test does not claim it is
+  // an approved mapping for the client's descriptive "brown-red" target.
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/55");
+
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("Home");
+  for (let step = 0; step < 30; step += 1) await greySlider.press("ArrowRight");
+
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
+  await expect(result.getByText(/لم يشتق الانعكاس الذي اخترتِه/)).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toHaveCount(0);
+
+  const audit = page.getByTestId("salon-trial-audit");
+  await expect(audit.getByText(/الشعر الحالي: 7\/3/)).toBeVisible();
+  await expect(audit.getByText(/الهدف: 6\.5/)).toBeVisible();
+  await expect(audit.getByText(/الشيب: 30%/)).toBeVisible();
+  await expect(audit.getByText(/المسامية: NORMAL/)).toBeVisible();
+  await expect(audit.getByText(/الوزن المدخل: 60 غ/)).toBeVisible();
+  await expect(audit.getByText("الخلطة المشتقة")).toBeVisible();
+  await expect(audit.getByText("الغرامات")).toBeVisible();
+  await expect(audit.getByText(/غير متاحة — الاشتقاق محجوب/)).toBeVisible();
+
+  await page.getByRole("button", { name: "داي انحط" }).click();
+  await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
+
+  await page.clock.fastForward(17.5 * 60 * 1000);
+  await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
+  await expect(audit.getByText(/Check Please/)).toBeVisible();
+
+  await page.clock.fastForward(8_000);
+  await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
+  await page.clock.fastForward(17.5 * 60 * 1000);
+
+  await expect(page.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
+  await expect(audit.getByText(/انتهى المؤقت عند 00:00/)).toBeVisible();
+  await expect(audit.getByText(/استؤنف المؤقت بعد Check Please/)).toBeVisible();
+});
