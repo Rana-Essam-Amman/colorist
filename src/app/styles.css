@@ -234,3 +234,17 @@
 .employee-timer-panel h3{margin:0 0 5px;color:#35463e;font-size:15px}
 .employee-timer-panel>div p{margin:0;color:#777f76;font-size:11px;line-height:1.8}
 @media(max-width:650px){.employee-input-form{padding:15px}.employee-target-pair{grid-template-columns:1fr}.employee-porosity-options{gap:7px}.employee-porosity-options button{font-size:12px}.employee-result{padding:14px}.employee-formula-list li{display:grid}.employee-formula-list li>strong{justify-self:start}.employee-timer-panel{padding:13px}}
+
+
+/* Session-local Salon Trial audit trail; never persisted. */
+.salon-trial-audit{display:grid;gap:12px;padding:17px;background:#fffefa;border:1px solid #e7e5dc;border-radius:11px}
+.salon-trial-audit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.salon-trial-audit-heading h3{margin:0;color:#35463e;font-size:15px}
+.salon-trial-audit-heading span{padding:5px 9px;border-radius:20px;background:#eeece4;color:#81745f;font-size:9px}
+.salon-trial-audit>p{margin:0;color:#7b8178;font-size:10px;line-height:1.8}
+.salon-trial-audit ol{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.salon-trial-audit li{display:grid;gap:5px;padding:10px 12px;border:1px solid #eeece4;border-radius:8px;background:#faf9f5}
+.salon-trial-audit li time{direction:ltr;text-align:right;color:#9a9588;font:9px Manrope,Arial,sans-serif}
+.salon-trial-audit li strong{color:#405248;font-size:11px}
+.salon-trial-audit li span{color:#657168;font-size:10px;line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:650px){.salon-trial-audit{padding:14px}.salon-trial-audit-heading{align-items:flex-start;flex-direction:column}}
