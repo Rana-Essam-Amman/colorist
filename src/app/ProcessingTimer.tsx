@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 import { formatProcessingTime } from "../domain/timer/processing-timer-controls.js";
 import { useProcessingTimer } from "./useProcessingTimer.js";
 
@@ -6,17 +8,32 @@ export default function ProcessingTimer({
   checkAfterMinutes,
   checkMessage,
   startLabel = "تم وضع الصبغة - Start Timer",
-  autoResumeAfterCheck = false
+  autoResumeAfterCheck = false,
+  onStatusChange
 }: {
   durationMinutes: number;
   checkAfterMinutes: number | null;
   checkMessage: string;
   startLabel?: string;
   autoResumeAfterCheck?: boolean;
+  onStatusChange?: (event: {
+    status: ProcessingTimerStatus;
+    remainingSeconds: number;
+    checkAcknowledged: boolean;
+  }) => void;
 }) {
   const { timer, start, pause, resume, acknowledgeCheck, finishEarly, reset, dismissAlarm } =
     useProcessingTimer(durationMinutes, checkAfterMinutes, autoResumeAfterCheck);
   const active = ["running", "paused", "check_due"].includes(timer.status);
+
+  useEffect(() => {
+    if (timer.status === "idle") return;
+    onStatusChange?.({
+      status: timer.status,
+      remainingSeconds: timer.remainingSeconds,
+      checkAcknowledged: timer.checkAcknowledged,
+    });
+  }, [timer.status]);
 
   return <section className="processing-timer" data-testid="processing-timer" aria-label="مؤقت وقت الصبغة">
     {timer.status === "idle" && <button type="button" className="primary-button processing-timer-start" onClick={start}>
