@@ -13,7 +13,7 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
 
   const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await greySlider.press("Home");
-  for (let step = 0; step < 30; step += 1) await greySlider.press("ArrowRight");
+  for (let step = 0; step < 30; step += 1) await greySlider.press("ArrowUp");
 
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
