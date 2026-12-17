@@ -43,7 +43,7 @@ describe("complex color correction adopted working-rule preview", () => {
     expect(result.powderRatio).toBe("1:2");
     expect(result.modaFinalRatio).toBe("1:1");
     expect(result.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
-    expect(result.warnings.join(" ")).toContain("pending Elgon confirmation");
+    expect(result.warnings.join(" ")).toContain("ADOPTED_INTERNAL_RULE");
   });
 
   it("stops elastic hair and makes strand testing mandatory while keeping export and print disabled", () => {
