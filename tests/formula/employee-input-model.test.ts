@@ -761,9 +761,8 @@ describe("temporary stubborn-grey employee working rule pending Elgon confirmati
 
 it("uses the stubborn-grey checkpoint for roots-first stagger while lengths remain ordinary", () => {
   const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
-    region({ currentShadeCode: "5/3", greyPercentage: 50, stubbornGrey: true, weight: 30 }),
-    region({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0,
-      stubbornGrey: false, weight: 60 }));
+    { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, porosity: "NORMAL", stubbornGrey: true, weight: 30 },
+    { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
   expect(r.executionReady).toBe(true);
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
     ["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5],
