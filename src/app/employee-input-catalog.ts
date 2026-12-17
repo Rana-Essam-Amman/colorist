@@ -78,10 +78,17 @@ export function targetReflectionOptionsForLevel(targetLevel: string) {
   const level = Number(targetLevel);
   if (!Number.isInteger(level)) return targetReflectionOptions;
 
-  return targetReflectionOptions.filter((option) => {
-    const suffix = option.value === "NATURAL" ? "" : option.value;
-    return isOrdinaryEmployeeShade(`${level}${suffix}`);
-  });
+  return shades
+    .filter((entry) => entry.depth === level && isOrdinaryEmployeeShade(entry.code))
+    .map((entry) => {
+      const slash = entry.code.indexOf("/");
+      const suffix = slash === -1 ? "" : entry.code.slice(slash);
+      return {
+        value: suffix || "NATURAL",
+        label: suffix ? `${suffix.slice(1)} · ${familyLabels[entry.family] ?? entry.family}` : (familyLabels[entry.family] ?? entry.family),
+      };
+    })
+    .sort((left, right) => left.value.localeCompare(right.value, "en"));
 }
 
 export function catalogHasShade(code: string): boolean {
