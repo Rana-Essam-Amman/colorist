@@ -27,15 +27,15 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
-  await expect(audit.getByText(/الشعر الحالي: 7\/3/)).toBeVisible();
-  await expect(audit.getByText(/الهدف: 6\.5/)).toBeVisible();
+  await expect(audit.getByText(/الشعر الحالي: 7\\/3/)).toBeVisible();
+  await expect(audit.getByText(/الهدف: 6\\.5/)).toBeVisible();
   await expect(audit.getByText(/الشيب: 30%/)).toBeVisible();
   await expect(audit.getByText(/المسامية: NORMAL/)).toBeVisible();
   await expect(audit.getByText(/الوزن المدخل: 60 غ/)).toBeVisible();
   await expect(audit.getByText("الخلطة المشتقة")).toBeVisible();
-  await expect(audit.getByText(/6\/85 1\/2 \+ 7\/85 1\/2/)).toBeVisible();
+  await expect(audit.getByText(/6\\/85 1\\/2 \\+ 7\\/85 1\\/2/)).toBeVisible();
   await expect(audit.getByText("الغرامات", { exact: true })).toBeVisible();
-  await expect(audit.getByText(/6\/85: 30 غ · 7\/85: 30 غ/)).toBeVisible();
+  await expect(audit.getByText(/6\\/85: 30 غ · 7\\/85: 30 غ/)).toBeVisible();
 
   await page.getByRole("button", { name: "داي انحط" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
@@ -74,6 +74,6 @@ test("blocked employee result does not display oxidant weight", async ({ page })
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
+  await expect(result.getByText("BLOCKED - NO VALID DERIVATION", { exact: true })).toBeVisible();
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
 });
