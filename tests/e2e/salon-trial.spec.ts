@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and preserves the 35-minute timer", async ({ page }) => {
+test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and checks at 35 minutes", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
@@ -24,7 +24,8 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
-  await expect(result.getByText("الأكسجين: 60 غرام (1:1)")).toBeVisible();
+  await expect(page.getByText("الأكسجين: 20 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 35-40 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
@@ -42,14 +43,12 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("35:00");
 
-  await page.clock.fastForward(17.5 * 60 * 1000);
+  await page.clock.fastForward(35 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
-  await expect(page.getByTestId("processing-time")).toHaveText("17:30");
+  await expect(page.getByTestId("processing-time")).toHaveText("00:00");
   await expect(audit.getByText(/Check Please/)).toBeVisible();
 
   await page.clock.fastForward(8_000);
-  await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
-  await page.clock.fastForward(17.5 * 60 * 1000);
 
   await expect(page.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("00:00");
@@ -91,7 +90,8 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/17");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
-  await expect(result.getByText("الأكسجين: 60 غرام (1:1)")).toBeVisible();
+  await expect(page.getByText("الأكسجين: 20 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 35-40 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
 
@@ -148,6 +148,51 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(result.getByText("الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة.")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(page.getByTestId("processing-timer")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "داي انحط" })).toHaveCount(0);
+});
+
+
+test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minutes", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("4/3");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  await expect(page.getByText("الأكسجين: 30 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 40-45 دقيقة")).toBeVisible();
+  await page.getByRole("button", { name: "داي انحط" }).click();
+  await expect(page.getByTestId("processing-time")).toHaveText("40:00");
+  await page.clock.fastForward(40 * 60 * 1000);
+  await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
+  await expect(page.getByTestId("processing-time")).toHaveText("00:00");
+});
+
+test("Salon Trial: repigmentation assessment hides oxidant, processing time, and timer", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("9");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  await expect(page.locator(".employee-result").getByText("NEEDS REPIGMENTATION ASSESSMENT")).toBeVisible();
+  await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(page.locator(".employee-processing-time")).toHaveCount(0);
   await expect(page.getByTestId("processing-timer")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "داي انحط" })).toHaveCount(0);
 });
