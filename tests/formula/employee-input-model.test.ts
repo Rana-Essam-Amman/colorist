@@ -758,5 +758,23 @@ describe("temporary stubborn-grey employee working rule pending Elgon confirmati
     expect(r.oxidantVolume).toBeNull();
     expect(r.processingCheckpointMinutes).toBeNull();
   });
+
+it("uses the stubborn-grey checkpoint for roots-first stagger while lengths remain ordinary", () => {
+  const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
+    region({ currentShadeCode: "5/3", greyPercentage: 50, stubbornGrey: true, weight: 30 }),
+    region({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0,
+      stubbornGrey: false, weight: 60 }));
+  expect(r.executionReady).toBe(true);
+  expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
+    ["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5],
+  ]);
+  expect(r.lengths!.formula.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+  expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax,
+    r.roots!.processingCheckpointMinutes]).toEqual([20, 35, 40, 40]);
+  expect([r.lengths!.oxidantVolume, r.lengths!.processingTimeMin, r.lengths!.processingTimeMax,
+    r.lengths!.processingCheckpointMinutes]).toEqual([10, 20, 20, 20]);
+  expect([r.startOrder, r.staggerMinutes]).toEqual(["ROOTS_FIRST", 20]);
+  expect(r.applicationInstruction).toContain("بعد 20 دقيقة");
 });
 
+});
