@@ -34,7 +34,7 @@ The user-supplied working concept describes:
 
 The descriptive technique supplied for education is: damp, towel-dried hair; describe placement from the root area outward; describe distribution with a wide-tooth comb; soften/feather the lower edge so the transition does not stop abruptly; avoid describing product travelling far into the lengths, because the stated concern is a dull result.
 
-**Every item in this section is educational text only. It is not a salon procedure, work order, or permission to apply.** The listed values and technique have not been verified as Elgon instructions. Execution is prohibited pending applicable internal decision and all independent safety/professional gates.
+**Every item in this section is educational text only. It is not a salon procedure, work order, or permission to apply.** The listed values and technique have not been verified as Elgon instructions. Execution is prohibited; any future technical review requires applicable product evidence and all independent safety/professional gates.
 
 ## 4. Closed catalog boundary
 
