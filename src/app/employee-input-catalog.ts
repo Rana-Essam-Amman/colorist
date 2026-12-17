@@ -106,3 +106,14 @@ export function catalogShadeLevel(code: string): number | null {
 export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
   return isOrdinaryEmployeeShade(code);
 }
+
+
+/** Catalog-bounded same-level natural component selection for employee grey allocation. */
+export function employeeNaturalCodeForLevel(level: number, intense: boolean): string | null {
+  const family = intense ? "Intense Naturals" : "Naturals";
+  const entry = shades.find((candidate) =>
+    candidate.depth === level && candidate.family === family &&
+    (intense ? candidate.code.endsWith("/00") : !candidate.code.includes("/")),
+  );
+  return entry?.code ?? null;
+}
