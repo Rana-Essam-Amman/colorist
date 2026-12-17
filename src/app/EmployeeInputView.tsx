@@ -8,7 +8,7 @@ import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
-const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "" };
+const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false };
 
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
@@ -19,6 +19,7 @@ export default function EmployeeInputView() {
   const [greyPercentage, setGreyPercentage] = useState<number | null>(null);
   const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
+  const [stubbornGrey, setStubbornGrey] = useState(false);
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -36,7 +37,7 @@ export default function EmployeeInputView() {
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
-      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight };
+      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey };
       setRoots(initial); setLengths(initial);
     }
     setMode(next); setResult(null); setZonesResult(null);
@@ -56,10 +57,10 @@ export default function EmployeeInputView() {
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
       `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
-      `انعكاس الكتالوج المختار: ${targetReflection}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`,
+      `انعكاس الكتالوج المختار: ${targetReflection}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
-    const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity }, parsedWeight);
+    const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
@@ -96,7 +97,7 @@ export default function EmployeeInputView() {
     <EmployeeInputFields mode={mode} onMode={changeMode}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
-      greyPercentage={greyPercentage} porosity={porosity} weight={weight}
+      greyPercentage={greyPercentage} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
@@ -107,10 +108,10 @@ export default function EmployeeInputView() {
     {mode === "SINGLE" && <>
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
-      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? " لأن الشيب عنيد" : ""}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
-        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص عند الحد الأدنى لوقت المعالجة؛ اعتمدي تقييم اللون المهني ضمن المدى المعروض.</p></div>
-        <ProcessingTimer durationMinutes={result.processingTimeMin} checkAfterMinutes={result.processingTimeMin}
+        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة.</p></div>
+        <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? result.processingTimeMin} checkAfterMinutes={result.processingCheckpointMinutes ?? result.processingTimeMin}
           checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} />
       </section>}
     </>}
@@ -126,12 +127,12 @@ export default function EmployeeInputView() {
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeFormulaResult result={zonesResult.roots} />
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.stubbornGrey ? " لأن الشيب عنيد" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeFormulaResult result={zonesResult.lengths} />
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.stubbornGrey ? " لأن الشيب عنيد" : ""}</p>
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
