@@ -31,18 +31,37 @@ These are product-page statements, not independent proof of client-specific perf
 
 ## 3. Natural / N addition
 
-No universal Elgon Natural/N addition percentage is established by this skill.
+**Working-rule status:** ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION.
 
-The repository's Moda&Styling Italy technical chart contains a white-hair grid with bands 0–40%, 40–70%, and 70–100%. The 0–40% natural-base cell is blank in the supplied transcription; other cells contain fractions. The chart is marked in_review, its publisher revision is unknown, and executionEnabled=false.
+This section records an adopted working rule for Moda&Styling based on the two distributor sources below. It is not a current confirmation from Elgon HQ and is not verified against the current Jordan catalogue. It does not authorize official customer execution.
 
-Therefore:
-- Natural/N fraction for 0–40% grey = UNKNOWN / BLOCKED;
-- Natural/N fraction for 40–70% grey = UNKNOWN / BLOCKED pending dual-source verification and professional approval;
-- Natural/N fraction for 70–100% grey = UNKNOWN / BLOCKED pending dual-source verification and professional approval;
-- do not fill the blank cell by interpolation;
-- do not transfer these fractions to GET THE COLOR, 10 MIN, or another Elgon family.
+### Adopted grey-percentage allocation
 
-The exact product, target shade, grey distribution, market, developer, ratio, and time must match the applicable manufacturer source. A generic salon rule or competitor manual cannot fill a missing Elgon cell.
+For a target shade with a reflection:
+
+- **0% through 40% grey, inclusive:** Natural share = 0; target-shade share = 1.
+- **Above 40% through 70% grey, inclusive:** Natural share = 1/4; target-shade share = 3/4. The natural component is the natural shade code at the same level as the target.
+- **Above 70% through 100% grey, inclusive:** Intensive natural share = 1/2; target-shade share = 1/2. The intensive natural component is the same level with the `00` suffix.
+- When the target level is fractional, distribute both the target-shade share and the applicable natural or intensive-natural share across the adjacent levels using the same fractional-level weights, preserving the requested weighted-average level.
+- Every required natural or intensive-natural output code must exist in the current Moda&Styling catalogue. If any required code is absent, return `NOT IN CATALOG`; do not substitute another code.
+
+These are working allocations, not official Elgon percentages. They apply only to the reflection-target rule described here; the existing natural target without a reflection remains on its current engine behavior.
+
+### Source interpretation and limitations
+
+- The percentage source is a **distributor guide**, not current confirmation from Elgon HQ or the current Jordan catalogue.
+- The original table overlaps at the 40% and 70% boundaries. Assigning the boundaries as stated above is our adopted working interpretation.
+- Using ordinary natural shades above 40% through 70%, and intensive natural shades above 70%, is a logical composition of the two sources; it is not one verbatim rule quoted from a single source.
+- This rule is not `VERIFIED` and does not change or enable `approved_for_formula_execution`.
+- The Moda&Styling Color Manual table states the quantities with 60 ml Oxi-Cream: 0–40% grey = 1/1; 40–70% grey = 45 ml Target Shade + 15 ml Natural Shade; 70–100% grey = 30 ml Target Shade + 30 ml Natural Shade. The adopted inclusive/exclusive boundaries above are our interpretation of the overlapping source bands.
+- The Silker Complex 3 Plus presentation supports mixing natural shades with fashion colours to cover white hair, and states that intensive naturals 5/00 through 10/00 are suitable for resistant white hair from 70% to 100%.
+
+### Distributor sources
+
+1. **Moda&Styling Color Manual**, section **COVERING GREY**. Supplied source URL: `https://static1.squarespace.com/static/521f9a0ee4b070b588434e3a/t/5e260f965ec2f06b13649336/1579552717009/Moda%26Styling+Color+Manual.pdf`.
+2. **Moda&Styling Silker Complex 3 Plus presentation**: https://haircosmetica.com.au/wp-content/uploads/2021/10/ModaStyling-Silker-Complex-3-Plus-EN.pdf
+
+The sources support this adopted working interpretation only. They do not replace current Elgon HQ confirmation, current-market catalogue verification, dual-source review, professional approval, or any required product-specific validation.
 
 ## 4. Pre-pigmentation
 
