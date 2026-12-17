@@ -125,7 +125,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("7.25");
-  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/3");
   const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
