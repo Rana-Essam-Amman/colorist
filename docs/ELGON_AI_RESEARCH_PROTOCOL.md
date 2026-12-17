@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: INTERNAL_ENGINEERING_DECISION. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon single-provider research and evidence governance protocol
 
 **Status:** Active research-intake protocol. This document does not approve chemistry, formula calculation, or chemical execution.  
@@ -31,7 +33,7 @@ The governing principles are:
 4. Keep original source files, downloaded manufacturer documents, source locators, and raw research outputs as immutable evidence artifacts. A revised interpretation creates a new version or decision record; it does not silently overwrite the prior evidence.
 5. Submit the unified package to the repository's quarantine intake. Validate the complete document with `schemas/elgon-research-audit-package.schema.json`, then run `validateResearchAuditPackage` for ordered schema and cross-dataset relationship validation as defined by `docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md`.
 6. Independently verify original source artifacts, exact document revisions/checksums, claim locators, and market scope. Record missing access as unavailable; never reconstruct a source from an AI summary.
-7. Route formula-relevant claims for qualified professional review. Request written Elgon confirmation where source meaning, revision, product identity, or market applicability is ambiguous.
+7. Route formula-relevant claims for qualified professional review. Request written internal decision where source meaning, revision, product identity, or market applicability is ambiguous.
 8. Only a separate, reviewed technical-rule release may make a rule eligible for execution. Research intake and package validation cannot do this.
 
 Do not run parallel research through Grok, Gemini, Claude, DeepSeek, Meta AI, or another AI service. Do not ask multiple models to vote or produce adversarial reports. Contradiction checks are performed against source documents, the existing claim ledger, deterministic validation, GPT-6 review, and qualified human review.
