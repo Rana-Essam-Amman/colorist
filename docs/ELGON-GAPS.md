@@ -143,7 +143,7 @@ The separate Ultra Blondes row on page 11 explicitly prints 40 Vol with a 1:2 mi
 
 ## 7. Governing rules from this record
 
-- This user-supplied PDF is the controlling catalog source for the Moda&Styling facts it explicitly prints. Where a prior website statement directly conflicts for the same product/SKU/scope, record the conflict and prefer this catalog for catalog-derived instructions, adopted internal decision of exact SKU and revision.
+- This user-supplied PDF is the controlling catalog source for the Moda&Styling facts it explicitly prints. Where a prior website statement directly conflicts for the same product/SKU/scope, record the conflict and prefer this catalog for catalog-derived instructions, an adopted internal decision cannot establish the exact SKU or revision.
 - No new Elgon website, YouTube, retailer, or third-party source may fill a missing catalog fact.
 - Facts absent from this PDF remain **UNKNOWN / BLOCKED**.
 - Do not create formulas from website text. Do not transfer rules across Elgon product lines.
