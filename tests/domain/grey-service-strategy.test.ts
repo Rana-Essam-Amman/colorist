@@ -27,6 +27,7 @@ describe("grey service strategy decision", () => {
         expect(result.band).toBe(band);
         expect(result.details[0]).toBe(description);
         expect(result.details.join(" ")).not.toMatch(/\b(?:ml|g|vol)\b|غرام|مل|فوليوم|نسبة خلط/i);
+        expect(result.sourceBasis).toBe("CROSS_BRAND_CONSENSUS");
         expect(result.approved_for_formula_execution).toBe(false);
       }
     }
