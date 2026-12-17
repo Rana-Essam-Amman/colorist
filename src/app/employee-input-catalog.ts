@@ -94,6 +94,11 @@ export const targetLevelOptions = [
   ...fractionalTargetLevelOptions,
 ].sort((left, right) => Number(left) - Number(right));
 
+export function catalogShadeDepth(code: string): number | null {
+  const entry = shades.find((candidate) => candidate.code === code);
+  return typeof entry?.depth === "number" ? entry.depth : null;
+}
+
 export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
 }
