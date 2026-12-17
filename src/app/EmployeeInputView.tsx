@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import EmployeeInputFields from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
-import { deriveEmployeeInput, type EmployeeInputResult } from "./employee-input-model.js";
+import { deriveEmployeeInput, type EmployeeHairHistory, type EmployeeInputResult } from "./employee-input-model.js";
 import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
 export default function EmployeeInputView() {
+  const [hairHistory, setHairHistory] = useState<EmployeeHairHistory | "">("");
   const [currentShade, setCurrentShade] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
   const [targetReflection, setTargetReflection] = useState("");
@@ -31,6 +32,19 @@ export default function EmployeeInputView() {
   }
 
   function calculate() {
+    if (!hairHistory) {
+      const blocked: EmployeeInputResult = {
+        status: "BLOCKED - NO VALID DERIVATION", formula: null,
+        mixingRatio: null, oxidantGrams: null,
+        explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
+        approvedForFormulaExecution: false,
+      };
+      setResult(blocked);
+      recordAudit("التحقق", "اختيار تاريخ الشعر مطلوب؛ لم يبدأ الاشتقاق.");
+      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked));
+      recordAudit("الغرامات", "غير متاحة — لم يبدأ الاشتقاق.");
+      return;
+    }
     if (!currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null,
@@ -47,6 +61,7 @@ export default function EmployeeInputView() {
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
+      `تاريخ الشعر: ${hairHistory === "NATURAL" ? "طبيعي، بدون صبغة أو سحب لون" : hairHistory === "PREVIOUSLY_COLORED" ? "مصبوغ سابقاً" : "مسحوب أو مفتّح سابقاً"}`,
       `الشعر الحالي: ${currentShade}`,
       `الهدف: ${targetLevel}`,
       `انعكاس الكتالوج المختار: ${targetReflection}`,
@@ -55,7 +70,7 @@ export default function EmployeeInputView() {
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
     const derived = deriveEmployeeInput({
-      currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity,
+      hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity,
     }, parsedWeight);
     setResult(derived);
     recordAudit("المدخلات", inputSummary);
@@ -85,8 +100,10 @@ export default function EmployeeInputView() {
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p>
     </header>
     <EmployeeInputFields
+      hairHistory={hairHistory}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} porosity={porosity} weight={weight}
+      onHairHistory={(value) => clearResult(setHairHistory, value)}
       onCurrentShade={(value) => clearResult(setCurrentShade, value)}
       onTargetLevel={(value) => clearResult(setTargetLevel, value)}
       onTargetReflection={(value) => clearResult(setTargetReflection, value)}
@@ -96,7 +113,7 @@ export default function EmployeeInputView() {
     />
     <button type="button" className="primary-button employee-calculate" onClick={calculate}>عرض النتيجة</button>
     <EmployeeFormulaResult result={result} />
-    <section className="employee-timer-panel">
+    {result?.status !== "NEEDS LIGHTENING ASSESSMENT" && <section className="employee-timer-panel">
       <div><h3>مؤقت الصبغة</h3><p>مؤقت يدوي مدته 35 دقيقة حسب طلب الموظفة، وليس توصية بزمن المعالجة.</p></div>
       <ProcessingTimer
         durationMinutes={35}
@@ -106,7 +123,7 @@ export default function EmployeeInputView() {
         autoResumeAfterCheck
         onStatusChange={recordTimerStatus}
       />
-    </section>
+    </section>}
     <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
       <div className="salon-trial-audit-heading">
         <h3>سجل تجربة الصالون</h3>
