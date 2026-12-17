@@ -69,7 +69,7 @@ describe("employee input presentation adapter", () => {
   it("blocks lift on previously colored hair before returning formula or oxidant", () => {
     const result = deriveEmployeeInput({
       ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
-      targetLevel: "7.25", targetReflection: "/85",
+      targetLevel: "7.25", targetReflection: "/3",
     }, 60);
     expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
     expect(result.blockingReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
@@ -111,8 +111,8 @@ describe("employee input presentation adapter", () => {
 
   it("blocks a natural lift above three levels but allows exactly three levels", () => {
     const over = deriveEmployeeInput({
-      ...base, hairHistory: "NATURAL", currentShadeCode: "5/3",
-      targetLevel: "8.25", targetReflection: "/85",
+      ...base, hairHistory: "NATURAL", currentShadeCode: "3",
+      targetLevel: "6.25", targetReflection: "/85",
     }, 60);
     expect(over.status).toBe("NEEDS LIGHTENING ASSESSMENT");
     expect(over.blockingReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
@@ -120,12 +120,25 @@ describe("employee input presentation adapter", () => {
     expect(over.oxidantGrams).toBeNull();
 
     const exactlyThree = deriveEmployeeInput({
-      ...base, hairHistory: "NATURAL", currentShadeCode: "5/3",
-      targetLevel: "8", targetReflection: "/85", greyPercentage: 0,
+      ...base, hairHistory: "NATURAL", currentShadeCode: "4/3",
+      targetLevel: "7", targetReflection: "/85", greyPercentage: 0,
+      porosity: "NORMAL",
     }, 60);
     expect(exactlyThree.status).toBe("DIRECT_MATCH");
-    expect(exactlyThree.formula?.map((part) => [part.code, part.grams])).toEqual([["8/85", 60]]);
+    expect(exactlyThree.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 60]]);
     expect(exactlyThree.oxidantGrams).toBe(60);
+    expect(exactlyThree.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps catalog validation ahead of the hair-history lightening guard", () => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
+      targetLevel: "8", targetReflection: "/85",
+    }, 60);
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
   });
 
   it("preserves the repigmentation guard for darker previously colored hair", () => {
