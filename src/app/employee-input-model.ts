@@ -112,7 +112,6 @@ function applyEmployeeStubbornGreyDistribution(
     if (!naturalCode) {
       return { ...result, status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
-        processingCheckpointMinutes: null,
         stubbornGrey, greyDistributionLevel: effective,
         explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
     }
@@ -142,7 +141,6 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
-      processingCheckpointMinutes: null,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -271,7 +269,6 @@ function blockedZoneResult(explanation: string): EmployeeInputResult {
     status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
     oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
     processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: false, greyDistributionLevel: 0, explanation: [explanation], approvedForFormulaExecution: false,
-    processingCheckpointMinutes: null,
   };
 }
 
