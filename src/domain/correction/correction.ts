@@ -14,7 +14,7 @@ export interface ComplexCorrectionInput {
 }
 
 export interface ComplexCorrectionPreview {
-  status: "DRAFT_ADOPTED_WORKING_RULE";
+  status: "DRAFT_ADOPTED_INTERNAL_RULE";
   sessions: "TWO_SESSIONS" | "STOP" | "ASSESS_AFTER_STRAND_TEST";
   powder: "ELGON_LIGHTENING_POWDER_SKU_TO_BE_CONFIRMED_FROM_STOCK";
   powderRatio: "1:2";
@@ -35,7 +35,8 @@ export interface ComplexCorrectionPreview {
   modaFinalFormula: string;
   stages: string[];
   warnings: string[];
-  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
+  sourceBasis: "CROSS_BRAND_CONSENSUS";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
@@ -70,10 +71,10 @@ export function correctionDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): Com
 }
 
 const adoptedWorkingRule =
-  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  "ADOPTED_INTERNAL_RULE";
 
 /**
- * Temporary salon working rules supplied by the project owner.
+ * Adopted internal salon decision based on cross-brand consensus.
  * These are not represented as official Elgon instructions and cannot authorize execution.
  * Moda colour mixture remains 1:1; lightening powder mixture remains 1:2.
  */
@@ -127,11 +128,11 @@ export function previewComplexCorrection(input: ComplexCorrectionInput): Complex
   }
 
   if (input.strandTest === "NOT_DONE" && input.hairCondition !== "ELASTIC") {
-    warnings.push("اختبار الخصلة مطلوب قبل التنفيذ؛ هذه معاينة قاعدة عمل مؤقتة فقط.");
+    warnings.push("اختبار الخصلة مطلوب قبل التنفيذ؛ هذه معاينة قرار داخلي معتمد فقط.");
   }
 
   return {
-    status: "DRAFT_ADOPTED_WORKING_RULE",
+    status: "DRAFT_ADOPTED_INTERNAL_RULE",
     sessions,
     powder: "ELGON_LIGHTENING_POWDER_SKU_TO_BE_CONFIRMED_FROM_STOCK",
     powderRatio: "1:2",
@@ -149,6 +150,7 @@ export function previewComplexCorrection(input: ComplexCorrectionInput): Complex
     stages,
     warnings,
     adoptedWorkingRule,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false,
     canExport: false,
     canPrint: false
