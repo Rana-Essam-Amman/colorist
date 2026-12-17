@@ -24,6 +24,60 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
 }
 
+
+function applyEmployeeOxidantSelection(
+  result: EmployeeInputResult,
+  hairHistory: EmployeeHairHistory,
+  currentLevel: number | null,
+  targetLevel: number,
+  greyPercentage: number,
+): EmployeeInputResult {
+  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
+
+  const levelDifference = targetLevel - currentLevel;
+  let oxidantVolume: 10 | 20 | 30;
+  let processingTimeMin: number;
+  let processingTimeMax: number;
+
+  if (hairHistory === "PREVIOUSLY_LIGHTENED") {
+    oxidantVolume = 10;
+    processingTimeMin = 20;
+    processingTimeMax = 20;
+  } else if (hairHistory === "PREVIOUSLY_COLORED") {
+    if (greyPercentage > 0) {
+      oxidantVolume = 20;
+      processingTimeMin = 35;
+      processingTimeMax = 40;
+    } else {
+      oxidantVolume = 10;
+      processingTimeMin = 20;
+      processingTimeMax = 20;
+    }
+  } else if (levelDifference > 2 && levelDifference <= 3) {
+    oxidantVolume = 30;
+    processingTimeMin = 40;
+    processingTimeMax = 45;
+  } else if (levelDifference > 1 && levelDifference <= 2 || levelDifference === 1) {
+    oxidantVolume = 20;
+    processingTimeMin = 35;
+    processingTimeMax = 40;
+  } else if (levelDifference > 0 && levelDifference < 1 && greyPercentage === 0) {
+    oxidantVolume = 10;
+    processingTimeMin = 20;
+    processingTimeMax = 20;
+  } else if (levelDifference > 0 && levelDifference < 1 || greyPercentage > 0) {
+    oxidantVolume = 20;
+    processingTimeMin = 35;
+    processingTimeMax = 40;
+  } else {
+    oxidantVolume = 10;
+    processingTimeMin = 20;
+    processingTimeMax = 20;
+  }
+
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax };
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -32,6 +86,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -108,7 +163,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return presentEmployeeInputResult(result, suffix, totalWeight);
+    return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
   }
 
   const lowerLevel = Math.floor(targetNumber);
