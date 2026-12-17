@@ -18,7 +18,7 @@ import type { GreyCoverageInput, GreyCoverageResult } from "./grey-coverage-type
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export const EXPERIMENTAL_NOTICE =
-  "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon" as const;
+  "EXPERIMENTAL - للاختبار على خصلة فقط - قرار داخلي معتمد" as const;
 
 export interface ExperimentalFormulaInput {
   naturalLevel: string;
