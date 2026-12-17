@@ -89,6 +89,44 @@ function applyEmployeeOxidantSelection(
 
 }
 
+function applyEmployeeStubbornGreyDistribution(
+  result: EmployeeInputResult, greyPercentage: number, stubbornGrey: boolean,
+  suffix: string, totalWeight: number | null,
+): EmployeeInputResult {
+  const ordinary: 0 | 1 | 2 = greyPercentage <= 40 ? 0 : greyPercentage <= 70 ? 1 : 2;
+  const effective: 0 | 1 | 2 = stubbornGrey && greyPercentage > 0 ? Math.min(2, ordinary + 1) as 0 | 1 | 2 : ordinary;
+  if (!result.formula || !stubbornGrey || greyPercentage === 0 || !suffix || suffix === "/00") {
+    return { ...result, stubbornGrey, greyDistributionLevel: effective };
+  }
+  const targets = result.formula.filter((part) => part.code.endsWith(suffix));
+  if (targets.length === 0) return { ...result, stubbornGrey, greyDistributionLevel: effective };
+  const targetShare = effective === 1 ? 3 : 1;
+  const denominator = effective === 1 ? 4 : 2;
+  const adjusted: NonNullable<EmployeeInputResult["formula"]> = [];
+  for (const part of targets) {
+    const match = /^(\d{1,2})\//.exec(part.code);
+    const level = match ? Number(match[1]) : null;
+    const naturalCode = level === null ? null : employeeNaturalCodeForLevel(level, effective === 2);
+    if (!naturalCode) {
+      return { ...result, status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+        stubbornGrey, greyDistributionLevel: effective,
+        explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
+    }
+    adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * targetShare,
+      denominator: part.fraction.denominator * denominator },
+      explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: target share." });
+    adjusted.push({ code: naturalCode, fraction: { numerator: part.fraction.numerator,
+      denominator: part.fraction.denominator * denominator },
+      explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: natural share." });
+  }
+  const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+  return { ...result, formula: adjusted.map((part) => ({ ...part, grams: gramsAvailable
+    ? totalWeight * part.fraction.numerator / part.fraction.denominator : null })),
+    stubbornGrey, greyDistributionLevel: effective,
+    explanation: [...result.explanation, "قاعدة عمل مؤقتة للشيب العنيد بانتظار تأكيد Elgon؛ ليست تعليمات رسمية موثقة من Elgon."] };
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -179,7 +217,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
+    return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -202,7 +240,7 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
+  return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
 }
 
 
@@ -265,7 +303,8 @@ function isExecutableEmployeeInputResult(
     result.oxidantGrams !== null &&
     result.oxidantVolume !== null &&
     result.processingTimeMin !== null &&
-    result.processingTimeMax !== null;
+    result.processingTimeMax !== null &&
+    result.processingCheckpointMinutes !== null;
 }
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
