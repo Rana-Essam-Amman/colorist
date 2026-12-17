@@ -312,7 +312,7 @@ The Moda & Styling technical-chart transcription contains a white-hair grid, but
 - 40–70% row: chart transcription shows Natural Base `1/4` and target shade `3/4`; not approved for execution.
 - 70–100% row: chart transcription shows Natural Base `1/2` and target shade `1/2`; not approved for execution.
 
-These are chart observations only, not adopted formula rules. The separate `ADOPTED_WORKING_RULES.md` entries are third-party/user-supplied working rules adopted internal decision and cannot override the chart or fill missing cells.
+These are chart observations only, not adopted formula rules. The separate `ADOPTED_WORKING_RULES.md` entries are third-party/user-supplied internal decisions and cannot override the chart or fill missing cells.
 
 | Catalog family | Double Zero trigger / fraction | Current status |
 |---|---|---|
@@ -455,7 +455,7 @@ The current catalog has no qualifying shade-specific operational color-science a
 
 1. Repository catalog: `data/elgon/italy/moda-styling.catalog.json` — source PDF pages 2–10; catalog verification `in_review`; publisher revision unknown.
 2. Repository technical transcription: `data/elgon/italy/moda-styling.technical-chart.json` — PDF pages 10–12; verification `in_review`; execution disabled.
-3. `ADOPTED_WORKING_RULES.md` — user-supplied / third-party-attributed working notes, explicitly not internal decision.
+3. `ADOPTED_WORKING_RULES.md` — user-supplied / third-party-attributed working notes, recorded as internal decisions, not manufacturer instructions.
 4. `.agents/skills/color-science-fundamentals/SKILL.md` — educational-only color-wheel explanation.
 5. `.agents/skills/underlying-pigment-mapping/SKILL.md` — prohibits a universal level-to-pigment chart without exact evidence.
 
