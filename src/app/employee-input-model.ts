@@ -102,6 +102,8 @@ function applyEmployeeStubbornGreyDistribution(
   if (targets.length === 0) return { ...result, stubbornGrey, greyDistributionLevel: effective };
   const targetShare = effective === 1 ? 3 : 1;
   const denominator = effective === 1 ? 4 : 2;
+  const originalTargetShare = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 3 : 1;
+  const originalDenominator = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 4 : 2;
   const adjusted: NonNullable<EmployeeInputResult["formula"]> = [];
   for (const part of targets) {
     const match = /^(\d{1,2})\//.exec(part.code);
@@ -113,11 +115,11 @@ function applyEmployeeStubbornGreyDistribution(
         stubbornGrey, greyDistributionLevel: effective,
         explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
     }
-    adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * targetShare,
-      denominator: part.fraction.denominator * denominator },
+    adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * originalDenominator * targetShare,
+      denominator: part.fraction.denominator * originalTargetShare * denominator },
       explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: target share." });
-    adjusted.push({ code: naturalCode, fraction: { numerator: part.fraction.numerator,
-      denominator: part.fraction.denominator * denominator },
+    adjusted.push({ code: naturalCode, fraction: { numerator: part.fraction.numerator * originalDenominator,
+      denominator: part.fraction.denominator * originalTargetShare * denominator },
       explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: natural share." });
   }
   const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
