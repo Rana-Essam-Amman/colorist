@@ -118,8 +118,11 @@ function applyEmployeeStubbornGreyDistribution(
     adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * originalDenominator * targetShare,
       denominator: part.fraction.denominator * originalTargetShare * denominator },
       explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: target share." });
-    adjusted.push({ code: naturalCode, fraction: { numerator: part.fraction.numerator * originalDenominator,
-      denominator: part.fraction.denominator * originalTargetShare * denominator },
+    const naturalFraction = { numerator: part.fraction.numerator * originalDenominator,
+      denominator: part.fraction.denominator * originalTargetShare * denominator };
+    adjusted.push({ code: naturalCode, fraction: naturalFraction,
+      grams: totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0
+        ? totalWeight * naturalFraction.numerator / naturalFraction.denominator : null,
       explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: natural share." });
   }
   const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
@@ -137,7 +140,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
-      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey ?? false, greyDistributionLevel: 0,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -279,7 +282,7 @@ function deriveEmployeeZone(
   }
   const result = deriveEmployeeInput({
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
-    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey,
+    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
