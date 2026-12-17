@@ -589,18 +589,18 @@ describe("employee roots and lengths mode", () => {
       region({ currentShadeCode: "5/3", greyPercentage: 50, weight: 30 }),
       region({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", weight: 60 }));
     expect(r.executionReady).toBe(true);
-    expect([r.roots.oxidantVolume, r.roots.processingTimeMin, r.roots.processingTimeMax]).toEqual([20, 35, 40]);
-    expect([r.lengths.oxidantVolume, r.lengths.processingTimeMin, r.lengths.processingTimeMax]).toEqual([10, 20, 20]);
-    expect(r.lengths.formula?.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
-    expect(r.roots.formula?.reduce((s,p)=>s+(p.grams??0),0)).toBeCloseTo(30,8);
-    const natural = r.roots.formula?.filter((p)=>!p.code.includes("/")).reduce((s,p)=>s+(p.grams??0),0) ?? 0;
+    expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax]).toEqual([20, 35, 40]);
+    expect([r.lengths!.oxidantVolume, r.lengths!.processingTimeMin, r.lengths!.processingTimeMax]).toEqual([10, 20, 20]);
+    expect(r.lengths!.formula?.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(r.roots!.formula?.reduce((s,p)=>s+(p.grams??0),0)).toBeCloseTo(30,8);
+    const natural = r.roots!.formula?.filter((p)=>!p.code.includes("/")).reduce((s,p)=>s+(p.grams??0),0) ?? 0;
     expect(natural).toBeCloseTo(7.5,8);
-    expect([r.roots.oxidantGrams,r.lengths.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,90]);
+    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,90]);
     expect([r.startOrder,r.staggerMinutes]).toEqual(["ROOTS_FIRST",15]);
     expect(r.applicationInstruction).toContain("بلشي بالجذور");
     expect(r.applicationInstruction).toContain("بعد 15 دقيقة");
-    expect(r.roots.approvedForFormulaExecution).toBe(false);
-    expect(r.lengths.approvedForFormulaExecution).toBe(false);
+    expect(r.roots!.approvedForFormulaExecution).toBe(false);
+    expect(r.lengths!.approvedForFormulaExecution).toBe(false);
   });
 
   it("starts lengths first by 20 minutes when their checkpoint is longer", () => {
@@ -608,8 +608,8 @@ describe("employee roots and lengths mode", () => {
       region({hairHistory:"PREVIOUSLY_LIGHTENED",currentShadeCode:"8/3",weight:30}),
       region({currentShadeCode:"4/3",weight:60}));
     expect(r.executionReady).toBe(true);
-    expect([r.roots.oxidantVolume,r.roots.processingTimeMin]).toEqual([10,20]);
-    expect([r.lengths.oxidantVolume,r.lengths.processingTimeMin]).toEqual([30,40]);
+    expect([r.roots!.oxidantVolume,r.roots!.processingTimeMin]).toEqual([10,20]);
+    expect([r.lengths!.oxidantVolume,r.lengths!.processingTimeMin]).toEqual([30,40]);
     expect([r.startOrder,r.staggerMinutes]).toEqual(["LENGTHS_FIRST",20]);
     expect(r.applicationInstruction).toContain("بلشي بالأطوال");
     expect(r.applicationInstruction).toContain("بعد 20 دقيقة");
@@ -620,8 +620,8 @@ describe("employee roots and lengths mode", () => {
       region({currentShadeCode:"7/3",greyPercentage:30,weight:30}),
       region({hairHistory:"PREVIOUSLY_COLORED",currentShadeCode:"8/3",greyPercentage:50,weight:60}));
     expect(r.executionReady).toBe(true);
-    expect([r.roots.oxidantVolume,r.lengths.oxidantVolume]).toEqual([20,20]);
-    expect([r.roots.processingTimeMin,r.lengths.processingTimeMin]).toEqual([35,35]);
+    expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([20,20]);
+    expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([35,35]);
     expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"حطي الجذور والأطوال مع بعض."]);
   });
 
@@ -679,9 +679,9 @@ describe("employee roots and lengths mode", () => {
       region({currentShadeCode:"7/3",greyPercentage:30,weight:60}));
     expect(r.executionReady).toBe(true);
     expect(r.roots).not.toBe(r.lengths);
-    expect(r.roots.formula?.map(p=>p.grams)).toEqual([15,15]);
-    expect(r.lengths.formula?.map(p=>p.grams)).toEqual([30,30]);
-    expect([r.roots.oxidantGrams,r.lengths.oxidantGrams,r.startOrder,r.staggerMinutes]).toEqual([30,60,"TOGETHER",0]);
+    expect(r.roots!.formula?.map(p=>p.grams)).toEqual([15,15]);
+    expect(r.lengths!.formula?.map(p=>p.grams)).toEqual([30,30]);
+    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.startOrder,r.staggerMinutes]).toEqual([30,60,"TOGETHER",0]);
   });
 
   it("preserves the single-region acceptance result",()=>{
