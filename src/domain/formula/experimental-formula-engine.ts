@@ -17,8 +17,8 @@ import { evaluateGreyCoverage } from "./grey-coverage-guards";
 import type { GreyCoverageInput, GreyCoverageResult } from "./grey-coverage-types";
 
 export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
-export const EXPERIMENTAL_NOTICE =
-  "EXPERIMENTAL - للاختبار على خصلة فقط - قرار داخلي معتمد" as const;
+export const EXPERIMENTAL_NOTICE: "EXPERIMENTAL - للاختبار على خصلة فقط - قرار داخلي معتمد" =
+  "EXPERIMENTAL - للاختبار على خصلة فقط - قرار داخلي معتمد";
 
 export interface ExperimentalFormulaInput {
   naturalLevel: string;
