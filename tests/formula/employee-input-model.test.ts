@@ -625,15 +625,28 @@ describe("employee roots and lengths mode", () => {
     expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"حطي الجذور والأطوال مع بعض."]);
   });
 
-  it("blocks all work when lengths need lightening", () => {
-    const r = deriveEmployeeInputZones({targetLevel:"7.5",targetReflection:"/85"},
-      region({currentShadeCode:"6/3",greyPercentage:30,weight:30}),
-      region({hairHistory:"PREVIOUSLY_COLORED",currentShadeCode:"6/3",weight:60}));
+  it("checks catalog availability before lightening assessment for 7.5/85", () => {
+    const codes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
+    expect(codes.has("7/85")).toBe(true);
+    expect(codes.has("8/85")).toBe(false);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode:"6/3", targetLevel:"7.5", targetReflection:"/85" }, 60);
+    expect(result.status).toBe("NOT IN CATALOG");
+  });
+
+  it("blocks all work when lengths need lightening after catalog validation", () => {
+    const r = deriveEmployeeInputZones({targetLevel:"6.5",targetReflection:"/85"},
+      region({currentShadeCode:"5/3",hairHistory:"NATURAL",greyPercentage:30,porosity:"NORMAL",weight:30}),
+      region({currentShadeCode:"6/3",hairHistory:"PREVIOUSLY_COLORED",greyPercentage:0,porosity:"NORMAL",weight:60}));
     expect(r.executionReady).toBe(false);
-    expect(r.lengths.status).toBe("NEEDS LIGHTENING ASSESSMENT");
-    expect(r.roots.formula).toBeNull();
+    expect(r.blockedZones).toEqual([{
+      zone:"الأطوال",status:"NEEDS LIGHTENING ASSESSMENT",
+      explanation:["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+    }]);
+    expect(r.roots).toBeNull();
+    expect(r.lengths).toBeNull();
     expect(r.totalDyeGrams).toBeNull(); expect(r.totalOxidantGrams).toBeNull();
-    expect(r.applicationInstruction).toBeNull(); expect(r.startOrder).toBeNull();
+    expect(r.startOrder).toBeNull(); expect(r.staggerMinutes).toBeNull();
+    expect(r.applicationInstruction).toBeNull();
   });
 
   it("blocks all work when roots need repigmentation", () => {
@@ -641,16 +654,23 @@ describe("employee roots and lengths mode", () => {
       region({hairHistory:"PREVIOUSLY_COLORED",currentShadeCode:"9/3",weight:30}),
       region({hairHistory:"PREVIOUSLY_COLORED",currentShadeCode:"7/3",weight:60}));
     expect(r.executionReady).toBe(false);
-    expect(r.roots.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
-    expect(r.lengths.formula).toBeNull();
+    expect(r.blockedZones).toEqual([expect.objectContaining({
+      zone:"الجذور",status:"NEEDS REPIGMENTATION ASSESSMENT",
+    })]);
+    expect(r.roots).toBeNull(); expect(r.lengths).toBeNull();
+    expect(r.totalDyeGrams).toBeNull(); expect(r.totalOxidantGrams).toBeNull();
+    expect(r.startOrder).toBeNull(); expect(r.staggerMinutes).toBeNull();
     expect(r.applicationInstruction).toBeNull();
   });
 
   it.each([["roots",0,60],["lengths",30,0]])("blocks when %s weight is zero",(_zone,rw,lw)=>{
     const r=deriveEmployeeInputZones({targetLevel:"6.5",targetReflection:"/85"},region({weight:rw}),region({weight:lw}));
     expect(r.executionReady).toBe(false);
-    expect(r.roots.formula===null || r.lengths.formula===null).toBe(true);
-    expect(r.totalDyeGrams).toBeNull(); expect(r.applicationInstruction).toBeNull();
+    expect(r.roots).toBeNull(); expect(r.lengths).toBeNull();
+    expect(r.blockedZones).toHaveLength(1);
+    expect(r.totalDyeGrams).toBeNull(); expect(r.totalOxidantGrams).toBeNull();
+    expect(r.startOrder).toBeNull(); expect(r.staggerMinutes).toBeNull();
+    expect(r.applicationInstruction).toBeNull();
   });
 
   it("keeps identical diagnoses as separate mixes with independently scaled weights",()=>{
