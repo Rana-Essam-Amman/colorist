@@ -75,6 +75,7 @@ export function previewPorosity(input: PorosityInput): PorosityPreview {
       powder: null,
       warnings: [...warnings, "المسامية غير محددة في التشخيص؛ لا تُعرض توصية خلط قبل تسجيلها."],
       adoptedWorkingRule: ADOPTED_POROSITY_RULE,
+      sourceBasis: "CROSS_BRAND_CONSENSUS",
       approved_for_formula_execution: false, canExport: false, canPrint: false
     };
   }
