@@ -8,10 +8,10 @@ const textExtensions = new Set([
   ".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".mdx", ".txt",
   ".yml", ".yaml", ".html", ".css", ".sql", ".mjs", ".svg", ".example",
 ]);
-const extensionlessTextFiles = new Set([".gitignore"]);
 const excludedDirectories = new Set([
   ".git", "node_modules", "dist", "build", "coverage", ".next",
-  ".turbo", "playwright-report", "test-results",
+  ".turbo", ".vite", ".cache", "out", "target", "storybook-static", "vendor",
+  "playwright-report", "test-results",
 ]);
 const prohibitedPatterns = [
   "PENDING_ELGON_CONFIRMATION",
@@ -39,7 +39,7 @@ interface ScanException {
 
 function isLockFile(path: string): boolean {
   const name = path.split(sep).at(-1) ?? path;
-  return name.endsWith(".lock") ||
+  return name.endsWith(".lock") || name.endsWith(".lockfile") ||
     name === "package-lock.json" ||
     name === "npm-shrinkwrap.json" ||
     name === "pnpm-lock.yaml" ||
@@ -58,8 +58,7 @@ function collectTextFiles(directory: string, files: string[]): void {
     }
     if (!entry.isFile() || relativePath === guardPath || isLockFile(relativePath)) continue;
     const extension = extname(entry.name).toLowerCase();
-    if (!textExtensions.has(extension) &&
-        !(extension === "" && extensionlessTextFiles.has(entry.name))) continue;
+    if (!textExtensions.has(extension) && extension !== "") continue;
     files.push(absolutePath);
   }
 }
