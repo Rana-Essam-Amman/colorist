@@ -35,9 +35,14 @@ export const currentShadeOptions = shades.map((entry) => ({
   label: `${entry.code} · ${familyLabels[entry.family] ?? entry.family}`,
 }));
 
-export const targetLevelOptions = Array.from({ length: 11 }, (_, index) => index + 1)
+const fractionalTargetLevelOptions = Array.from({ length: 11 }, (_, index) => index + 1)
   .filter((level) => naturalLevels.has(level) && naturalLevels.has(level + 1))
   .flatMap((level) => [0.25, 0.5, 0.75].map((part) => (level + part).toFixed(2).replace(/0$/, "")));
+
+export const targetLevelOptions = [
+  ...Array.from({ length: 10 }, (_, index) => String(index + 1)),
+  ...fractionalTargetLevelOptions,
+].sort((left, right) => Number(left) - Number(right));
 
 const reflectionMap = new Map<string, string>();
 for (const entry of shades) {
@@ -57,6 +62,32 @@ export const targetReflectionOptions = [...reflectionMap.entries()]
     label: suffix ? `${suffix.slice(1)} · ${familyLabels[family] ?? family}` : (familyLabels[family] ?? family),
   }));
 
+const ordinaryEmployeeShadeFamilies = new Set([
+  "Naturals", "Intense Naturals", "Ash", "Ash Pearl", "Intense Gray", "Olive",
+  "Pearl", "Golden Blondes", "Golden Ash", "Golden", "Sand", "Brown",
+  "Beige Brown", "Intense Brown", "Ash Brown", "Copper", "Red",
+  "Mahogany and Violet", "Ultra Blondes",
+]);
+
+function isOrdinaryEmployeeShade(code: string): boolean {
+  const entry = shades.find((candidate) => candidate.code === code);
+  return Boolean(entry && ordinaryEmployeeShadeFamilies.has(entry.family));
+}
+
+export function targetReflectionOptionsForLevel(targetLevel: string) {
+  const level = Number(targetLevel);
+  if (!Number.isInteger(level)) return targetReflectionOptions;
+
+  return targetReflectionOptions.filter((option) => {
+    const suffix = option.value === "NATURAL" ? "" : option.value;
+    return isOrdinaryEmployeeShade(`${level}${suffix}`);
+  });
+}
+
 export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
+}
+
+export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
+  return isOrdinaryEmployeeShade(code);
 }
