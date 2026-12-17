@@ -10,7 +10,7 @@ import {
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
-export type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
+export type { EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
