@@ -71,11 +71,14 @@ export default function EmployeeInputView() {
     const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
     recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
-    recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
     recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
-    recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
-    if (derived.executionReady) recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
-    else recordAudit("حجب التنفيذ", "أي منطقة محجوبة توقف العمل كاملاً؛ لا خلطة أو أكسجين أو وقت أو مؤقت.");
+    if (derived.executionReady) {
+      recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots!));
+      recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths!));
+      recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
+    } else {
+      recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
+    }
   }
   function clearSingleResult<T>(setter: (value: T) => void, value: T) {
     setter(value); setResult(null); setZonesResult(null);
@@ -114,22 +117,20 @@ export default function EmployeeInputView() {
 
     {mode === "ROOTS_LENGTHS" && zonesResult && !zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
       <h3>الشغل كله واقف</h3>
-      {zonesResult.roots.formula === null && <p>المشكلة بالجذور: {zonesResult.roots.status}</p>}
-      {zonesResult.lengths.formula === null && <p>المشكلة بالأطوال: {zonesResult.lengths.status}</p>}
-      <p>لا توجد خلطات أو Vol أو أوقات معالجة أو خطة تطبيق أو مؤقتات لأي منطقة.</p>
+      {zonesResult.blockedZones.map((block) => <p key={block.zone}>المشكلة بـ{block.zone}: {block.status} — {block.explanation.join(" ")}</p>)}
     </section>}
 
     {mode === "ROOTS_LENGTHS" && zonesResult?.executionReady && <>
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeFormulaResult result={{ ...zonesResult.roots, mixingRatio: null }} />
-          <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة</p>
+          <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots!.oxidantVolume} Vol، {zonesResult.roots!.oxidantGrams} غرام</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots!.processingTimeMin}-{zonesResult.roots!.processingTimeMax} دقيقة</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeFormulaResult result={{ ...zonesResult.lengths, mixingRatio: null }} />
-          <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة</p>
+          <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths!.oxidantVolume} Vol، {zonesResult.lengths!.oxidantGrams} غرام</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths!.processingTimeMin}-{zonesResult.lengths!.processingTimeMax} دقيقة</p>
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
@@ -139,13 +140,13 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots.processingTimeMin as number}
-            checkAfterMinutes={zonesResult.roots.processingTimeMin} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
+          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots!.processingTimeMin as number}
+            checkAfterMinutes={zonesResult.roots!.processingTimeMin} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
             autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths.processingTimeMin as number}
-            checkAfterMinutes={zonesResult.lengths.processingTimeMin} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
+          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths!.processingTimeMin as number}
+            checkAfterMinutes={zonesResult.lengths!.processingTimeMin} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
             autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
