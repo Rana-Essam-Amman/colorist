@@ -210,6 +210,19 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     )).toBe(true);
   });
 
+  it("returns NOT IN CATALOG when a required ordinary natural shade is absent", () => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "12/1",
+      targetColor: "12/1",
+      greyPercentage: 41,
+      porosity: "NORMAL",
+    });
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "LEVEL_DISTANCE")).toBe(false);
+  });
+
   it("checks required intensive-natural catalog codes before the level-distance gate", () => {
     const result = deriveChemicalBrain({
       currentHairColor: "7/3",
