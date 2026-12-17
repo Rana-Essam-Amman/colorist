@@ -35,7 +35,11 @@ export function presentEmployeeInputResult(
 ): EmployeeInputResult {
   if (!result.formula) return blocked(result.status, result.explanation);
 
-  if (result.formula.some((component) => reflectionSuffix(component.code) !== requestedSuffix)) {
+  if (result.formula.some((component) => {
+    const suffix = reflectionSuffix(component.code);
+    const neutralComponent = suffix === "" || suffix === "/00";
+    return suffix !== requestedSuffix && !neutralComponent;
+  })) {
     return blocked("BLOCKED - NO VALID DERIVATION", [
       "المحرك الحالي لم يشتق الانعكاس الذي اخترتِه. لا يمكن عرض مكونات بدرجة انعكاس مختلفة على أنها خلطة صحيحة.",
       "يلزم تطوير واعتماد دعم مزج الانعكاسات قبل عرض هذه التركيبة.",
