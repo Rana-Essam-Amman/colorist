@@ -47,7 +47,7 @@ The printed catalog entries are retained exactly as represented in the full-cove
 | Status | What is covered | Decision |
 |---|---|---|
 | 🟢 Green — confirmed | No Naturals or Intense Naturals shade-specific chemical rule currently meets the evidence and approval requirements. | **None.** |
-| 🟡 Yellow — educational | General explanation of natural-base pigment contribution and grey-hair coverage concepts, adopted internal decision. | Learning / warning only; not selectable and not executable. |
+| 🟡 Yellow — educational | General explanation of natural-base pigment contribution and grey-hair coverage concepts, recorded as an adopted internal decision. | Learning / warning only; not selectable and not executable. |
 | 🔴 Red — not covered operationally | Every printed code in the inventory above. | All shade-specific formulas, Double Zero triggers, developer choices, and times remain UNKNOWN / BLOCKED. The gram basis is evidenced only for the Elgon manual's worked example; the Natural + /00 equal-parts proposal is SALON TEST — not yet validated. |
 
 A printed shade or family name confirms catalog identity only. It does not establish grey-percentage thresholds, shade compatibility, Double Zero quantity, developer, processing time, or a safe application procedure.
@@ -100,8 +100,8 @@ The following bands organize the requested discussion. Boundaries are made non-o
 
 ### 2.4 Existing working-rule references — not Elgon approval
 
-- **AWR-001:** records a Natural-base addition concept for fashion shades at 0–40% grey, attributed to Wella + Keune and explicitly adopted internal decision. It is not an Elgon source, does not establish a Double Zero trigger, and must not be extended to the full 0–100% range.
-- **AWR-154:** records separate grey-blending and full-coverage reference bands as a user-supplied working rule adopted internal decision. It explicitly does not authorize grams, ratios, processing times, or an automatic service strategy. Grey blending is not interchangeable with full coverage.
+- **AWR-001:** records a Natural-base addition concept for fashion shades at 0–40% grey, attributed to Wella + Keune and explicitly recorded as an recorded as an adopted internal decision. It is not an Elgon source, does not establish a Double Zero trigger, and must not be extended to the full 0–100% range.
+- **AWR-154:** records separate grey-blending and full-coverage reference bands as a user-supplied working rule recorded as an adopted internal decision. It explicitly does not authorize grams, ratios, processing times, or an automatic service strategy. Grey blending is not interchangeable with full coverage.
 - The requested “Double Zero in equal parts” rule was **not found** in the inspected AWR-001 or AWR-154 text. It is therefore recorded as **NOT FOUND IN THE ADOPTED RULES — UNKNOWN / BLOCKED**, not as an existing approved rule.
 
 These references are preserved without editing or upgrading any AWR.
@@ -114,7 +114,7 @@ The following requested claims are recorded for traceability only, not as approv
 |---|---|---|
 | Grey coverage = 10 / 20 Vol | AWR-017 / AWR-018 contain competitor-attributed working notes; no exact applicable Elgon Naturals / Double Zero rule and independent claim-specific validation are established. | 🔴 UNKNOWN / BLOCKED |
 | Lift by 1 level = 20 Vol | AWR-017 / AWR-018 are not Elgon manufacturer evidence and do not establish a universal Moda & Styling rule. | 🔴 UNKNOWN / BLOCKED |
-| Lift by 2 levels = 30 Vol | This requested shorthand conflicts with AWR-018's recorded special case for 2-level lift + grey + grey tone = 20 Vol; both AWR entries are competitor-attributed and adopted internal decision. | 🔴 CONFLICT / UNKNOWN / BLOCKED; do not choose either value. |
+| Lift by 2 levels = 30 Vol | This requested shorthand conflicts with AWR-018's recorded special case for 2-level lift + grey + grey tone = 20 Vol; both AWR entries are competitor-attributed and recorded as an adopted internal decision. | 🔴 CONFLICT / UNKNOWN / BLOCKED; do not choose either value. |
 
 No developer strength is recommended, selectable, or executable from this document.
 
@@ -178,7 +178,7 @@ This section describes what evidence is available and what remains unverified. I
 
 ### 3.1 Double Zero salon-resolution protocol — strand test only
 
-**Status: SALON TEST adopted internal decision.** This is a controlled evidence-gathering protocol, not an adopted formula, not a client-service instruction, and not authorization for direct application to a client.
+**Status: SALON TEST — NOT VALIDATED.** This is a controlled evidence-gathering protocol, not an adopted formula, not a client-service instruction, and not authorization for direct application to a client.
 
 The reviewed written evidence does not establish an equal-parts rule for **Natural + Intense Natural `/00`**:
 - PR #282 establishes the catalog identity of `5/00`–`10/00` as Intense Naturals and distinguishes them from `0/0` Correctors / pigment-free enhancer; it explicitly says the chart does not map `/00` to the White Hair Grid's Natural Base column.
@@ -196,7 +196,7 @@ For any test record:
 3. Do not infer or add an Oxi-Cream amount, developer strength, or processing time from this proposed 50/50 colour split. Those parameters must come from applicable Elgon instructions before any test is carried out.
 4. Record the actual processing time used only when it has been independently specified by the applicable Elgon instructions; preserve the recorded value as an observation, not a recommendation.
 5. Photograph the strand before and after under consistent documented lighting, and record visual coverage, tone, uniformity, and any adverse outcome.
-6. Keep the result labelled **SALON TEST adopted internal decision**. One strand observation does not prove general compatibility, a universal threshold, a client formula, or a manufacturer-approved protocol.
+6. Keep the result labelled **SALON TEST — NOT VALIDATED**. One strand observation does not prove general compatibility, a universal threshold, a client formula, or a manufacturer-approved protocol.
 
 **Decision:** the 50/50 Natural + `/00` proposal is a test hypothesis only. It is not an `ADOPTED_INTERNAL_RULE`, not a formula-engine rule, and not eligible for app execution.
 
@@ -246,7 +246,7 @@ Do not infer a Double Zero trigger from a percentage band alone. Do not auto-sel
 | Confidence | Meaning | App behavior |
 |---|---|---|
 | 🟢 Green | Exact applicable Elgon manufacturer evidence, independent scientific corroboration, and required professional/lab approvals all verified for the exact claim and scope. | Only this status may be considered for execution after all separate safety and approval gates pass. |
-| 🟡 Yellow | General colour-science explanation only; adopted internal decision. | Educational warning only; never selectable or executable. |
+| 🟡 Yellow | General colour-science explanation only; recorded as an adopted internal decision. | Educational warning only; never selectable or executable. |
 | 🔴 Red | No adequate shade-specific operational evidence, unresolved conflict, or missing prerequisite. | `UNKNOWN / BLOCKED`; no formula, developer, timing, or chemical instruction. |
 
 **Current result:** zero green shade-specific rules. General natural-base / grey-coverage concepts are yellow only. The 50/50 Natural + /00 proposal is a non-executable salon-test hypothesis. Every Naturals and Intense Naturals / Double Zero code remains red for operational formula coverage. All formula execution remains blocked.
@@ -364,5 +364,5 @@ Official references:
 - No catalog, technical chart, Gate, or formula-engine code changed.
 - No new gram amount was invented; the only gram amounts are the Elgon-published page-24 example.
 - No density value or ml-to-g conversion was invented.
-- The Double Zero equal-parts option is limited to approximately 50% grey and remains recorded as an adopted internal decision.
+- The Double Zero equal-parts option is limited to approximately 50% grey and remains recorded as an recorded as an adopted internal decision.
 - **approved_for_formula_execution = false** remains unchanged.
