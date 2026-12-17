@@ -93,7 +93,7 @@ export default function EmployeeInputView() {
 
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">ELGON · MODA&STYLING</span><h2>إدخال الموظفة</h2>
-      <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p><p>قاعدة الشيب العنيد قاعدة عمل مؤقتة بانتظار تأكيد Elgon، وليست تعليمات رسمية موثقة من Elgon.</p></header>
+      <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
     <EmployeeInputFields mode={mode} onMode={changeMode}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
