@@ -115,7 +115,7 @@ function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boole
 }
 
 /**
- * ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION.
+ * ADOPTED_INTERNAL_RULE.
  * Applies the adopted grey allocation only to reflective target components.
  * This is not represented as an officially verified Elgon manufacturer rule.
  */
@@ -149,12 +149,12 @@ function applyGreyCoverageWorkingRule(
     adjusted.push({
       ...component,
       fraction: multiplyFractions(component.fraction, targetShare),
-      explanation: `ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION: ${targetShare.numerator}/${targetShare.denominator} target share for ${greyPercentage}% grey.`,
+      explanation: `ADOPTED_INTERNAL_RULE: ${targetShare.numerator}/${targetShare.denominator} target share for ${greyPercentage}% grey.`,
     });
     adjusted.push({
       code: naturalCode,
       fraction: multiplyFractions(component.fraction, naturalShare),
-      explanation: `ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION: ${naturalShare.numerator}/${naturalShare.denominator} ${greyPercentage <= 70 ? "same-level natural" : "same-level intense natural"} share for grey coverage.`,
+      explanation: `ADOPTED_INTERNAL_RULE: ${naturalShare.numerator}/${naturalShare.denominator} ${greyPercentage <= 70 ? "same-level natural" : "same-level intense natural"} share for grey coverage.`,
     });
   }
 
@@ -233,7 +233,7 @@ function catalogHas(code: string): boolean {
  * Catalog-bounded, non-executable derivation.
  *
  * It performs exact catalog lookup, rational interpolation, and the adopted
- * grey-coverage allocation marked ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION.
+ * grey-coverage allocation marked ADOPTED_INTERNAL_RULE.
  * That working allocation is not an officially verified Elgon manufacturer rule.
  * Instagram evidence is not imported or read by this calculation module.
  */
@@ -418,8 +418,8 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       }
       exactFormula = greyAdjusted.formula;
       trace.push({
-        rule: "GREY_COVERAGE_ADOPTED_WORKING_RULE",
-        detail: `ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is not an officially verified Elgon rule.`,
+        rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
+        detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
       });
     }
     const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity);
@@ -445,7 +445,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
             : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."
           : "The requested shade matches a code listed in the Moda&Styling catalog.",
         ...(isReflectiveCode(targetRaw) && input.greyPercentage > 0
-          ? ["Grey allocation follows ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION; this is not an officially verified Elgon rule."]
+          ? ["Grey allocation follows ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."]
           : []),
       ],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
@@ -535,8 +535,8 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     }
     formulaForPorosity = greyAdjusted.formula;
     trace.push({
-      rule: "GREY_COVERAGE_ADOPTED_WORKING_RULE",
-      detail: `ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is not an officially verified Elgon rule.`,
+      rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
+      detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
     });
   }
 
@@ -573,7 +573,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         : ["No porosity adjustment is applied to non-intense reflections or to normal porosity."]),
       ...(input.greyPercentage > 0
         ? [fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
-            ? "Grey allocation was applied under ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION; this is not an officially verified Elgon rule."
+            ? "Grey allocation was applied under ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."
             : "The existing natural-target path selected catalogued /00 shades because grey is present."]
         : []),
     ],
