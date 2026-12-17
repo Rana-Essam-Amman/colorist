@@ -57,7 +57,7 @@ function applyEmployeeOxidantSelection(
     oxidantVolume = 30;
     processingTimeMin = 40;
     processingTimeMax = 45;
-  } else if (levelDifference > 1 && levelDifference <= 2 || levelDifference === 1) {
+  } else if ((levelDifference > 1 && levelDifference <= 2) || levelDifference === 1) {
     oxidantVolume = 20;
     processingTimeMin = 35;
     processingTimeMax = 40;
@@ -65,7 +65,7 @@ function applyEmployeeOxidantSelection(
     oxidantVolume = 10;
     processingTimeMin = 20;
     processingTimeMax = 20;
-  } else if (levelDifference > 0 && levelDifference < 1 || greyPercentage > 0) {
+  } else if ((levelDifference > 0 && levelDifference < 1) || greyPercentage > 0) {
     oxidantVolume = 20;
     processingTimeMin = 35;
     processingTimeMax = 40;
@@ -95,6 +95,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       explanation: ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."],
       approvedForFormulaExecution: false,
     };
@@ -110,6 +111,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       explanation: ["اختاري مستوى صحيحاً من 1 إلى 10 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
       approvedForFormulaExecution: false,
     };
@@ -126,6 +128,7 @@ export function deriveEmployeeInput(
       return {
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
         explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
         approvedForFormulaExecution: false,
         blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
@@ -135,6 +138,7 @@ export function deriveEmployeeInput(
       return {
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
         explanation: ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."],
         approvedForFormulaExecution: false,
         blockingReason: "NATURAL_LIFT_EXCEEDS_THREE_LEVELS",
@@ -150,6 +154,7 @@ export function deriveEmployeeInput(
       return {
         status: "NOT IN CATALOG", formula: null,
         mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
         explanation: [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`],
         approvedForFormulaExecution: false,
       };
@@ -172,6 +177,7 @@ export function deriveEmployeeInput(
     return {
       status: "NOT IN CATALOG", formula: null,
       mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       explanation: [`أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: ${expectedCodes.join(" و")}.`],
       approvedForFormulaExecution: false,
     };
@@ -185,5 +191,5 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return presentEmployeeInputResult(result, suffix, totalWeight);
+  return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
 }
