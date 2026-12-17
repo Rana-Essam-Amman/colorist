@@ -79,9 +79,10 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await expect(reflectionSelect.locator('option[value="/1"]')).toHaveCount(0);
 
   await reflectionSelect.selectOption("/17");
-  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await greySlider.press("ArrowUp");
   await greySlider.press("Home");
+  await expect(page.getByText("نسبة الشيب: 0%", { exact: true })).toBeVisible();
+  await expect(page.getByText("حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -122,6 +123,10 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
 
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await expect(page.getByText("نسبة الشيب: غير محددة", { exact: true })).toBeVisible();
+  await expect(page.getByText("حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.", { exact: true })).toBeVisible();
+  await expect(greySlider).toHaveValue("0");
   await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("7.25");
