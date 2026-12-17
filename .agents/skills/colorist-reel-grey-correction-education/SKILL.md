@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-reel-grey-correction-education
 description: Educational-only record of four user-supplied reel claims about resistant-grey coverage, zero notation, visual tone balancing, and mixed-corrector blonde concepts; never an Elgon instruction or executable formula.
@@ -5,7 +7,7 @@ description: Educational-only record of four user-supplied reel claims about res
 
 # تعليم الشيب العنيد وقراءة الأصفار وتصحيح الانعكاس — مرجع تعليمي فقط
 
-**الحالة لكل قاعدة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
+**الحالة لكل قاعدة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`  
 **المصدر:** تحليل قدّمه صاحب المشروع لأربعة Reels من صفحة تألقي مع لازوردي `@__cosmetics_lazurde`. الروابط الأصلية محفوظة تحت كل قاعدة.  
 **الاستخدام:** شرح تعليمي ومناقشة مصطلحات فقط.  
 **التنفيذ والحساب:** محظوران. لا تتحول أي نقطة إلى توصية للزبونة أو اختيار منتج أو تركيبة أو مطوّر أو كمية أو وقت.
@@ -24,7 +26,7 @@ description: Educational-only record of four user-supplied reel claims about res
 
 ### REEL-GREY-EDU-001 — ادعاء الريل عن الشيب العنيد
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -41,7 +43,7 @@ description: Educational-only record of four user-supplied reel claims about res
 
 ### REEL-GREY-EDU-002 — الفرق المدّعى بين 7.0 و7.00 و000
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -56,7 +58,7 @@ description: Educational-only record of four user-supplied reel claims about res
 
 ### REEL-GREY-EDU-003 — تصحيح الأصفر والبرتقالي والأحمر والدفء
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -74,7 +76,7 @@ description: Educational-only record of four user-supplied reel claims about res
 
 ### REEL-GREY-EDU-004 — ادعاء خلط الأصفر والأزرق والبنفسجي لإنتاج أشقر رمادي
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -118,6 +120,6 @@ description: Educational-only record of four user-supplied reel claims about res
 4. مراجعة مهنية موثقة واختبار مناسب عند الحاجة.
 5. موافقة منفصلة وصريحة على أي تغيير في النظام أو التنفيذ.
 
-حتى تحقق كل الشروط، تظل القواعد الأربع `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`، ويظل أي استخدام تشغيلي أو حسابي لها محظوراً.
+حتى تحقق كل الشروط، تظل القواعد الأربع `ADOPTED_INTERNAL_RULE — adopted internal decision`، ويظل أي استخدام تشغيلي أو حسابي لها محظوراً.
 
 **ثابت لا يتغير:** `approved_for_formula_execution = false`. لا تُفعّل تركيبة أو تنفيذ كيميائي أو تصدير أو طباعة.
