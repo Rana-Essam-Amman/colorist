@@ -50,11 +50,13 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     ]);
   });
 
-  it("blocks an exact fashion shade with grey when no approved /00 blending fraction exists", () => {
+  it("keeps an exact reflective target at full target share through 40% grey", () => {
     const result = deriveChemicalBrain({ ...base, greyPercentage: 30, targetColor: "6/81" });
-    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(result.formula).toBeNull();
-    expect(result.explanation.join(" ")).toContain("no approved blend ratio");
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/81", { numerator: 1, denominator: 1 }],
+    ]);
+    expect(result.trace.some((item) => item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE")).toBe(true);
   });
 
   it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
