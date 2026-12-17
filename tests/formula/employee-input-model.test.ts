@@ -44,6 +44,8 @@ describe("employee input presentation adapter", () => {
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6", 30], ["7", 30]]);
     expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
   });
 
   it("passes the selected reflection to the engine and derives the fractional reflective pair", () => {
@@ -59,6 +61,8 @@ describe("employee input presentation adapter", () => {
       ["7/85", { numerator: 1, denominator: 2 }, 30],
     ]);
     expectWeightConservation(result, 60);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
@@ -66,6 +70,8 @@ describe("employee input presentation adapter", () => {
     const result = deriveEmployeeInput({ ...base, greyPercentage: 30, targetReflection: "/00" }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
   });
 
   it.each([
@@ -190,6 +196,59 @@ describe("employee input presentation adapter", () => {
     const result = deriveEmployeeInput({ ...base, targetReflection: "/82", targetLevel: "6.5" }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
+  });
+
+
+  it("calculates 1:1 oxidant from the entered total dye weight, not rounded component grams", () => {
+    const result = deriveEmployeeInput(base, 45);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(45);
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeCloseTo(45, 8);
+  });
+
+  it("assigns 1:1 oxidant to mixtures containing intense natural /00 components above 70% grey", () => {
+    const result = deriveEmployeeInput({
+      ...base,
+      currentShadeCode: "7/3",
+      targetReflection: "/85",
+      greyPercentage: 71,
+    }, 60);
+    expect(result.formula?.map((part) => part.code)).toContain("6/00");
+    expect(result.formula?.map((part) => part.code)).toContain("7/00");
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
+  });
+
+  it("does not provide oxidant metadata for a blocked result", () => {
+    const result = deriveEmployeeInput({
+      ...base,
+      targetReflection: "/55",
+      greyPercentage: 41,
+      porosity: "HIGH",
+    }, 60);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+  });
+
+  it.each(["12/0", "0/0"])("does not provide oxidant metadata when the formula contains excluded code %s", (code) => {
+    const engineResult = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5",
+      greyPercentage: 0,
+      porosity: "NORMAL",
+    });
+    const result = presentEmployeeInputResult({
+      ...engineResult,
+      formula: [{
+        code,
+        fraction: { numerator: 1, denominator: 1 },
+        explanation: "Existing catalog fixture for exclusion coverage.",
+      }],
+    }, code === "0/0" ? "/0" : "/0", 60);
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
   });
 
   it("does not convert to grams until the employee enters a positive total weight", () => {

@@ -23,6 +23,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
+  await expect(result.getByText("الأكسجين: 60 غرام (1:1)")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
@@ -53,4 +54,26 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(page.getByTestId("processing-time")).toHaveText("00:00");
   await expect(audit.getByText(/انتهى المؤقت عند 00:00/)).toBeVisible();
   await expect(audit.getByText(/استؤنف المؤقت بعد Check Please/)).toBeVisible();
+});
+
+
+test("blocked employee result does not display oxidant weight", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6.5");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/55");
+
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("Home");
+  for (let step = 0; step < 41; step += 1) await greySlider.press("ArrowUp");
+
+  await page.getByRole("button", { name: "عالية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("BLOCKED - NO VALID DERIVATION", { exact: true })).toBeVisible();
+  await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
 });

@@ -25,6 +25,8 @@ export default function EmployeeInputView() {
     if (!currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null,
+        mixingRatio: null,
+        oxidantGrams: null,
         explanation: ["أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
       };

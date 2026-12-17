@@ -1,3 +1,4 @@
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   APPROVED_FOR_FORMULA_EXECUTION,
   type ChemicalBrainComponent,
@@ -15,17 +16,42 @@ export type EmployeeInputStatus =
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
+  mixingRatio: "1:1" | null;
+  oxidantGrams: number | null;
   explanation: string[];
   approvedForFormulaExecution: false;
 }
 
 function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeInputResult {
-  return { status, formula: null, explanation, approvedForFormulaExecution: false };
+  return {
+    status,
+    formula: null,
+    mixingRatio: null,
+    oxidantGrams: null,
+    explanation,
+    approvedForFormulaExecution: false,
+  };
 }
 
 function reflectionSuffix(code: string): string {
   const slash = code.indexOf("/");
   return slash === -1 ? "" : code.slice(slash);
+}
+
+const catalogEntriesByCode = new Map(
+  modaStylingCatalog.entries.map((entry) => [entry.code, entry]),
+);
+
+function supportsOrdinaryModaOneToOne(component: ChemicalBrainComponent): boolean {
+  const entry = catalogEntriesByCode.get(component.code);
+  const levelMatch = /^(\d{1,2})(?:\/|$)/.exec(component.code);
+  const level = levelMatch ? Number(levelMatch[1]) : null;
+
+  // The 1:1 display ratio applies only to ordinary Moda shades in this employee result path.
+  return component.code !== "0/0" &&
+    level !== 12 &&
+    entry?.entryType === "shade" &&
+    entry.family !== "Chroma";
 }
 
 export function presentEmployeeInputResult(
@@ -60,14 +86,19 @@ export function presentEmployeeInputResult(
     ]);
   }
 
+  const hasOrdinaryModaOnly = result.formula.every(supportsOrdinaryModaOneToOne);
+  const hasValidTotalWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+
   return {
     status: result.status,
     formula: result.formula.map((component) => ({
       ...component,
-      grams: totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0
+      grams: hasValidTotalWeight
         ? totalWeight * component.fraction.numerator / component.fraction.denominator
         : null,
     })),
+    mixingRatio: hasOrdinaryModaOnly && hasValidTotalWeight ? "1:1" : null,
+    oxidantGrams: hasOrdinaryModaOnly && hasValidTotalWeight ? totalWeight : null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
