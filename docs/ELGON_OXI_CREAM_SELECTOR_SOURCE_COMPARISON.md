@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Oxi-Cream selector — assistant source-consistency audit
 
 **Audit date:** 2026-12-05  
@@ -67,6 +69,6 @@ The comparison is not written to the artifact review event tables and is not rep
 2. Have the transcriber and independent reviewer inspect the original PDF page 12 and submit the real append-only API events.
 3. Adjudicate any actual discrepancy without overwriting either observation.
 4. Separately establish the current controlled manufacturer revision and intended-market applicability.
-5. Obtain qualified professional review and written Elgon confirmation before any technical interpretation or rule promotion.
+5. Obtain qualified professional review and written internal decision before any technical interpretation or rule promotion.
 
 A zero-difference assistant comparison is useful QA evidence, but it does not replace any of these gates.
