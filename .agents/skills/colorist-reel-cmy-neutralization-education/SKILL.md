@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-reel-cmy-neutralization-education
 description: Educational-only record of user-supplied reel claims comparing complementary hues, CMY neutral mixtures, warm versus cool grey outcomes, reciprocal red-green balancing, and a staged correction/toner concept; never an Elgon instruction or executable procedure.
@@ -5,7 +7,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 # تعليم المتضادات ونموذج CMY والرمادي البارد — مرجع تعليمي فقط
 
-**الحالة لكل قاعدة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
+**الحالة لكل قاعدة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`  
 **المصدر:** تحليل صاحب المشروع لمحتوى صفحتين تعليميتين: تألقي مع لازوردي `@__cosmetics_lazurde`، وتانيا `@tanya.color`. الروابط المباشرة المتاحة محفوظة تحت كل قاعدة.  
 **الاستخدام:** شرح تعليمي ومقارنة أفكار الألوان فقط.  
 **التنفيذ والخلط والتونر:** محظورة. هذا الملف ليس وصفة ولا بروتوكول تطبيق ولا موافقة على استخدام أي منتج.
@@ -24,7 +26,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 ### REEL-CMY-EDU-001 — المتضادات قد تعطي مظهراً بنياً أو محايداً
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -47,7 +49,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 ### REEL-CMY-EDU-002 — الألوان الأساسية الثلاثة قد تعطي مظهراً محايداً
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -70,7 +72,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 ### REEL-CMY-EDU-003 — تدقيق درجة البنفسجي: حياد دافئ مقابل رمادي بارد
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -93,7 +95,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 ### REEL-CMY-EDU-004 — الأحمر والأخضر متضادان بالاتجاهين
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -114,7 +116,7 @@ description: Educational-only record of user-supplied reel claims comparing comp
 
 ### REEL-CMY-EDU-005 — ادعاء التعادل الأولي ثم التونر المؤكسد
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -171,6 +173,6 @@ description: Educational-only record of user-supplied reel claims comparing comp
 4. مراجعة مهنية موثقة واختبار مناسب عند الحاجة.
 5. موافقة منفصلة وصريحة على أي تغيير في النظام أو التنفيذ.
 
-حتى تحقق كل الشروط، تظل القواعد الخمس `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`، ويظل أي استخدام تشغيلي أو حسابي أو كيميائي محظوراً.
+حتى تحقق كل الشروط، تظل القواعد الخمس `ADOPTED_INTERNAL_RULE — adopted internal decision`، ويظل أي استخدام تشغيلي أو حسابي أو كيميائي محظوراً.
 
 **الثابت الذي لا يتغير:** `approved_for_formula_execution = false`. لا تُفعّل تركيبة أو تنفيذ كيميائي أو تصدير أو طباعة.
