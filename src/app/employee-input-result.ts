@@ -116,9 +116,17 @@ export function presentEmployeeInputResult(
 }
 
 
+export interface EmployeeInputZoneBlock {
+  zone: "الجذور" | "الأطوال";
+  status: EmployeeInputStatus;
+  explanation: string[];
+}
+
 export interface EmployeeInputZonesResult {
-  roots: EmployeeInputResult;
-  lengths: EmployeeInputResult;
+  // Null in every blocked aggregate: no per-zone executable result is exposed.
+  roots: EmployeeInputResult | null;
+  lengths: EmployeeInputResult | null;
+  blockedZones: EmployeeInputZoneBlock[];
   executionReady: boolean;
   totalDyeGrams: number | null;
   totalOxidantGrams: number | null;
