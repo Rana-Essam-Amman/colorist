@@ -73,7 +73,7 @@ export function previewToner(input: TonerInput): TonerPreview {
   const highPorosity = input.porosity === "HIGH";
   const grams = standardBowlGrams(input.hairLength, input.hairDensity);
   const checkEveryMinutes: 3 | 5 = highPorosity ? 3 : 5;
-  const common = {
+  const common: Omit<TonerPreview, "status" | "directToningAllowed" | "warnings"> = {
     modaShade: "UNKNOWN_PENDING_ELGON_MAPPING" as const,
     modaGrams: grams,
     oxidantGrams: grams,
@@ -87,7 +87,7 @@ export function previewToner(input: TonerInput): TonerPreview {
     fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL" as const,
     secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT" as const,
     adoptedWorkingRule: ADOPTED_TONER_RULE,
-    sourceBasis: "CROSS_BRAND_CONSENSUS" as const,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false as const,
     canExport: false as const,
     canPrint: false as const
