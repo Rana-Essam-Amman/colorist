@@ -26,12 +26,13 @@ export interface GreyStrategyDecision {
     | "NEEDS_GREY_PERCENT"
     | "INVALID_GREY_PERCENT"
     | "COVERAGE_REFERENCE_ONLY"
-    | "BLENDING_ADOPTED_WORKING_RULE";
+    | "BLENDING_ADOPTED_INTERNAL_RULE";
   strategy: GreyServiceStrategy | null;
   band: "0-40" | "41-70" | "71-100" | null;
   title: string;
   details: string[];
-  provenance: "EXISTING_MODA_TABLE_IN_REVIEW" | "ADOPTED_WORKING_RULE - pending Elgon confirmation" | null;
+  provenance: "EXISTING_MODA_TABLE_IN_REVIEW" | "ADOPTED_INTERNAL_RULE" | null;
+  sourceBasis: "CROSS_BRAND_CONSENSUS" | null;
   approved_for_formula_execution: false;
 }
 
@@ -41,7 +42,7 @@ const blocked = (
   title: string,
   details: string[]
 ): GreyStrategyDecision => ({
-  status, strategy, band: null, title, details, provenance: null,
+  status, strategy, band: null, title, details, provenance: null, sourceBasis: null,
   approved_for_formula_execution: false
 });
 
@@ -68,12 +69,13 @@ export function resolveGreyStrategy(
   ];
 
   return {
-    status: strategy === "FULL_COVERAGE" ? "COVERAGE_REFERENCE_ONLY" : "BLENDING_ADOPTED_WORKING_RULE",
+    status: strategy === "FULL_COVERAGE" ? "COVERAGE_REFERENCE_ONLY" : "BLENDING_ADOPTED_INTERNAL_RULE",
     strategy,
     band,
     title: `وصف تغطية الشيب · ${band}%`,
     details,
-    provenance: "ADOPTED_WORKING_RULE - pending Elgon confirmation",
+    provenance: "ADOPTED_INTERNAL_RULE",
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false
   };
 }
