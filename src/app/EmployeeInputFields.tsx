@@ -4,13 +4,16 @@ import {
   targetReflectionOptionsForLevel,
 } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import type { EmployeeHairHistory } from "./employee-input-model.js";
 
 export default function EmployeeInputFields({
-  currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
-  onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
+  hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
+  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
 }: {
+  hairHistory: EmployeeHairHistory | "";
   currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string;
+  onHairHistory: (value: EmployeeHairHistory | "") => void;
   onCurrentShade: (value: string) => void; onTargetLevel: (value: string) => void;
   onTargetReflection: (value: string) => void; onGreyPercentage: (value: number) => void;
   onPorosity: (value: HairPorosity) => void; onWeight: (value: string) => void;
@@ -18,6 +21,14 @@ export default function EmployeeInputFields({
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
 
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
+    <label className="employee-input-field">تاريخ الشعر
+      <select value={hairHistory} onChange={(event) => onHairHistory(event.target.value as EmployeeHairHistory | "")} required>
+        <option value="">اختاري تاريخ الشعر</option>
+        <option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
+        <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option>
+        <option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+      </select>
+    </label>
     <label className="employee-input-field">لون الشعر الحالي
       <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
         <option value="">اختاري كوداً من الكتالوج</option>
