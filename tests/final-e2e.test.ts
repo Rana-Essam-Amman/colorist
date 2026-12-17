@@ -143,7 +143,7 @@ describe("Final six-client diagnosis-to-preview journeys (read-only audit)", () 
     const skills = salonSkillsForDiagnosis(d).map(skill => skill.id);
     expect(assessment.status).toBe("ready_for_professional_review");
     expect(defaults.porosity).toBe("HIGH");
-    expect(porosity.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
+    expect(porosity.status).toBe("DRAFT_ADOPTED_INTERNAL_RULE");
     expect(porosity.developerAdjustment?.toVol).toBe(20);
     expect(porosity.checkEveryMinutes).toBe(5);
     expect(correction.sessions).toBe("ASSESS_AFTER_STRAND_TEST");
@@ -167,7 +167,7 @@ describe("Final six-client diagnosis-to-preview journeys (read-only audit)", () 
     expect(defaults.liftedLevel).toBe(9);
     expect(defaults.underlyingYellow).toBe("PALE_YELLOW");
     expect(defaults.target).toBe("GREY");
-    expect(toner.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
+    expect(toner.status).toBe("DRAFT_ADOPTED_INTERNAL_RULE");
     expect(toner.modaGrams).toBe(30);
     expect(toner.oxidantGrams).toBe(30);
     expect(toner.ratio).toBe("1:1");

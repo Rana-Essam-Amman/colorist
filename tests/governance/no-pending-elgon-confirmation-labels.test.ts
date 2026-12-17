@@ -14,7 +14,8 @@ const excludedDirectories = new Set([
   "playwright-report", "test-results",
 ]);
 const prohibitedPatterns = [
-  "PENDING_ELGON_CONFIRMATION",
+  "PENDING_ELGON",
+  "PENDING_CONFIRMATION",
   "ADOPTED_WORKING_RULE",
   "pending Elgon",
   "Elgon confirmation",
@@ -95,12 +96,13 @@ function scanRepository(): { issues: ScanIssue[]; exceptions: ScanException[] } 
     for (let index = 0; index < lines.length; index += 1) {
       for (const pattern of prohibitedPatterns) {
         const escapedPattern = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const expression = new RegExp(
-          pattern === "ADOPTED_WORKING_RULE"
-            ? `\\b${escapedPattern}\\b`
-            : escapedPattern,
-          "gi",
-        );
+        const expression = pattern === "ADOPTED_WORKING_RULE"
+          ? /ADOPTED_WORKING_RULE(?![A-Za-z0-9])/gi
+          : pattern === "PENDING_ELGON"
+            ? /PENDING_ELGON(?![A-Za-z0-9])/gi
+            : pattern === "PENDING_CONFIRMATION"
+              ? /PENDING_CONFIRMATION(?![A-Za-z0-9])/gi
+              : new RegExp(escapedPattern, "gi");
         const line = lines[index] ?? "";
         for (const match of line.matchAll(expression)) {
           issues.push({ file, line: index + 1, pattern });
@@ -113,6 +115,23 @@ function scanRepository(): { issues: ScanIssue[]; exceptions: ScanException[] } 
 }
 
 describe("repository decision-label governance", () => {
+  it("does not match approved internal labels or the plural AWR filename", () => {
+    const safeLabels = [
+      "ADOPTED_INTERNAL_RULE",
+      "DRAFT_ADOPTED_INTERNAL_RULE",
+      "UNKNOWN_ELGON_MAPPING",
+      "ADOPTED_WORKING_RULES.md",
+    ];
+    const expressions = [
+      /ADOPTED_WORKING_RULE(?![A-Za-z0-9])/i,
+      /PENDING_ELGON(?![A-Za-z0-9])/i,
+      /PENDING_CONFIRMATION(?![A-Za-z0-9])/i,
+    ];
+    for (const label of safeLabels) {
+      expect(expressions.some((expression) => expression.test(label))).toBe(false);
+    }
+  });
+
   it("no pending Elgon confirmation labels remain", () => {
     const { issues, exceptions } = scanRepository();
     console.info(

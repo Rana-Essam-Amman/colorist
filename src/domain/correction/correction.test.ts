@@ -42,7 +42,7 @@ describe("complex color correction adopted working-rule preview", () => {
     expect(result.sessions).toBe("ASSESS_AFTER_STRAND_TEST");
     expect(result.powderRatio).toBe("1:2");
     expect(result.modaFinalRatio).toBe("1:1");
-    expect(result.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
+    expect(result.status).toBe("DRAFT_ADOPTED_INTERNAL_RULE");
     expect(result.warnings.join(" ")).toContain("ADOPTED_INTERNAL_RULE");
   });
 

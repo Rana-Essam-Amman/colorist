@@ -17,7 +17,7 @@ export interface TonerInput {
 export interface TonerPreview {
   status: "BLOCKED" | "ASSESSMENT_REQUIRED" | "DRAFT_ADOPTED_INTERNAL_RULE";
   directToningAllowed: boolean;
-  modaShade: "UNKNOWN_PENDING_ELGON_MAPPING";
+  modaShade: "UNKNOWN_ELGON_MAPPING";
   modaGrams: 30 | 60;
   oxidantGrams: 30 | 60;
   ratio: "1:1";
@@ -27,7 +27,7 @@ export interface TonerPreview {
   processingTimeMinutes: readonly [10, 20];
   checkEveryMinutes: 3 | 5;
   stopWhenTargetReached: true;
-  fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL";
+  fillerDecision: "UNKNOWN_ELGON_PROTOCOL";
   secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT";
   warnings: string[];
   adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
@@ -74,7 +74,7 @@ export function previewToner(input: TonerInput): TonerPreview {
   const grams = standardBowlGrams(input.hairLength, input.hairDensity);
   const checkEveryMinutes: 3 | 5 = highPorosity ? 3 : 5;
   const common: Omit<TonerPreview, "status" | "directToningAllowed" | "warnings"> = {
-    modaShade: "UNKNOWN_PENDING_ELGON_MAPPING" as const,
+    modaShade: "UNKNOWN_ELGON_MAPPING" as const,
     modaGrams: grams,
     oxidantGrams: grams,
     ratio: "1:1" as const,
@@ -84,7 +84,7 @@ export function previewToner(input: TonerInput): TonerPreview {
     processingTimeMinutes: [10, 20] as const,
     checkEveryMinutes,
     stopWhenTargetReached: true as const,
-    fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL" as const,
+    fillerDecision: "UNKNOWN_ELGON_PROTOCOL" as const,
     secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT" as const,
     adoptedWorkingRule: ADOPTED_TONER_RULE,
     sourceBasis: "CROSS_BRAND_CONSENSUS",
