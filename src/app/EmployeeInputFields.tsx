@@ -4,17 +4,17 @@ import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  porosity: HairPorosity; weight: string; stubbornGrey: boolean; stubbornGrey: boolean; stubbornGrey: boolean; stubbornGrey: boolean;
+  porosity: HairPorosity; weight: string; stubbornGrey: boolean;
 }
 
 export default function EmployeeInputFields({
   mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
-  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight, onStubbornGrey,
+  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; porosity: HairPorosity; weight: string;
+  greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
