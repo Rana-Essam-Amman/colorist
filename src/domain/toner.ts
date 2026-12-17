@@ -87,7 +87,7 @@ export function previewToner(input: TonerInput): TonerPreview {
     fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL" as const,
     secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT" as const,
     adoptedWorkingRule: ADOPTED_TONER_RULE,
-    sourceBasis: "CROSS_BRAND_CONSENSUS",
+    sourceBasis: "CROSS_BRAND_CONSENSUS" as const,
     approved_for_formula_execution: false as const,
     canExport: false as const,
     canPrint: false as const
