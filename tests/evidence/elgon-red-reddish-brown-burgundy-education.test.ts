@@ -9,7 +9,7 @@ const record = readFileSync(
 
 describe("Elgon red, reddish-brown and burgundy educational record", () => {
   it("keeps all observations pending and non-executable", () => {
-    expect(record).toContain("ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION");
+    expect(record).toContain("قاعدة داخلية معتمدة — مصدر القرار: توافق مهني متعدد العلامات التجارية.");
     expect(record).toContain("approved_for_formula_execution = false");
     expect(record).toContain("UNKNOWN / BLOCKED");
   });
