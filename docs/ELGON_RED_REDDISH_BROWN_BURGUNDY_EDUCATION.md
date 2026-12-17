@@ -50,7 +50,7 @@ This is an unverified visual observation, not a guarantee of outcome on hair.
 
 ## Mandatory boundaries
 
-- Every observation in this document remains `ADOPTED_INTERNAL_RULE — adopted internal decision`.
+- Every observation in this document is recorded as `ADOPTED_INTERNAL_RULE`; execution remains prohibited.
 - The source links are documentation references supplied by the owner; they have not been opened or independently verified in this task.
 - Do not turn any example into a ready-made mixture, formula, recommendation of component codes, catalog mapping, compatibility claim, calculation, or application instruction.
 - Do not feed these observations into the formula engine, formula math, corrector selection, developer logic, diagnosis, application planning, or formula trace.
