@@ -98,7 +98,7 @@ The project owner has adopted a second-source grey table attributed to the *Elgo
 
 - Grey table values are preserved in **ml**, with the source classified as `USER_SUPPLIED_SOURCE_EXCERPT`; the artifact is not attached and has no independently authenticated digest.
 - Intensify precedence (depth 5 = 12 g; otherwise depth 4–7 = 8 g; depth 8–10 = 4 g) remains `ADOPTED_INTERNAL_RULE`, not a literal manufacturer priority statement.
-- Neither decision authorizes formula generation or chemical execution. The source conflict itself remains unresolved pending exact artifact authentication or manufacturer clarification.
+- Neither decision authorizes formula generation or chemical execution. The source conflict itself remains unresolved until exact artifact authentication or a controlled manufacturer source is available in the repository.
 
 ### 2026-12-07 two-page enumeration
 
