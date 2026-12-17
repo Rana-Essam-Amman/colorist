@@ -154,4 +154,4 @@ Scientific references explain pigmentation and dye chemistry; they do not supply
 Formula generation, grey-coverage prediction, chemical execution, AI formula suggestions, and manufacturer-rule mutation remain disabled unless separate evidence and professional approvals are recorded.
 
 Missing grey-coverage data must not stop consultation, diagnosis, or unrelated platform workflows. The formula action remains disabled and displays exactly:
-"غير متوفرة - بانتظار بيانات Elgon الرسمية"
+"غير متوفرة — يلزم الرجوع إلى بيانات Elgon الرسمية عند توفرها"
