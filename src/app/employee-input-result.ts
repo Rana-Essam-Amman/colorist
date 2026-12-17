@@ -22,9 +22,9 @@ export interface EmployeeInputResult {
   oxidantVolume: 10 | 20 | 30 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
-  processingCheckpointMinutes: number | null;
-  stubbornGrey: boolean;
-  greyDistributionLevel: 0 | 1 | 2;
+  processingCheckpointMinutes?: number | null;
+  stubbornGrey?: boolean;
+  greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
   blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
