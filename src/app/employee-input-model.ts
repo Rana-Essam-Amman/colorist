@@ -253,8 +253,15 @@ export function deriveEmployeeInputZones(
   const lengthsResult = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
   const ready = rootsResult.formula !== null && lengthsResult.formula !== null;
   if (!ready) {
+    const blockedZones = [
+      { zone: "الجذور" as const, result: rootsResult },
+      { zone: "الأطوال" as const, result: lengthsResult },
+    ].filter(({ result }) => result.formula === null)
+      .map(({ zone, result }) => ({
+        zone, status: result.status, explanation: result.explanation,
+      }));
     return {
-      roots: rootsResult, lengths: lengthsResult, executionReady: false,
+      roots: null, lengths: null, blockedZones, executionReady: false,
       totalDyeGrams: null, totalOxidantGrams: null, startOrder: null,
       staggerMinutes: null, applicationInstruction: null,
     };
@@ -270,7 +277,7 @@ export function deriveEmployeeInputZones(
       ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
       : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
   return {
-    roots: rootsResult, lengths: lengthsResult, executionReady: true,
+    roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: (roots.weight as number) + (lengths.weight as number),
     totalOxidantGrams: (rootsResult.oxidantGrams as number) + (lengthsResult.oxidantGrams as number),
     startOrder, staggerMinutes, applicationInstruction,
