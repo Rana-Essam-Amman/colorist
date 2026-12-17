@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import EmployeeInputFields from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, type EmployeeInputResult } from "./employee-input-model.js";
+import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
@@ -16,6 +17,14 @@ export default function EmployeeInputView() {
   const [weight, setWeight] = useState("");
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
+
+  useEffect(() => {
+    if (targetLevel && !targetLevelOptions.includes(targetLevel)) {
+      setTargetLevel("");
+      setTargetReflection("");
+      setResult(null);
+    }
+  }, [targetLevel]);
 
   function recordAudit(event: string, detail: string) {
     setAuditEntries((current) => [...current, { at: new Date().toISOString(), event, detail }]);
