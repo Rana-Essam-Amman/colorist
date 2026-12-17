@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey/reflection guard, and runs the 35-minute timer", async ({ page }) => {
+test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and preserves the 35-minute timer", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
