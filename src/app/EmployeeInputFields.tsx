@@ -6,11 +6,13 @@ import {
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 
 export default function EmployeeInputFields({
-  currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
-  onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
+  hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
+  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
 }: {
+  hairHistory: "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
   currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string;
+  onHairHistory: (value: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "") => void;
   onCurrentShade: (value: string) => void; onTargetLevel: (value: string) => void;
   onTargetReflection: (value: string) => void; onGreyPercentage: (value: number) => void;
   onPorosity: (value: HairPorosity) => void; onWeight: (value: string) => void;
@@ -18,6 +20,14 @@ export default function EmployeeInputFields({
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
 
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
+    <label className="employee-input-field">تاريخ الشعر
+      <select value={hairHistory} onChange={(event) => onHairHistory(event.target.value as typeof hairHistory)} required>
+        <option value="">اختاري تاريخ الشعر</option>
+        <option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
+        <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option>
+        <option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+      </select>
+    </label>
     <label className="employee-input-field">لون الشعر الحالي
       <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
         <option value="">اختاري كوداً من الكتالوج</option>
@@ -50,12 +60,17 @@ export default function EmployeeInputFields({
         </label>
       </div>
     </fieldset>
-    <label className="employee-input-field">نسبة الشيب <output>{greyPercentage === null ? "لم تُحدد بعد" : `${greyPercentage}%`}</output>
-      <input type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
+    <div className="employee-input-field employee-grey-field">
+      <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
+      <output htmlFor="employee-grey-percentage" aria-live="polite">
+        {greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}
+      </output>
+      {greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
+      <input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
         aria-label="نسبة الشيب من صفر إلى مئة بالمئة"
         onChange={(event) => onGreyPercentage(Number(event.target.value))}
         onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
-    </label>
+    </div>
     <fieldset className="employee-input-field employee-porosity">
       <legend>المسامية</legend>
       <div className="employee-porosity-options">

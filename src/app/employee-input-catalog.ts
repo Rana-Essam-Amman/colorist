@@ -98,6 +98,11 @@ export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
 }
 
+export function catalogShadeLevel(code: string): number | null {
+  const entry = shades.find((candidate) => candidate.code === code);
+  return entry && typeof entry.depth === "number" ? entry.depth : null;
+}
+
 export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
   return isOrdinaryEmployeeShade(code);
 }

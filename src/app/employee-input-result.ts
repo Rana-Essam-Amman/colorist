@@ -10,6 +10,7 @@ export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
   | "DIRECT_MATCH"
   | "NEEDS REPIGMENTATION ASSESSMENT"
+  | "NEEDS LIGHTENING ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
@@ -20,6 +21,7 @@ export interface EmployeeInputResult {
   oxidantGrams: number | null;
   explanation: string[];
   approvedForFormulaExecution: false;
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
 }
 
 function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeInputResult {

@@ -5,6 +5,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
 
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
@@ -62,6 +63,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
 
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   const levelSelect = page.getByLabel("المستوى الكسري");
   const reflectionSelect = page.getByLabel("الانعكاس من الكتالوج");
@@ -97,6 +99,7 @@ test("blocked employee result does not display oxidant weight", async ({ page })
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
 
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/55");
@@ -112,4 +115,39 @@ test("blocked employee result does not display oxidant weight", async ({ page })
   const result = page.locator(".employee-result");
   await expect(result.getByText("BLOCKED - NO VALID DERIVATION", { exact: true })).toBeVisible();
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
+});
+
+
+test("Salon Trial: hair history is required and a colored lift blocks formula, oxidant, and timer", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await expect(page.getByText("نسبة الشيب: غير محددة", { exact: true })).toBeVisible();
+  await expect(page.getByText("حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.", { exact: true })).toBeVisible();
+  await expect(greySlider).toHaveValue("0");
+  await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("المستوى الكسري").selectOption("7.25");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/3");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
+  await expect(page.getByText("نسبة الشيب: 0%", { exact: true })).toBeVisible();
+  await expect(page.getByText("حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
+  await expect(result.getByText("اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة.")).toBeVisible();
+
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(result.getByText("NEEDS LIGHTENING ASSESSMENT")).toBeVisible();
+  await expect(result.getByText("الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة.")).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toHaveCount(0);
+  await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(page.getByTestId("processing-timer")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "داي انحط" })).toHaveCount(0);
 });

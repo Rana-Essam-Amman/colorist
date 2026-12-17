@@ -5,13 +5,18 @@ import {
 import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
+  catalogShadeLevel,
   targetReflectionOptionsForLevel,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputResult } from "./employee-input-result.js";
 
 export type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
 
+export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
+
 export interface EmployeeInputValues {
+  hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   targetLevel: string;
   targetReflection: string;
@@ -23,6 +28,14 @@ export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  if (!values.hairHistory) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null,
+      mixingRatio: null, oxidantGrams: null,
+      explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
+      approvedForFormulaExecution: false,
+    };
+  }
   if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
@@ -48,6 +61,32 @@ export function deriveEmployeeInput(
   }
 
   const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const lighteningBlock = (target: number): EmployeeInputResult | null => {
+    if (currentLevel === null) return null;
+    const targetLift = target - currentLevel;
+    const previousColorOrLightening = values.hairHistory === "PREVIOUSLY_COLORED" ||
+      values.hairHistory === "PREVIOUSLY_LIGHTENED";
+    if (previousColorOrLightening && targetLift > 0) {
+      return {
+        status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
+        mixingRatio: null, oxidantGrams: null,
+        explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+        approvedForFormulaExecution: false,
+        blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
+      };
+    }
+    if (values.hairHistory === "NATURAL" && targetLift > 3) {
+      return {
+        status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
+        mixingRatio: null, oxidantGrams: null,
+        explanation: ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."],
+        approvedForFormulaExecution: false,
+        blockingReason: "NATURAL_LIFT_EXCEEDS_THREE_LEVELS",
+      };
+    }
+    return null;
+  };
   if (isWholeLevel) {
     const targetCode = `${targetNumber}${suffix}`;
     const selectedReflectionIsAvailable = targetReflectionOptionsForLevel(values.targetLevel)
@@ -61,6 +100,8 @@ export function deriveEmployeeInput(
       };
     }
 
+    const blockedForLightening = lighteningBlock(targetNumber);
+    if (blockedForLightening) return blockedForLightening;
     const result = deriveChemicalBrain({
       currentHairColor: values.currentShadeCode,
       targetColor: targetCode,
@@ -81,6 +122,8 @@ export function deriveEmployeeInput(
     };
   }
 
+  const blockedForLightening = lighteningBlock(targetNumber);
+  if (blockedForLightening) return blockedForLightening;
   const result = deriveChemicalBrain({
     currentHairColor: values.currentShadeCode,
     targetColor: suffix ? `${values.targetLevel}${suffix}` : values.targetLevel,
