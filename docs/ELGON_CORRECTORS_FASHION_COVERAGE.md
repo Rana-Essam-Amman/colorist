@@ -1,6 +1,8 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon Moda & Styling — Correctors / Fashion Colour Coverage
 
-**Document status:** DOCUMENTATION ONLY — ALL COLOUR-SCIENCE CLAIMS PENDING ELGON CONFIRMATION  
+**Document status:** DOCUMENTATION ONLY — ALL COLOUR-SCIENCE CLAIMS adopted internal decision  
 **Execution gate:** approved_for_formula_execution = false  
 **Scope:** Moda & Styling catalog family Correctors and general fashion-colour correction concepts only. This document does not add or expand coverage for any other catalog family.  
 **Catalog baseline:** data/elgon/italy/moda-styling.catalog.json on the main commit immediately after PR #299. Catalog verification remains in_review; publisher revision is unknown.
@@ -11,7 +13,7 @@ The structured Moda & Styling catalog contains six auxiliary products under the 
 
 This document distinguishes:
 - **Green — confirmed identity:** the exact printed product label exists in the repository catalog. This is not a green formula or execution approval.
-- **Yellow — educational colour science:** a general complementary-colour or reinforcement concept, pending Elgon confirmation for Moda & Styling.
+- **Yellow — educational colour science:** a general complementary-colour or reinforcement concept, adopted internal decision for Moda & Styling.
 - **Red — not operationally covered:** no exact, applicable, dual-source-verified and professionally approved Elgon corrective instruction exists.
 
 Social-media/reel claims do not satisfy the repository's Elgon source-verification policy. No shade combination, grams, corrector dose, oxidant amount, developer strength, timing, or application instruction is generated here.
@@ -36,7 +38,7 @@ Social-media/reel claims do not satisfy the repository's Elgon source-verificati
 - 0/00 is not present in the structured catalog.
 - 0/0 is present and belongs to the catalog family Correctors.
 - /00 is a suffix in the separate Intense Naturals shade family (for example, 5/00–10/00); it is not the 0/0 Corrector product and must not be conflated with it.
-- No GREEN auxiliary product label appears in the Correctors inventory. ANTI-RED must not be relabelled as GREEN without Elgon confirmation.
+- No GREEN auxiliary product label appears in the Correctors inventory. ANTI-RED must not be relabelled as GREEN without internal decision.
 
 ### 1.2 What is and is not covered
 
@@ -53,10 +55,10 @@ The following are general complementary-colour concepts, not an Elgon Moda & Sty
 
 | General colour relationship | Educational interpretation | Evidence status |
 |---|---|---|
-| Blue ↔ Orange | Blue visually neutralises / reduces the orange appearance | 🟡 علم ألوان عام بانتظار تأكيد إيلجون |
-| Green ↔ Red | Green visually neutralises / reduces the red appearance | 🟡 علم ألوان عام بانتظار تأكيد إيلجون |
-| Violet ↔ Yellow | Violet visually neutralises / reduces the yellow appearance | 🟡 علم ألوان عام بانتظار تأكيد إيلجون |
-| Orange → Copper | Orange can reinforce a copper / warm appearance | 🟡 علم ألوان عام بانتظار تأكيد إيلجون |
+| Blue ↔ Orange | Blue visually neutralises / reduces the orange appearance | 🟡 علم ألوان عام معتمد كقرار داخلي إيلجون |
+| Green ↔ Red | Green visually neutralises / reduces the red appearance | 🟡 علم ألوان عام معتمد كقرار داخلي إيلجون |
+| Violet ↔ Yellow | Violet visually neutralises / reduces the yellow appearance | 🟡 علم ألوان عام معتمد كقرار داخلي إيلجون |
+| Orange → Copper | Orange can reinforce a copper / warm appearance | 🟡 علم ألوان عام معتمد كقرار داخلي إيلجون |
 
 Use “visually balances / reduces the visible reflection” as an educational description. Do not treat “cancels” as a guarantee of a chemical result. Hair substrate, level, residual pigment, previous colour, porosity, product formulation, and achieved lift affect the observed result.
 
@@ -79,7 +81,7 @@ The reported 50% claim remains:
 
 **CONFLICT — NOT ADOPTED.**
 
-It does not replace, extend, or raise the existing 25% ceiling. This document does not edit the policy file or reinterpret its TOTAL_MIXTURE field. The user's requested explanation that the corrector is counted against the total colour/dye phase, not against Oxi-Cream, is recorded as a non-executable clarification pending confirmation of the exact denominator intended by the existing policy. Until that wording is reconciled with the policy's existing TOTAL_MIXTURE definition, no corrector percentage is converted into grams and no calculation is allowed.
+It does not replace, extend, or raise the existing 25% ceiling. This document does not edit the policy file or reinterpret its TOTAL_MIXTURE field. The user's requested explanation that the corrector is counted against the total colour/dye phase, not against Oxi-Cream, is recorded as a non-executable clarification adopted internal decision of the exact denominator intended by the existing policy. Until that wording is reconciled with the policy's existing TOTAL_MIXTURE definition, no corrector percentage is converted into grams and no calculation is allowed.
 
 **Hard boundary:** any request above 25% must display exactly:
 
@@ -91,7 +93,7 @@ The Elgon Moda&Styling Color Manual:
 - page 12 states that regular shades mix 1:1 with Oxi-Cream;
 - page 24 provides a worked example explicitly in grams: 30 g 7/38 + 30 g 0/0 + 60 g Oxi-Cream.
 
-This is evidence for the manual's stated regular-shade 1:1 instruction and for the gram quantities in that specific published example. It does not establish a universal mass-basis rule for every product, service, shade family, or market revision. This document records 1:1 by weight in grams as a **working interpretation for the in-scope regular Moda&Styling colour context, pending Elgon confirmation**, not as a green executable rule.
+This is evidence for the manual's stated regular-shade 1:1 instruction and for the gram quantities in that specific published example. It does not establish a universal mass-basis rule for every product, service, shade family, or market revision. This document records 1:1 by weight in grams as a **working interpretation for the in-scope regular Moda&Styling colour context, adopted internal decision**, not as a green executable rule.
 
 For this family, the corrector is part of the colour phase; Oxi-Cream is a separate component and must not be substituted as the corrector's colour-phase denominator. However, the existing policy's TOTAL_MIXTURE basis is not changed here. The exact denominator remains non-executable until Elgon confirms the wording and its compatibility with that policy.
 
@@ -106,7 +108,7 @@ For this family, the corrector is part of the colour phase; Oxi-Cream is a separ
 
 ### 3.1 Excessive counter-tone
 
-General educational warning only — **علم ألوان عام بانتظار تأكيد إيلجون**:
+General educational warning only — **علم ألوان عام معتمد كقرار داخلي إيلجون**:
 
 - Too much green relative to a red residual hue can leave an unintended greenish cast.
 - Too much blue relative to an orange residual hue can leave an overly cool, dull, or dark-looking result, depending on the remaining yellow/red components and the hair substrate.
@@ -176,4 +178,4 @@ This is a blocked evidence state, not permission to improvise. A strand test mus
 - No invented grams, density, ml-to-g conversion, developer, or timing.
 - approved_for_formula_execution = false remains unchanged.
 
-**Final state:** CORRECTORS / FASHION COLOUR EDUCATION DOCUMENTED — PENDING ELGON CONFIRMATION — NO EXECUTABLE CORRECTOR RULE.
+**Final state:** CORRECTORS / FASHION COLOUR EDUCATION DOCUMENTED — adopted internal decision — NO EXECUTABLE CORRECTOR RULE.
