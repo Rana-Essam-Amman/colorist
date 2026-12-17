@@ -46,7 +46,7 @@ export default function EmployeeInputView() {
     if (!hairHistory || !currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
-        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
         explanation: [!hairHistory ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة." : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
       };
