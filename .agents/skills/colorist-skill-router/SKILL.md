@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: INTERNAL_ENGINEERING_DECISION. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-skill-router
 description: Route natural-language Arabic or English Colorist requests to the smallest correct set of available numbered skills and educational-only overlays, enforce dependencies and availability, and prevent chemical or operational actions from bypassing evidence gates.
@@ -85,7 +87,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 | 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
-| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; all values and sequences are non-executable and pending exact Elgon confirmation |
+| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; all values and sequences are non-executable and pending exact internal decision |
 
 ### Educational-only reel overlays (un-numbered)
 
@@ -104,7 +106,7 @@ These four reel overlays are documentation/education routes only and remain unnu
 
 | Intent | Skill name | Repository path | Availability rule |
 |---|---|---|---|
-| Educational explanation of application order, filler/repigmentation concepts, maintenance intervals, and the four learning journeys | colorist-application-maintenance-education | .agents/skills/colorist-application-maintenance-education/SKILL.md | Educational-only; `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`; no recommendations, reminders, formulas, or execution |
+| Educational explanation of application order, filler/repigmentation concepts, maintenance intervals, and the four learning journeys | colorist-application-maintenance-education | .agents/skills/colorist-application-maintenance-education/SKILL.md | Educational-only; `ADOPTED_INTERNAL_RULE — adopted internal decision`; no recommendations, reminders, formulas, or execution |
 | Investigate and safely reproduce a reported platform or chemical-intelligence defect | colorist-bug-investigation | .agents/skills/colorist-bug-investigation/SKILL.md | Load for defect investigations; synthetic data only; chemical-intelligence changes remain UNKNOWN/BLOCKED without required evidence and review |
 | Inspect or implement runtime formula-trace integrity and AWR-linked trace contracts | colorist-formula-trace | .agents/skills/colorist-formula-trace/SKILL.md | Trace-integrity governance only; does not approve formulas or execution and preserves protected AWR calculations and the false execution gate |
 
@@ -115,7 +117,7 @@ The repository's first three historical foundation PRs are known and merged, but
 - PR #2 (merged 2026-11-28): deterministic domain core and initial tests; added integer-milligram formula arithmetic, rule provenance, safety decision logic, tests, and the original CI workflow. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/2
 - PR #3 (merged 2026-11-28): Elgon Italy catalog foundation; added the catalog manifest, import protocol, chart audit, and JSON Schema. Reference: https://github.com/Rana-Essam-Amman/colorist/pull/3
 
-The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping remains an ADOPTED_WORKING_RULE; it is not proof that the final authoritative 1–36 list has been recovered.
+The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping remains an ADOPTED_INTERNAL_RULE; it is not proof that the final authoritative 1–36 list has been recovered.
 
 The exact SKILL.md files for skills 1–3 are now present on current main at the paths recorded in the numbered registry. Their file availability is confirmed; their historical numbering remains provisional under AWR-015. Load the complete current-main file before invoking each one. The final authoritative 1–36 list remains pending; do not infer or renumber other skills from this correction.
 
@@ -125,7 +127,7 @@ Skills 27–35 may exist on open PR branches before merge. A PR branch is not th
 
 | Intent | Skill name | Repository path | Availability rule |
 |---|---|---|---|
-| Educational discussion of the seven user-supplied reel claims about grey blending, shade-number averaging, warm-reflection examples, -00 notation, level-based visual balancing, and dimensional mixtures | colorist-mixing-development-education | .agents/skills/colorist-mixing-development-education/SKILL.md | Educational-only; every claim remains `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`; execution and calculation are prohibited |
+| Educational discussion of the seven user-supplied reel claims about grey blending, shade-number averaging, warm-reflection examples, -00 notation, level-based visual balancing, and dimensional mixtures | colorist-mixing-development-education | .agents/skills/colorist-mixing-development-education/SKILL.md | Educational-only; every claim remains `ADOPTED_INTERNAL_RULE — adopted internal decision`; execution and calculation are prohibited |
 
 ### Mixing-development education routing
 
@@ -197,7 +199,7 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - Root Melt concept explanation after lightening, when the user asks for educational context: skill 37 — `root-melt-education`.
 - Skill 37 is an educational-only overlay above the chemical decision system. It is not a formula skill and must not feed any value into formula math, developer logic, formula traces, work orders, export, or print.
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
-- Skill 37's working values remain PENDING ELGON CONFIRMATION and execution-prohibited. Do not infer Chroma/developer compatibility.
+- Skill 37's working values remain adopted internal decision and execution-prohibited. Do not infer Chroma/developer compatibility.
 
 ### 5.5 Reel education routing — explanation only
 
@@ -208,7 +210,7 @@ Classify by the user's requested explanation, not by a colour word in isolation:
 - CMY model, three-primary neutral concepts, warm-neutral versus cool-grey distinctions, reciprocal red/green claims, or the staged correction/oxidative-toner reel claim: load `colorist-reel-cmy-neutralization-education`.
 - For a request explicitly comparing two of these topics, load only the relevant two overlays. Do not load all four by default. If a single concept is shared, select the overlay whose stated scope best matches the user's question and use a second overlay only when the user asks for the comparison.
 
-These overlays are educational descriptions of third-party reel claims, not scientific proof or Elgon manufacturer instructions. Preserve each file's `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION` status. Use "يعادل بصرياً" or "يخفف الانعكاس"; do not say "يلغي الصبغة".
+These overlays are educational descriptions of third-party reel claims, not scientific proof or Elgon manufacturer instructions. Preserve each file's `ADOPTED_INTERNAL_RULE — adopted internal decision` status. Use "يعادل بصرياً" or "يخفف الانعكاس"; do not say "يلغي الصبغة".
 
 **Hard boundary for every reel overlay:**
 - Never use its claims, examples, codes, numbers, arithmetic, or terminology as inputs to V2, formula-math-engine, developer/oxidant logic, diagnosis, product selection, formula traces, work orders, export, or print.
