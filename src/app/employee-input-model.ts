@@ -240,7 +240,7 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
+  return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
 }
 
 
@@ -250,7 +250,7 @@ export interface EmployeeInputZoneValues {
   greyPercentage: number | null;
   porosity: HairPorosity;
   weight: number | null;
-  stubbornGrey: boolean;
+  stubbornGrey?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -304,7 +304,7 @@ function isExecutableEmployeeInputResult(
     result.oxidantVolume !== null &&
     result.processingTimeMin !== null &&
     result.processingTimeMax !== null &&
-    result.processingCheckpointMinutes !== null;
+    typeof result.processingCheckpointMinutes === "number";
 }
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
