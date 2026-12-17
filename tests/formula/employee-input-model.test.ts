@@ -32,6 +32,7 @@ describe("employee input presentation adapter", () => {
     expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
     expect(targetLevelOptions).not.toContain("10.25");
+    expect(targetLevelOptions).not.toContain("12");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
     expect(targetReflectionOptions.some((option) => option.value === "/82")).toBe(false);
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
