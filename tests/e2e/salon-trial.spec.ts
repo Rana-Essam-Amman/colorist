@@ -331,3 +331,59 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await expect(outcome.getByText(/Vol/)).toHaveCount(0);
   await expect(outcome.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
 });
+
+
+test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared checkpoint together", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("Home");
+  for (let i = 0; i < 50; i += 1) await rootsGrey.press("ArrowUp");
+  await page.getByLabel("الشيب عنيد - الجذور").check();
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp");
+  await lengthsGrey.press("Home");
+  await page.getByLabel("الشيب عنيد - الأطوال").uncheck();
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const roots = page.getByRole("region", { name: "خلطة الجذور" });
+  const lengths = page.getByRole("region", { name: "خلطة الأطوال" });
+  await expect(roots).toContainText("20 Vol، 30 غرام");
+  await expect(roots).toContainText("35-40 دقيقة");
+  await expect(roots).toContainText("افحصي عند 40 دقيقة");
+  await expect(roots.locator(".employee-formula-list")).toContainText("6/00");
+  await expect(roots.locator(".employee-formula-list")).toContainText("7/00");
+  await expect(lengths).toContainText("10 Vol، 60 غرام");
+  await expect(lengths).toContainText("20 دقيقة");
+  await expect(lengths).toContainText("افحصي عند 20 دقيقة");
+  const plan = page.getByRole("region", { name: "خطة التطبيق" });
+  await expect(plan).toContainText("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+
+  const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
+  const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
+  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
+  await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
+
+  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
+  await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الأطوال" })).toBeVisible();
+});
