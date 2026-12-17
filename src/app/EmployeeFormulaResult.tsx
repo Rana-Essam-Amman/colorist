@@ -18,6 +18,8 @@ export default function EmployeeFormulaResult({ result }: { result: EmployeeInpu
         {component.grams !== null && <strong>{component.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ</strong>}
       </li>)}
     </ul>}
+    {isFormula && result.mixingRatio === "1:1" && result.oxidantGrams !== null &&
+      <p className="employee-oxidant-weight">الأكسجين: {result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام (1:1)</p>}
     <ul className="employee-result-explanations">
       {result.explanation.map((line) => <li key={line}>{line}</li>)}
     </ul>
