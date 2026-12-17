@@ -7,9 +7,7 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
 
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
-  // /55 is a catalog-listed test selection only; this test does not claim it is
-  // an approved mapping for the client's descriptive "brown-red" target.
-  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/55");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
 
   const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await greySlider.press("Home");
@@ -20,9 +18,11 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
-  await expect(result.getByText(/لم يشتق الانعكاس الذي اخترتِه/)).toBeVisible();
-  await expect(result.locator(".employee-formula-list")).toHaveCount(0);
+  await expect(result.getByText("DERIVED_FRACTIONAL_LEVEL")).toBeVisible();
+  await expect(result.locator(".employee-formula-list li")).toHaveCount(2);
+  await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
+  await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
+  await expect(result.locator(".employee-formula-list")).toContainText("30 غ");
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
@@ -32,8 +32,9 @@ test("Salon Trial: records the 7/3 to fractional 6.5 request, preserves the grey
   await expect(audit.getByText(/المسامية: NORMAL/)).toBeVisible();
   await expect(audit.getByText(/الوزن المدخل: 60 غ/)).toBeVisible();
   await expect(audit.getByText("الخلطة المشتقة")).toBeVisible();
+  await expect(audit.getByText(/6\/85 1\/2 \+ 7\/85 1\/2/)).toBeVisible();
   await expect(audit.getByText("الغرامات", { exact: true })).toBeVisible();
-  await expect(audit.getByText(/غير متاحة — الاشتقاق محجوب/)).toBeVisible();
+  await expect(audit.getByText(/6\/85: 30 غ · 7\/85: 30 غ/)).toBeVisible();
 
   await page.getByRole("button", { name: "داي انحط" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
