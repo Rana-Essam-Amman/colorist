@@ -30,7 +30,7 @@ describe("Moda&Styling owner-adopted knowledge closure", () => {
 
   it("keeps the depth-5 intensifier precedence as an adopted working rule, not a manufacturer quote", () => {
     expect(closure.closures.find((item) => item.id === "INTENSIFY")).toMatchObject({
-      status: "ADOPTED_WORKING_RULE",
+      status: "ADOPTED_INTERNAL_RULE",
       unit: "g",
       source: {
         provenance: "PROJECT_OWNER_ADOPTED_INTERPRETATION",
