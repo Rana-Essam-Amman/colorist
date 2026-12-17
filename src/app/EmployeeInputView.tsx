@@ -66,7 +66,7 @@ export default function EmployeeInputView() {
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      porosity: region.porosity, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      porosity: region.porosity, stubbornGrey: region.stubbornGrey, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
     const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
