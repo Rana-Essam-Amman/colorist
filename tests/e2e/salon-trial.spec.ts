@@ -250,3 +250,70 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(page.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الجذور"})).toBeVisible();
   await expect(page.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الأطوال"})).toBeVisible();
 });
+
+
+test("Salon Trial: a blocked lengths region hides every split execution detail", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp"); await rootsGrey.press("Home");
+  for (let i = 0; i < 30; i++) await rootsGrey.press("ArrowUp");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("6/3");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const blocked = page.locator(".employee-zones-blocked");
+  await expect(blocked).toContainText("المشكلة بالأطوال: NEEDS LIGHTENING ASSESSMENT");
+  await expect(blocked).toContainText("الصبغة ما بتفتح لون موجود");
+  await expect(page.locator(".employee-zone-result-card")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
+  await expect(page.getByText(/Vol/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+});
+
+test("Salon Trial: a blocked roots region hides the valid lengths result and all execution controls", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("9/3");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp"); await rootsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const blocked = page.locator(".employee-zones-blocked");
+  await expect(blocked).toContainText("المشكلة بالجذور: NEEDS REPIGMENTATION ASSESSMENT");
+  await expect(page.locator(".employee-zone-result-card")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
+  await expect(page.getByText(/Vol/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+});
