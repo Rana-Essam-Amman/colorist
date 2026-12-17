@@ -6,8 +6,9 @@ const root = resolve(process.cwd());
 const guardPath = "tests/governance/no-pending-elgon-confirmation-labels.test.ts";
 const textExtensions = new Set([
   ".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".mdx", ".txt",
-  ".yml", ".yaml", ".html", ".css",
+  ".yml", ".yaml", ".html", ".css", ".sql", ".mjs", ".svg", ".example",
 ]);
+const extensionlessTextFiles = new Set([".gitignore"]);
 const excludedDirectories = new Set([
   ".git", "node_modules", "dist", "build", "coverage", ".next",
   ".turbo", "playwright-report", "test-results",
@@ -56,7 +57,9 @@ function collectTextFiles(directory: string, files: string[]): void {
       continue;
     }
     if (!entry.isFile() || relativePath === guardPath || isLockFile(relativePath)) continue;
-    if (!textExtensions.has(extname(entry.name).toLowerCase())) continue;
+    const extension = extname(entry.name).toLowerCase();
+    if (!textExtensions.has(extension) &&
+        !(extension === "" && extensionlessTextFiles.has(entry.name))) continue;
     files.push(absolutePath);
   }
 }
@@ -92,8 +95,12 @@ function scanRepository(): { issues: ScanIssue[]; exceptions: ScanException[] } 
     const lines = content.split(/\r?\n/);
     for (let index = 0; index < lines.length; index += 1) {
       for (const pattern of prohibitedPatterns) {
-        const expression = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-        if (expression.test(lines[index] ?? "")) {
+        const expression = new RegExp(
+          pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "gi",
+        );
+        const line = lines[index] ?? "";
+        for (const match of line.matchAll(expression)) {
           issues.push({ file, line: index + 1, pattern });
         }
       }
@@ -112,8 +119,11 @@ describe("repository decision-label governance", () => {
     const report = issues.map(
       (issue) => `${issue.file}:${issue.line} [${issue.pattern}]`,
     );
+    if (report.length > 0) {
+      console.error(`GUARD_FAILURE_BEGIN\n${report.join("\n")}\nGUARD_FAILURE_END`);
+    }
     expect(report, report.length > 0
-      ? `Forbidden decision labels remain:\\n${report.join("\\n")}`
+      ? `Forbidden decision labels remain:\n${report.join("\n")}`
       : "No prohibited decision labels remain").toEqual([]);
   });
 });
