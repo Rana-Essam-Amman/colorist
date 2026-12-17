@@ -36,8 +36,8 @@ export interface SafetyPreview {
   canPrint: false;
 }
 
-export const ADOPTED_SAFETY_RULE =
-  "ADOPTED_INTERNAL_RULE" as const;
+export const ADOPTED_SAFETY_RULE: SafetyPreview["adoptedWorkingRule"] =
+  "ADOPTED_INTERNAL_RULE";
 
 export function safetyDefaultsFromDiagnosis(diagnosis: {
   chemicalHistory: { entries: Array<{ treatment: string; occurredAt: string | null; details: string | null }> };
