@@ -10,11 +10,17 @@ export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
   | "DIRECT_MATCH"
   | "NEEDS REPIGMENTATION ASSESSMENT"
+  | "NEEDS LIGHTENING ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
+export type EmployeeLighteningAssessmentReason =
+  | "PREVIOUSLY_PROCESSED"
+  | "NATURAL_LIFT_OVER_THREE_LEVELS";
+
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
+  assessmentReason?: EmployeeLighteningAssessmentReason;
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
   mixingRatio: "1:1" | null;
   oxidantGrams: number | null;
