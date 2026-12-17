@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: INTERNAL_ENGINEERING_DECISION. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-application-maintenance-education
 description: Educational-only working references for application order, repigmentation filler concepts, and colour-maintenance intervals; never an Elgon protocol or an executable salon instruction.
@@ -5,7 +7,7 @@ description: Educational-only working references for application order, repigmen
 
 # Application Order, Filler & Maintenance — Education Only
 
-**Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.  
+**Status:** ADOPTED_INTERNAL_RULE — adopted internal decision.  
 **Authority:** User-supplied educational working concepts only.  
 **Execution:** PROHIBITED.  
 **Position:** Read-only educational overlay above the chemical decision system; not part of V2, formula math, developer logic, formula traces, product compatibility, work orders, timers, export, or print.
@@ -16,11 +18,11 @@ The values and concepts below are preserved for learning and future manufacturer
 
 Apply `elgon-source-verification`, `chemical-safety-boundaries`, and the relevant product-specific gates. Missing, conflicting, stale, or out-of-scope evidence remains UNKNOWN / BLOCKED. Do not turn these statements into application steps, defaults, recommendations, reminders, timers, product selection, formula inputs, or salon work orders.
 
-Each entry is an `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`; its manufacturer status remains unconfirmed and its execution status remains prohibited.
+Each entry is an `ADOPTED_INTERNAL_RULE — adopted internal decision`; its manufacturer status remains unconfirmed and its execution status remains prohibited.
 
 ## 2. Application-order working reference
 
-**EDU-APP-001 — ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION**
+**EDU-APP-001 — ADOPTED_INTERNAL_RULE — adopted internal decision**
 
 The user-supplied educational concept records this order:
 - lengths and ends first;
@@ -32,7 +34,7 @@ These are unverified working claims only. Do not display them as an application 
 
 ## 3. Repigmentation filler working reference
 
-**EDU-FILLER-001 — ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION**
+**EDU-FILLER-001 — ADOPTED_INTERNAL_RULE — adopted internal decision**
 
 The user-supplied educational concept states: when darkening porous hair by more than 2 levels, add a repigmentation filler before the final colour.
 
@@ -40,7 +42,7 @@ The threshold and sequence are unverified. This entry does not identify a filler
 
 ## 4. Maintenance working references
 
-**EDU-MAINT-001 — ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION**
+**EDU-MAINT-001 — ADOPTED_INTERNAL_RULE — adopted internal decision**
 
 The user-supplied maintenance intervals are recorded as:
 - toner refresh: every 6 weeks;
@@ -48,7 +50,7 @@ The user-supplied maintenance intervals are recorded as:
 
 These intervals are not Elgon-prescribed appointments or universal maintenance recommendations. Do not create reminders, promise colour longevity, or schedule a service from these values. Actual maintenance depends on an independently assessed result, client condition, product instructions, and professional review.
 
-**EDU-MAINT-002 — ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION**
+**EDU-MAINT-002 — ADOPTED_INTERNAL_RULE — adopted internal decision**
 
 The user-supplied shampoo concept is recorded as:
 - purple shampoo for yellow appearance;
@@ -64,28 +66,28 @@ These four journeys are educational case labels only. They are not client work o
 ### EDU-JOURNEY-007 — Grey blending at 60%
 
 - **Working reference:** 60% grey blending.
-- **Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.
+- **Status:** ADOPTED_INTERNAL_RULE — adopted internal decision.
 - **Learning focus:** distinguish blending from full grey coverage; record distribution and zone differences without assuming a coverage result.
 - **Blocked outputs:** no shade combination, natural-base proportion, grams, developer, ratio, timing, or guarantee of coverage. Exact Elgon grey-coverage evidence is required.
 
 ### EDU-JOURNEY-008 — Root Melt after lightening
 
 - **Working reference:** a Root Melt learning case after a lightening service.
-- **Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.
+- **Status:** ADOPTED_INTERNAL_RULE — adopted internal decision.
 - **Learning focus:** describe the visual transition concept and distinguish the root area from lightened lengths.
 - **Blocked outputs:** no shade depth, Chroma selection, developer, ratio, placement, timing, combing instruction, or work order. Refer to the existing Root Melt education boundary; no values are promoted to execution.
 
 ### EDU-JOURNEY-009 — Orange band
 
 - **Working reference:** diagnosis and learning review of an orange band.
-- **Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.
+- **Status:** ADOPTED_INTERNAL_RULE — adopted internal decision.
 - **Learning focus:** identify the band's location, depth, pigment origin, porosity, and chemical history as separate unknowns.
 - **Blocked outputs:** no re-lightening, corrective toner, corrector SKU, developer, dose, timing, or zone-specific application sequence. Missing evidence remains UNKNOWN / BLOCKED.
 
 ### EDU-JOURNEY-010 — White toner on yellow
 
 - **Working reference:** a white-toner learning case on a yellow canvas.
-- **Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.
+- **Status:** ADOPTED_INTERNAL_RULE — adopted internal decision.
 - **Learning focus:** distinguish the observed yellow background and hair condition from the requested visual name.
 - **Blocked outputs:** no toner shade/code, neutralization amount, developer, ratio, timing, simulated swatch, or promise of a white result. Exact Elgon mapping and suitability remain UNKNOWN / BLOCKED.
 
@@ -108,7 +110,7 @@ This scope list does not establish compatibility with any entry in this skill. D
 - Preserve `approved_for_formula_execution = false`.
 - Formula generation, chemical execution, export, and print remain disabled.
 - The six existing salon-skill entries remain unchanged; the four new journey entries are educational-only.
-- No Elgon confirmation is claimed.
+- No internal decision is claimed.
 
 ## 8. Evidence required before any future status change
 
