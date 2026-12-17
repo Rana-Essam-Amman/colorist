@@ -9,7 +9,7 @@ description: Educational-only reference for band correction, C-Base double tonin
 
 **Skill status:** REVIEW_REQUIRED  
 **Scope:** Skill 38 — educational overlay for salon colour-learning concepts.  
-**Authority:** ADOPTED_INTERNAL_RULE AWR-156 only; user-supplied working concepts pending exact internal decision.  
+**Authority:** ADOPTED_INTERNAL_RULE AWR-156 only; user-supplied working concepts recorded as an internal decision, not an Elgon instruction.  
 **Execution status:** EDUCATION ONLY — all listed values and sequences are non-executable.
 
 ## 1. Purpose and isolation
@@ -54,7 +54,7 @@ Do not translate “one level” or “half a level” into catalogue SKUs, form
 
 ## 4. Toner weighting — adopted working concepts
 
-The following user-supplied values are preserved verbatim in meaning as pending working claims:
+The following user-supplied values are preserved as user-supplied claims recorded for internal educational reference:
 
 - White on a yellow base: add 20% of level-8 base to the toner.
 - Faded copper: add 10–20% of two levels darker.
