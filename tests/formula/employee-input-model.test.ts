@@ -690,3 +690,73 @@ describe("employee roots and lengths mode", () => {
     expect([r.oxidantVolume,r.processingTimeMin,r.processingTimeMax]).toEqual([20,35,40]);
   });
 });
+
+describe("temporary stubborn-grey employee working rule pending Elgon confirmation", () => {
+  const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
+    targetReflection: "/85", porosity: "NORMAL" as const, stubbornGrey: true };
+
+  it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
+      ["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5],
+    ]);
+    expect(r.greyDistributionLevel).toBe(1);
+    expect([r.oxidantVolume, r.oxidantGrams, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([20, 60, 35, 40, 40]);
+  });
+
+  it("raises medium stubborn grey to half intense /00", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 50 }, 60);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
+      ["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15],
+    ]);
+    expect(r.greyDistributionLevel).toBe(2);
+    expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([20, 35, 40, 40]);
+  });
+
+  it("does not raise high stubborn grey beyond half intense /00", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 80 }, 60);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
+      ["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15],
+    ]);
+    expect(r.greyDistributionLevel).toBe(2);
+    expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([20, 35, 40, 40]);
+  });
+
+  it("ignores stubborn-grey when actual grey is zero", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 0 }, 60);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(r.greyDistributionLevel).toBe(0);
+    expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([10, 20, 20, 20]);
+  });
+
+  it("keeps 30 Vol for a three-level lift and checks at 45 minutes", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, currentShadeCode: "4/3",
+      targetLevel: "7", greyPercentage: 30 }, 60);
+    expect(r.formula?.reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBeCloseTo(60, 8);
+    expect(r.formula?.filter((p) => p.code === "7").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([30, 40, 45, 45]);
+  });
+
+  it("raises a previously lightened 10 Vol selection to the 20 Vol minimum", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, hairHistory: "PREVIOUSLY_LIGHTENED",
+      currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 30 }, 60);
+    expect(r.formula?.filter((p) => p.code === "8").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
+      .toEqual([20, 35, 40, 40]);
+  });
+
+  it("keeps sensitive-porosity grey stacking blocked even when grey is stubborn", () => {
+    const r = deriveEmployeeInput({ ...stubbornBase, targetReflection: "/55",
+      greyPercentage: 50, porosity: "HIGH" }, 60);
+    expect(r.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(r.formula).toBeNull();
+    expect(r.oxidantVolume).toBeNull();
+    expect(r.processingCheckpointMinutes).toBeNull();
+  });
+});
+
