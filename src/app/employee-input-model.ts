@@ -112,6 +112,7 @@ function applyEmployeeStubbornGreyDistribution(
     if (!naturalCode) {
       return { ...result, status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+        processingCheckpointMinutes: null,
         stubbornGrey, greyDistributionLevel: effective,
         explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
     }
@@ -141,6 +142,7 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
+      processingCheckpointMinutes: null,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -150,6 +152,7 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."],
       approvedForFormulaExecution: false,
     };
@@ -166,6 +169,7 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: ["اختاري مستوى صحيحاً من 1 إلى 10 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
       approvedForFormulaExecution: false,
     };
@@ -183,6 +187,7 @@ export function deriveEmployeeInput(
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
         approvedForFormulaExecution: false,
         blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
@@ -193,6 +198,7 @@ export function deriveEmployeeInput(
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."],
         approvedForFormulaExecution: false,
         blockingReason: "NATURAL_LIFT_EXCEEDS_THREE_LEVELS",
@@ -209,6 +215,7 @@ export function deriveEmployeeInput(
         status: "NOT IN CATALOG", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`],
         approvedForFormulaExecution: false,
       };
@@ -232,6 +239,7 @@ export function deriveEmployeeInput(
       status: "NOT IN CATALOG", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: [`أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: ${expectedCodes.join(" و")}.`],
       approvedForFormulaExecution: false,
     };
@@ -263,6 +271,7 @@ function blockedZoneResult(explanation: string): EmployeeInputResult {
     status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
     oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
     processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: false, greyDistributionLevel: 0, explanation: [explanation], approvedForFormulaExecution: false,
+    processingCheckpointMinutes: null,
   };
 }
 
