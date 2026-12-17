@@ -34,9 +34,9 @@ describe("educational salon journeys", () => {
     ]);
   });
 
-  it("marks every new journey as pending Elgon confirmation and prohibits execution", () => {
+  it("marks every new journey as an adopted internal decision and prohibits execution", () => {
     for (const skill of salonSkills.slice(6)) {
-      expect(skill.withModa).toContain("ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION");
+      expect(skill.withModa).toContain("قاعدة داخلية معتمدة — مصدر القرار: توافق مهني متعدد العلامات التجارية.");
       expect(skill.boundary).toContain("EDUCATIONAL ONLY — EXECUTION PROHIBITED");
       expect(skill.doNotUseWhen).toMatch(/ممنوع/);
     }
