@@ -94,7 +94,7 @@ As a simplified general pigment-model explanation:
 - A blue-plus-violet visual balance may be described as a cool/grey direction in some colour models.
 - A grey/ash appearance is not a single universal pigment recipe. The result depends on the starting substrate, remaining pigment, porosity, product pigments, and the exact shade formulation.
 
-These are **علم ألوان عام معتمد كقرار داخلي إيلجون**. They do not prove that a specific Moda & Styling shade contains a particular blue/violet balance, or that any specific ash shade will neutralise a client's hair.
+These are **علم ألوان عام — قرار داخلي معتمد**. They do not prove that a specific Moda & Styling shade contains a particular blue/violet balance, or that any specific ash shade will neutralise a client's hair.
 
 ### 2.3 Green cast and over-lightened hair
 
@@ -235,6 +235,6 @@ The per-code table in Section 1 is the complete in-scope catalog inventory for t
 - No other family coverage document was changed.
 - No executable formula, ratio, developer, corrector dose, toner instruction, processing time, grams, density, or zone split was added.
 - No 10 MIN, Tonalights, Luminance, iBlonde, Ultra Blondes, or other product-line instruction was imported into this family.
-- This document is educational coverage only, not chemical approval, and does not replace diagnosis, strand testing, professional review, or internal decision.
+- This document is educational coverage only, not chemical approval, and does not replace diagnosis, strand testing, professional review, or the documented internal decision.
 
 **Final state:** adopted internal decision — DOCUMENTATION ONLY — EXECUTION BLOCKED.
