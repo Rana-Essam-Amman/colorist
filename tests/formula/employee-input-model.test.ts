@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptions } from "../../src/app/employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
@@ -28,9 +28,15 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
+    expect(targetLevelOptions.slice(0, 10)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
     expect(targetLevelOptions).toContain("6.5");
+    expect(targetLevelOptions).not.toContain("10.25");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
     expect(targetReflectionOptions.some((option) => option.value === "/82")).toBe(false);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/1")).toBe(false);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/00")).toBe(true);
+    expect(targetReflectionOptionsForLevel("6.5")).toEqual(targetReflectionOptions);
   });
 
   it("sets the manual 35-minute timer check at its midpoint", () => {
