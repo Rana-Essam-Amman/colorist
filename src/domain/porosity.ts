@@ -29,8 +29,8 @@ export interface PorosityPreview {
   canPrint: false;
 }
 
-export const ADOPTED_POROSITY_RULE =
-  "ADOPTED_INTERNAL_RULE" as const;
+export const ADOPTED_POROSITY_RULE: PorosityPreview["adoptedWorkingRule"] =
+  "ADOPTED_INTERNAL_RULE";
 
 export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
   porosity: PorosityLevel | null;
