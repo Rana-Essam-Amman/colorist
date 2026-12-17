@@ -326,7 +326,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required output code ${outputCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
       }
-      if (fractionalReflectionTarget && input.greyPercentage > 40) {
+      if (fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00" && input.greyPercentage > 40) {
         const naturalCode = input.greyPercentage <= 70
           ? String(preflightTarget.whole)
           : `${preflightTarget.whole}/00`;
@@ -345,7 +345,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       const missingCodes = [lowerCode, upperCode].filter((code) => !catalogHas(code));
       const invalidNaturalFamily = input.greyPercentage === 0 && !fractionalReflectionTarget &&
         (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode));
-      const requiredGreyCodes = fractionalReflectionTarget && input.greyPercentage > 40
+      const requiredGreyCodes = fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00" && input.greyPercentage > 40
         ? [preflightTarget.whole, preflightTarget.whole + 1].map((level) =>
             input.greyPercentage <= 70 ? String(level) : `${level}/00`)
         : [];
@@ -515,7 +515,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   ];
 
   let formulaForPorosity = formula;
-  if (fractionalReflectionTarget && input.greyPercentage > 0) {
+  if (fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00" && input.greyPercentage > 0) {
     if (input.greyPercentage > 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(formula)) {
       return blocked(
         "BLOCKED - NO VALID DERIVATION: Grey coverage and the existing porosity adjustment would both add natural components; their stacking is not defined.",
@@ -566,7 +566,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
             : "Low porosity can resist color penetration; the intense reflection remains dominant to support visible reflect."]
         : ["No porosity adjustment is applied to non-intense reflections or to normal porosity."]),
       ...(input.greyPercentage > 0
-        ? [fractionalReflectionTarget
+        ? [fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
             ? "Grey allocation was applied under ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION; this is not an officially verified Elgon rule."
             : "The existing natural-target path selected catalogued /00 shades because grey is present."]
         : []),
