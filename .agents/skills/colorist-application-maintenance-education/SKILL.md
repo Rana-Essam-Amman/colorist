@@ -110,7 +110,7 @@ This scope list does not establish compatibility with any entry in this skill. D
 - Preserve `approved_for_formula_execution = false`.
 - Formula generation, chemical execution, export, and print remain disabled.
 - The six existing salon-skill entries remain unchanged; the four new journey entries are educational-only.
-- No internal decision is claimed.
+- No official manufacturer instruction is claimed.
 
 ## 8. Evidence required before any future status change
 
