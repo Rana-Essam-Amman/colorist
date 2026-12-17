@@ -28,7 +28,7 @@ export default function EmployeeInputFields({
       <legend>اللون المطلوب</legend>
       <div className="employee-target-pair">
         <label>المستوى الكسري
-          <select value={targetLevel} onChange={(event) => {
+          <select value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
             const nextLevel = event.target.value;
             const nextReflectionOptions = targetReflectionOptionsForLevel(nextLevel);
             onTargetLevel(nextLevel);
