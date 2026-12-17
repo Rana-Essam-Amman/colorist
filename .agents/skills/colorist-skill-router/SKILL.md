@@ -87,7 +87,7 @@ The numbered map is an index, not proof that every skill is present or runnable.
 | 34 | chemical-safety-boundaries | .agents/skills/chemical-safety-boundaries/SKILL.md | Route only after its PR is merged and file is present on main |
 | 35 | lab-validation-protocol | .agents/skills/lab-validation-protocol/SKILL.md | Route only after its PR is merged and file is present on main |
 | 37 | root-melt-education | .agents/skills/root-melt-education/SKILL.md | Educational-only overlay; never routes to calculation or execution |
-| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; all values and sequences are non-executable and pending exact internal decision |
+| 38 | band-correction-double-toning-education | .agents/skills/band-correction-double-toning-education/SKILL.md | Educational-only overlay; all values and sequences are non-executable; no manufacturer verification is claimed |
 
 ### Educational-only reel overlays (un-numbered)
 
@@ -119,7 +119,7 @@ The repository's first three historical foundation PRs are known and merged, but
 
 The first three historical foundation PRs are repository-history references only; do not equate PR #1, #2, or #3 with the numbered skill identities. The user has adopted the following provisional identity mapping under AWR-015, based on COLORIST-SYSTEM.md from the project's founding period and founding conversations: 1 = elgon-color-science, 2 = elgon-formula-validation, 3 = colorist-engineering. This mapping remains an ADOPTED_INTERNAL_RULE; it is not proof that the final authoritative 1–36 list has been recovered.
 
-The exact SKILL.md files for skills 1–3 are now present on current main at the paths recorded in the numbered registry. Their file availability is confirmed; their historical numbering remains provisional under AWR-015. Load the complete current-main file before invoking each one. The final authoritative 1–36 list remains pending; do not infer or renumber other skills from this correction.
+The exact SKILL.md files for skills 1–3 are now present on current main at the paths recorded in the numbered registry. Their file availability is confirmed; their historical numbering remains provisional under AWR-015. Load the complete current-main file before invoking each one. The final authoritative 1–36 list has not been recovered; do not infer or renumber other skills from this correction.
 
 Skills 27–35 may exist on open PR branches before merge. A PR branch is not the same as a skill available on main. The router must not claim those skills are installed or invoke them from an unmerged PR unless the user explicitly authorizes a branch-scoped review task.
 
