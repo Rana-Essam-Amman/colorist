@@ -13,7 +13,7 @@ export interface PorosityInput {
 }
 
 export interface PorosityPreview {
-  status: "DRAFT_ADOPTED_WORKING_RULE" | "ASSESSMENT_REQUIRED" | "STOP";
+  status: "DRAFT_ADOPTED_INTERNAL_RULE" | "ASSESSMENT_REQUIRED" | "STOP";
   developerAdjustment: { fromVol: 30; toVol: 20 } | null;
   developerMaximumVol: 20 | null;
   checkEveryMinutes: 5 | null;
@@ -22,14 +22,15 @@ export interface PorosityPreview {
   filler: { required: boolean; shadeLevelsDarker: 2 | null; ratio: "1:1" | null; minutes: 10 | null };
   powder: { name: string; use: string; scalpAllowed: boolean | null } | null;
   warnings: string[];
-  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
+  sourceBasis: "CROSS_BRAND_CONSENSUS";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
 }
 
 export const ADOPTED_POROSITY_RULE =
-  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard" as const;
+  "ADOPTED_INTERNAL_RULE" as const;
 
 export function porosityDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): {
   porosity: PorosityLevel | null;
@@ -61,6 +62,7 @@ export function previewPorosity(input: PorosityInput): PorosityPreview {
       powder: null,
       warnings: [...warnings, "الشعر المطاطي أو اختبار يتمدد ولا يرجع: توقيف كامل، اختبار خصلة إجباري، ولا تُعرض أي خلطة."],
       adoptedWorkingRule: ADOPTED_POROSITY_RULE,
+      sourceBasis: "CROSS_BRAND_CONSENSUS",
       approved_for_formula_execution: false, canExport: false, canPrint: false
     };
   }
@@ -89,7 +91,7 @@ export function previewPorosity(input: PorosityInput): PorosityPreview {
       : { name: "I-Blonde Freehand Clay", use: "فري هاند وبلاياج خارج الفروة فقط", scalpAllowed: false };
 
   return {
-    status: "DRAFT_ADOPTED_WORKING_RULE",
+    status: "DRAFT_ADOPTED_INTERNAL_RULE",
     developerAdjustment: highPorosity ? { fromVol: 30, toVol: 20 } : null,
     developerMaximumVol: damaged ? 20 : null,
     checkEveryMinutes: highPorosity ? 5 : null,
@@ -99,6 +101,7 @@ export function previewPorosity(input: PorosityInput): PorosityPreview {
     powder,
     warnings,
     adoptedWorkingRule: ADOPTED_POROSITY_RULE,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false, canExport: false, canPrint: false
   };
 }
