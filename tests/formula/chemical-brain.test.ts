@@ -59,10 +59,44 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.trace.some((item) => item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE")).toBe(true);
   });
 
-  it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
-    const result = deriveChemicalBrain({ ...base, currentHairColor: "9", targetColor: "6.5" });
-    expect(result.status).toBe("NEEDS LIGHTENING FIRST");
+  it("requires a repigmentation assessment when the target is more than two tones darker", () => {
+    const result = deriveChemicalBrain({
+      ...base,
+      currentHairColor: "9",
+      targetColor: "6.5/85",
+    });
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "REPIGMENTATION_ASSESSMENT_REQUIRED")).toBe(true);
+    expect(result.explanation.join(" ")).toContain("darker");
+    expect(result.explanation.join(" ")).toContain("repigmentation");
+    expect(result.explanation.join(" ")).not.toContain("lightening assessment");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("allows exactly two tones of darkening and derives the requested /85 pair", () => {
+    const result = deriveChemicalBrain({
+      ...base,
+      currentHairColor: "8.5",
+      targetColor: "6.5/85",
+    });
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/85", { numerator: 1, denominator: 2 }],
+      ["7/85", { numerator: 1, denominator: 2 }],
+    ]);
+    expect(result.trace.some((item) => item.rule === "REPIGMENTATION_ASSESSMENT_REQUIRED")).toBe(false);
+  });
+
+  it("requires a repigmentation assessment when darkening exceeds two tones", () => {
+    const result = deriveChemicalBrain({
+      ...base,
+      currentHairColor: "8.75",
+      targetColor: "6.5/85",
+    });
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "REPIGMENTATION_ASSESSMENT_REQUIRED")).toBe(true);
   });
 
   it("rejects a target shade code not present in the Moda&Styling catalog", () => {
@@ -120,20 +154,20 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("returns NOT IN CATALOG before lightening when a fractional output code is missing", () => {
+  it("returns NOT IN CATALOG before repigmentation assessment when a fractional output code is missing", () => {
     const result = deriveChemicalBrain({ ...base, currentHairColor: "6", targetColor: "2.5" });
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
     expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
-    expect(result.trace.some((item) => item.rule === "LIGHTENING_REQUIRED")).toBe(false);
+    expect(result.trace.some((item) => item.rule === "REPIGMENTATION_ASSESSMENT_REQUIRED")).toBe(false);
   });
 
-  it("returns NEEDS LIGHTENING FIRST when all fractional output codes exist in the catalog", () => {
-    const result = deriveChemicalBrain({ ...base, currentHairColor: "9", targetColor: "6.5" });
-    expect(result.status).toBe("NEEDS LIGHTENING FIRST");
+  it("reaches repigmentation assessment only after the required output codes pass catalog validation", () => {
+    const result = deriveChemicalBrain({ ...base, currentHairColor: "9", targetColor: "6.5/85" });
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(result.formula).toBeNull();
     expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(false);
-    expect(result.trace.some((item) => item.rule === "LIGHTENING_REQUIRED")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "REPIGMENTATION_ASSESSMENT_REQUIRED")).toBe(true);
   });
 
   it("ensures every code in every generated mix exists in the complete Moda&Styling shade inventory", () => {

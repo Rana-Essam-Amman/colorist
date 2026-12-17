@@ -9,7 +9,7 @@ import { catalogHasShade } from "./employee-input-catalog.js";
 export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
   | "DIRECT_MATCH"
-  | "NEEDS LIGHTENING FIRST"
+  | "NEEDS REPIGMENTATION ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 

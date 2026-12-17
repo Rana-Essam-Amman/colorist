@@ -5,7 +5,7 @@ export const APPROVED_FOR_FORMULA_EXECUTION = false as const;
 export type ChemicalBrainStatus =
   | "DIRECT_MATCH"
   | "DERIVED_FRACTIONAL_LEVEL"
-  | "NEEDS LIGHTENING FIRST"
+  | "NEEDS REPIGMENTATION ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
@@ -362,14 +362,15 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     }
   }
 
-  const liftDifference = currentLevel - targetLevel;
-  trace.push({ rule: "LEVEL_DISTANCE", detail: `Current level ${currentLevel}; target level ${targetLevel}; required lift difference ${liftDifference}.` });
-  if (liftDifference > 2) {
+  const darkeningDifference = currentLevel - targetLevel;
+  trace.push({ rule: "LEVEL_DISTANCE", detail: `Current level ${currentLevel}; target level ${targetLevel}; level difference ${darkeningDifference}.` });
+  // Moda&Styling Color Manual: this is a two-tone darkening limit, not a lightening limit.
+  if (darkeningDifference > 2) {
     return {
-      status: "NEEDS LIGHTENING FIRST",
+      status: "NEEDS REPIGMENTATION ASSESSMENT",
       formula: null,
-      explanation: ["The current hair level is more than two levels lighter than the target. A separate lightening assessment is required."],
-      trace: [...trace, { rule: "LIGHTENING_REQUIRED", detail: "The level difference exceeds two levels; use a separate lightening assessment before deriving a color." }],
+      explanation: ["The target is more than two levels darker than the current hair level. Moda&Styling darkening is limited to two tones, so a separate repigmentation assessment is required."],
+      trace: [...trace, { rule: "REPIGMENTATION_ASSESSMENT_REQUIRED", detail: "The darkening difference exceeds two tones; a separate repigmentation assessment is required." }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
