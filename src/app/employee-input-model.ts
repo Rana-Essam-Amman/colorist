@@ -7,6 +7,7 @@ import {
   catalogHasShade,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
+  employeeNaturalCodeForLevel,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
@@ -22,6 +23,7 @@ export interface EmployeeInputValues {
   targetReflection: string;
   greyPercentage: number;
   porosity: HairPorosity;
+  stubbornGrey: boolean;
 }
 
 
@@ -31,6 +33,7 @@ function applyEmployeeOxidantSelection(
   currentLevel: number | null,
   targetLevel: number,
   greyPercentage: number,
+  stubbornGrey: boolean,
 ): EmployeeInputResult {
   if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
 
@@ -75,7 +78,15 @@ function applyEmployeeOxidantSelection(
     processingTimeMax = 20;
   }
 
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax };
+  if (stubbornGrey && greyPercentage > 0 && oxidantVolume < 20) {
+    oxidantVolume = 20;
+    processingTimeMin = 35;
+    processingTimeMax = 40;
+  }
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax,
+    processingCheckpointMinutes: stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin,
+    stubbornGrey };
+
 }
 
 export function deriveEmployeeInput(
@@ -86,7 +97,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
-      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey ?? false, greyDistributionLevel: 0,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -168,7 +179,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
+    return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -201,13 +212,14 @@ export interface EmployeeInputZoneValues {
   greyPercentage: number | null;
   porosity: HairPorosity;
   weight: number | null;
+  stubbornGrey: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
   return {
     status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
     oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
-    processingTimeMax: null, explanation: [explanation], approvedForFormulaExecution: false,
+    processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: false, greyDistributionLevel: 0, explanation: [explanation], approvedForFormulaExecution: false,
   };
 }
 
@@ -227,7 +239,7 @@ function deriveEmployeeZone(
   }
   const result = deriveEmployeeInput({
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
-    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity,
+    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -237,7 +249,7 @@ function deriveEmployeeZone(
   }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.oxidantVolume === null || result.processingTimeMin === null ||
-      result.processingTimeMax === null) {
+      result.processingTimeMax === null || result.processingCheckpointMinutes === null) {
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
   return result;
@@ -280,8 +292,8 @@ export function deriveEmployeeInputZones(
       staggerMinutes: null, applicationInstruction: null,
     };
   }
-  const rootsCheckpoint = rootsResult.processingTimeMin;
-  const lengthsCheckpoint = lengthsResult.processingTimeMin;
+  const rootsCheckpoint = rootsResult.processingCheckpointMinutes;
+  const lengthsCheckpoint = lengthsResult.processingCheckpointMinutes;
   const staggerMinutes = Math.abs(rootsCheckpoint - lengthsCheckpoint);
   const startOrder = rootsCheckpoint === lengthsCheckpoint ? "TOGETHER"
     : rootsCheckpoint > lengthsCheckpoint ? "ROOTS_FIRST" : "LENGTHS_FIRST";
