@@ -23,7 +23,7 @@ export interface EmployeeInputValues {
   targetReflection: string;
   greyPercentage: number;
   porosity: HairPorosity;
-  stubbornGrey: boolean;
+  stubbornGrey?: boolean;
 }
 
 
@@ -217,7 +217,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey);
+    return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
   }
 
   const lowerLevel = Math.floor(targetNumber);
