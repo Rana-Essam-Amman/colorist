@@ -37,6 +37,7 @@ export default function EmployeeInputView() {
         status: "BLOCKED - NO VALID DERIVATION", formula: null,
         mixingRatio: null,
         oxidantGrams: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
         explanation: [!hairHistory
           ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."
           : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
@@ -101,12 +102,14 @@ export default function EmployeeInputView() {
       onWeight={(value) => clearResult(setWeight, value)}
     />
     <button type="button" className="primary-button employee-calculate" onClick={calculate}>عرض النتيجة</button>
-    <EmployeeFormulaResult result={result} />
-    {result?.status !== "NEEDS LIGHTENING ASSESSMENT" && <section className="employee-timer-panel">
-      <div><h3>مؤقت الصبغة</h3><p>مؤقت يدوي مدته 35 دقيقة حسب طلب الموظفة، وليس توصية بزمن المعالجة.</p></div>
+    <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
+    {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
+    {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`}</p>}
+    {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
+      <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص عند الحد الأدنى لوقت المعالجة؛ اعتمدي تقييم اللون المهني ضمن المدى المعروض.</p></div>
       <ProcessingTimer
-        durationMinutes={35}
-        checkAfterMinutes={17.5}
+        durationMinutes={result.processingTimeMin}
+        checkAfterMinutes={result.processingTimeMin}
         checkMessage="منتصف الوقت"
         startLabel="داي انحط"
         autoResumeAfterCheck
