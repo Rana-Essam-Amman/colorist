@@ -106,12 +106,12 @@ function multiplyFractions(left: Fraction, right: Fraction): Fraction {
 }
 
 function isReflectiveCode(code: string): boolean {
-  const match = /^(\\d{1,2})\\/(\\d{1,3})$/.exec(code);
+  const match = /^(\d{1,2})\/(\d{1,3})$/.exec(code);
   return match !== null && match[2] !== "00";
 }
 
 function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boolean {
-  return formula.some((component) => /^(\\d{1,2})\\/(55|555|44)$/.test(component.code));
+  return formula.some((component) => /^(\d{1,2})\/(55|555|44)$/.test(component.code));
 }
 
 /**
@@ -135,7 +135,7 @@ function applyGreyCoverageWorkingRule(
   const adjusted: ChemicalBrainComponent[] = [];
 
   for (const component of formula) {
-    const match = /^(\\d{1,2})\\/(\\d{1,3})$/.exec(component.code);
+    const match = /^(\d{1,2})\/(\d{1,3})$/.exec(component.code);
     if (!match || match[2] === "00") {
       adjusted.push(component);
       continue;
@@ -506,9 +506,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     {
       code: upperCode,
       fraction: upperFraction,
-      explanation: input.greyPercentage > 0
-        ? `The upper adjacent level is ${upperLevel} in the natural /00 family for grey coverage; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
-        : `The upper adjacent level is ${upperLevel}; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the requested target depth.`,
+      explanation: fractionalReflectionTarget
+        ? `The upper adjacent level is ${upperLevel} in the selected reflection family; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
+        : input.greyPercentage > 0
+          ? `The upper adjacent level is ${upperLevel} in the natural /00 family for the existing natural-target grey path; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
+          : `The upper adjacent level is ${upperLevel}; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the requested target depth.`,
     },
   ];
 
