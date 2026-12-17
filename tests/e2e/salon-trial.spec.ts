@@ -243,15 +243,18 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   const salonAudit = page.getByRole("region", { name: "سجل تجربة الصالون" });
   await expect(salonAudit).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
 
-  await page.getByRole("button",{name:"انحطت صبغة الجذور"}).click();
-  await expect(roots.getByTestId("processing-time")).toHaveText("35:00");
+  const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
+  const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
+  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await expect(rootsTimer.getByTestId("processing-time")).toHaveText("35:00");
   await page.clock.fastForward(15*60*1000);
-  await expect(page.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
-  await page.getByRole("button",{name:"انحطت صبغة الأطوال"}).click();
-  await expect(lengths.getByTestId("processing-time")).toHaveText("20:00");
+  await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
+  await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
+  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
   await page.clock.fastForward(20*60*1000);
-  await expect(page.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الجذور"})).toBeVisible();
-  await expect(page.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الأطوال"})).toBeVisible();
+  await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الجذور"})).toBeVisible();
+  await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الأطوال"})).toBeVisible();
 });
 
 
@@ -278,15 +281,19 @@ test("Salon Trial: a blocked lengths region hides every split execution detail",
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
-  const blocked = page.locator(".employee-zones-blocked");
+  const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
+  const blocked = outcome.locator(".employee-zones-blocked");
   await expect(blocked).toContainText("المشكلة بالأطوال: NEEDS LIGHTENING ASSESSMENT");
   await expect(blocked).toContainText("الصبغة ما بتفتح لون موجود");
-  await expect(page.locator(".employee-zone-result-card")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-totals")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-application-plan")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
-  await expect(page.getByText(/Vol/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-result-card")).toHaveCount(0);
+  await expect(outcome.locator(".employee-result")).toHaveCount(0);
+  await expect(outcome.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(outcome.locator(".employee-processing-time")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-timers")).toHaveCount(0);
+  await expect(outcome.getByText(/Vol/)).toHaveCount(0);
+  await expect(outcome.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
 });
 
 test("Salon Trial: a blocked roots region hides the valid lengths result and all execution controls", async ({ page }) => {
@@ -311,12 +318,16 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
-  const blocked = page.locator(".employee-zones-blocked");
+  const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
+  const blocked = outcome.locator(".employee-zones-blocked");
   await expect(blocked).toContainText("المشكلة بالجذور: NEEDS REPIGMENTATION ASSESSMENT");
-  await expect(page.locator(".employee-zone-result-card")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-totals")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-application-plan")).toHaveCount(0);
-  await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
-  await expect(page.getByText(/Vol/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-result-card")).toHaveCount(0);
+  await expect(outcome.locator(".employee-result")).toHaveCount(0);
+  await expect(outcome.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(outcome.locator(".employee-processing-time")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-timers")).toHaveCount(0);
+  await expect(outcome.getByText(/Vol/)).toHaveCount(0);
+  await expect(outcome.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
 });
