@@ -13,7 +13,7 @@ This skill summarizes only the 15 entries recorded in `ADOPTED_WORKING_RULES.md`
 
 The required qualification attached to every entry is:
 
-> مأخوذ من [الماركة]، معتمد كقرار داخلي، قابل للتعديل إذا Elgon قالت غير هيك
+> هذه قواعد تعليمية عامة وليست تعليمات رسمية من Elgon.
 
 Registration is not confirmation that a rule is correct, applicable to every Elgon product/SKU/market, or safe for practical use.
 
@@ -48,4 +48,4 @@ Registration is not confirmation that a rule is correct, applicable to every Elg
 - Experimental arithmetic does not validate the source rules or establish Elgon approval.
 - Do not resolve conflicts with the controlling Moda&Styling catalogue or other controlling evidence by guessing.
 - `approved_for_formula_execution = false` must remain false.
-- No internal decision is claimed by this skill.
+- No official manufacturer instruction is claimed by this skill.
