@@ -437,11 +437,16 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     return {
       status: "DIRECT_MATCH",
       formula: adjusted.formula,
-      explanation: adjusted.adjusted
-        ? [input.porosity === "HIGH"
+      explanation: [
+        adjusted.adjusted
+          ? input.porosity === "HIGH"
             ? "High porosity can increase pigment uptake and deposit intensity; the intense reflection was balanced with the same-level natural shade."
-            : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."]
-        : ["The requested shade matches a code listed in the Moda&Styling catalog."],
+            : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."
+          : "The requested shade matches a code listed in the Moda&Styling catalog.",
+        ...(isReflectiveCode(targetRaw) && input.greyPercentage > 0
+          ? ["Grey allocation follows ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION; this is not an officially verified Elgon rule."]
+          : []),
+      ],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
