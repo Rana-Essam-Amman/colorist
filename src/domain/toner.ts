@@ -61,8 +61,8 @@ export function tonerDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): TonerInp
   };
 }
 
-export const ADOPTED_TONER_RULE =
-  "ADOPTED_INTERNAL_RULE" as const;
+export const ADOPTED_TONER_RULE: TonerPreview["adoptedWorkingRule"] =
+  "ADOPTED_INTERNAL_RULE";
 
 function standardBowlGrams(length: Length | null | undefined, density: Density | null | undefined): 30 | 60 {
   return length === "long" && density === "dense" ? 60 : 30;
