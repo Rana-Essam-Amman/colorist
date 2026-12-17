@@ -1,88 +1,137 @@
-import {
-  currentShadeOptions,
-  targetLevelOptions,
-  targetReflectionOptionsForLevel,
-} from "./employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 
+type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+export interface EmployeeRegionFormValues {
+  hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
+  porosity: HairPorosity; weight: string;
+}
+
 export default function EmployeeInputFields({
-  hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
+  mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
+  roots, lengths, onRoots, onLengths,
 }: {
-  hairHistory: "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-  currentShade: string; targetLevel: string; targetReflection: string;
+  mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
+  hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string;
-  onHairHistory: (value: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "") => void;
-  onCurrentShade: (value: string) => void; onTargetLevel: (value: string) => void;
-  onTargetReflection: (value: string) => void; onGreyPercentage: (value: number) => void;
-  onPorosity: (value: HairPorosity) => void; onWeight: (value: string) => void;
+  onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
+  onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
+  onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
+  onWeight: (value: string) => void;
+  roots: EmployeeRegionFormValues; lengths: EmployeeRegionFormValues;
+  onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
 }) {
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
-
+  function sharedTargetFields() {
+    return <fieldset className="employee-input-field employee-target-field">
+      <legend>اللون المطلوب للمنطقتين</legend><div className="employee-target-pair">
+        <label>المستوى المطلوب للمنطقتين
+          <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
+            const next = event.target.value;
+            onTargetLevel(next);
+            if (Number.isInteger(Number(next)) && targetReflection &&
+                !targetReflectionOptionsForLevel(next).some((option) => option.value === targetReflection)) onTargetReflection("");
+          }} required>
+            <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
+          </select>
+        </label>
+        <label>الانعكاس المطلوب للمنطقتين
+          <select aria-label="الانعكاس المطلوب للمنطقتين" value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
+            <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+      </div>
+    </fieldset>;
+  }
+  function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void) {
+    const id = title === "الجذور" ? "roots" : "lengths";
+    return <fieldset className="employee-input-region-card" aria-label={`مدخلات ${title}`}>
+      <legend>تشخيص ${title}</legend>
+      <label className="employee-input-field">تاريخ الشعر - ${title}
+        <select aria-label={`تاريخ الشعر - ${title}`} value={values.hairHistory} onChange={(event) => update({ ...values, hairHistory: event.target.value as HairHistory })} required>
+          <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
+          <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+        </select>
+      </label>
+      <label className="employee-input-field">لون الشعر الحالي - ${title}
+        <select aria-label={`لون الشعر الحالي - ${title}`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
+          <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+        </select>
+      </label>
+      <div className="employee-input-field employee-grey-field">
+        <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - ${title}</label>
+        <output htmlFor={`employee-grey-${id}`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${values.greyPercentage}%`}</output>
+        {values.greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
+        <input id={`employee-grey-${id}`} type="range" min="0" max="100" step="1" value={values.greyPercentage ?? 0}
+          aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
+          onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
+      </div>
+      <fieldset className="employee-input-field employee-porosity"><legend>المسامية - ${title}</legend>
+        <div className="employee-porosity-options">
+          {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
+            <button type="button" key={option.value} aria-label={`المسامية - ${title}: ${option.label}`}
+              aria-pressed={values.porosity === option.value} className={values.porosity === option.value ? "selected" : ""}
+              onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
+        </div>
+      </fieldset>
+      <label className="employee-input-field employee-weight-field">وزن صبغة ${title} (غ)
+        <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
+          onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
+      </label>
+    </fieldset>;
+  }
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
-    <label className="employee-input-field">تاريخ الشعر
-      <select value={hairHistory} onChange={(event) => onHairHistory(event.target.value as typeof hairHistory)} required>
-        <option value="">اختاري تاريخ الشعر</option>
-        <option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
-        <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option>
-        <option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+    <label className="employee-input-field">وضع الشغل
+      <select aria-label="وضع الشغل" value={mode} onChange={(event) => onMode(event.target.value as "SINGLE" | "ROOTS_LENGTHS")}>
+        <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
       </select>
     </label>
-    <label className="employee-input-field">لون الشعر الحالي
-      <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
-        <option value="">اختاري كوداً من الكتالوج</option>
-        {currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
-      </select>
-    </label>
-    <fieldset className="employee-input-field employee-target-field">
-      <legend>اللون المطلوب</legend>
-      <div className="employee-target-pair">
+    {mode === "SINGLE" ? <>
+      <label className="employee-input-field">تاريخ الشعر
+        <select value={hairHistory} onChange={(event) => onHairHistory(event.target.value as HairHistory)} required>
+          <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
+          <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+        </select>
+      </label>
+      <label className="employee-input-field">لون الشعر الحالي
+        <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
+          <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+        </select>
+      </label>
+      <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب</legend><div className="employee-target-pair">
         <label>المستوى الكسري
           <select value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
-            const nextLevel = event.target.value;
-            const nextReflectionOptions = targetReflectionOptionsForLevel(nextLevel);
-            onTargetLevel(nextLevel);
-            if (Number.isInteger(Number(nextLevel)) &&
-                targetReflection &&
-                !nextReflectionOptions.some((option) => option.value === targetReflection)) {
-              onTargetReflection("");
-            }
-          }} required>
-            <option value="">اختاري المستوى</option>
-            {targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
-          </select>
+            const next = event.target.value; onTargetLevel(next);
+            if (Number.isInteger(Number(next)) && targetReflection &&
+                !targetReflectionOptionsForLevel(next).some((option) => option.value === targetReflection)) onTargetReflection("");
+          }} required><option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}</select>
         </label>
         <label>الانعكاس من الكتالوج
           <select value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
-            <option value="">اختاري الانعكاس</option>
-            {reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
+      </div></fieldset>
+      <div className="employee-input-field employee-grey-field">
+        <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
+        <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output>
+        {greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
+        <input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
+          aria-label="نسبة الشيب من صفر إلى مئة بالمئة" onChange={(event) => onGreyPercentage(Number(event.target.value))}
+          onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
       </div>
-    </fieldset>
-    <div className="employee-input-field employee-grey-field">
-      <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
-      <output htmlFor="employee-grey-percentage" aria-live="polite">
-        {greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}
-      </output>
-      {greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
-      <input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
-        aria-label="نسبة الشيب من صفر إلى مئة بالمئة"
-        onChange={(event) => onGreyPercentage(Number(event.target.value))}
-        onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
-    </div>
-    <fieldset className="employee-input-field employee-porosity">
-      <legend>المسامية</legend>
-      <div className="employee-porosity-options">
+      <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">
         {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
-          <button type="button" key={option.value} aria-pressed={porosity === option.value}
-            className={porosity === option.value ? "selected" : ""}
+          <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}
             onClick={() => onPorosity(option.value)}>{option.label}</button>)}
-      </div>
-    </fieldset>
-    <label className="employee-input-field employee-weight-field">الوزن الكلي الذي تحدده الموظفة (غ)
-      <input type="number" min="0.01" step="any" inputMode="decimal" value={weight}
-        onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
-    </label>
+      </div></fieldset>
+      <label className="employee-input-field employee-weight-field">الوزن الكلي الذي تحدده الموظفة (غ)
+        <input type="number" min="0.01" step="any" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
+      </label>
+    </> : <>
+      {sharedTargetFields()}
+      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots)}{regionFields("الأطوال", lengths, onLengths)}</div>
+    </>}
   </section>;
 }

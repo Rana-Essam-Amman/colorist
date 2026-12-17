@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import EmployeeInputFields from "./EmployeeInputFields.js";
+import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
-import { deriveEmployeeInput, type EmployeeInputResult } from "./employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
+const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "" };
+
 export default function EmployeeInputView() {
+  const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
   const [hairHistory, setHairHistory] = useState<"" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED">("");
   const [currentShade, setCurrentShade] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
@@ -17,118 +20,145 @@ export default function EmployeeInputView() {
   const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
+  const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
+  const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
+  const [zonesResult, setZonesResult] = useState<EmployeeInputZonesResult | null>(null);
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
     if (targetLevel && !targetLevelOptions.includes(targetLevel)) {
-      setTargetLevel("");
-      setTargetReflection("");
-      setResult(null);
+      setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
     }
   }, [targetLevel]);
 
   function recordAudit(event: string, detail: string) {
     setAuditEntries((current) => [...current, { at: new Date().toISOString(), event, detail }]);
   }
-
-  function calculate() {
+  function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
+    if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
+      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight };
+      setRoots(initial); setLengths(initial);
+    }
+    setMode(next); setResult(null); setZonesResult(null);
+  }
+  function calculateSingle() {
     if (!hairHistory || !currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
-        status: "BLOCKED - NO VALID DERIVATION", formula: null,
-        mixingRatio: null,
-        oxidantGrams: null,
+        status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
-        explanation: [!hairHistory
-          ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."
-          : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
+        explanation: [!hairHistory ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة." : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
       };
-      setResult(blocked);
-      recordAudit("المدخلات", "مدخلات غير مكتملة؛ لم يبدأ اشتقاق الخلطة.");
-      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked));
-      recordAudit("الغرامات", "غير متاحة — لا يوجد اشتقاق صالح.");
+      setResult(blocked); recordAudit("المدخلات", "مدخلات غير مكتملة؛ لم يبدأ اشتقاق الخلطة.");
+      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked)); recordAudit("الغرامات", "غير متاحة — لا يوجد اشتقاق صالح.");
       return;
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
-      `تاريخ الشعر: ${hairHistory}`,
-      `الشعر الحالي: ${currentShade}`,
-      `الهدف: ${targetLevel}`,
-      `انعكاس الكتالوج المختار: ${targetReflection}`,
-      `الشيب: ${greyPercentage}%`,
-      `المسامية: ${porosity}`,
+      `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
+      `انعكاس الكتالوج المختار: ${targetReflection}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`,
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
-    const derived = deriveEmployeeInput({
-      hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity,
-    }, parsedWeight);
-    setResult(derived);
-    recordAudit("المدخلات", inputSummary);
-    recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
-    recordAudit("الغرامات", derived.formula
-      ? derived.formula.map((component) => `${component.code}: ${component.grams === null ? "لم يُحوّل" : `${component.grams} غ`}`).join(" · ")
-      : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل 60 غ أو أي وزن آخر إلى مكونات.");
+    const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity }, parsedWeight);
+    setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
+    recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
-
-  function clearResult<T>(setter: (value: T) => void, value: T) {
-    setter(value);
-    setResult(null);
+  function toZoneValues(region: EmployeeRegionFormValues) {
+    return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
+      porosity: region.porosity, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
-
-  function recordTimerStatus(event: {
-    status: ProcessingTimerStatus;
-    remainingSeconds: number;
-    checkAcknowledged: boolean;
-  }) {
+  function calculateZones() {
+    const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
+    setZonesResult(derived); setResult(null);
+    recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
+    recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
+    if (derived.executionReady) {
+      recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
+      recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
+      recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
+    } else {
+      recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
+    }
+  }
+  function clearSingleResult<T>(setter: (value: T) => void, value: T) {
+    setter(value); setResult(null); setZonesResult(null);
+  }
+  function recordTimerStatus(event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     recordAudit("المؤقت", describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
+  }
+  function recordZoneTimerStatus(zone: "الجذور" | "الأطوال", event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
+    recordAudit(`مؤقت ${zone}`, describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
   }
 
   return <section className="employee-input-view" dir="rtl">
-    <header className="employee-input-intro">
-      <span className="eyebrow">ELGON · MODA&STYLING</span>
-      <h2>إدخال الموظفة</h2>
-      <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p>
-    </header>
-    <EmployeeInputFields
-      hairHistory={hairHistory}
-      onHairHistory={(value) => clearResult(setHairHistory, value)}
+    <header className="employee-input-intro"><span className="eyebrow">ELGON · MODA&STYLING</span><h2>إدخال الموظفة</h2>
+      <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
+    <EmployeeInputFields mode={mode} onMode={changeMode}
+      hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} porosity={porosity} weight={weight}
-      onCurrentShade={(value) => clearResult(setCurrentShade, value)}
-      onTargetLevel={(value) => clearResult(setTargetLevel, value)}
-      onTargetReflection={(value) => clearResult(setTargetReflection, value)}
-      onGreyPercentage={(value) => clearResult(setGreyPercentage, value)}
-      onPorosity={(value) => clearResult(setPorosity, value)}
-      onWeight={(value) => clearResult(setWeight, value)}
-    />
-    <button type="button" className="primary-button employee-calculate" onClick={calculate}>عرض النتيجة</button>
-    <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
-    {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
-    {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`}</p>}
-    {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
-      <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص عند الحد الأدنى لوقت المعالجة؛ اعتمدي تقييم اللون المهني ضمن المدى المعروض.</p></div>
-      <ProcessingTimer
-        durationMinutes={result.processingTimeMin}
-        checkAfterMinutes={result.processingTimeMin}
-        checkMessage="عند الحد الأدنى لوقت المعالجة"
-        startLabel="داي انحط"
-        autoResumeAfterCheck
-        onStatusChange={recordTimerStatus}
-      />
-    </section>}
-    <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
-      <div className="salon-trial-audit-heading">
-        <h3>سجل تجربة الصالون</h3>
-        <span>جلسة محلية مؤقتة</span>
+      onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
+      onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
+      onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
+      roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); }}
+      onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
+    <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
+
+    {mode === "SINGLE" && <>
+      <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
+      {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
+        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص عند الحد الأدنى لوقت المعالجة؛ اعتمدي تقييم اللون المهني ضمن المدى المعروض.</p></div>
+        <ProcessingTimer durationMinutes={result.processingTimeMin} checkAfterMinutes={result.processingTimeMin}
+          checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} />
+      </section>}
+    </>}
+
+    {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
+      {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
+        <h3>الشغل كله واقف</h3>
+        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {block.status} — {block.explanation.join(" ")}</p>)}
+      </section>}
+
+      {zonesResult.executionReady && <>
+      <div className="employee-zone-results">
+        <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
+          <EmployeeFormulaResult result={zonesResult.roots} />
+          <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة</p>
+        </section>
+        <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
+          <EmployeeFormulaResult result={zonesResult.lengths} />
+          <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة</p>
+        </section>
       </div>
+      <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
+        <p>مجموع وزن الأكسجين: {zonesResult.totalOxidantGrams} غرام</p><strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
+      </section>
+      <section className="employee-zone-application-plan" aria-label="خطة التطبيق"><h3>خطة التطبيق</h3><p>{zonesResult.applicationInstruction}</p>
+        <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
+      <div className="employee-zone-timers">
+        <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
+          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots.processingTimeMin}
+            checkAfterMinutes={zonesResult.roots.processingTimeMin} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
+            autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
+        </section>
+        <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
+          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths.processingTimeMin}
+            checkAfterMinutes={zonesResult.lengths.processingTimeMin} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
+            autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
+        </section>
+      </div>
+      </>}
+    </section>}
+
+    <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
+      <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
       <p>يسجل المدخلات والاشتقاق والغرامات وحالات المؤقت داخل هذه الجلسة فقط؛ لا يُرسل إلى الخادم ولا يُحفظ بعد إغلاق الصفحة.</p>
-      {auditEntries.length === 0
-        ? <p className="employee-result-empty">ستظهر خطوات التجربة هنا بعد عرض النتيجة وتشغيل المؤقت.</p>
-        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}>
-          <time dateTime={entry.at}>{entry.at}</time>
-          <strong>{entry.event}</strong>
-          <span>{entry.detail}</span>
-        </li>)}</ol>}
+      {auditEntries.length === 0 ? <p className="employee-result-empty">ستظهر خطوات التجربة هنا بعد عرض النتيجة وتشغيل المؤقت.</p>
+        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{entry.detail}</span></li>)}</ol>}
     </section>
   </section>;
 }

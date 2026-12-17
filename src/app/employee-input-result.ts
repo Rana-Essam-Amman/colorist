@@ -114,3 +114,46 @@ export function presentEmployeeInputResult(
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
 }
+
+
+export interface EmployeeInputZoneBlock {
+  zone: "الجذور" | "الأطوال";
+  status: EmployeeInputStatus;
+  explanation: string[];
+}
+
+export type EmployeeInputExecutableResult = Omit<
+  EmployeeInputResult,
+  "formula" | "mixingRatio" | "oxidantGrams" | "oxidantVolume" | "processingTimeMin" | "processingTimeMax"
+> & {
+  formula: Array<ChemicalBrainComponent & { grams: number }>;
+  mixingRatio: "1:1";
+  oxidantGrams: number;
+  oxidantVolume: 10 | 20 | 30;
+  processingTimeMin: number;
+  processingTimeMax: number;
+};
+
+export type EmployeeInputZonesResult =
+  | {
+      executionReady: true;
+      roots: EmployeeInputExecutableResult;
+      lengths: EmployeeInputExecutableResult;
+      blockedZones: [];
+      totalDyeGrams: number;
+      totalOxidantGrams: number;
+      startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER";
+      staggerMinutes: number;
+      applicationInstruction: string;
+    }
+  | {
+      executionReady: false;
+      roots: null;
+      lengths: null;
+      blockedZones: EmployeeInputZoneBlock[];
+      totalDyeGrams: null;
+      totalOxidantGrams: null;
+      startOrder: null;
+      staggerMinutes: null;
+      applicationInstruction: null;
+    };
