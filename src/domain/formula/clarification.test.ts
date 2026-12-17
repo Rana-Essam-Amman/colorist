@@ -71,7 +71,7 @@ describe("Moda calculation preview", () => {
   it("example 1: 60% grey gives 30g fashion + 30g 6/00 + 60g Oxi-Cream 20 Vol + 35 minutes", () => {
     const result = calculateFormula({ ...base, greyPercent: 60 });
     expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
-    expect(result.provenance).toBe("INFERRED_PENDING_ELGON");
+    expect(result.provenance).toBe("INFERRED_ELGON_UNVERIFIED");
     expect(result.colorParts).toEqual([
       { shade: "6/3", grams: 30, role: "FASHION" },
       { shade: "6/00", grams: 30, role: "NATURAL" },
@@ -116,7 +116,7 @@ describe("Moda calculation preview", () => {
   it("keeps all preview outputs locked and labelled", () => {
     const result = calculateFormula(base);
     expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
-    expect(result.provenance).toBe("INFERRED_PENDING_ELGON");
+    expect(result.provenance).toBe("INFERRED_ELGON_UNVERIFIED");
     expect(result.warnings).toContain("Not Elgon official, requires licensed professional + patch test 48h + strand test.");
     expect(result.approved_for_formula_execution).toBe(false);
     expect(result.canExport).toBe(false);

@@ -42,7 +42,7 @@ describe("toner and rinse adopted working-rule preview", () => {
     expect(result.modaShade).toBe("UNKNOWN_ELGON_MAPPING");
     expect(result.processingTimeMinutes).toEqual([10, 20]);
     expect(result.checkEveryMinutes).toBe(5);
-    expect(result.fillerDecision).toBe("UNKNOWN_PENDING_ELGON_PROTOCOL");
+    expect(result.fillerDecision).toBe("UNKNOWN_ELGON_PROTOCOL");
     expect(result.secondLighteningSession).toBe("UNKNOWN_PENDING_LIFTING_ASSESSMENT");
   });
 

@@ -179,7 +179,7 @@ export type RouteResult = {
 
 export type FormulaResult = {
   status: "DRAFT_EDUCATIONAL_PREVIEW" | "BLOCKED";
-  provenance: "INFERRED_PENDING_ELGON";
+  provenance: "INFERRED_ELGON_UNVERIFIED";
   lineId: LineId;
   approved_for_formula_execution: false;
   executionAllowed: false;
@@ -215,7 +215,7 @@ export type BleachPreviewInput = {
 };
 export type BleachPreviewResult = {
   status: "DRAFT_EDUCATIONAL_PREVIEW" | "NOT_IN_SALON" | "INVALID_COMBINATION" | "BLOCKED";
-  provenance: "INFERRED_PENDING_ELGON";
+  provenance: "INFERRED_ELGON_UNVERIFIED";
   lineId: LineId;
   bleachId: BleachId;
   powderGrams: number;
@@ -385,7 +385,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
 
   if (route.route === "BLOCKED") {
     return {
-      status: "BLOCKED", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+      status: "BLOCKED", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
@@ -400,7 +400,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     warnings.push("Remover-first route: direct Moda formula withheld pending reassessment; no unlisted remover product is selected.");
     const timeSpec = buildModaTimeSpec(input, 10);
     return {
-      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { product: "OXI_CREAM", vol: 10, lengthsVol: 10, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: timeSpec.nominalMinutes,
@@ -414,7 +414,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   if (route.route === "BLEACH_CHECK") {
     warnings.push("AWR-104 [line_id=MODA]: lift request is outside the direct Moda colour route; choose a listed powder for a separate preview.");
     return {
-      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+      status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
       colorParts: [], developer: { product: "OXI_CREAM", vol: 20, lengthsVol: 20, grams: 0 },
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
@@ -542,7 +542,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const colorTotal = colorParts.reduce((sum, part) => sum + part.grams, 0);
   if (colorTotal !== total) warnings.push(`AWR-100/102/103 [line_id=MODA]: colour mass reconciliation needed (${colorTotal}g of ${total}g).`);
   return {
-    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
     approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
     colorParts, developer: { product: "OXI_CREAM", vol, lengthsVol, grams: developerGrams },
     totalColorGrams: total, totalMixGrams: total + developerGrams,
@@ -557,7 +557,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
 export function calculateBleachPreview(input: BleachPreviewInput): BleachPreviewResult {
   const warnings = [PREVIEW_WARNING];
   const invalid = (message: string, status: BleachPreviewResult["status"] = "INVALID_COMBINATION"): BleachPreviewResult => ({
-    status, provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+    status, provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
     bleachId: input.bleachId, powderGrams: input.powderGrams,
     developer: { product: "OXI_CREAM", vol: input.developerVol, grams: 0 }, ratio: "1:2",
     timeSpec: { nominalMinutes: 10, minMinutes: 10, maxMinutes: 50, phases: [{ label: "Mandatory check interval", minutes: 10 }] },
@@ -606,7 +606,7 @@ export function calculateBleachPreview(input: BleachPreviewInput): BleachPreview
   if (input.bleachId === "BLEACH_PURPLE_ANTI_YELLOW") warnings.push("AWR-106: anti-yellow powder is for blonde work, not deep lift from black.");
   if (input.bleachId === "BLEACH_GREEN_CLAY") warnings.push("AWR-106: Freehand Clay is for freehand balayage without foil; no full-head application.");
   return {
-    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_PENDING_ELGON", lineId: "MODA",
+    status: "DRAFT_EDUCATIONAL_PREVIEW", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
     bleachId: input.bleachId, powderGrams: input.powderGrams,
     developer: { product: "OXI_CREAM", vol: input.developerVol, grams: developerGrams },
     ratio: "1:2", timeSpec, checksEveryMinutes: 10, maximumMinutes: 50,
