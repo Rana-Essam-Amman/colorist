@@ -46,37 +46,37 @@ export default function EmployeeInputFields({
   }
   function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void) {
     const id = title === "الجذور" ? "roots" : "lengths";
-    return <fieldset className="employee-input-region-card" aria-label={\`مدخلات \${title}\`}>
-      <legend>تشخيص \${title}</legend>
-      <label className="employee-input-field">تاريخ الشعر - \${title}
-        <select aria-label={\`تاريخ الشعر - \${title}\`} value={values.hairHistory} onChange={(event) => update({ ...values, hairHistory: event.target.value as HairHistory })} required>
+    return <fieldset className="employee-input-region-card" aria-label={`مدخلات ${title}`}>
+      <legend>تشخيص ${title}</legend>
+      <label className="employee-input-field">تاريخ الشعر - ${title}
+        <select aria-label={`تاريخ الشعر - ${title}`} value={values.hairHistory} onChange={(event) => update({ ...values, hairHistory: event.target.value as HairHistory })} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
       </label>
-      <label className="employee-input-field">لون الشعر الحالي - \${title}
-        <select aria-label={\`لون الشعر الحالي - \${title}\`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
+      <label className="employee-input-field">لون الشعر الحالي - ${title}
+        <select aria-label={`لون الشعر الحالي - ${title}`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
       <div className="employee-input-field employee-grey-field">
-        <label htmlFor={\`employee-grey-\${id}\`}>نسبة الشيب - \${title}</label>
-        <output htmlFor={\`employee-grey-\${id}\`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : \`نسبة الشيب: \${values.greyPercentage}%\`}</output>
+        <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - ${title}</label>
+        <output htmlFor={`employee-grey-${id}`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${values.greyPercentage}%`}</output>
         {values.greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
-        <input id={\`employee-grey-\${id}\`} type="range" min="0" max="100" step="1" value={values.greyPercentage ?? 0}
-          aria-label={\`نسبة الشيب - \${title}\`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
+        <input id={`employee-grey-${id}`} type="range" min="0" max="100" step="1" value={values.greyPercentage ?? 0}
+          aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
           onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
       </div>
-      <fieldset className="employee-input-field employee-porosity"><legend>المسامية - \${title}</legend>
+      <fieldset className="employee-input-field employee-porosity"><legend>المسامية - ${title}</legend>
         <div className="employee-porosity-options">
           {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
-            <button type="button" key={option.value} aria-label={\`المسامية - \${title}: \${option.label}\`}
+            <button type="button" key={option.value} aria-label={`المسامية - ${title}: ${option.label}`}
               aria-pressed={values.porosity === option.value} className={values.porosity === option.value ? "selected" : ""}
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
-      <label className="employee-input-field employee-weight-field">وزن صبغة \${title} (غ)
-        <input aria-label={\`وزن صبغة \${title} (غ)\`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
+      <label className="employee-input-field employee-weight-field">وزن صبغة ${title} (غ)
+        <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
       </label>
     </fieldset>;
@@ -115,7 +115,7 @@ export default function EmployeeInputFields({
       </div></fieldset>
       <div className="employee-input-field employee-grey-field">
         <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
-        <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "نسبة الشيب: غير محددة" : \`نسبة الشيب: \${greyPercentage}%\`}</output>
+        <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output>
         {greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
         <input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0}
           aria-label="نسبة الشيب من صفر إلى مئة بالمئة" onChange={(event) => onGreyPercentage(Number(event.target.value))}
