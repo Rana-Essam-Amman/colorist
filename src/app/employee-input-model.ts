@@ -218,12 +218,12 @@ function deriveEmployeeZone(
   targetReflection: string,
 ): EmployeeInputResult {
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
-    return blockedZoneResult(\`وزن صبغة \${zoneName} يجب أن يكون أكبر من صفر.\`);
+    return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
   if (!values.hairHistory || !values.currentShadeCode || values.greyPercentage === null ||
       !Number.isFinite(values.greyPercentage) || values.porosity === "UNKNOWN" ||
       !targetLevel || !targetReflection) {
-    return blockedZoneResult(\`أكملي تشخيص \${zoneName} والهدف المشترك قبل الاشتقاق.\`);
+    return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
   const result = deriveEmployeeInput({
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
@@ -233,12 +233,12 @@ function deriveEmployeeZone(
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
   if (result.formula.some((component) => component.grams === null) ||
       Math.abs(componentTotal - values.weight) > 0.000001) {
-    return blockedZoneResult(\`مجموع مكونات خلطة \${zoneName} لا يساوي وزن الصبغة المدخل؛ أوقفي الاشتقاق.\`);
+    return blockedZoneResult(`مجموع مكونات خلطة ${zoneName} لا يساوي وزن الصبغة المدخل؛ أوقفي الاشتقاق.`);
   }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.oxidantVolume === null || result.processingTimeMin === null ||
       result.processingTimeMax === null) {
-    return blockedZoneResult(\`لا تتوفر بيانات تنفيذ مكتملة لخلطة \${zoneName}؛ أوقفي العمل.\`);
+    return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
   return result;
 }
@@ -267,8 +267,8 @@ export function deriveEmployeeInputZones(
   const applicationInstruction = startOrder === "TOGETHER"
     ? "حطي الجذور والأطوال مع بعض."
     : startOrder === "ROOTS_FIRST"
-      ? \`بلشي بالجذور، وبعد \${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.\`
-      : \`بلشي بالأطوال، وبعد \${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.\`;
+      ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
+      : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
   return {
     roots: rootsResult, lengths: lengthsResult, executionReady: true,
     totalDyeGrams: (roots.weight as number) + (lengths.weight as number),
