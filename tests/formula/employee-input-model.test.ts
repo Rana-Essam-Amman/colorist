@@ -691,7 +691,7 @@ describe("employee roots and lengths mode", () => {
   });
 });
 
-describe("temporary stubborn-grey employee working rule pending Elgon confirmation", () => {
+describe("adopted internal stubborn-grey employee rule based on cross-brand consensus", () => {
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
     targetReflection: "/85", porosity: "NORMAL" as const, stubbornGrey: true };
 
