@@ -1,6 +1,8 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon blonde family — descriptive education only
 
-**Status:** \`ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION\`  
+**Status:** \`ADOPTED_INTERNAL_RULE — adopted internal decision\`  
 **Scope:** Owner-supplied descriptions and source observations for Elgon Moda&Styling blonde families. This record is educational and descriptive only; it is not an approved Elgon technical protocol.  
 **Execution:** Non-executable. \`approved_for_formula_execution = false\`.
 
@@ -68,7 +70,7 @@ These phrases must not be converted into a formula, guaranteed result, product r
 
 ## Mandatory non-execution boundaries
 
-- Every observation in this document remains \`ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION\`.
+- Every observation in this document remains \`ADOPTED_INTERNAL_RULE — adopted internal decision\`.
 - The supplied Instagram link is documentation only and was not opened.
 - Preserve all shade-code strings exactly. In particular, \`12/00\` and \`12/0\` are distinct strings; do not merge them.
 - Do not infer that the high-lift source row applies to every listed shade code or to every starting base.
