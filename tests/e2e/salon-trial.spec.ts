@@ -238,7 +238,10 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
   await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
-  await expect(page.getByText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.")).toBeVisible();
+  const applicationPlan = page.getByRole("region", { name: "خطة التطبيق" });
+  await expect(applicationPlan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+  const salonAudit = page.getByRole("region", { name: "سجل تجربة الصالون" });
+  await expect(salonAudit).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
 
   await page.getByRole("button",{name:"انحطت صبغة الجذور"}).click();
   await expect(roots.getByTestId("processing-time")).toHaveText("35:00");
