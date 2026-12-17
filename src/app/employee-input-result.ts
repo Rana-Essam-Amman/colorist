@@ -122,15 +122,38 @@ export interface EmployeeInputZoneBlock {
   explanation: string[];
 }
 
-export interface EmployeeInputZonesResult {
-  // Null in every blocked aggregate: no per-zone executable result is exposed.
-  roots: EmployeeInputResult | null;
-  lengths: EmployeeInputResult | null;
-  blockedZones: EmployeeInputZoneBlock[];
-  executionReady: boolean;
-  totalDyeGrams: number | null;
-  totalOxidantGrams: number | null;
-  startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER" | null;
-  staggerMinutes: number | null;
-  applicationInstruction: string | null;
-}
+export type EmployeeInputExecutableResult = Omit<
+  EmployeeInputResult,
+  "formula" | "mixingRatio" | "oxidantGrams" | "oxidantVolume" | "processingTimeMin" | "processingTimeMax"
+> & {
+  formula: Array<ChemicalBrainComponent & { grams: number }>;
+  mixingRatio: "1:1";
+  oxidantGrams: number;
+  oxidantVolume: 10 | 20 | 30;
+  processingTimeMin: number;
+  processingTimeMax: number;
+};
+
+export type EmployeeInputZonesResult =
+  | {
+      executionReady: true;
+      roots: EmployeeInputExecutableResult;
+      lengths: EmployeeInputExecutableResult;
+      blockedZones: [];
+      totalDyeGrams: number;
+      totalOxidantGrams: number;
+      startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER";
+      staggerMinutes: number;
+      applicationInstruction: string;
+    }
+  | {
+      executionReady: false;
+      roots: null;
+      lengths: null;
+      blockedZones: EmployeeInputZoneBlock[];
+      totalDyeGrams: null;
+      totalOxidantGrams: null;
+      startOrder: null;
+      staggerMinutes: null;
+      applicationInstruction: null;
+    };
