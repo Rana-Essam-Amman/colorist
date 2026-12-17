@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
+import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
+import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptions } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
@@ -11,6 +13,16 @@ const base = {
   greyPercentage: 0,
   porosity: "NORMAL" as const,
 };
+
+function expectWeightConservation(
+  result: ReturnType<typeof deriveEmployeeInput>,
+  totalWeight: number,
+): void {
+  const components = result.formula ?? [];
+  expect(components.length).toBeGreaterThan(0);
+  expect(components.reduce((sum, part) => sum + part.fraction.numerator / part.fraction.denominator, 0)).toBeCloseTo(1, 8);
+  expect(components.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeCloseTo(totalWeight, 8);
+}
 
 describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
@@ -34,16 +46,126 @@ describe("employee input presentation adapter", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("blocks rather than showing natural codes for a requested brown-red reflection", () => {
-    const result = deriveEmployeeInput({ ...base, targetReflection: "/85" }, 60);
-    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(result.formula).toBeNull();
+  it("passes the selected reflection to the engine and derives the fractional reflective pair", () => {
+    const result = deriveEmployeeInput({
+      ...base,
+      currentShadeCode: "7/3",
+      targetReflection: "/85",
+      greyPercentage: 30,
+    }, 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["6/85", { numerator: 1, denominator: 2 }, 30],
+      ["7/85", { numerator: 1, denominator: 2 }, 30],
+    ]);
+    expectWeightConservation(result, 60);
+    expect(result.approvedForFormulaExecution).toBe(false);
   });
 
   it("uses the existing /00 result for grey only when /00 is selected", () => {
     const result = deriveEmployeeInput({ ...base, greyPercentage: 30, targetReflection: "/00" }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
+  });
+
+  it.each([
+    {
+      greyPercentage: 40,
+      expected: [["6/85", 1, 2], ["7/85", 1, 2]],
+    },
+    {
+      greyPercentage: 41,
+      expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]],
+    },
+    {
+      greyPercentage: 70,
+      expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]],
+    },
+    {
+      greyPercentage: 71,
+      expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]],
+    },
+  ])("applies the adopted grey boundaries at $greyPercentage%", ({ greyPercentage, expected }) => {
+    const result = deriveEmployeeInput({
+      ...base,
+      currentShadeCode: "7/3",
+      targetReflection: "/85",
+      greyPercentage,
+    }, 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => [
+      part.code,
+      part.fraction.numerator,
+      part.fraction.denominator,
+    ])).toEqual(expected);
+    expectWeightConservation(result, 60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps the natural target path unchanged when no reflection is selected", () => {
+    const result = deriveEmployeeInput({ ...base, greyPercentage: 30 }, 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("passes reflection 81 from the model instead of hardcoding reflection 85", () => {
+    const result = deriveEmployeeInput({
+      ...base,
+      targetReflection: "/81",
+      greyPercentage: 30,
+    }, 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => part.code)).toEqual(["6/81", "7/81"]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("accepts same-level natural components as neutral beside the selected reflection", () => {
+    const engineResult = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5/85",
+      greyPercentage: 41,
+      porosity: "NORMAL",
+    });
+    const result = presentEmployeeInputResult(engineResult, "/85", 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => part.code)).toContain("6");
+    expect(result.formula?.map((part) => part.code)).toContain("7");
+  });
+
+  it("accepts /00 intense-natural components as neutral beside the selected reflection", () => {
+    const engineResult = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5/85",
+      greyPercentage: 71,
+      porosity: "NORMAL",
+    });
+    const result = presentEmployeeInputResult(engineResult, "/85", 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => part.code)).toEqual(["6/85", "6/00", "7/85", "7/00"]);
+  });
+
+  it("continues to block a different non-neutral reflection in the result layer", () => {
+    const engineResult = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5/81",
+      greyPercentage: 0,
+      porosity: "NORMAL",
+    });
+    const result = presentEmployeeInputResult(engineResult, "/85", 60);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+  });
+
+  it("blocks an undefined porosity/grey natural-stacking interaction without inventing a combination", () => {
+    const result = deriveEmployeeInput({
+      ...base,
+      targetReflection: "/55",
+      greyPercentage: 41,
+      porosity: "HIGH",
+    }, 60);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
   });
 
   it("blocks an unselected porosity instead of assuming normal", () => {

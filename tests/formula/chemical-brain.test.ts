@@ -50,11 +50,13 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     ]);
   });
 
-  it("blocks an exact fashion shade with grey when no approved /00 blending fraction exists", () => {
+  it("keeps an exact reflective target at full target share through 40% grey", () => {
     const result = deriveChemicalBrain({ ...base, greyPercentage: 30, targetColor: "6/81" });
-    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(result.formula).toBeNull();
-    expect(result.explanation.join(" ")).toContain("no approved blend ratio");
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
+      ["6/81", { numerator: 1, denominator: 1 }],
+    ]);
+    expect(result.trace.some((item) => item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE")).toBe(true);
   });
 
   it("returns NEEDS LIGHTENING FIRST when current hair is more than two levels lighter", () => {
@@ -167,6 +169,85 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(source).not.toContain("user-verified-instagram");
     expect(source).not.toContain("instagram.com");
     expect(source).not.toContain("USER-IG-MIX");
+  });
+
+  it.each([
+    {
+      greyPercentage: 40,
+      expected: [["6/85", 1, 2], ["7/85", 1, 2]],
+    },
+    {
+      greyPercentage: 41,
+      expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]],
+    },
+    {
+      greyPercentage: 70,
+      expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]],
+    },
+    {
+      greyPercentage: 71,
+      expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]],
+    },
+  ])("applies ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION at $greyPercentage% grey", ({ greyPercentage, expected }) => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5/85",
+      greyPercentage,
+      porosity: "NORMAL",
+    });
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((item) => [
+      item.code,
+      item.fraction.numerator,
+      item.fraction.denominator,
+    ])).toEqual(expected);
+    expect(result.formula?.reduce(
+      (sum, item) => sum + item.fraction.numerator / item.fraction.denominator,
+      0,
+    )).toBeCloseTo(1, 8);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.trace.some((item) =>
+      item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE" &&
+      item.detail.includes("ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION"),
+    )).toBe(true);
+  });
+
+  it("returns NOT IN CATALOG when a required ordinary natural shade is absent", () => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "12/1",
+      targetColor: "12/1",
+      greyPercentage: 41,
+      porosity: "NORMAL",
+    });
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "LEVEL_DISTANCE")).toBe(false);
+  });
+
+  it("checks required intensive-natural catalog codes before the level-distance gate", () => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "4.5/85",
+      greyPercentage: 71,
+      porosity: "NORMAL",
+    });
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "LEVEL_DISTANCE")).toBe(false);
+  });
+
+  it("blocks an undefined porosity and grey natural-stacking interaction", () => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "7/3",
+      targetColor: "6.5/55",
+      greyPercentage: 41,
+      porosity: "HIGH",
+    });
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "POROSITY_GREY_INTERACTION")).toBe(true);
   });
 
   it("keeps formula execution disabled and never emits fixed gram quantities", () => {
