@@ -9,7 +9,8 @@ const record = readFileSync(
 
 describe("Elgon red, reddish-brown and burgundy educational record", () => {
   it("keeps all observations pending and non-executable", () => {
-    expect(record).toContain("قاعدة داخلية معتمدة — مصدر القرار: توافق مهني متعدد العلامات التجارية.");
+    expect(record).toContain("Decision status: ADOPTED_INTERNAL_RULE.");
+    expect(record).toContain("Decision source: CROSS_BRAND_CONSENSUS.");
     expect(record).toContain("approved_for_formula_execution = false");
     expect(record).toContain("UNKNOWN / BLOCKED");
   });
