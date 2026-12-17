@@ -199,7 +199,7 @@ If any required skill or evidence is unavailable, stop that formula path and ret
 - Root Melt concept explanation after lightening, when the user asks for educational context: skill 37 — `root-melt-education`.
 - Skill 37 is an educational-only overlay above the chemical decision system. It is not a formula skill and must not feed any value into formula math, developer logic, formula traces, work orders, export, or print.
 - If the user asks to perform, calculate, or authorize a Root Melt, do not use skill 37 as a chemical approval path. Route through the full chemical safety/diagnosis/source-verification/formula/lab dependency chain; missing Elgon evidence returns UNKNOWN / BLOCKED.
-- Skill 37's working values remain adopted internal decision and execution-prohibited. Do not infer Chroma/developer compatibility.
+- Skill 37's working values remain adopted internal decisions and execution-prohibited. Do not infer Chroma/developer compatibility.
 
 ### 5.5 Reel education routing — explanation only
 
@@ -304,7 +304,7 @@ The router must fail closed for the selected risky action and fail open for unre
 - never treat a successful route as successful execution.
 
 For missing chemical data, the formula UI must remain disabled and show exactly:
-"غير متوفرة - بانتظار بيانات Elgon الرسمية"
+"غير متوفرة — يلزم الرجوع إلى بيانات Elgon الرسمية عند توفرها"
 
 For a confirmed safety block, use exactly:
 "هاي التركيبة خطرة - BLOCKED"
