@@ -22,7 +22,7 @@ export interface EmployeeInputResult {
   oxidantVolume: 10 | 20 | 30 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
-  processingCheckpointMinutes?: number | null;
+  processingCheckpointMinutes: number | null;
   stubbornGrey?: boolean;
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
@@ -39,6 +39,7 @@ function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeIn
     oxidantVolume: null,
     processingTimeMin: null,
     processingTimeMax: null,
+    processingCheckpointMinutes: null,
     explanation,
     approvedForFormulaExecution: false,
   };
@@ -113,6 +114,7 @@ export function presentEmployeeInputResult(
     oxidantVolume: null,
     processingTimeMin: null,
     processingTimeMax: null,
+    processingCheckpointMinutes: null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
