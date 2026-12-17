@@ -55,13 +55,13 @@ export default function EmployeeInputView() {
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
-      \`تاريخ الشعر: \${hairHistory}\`, \`الشعر الحالي: \${currentShade}\`, \`الهدف: \${targetLevel}\`,
-      \`انعكاس الكتالوج المختار: \${targetReflection}\`, \`الشيب: \${greyPercentage}%\`, \`المسامية: \${porosity}\`,
-      \`الوزن المدخل: \${parsedWeight === null ? "غير محدد" : \`\${parsedWeight} غ\`}\`,
+      `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
+      `انعكاس الكتالوج المختار: ${targetReflection}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`,
+      `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
     const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
-    recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => \`\${part.code}: \${part.grams === null ? "لم يُحوّل" : \`\${part.grams} غ\`}\`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
+    recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
@@ -70,9 +70,9 @@ export default function EmployeeInputView() {
   function calculateZones() {
     const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
-    recordAudit("مدخلات الجذور", \`الحالي: \${roots.currentShade} · التاريخ: \${roots.hairHistory} · الشيب: \${roots.greyPercentage ?? "غير محدد"} · المسامية: \${roots.porosity} · الوزن: \${roots.weight || "غير محدد"} غ\`);
+    recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
     recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
-    recordAudit("مدخلات الأطوال", \`الحالي: \${lengths.currentShade} · التاريخ: \${lengths.hairHistory} · الشيب: \${lengths.greyPercentage ?? "غير محدد"} · المسامية: \${lengths.porosity} · الوزن: \${lengths.weight || "غير محدد"} غ\`);
+    recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
     recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
     if (derived.executionReady) recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
     else recordAudit("حجب التنفيذ", "أي منطقة محجوبة توقف العمل كاملاً؛ لا خلطة أو أكسجين أو وقت أو مؤقت.");
@@ -84,7 +84,7 @@ export default function EmployeeInputView() {
     recordAudit("المؤقت", describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
   }
   function recordZoneTimerStatus(zone: "الجذور" | "الأطوال", event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
-    recordAudit(\`مؤقت \${zone}\`, describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
+    recordAudit(`مؤقت ${zone}`, describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
   }
 
   return <section className="employee-input-view" dir="rtl">
@@ -103,8 +103,8 @@ export default function EmployeeInputView() {
 
     {mode === "SINGLE" && <>
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
-      {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : \`، \${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام\`}</p>}
-      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? \`\${result.processingTimeMin} دقيقة\` : \`\${result.processingTimeMin}-\${result.processingTimeMax} دقيقة\`}</p>}
+      {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
         <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص عند الحد الأدنى لوقت المعالجة؛ اعتمدي تقييم اللون المهني ضمن المدى المعروض.</p></div>
         <ProcessingTimer durationMinutes={result.processingTimeMin} checkAfterMinutes={result.processingTimeMin}
@@ -155,7 +155,7 @@ export default function EmployeeInputView() {
       <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
       <p>يسجل المدخلات والاشتقاق والغرامات وحالات المؤقت داخل هذه الجلسة فقط؛ لا يُرسل إلى الخادم ولا يُحفظ بعد إغلاق الصفحة.</p>
       {auditEntries.length === 0 ? <p className="employee-result-empty">ستظهر خطوات التجربة هنا بعد عرض النتيجة وتشغيل المؤقت.</p>
-        : <ol>{auditEntries.map((entry, index) => <li key={\`\${entry.at}-\${index}\`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{entry.detail}</span></li>)}</ol>}
+        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{entry.detail}</span></li>)}</ol>}
     </section>
   </section>;
 }
