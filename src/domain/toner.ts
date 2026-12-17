@@ -15,7 +15,7 @@ export interface TonerInput {
 }
 
 export interface TonerPreview {
-  status: "BLOCKED" | "ASSESSMENT_REQUIRED" | "DRAFT_ADOPTED_WORKING_RULE";
+  status: "BLOCKED" | "ASSESSMENT_REQUIRED" | "DRAFT_ADOPTED_INTERNAL_RULE";
   directToningAllowed: boolean;
   modaShade: "UNKNOWN_PENDING_ELGON_MAPPING";
   modaGrams: 30 | 60;
@@ -30,7 +30,8 @@ export interface TonerPreview {
   fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL";
   secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT";
   warnings: string[];
-  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
+  sourceBasis: "CROSS_BRAND_CONSENSUS";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
@@ -61,7 +62,7 @@ export function tonerDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): TonerInp
 }
 
 export const ADOPTED_TONER_RULE =
-  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard" as const;
+  "ADOPTED_INTERNAL_RULE" as const;
 
 function standardBowlGrams(length: Length | null | undefined, density: Density | null | undefined): 30 | 60 {
   return length === "long" && density === "dense" ? 60 : 30;
@@ -86,6 +87,7 @@ export function previewToner(input: TonerInput): TonerPreview {
     fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL" as const,
     secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT" as const,
     adoptedWorkingRule: ADOPTED_TONER_RULE,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false as const,
     canExport: false as const,
     canPrint: false as const
@@ -117,7 +119,7 @@ export function previewToner(input: TonerInput): TonerPreview {
 
   return {
     ...common,
-    status: "DRAFT_ADOPTED_WORKING_RULE",
+    status: "DRAFT_ADOPTED_INTERNAL_RULE",
     directToningAllowed: true,
     warnings: [
       ADOPTED_TONER_RULE,
