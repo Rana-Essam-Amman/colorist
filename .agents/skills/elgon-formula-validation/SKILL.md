@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: INTERNAL_ENGINEERING_DECISION. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: elgon-formula-validation
 description: Keep official customer execution disabled behind eight mandatory gates while allowing separate, clearly labelled experimental-only calculations from supported rules.
@@ -31,7 +33,7 @@ The eight gates prevent **official execution on a customer**; they do not preven
 - Calculate only fields directly supported by the 15 recorded rules and the supplied inputs.
 - Return `UNKNOWN` for each unsupported component; do not null out otherwise supported components.
 - Never describe an experimental result as validated, approved, safe for customer use, or ready to apply.
-- Mandatory warning: `EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon - ممنوع التنفيذ على زبونة مباشرة`.
+- Mandatory warning: `EXPERIMENTAL - للاختبار على خصلة فقط - معتمد كقرار داخلي - ممنوع التنفيذ على زبونة مباشرة`.
 
 ## Official blocking rule
 
