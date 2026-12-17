@@ -24,6 +24,8 @@
       "kind": "source_conflict",
       "conflictId": "CNF-MODA-COUNT-001",
       "disposition": "bounded_unknown",
+      "decisionStatus": "ADOPTED_INTERNAL_RULE",
+      "sourceBasis": "CROSS_BRAND_CONSENSUS",
       "ownerRole": "manufacturer-evidence-review",
       "affectedClaimIds": [
         "CLM-MODA-101-NUANCES",
@@ -49,14 +51,14 @@
         "CLM-MODA-INTENSIFIER-RANGE-7-4",
         "CLM-MODA-INTENSIFIER-DEPTH-5"
       ],
-      "blockingEffect": "The owner-adopted depth-5 precedence is recorded as an ADOPTED_WORKING_RULE (12 g at depth 5, otherwise 8 g for depths 4–7, 4 g for depths 8–10). The source chart's overlapping printed range remains unresolved as a manufacturer statement; do not describe the precedence as an Elgon quote or permit formula execution.",
+      "blockingEffect": "The owner-adopted depth-5 precedence is recorded as an ADOPTED_INTERNAL_RULE (12 g at depth 5, otherwise 8 g for depths 4–7, 4 g for depths 8–10). The source chart's overlapping printed range remains unresolved as a manufacturer statement; do not describe the precedence as an Elgon quote or permit formula execution.",
       "requiredEvidence": [
         "A controlled Elgon technical chart or written clarification explicitly resolving the overlapping depth range and confirming applicable conditions, if manufacturer-level resolution is required."
       ],
-      "reopenWhen": "A controlled manufacturer source resolves the overlapping depth range; the owner-adopted working rule remains separately labelled and must not be reclassified as a manufacturer quote.",
+      "reopenWhen": "A controlled manufacturer source resolves the overlapping depth range; the adopted internal decision remains separately labelled and must not be reclassified as a manufacturer quote.",
       "observedEvidence": [
-        "Owner-adopted closure record: INTENSIFY = ADOPTED_WORKING_RULE.",
-        "The 12 g depth-5 precedence is explicitly an owner-adopted interpretation, not a literal manufacturer precedence statement."
+        "Owner-adopted closure record: INTENSIFY = ADOPTED_INTERNAL_RULE.",
+        "The 12 g depth-5 precedence is explicitly an adopted internal interpretation, not a literal manufacturer precedence statement."
       ]
     },
     {
