@@ -2,7 +2,11 @@ import {
   deriveChemicalBrain,
   type HairPorosity,
 } from "../domain/formula/chemical-brain.js";
-import { catalogHasShade } from "./employee-input-catalog.js";
+import {
+  catalogHasOrdinaryEmployeeShade,
+  catalogHasShade,
+  targetReflectionOptionsForLevel,
+} from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputResult } from "./employee-input-result.js";
 
 export type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
@@ -28,18 +32,45 @@ export function deriveEmployeeInput(
     };
   }
   const targetNumber = Number(values.targetLevel);
-  if (!Number.isFinite(targetNumber) || targetNumber <= 1 || targetNumber >= 12 ||
-      Number.isInteger(targetNumber)) {
+  const isWholeLevel = Number.isInteger(targetNumber);
+  const isValidQuarterLevel = Number.isFinite(targetNumber) &&
+    Number.isInteger(targetNumber * 4) &&
+    !isWholeLevel &&
+    targetNumber > 1 && targetNumber < 10;
+  if (!Number.isFinite(targetNumber) ||
+      (isWholeLevel ? targetNumber < 1 || targetNumber > 10 : !isValidQuarterLevel)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
-      explanation: ["اختاري مستوى كسرياً صالحاً بين درجتين متجاورتين."],
+      explanation: ["اختاري مستوى صحيحاً من 1 إلى 10 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
       approvedForFormulaExecution: false,
     };
   }
 
-  const lowerLevel = Math.floor(targetNumber);
   const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
+  if (isWholeLevel) {
+    const targetCode = `${targetNumber}${suffix}`;
+    const selectedReflectionIsAvailable = targetReflectionOptionsForLevel(values.targetLevel)
+      .some((option) => option.value === values.targetReflection);
+    if (!selectedReflectionIsAvailable || !catalogHasOrdinaryEmployeeShade(targetCode)) {
+      return {
+        status: "NOT IN CATALOG", formula: null,
+        mixingRatio: null, oxidantGrams: null,
+        explanation: [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`],
+        approvedForFormulaExecution: false,
+      };
+    }
+
+    const result = deriveChemicalBrain({
+      currentHairColor: values.currentShadeCode,
+      targetColor: targetCode,
+      greyPercentage: values.greyPercentage,
+      porosity: values.porosity,
+    });
+    return presentEmployeeInputResult(result, suffix, totalWeight);
+  }
+
+  const lowerLevel = Math.floor(targetNumber);
   const expectedCodes = [`${lowerLevel}${suffix}`, `${lowerLevel + 1}${suffix}`];
   if (!expectedCodes.every(catalogHasShade)) {
     return {
