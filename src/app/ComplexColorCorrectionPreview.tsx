@@ -269,6 +269,5 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       </> : null}
     </section>
-    <small>approved_for_formula_execution = false · canExport = false · canPrint = false</small>
   </section>;
 }
