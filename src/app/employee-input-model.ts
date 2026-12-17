@@ -49,7 +49,7 @@ export function deriveEmployeeInput(
 
   const result = deriveChemicalBrain({
     currentHairColor: values.currentShadeCode,
-    targetColor: values.targetLevel,
+    targetColor: suffix ? `${values.targetLevel}${suffix}` : values.targetLevel,
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
