@@ -112,7 +112,7 @@ PPD: المرجع هو INCI على العبوة، مش البروشور. PPD-fre
 
 ## AWR-015 - ترقيم المهارات 1-3
 
-**Status:** ADOPTED_INTERNAL_RULE — skill mapping 1–3 retained; final list 1–36 not recovered.
+**Status:** ADOPTED_INTERNAL_RULE — final list 1–36 not recovered.
 **Decision source:** INTERNAL_ENGINEERING_DECISION.
 
 ترقيم المهارات التأسيسية المعتمد للعمل:
