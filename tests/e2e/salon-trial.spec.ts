@@ -77,6 +77,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
 
   await reflectionSelect.selectOption("/17");
   const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
   await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
