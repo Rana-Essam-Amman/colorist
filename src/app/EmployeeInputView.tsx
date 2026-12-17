@@ -109,9 +109,9 @@ export default function EmployeeInputView() {
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? " لأن الشيب عنيد" : ""}</p>}
-      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <section className="employee-timer-panel">
-        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة.</p></div>
-        <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? result.processingTimeMin} checkAfterMinutes={result.processingCheckpointMinutes ?? result.processingTimeMin}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
+        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p></div>
+        <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
           checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} />
       </section>}
     </>}
@@ -142,13 +142,13 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots.processingTimeMin}
-            checkAfterMinutes={zonesResult.roots.processingTimeMin} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
+          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots.processingCheckpointMinutes}
+            checkAfterMinutes={zonesResult.roots.processingCheckpointMinutes} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
             autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths.processingTimeMin}
-            checkAfterMinutes={zonesResult.lengths.processingTimeMin} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
+          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths.processingCheckpointMinutes}
+            checkAfterMinutes={zonesResult.lengths.processingCheckpointMinutes} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
             autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
