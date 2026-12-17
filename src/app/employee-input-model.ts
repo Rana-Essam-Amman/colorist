@@ -22,6 +22,7 @@ export function deriveEmployeeInput(
   if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
+      mixingRatio: null, oxidantGrams: null,
       explanation: ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."],
       approvedForFormulaExecution: false,
     };
@@ -42,6 +43,7 @@ export function deriveEmployeeInput(
   if (!expectedCodes.every(catalogHasShade)) {
     return {
       status: "NOT IN CATALOG", formula: null,
+      mixingRatio: null, oxidantGrams: null,
       explanation: [`أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: ${expectedCodes.join(" و")}.`],
       approvedForFormulaExecution: false,
     };
