@@ -114,3 +114,15 @@ export function presentEmployeeInputResult(
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
 }
+
+
+export interface EmployeeInputZonesResult {
+  roots: EmployeeInputResult;
+  lengths: EmployeeInputResult;
+  executionReady: boolean;
+  totalDyeGrams: number | null;
+  totalOxidantGrams: number | null;
+  startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER" | null;
+  staggerMinutes: number | null;
+  applicationInstruction: string | null;
+}

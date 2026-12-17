@@ -8,7 +8,7 @@ import {
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
 } from "./employee-input-catalog.js";
-import { presentEmployeeInputResult, type EmployeeInputResult } from "./employee-input-result.js";
+import { presentEmployeeInputResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
 export type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
 
@@ -192,4 +192,87 @@ export function deriveEmployeeInput(
     porosity: values.porosity,
   });
   return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
+}
+
+
+export interface EmployeeInputZoneValues {
+  hairHistory: EmployeeHairHistory;
+  currentShadeCode: string;
+  greyPercentage: number | null;
+  porosity: HairPorosity;
+  weight: number | null;
+}
+
+function blockedZoneResult(explanation: string): EmployeeInputResult {
+  return {
+    status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+    oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+    processingTimeMax: null, explanation: [explanation], approvedForFormulaExecution: false,
+  };
+}
+
+function deriveEmployeeZone(
+  zoneName: "الجذور" | "الأطوال",
+  values: EmployeeInputZoneValues,
+  targetLevel: string,
+  targetReflection: string,
+): EmployeeInputResult {
+  if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
+    return blockedZoneResult(\`وزن صبغة \${zoneName} يجب أن يكون أكبر من صفر.\`);
+  }
+  if (!values.hairHistory || !values.currentShadeCode || values.greyPercentage === null ||
+      !Number.isFinite(values.greyPercentage) || values.porosity === "UNKNOWN" ||
+      !targetLevel || !targetReflection) {
+    return blockedZoneResult(\`أكملي تشخيص \${zoneName} والهدف المشترك قبل الاشتقاق.\`);
+  }
+  const result = deriveEmployeeInput({
+    hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
+    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity,
+  }, values.weight);
+  if (!result.formula) return result;
+  const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
+  if (result.formula.some((component) => component.grams === null) ||
+      Math.abs(componentTotal - values.weight) > 0.000001) {
+    return blockedZoneResult(\`مجموع مكونات خلطة \${zoneName} لا يساوي وزن الصبغة المدخل؛ أوقفي الاشتقاق.\`);
+  }
+  if (result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+      result.oxidantVolume === null || result.processingTimeMin === null ||
+      result.processingTimeMax === null) {
+    return blockedZoneResult(\`لا تتوفر بيانات تنفيذ مكتملة لخلطة \${zoneName}؛ أوقفي العمل.\`);
+  }
+  return result;
+}
+
+/** Reuses the existing single-region derivation independently for roots and lengths. */
+export function deriveEmployeeInputZones(
+  target: { targetLevel: string; targetReflection: string },
+  roots: EmployeeInputZoneValues,
+  lengths: EmployeeInputZoneValues,
+): EmployeeInputZonesResult {
+  const rootsResult = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
+  const ready = rootsResult.formula !== null && lengthsResult.formula !== null;
+  if (!ready) {
+    return {
+      roots: rootsResult, lengths: lengthsResult, executionReady: false,
+      totalDyeGrams: null, totalOxidantGrams: null, startOrder: null,
+      staggerMinutes: null, applicationInstruction: null,
+    };
+  }
+  const rootsCheckpoint = rootsResult.processingTimeMin as number;
+  const lengthsCheckpoint = lengthsResult.processingTimeMin as number;
+  const staggerMinutes = Math.abs(rootsCheckpoint - lengthsCheckpoint);
+  const startOrder = rootsCheckpoint === lengthsCheckpoint ? "TOGETHER"
+    : rootsCheckpoint > lengthsCheckpoint ? "ROOTS_FIRST" : "LENGTHS_FIRST";
+  const applicationInstruction = startOrder === "TOGETHER"
+    ? "حطي الجذور والأطوال مع بعض."
+    : startOrder === "ROOTS_FIRST"
+      ? \`بلشي بالجذور، وبعد \${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.\`
+      : \`بلشي بالأطوال، وبعد \${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.\`;
+  return {
+    roots: rootsResult, lengths: lengthsResult, executionReady: true,
+    totalDyeGrams: (roots.weight as number) + (lengths.weight as number),
+    totalOxidantGrams: (rootsResult.oxidantGrams as number) + (lengthsResult.oxidantGrams as number),
+    startOrder, staggerMinutes, applicationInstruction,
+  };
 }
