@@ -364,5 +364,5 @@ Official references:
 - No catalog, technical chart, Gate, or formula-engine code changed.
 - No new gram amount was invented; the only gram amounts are the Elgon-published page-24 example.
 - No density value or ml-to-g conversion was invented.
-- The Double Zero equal-parts option is limited to approximately 50% grey and remains adopted internal decision.
+- The Double Zero equal-parts option is limited to approximately 50% grey and remains recorded as an adopted internal decision.
 - **approved_for_formula_execution = false** remains unchanged.
