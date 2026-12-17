@@ -39,11 +39,6 @@ const fractionalTargetLevelOptions = Array.from({ length: 11 }, (_, index) => in
   .filter((level) => naturalLevels.has(level) && naturalLevels.has(level + 1))
   .flatMap((level) => [0.25, 0.5, 0.75].map((part) => (level + part).toFixed(2).replace(/0$/, "")));
 
-export const targetLevelOptions = [
-  ...Array.from({ length: 10 }, (_, index) => String(index + 1)),
-  ...fractionalTargetLevelOptions,
-].sort((left, right) => Number(left) - Number(right));
-
 const reflectionMap = new Map<string, string>();
 for (const entry of shades) {
   const slash = entry.code.indexOf("/");
@@ -90,6 +85,14 @@ export function targetReflectionOptionsForLevel(targetLevel: string) {
     })
     .sort((left, right) => left.value.localeCompare(right.value, "en"));
 }
+
+export const wholeTargetLevelOptions = Array.from({ length: 10 }, (_, index) => String(index + 1))
+  .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+
+export const targetLevelOptions = [
+  ...wholeTargetLevelOptions,
+  ...fractionalTargetLevelOptions,
+].sort((left, right) => Number(left) - Number(right));
 
 export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
