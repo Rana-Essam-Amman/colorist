@@ -475,4 +475,102 @@ describe("employee input presentation adapter", () => {
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
   });
+
+  it.each([
+    {
+      name: "natural 7/3 to 6.5/85 with 30% grey",
+      values: { ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 30 },
+      volume: 20, min: 35, max: 40,
+    },
+    {
+      name: "natural 4/3 to 7/85",
+      values: { ...base, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      volume: 30, min: 40, max: 45,
+    },
+    {
+      name: "natural 5/3 to 7/85",
+      values: { ...base, currentShadeCode: "5/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      volume: 20, min: 35, max: 40,
+    },
+    {
+      name: "natural 6/3 to 6.5/85 with no grey",
+      values: { ...base, currentShadeCode: "6/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0 },
+      volume: 10, min: 20, max: 20,
+    },
+    {
+      name: "natural 6/3 to 7/85",
+      values: { ...base, currentShadeCode: "6/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      volume: 20, min: 35, max: 40,
+    },
+    {
+      name: "natural 7/3 to 7/85",
+      values: { ...base, currentShadeCode: "7/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      volume: 10, min: 20, max: 20,
+    },
+    {
+      name: "previously colored 8/3 to 7/85 with no grey",
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      volume: 10, min: 20, max: 20,
+    },
+    {
+      name: "previously colored 8/3 to 7/85 with 50% grey",
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 },
+      volume: 20, min: 35, max: 40,
+    },
+    {
+      name: "previously lightened 9/3 to 8/3",
+      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED" as const, currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 },
+      volume: 10, min: 20, max: 20,
+    },
+  ])("selects $volume Vol and $min-$max minutes for $name", ({ values, volume, min, max }) => {
+    const result = deriveEmployeeInput(values, 60);
+    expect(result.formula).not.toBeNull();
+    expect(result.oxidantVolume).toBe(volume);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.processingTimeMin).toBe(min);
+    expect(result.processingTimeMax).toBe(max);
+    const timer = createIdleProcessingTimer(min, min);
+    expect(timer.durationSeconds).toBe(min * 60);
+    expect(timer.checkAtElapsedSeconds).toBe(min * 60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("does not select oxidant or processing time for any blocked employee result", () => {
+    const lightening = deriveEmployeeInput({
+      ...base, hairHistory: "NATURAL", currentShadeCode: "3",
+      targetLevel: "6.25", targetReflection: "/85",
+    }, 60);
+    expect(lightening.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(lightening.oxidantVolume).toBeNull();
+    expect(lightening.processingTimeMin).toBeNull();
+    expect(lightening.processingTimeMax).toBeNull();
+
+    const repigmentation = deriveEmployeeInput({
+      ...base, hairHistory: "NATURAL", currentShadeCode: "9",
+      targetLevel: "6", targetReflection: "/85",
+    }, 60);
+    expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(repigmentation.oxidantVolume).toBeNull();
+    expect(repigmentation.processingTimeMin).toBeNull();
+    expect(repigmentation.processingTimeMax).toBeNull();
+
+    const notInCatalog = deriveEmployeeInput({
+      ...base, targetLevel: "6.5", targetReflection: "/82",
+    }, 60);
+    expect(notInCatalog.status).toBe("NOT IN CATALOG");
+    expect(notInCatalog.oxidantVolume).toBeNull();
+    expect(notInCatalog.processingTimeMin).toBeNull();
+    expect(notInCatalog.processingTimeMax).toBeNull();
+  });
+
+  it("never selects 40 Vol in the ordinary employee path", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "4/3", targetLevel: "7",
+      targetReflection: "/85", greyPercentage: 0,
+    }, 60);
+    expect(result.oxidantVolume).toBe(30);
+    expect(result.oxidantVolume).not.toBe(40);
+  });
+
 });

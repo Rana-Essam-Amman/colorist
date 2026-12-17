@@ -19,6 +19,9 @@ export interface EmployeeInputResult {
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
   mixingRatio: "1:1" | null;
   oxidantGrams: number | null;
+  oxidantVolume: 10 | 20 | 30 | null;
+  processingTimeMin: number | null;
+  processingTimeMax: number | null;
   explanation: string[];
   approvedForFormulaExecution: false;
   blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
@@ -30,6 +33,9 @@ function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeIn
     formula: null,
     mixingRatio: null,
     oxidantGrams: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
     explanation,
     approvedForFormulaExecution: false,
   };
@@ -101,6 +107,9 @@ export function presentEmployeeInputResult(
     })),
     mixingRatio: hasOrdinaryModaOnly && hasValidTotalWeight ? "1:1" : null,
     oxidantGrams: hasOrdinaryModaOnly && hasValidTotalWeight ? totalWeight : null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
