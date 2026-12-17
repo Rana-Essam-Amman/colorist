@@ -36,7 +36,8 @@ describe("educational salon journeys", () => {
 
   it("marks every new journey as an adopted internal decision and prohibits execution", () => {
     for (const skill of salonSkills.slice(6)) {
-      expect(skill.withModa).toContain("قاعدة داخلية معتمدة — مصدر القرار: توافق مهني متعدد العلامات التجارية.");
+      expect(skill.withModa).toContain("قرار داخلي معتمد.");
+      expect(skill.sourceBasis).toBe("CROSS_BRAND_CONSENSUS");
       expect(skill.boundary).toContain("EDUCATIONAL ONLY — EXECUTION PROHIBITED");
       expect(skill.doNotUseWhen).toMatch(/ممنوع/);
     }
