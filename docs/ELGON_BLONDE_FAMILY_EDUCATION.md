@@ -54,7 +54,7 @@ This remains an unverified working observation, not a universal scientific rule 
 
 Descriptive consultation language only:
 
-- **«بدها أشقر رمادي؛ القاعدة الحالية داكنة، والقاعدة الفاتحة المذكورة تحتاج تأكيد قبل أي قرار عملي»**.
+- **«بدها أشقر رمادي؛ القاعدة الحالية داكنة، والبيانات المتاحة عن القاعدة الفاتحة لا تكفي لاتخاذ قرار عملي»**.
 - **«بدها تفتيح لقاعدة 8-9، بعدها أشقر ذهبي»** — wording for recording the requested visual direction only, not an instruction to perform lightening.
 
 ## Descriptive output boundary
