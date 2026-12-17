@@ -65,6 +65,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   const levelSelect = page.getByLabel("المستوى الكسري");
   const reflectionSelect = page.getByLabel("الانعكاس من الكتالوج");
+  await expect(levelSelect.locator('option[value="2"]')).toHaveCount(0);
 
   await levelSelect.selectOption("7");
   await expect(reflectionSelect.locator('option[value="/85"]')).toHaveCount(1);
