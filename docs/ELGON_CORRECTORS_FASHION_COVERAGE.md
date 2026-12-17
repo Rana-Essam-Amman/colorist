@@ -121,7 +121,7 @@ No grams, percentage below/at the ceiling, shade pairing, or corrective sequence
 
 If a proposed corrector exceeds the existing 25% ceiling, show:
 
-**فوق السقف المعتمد، ممنوع التنفيذ بدون تأكيد إيلجون**
+**فوق السقف المعتمد، ممنوع التنفيذ دون مصدر مصنع مكتوب وموثق في المستودع**
 
 The 50% claim remains **CONFLICT — NOT ADOPTED**. No override or exception is created.
 
