@@ -22,6 +22,9 @@ export interface EmployeeInputResult {
   oxidantVolume: 10 | 20 | 30 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
+  processingCheckpointMinutes: number | null;
+  stubbornGrey?: boolean;
+  greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
   blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
@@ -36,6 +39,7 @@ function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeIn
     oxidantVolume: null,
     processingTimeMin: null,
     processingTimeMax: null,
+    processingCheckpointMinutes: null,
     explanation,
     approvedForFormulaExecution: false,
   };
@@ -110,6 +114,7 @@ export function presentEmployeeInputResult(
     oxidantVolume: null,
     processingTimeMin: null,
     processingTimeMax: null,
+    processingCheckpointMinutes: null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
   };
@@ -124,7 +129,7 @@ export interface EmployeeInputZoneBlock {
 
 export type EmployeeInputExecutableResult = Omit<
   EmployeeInputResult,
-  "formula" | "mixingRatio" | "oxidantGrams" | "oxidantVolume" | "processingTimeMin" | "processingTimeMax"
+  "formula" | "mixingRatio" | "oxidantGrams" | "oxidantVolume" | "processingTimeMin" | "processingTimeMax" | "processingCheckpointMinutes"
 > & {
   formula: Array<ChemicalBrainComponent & { grams: number }>;
   mixingRatio: "1:1";
@@ -132,6 +137,7 @@ export type EmployeeInputExecutableResult = Omit<
   oxidantVolume: 10 | 20 | 30;
   processingTimeMin: number;
   processingTimeMax: number;
+  processingCheckpointMinutes: number;
 };
 
 export type EmployeeInputZonesResult =

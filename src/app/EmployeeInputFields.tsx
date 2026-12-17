@@ -4,21 +4,21 @@ import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  porosity: HairPorosity; weight: string;
+  porosity: HairPorosity; weight: string; stubbornGrey: boolean;
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight,
+  mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; porosity: HairPorosity; weight: string;
+  greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
-  onWeight: (value: string) => void;
+  onWeight: (value: string) => void; onStubbornGrey: (value: boolean) => void;
   roots: EmployeeRegionFormValues; lengths: EmployeeRegionFormValues;
   onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
 }) {
@@ -67,6 +67,7 @@ export default function EmployeeInputFields({
           aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
           onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
       </div>
+      <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label={`الشيب عنيد - ${title}`} checked={values.stubbornGrey} onChange={(event) => update({ ...values, stubbornGrey: event.target.checked })} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية - ${title}</legend>
         <div className="employee-porosity-options">
           {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
@@ -121,6 +122,7 @@ export default function EmployeeInputFields({
           aria-label="نسبة الشيب من صفر إلى مئة بالمئة" onChange={(event) => onGreyPercentage(Number(event.target.value))}
           onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
       </div>
+      <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label="الشيب عنيد؟" checked={stubbornGrey} onChange={(event) => onStubbornGrey(event.target.checked)} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">
         {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
           <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}

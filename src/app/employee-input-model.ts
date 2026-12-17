@@ -7,6 +7,7 @@ import {
   catalogHasShade,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
+  employeeNaturalCodeForLevel,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
@@ -22,6 +23,7 @@ export interface EmployeeInputValues {
   targetReflection: string;
   greyPercentage: number;
   porosity: HairPorosity;
+  stubbornGrey?: boolean;
 }
 
 
@@ -31,6 +33,7 @@ function applyEmployeeOxidantSelection(
   currentLevel: number | null,
   targetLevel: number,
   greyPercentage: number,
+  stubbornGrey: boolean,
 ): EmployeeInputResult {
   if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
 
@@ -75,7 +78,69 @@ function applyEmployeeOxidantSelection(
     processingTimeMax = 20;
   }
 
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax };
+  if (stubbornGrey && greyPercentage > 0 && oxidantVolume < 20) {
+    oxidantVolume = 20;
+    processingTimeMin = 35;
+    processingTimeMax = 40;
+  }
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax,
+    processingCheckpointMinutes: stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin,
+    stubbornGrey };
+
+}
+
+// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
+function effectiveGreyDistributionLevel(greyPercentage: number, stubbornGrey: boolean): 0 | 1 | 2 {
+  let ordinary: 0 | 1 | 2;
+  if (greyPercentage <= 40) ordinary = 0;
+  else if (greyPercentage <= 70) ordinary = 1;
+  else ordinary = 2;
+
+  if (!stubbornGrey || greyPercentage <= 0 || ordinary === 2) return ordinary;
+  if (ordinary === 0) return 1;
+  return 2;
+}
+
+function applyEmployeeStubbornGreyDistribution(
+  result: EmployeeInputResult, greyPercentage: number, stubbornGrey: boolean,
+  suffix: string, totalWeight: number | null,
+): EmployeeInputResult {
+  const effective = effectiveGreyDistributionLevel(greyPercentage, stubbornGrey);
+  if (!result.formula || !stubbornGrey || greyPercentage === 0 || !suffix || suffix === "/00") {
+    return { ...result, stubbornGrey, greyDistributionLevel: effective };
+  }
+  const targets = result.formula.filter((part) => part.code.endsWith(suffix));
+  if (targets.length === 0) return { ...result, stubbornGrey, greyDistributionLevel: effective };
+  const targetShare = effective === 1 ? 3 : 1;
+  const denominator = effective === 1 ? 4 : 2;
+  const originalTargetShare = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 3 : 1;
+  const originalDenominator = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 4 : 2;
+  const adjusted: NonNullable<EmployeeInputResult["formula"]> = [];
+  for (const part of targets) {
+    const match = /^(\d{1,2})\//.exec(part.code);
+    const level = match ? Number(match[1]) : null;
+    const naturalCode = level === null ? null : employeeNaturalCodeForLevel(level, effective === 2);
+    if (!naturalCode) {
+      return { ...result, status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+        stubbornGrey, greyDistributionLevel: effective,
+        explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
+    }
+    adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * originalDenominator * targetShare,
+      denominator: part.fraction.denominator * originalTargetShare * denominator },
+      explanation: "target shade share." });
+    const naturalFraction = { numerator: part.fraction.numerator * originalDenominator,
+      denominator: part.fraction.denominator * originalTargetShare * denominator };
+    adjusted.push({ code: naturalCode, fraction: naturalFraction,
+      grams: totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0
+        ? totalWeight * naturalFraction.numerator / naturalFraction.denominator : null,
+      explanation: "natural shade share." });
+  }
+  const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+  return { ...result, formula: adjusted.map((part) => ({ ...part, grams: gramsAvailable
+    ? totalWeight * part.fraction.numerator / part.fraction.denominator : null })),
+    stubbornGrey, greyDistributionLevel: effective,
+    explanation: result.explanation };
 }
 
 export function deriveEmployeeInput(
@@ -86,7 +151,7 @@ export function deriveEmployeeInput(
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
-      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
       explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     };
@@ -96,6 +161,7 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."],
       approvedForFormulaExecution: false,
     };
@@ -112,6 +178,7 @@ export function deriveEmployeeInput(
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: ["اختاري مستوى صحيحاً من 1 إلى 10 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
       approvedForFormulaExecution: false,
     };
@@ -129,6 +196,7 @@ export function deriveEmployeeInput(
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
         approvedForFormulaExecution: false,
         blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
@@ -139,6 +207,7 @@ export function deriveEmployeeInput(
         status: "NEEDS LIGHTENING ASSESSMENT", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."],
         approvedForFormulaExecution: false,
         blockingReason: "NATURAL_LIFT_EXCEEDS_THREE_LEVELS",
@@ -155,6 +224,7 @@ export function deriveEmployeeInput(
         status: "NOT IN CATALOG", formula: null,
         mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
         explanation: [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`],
         approvedForFormulaExecution: false,
       };
@@ -168,7 +238,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
+    return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -178,6 +248,7 @@ export function deriveEmployeeInput(
       status: "NOT IN CATALOG", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
       explanation: [`أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: ${expectedCodes.join(" و")}.`],
       approvedForFormulaExecution: false,
     };
@@ -191,7 +262,7 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage);
+  return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
 }
 
 
@@ -201,13 +272,14 @@ export interface EmployeeInputZoneValues {
   greyPercentage: number | null;
   porosity: HairPorosity;
   weight: number | null;
+  stubbornGrey?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
   return {
     status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
     oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
-    processingTimeMax: null, explanation: [explanation], approvedForFormulaExecution: false,
+    processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: false, greyDistributionLevel: 0, explanation: [explanation], approvedForFormulaExecution: false,
   };
 }
 
@@ -227,7 +299,7 @@ function deriveEmployeeZone(
   }
   const result = deriveEmployeeInput({
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
-    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity,
+    targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -237,7 +309,7 @@ function deriveEmployeeZone(
   }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.oxidantVolume === null || result.processingTimeMin === null ||
-      result.processingTimeMax === null) {
+      result.processingTimeMax === null || result.processingCheckpointMinutes === null) {
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
   return result;
@@ -253,7 +325,8 @@ function isExecutableEmployeeInputResult(
     result.oxidantGrams !== null &&
     result.oxidantVolume !== null &&
     result.processingTimeMin !== null &&
-    result.processingTimeMax !== null;
+    result.processingTimeMax !== null &&
+    typeof result.processingCheckpointMinutes === "number";
 }
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
@@ -280,8 +353,8 @@ export function deriveEmployeeInputZones(
       staggerMinutes: null, applicationInstruction: null,
     };
   }
-  const rootsCheckpoint = rootsResult.processingTimeMin;
-  const lengthsCheckpoint = lengthsResult.processingTimeMin;
+  const rootsCheckpoint = rootsResult.processingCheckpointMinutes;
+  const lengthsCheckpoint = lengthsResult.processingCheckpointMinutes;
   const staggerMinutes = Math.abs(rootsCheckpoint - lengthsCheckpoint);
   const startOrder = rootsCheckpoint === lengthsCheckpoint ? "TOGETHER"
     : rootsCheckpoint > lengthsCheckpoint ? "ROOTS_FIRST" : "LENGTHS_FIRST";
