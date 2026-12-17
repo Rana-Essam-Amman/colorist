@@ -538,7 +538,7 @@ describe("employee input presentation adapter", () => {
 
   it("does not select oxidant or processing time for any blocked employee result", () => {
     const lightening = deriveEmployeeInput({
-      ...base, hairHistory: "NATURAL", currentShadeCode: "3/3",
+      ...base, hairHistory: "NATURAL", currentShadeCode: "3",
       targetLevel: "6.25", targetReflection: "/85",
     }, 60);
     expect(lightening.status).toBe("NEEDS LIGHTENING ASSESSMENT");
