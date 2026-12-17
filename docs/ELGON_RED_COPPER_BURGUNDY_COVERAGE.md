@@ -4,7 +4,7 @@
 
 **Scope:** Moda & Styling catalog only; the catalog's exact family names are preserved. "Burgundy" is an educational grouping label, not a catalog family name. No other shade family is covered here.
 
-**Document status:** Educational inventory and user-supplied reel-observation register only. All five reel combinations are `CODE COMBINATION OBSERVED adopted internal decision`.
+**Document status:** Educational inventory and user-supplied reel-observation register only. All five reel combinations are `CODE COMBINATION OBSERVED — documentation only`.
 **Execution gate:** `approved_for_formula_execution = false`.
 **Important:** A catalog shade label, general color-science concept, or social-media observation is not an approved Elgon formula instruction. All shade-specific operational use remains `UNKNOWN / BLOCKED`.
 
@@ -63,7 +63,7 @@ The following is **general color-science education only — adopted internal dec
 - The catalog contains the literal auxiliary label `ORANGE`; it does not print `ARANCIO` as a catalog label. The words are not silently normalized in this document.
 - The conceptual color wheel does not establish which Elgon product to select, whether a corrector is required, the amount, compatibility, developer, or application sequence.
 
-**Sources:** `.agents/skills/color-science-fundamentals/SKILL.md` and the scientific discovery reference on hair-colour wheel / colour-space analysis (https://doi.org/10.1002/col.22818) support general educational discussion only. The Moda & Styling catalog establishes printed product labels, not neutralization instructions. Therefore these statements are labelled **علم ألوان عام معتمد كقرار داخلي إيلجون** and are not executable.
+**Sources:** `.agents/skills/color-science-fundamentals/SKILL.md` and the scientific discovery reference on hair-colour wheel / colour-space analysis (https://doi.org/10.1002/col.22818) support general educational discussion only. The Moda & Styling catalog establishes printed product labels, not neutralization instructions. Therefore these statements are labelled **علم ألوان عام — قرار داخلي معتمد** and are not executable.
 
 ### Oxidant / lift claims — not adopted
 
@@ -120,7 +120,7 @@ The catalog's `5/00` through `10/00` entries belong to the separate **Intense Na
 
 **Corrector ceiling:** the existing 25% ceiling is unchanged. Any 50% claim from an unverified reel remains **CONFLICT — NOT ADOPTED**. This document does not modify the ceiling, any AWR, or the catalog.
 
-**Status:** all grey-coverage / Double Zero decisions for these families remain `UNKNOWN / BLOCKED` pending applicable Elgon documentation, independent scientific corroboration, and professional/lab approval.
+**Status:** all grey-coverage / Double Zero decisions for these families remain `UNKNOWN / BLOCKED` until applicable Elgon documentation, independent scientific corroboration, and professional/lab approval are available.
 
 ## Section 5 — Final confidence table
 
