@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-reel-color-theory-education
 description: Educational-only record of five user-supplied reel claims about colour-wheel relationships, shade-code averaging, mixed reflections, zero notation, and blend-versus-technique terminology; never an Elgon instruction or executable formula.
@@ -5,7 +7,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 # تعليم عجلة الألوان وقراءة الأكواد من الريلز — مرجع تعليمي فقط
 
-**الحالة لكل قاعدة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
+**الحالة لكل قاعدة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`  
 **المصدر:** تحليل قدّمه صاحب المشروع من خمسة Reels؛ الروابط الأصلية محفوظة تحت كل قاعدة. لم يتم اعتماد الريلز كدليل علمي أو كمصدر مصنع.  
 **الاستخدام:** تعليم ومناقشة مصطلحات فقط.  
 **التنفيذ:** ممنوع.  
@@ -26,7 +28,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 ### REEL-EDU-001 — عجلة الألوان والعلاقات المتقابلة
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -47,7 +49,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 ### REEL-EDU-002 — قاعدة 7.5 والتحذير من المعدّل الأعمى
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -63,7 +65,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 ### REEL-EDU-003 — انعكاس مركّب عند خلط انعكاسين على نفس المستوى
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -80,7 +82,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 ### REEL-EDU-004 — أصفار الكود وتركيز الصبغة
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -96,7 +98,7 @@ description: Educational-only record of five user-supplied reel claims about col
 
 ### REEL-EDU-005 — الفرق بين الدمج والتكنيك
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -144,6 +146,6 @@ description: Educational-only record of five user-supplied reel claims about col
 4. مراجعة مهنية موثقة واختبار مناسب عند الحاجة.
 5. موافقة منفصلة وصريحة على أي تغيير في النظام أو التنفيذ.
 
-حتى تحقق كل الشروط، تظل القواعد الخمس `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION` والتنفيذ محظوراً.
+حتى تحقق كل الشروط، تظل القواعد الخمس `ADOPTED_INTERNAL_RULE — adopted internal decision` والتنفيذ محظوراً.
 
 **الثابت:** `approved_for_formula_execution = false`. لا تُفعّل تركيبة أو تنفيذ كيميائي أو تصدير أو طباعة.
