@@ -22,7 +22,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
   await expect(result.locator(".employee-formula-list li")).toHaveCount(2);
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
-  await expect(result.locator(".employee-formula-list")).toContainText("30 غ");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
