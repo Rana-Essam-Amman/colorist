@@ -115,12 +115,13 @@ export default function EmployeeInputView() {
       </section>}
     </>}
 
-    {mode === "ROOTS_LENGTHS" && zonesResult && !zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
-      <h3>الشغل كله واقف</h3>
-      {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {block.status} — {block.explanation.join(" ")}</p>)}
-    </section>}
+    {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
+      {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
+        <h3>الشغل كله واقف</h3>
+        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {block.status} — {block.explanation.join(" ")}</p>)}
+      </section>}
 
-    {mode === "ROOTS_LENGTHS" && zonesResult?.executionReady && <>
+      {zonesResult.executionReady && <>
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeFormulaResult result={zonesResult.roots} />
@@ -150,7 +151,8 @@ export default function EmployeeInputView() {
             autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
-    </>}
+      </>}
+    </section>}
 
     <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
       <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
