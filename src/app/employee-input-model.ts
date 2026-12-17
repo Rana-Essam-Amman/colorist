@@ -89,12 +89,23 @@ function applyEmployeeOxidantSelection(
 
 }
 
+// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
+function effectiveGreyDistributionLevel(greyPercentage: number, stubbornGrey: boolean): 0 | 1 | 2 {
+  let ordinary: 0 | 1 | 2;
+  if (greyPercentage <= 40) ordinary = 0;
+  else if (greyPercentage <= 70) ordinary = 1;
+  else ordinary = 2;
+
+  if (!stubbornGrey || greyPercentage <= 0 || ordinary === 2) return ordinary;
+  if (ordinary === 0) return 1;
+  return 2;
+}
+
 function applyEmployeeStubbornGreyDistribution(
   result: EmployeeInputResult, greyPercentage: number, stubbornGrey: boolean,
   suffix: string, totalWeight: number | null,
 ): EmployeeInputResult {
-  const ordinary: 0 | 1 | 2 = greyPercentage <= 40 ? 0 : greyPercentage <= 70 ? 1 : 2;
-  const effective: 0 | 1 | 2 = stubbornGrey && greyPercentage > 0 ? Math.min(2, ordinary + 1) as 0 | 1 | 2 : ordinary;
+  const effective = effectiveGreyDistributionLevel(greyPercentage, stubbornGrey);
   if (!result.formula || !stubbornGrey || greyPercentage === 0 || !suffix || suffix === "/00") {
     return { ...result, stubbornGrey, greyDistributionLevel: effective };
   }
@@ -117,19 +128,19 @@ function applyEmployeeStubbornGreyDistribution(
     }
     adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * originalDenominator * targetShare,
       denominator: part.fraction.denominator * originalTargetShare * denominator },
-      explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: target share." });
+      explanation: "target shade share." });
     const naturalFraction = { numerator: part.fraction.numerator * originalDenominator,
       denominator: part.fraction.denominator * originalTargetShare * denominator };
     adjusted.push({ code: naturalCode, fraction: naturalFraction,
       grams: totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0
         ? totalWeight * naturalFraction.numerator / naturalFraction.denominator : null,
-      explanation: "TEMPORARY_STUBBORN_GREY_WORKING_RULE_PENDING_ELGON_CONFIRMATION: natural share." });
+      explanation: "natural shade share." });
   }
   const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
   return { ...result, formula: adjusted.map((part) => ({ ...part, grams: gramsAvailable
     ? totalWeight * part.fraction.numerator / part.fraction.denominator : null })),
     stubbornGrey, greyDistributionLevel: effective,
-    explanation: [...result.explanation, "قاعدة عمل مؤقتة للشيب العنيد بانتظار تأكيد Elgon؛ ليست تعليمات رسمية موثقة من Elgon."] };
+    explanation: result.explanation };
 }
 
 export function deriveEmployeeInput(
