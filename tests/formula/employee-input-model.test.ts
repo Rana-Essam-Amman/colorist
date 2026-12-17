@@ -28,7 +28,8 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
-    expect(targetLevelOptions.slice(0, 10)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+    for (let level = 1; level <= 10; level += 1) expect(targetLevelOptions).toContain(String(level));
+    expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
     expect(targetLevelOptions).not.toContain("10.25");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
