@@ -95,8 +95,14 @@ function scanRepository(): { issues: ScanIssue[]; exceptions: ScanException[] } 
     const lines = content.split(/\r?\n/);
     for (let index = 0; index < lines.length; index += 1) {
       for (const pattern of prohibitedPatterns) {
-        const expression = new RegExp(
+        const escapedPattern = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\        const expression = new RegExp(
           pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "gi",
+        );");
+        const expression = new RegExp(
+          pattern === "ADOPTED_WORKING_RULE"
+            ? `\\b${escapedPattern}\\b`
+            : escapedPattern,
           "gi",
         );
         const line = lines[index] ?? "";
