@@ -14,7 +14,7 @@ export type HairPorosity = "NORMAL" | "HIGH" | "LOW" | "UNKNOWN";
 export interface ChemicalBrainInput {
   /** Exact Moda&Styling shade code, or a numeric current level such as "6.5". */
   currentHairColor: string;
-  /** Exact Moda&Styling shade code, or a numeric target level such as "6.25". */
+  /** Exact catalog shade, numeric target level, or fractional reflective target such as "6.5/85". */
   targetColor: string;
   greyPercentage: number;
   porosity: HairPorosity;
