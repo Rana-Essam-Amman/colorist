@@ -117,7 +117,7 @@ export default function EmployeeInputView() {
 
     {mode === "ROOTS_LENGTHS" && zonesResult && !zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
       <h3>الشغل كله واقف</h3>
-      {zonesResult.blockedZones.map((block) => <p key={block.zone}>المشكلة بـ{block.zone}: {block.status} — {block.explanation.join(" ")}</p>)}
+      {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {block.status} — {block.explanation.join(" ")}</p>)}
     </section>}
 
     {mode === "ROOTS_LENGTHS" && zonesResult?.executionReady && <>
@@ -136,7 +136,7 @@ export default function EmployeeInputView() {
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
         <p>مجموع وزن الأكسجين: {zonesResult.totalOxidantGrams} غرام</p><strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
       </section>
-      <section className="employee-zone-application-plan"><h3>خطة التطبيق</h3><p>{zonesResult.applicationInstruction}</p>
+      <section className="employee-zone-application-plan" aria-label="خطة التطبيق"><h3>خطة التطبيق</h3><p>{zonesResult.applicationInstruction}</p>
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
