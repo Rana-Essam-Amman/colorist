@@ -35,7 +35,7 @@ export interface ChemicalBrainResult {
   status: ChemicalBrainStatus;
   formula: ChemicalBrainComponent[] | null;
   explanation: string[];
-  trace: Array<{ rule: string; detail: string }>;
+  trace: Array<{ rule: string; detail: string; sourceBasis?: "CROSS_BRAND_CONSENSUS" }>;
   approvedForFormulaExecution: false;
   trainingExamplesUsedForCalculation: false;
 }
@@ -419,6 +419,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       exactFormula = greyAdjusted.formula;
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
+        sourceBasis: "CROSS_BRAND_CONSENSUS",
         detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
       });
     }
@@ -536,6 +537,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     formulaForPorosity = greyAdjusted.formula;
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
+      sourceBasis: "CROSS_BRAND_CONSENSUS",
       detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
     });
   }
