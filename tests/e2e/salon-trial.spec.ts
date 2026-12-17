@@ -154,6 +154,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
 
 
 test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minutes", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
@@ -171,7 +172,10 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
   await expect(page.getByText("وقت المعالجة: 40-45 دقيقة")).toBeVisible();
   await page.getByRole("button", { name: "داي انحط" }).click();
   await expect(page.getByTestId("processing-time")).toHaveText("40:00");
-  await page.clock.fastForward(40 * 60 * 1000);
+  await page.clock.fastForward(39 * 60 * 1000);
+  await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
+  await expect(page.getByTestId("processing-time")).toHaveText("01:00");
+  await page.clock.fastForward(1 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("00:00");
 });
