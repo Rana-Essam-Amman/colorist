@@ -9,6 +9,7 @@ import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAudi
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
 export default function EmployeeInputView() {
+  const [hairHistory, setHairHistory] = useState<"" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED">("");
   const [currentShade, setCurrentShade] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
   const [targetReflection, setTargetReflection] = useState("");
@@ -31,12 +32,14 @@ export default function EmployeeInputView() {
   }
 
   function calculate() {
-    if (!currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
+    if (!hairHistory || !currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null,
         mixingRatio: null,
         oxidantGrams: null,
-        explanation: ["أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
+        explanation: [!hairHistory
+          ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."
+          : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
       };
       setResult(blocked);
@@ -47,6 +50,7 @@ export default function EmployeeInputView() {
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
+      `تاريخ الشعر: ${hairHistory}`,
       `الشعر الحالي: ${currentShade}`,
       `الهدف: ${targetLevel}`,
       `انعكاس الكتالوج المختار: ${targetReflection}`,
@@ -55,7 +59,7 @@ export default function EmployeeInputView() {
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
     const derived = deriveEmployeeInput({
-      currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity,
+      hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity,
     }, parsedWeight);
     setResult(derived);
     recordAudit("المدخلات", inputSummary);
@@ -85,6 +89,8 @@ export default function EmployeeInputView() {
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p>
     </header>
     <EmployeeInputFields
+      hairHistory={hairHistory}
+      onHairHistory={(value) => clearResult(setHairHistory, value)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} porosity={porosity} weight={weight}
       onCurrentShade={(value) => clearResult(setCurrentShade, value)}
@@ -96,7 +102,7 @@ export default function EmployeeInputView() {
     />
     <button type="button" className="primary-button employee-calculate" onClick={calculate}>عرض النتيجة</button>
     <EmployeeFormulaResult result={result} />
-    <section className="employee-timer-panel">
+    {result?.status !== "NEEDS LIGHTENING ASSESSMENT" && <section className="employee-timer-panel">
       <div><h3>مؤقت الصبغة</h3><p>مؤقت يدوي مدته 35 دقيقة حسب طلب الموظفة، وليس توصية بزمن المعالجة.</p></div>
       <ProcessingTimer
         durationMinutes={35}
@@ -106,7 +112,7 @@ export default function EmployeeInputView() {
         autoResumeAfterCheck
         onStatusChange={recordTimerStatus}
       />
-    </section>
+    </section>}
     <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
       <div className="salon-trial-audit-heading">
         <h3>سجل تجربة الصالون</h3>
