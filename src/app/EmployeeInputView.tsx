@@ -110,7 +110,7 @@ export default function EmployeeInputView() {
       <ProcessingTimer
         durationMinutes={result.processingTimeMin}
         checkAfterMinutes={result.processingTimeMin}
-        checkMessage="منتصف الوقت"
+        checkMessage="عند الحد الأدنى لوقت المعالجة"
         startLabel="داي انحط"
         autoResumeAfterCheck
         onStatusChange={recordTimerStatus}
