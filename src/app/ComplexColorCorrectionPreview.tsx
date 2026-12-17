@@ -128,7 +128,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
   });
 
   return <section data-testid="complex-color-correction-preview">
-    <h3>تصحيح اللون المعقد — معاينة قاعدة عمل مؤقتة</h3>
+    <h3>تصحيح اللون المعقد — معاينة خطة التصحيح</h3>
     <section data-testid="salon-skills-preview" aria-label="المهارات المقترحة قبل المعاينة">
       <h4>المهارات المناسبة للتشخيص</h4>
       {skills.length === 0 ? <p>لا توجد مهارة مطابقة مثبتة لهذا التشخيص؛ لا تعرض المعاينة دون مهارة.</p> : skills.map(skill => (
@@ -178,7 +178,6 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {safetyResult.fashionMethod ? <p>التطبيق: Moda فقط؛ لا تتم إضافة منتج فاشن جديد. يجب الرينساج أولاً قبل الفاشن.</p> : null}
       {safetyResult.fashionMaintenanceWarning ? <p>{safetyResult.fashionMaintenanceWarning}</p> : null}
       {safetyResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
-      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
     <section data-testid="porosity-preview">
       <h4>المسامية والتلف — قبل خلطة التصحيح</h4>
@@ -207,7 +206,6 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       {porosityResult.filler.required && !previewBlocked ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
       {porosityResult.powder && !previewBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
       {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
-      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
     <h4>خلطة التصحيح</h4>
     <label>اللون القديم <select value={previousColor} onChange={event => setPreviousColor(event.target.value as PreviousColor)}>
@@ -260,7 +258,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       </select></label>
       {!previewBlocked ? <>
         <p>حالة الرينساج: {tonerResult.status}</p>
-        {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — بانتظار خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
+        {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — كود الدرجة غير متاح؛ ارجعي إلى خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
         <p>صحن الرينساج الستاندرد: {tonerResult.modaGrams}g Moda + {tonerResult.oxidantGrams}g أوكسجين 10 Vol · النسبة 1:1.</p>
         <p>وقت الرينساج: {tonerResult.processingTimeMinutes[0]}–{tonerResult.processingTimeMinutes[1]} دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
         <p>أوقفي فور الوصول للدرجة المطلوبة؛ لا تنتظري نهاية المدى إذا وصل اللون قبلها.</p>
@@ -270,9 +268,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <p>جلسة سحب ثانية: UNKNOWN — تُحدد بعد تقييم الخلفية وبروتوكول التفتيح.</p>
         {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
       </> : null}
-      <small>approved_for_formula_execution = false · التصدير والطباعة مغلقان</small>
     </section>
-    <small>ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard</small>
     <small>approved_for_formula_execution = false · canExport = false · canPrint = false</small>
   </section>;
 }
