@@ -37,7 +37,7 @@ export default function EmployeeInputView() {
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
-      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey };
+      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true };
       setRoots(initial); setLengths(initial);
     }
     setMode(next); setResult(null); setZonesResult(null);
@@ -66,7 +66,7 @@ export default function EmployeeInputView() {
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      porosity: region.porosity, stubbornGrey: region.stubbornGrey, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
     const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
