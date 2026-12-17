@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
@@ -28,7 +28,12 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
-    for (let level = 1; level <= 10; level += 1) expect(targetLevelOptions).toContain(String(level));
+    const actualEligibleWholeLevels = Array.from({ length: 10 }, (_, index) => String(index + 1))
+      .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+    expect(wholeTargetLevelOptions).toEqual(actualEligibleWholeLevels);
+    expect(wholeTargetLevelOptions).not.toContain("2");
+    expect(wholeTargetLevelOptions.every((level) => targetReflectionOptionsForLevel(level).length > 0)).toBe(true);
+    for (const level of wholeTargetLevelOptions) expect(targetLevelOptions).toContain(level);
     expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
     expect(targetLevelOptions).not.toContain("10.25");
@@ -38,6 +43,10 @@ describe("employee input presentation adapter", () => {
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/1")).toBe(false);
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/00")).toBe(true);
+    expect(catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === "7/0")).toBe(false);
+    expect(catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === "7/00")).toBe(true);
+    expect(targetReflectionOptionsForLevel("7").some((option) => option.value === "/0")).toBe(false);
+    expect(targetReflectionOptionsForLevel("7").some((option) => option.value === "/00")).toBe(true);
     expect(targetReflectionOptionsForLevel("6.5")).toEqual(targetReflectionOptions);
   });
 
