@@ -58,7 +58,7 @@ These are working allocations, not official Elgon percentages. They apply only t
 
 ### Distributor sources
 
-1. **Moda&Styling Color Manual**, section **COVERING GREY**. Supplied source URL was redacted in the request (`https://static1.squarespace.[URL REDACTED]`); the complete URL is therefore unavailable to record.
+1. **Moda&Styling Color Manual**, section **COVERING GREY**. Supplied source URL: `https://static1.squarespace.[STRIPPED 77 bytes]Moda%26Styling+Color+Manual.pdf`.
 2. **Moda&Styling Silker Complex 3 Plus presentation**: https://haircosmetica.com.au/wp-content/uploads/2021/10/ModaStyling-Silker-Complex-3-Plus-EN.pdf
 
 The sources support this adopted working interpretation only. They do not replace current Elgon HQ confirmation, current-market catalogue verification, dual-source review, professional approval, or any required product-specific validation.
