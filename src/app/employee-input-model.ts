@@ -32,6 +32,7 @@ export function deriveEmployeeInput(
       Number.isInteger(targetNumber)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
+      mixingRatio: null, oxidantGrams: null,
       explanation: ["اختاري مستوى كسرياً صالحاً بين درجتين متجاورتين."],
       approvedForFormulaExecution: false,
     };
