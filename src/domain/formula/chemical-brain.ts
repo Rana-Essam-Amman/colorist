@@ -238,7 +238,7 @@ function catalogHas(code: string): boolean {
  * Instagram evidence is not imported or read by this calculation module.
  */
 export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainResult {
-  const trace: Array<{ rule: string; detail: string }> = [
+  const trace: Array<{ rule: string; detail: string; sourceBasis?: "CROSS_BRAND_CONSENSUS" }> = [
     { rule: "CATALOG_ONLY", detail: "All shade codes must come directly from the Elgon Moda&Styling catalog." },
     { rule: "REEL_ISOLATION", detail: "Instagram examples are excluded from shade selection, calculations, and formula generation." },
   ];
