@@ -6,12 +6,19 @@ import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
   targetReflectionOptionsForLevel,
+  catalogShadeDepth,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputResult } from "./employee-input-result.js";
 
 export type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
 
+export type EmployeeHairHistory =
+  | "NATURAL"
+  | "PREVIOUSLY_COLORED"
+  | "PREVIOUSLY_LIGHTENED";
+
 export interface EmployeeInputValues {
+  hairHistory: EmployeeHairHistory | null;
   currentShadeCode: string;
   targetLevel: string;
   targetReflection: string;
@@ -19,10 +26,66 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
 }
 
+function assessEmployeeLightening(
+  values: EmployeeInputValues,
+  targetLevel: number,
+): EmployeeInputResult | null {
+  const currentLevel = catalogShadeDepth(values.currentShadeCode);
+  if (currentLevel === null) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION",
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      explanation: ["اختاري لون الشعر الحالي من كتالوج Moda&Styling قبل تقييم إمكانية التفتيح."],
+      approvedForFormulaExecution: false,
+    };
+  }
+
+  const lift = targetLevel - currentLevel;
+  if ((values.hairHistory === "PREVIOUSLY_COLORED" ||
+       values.hairHistory === "PREVIOUSLY_LIGHTENED") && lift > 0) {
+    return {
+      status: "NEEDS LIGHTENING ASSESSMENT",
+      assessmentReason: "PREVIOUSLY_PROCESSED",
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+      approvedForFormulaExecution: false,
+    };
+  }
+
+  if (values.hairHistory === "NATURAL" && lift > 3) {
+    return {
+      status: "NEEDS LIGHTENING ASSESSMENT",
+      assessmentReason: "NATURAL_LIFT_OVER_THREE_LEVELS",
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      explanation: ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."],
+      approvedForFormulaExecution: false,
+    };
+  }
+
+  return null;
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  if (!values.hairHistory) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION",
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
+      approvedForFormulaExecution: false,
+    };
+  }
+
   if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
@@ -61,6 +124,9 @@ export function deriveEmployeeInput(
       };
     }
 
+    const lighteningAssessment = assessEmployeeLightening(values, targetNumber);
+    if (lighteningAssessment) return lighteningAssessment;
+
     const result = deriveChemicalBrain({
       currentHairColor: values.currentShadeCode,
       targetColor: targetCode,
@@ -80,6 +146,9 @@ export function deriveEmployeeInput(
       approvedForFormulaExecution: false,
     };
   }
+
+  const lighteningAssessment = assessEmployeeLightening(values, targetNumber);
+  if (lighteningAssessment) return lighteningAssessment;
 
   const result = deriveChemicalBrain({
     currentHairColor: values.currentShadeCode,
