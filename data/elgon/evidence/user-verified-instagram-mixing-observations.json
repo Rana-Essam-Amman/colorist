@@ -15,7 +15,7 @@
   "evidenceOnly": true,
   "applicationIntegration": "not_integrated",
   "executionStatus": "not_executable",
-  "safetyNote": "EXPERIMENTAL - للاختبار على خصلة فقط - بانتظار تأكيد Elgon - ممنوع التنفيذ على زبونة مباشرة",
+  "safetyNote": "EXPERIMENTAL - للاختبار على خصلة فقط - قرار داخلي: ممنوع التنفيذ على زبونة مباشرة",
   "ratioHandling": {
     "representation": "Preserve source fractions/parts exactly as supplied; do not persist fixed gram quantities.",
     "futureWeightConversion": "If a separately approved workflow later uses these observations, convert each fraction to grams only from the total mix weight entered by salon staff.",
