@@ -48,7 +48,7 @@ The printed catalog entries are retained exactly as represented in the full-cove
 |---|---|---|
 | 🟢 Green — confirmed | No Naturals or Intense Naturals shade-specific chemical rule currently meets the evidence and approval requirements. | **None.** |
 | 🟡 Yellow — educational | General explanation of natural-base pigment contribution and grey-hair coverage concepts, adopted internal decision. | Learning / warning only; not selectable and not executable. |
-| 🔴 Red — not covered operationally | Every printed code in the inventory above. | All shade-specific formulas, Double Zero triggers, developer choices, and times remain UNKNOWN / BLOCKED. The gram basis is evidenced only for the Elgon manual's worked example; the Natural + /00 equal-parts proposal is SALON TEST adopted internal decision. |
+| 🔴 Red — not covered operationally | Every printed code in the inventory above. | All shade-specific formulas, Double Zero triggers, developer choices, and times remain UNKNOWN / BLOCKED. The gram basis is evidenced only for the Elgon manual's worked example; the Natural + /00 equal-parts proposal is SALON TEST — not yet validated. |
 
 A printed shade or family name confirms catalog identity only. It does not establish grey-percentage thresholds, shade compatibility, Double Zero quantity, developer, processing time, or a safe application procedure.
 
@@ -70,7 +70,7 @@ These codes remain Ash Brown. Their presence here is a cross-reference only and 
 
 General colour-science explanation: grey/white hair has reduced or absent natural melanin compared with pigmented hair. A natural-base shade can contribute a more neutral/balanced background in an oxidative colour system, while a fashion/reflection shade may contribute a stronger visible hue. The actual result depends on the product's pigment system, hair-fibre characteristics, distribution of grey, previous chemical history, and the manufacturer's tested instructions.
 
-This is **علم ألوان عام معتمد كقرار داخلي إيلجون**. It is not proof that any specific Moda & Styling Natural or Intense Natural code covers a given percentage of grey, nor that it is compatible with a particular fashion shade or developer.
+This is **علم ألوان عام — قرار داخلي معتمد**. It is not proof that any specific Moda & Styling Natural or Intense Natural code covers a given percentage of grey, nor that it is compatible with a particular fashion shade or developer.
 
 Grey percentage alone is not a complete diagnosis. Distribution, resistance, texture, porosity, natural level, target, prior colour, and the exact product instructions remain separate facts.
 
@@ -83,7 +83,7 @@ General educational distinction only:
 - An Intense Natural / Double Zero shade is a separate catalog family. Its printed `/00` identity does not, by itself, define when it should be selected, the percentage of the mix, or whether it should replace or accompany a Natural shade.
 - Whether ordinary Natural is sufficient or Double Zero is required cannot be determined from the grey percentage alone using the evidence currently available in this repository.
 
-**Status:** 🟡 علم ألوان عام معتمد كقرار داخلي إيلجون. All product-specific triggers and combinations remain 🔴 UNKNOWN / BLOCKED.
+**Status:** 🟡 علم ألوان عام — قرار داخلي معتمد. All product-specific triggers and combinations remain 🔴 UNKNOWN / BLOCKED.
 
 ### 2.3 Grey-percentage decision table — educational segmentation only
 
@@ -162,7 +162,7 @@ Accordingly, this document does **not** claim that the product-specific density 
 2. Elgon official Moda&Styling Sales Tools, English, page 4 / PDF page 4: product-line overview and separate `0/0` lightening enhancer; https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/Moda-Styling_Inglese.pdf
 3. Repository evidence: `docs/ELGON_DENSITY_PROTOCOL.md`; `docs/ELGON_BROWN_DENSITY_RESULTS.md`; PR #289: https://github.com/Rana-Essam-Amman/colorist/pull/289
 
-This is an evidence-backed working rule for the gram-based example, adopted internal decision of its applicability to the current Jordan-market Elgon instructions. It does not change the formula-execution gate.
+This is an evidence-backed working rule for the gram-based example, an internal decision for documentation only; applicability to current Jordan-market Elgon instructions is not established. It does not change the formula-execution gate.
 ## Section 3 — Grey coverage: symbolic mix boundaries, no invented quantities
 
 This section describes what evidence is available and what remains unverified. It does not provide a service formula.
@@ -257,7 +257,7 @@ Do not infer a Double Zero trigger from a percentage band alone. Do not auto-sel
 2. `data/elgon/italy/moda-styling.technical-chart.json` — technical transcription; verification `in_review`, publisher revision unknown, `executionEnabled = false`.
 3. `docs/ELGON_COLOR_SCIENCE_FULL_COVERAGE.md` — Naturals and Intense Naturals catalog inventory; unresolved grey-grid / Double Zero rules; 25% corrector ceiling and 50% conflict.
 4. `docs/ELGON_RED_COPPER_BURGUNDY_COVERAGE.md` and `docs/ELGON_BLONDE_ASH_COVERAGE.md` — precedent for separating general education from operational shade confidence and blocking unsupported Double Zero claims.
-5. `ADOPTED_WORKING_RULES.md` — AWR-001, AWR-017, AWR-018, and AWR-154 are user-supplied / competitor-attributed working rules adopted internal decision, not manufacturer instructions.
+5. `ADOPTED_WORKING_RULES.md` — AWR-001, AWR-017, AWR-018, and AWR-154 are user-supplied / competitor-attributed rules recorded as internal decisions, not manufacturer instructions.
 6. `.agents/skills/colorist-skill-router/SKILL.md` — educational material cannot authorize formula execution.
 7. `.agents/skills/formula-math-engine/SKILL.md` — unknown ratio basis, unsupported grams, and quantities inferred from hair length/density remain blocked.
 8. `.agents/skills/elgon-source-verification/SKILL.md` — exact applicable Elgon evidence plus independent scientific corroboration are required; third-party sources cannot fill either evidence leg.
@@ -289,7 +289,7 @@ This addendum supersedes any earlier wording in this document that says the Doub
 
 ### A. Double Zero equal-parts option — limited to approximately 50% grey
 
-**Status: ADOPTED_INTERNAL_RULE adopted internal decision.**
+**Status: ADOPTED_INTERNAL_RULE.**
 
 **Manufacturer source supplied:** Elgon Professional UK Education, Facebook Reel:
 https://www.facebook.com/reel/2268566480614064/
@@ -300,7 +300,7 @@ Documented interpretation:
 
 - Double Zero at equal parts is **ONE option** for grey coverage at approximately **50% grey**.
 - 50/50 is not a universal rule for every grey percentage and must not be generalized to the 25%, 75%, or 100% grey cases.
-- The video also states that Elgon colour strength can achieve up to 100% coverage without adding a Natural base. This remains a manufacturer-video claim adopted internal decision for the exact product, shade, market, and current instructions.
+- The video also states that Elgon colour strength can achieve up to 100% coverage without adding a Natural base. This remains a manufacturer-video claim recorded as an internal decision for documentation only; applicability to the exact product, shade, market, and current instructions is not established.
 - The general colour-science segmentation below is educational context only; it is not an Elgon formula or a quantity instruction.
 
 | Grey percentage | General colour-science context only |
