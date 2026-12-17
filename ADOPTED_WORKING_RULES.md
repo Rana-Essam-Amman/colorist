@@ -49,19 +49,19 @@ R و S و D: R = صبغة دافئة نصف دائمة على الأجزاء ا�
 
 جدول المطور: الأعمدة هي الدرجة المطلوبة، الجدول للشعر الطبيعي بس. ULTRABIONDI حتى 4 درجات، بس عند +4 بنعتمد D لأنه الأحوط. مصدر: Wella + Schwarzkopf.
 
-قرار داخلي معتمد — مصدر القرار: CROSS_BRAND_CONSENSUS.
+قرار داخلي معتمد — مصدر القرار: INTERNAL_ENGINEERING_DECISION.
 
 ## 6. 101
 
 101: 101 اسم مطبوع بصفحات 2-10، التوزيع 12+11+11+12+8+11+12+12+12. يشمل 6 تونرات + 6 مصححات + 2 Chroma. عدّ مباشر من الكتالوج.
 
-قرار داخلي معتمد — مصدر القرار: CROSS_BRAND_CONSENSUS.
+قرار داخلي معتمد — مصدر القرار: INTERNAL_ENGINEERING_DECISION.
 
 ## 7. الإصدار
 
 الإصدار: الأساس new_03 2023، بس خانتين من نسخة 2022: 0-40 بدل 0-100، و 5-20 min بدل 50-20 min. نشرة عبوة الأردن بتتقدم على الكل.
 
-قرار داخلي معتمد — مصدر القرار: CROSS_BRAND_CONSENSUS.
+قرار داخلي معتمد — مصدر القرار: INTERNAL_ENGINEERING_DECISION.
 
 ## 8. السلامة
 
@@ -74,7 +74,7 @@ R و S و D: R = صبغة دافئة نصف دائمة على الأجزاء ا�
 ## Audit and change control
 
 - This file is a verbatim registration of user-supplied Perplexity-attributed answers, not a manufacturer source.
-- No contact with Elgon or Elgon confirmation is claimed or pending.
+- No contact with Elgon has occurred; no confirmation process is assumed.
 - No content from this file overrides the controlling source hierarchy or resolves catalog gaps by itself.
 - Any contradiction with the Moda&Styling catalog must be recorded as a conflict and remain BLOCKED until a controlled written manufacturer source for the applicable product, SKU, market, and revision is present in the repository and verified.
 - Do not set `approved_for_formula_execution` to `true` as part of this PR.
@@ -96,7 +96,7 @@ PPD: المرجع هو INCI على العبوة، مش البروشور. PPD-fre
 
 المهارات 1-3 قبل التشخيص: 1. استكشاف رغبة الزبونة وربطها بأسلوب حياتها وميزانيتها. 2. تدقيق سجل كيميائي وطبي 3 سنين. 3. فحص فروة + Patch Test 48 ساعة، وهاي خطوة إيقاف أو استمرار. مصدر: Schwarzkopf Lesley Jennison + Milady.
 
-قرار داخلي معتمد — مصدر القرار: CROSS_BRAND_CONSENSUS.
+قرار داخلي معتمد — مصدر القرار: INTERNAL_ENGINEERING_DECISION.
 
 ## AWR-013 - محرك التركيبة 5 خطوات Framesi
 
@@ -108,7 +108,7 @@ PPD: المرجع هو INCI على العبوة، مش البروشور. PPD-fre
 
 نسخ الكتالوج: 2023 للمخزون الجديد، 2022 أرشيف للزباين القدامى فقط. الخانتين المختلفتين: اختبار خصلة إلزامي على 3 مستويات (5، 6، 7) وتصوير وتوثيق قبل الاعتماد. مصدر: Blendsor Pro.
 
-قرار داخلي معتمد — مصدر القرار: CROSS_BRAND_CONSENSUS.
+قرار داخلي معتمد — مصدر القرار: INTERNAL_ENGINEERING_DECISION.
 
 ## AWR-015 - ترقيم المهارات 1-3
 
@@ -166,7 +166,7 @@ AWR-018 - حسم 10 ولا 20 Vol: فرق رفع درجتين + شيب + تون 
 
 **Closed catalog boundary:** Moda&Styling shades only; Elgon Oxi-Cream 10/20/30/40 Vol only; the three existing Elgon bleach products only (BLEACH_GREEN_STRONG, BLEACH_PURPLE_ANTI_YELLOW, BLEACH_GREEN_CLAY). Excluded: Get The Color, Tonalight, and every non-Elgon/other-brand product.
 
-**Non-inference boundary:** This rule does not define or authorize grams, mixing ratios, bleach identity selection, additional developer volumes, processing times, session counts, or a silver-toner shade code. Any missing value remains UNKNOWN / BLOCKED pending an applicable Elgon source and professional review.
+**Non-inference boundary:** This rule does not define or authorize grams, mixing ratios, bleach identity selection, additional developer volumes, processing times, session counts, or a silver-toner shade code. Any missing value remains UNKNOWN / BLOCKED until an applicable Elgon source is present in the repository and professional review is complete.
 
 **Execution gate:** approved_for_formula_execution = false. Formula execution, export, and print remain disabled. This entry does not change V2 logic or any previously recorded AWR.
 
