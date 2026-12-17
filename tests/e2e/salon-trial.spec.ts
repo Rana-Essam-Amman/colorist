@@ -57,6 +57,42 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and pre
 });
 
 
+
+test("Salon Trial: whole-level reflections follow the selected catalog level and clear stale choices", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
+  const levelSelect = page.getByLabel("المستوى الكسري");
+  const reflectionSelect = page.getByLabel("الانعكاس من الكتالوج");
+  await expect(levelSelect.locator('option[value="2"]')).toHaveCount(0);
+
+  await levelSelect.selectOption("7");
+  await expect(reflectionSelect.locator('option[value="/85"]')).toHaveCount(1);
+  await reflectionSelect.selectOption("/85");
+
+  await levelSelect.selectOption("10");
+  await expect(reflectionSelect).toHaveValue("");
+  await expect(reflectionSelect.locator('option[value="/17"]')).toHaveCount(1);
+  await expect(reflectionSelect.locator('option[value="/1"]')).toHaveCount(0);
+
+  await reflectionSelect.selectOption("/17");
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
+  await expect(result.locator(".employee-formula-list")).toContainText("10/17");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
+  await expect(result.getByText("الأكسجين: 60 غرام (1:1)")).toBeVisible();
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
+});
+
 test("blocked employee result does not display oxidant weight", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();

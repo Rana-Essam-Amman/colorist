@@ -35,7 +35,7 @@ export const currentShadeOptions = shades.map((entry) => ({
   label: `${entry.code} · ${familyLabels[entry.family] ?? entry.family}`,
 }));
 
-export const targetLevelOptions = Array.from({ length: 11 }, (_, index) => index + 1)
+const fractionalTargetLevelOptions = Array.from({ length: 11 }, (_, index) => index + 1)
   .filter((level) => naturalLevels.has(level) && naturalLevels.has(level + 1))
   .flatMap((level) => [0.25, 0.5, 0.75].map((part) => (level + part).toFixed(2).replace(/0$/, "")));
 
@@ -57,6 +57,47 @@ export const targetReflectionOptions = [...reflectionMap.entries()]
     label: suffix ? `${suffix.slice(1)} · ${familyLabels[family] ?? family}` : (familyLabels[family] ?? family),
   }));
 
+const ordinaryEmployeeShadeFamilies = new Set([
+  "Naturals", "Intense Naturals", "Ash", "Ash Pearl", "Intense Gray", "Olive",
+  "Pearl", "Golden Blondes", "Golden Ash", "Golden", "Sand", "Brown",
+  "Beige Brown", "Intense Brown", "Ash Brown", "Copper", "Red",
+  "Mahogany and Violet", "Ultra Blondes",
+]);
+
+function isOrdinaryEmployeeShade(code: string): boolean {
+  const entry = shades.find((candidate) => candidate.code === code);
+  return Boolean(entry && ordinaryEmployeeShadeFamilies.has(entry.family));
+}
+
+export function targetReflectionOptionsForLevel(targetLevel: string) {
+  const level = Number(targetLevel);
+  if (!Number.isInteger(level)) return targetReflectionOptions;
+
+  return shades
+    .filter((entry) => entry.depth === level && isOrdinaryEmployeeShade(entry.code))
+    .map((entry) => {
+      const slash = entry.code.indexOf("/");
+      const suffix = slash === -1 ? "" : entry.code.slice(slash);
+      return {
+        value: suffix || "NATURAL",
+        label: suffix ? `${suffix.slice(1)} · ${familyLabels[entry.family] ?? entry.family}` : (familyLabels[entry.family] ?? entry.family),
+      };
+    })
+    .sort((left, right) => left.value.localeCompare(right.value, "en"));
+}
+
+export const wholeTargetLevelOptions = Array.from({ length: 10 }, (_, index) => String(index + 1))
+  .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+
+export const targetLevelOptions = [
+  ...wholeTargetLevelOptions,
+  ...fractionalTargetLevelOptions,
+].sort((left, right) => Number(left) - Number(right));
+
 export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
+}
+
+export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
+  return isOrdinaryEmployeeShade(code);
 }

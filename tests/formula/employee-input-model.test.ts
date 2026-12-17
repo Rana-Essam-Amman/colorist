@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptions } from "../../src/app/employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
@@ -28,9 +28,26 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
+    const actualEligibleWholeLevels = Array.from({ length: 10 }, (_, index) => String(index + 1))
+      .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+    expect(wholeTargetLevelOptions).toEqual(actualEligibleWholeLevels);
+    expect(wholeTargetLevelOptions).not.toContain("2");
+    expect(wholeTargetLevelOptions.every((level) => targetReflectionOptionsForLevel(level).length > 0)).toBe(true);
+    for (const level of wholeTargetLevelOptions) expect(targetLevelOptions).toContain(level);
+    expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
+    expect(targetLevelOptions).not.toContain("10.25");
+    expect(targetLevelOptions).not.toContain("12");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
     expect(targetReflectionOptions.some((option) => option.value === "/82")).toBe(false);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/1")).toBe(false);
+    expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/00")).toBe(true);
+    expect(catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === "7/0")).toBe(false);
+    expect(catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === "7/00")).toBe(true);
+    expect(targetReflectionOptionsForLevel("7").some((option) => option.value === "/0")).toBe(false);
+    expect(targetReflectionOptionsForLevel("7").some((option) => option.value === "/00")).toBe(true);
+    expect(targetReflectionOptionsForLevel("6.5")).toEqual(targetReflectionOptions);
   });
 
   it("sets the manual 35-minute timer check at its midpoint", () => {
@@ -72,6 +89,107 @@ describe("employee input presentation adapter", () => {
     expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
     expect(result.mixingRatio).toBe("1:1");
     expect(result.oxidantGrams).toBe(60);
+  });
+
+  it("derives an exact whole-level reflection as one full component with 1:1 oxidant", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "7/3", targetLevel: "7",
+      targetReflection: "/85", greyPercentage: 30,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["7/85", { numerator: 1, denominator: 1 }, 60],
+    ]);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("applies the existing 71% grey allocation to a whole-level reflection without losing total fractions", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "7/3", targetLevel: "7",
+      targetReflection: "/85", greyPercentage: 71,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["7/85", { numerator: 1, denominator: 2 }, 30],
+      ["7/00", { numerator: 1, denominator: 2 }, 30],
+    ]);
+    expectWeightConservation(result, 60);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
+  });
+
+  it("supports the catalogued whole-level /00 option without duplicating the natural component", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "7/3", targetLevel: "7",
+      targetReflection: "/00", greyPercentage: 30,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["7/00", { numerator: 1, denominator: 1 }, 60],
+    ]);
+    expectWeightConservation(result, 60);
+    expect(result.oxidantGrams).toBe(60);
+  });
+
+  it("derives another available whole-level shade such as 9/1 as one full component", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "9/3", targetLevel: "9",
+      targetReflection: "/1", greyPercentage: 0,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator, part.grams]))
+      .toEqual([["9/1", 1, 1, 60]]);
+  });
+
+  it("derives a catalogued level-10 reflection and excludes a missing one", () => {
+    const options = targetReflectionOptionsForLevel("10");
+    expect(options.some((option) => option.value === "/17")).toBe(true);
+    expect(options.some((option) => option.value === "/1")).toBe(false);
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "9/3", targetLevel: "10",
+      targetReflection: "/17", greyPercentage: 0,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator, part.grams]))
+      .toEqual([["10/17", 1, 1, 60]]);
+    const unavailable = deriveEmployeeInput({
+      ...base, targetLevel: "10", targetReflection: "/1",
+    }, 60);
+    expect(unavailable.status).toBe("NOT IN CATALOG");
+    expect(unavailable.formula).toBeNull();
+  });
+
+  it.each(["12", "10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
+    const result = deriveEmployeeInput({ ...base, targetLevel }, 60);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps the existing fractional 6.5/85 path unchanged", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "7/3", targetLevel: "6.5",
+      targetReflection: "/85", greyPercentage: 30,
+    }, 60);
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
+    expect(result.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["6/85", { numerator: 1, denominator: 2 }, 30],
+      ["7/85", { numerator: 1, denominator: 2 }, 30],
+    ]);
+    expectWeightConservation(result, 60);
+    expect(result.oxidantGrams).toBe(60);
+  });
+
+  it("preserves the repigmentation gate for a whole-level target more than two levels darker", () => {
+    const result = deriveEmployeeInput({
+      ...base, currentShadeCode: "9", targetLevel: "6",
+      targetReflection: "/85", greyPercentage: 0,
+    }, 60);
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
   });
 
   it.each([

@@ -1,7 +1,7 @@
 import {
   currentShadeOptions,
   targetLevelOptions,
-  targetReflectionOptions,
+  targetReflectionOptionsForLevel,
 } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 
@@ -15,6 +15,8 @@ export default function EmployeeInputFields({
   onTargetReflection: (value: string) => void; onGreyPercentage: (value: number) => void;
   onPorosity: (value: HairPorosity) => void; onWeight: (value: string) => void;
 }) {
+  const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
+
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
     <label className="employee-input-field">لون الشعر الحالي
       <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
@@ -26,7 +28,16 @@ export default function EmployeeInputFields({
       <legend>اللون المطلوب</legend>
       <div className="employee-target-pair">
         <label>المستوى الكسري
-          <select value={targetLevel} onChange={(event) => onTargetLevel(event.target.value)} required>
+          <select value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
+            const nextLevel = event.target.value;
+            const nextReflectionOptions = targetReflectionOptionsForLevel(nextLevel);
+            onTargetLevel(nextLevel);
+            if (Number.isInteger(Number(nextLevel)) &&
+                targetReflection &&
+                !nextReflectionOptions.some((option) => option.value === targetReflection)) {
+              onTargetReflection("");
+            }
+          }} required>
             <option value="">اختاري المستوى</option>
             {targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
           </select>
@@ -34,7 +45,7 @@ export default function EmployeeInputFields({
         <label>الانعكاس من الكتالوج
           <select value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
             <option value="">اختاري الانعكاس</option>
-            {targetReflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
       </div>
