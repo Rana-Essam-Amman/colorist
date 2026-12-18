@@ -182,7 +182,7 @@ export default function EmployeeInputView() {
           ? <EmployeePlanTimers result={result} region="المنطقة" onStatusChange={recordTimerStatus} />
           : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p>{result.mixingRatio === "1:2" && <p>الوقت المعروض يبدأ من 45:00؛ افحصي عند 45 دقيقة، ويمكن التمديد حتى 60 دقيقة وفق تحمل الشعر وفروة الرأس.</p>}</div>
             <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
-              checkMessage="المنطقة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
+              checkMessage={result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
 
