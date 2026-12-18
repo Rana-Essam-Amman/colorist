@@ -6,8 +6,8 @@ import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targe
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
-const base = {
-  hairHistory: "NATURAL" as const,
+const base: EmployeeInputValues = {
+  hairHistory: "NATURAL",
   currentShadeCode: "5/3",
   targetLevel: "6.5",
   targetReflection: "NATURAL",
@@ -654,7 +654,8 @@ describe("employee input presentation adapter", () => {
   });
 
   it("accepts natural fractional levels with high or low porosity without adjusting the natural mix", () => {
-    for (const porosity of ["HIGH", "LOW"] as const) {
+    const porosities: Array<"HIGH" | "LOW"> = ["HIGH", "LOW"];
+    for (const porosity of porosities) {
       const result = deriveEmployeeInput({ ...base, porosity }, 60);
       expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
       expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([
@@ -769,12 +770,12 @@ describe("employee input presentation adapter", () => {
     },
     {
       name: "previously colored 8/3 to 7/85 with no grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
     {
       name: "previously colored 8/3 to 7/85 with 50% grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 },
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 } satisfies EmployeeInputValues,
       volume: 20, min: 35, max: 40,
     },
     {
