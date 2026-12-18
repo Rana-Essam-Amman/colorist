@@ -1964,7 +1964,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   it("keeps omitted and explicit dye lengths identical", () => {
     const omitted = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
     const explicit = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "DYE", lengthsTargetLevel: "7", lengthsTargetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
-    expect(explicit).toEqual(omitted);
+    expect(explicit).toEqual(omitted);\n    if (!explicit.executionReady) throw new Error("Expected existing dye/dye result.");\n    expect(explicit.totalOxidantGrams).toBe(90);
   });
 
   it("derives dye roots and eligible toner lengths with oxygen grouped by strength", () => {
@@ -1977,7 +1977,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
     expect(result.lengths.oxidantVolume).toBe(10);
     expect(result.lengths.oxidantGrams).toBe(60);
-    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 10, grams: 60 }]);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 10, grams: 60 }]);\n    expect(result.totalOxidantGrams).toBeNull();
     expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال");
   });
 
