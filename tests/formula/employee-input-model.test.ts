@@ -6,7 +6,7 @@ import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targe
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
-const base = {
+const base: EmployeeInputValues = {
   hairHistory: "NATURAL" as const,
   currentShadeCode: "5/3",
   targetLevel: "6.5",
