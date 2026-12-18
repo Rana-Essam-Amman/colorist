@@ -516,7 +516,7 @@ test("Salon Trial: previously lightened hair runs repigmentation then target wit
   await expect(targetTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
 });
 
-test("Salon Trial: repigmentation in lengths starts first by total duration and keeps zone timers scoped", async ({ page }) => {
+test("Salon Trial: repigmentation in lengths and stubborn-grey roots start together with zone-step scoped timers", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
@@ -546,31 +546,38 @@ test("Salon Trial: repigmentation in lengths starts first by total duration and 
 
   const rootsResult = page.getByRole("region", { name: "خلطة الجذور" });
   const lengthsResult = page.getByRole("region", { name: "خلطة الأطوال" });
-  await expect(rootsResult).toContainText("افحصي عند 35 دقيقة");
+  await expect(rootsResult).toContainText("وقت معالجة الجذور: 35-40 دقيقة · افحصي عند 40 دقيقة");
   await expect(lengthsResult).toContainText("المدة الإجمالية للخطة 40 دقيقة");
   await expect(page.getByRole("region", { name: "خطة التطبيق" })).toContainText(
-    "بلشي بالأطوال، وبعد 5 دقيقة حطي الجذور",
+    "بلشي بالجذور والأطوال مع بعض بنفس الوقت.",
   );
+  await expect(page.getByText("فرق البدء: 0 دقيقة.")).toBeVisible();
   await expect(page.getByText("مجموع وزن الصبغة: 150 غرام")).toBeVisible();
   await expect(page.getByText("مجموع وزن الأكسجين: 150 غرام")).toBeVisible();
 
-  const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
-  const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
-  const fillTimer = lengthsTimer.getByRole("region", { name: "مؤقت إعادة التصبغ - الأطوال" });
-  await fillTimer.getByRole("button", { name: "انحطت حشوة إعادة التصبغ - الأطوال" }).click();
-  await expect(fillTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(5 * 60 * 1000);
-  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
-  await expect(rootsTimer.getByTestId("processing-time")).toHaveText("35:00");
-  await page.clock.fastForward(15 * 60 * 1000);
-  await expect(fillTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
-  await fillTimer.getByRole("button", { name: "تم الفحص" }).click();
+  const rootsRegion = page.getByRole("region", { name: "مؤقت الجذور" });
+  const lengthsRegion = page.getByRole("region", { name: "مؤقت الأطوال" });
+  const fillStepRegion = lengthsRegion.getByRole("region", { name: "مؤقت إعادة التصبغ - الأطوال" });
+  const rootsTimer = rootsRegion.getByRole("button", { name: "انحطت صبغة الجذور" });
+  const fillTimer = fillStepRegion.getByRole("button", { name: "انحطت حشوة إعادة التصبغ - الأطوال" });
+  await rootsTimer.click();
+  await fillTimer.click();
+  await expect(rootsRegion.getByTestId("processing-time")).toHaveText("40:00");
+  await expect(fillStepRegion.getByTestId("processing-time")).toHaveText("20:00");
+
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(fillStepRegion.getByRole("alert").filter({ hasText: "Check Please" })
+    .filter({ hasText: "إعادة التصبغ - الأطوال" })).toBeVisible();
+  await expect(rootsRegion.getByTestId("processing-time")).toHaveText("20:00");
+  await fillStepRegion.getByRole("button", { name: "تم الفحص" }).click();
   await page.clock.fastForward(250);
 
-  const targetTimer = lengthsTimer.getByRole("region", { name: "مؤقت اللون الهدف - الأطوال" });
-  await targetTimer.getByRole("button", { name: "انحط اللون الهدف - الأطوال" }).click();
-  await expect(targetTimer.getByTestId("processing-time")).toHaveText("20:00");
+  const targetStepRegion = lengthsRegion.getByRole("region", { name: "مؤقت اللون الهدف - الأطوال" });
+  await targetStepRegion.getByRole("button", { name: "انحط اللون الهدف - الأطوال" }).click();
+  await expect(targetStepRegion.getByTestId("processing-time")).toHaveText("20:00");
   await page.clock.fastForward(20 * 60 * 1000);
-  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
-  await expect(targetTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "اللون الهدف - الأطوال" })).toBeVisible();
+  await expect(rootsRegion.getByRole("alert").filter({ hasText: "Check Please" })
+    .filter({ hasText: "الجذور" })).toBeVisible();
+  await expect(targetStepRegion.getByRole("alert").filter({ hasText: "Check Please" })
+    .filter({ hasText: "اللون الهدف - الأطوال" })).toBeVisible();
 });
