@@ -46,7 +46,8 @@ export default function EmployeeInputFields({
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
   function correctorReinforcementField() {
     if (serviceType !== "DYE") return null;
-    const label = mode === "ROOTS_LENGTHS" ? "بدنا نقوّي انعكاس الجذور؟" : "بدنا نقوّي الانعكاس؟";
+    const mixedDye = mode === "ROOTS_LENGTHS" && serviceType === "DYE" && lengthsServiceType !== "DYE";
+    const label = mixedDye ? "بدنا نقوّي انعكاس الجذور؟" : "بدنا نقوّي الانعكاس؟";
     return <label className="employee-input-field">{label}
       <select aria-label={label} value={correctorReinforcement}
         onChange={(event) => onCorrectorReinforcement(event.target.value === "LIGHT" ? "LIGHT" : event.target.value === "STRONG" ? "STRONG" : "NONE")}>
@@ -78,9 +79,9 @@ export default function EmployeeInputFields({
   }
   function sharedTargetFields() {
     return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
-      <legend>اللون المطلوب للجذور</legend><div className="employee-target-pair">
-        <label>المستوى المطلوب للجذور
-          <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
+      <legend>اللون المطلوب {targetScope}</legend><div className="employee-target-pair">
+        <label>المستوى المطلوب {targetScope}
+          <select aria-label={`المستوى المطلوب ${targetScope}`} value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
             const next = event.target.value;
             onTargetLevel(next);
             if (Number.isInteger(Number(next)) && targetReflection &&
@@ -89,8 +90,8 @@ export default function EmployeeInputFields({
             <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
           </select>
         </label>
-        <label>الانعكاس المطلوب للجذور
-          <select aria-label="الانعكاس المطلوب للمنطقتين" value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
+        <label>الانعكاس المطلوب {targetScope}
+          <select aria-label={`الانعكاس المطلوب ${targetScope}`} value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
             <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
