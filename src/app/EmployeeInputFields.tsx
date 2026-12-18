@@ -134,21 +134,7 @@ export default function EmployeeInputFields({
           <select aria-label="كود Chroma للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
             <option value="">اختاري كود Chroma</option>{chromaTargetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-        </label> : <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب للأطوال</legend><div className="employee-target-pair">
-          <label>المستوى المطلوب للأطوال
-            <select aria-label="المستوى المطلوب للأطوال" value={targetLevelOptions.includes(lengthsTargetLevel) ? lengthsTargetLevel : ""} onChange={(event) => {
-              const next = event.target.value;
-              onLengthsTargetLevel(next);
-              if (Number.isInteger(Number(next)) && lengthsTargetReflection &&
-                  !targetReflectionOptionsForLevel(next).some((option) => option.value === lengthsTargetReflection)) onLengthsTargetReflection("");
-            }} required><option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}</select>
-          </label>
-          <label>الانعكاس المطلوب للأطوال
-            <select aria-label="الانعكاس المطلوب للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
-              <option value="">اختاري الانعكاس</option>{targetReflectionOptionsForLevel(lengthsTargetLevel).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-          </label>
-        </div></fieldset>
+        </label> : null
       )}
       <div className="employee-input-field employee-grey-field">
         <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - {title}</label>
