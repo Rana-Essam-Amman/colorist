@@ -1689,6 +1689,9 @@ describe("catalog-bounded automatic correctors", () => {
     if (!zones.executionReady) throw new Error("Expected eligible two-zone formulas.");
     expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 28.2], ["BLUE", 1.8]]);
     expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7", 60]]);
+    const zoneTotals = [...zones.roots.formula, ...zones.lengths.formula]
+      .reduce((totals, part) => ({ ...totals, [part.code]: (totals[part.code] ?? 0) + part.grams }), {} as Record<string, number>);
+    expect(zoneTotals).toEqual({ "7": 88.2, BLUE: 1.8 });
     expect(zones.totalDyeGrams).toBe(90);
     expect(zones.totalOxidantGrams).toBe(90);
 
@@ -1710,11 +1713,23 @@ describe("catalog-bounded automatic correctors", () => {
     }, 60);
     expect(target6Ash.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 57.6], ["BLUE", 2.4]]);
 
+    const target9Pearl2 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "7", targetLevel: "9", targetReflection: "/27",
+    }, 60);
+    expect(target9Pearl2.formula?.map((part) => [part.code, part.grams])).toEqual([["9/27", 59.4], ["VIOLET", 0.6]]);
+
     const target8Pearl = deriveEmployeeInput({
       ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "/27",
     }, 60);
     expect(target8Pearl.formula?.map((part) => [part.code, part.grams])).toEqual([
       ["8/27", 58.8], ["BLUE", 0.6], ["VIOLET", 0.6],
+    ]);
+
+    const target5Ash = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "3", targetLevel: "5", targetReflection: "/1",
+    }, 60);
+    expect(target5Ash.formula?.map((part) => [part.code, part.grams])).toEqual([
+      ["5/1", 57], ["BLUE", 1.5], ["ANTI-RED", 1.5],
     ]);
 
     const target5Olive = deriveEmployeeInput({
