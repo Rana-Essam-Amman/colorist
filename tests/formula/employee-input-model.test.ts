@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputValues, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
 import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions } from "../../src/app/employee-input-catalog.js";
@@ -1221,8 +1221,8 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
 
 
 describe("employee toner service", () => {
-  const tonerBase = {
-    serviceType: "TONER" as const,
+  const tonerBase: EmployeeInputValues = {
+    serviceType: "TONER",
     hairHistory: "PREVIOUSLY_LIGHTENED" as const,
     currentShadeCode: "10/38",
     targetLevel: "10",
@@ -1287,7 +1287,8 @@ describe("employee toner service", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
   });
 
-  it.each(["NATURAL", "PREVIOUSLY_COLORED"] as const)("blocks %s hair history for toner", (hairHistory) => {
+  const blockedTonerHistories: Array<"NATURAL" | "PREVIOUSLY_COLORED"> = ["NATURAL", "PREVIOUSLY_COLORED"];
+  it.each(blockedTonerHistories)("blocks %s hair history for toner", (hairHistory) => {
     const result = deriveEmployeeInput({ ...tonerBase, hairHistory }, 60);
     expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
     expect(result.formula).toBeNull();
@@ -1301,11 +1302,10 @@ describe("employee toner service", () => {
     expect(result.explanation.join(" ")).not.toContain("طبيعي");
   });
 
-  it.each([
-    ["HIGH", 10],
-    ["NORMAL", 15],
-    ["LOW", 20],
-  ] as const)("sets the %s porosity toner checkpoint to %i minutes", (porosity, checkpoint) => {
+  const tonerPorosityCheckpoints: Array<["HIGH" | "NORMAL" | "LOW", number]> = [
+    ["HIGH", 10], ["NORMAL", 15], ["LOW", 20],
+  ];
+  it.each(tonerPorosityCheckpoints)("sets the %s porosity toner checkpoint to %i minutes", (porosity, checkpoint) => {
     const result = deriveEmployeeInput({ ...tonerBase, porosity }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
     expect(result.oxidantGrams).toBe(120);
