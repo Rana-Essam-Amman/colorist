@@ -731,3 +731,27 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   await page.clock.fastForward(10 * 60 * 1000);
   await expect(timerRegion.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
 });
+
+
+test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 oxidant", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["56.4 غ", "3.6 غ"]);
+  await expect(result.locator(".employee-result-explanations")).toContainText("ضفنا مصحح أزرق ضد البرتقالي.");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 60 غرام");
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
+});
