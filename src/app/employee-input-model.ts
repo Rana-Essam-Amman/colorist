@@ -463,16 +463,8 @@ export function deriveEmployeeInputZones(
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsDerived = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
-  const lengthsDerived = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
-  const rootsResult = lengthsDerived.repigmentationStep && !rootsDerived.repigmentationStep &&
-      rootsDerived.stubbornGrey && rootsDerived.processingTimeMin === 35 && rootsDerived.processingTimeMax === 40
-    ? { ...rootsDerived, processingTimeMax: 35, processingCheckpointMinutes: 35 }
-    : rootsDerived;
-  const lengthsResult = rootsDerived.repigmentationStep && !lengthsDerived.repigmentationStep &&
-      lengthsDerived.stubbornGrey && lengthsDerived.processingTimeMin === 35 && lengthsDerived.processingTimeMax === 40
-    ? { ...lengthsDerived, processingTimeMax: 35, processingCheckpointMinutes: 35 }
-    : lengthsDerived;
+  const rootsResult = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
@@ -497,7 +489,7 @@ export function deriveEmployeeInputZones(
   const startOrder = rootsDuration === lengthsDuration ? "TOGETHER"
     : rootsDuration > lengthsDuration ? "ROOTS_FIRST" : "LENGTHS_FIRST";
   const applicationInstruction = startOrder === "TOGETHER"
-    ? "حطي الجذور والأطوال مع بعض."
+    ? "بلشي بالجذور والأطوال مع بعض بنفس الوقت."
     : startOrder === "ROOTS_FIRST"
       ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
       : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
