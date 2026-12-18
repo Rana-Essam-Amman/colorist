@@ -2026,7 +2026,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["التونر في هذا المسار مخصص للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم تونر."] }]);
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة."] }]);
   });
 
   it("blocks all work when Chroma lengths are not previously lightened", () => {
