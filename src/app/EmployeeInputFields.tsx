@@ -21,6 +21,7 @@ export interface EmployeeRegionFormValues {
 export default function EmployeeInputFields({
   mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution,
+  correctorReinforcement, onCorrectorReinforcement,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
@@ -30,6 +31,7 @@ export default function EmployeeInputFields({
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
+  correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; onCorrectorReinforcement: (value: "NONE" | "LIGHT" | "STRONG") => void;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
@@ -38,6 +40,18 @@ export default function EmployeeInputFields({
   onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
 }) {
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
+  function correctorReinforcementField() {
+    if (serviceType !== "DYE" || !Number.isInteger(Number(targetLevel)) ||
+        Number(targetLevel) < 4 || Number(targetLevel) > 10) return null;
+    return <label className="employee-input-field">تقوية الانعكاس
+      <select aria-label="تقوية الانعكاس" value={correctorReinforcement}
+        onChange={(event) => onCorrectorReinforcement(event.target.value === "LIGHT" ? "LIGHT" : event.target.value === "STRONG" ? "STRONG" : "NONE")}>
+        <option value="NONE">لا</option>
+        <option value="LIGHT">خفيفة 20%</option>
+        <option value="STRONG">قوية 25%</option>
+      </select>
+    </label>;
+  }
   function tonerTargetField() {
     return <label className="employee-input-field">كود التونر الهدف
       <select aria-label="كود التونر الهدف" value={targetReflection} onChange={(event) => {
@@ -59,7 +73,7 @@ export default function EmployeeInputFields({
     </label>;
   }
   function sharedTargetFields() {
-    return serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
+    return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب للمنطقتين</legend><div className="employee-target-pair">
         <label>المستوى المطلوب للمنطقتين
           <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
@@ -77,7 +91,7 @@ export default function EmployeeInputFields({
           </select>
         </label>
       </div>
-    </fieldset>;
+    </fieldset>}{correctorReinforcementField()}</>;
   }
   function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void) {
     const id = title === "الجذور" ? "roots" : "lengths";
@@ -123,6 +137,7 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
+      {correctorReinforcementField()}
       {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
