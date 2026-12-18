@@ -197,6 +197,7 @@ AWR-018 - حسم 10 ولا 20 Vol: فرق رفع درجتين + شيب + تون 
 ## AWR-156 - تصحيح الباند والدبل تونينغ ووزن التونر
 
 **Status:** ADOPTED_INTERNAL_RULE — قرار داخلي معتمد.  
+**Decision source:** CROSS_BRAND_CONSENSUS.  
 **Scope:** مرجع تعليمي فقط ضمن Moda & Styling. البنود أدناه مفاهيم وقيم قدّمها مالك المشروع للتسجيل؛ ليست تعليمات Elgon رسمية، ولا وصفة أو بروتوكول تطبيق.  
 **Execution gate:** `approved_for_formula_execution = false`. التنفيذ الكيميائي وتوليد التركيبات والتصدير والطباعة تبقى مغلقة.
 
