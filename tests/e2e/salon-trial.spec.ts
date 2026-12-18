@@ -208,6 +208,9 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await expect(page.getByLabel("وضع الشغل")).toHaveValue("SINGLE");
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await expect(page.locator(".employee-target-field")).toContainText("اللون المطلوب للمنطقتين");
+  await expect(page.locator(".employee-target-field")).toContainText("المستوى المطلوب للمنطقتين");
+  await expect(page.locator(".employee-target-field")).toContainText("الانعكاس المطلوب للمنطقتين");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
 
@@ -844,6 +847,9 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await expect(page.getByLabel("خدمة الأطوال")).toBeVisible();
   await expect(page.getByLabel("خدمة الأطوال").locator("option")).toHaveText(["صبغة", "تونر", "Chroma"]);
   await page.getByLabel("خدمة الأطوال").selectOption("TONER");
+  await expect(page.locator(".employee-target-field")).toContainText("اللون المطلوب للجذور");
+  await expect(page.locator(".employee-target-field")).toContainText("المستوى المطلوب للجذور");
+  await expect(page.locator(".employee-target-field")).toContainText("الانعكاس المطلوب للجذور");
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
