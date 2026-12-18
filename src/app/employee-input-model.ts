@@ -166,11 +166,17 @@ function deriveTonerResult(
   targetCode: string,
 ): EmployeeInputResult {
   if (!tonerShadeCodes.some((code) => code === targetCode) ||
-      catalogShadeLevel(targetCode) !== 10 || !catalogHasOrdinaryEmployeeShade(targetCode)) {
+      catalogShadeLevel(targetCode) !== 10 || !catalogHasShade(targetCode)) {
     return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       processingCheckpointMinutes: null,
       explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${targetCode}.`],
+      approvedForFormulaExecution: false };
+  }
+  if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
+    return { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null, explanation: ["أدخلي وزناً موجباً للتونر أو اتركي الحقل فارغاً."],
       approvedForFormulaExecution: false };
   }
   if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") {
