@@ -34,6 +34,21 @@ import {
   type TonerPorosity
 } from "../domain/toner.js";
 
+function employeeStatusLabel(status: string): string {
+  if (status === "STOP" || status === "BLOCKED") return "موقوف";
+  if (status === "HOLD_TEMPORARY") return "موقوف مؤقتاً للمراجعة";
+  if (status === "CLEAR_FOR_REVIEW") return "بحاجة إلى مراجعة مهنية";
+  if (status === "ASSESSMENT_REQUIRED") return "بحاجة لاستكمال التقييم";
+  if (status === "DRAFT_ADOPTED_INTERNAL_RULE") return "معاينة تعليمية فقط";
+  if (status === "BLENDING_ADOPTED_INTERNAL_RULE") return "وصف تعليمي لدمج الشيب";
+  if (status === "COVERAGE_REFERENCE_ONLY") return "مرجع تغطية فقط";
+  return status;
+}
+
+function employeeWarnings(warnings: readonly string[]): string[] {
+  return warnings.filter((warning) => warning !== "ADOPTED_INTERNAL_RULE");
+}
+
 export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis?: ClientDiagnosis }) {
   const diagnosisDefaults = diagnosis
     ? porosityDefaultsFromDiagnosis(diagnosis)
@@ -171,13 +186,13 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <label><input type="checkbox" checked={underlyingIsOrange} onChange={event => setUnderlyingIsOrange(event.target.checked)} /> الخلفية برتقالية</label>
         <label><input type="checkbox" checked={tonerCompleted} onChange={event => setTonerCompleted(event.target.checked)} /> تم إتمام الرينساج قبل الفاشن</label>
       </> : null}
-      <p>حالة الأمان: {safetyResult.status}</p>
+      <p>حالة الأمان: {employeeStatusLabel(safetyResult.status)}</p>
       {safetyResult.redWarning ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>{safetyResult.redWarning}</p> : null}
       {safetyResult.strandTestRequired ? <p>اختبار خصلة إجباري قبل أي خلطة.</p> : null}
       <p>حالة الفاشن: {safetyResult.fashionStatus}</p>
       {safetyResult.fashionMethod ? <p>التطبيق: Moda فقط؛ لا تتم إضافة منتج فاشن جديد. يجب الرينساج أولاً قبل الفاشن.</p> : null}
       {safetyResult.fashionMaintenanceWarning ? <p>{safetyResult.fashionMaintenanceWarning}</p> : null}
-      {safetyResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      {employeeWarnings(safetyResult.warnings).map((warning, index) => <small key={index}>{warning}</small>)}
     </section>
     <section data-testid="porosity-preview">
       <h4>المسامية والتلف — قبل خلطة التصحيح</h4>
@@ -198,14 +213,14 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <option value="POST_LIGHTENING_YELLOW_CLEANUP">تنظيف الاصفرار بعد التفتيح</option>
         <option value="FREEHAND_BALAYAGE">فري هاند / بالياج</option>
       </select></label>
-      <p>حالة طبقة المسامية: {porosityResult.status}</p>
+      <p>حالة طبقة المسامية: {employeeStatusLabel(porosityResult.status)}</p>
       {porosityResult.status === "STOP" ? <p>توقيف كامل — اختبار خصلة إجباري — لا توجد خلطة معروضة.</p> : null}
       {porosityResult.developerAdjustment ? <p>تعديل Vol: {porosityResult.developerAdjustment.fromVol} إلى {porosityResult.developerAdjustment.toVol} · تشييك كل {porosityResult.checkEveryMinutes} دقائق</p> : null}
       {porosityResult.developerMaximumVol ? <p>حد الأوكسجين للشعر التالف/المحروق: {porosityResult.developerMaximumVol} Vol؛ ممنوع 30 و40 Vol.</p> : null}
       {porosityResult.mixingPlan === "TWO_SMALL_BOWLS_NO_UNSPECIFIED_GRAMS" ? <p>الخلط: صحنين صغيرين بدل صحن كبير؛ الأوزان غير محددة.</p> : null}
       {porosityResult.filler.required && !previewBlocked ? <p>فيلر إلزامي: Moda أغمق بدرجتين من الهدف · 1:1 · 10 دقائق.</p> : null}
       {porosityResult.powder && !previewBlocked ? <p>البودرة: {porosityResult.powder.name} — {porosityResult.powder.use}{porosityResult.powder.scalpAllowed === false ? " — خارج الفروة فقط" : ""}</p> : null}
-      {porosityResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      {employeeWarnings(porosityResult.warnings).map((warning, index) => <small key={index}>{warning}</small>)}
     </section>
     <h4>خلطة التصحيح</h4>
     <label>اللون القديم <select value={previousColor} onChange={event => setPreviousColor(event.target.value as PreviousColor)}>
@@ -224,7 +239,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <option value="NOT_DONE">غير منفذ</option><option value="PASSED">ناجح</option><option value="FAILED">فاشل</option>
     </select></label>
     {previewBlocked || !safetyResult.mixtureAllowedInPreview ? <p role="alert" style={{ color: "red", fontWeight: "bold" }}>{safetyBlocked ? "وقفي — اختبار خصلة إجباري — تم إخفاء كل البودرات والخلطات بسبب حاجز الأمان." : "المعاينة محجوبة: لا توجد مهارة مرتبطة بالتشخيص."}</p> : <>
-      <p>حالة المعاينة: {result.status}</p>
+      <p>حالة المعاينة: {employeeStatusLabel(result.status)}</p>
       <p>الجلسات: {result.sessions === "TWO_SESSIONS" ? "جلستان" : result.sessions === "STOP" ? "توقيف" : "تحدد بعد اختبار الخصلة"}</p>
       <p>البودرة: Elgon — اختاري SKU من مخزون الصالون · النسبة 1:2</p>
       <p>صحن كامل: {result.powderGrams.fullHead}غ بودرة + {result.developerGrams.fullHead}غ أوكسجين</p>
@@ -234,7 +249,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
       <p>الفيلر: {result.fillerRequired ? result.fillerFormula : "غير مطلوب لهذا المسار"}</p>
       <p>خلطة Moda النهائية: {result.modaFinalFormula}</p>
       {result.stages.map(stage => <p key={stage}>{stage}</p>)}
-      {result.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+      {employeeWarnings(result.warnings).map((warning, index) => <small key={index}>{warning}</small>)}
     </>}
     <section data-testid="toner-preview">
       <h4>التونر والرينساج — بعد التصحيح والمسامية</h4>
@@ -257,7 +272,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <option value="UNKNOWN">غير محددة</option><option value="OTHER">منخفضة / طبيعية</option><option value="HIGH">عالية</option>
       </select></label>
       {!previewBlocked ? <>
-        <p>حالة الرينساج: {tonerResult.status}</p>
+        <p>حالة الرينساج: {employeeStatusLabel(tonerResult.status)}</p>
         {tonerResult.status === "BLOCKED" ? <p>ممنوع الرينساج المباشر؛ يلزم تنظيف الخلفية وإعادة التقييم.</p> : tonerResult.status === "ASSESSMENT_REQUIRED" ? <p>أكملي بيانات المستوى والخلفية والهدف لتقييم مسار الرينساج.</p> : <p>درجة Moda: UNKNOWN — كود الدرجة غير متاح؛ ارجعي إلى خريطة Elgon الرسمية حسب مستوى السحب والخلفية والهدف.</p>}
         <p>صحن الرينساج الستاندرد: {tonerResult.modaGrams}g Moda + {tonerResult.oxidantGrams}g أوكسجين 10 Vol · النسبة 1:1.</p>
         <p>وقت الرينساج: {tonerResult.processingTimeMinutes[0]}–{tonerResult.processingTimeMinutes[1]} دقيقة؛ تشييك كل {tonerResult.checkEveryMinutes} دقائق{tonerPorosity === "HIGH" ? " بسبب المسامية العالية" : ""}.</p>
@@ -266,7 +281,7 @@ export default function ComplexColorCorrectionPreview({ diagnosis }: { diagnosis
         <p>درجة Moda: UNKNOWN — لا يتم تخمين كود الدرجة دون خريطة Elgon الرسمية.</p>
         <p>الفيلر قبل الرينساج: UNKNOWN — يلزم بروتوكول Elgon لتحديد متى يلزم.</p>
         <p>جلسة سحب ثانية: UNKNOWN — تُحدد بعد تقييم الخلفية وبروتوكول التفتيح.</p>
-        {tonerResult.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
+        {employeeWarnings(tonerResult.warnings).map((warning, index) => <small key={index}>{warning}</small>)}
       </> : null}
     </section>
   </section>;

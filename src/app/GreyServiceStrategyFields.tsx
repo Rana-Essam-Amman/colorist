@@ -39,8 +39,6 @@ export default function GreyServiceStrategyFields({ diagnosis }: { diagnosis: Cl
           <strong>{GREY_ZONE_LABELS[zone]} · {diagnosis.zones[zone].greyPercent === null ? "النسبة غير مسجلة" : `${diagnosis.zones[zone].greyPercent}% شيب`}</strong>
           <span>{result.title}</span>
           {result.details.map((detail, index) => <small key={index}>{detail}</small>)}
-          <small>الحالة: {result.status}</small>
-          <small>approved_for_formula_execution = false</small>
         </article>;
       })}
     </div>}

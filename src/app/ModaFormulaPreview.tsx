@@ -36,7 +36,6 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
       : null,
     [input, batch]
   );
-  const formulaExecutionAllowed = false;
   const checkStage = formulaMetadata ? deriveFormulaCheckStage({
     greyPercentages: [
       diagnosis.zones.roots.greyPercent,
@@ -61,10 +60,10 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
 
   return <>
     <div className="server-preview-result" data-testid="formula-educational-preview">
-      <strong>DRAFT_EDUCATIONAL_PREVIEW</strong>
+      <strong>معاينة تعليمية فقط</strong>
       {formulaMetadata ? <>
-        <span>حالة المحرك: {formulaMetadata.status}</span>
-        <span>المسار: {formulaMetadata.route}</span>
+        <span>حالة المعاينة: {formulaMetadata.status === "BLOCKED" ? "موقوفة" : "معاينة تعليمية فقط"}</span>
+        <span>المسار: {formulaMetadata.route === "DIRECT" ? "صبغة مباشرة" : formulaMetadata.route === "COLOR_REMOVER_FIRST" ? "إزالة اللون أولاً" : formulaMetadata.route === "BLEACH_CHECK" ? "تقييم التفتيح أولاً" : "موقوف"}</span>
         {formulaMetadata.route === "DIRECT" ? <>
           <label className="manual-batch-field" style={{ display: "grid", gap: "8px", marginBlock: "12px" }}>
             <span>كم غرام خلطة بدك تحضري؟</span>
@@ -106,9 +105,6 @@ export default function ModaFormulaPreview({ diagnosis }: { diagnosis: ClientDia
           {formulaMetadata.warnings.map((warning, index) => <small key={index}>{warning}</small>)}
         </>}
       </> : <span>المعاينة الحسابية متوقفة — حقول التشخيص المطلوبة غير مكتملة: {input.status === "BLOCKED" ? input.missingFields.join("، ") : ""}</span>}
-      <small>formulaExecutionAllowed = {String(formulaExecutionAllowed)}</small>
-      <small>approved_for_formula_execution = false</small>
-      <small>canExport = false · canPrint = false</small>
       <small>معاينة تعليمية فقط؛ لا تعتمد وصفة ولا تسمح بالتنفيذ أو التصدير أو الطباعة.</small>
     </div>
     <ComplexColorCorrectionPreview diagnosis={diagnosis} />
