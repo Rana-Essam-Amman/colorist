@@ -12,6 +12,7 @@ export type EmployeeInputStatus =
   | "READY_WITH_REPIGMENTATION_PLAN"
   | "NEEDS REPIGMENTATION ASSESSMENT"
   | "NEEDS LIGHTENING ASSESSMENT"
+  | "NEEDS_HIGH_LIFT_ASSESSMENT"
   | "NEEDS_CONDITION_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
@@ -31,9 +32,9 @@ export interface EmployeeInputResult {
   repigmentationStep?: EmployeeRepigmentationStep;
   totalProcessingMinutes?: number;
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
-  mixingRatio: "1:1" | null;
+  mixingRatio: "1:1" | "1:2" | null;
   oxidantGrams: number | null;
-  oxidantVolume: 10 | 20 | 30 | null;
+  oxidantVolume: 10 | 20 | 30 | 40 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
   processingCheckpointMinutes: number | null;
@@ -147,9 +148,9 @@ export type EmployeeInputExecutableResult = Omit<
   "formula" | "mixingRatio" | "oxidantGrams" | "oxidantVolume" | "processingTimeMin" | "processingTimeMax" | "processingCheckpointMinutes"
 > & {
   formula: Array<ChemicalBrainComponent & { grams: number }>;
-  mixingRatio: "1:1";
+  mixingRatio: "1:1" | "1:2";
   oxidantGrams: number;
-  oxidantVolume: 10 | 20 | 30;
+  oxidantVolume: 10 | 20 | 30 | 40;
   processingTimeMin: number;
   processingTimeMax: number;
   processingCheckpointMinutes: number;

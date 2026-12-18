@@ -581,3 +581,40 @@ test("Salon Trial: repigmentation in lengths and stubborn-grey roots start toget
   await expect(targetStepRegion.getByRole("alert").filter({ hasText: "Check Please" })
     .filter({ hasText: "اللون الهدف - الأطوال" })).toBeVisible();
 });
+
+
+test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extension note and safety warning", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("المستوى الكسري").selectOption("12");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
+  await expect(result.locator(".employee-formula-list")).toContainText("1/1 · 12/17");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("40 Vol، 120 غرام (نسبة 1:2)");
+  const processing = page.locator(".employee-processing-time");
+  await expect(processing).toContainText("45-60 دقيقة");
+  await expect(processing).toContainText("افحصي عند 45 دقيقة");
+  await expect(processing).toContainText("إذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60");
+  await expect(page.locator(".employee-condition-warning")).toContainText("إذا صار حرقان شديد اشطفي فوراً.");
+
+  const timer = page.getByTestId("processing-timer");
+  await timer.getByRole("button", { name: "داي انحط" }).click();
+  await expect(timer.getByTestId("processing-time")).toHaveText("45:00");
+  await page.clock.fastForward(45 * 60 * 1000);
+  await expect(timer.getByRole("alert").filter({ hasText: "Check Please" })
+    .filter({ hasText: "المنطقة" })).toBeVisible();
+});

@@ -137,8 +137,11 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
-    const actualEligibleWholeLevels = Array.from({ length: 10 }, (_, index) => String(index + 1))
-      .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+    const actualEligibleWholeLevels = [
+      ...Array.from({ length: 10 }, (_, index) => String(index + 1))
+        .filter((level) => targetReflectionOptionsForLevel(level).length > 0),
+      ...(targetReflectionOptionsForLevel("12").length === 6 ? ["12"] : []),
+    ];
     expect(wholeTargetLevelOptions).toEqual(actualEligibleWholeLevels);
     expect(wholeTargetLevelOptions).not.toContain("2");
     expect(wholeTargetLevelOptions.every((level) => targetReflectionOptionsForLevel(level).length > 0)).toBe(true);
@@ -146,7 +149,7 @@ describe("employee input presentation adapter", () => {
     expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
     expect(targetLevelOptions).not.toContain("10.25");
-    expect(targetLevelOptions).not.toContain("12");
+    expect(targetLevelOptions).toContain("12");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
     expect(targetReflectionOptions.some((option) => option.value === "/82")).toBe(false);
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
@@ -513,7 +516,7 @@ describe("employee input presentation adapter", () => {
     expect(unavailable.formula).toBeNull();
   });
 
-  it.each(["12", "10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
+  it.each(["10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
     const result = deriveEmployeeInput({ ...base, targetLevel }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
@@ -1035,4 +1038,183 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
   expect(r.applicationInstruction).toContain("بعد 20 دقيقة");
 });
 
+});
+
+
+describe("employee level-12 Ultra Blondes high-lift path", () => {
+  const level12Base: Parameters<typeof deriveEmployeeInput>[0] = {
+    hairHistory: "NATURAL",
+    currentShadeCode: "7/3",
+    targetLevel: "12",
+    targetReflection: "/17",
+    greyPercentage: 0,
+    porosity: "NORMAL",
+    hairCondition: "HEALTHY",
+  };
+
+  it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
+    expect(wholeTargetLevelOptions).toContain("12");
+    expect(targetLevelOptions).toContain("12");
+    expect(targetLevelOptions).not.toContain("11");
+    expect(targetLevelOptions).not.toContain("12.5");
+    expect(targetLevelOptions).not.toContain("13");
+    expect(targetReflectionOptionsForLevel("12").map((option) => option.value)).toEqual([
+      "/0", "/1", "/11", "/13", "/17", "/72",
+    ]);
+    expect(targetReflectionOptionsForLevel("12").every((option) =>
+      catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `12${option.value}` && entry.family === "Ultra Blondes"),
+    )).toBe(true);
+  });
+
+  it("rejects fractional level-12 and every other target above the ordinary catalog range", () => {
+    const fractional = deriveEmployeeInput({ ...level12Base, targetLevel: "12.5" }, 60);
+    const levelEleven = deriveEmployeeInput({ ...level12Base, targetLevel: "11" }, 60);
+    expect(fractional.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(levelEleven.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(fractional.formula).toBeNull();
+    expect(levelEleven.formula).toBeNull();
+  });
+
+  it("derives the baseline 12/17 protocol as a single 60g component with 120g 40 Vol and a 45-minute checkpoint", () => {
+    const result = deriveEmployeeInput(level12Base, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.mixingRatio).toBe("1:2");
+    expect(result.oxidantGrams).toBe(120);
+    expect(result.oxidantVolume).toBe(40);
+    expect(result.processingTimeMin).toBe(45);
+    expect(result.processingTimeMax).toBe(60);
+    expect(result.processingCheckpointMinutes).toBe(45);
+    expect(result.explanation).toContain("بروتوكول الخلط والأكسجين والوقت: OFFICIAL_ELGON_CATALOG.");
+    expect(result.explanation).toContain("قواعد الأهلية: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("allows LOW porosity with the same level-12 mix", () => {
+    const result = deriveEmployeeInput({ ...level12Base, porosity: "LOW" }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.oxidantGrams).toBe(120);
+    expect(result.oxidantVolume).toBe(40);
+    expect(result.processingTimeMin).toBe(45);
+    expect(result.processingTimeMax).toBe(60);
+    expect(result.processingCheckpointMinutes).toBe(45);
+  });
+
+  it.each(["6/3", "8/3"])("allows current level %s", (currentShadeCode) => {
+    const result = deriveEmployeeInput({ ...level12Base, currentShadeCode }, 60);
+    expect(result.formula?.map((part) => part.code)).toEqual(["12/17"]);
+    expect(result.oxidantGrams).toBe(120);
+  });
+
+  it.each(["5/3", "9/3"])("blocks current level %s for high-lift assessment without execution details", (currentShadeCode) => {
+    const result = deriveEmployeeInput({ ...level12Base, currentShadeCode }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  const previouslyProcessedHistories: Array<"PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
+  it.each(previouslyProcessedHistories)("keeps the existing lightening block for %s hair", (hairHistory) => {
+    const result = deriveEmployeeInput({ ...level12Base, hairHistory }, 60);
+    expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.blockingReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("keeps the existing elastic-or-breaking condition block on level 12", () => {
+    const result = deriveEmployeeInput({ ...level12Base, hairCondition: "ELASTIC_OR_BREAKING" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("keeps catalog blocking ahead of level-12 eligibility checks", () => {
+    const result = deriveEmployeeInput({ ...level12Base, hairHistory: "PREVIOUSLY_COLORED", targetReflection: "/99", porosity: "HIGH" }, 60);
+    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("blocks any grey percentage above zero without a natural quota or execution details", () => {
+    const result = deriveEmployeeInput({ ...level12Base, greyPercentage: 30 }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("blocks HIGH porosity for high-lift assessment while LOW and NORMAL remain eligible", () => {
+    const result = deriveEmployeeInput({ ...level12Base, porosity: "HIGH" }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("requires condition assessment for clearly damaged hair and keeps dry or slightly damaged hair eligible with a warning", () => {
+    const blocked = deriveEmployeeInput({ ...level12Base, hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(blocked.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(blocked.formula).toBeNull();
+    expect(blocked.oxidantGrams).toBeNull();
+    expect(blocked.processingTimeMin).toBeNull();
+
+    const dry = deriveEmployeeInput({ ...level12Base, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    expect(dry.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(dry.oxidantGrams).toBe(120);
+    expect(dry.oxidantVolume).toBe(40);
+    expect(dry.processingTimeMin).toBe(45);
+    expect(dry.processingTimeMax).toBe(60);
+    expect(dry.processingCheckpointMinutes).toBe(45);
+    expect(dry.conditionWarning).toBeTruthy();
+  });
+
+  it("keeps level-12 two-zone totals at 90g dye and 180g oxidant with zero stagger", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "8/3", greyPercentage: 0, porosity: "LOW", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both level-12 zones to be eligible.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["12/17", 30]]);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.roots.oxidantGrams).toBe(60);
+    expect(result.lengths.oxidantGrams).toBe(120);
+    expect(result.roots.oxidantVolume).toBe(40);
+    expect(result.lengths.oxidantVolume).toBe(40);
+    expect(result.roots.processingTimeMin).toBe(45);
+    expect(result.roots.processingTimeMax).toBe(60);
+    expect(result.roots.processingCheckpointMinutes).toBe(45);
+    expect(result.lengths.processingTimeMin).toBe(45);
+    expect(result.lengths.processingTimeMax).toBe(60);
+    expect(result.lengths.processingCheckpointMinutes).toBe(45);
+    expect(result.staggerMinutes).toBe(0);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(180);
+  });
+
+  it("blocks both zones and suppresses every plan and total when one level-12 zone is previously colored", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.blockedZones[0]?.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+  });
 });

@@ -72,6 +72,11 @@ function isOrdinaryEmployeeShade(code: string): boolean {
 export function targetReflectionOptionsForLevel(targetLevel: string) {
   const level = Number(targetLevel);
   if (!Number.isInteger(level)) return targetReflectionOptions;
+  if (level === 12) {
+    return level12EligibleReflectionSuffixes
+      .filter((suffix) => shades.some((entry) => entry.code === `12${suffix}` && entry.family === "Ultra Blondes"))
+      .map((suffix) => ({ value: suffix, label: `${suffix.slice(1)} · أشقر فائق` }));
+  }
 
   return shades
     .filter((entry) => entry.depth === level && isOrdinaryEmployeeShade(entry.code))
@@ -86,8 +91,16 @@ export function targetReflectionOptionsForLevel(targetLevel: string) {
     .sort((left, right) => left.value.localeCompare(right.value, "en"));
 }
 
-export const wholeTargetLevelOptions = Array.from({ length: 10 }, (_, index) => String(index + 1))
-  .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+// Level-12 Ultra Blondes are restricted to the six exact catalog codes approved for this employee path.
+export const level12EligibleReflectionSuffixes = ["/0", "/1", "/11", "/13", "/17", "/72"];
+
+export const wholeTargetLevelOptions = [
+  ...Array.from({ length: 10 }, (_, index) => String(index + 1))
+    .filter((level) => targetReflectionOptionsForLevel(level).length > 0),
+  ...(level12EligibleReflectionSuffixes.every((suffix) =>
+    catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `12${suffix}` && entry.family === "Ultra Blondes"),
+  ) ? ["12"] : []),
+];
 
 export const targetLevelOptions = [
   ...wholeTargetLevelOptions,
