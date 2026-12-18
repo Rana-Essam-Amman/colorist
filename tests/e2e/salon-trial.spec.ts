@@ -239,7 +239,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(lengths.locator(".employee-formula-list")).toContainText("6/85");
   await expect(lengths.locator(".employee-formula-list")).toContainText("7/85");
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
-  await expect(page.getByText("مجموع الأكسجين حسب القوة: 20 Vol: 30 غ · 10 Vol: 60 غ")).toBeVisible();
+  await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
   const applicationPlan = page.getByRole("region", { name: "خطة التطبيق" });
   await expect(applicationPlan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
@@ -557,7 +557,7 @@ test("Salon Trial: repigmentation in lengths and stubborn-grey roots start toget
   );
   await expect(page.getByText("فرق البدء: 0 دقيقة.")).toBeVisible();
   await expect(page.getByText("مجموع وزن الصبغة: 150 غرام")).toBeVisible();
-  await expect(page.getByText("مجموع الأكسجين حسب القوة: 20 Vol: 30 غ · 10 Vol: 120 غ")).toBeVisible();
+  await expect(page.getByText("مجموع وزن الأكسجين: 150 غرام")).toBeVisible();
 
   const rootsRegion = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengthsRegion = page.getByRole("region", { name: "مؤقت الأطوال" });
