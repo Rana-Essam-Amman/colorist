@@ -517,7 +517,7 @@ function applySelectedCorrectorReinforcement(
   const code = selectedCorrectorCode(values.targetReflection);
   if ((values.serviceType ?? "DYE") !== "DYE" ||
       !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10 ||
-      values.greyPercentage !== 0 || values.stubbornGrey === true ||
+      values.greyPercentage !== 0 ||
       result.status !== "DIRECT_MATCH" || result.repigmentationStep !== undefined ||
       !result.formula || result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
@@ -598,6 +598,7 @@ function applyAutomaticCorrectors(
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (values.correctorReinforcement && values.correctorReinforcement !== "NONE") {
+    if ((values.serviceType ?? "DYE") !== "DYE" || !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
