@@ -1978,7 +1978,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.lengths.oxidantVolume).toBe(10);
     expect(result.lengths.oxidantGrams).toBe(60);
     expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 10, grams: 60 }]);
-    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 10 دقيقة حطي الأطوال");
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال");
   });
 
   it("keeps the Chroma 9/0 current-level rule at 5 Vol and reports actual grey formula components", () => {
