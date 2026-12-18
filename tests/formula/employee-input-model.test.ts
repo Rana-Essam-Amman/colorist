@@ -1451,7 +1451,8 @@ describe("employee Chroma service", () => {
     expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
     expect(result.processingCheckpointMinutes).toBeNull();
   });
-  for (const hairHistory of ["NATURAL", "PREVIOUSLY_COLORED"] as const) {
+  const nonLightenedChromaHistories: EmployeeInputValues["hairHistory"][] = ["NATURAL", "PREVIOUSLY_COLORED"];
+  for (const hairHistory of nonLightenedChromaHistories) {
     it(`blocks ${hairHistory} hair`, () => {
       const result = deriveEmployeeInput({ ...chromaBase, hairHistory }, 60);
       expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.formula).toBeNull();
@@ -1471,7 +1472,8 @@ describe("employee Chroma service", () => {
     const result = deriveEmployeeInput({ ...chromaBase, porosity: "HIGH" }, 60);
     expect(result.oxidantVolume).toBe(5); expect(result.processingCheckpointMinutes).toBe(5);
   });
-  for (const hairCondition of ["DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED"] as const) {
+  const damagedChromaConditions: EmployeeHairCondition[] = ["DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED"];
+  for (const hairCondition of damagedChromaConditions) {
     it(`uses 5 Vol and a warning for ${hairCondition}`, () => {
       const result = deriveEmployeeInput({ ...chromaBase, hairCondition }, 60);
       expect(result.status).toBe("DIRECT_MATCH"); expect(result.oxidantVolume).toBe(5);
