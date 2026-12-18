@@ -908,7 +908,7 @@ function applyEmployeeZeroZero(
   const blocked = (message: string) => zeroZeroAssessmentResult(message);
 
   if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
-  if (targetLevel === 12) return blocked("0/0 مش مخصص لمستوى 12.");
+  if (targetLevel === 12) return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
   if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked("حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً.");
   if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة.");
