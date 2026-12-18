@@ -25,6 +25,7 @@ export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_B
 
 export interface EmployeeInputValues {
   serviceType?: EmployeeServiceType;
+  longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   targetLevel: string;
@@ -197,20 +198,29 @@ function deriveTonerResult(
     return tonerAssessmentResult("حددي مسامية الشعر قبل تقييم أهلية التونر.");
   }
   const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
-  const checkpoint = hairCondition === "HEALTHY"
-    ? values.porosity === "HIGH" ? 10 : values.porosity === "NORMAL" ? 15 : 20
-    : 10;
+  const longHairDilution = values.longHairDilution === true;
+  const mixingRatio = longHairDilution ? "1:2" as const : "1:1" as const;
+  const oxidantMultiplier = longHairDilution ? 2 : 1;
+  const checkpoint = hairCondition !== "HEALTHY" ? 5
+    : values.porosity === "HIGH" ? 5
+      : values.porosity === "NORMAL" ? 10 : 15;
+  const officialElgonProtocol = targetCode === "10/18" || targetCode === "10/71";
+  const protocolSource = officialElgonProtocol ? "OFFICIAL_ELGON_CATALOG" : "INTERNAL_ENGINEERING_DECISION";
+  const protocolDescription = officialElgonProtocol
+    ? "بروتوكول Nude من OFFICIAL_ELGON_CATALOG: ترسيب فقط على شعر مفتّح سابقاً، 1:1 مع 10 Vol، حد أقصى 20 دقيقة؛ 1:2 للشعر الطويل فقط."
+    : "بروتوكول Mineral من INTERNAL_ENGINEERING_DECISION: تطبيق 1:1 مع 10 Vol، حد أقصى 20 دقيقة؛ 1:2 للشعر الطويل فقط.";
   const result: EmployeeInputResult = {
     status: "DIRECT_MATCH",
     formula: [{ code: targetCode, fraction: { numerator: 1, denominator: 1 },
       grams: validWeight ? totalWeight : null, explanation: "كود تونر واحد من عائلة Toners." }],
-    mixingRatio: "1:2",
-    oxidantGrams: validWeight ? totalWeight * 2 : null,
+    mixingRatio,
+    oxidantGrams: validWeight ? totalWeight * oxidantMultiplier : null,
     oxidantVolume: 10,
-    processingTimeMin: 10,
+    processingTimeMin: 20,
     processingTimeMax: 20,
     processingCheckpointMinutes: checkpoint,
-    explanation: ["بروتوكول التونر: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS. النسبة 1:2، و10 Vol، ووقت المعالجة 10–20 دقيقة."],
+    explanation: [protocolDescription,
+      "قواعد الأهلية ونقاط الفحص: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS."],
     approvedForFormulaExecution: false,
     ...(currentLevel === 9 ? { salonNote: "على مستوى 9 التونر بعطي لون خفيف وما بفتّح" } : {}),
     ...(hairCondition !== "HEALTHY" ? {
@@ -218,7 +228,7 @@ function deriveTonerResult(
         ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."
         : "تنبيه: الشعر تالف بوضوح؛ راقبي تحمّله أثناء الخدمة.",
       salonNote: [currentLevel === 9 ? "على مستوى 9 التونر بعطي لون خفيف وما بفتّح" : "",
-        "افحصي اللون بصرياً من أول نقطة فحص؛ حالة الشعر بتحتاج متابعة مستمرة."].filter(Boolean).join(" · "),
+        "افحصي اللون بصرياً مبكراً عند نقطة الفحص، ولا تتجاوزي 20 دقيقة."].filter(Boolean).join(" · "),
     } : {}),
   };
   return result;
@@ -537,6 +547,7 @@ export function deriveEmployeeInput(
 
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
+  longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   greyPercentage: number | null;
@@ -588,7 +599,7 @@ function deriveEmployeeZone(
     serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
-    hairCondition,
+    longHairDilution: values.longHairDilution === true, hairCondition,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
