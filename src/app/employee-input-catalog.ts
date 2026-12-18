@@ -117,6 +117,10 @@ export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
 }
 
+export function catalogHasTonerShade(code: string): boolean {
+  return shades.some((entry) => entry.code === code && entry.family === "Toners" && entry.depth === 10);
+}
+
 export function catalogShadeLevel(code: string): number | null {
   const entry = shades.find((candidate) => candidate.code === code);
   return entry && typeof entry.depth === "number" ? entry.depth : null;
