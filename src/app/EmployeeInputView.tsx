@@ -133,7 +133,7 @@ export default function EmployeeInputView() {
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
       `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
-      `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
+      `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
     const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition, correctorReinforcement }, parsedWeight);
