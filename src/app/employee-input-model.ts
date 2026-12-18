@@ -287,7 +287,7 @@ export function deriveEmployeeInput(
     };
   }
 
-  if (!values.hairHistory) {
+  if (!values.hairHistory && targetNumber !== 12) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
