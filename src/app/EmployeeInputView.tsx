@@ -30,7 +30,7 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
     return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
       checkAfterMinutes={result.processingCheckpointMinutes ?? 20} checkMessage={region}
       startLabel={`انحطت صبغة ${region}`} autoResumeAfterCheck
-      onStatusChange={onStatusChange} />;
+      {...(onStatusChange ? { onStatusChange } : {})} />;
   }
   return <div className="employee-repigmentation-timers">
     <section aria-label={`مؤقت إعادة التصبغ - ${region}`}>
@@ -48,7 +48,7 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
       <ProcessingTimer durationMinutes={20} checkAfterMinutes={20}
         checkMessage={`اللون الهدف - ${region}`}
         startLabel={`انحط اللون الهدف - ${region}`}
-        autoResumeAfterCheck onStatusChange={onStatusChange} />
+        autoResumeAfterCheck {...(onStatusChange ? { onStatusChange } : {})} />
     </section>}
   </div>;
 }
