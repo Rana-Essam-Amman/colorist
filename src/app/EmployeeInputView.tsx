@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
-import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputResult, type EmployeeInputZonesResult, type EmployeeInputExecutableResult } from "./employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
@@ -19,15 +19,15 @@ function employeeCheckpointNote(result: EmployeeInputResult, hairCondition: Empl
 
 const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY" };
 function EmployeePlanTimers({ result, region, onStatusChange }: {
-  result: EmployeeInputExecutableResult;
+  result: EmployeeInputResult;
   region: string;
   onStatusChange?: (event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) => void;
 }) {
   const [fillFinished, setFillFinished] = useState(false);
   const fillStep = result.repigmentationStep;
   if (!fillStep) {
-    return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes}
-      checkAfterMinutes={result.processingCheckpointMinutes} checkMessage={region}
+    return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
+      checkAfterMinutes={result.processingCheckpointMinutes ?? 20} checkMessage={region}
       startLabel={`انحطت صبغة ${region}`} autoResumeAfterCheck
       onStatusChange={onStatusChange} />;
   }
@@ -53,8 +53,8 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
   </div>;
 }
 
-function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult }) {
-  const step = result.repigmentationStep;
+function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult | null }) {
+  const step = result?.repigmentationStep;
   if (!step) return null;
   return <section className="employee-repigmentation-plan" aria-label="خطة إعادة التصبغ">
     <h3>خطوة 1: إعادة تصبغ</h3>
@@ -170,14 +170,14 @@ export default function EmployeeInputView() {
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
     {mode === "SINGLE" && <>
-      <EmployeeRepigmentationDetails result={result ?? { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, explanation: [], approvedForFormulaExecution: false }} />
+      <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result}
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
         {result.repigmentationStep
-          ? <EmployeePlanTimers result={result as EmployeeInputExecutableResult} region="المنطقة" onStatusChange={recordTimerStatus} />
+          ? <EmployeePlanTimers result={result} region="المنطقة" onStatusChange={recordTimerStatus} />
           : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p></div>
             <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
               checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
