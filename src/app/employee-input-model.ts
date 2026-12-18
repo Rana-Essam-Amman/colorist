@@ -213,7 +213,7 @@ function deriveRepigmentationPlan(
     grams: totalWeight * part.fraction.numerator / part.fraction.denominator }));
   const targetCode = suffix ? `${targetLevel}${suffix}` : String(targetLevel);
   const target = deriveChemicalBrain({
-    currentHairColor: values.currentShadeCode,
+    currentHairColor: targetCode,
     targetColor: targetCode,
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
@@ -482,20 +482,25 @@ export function deriveEmployeeInputZones(
   }
   const rootsCheckpoint = rootsResult.processingCheckpointMinutes;
   const lengthsCheckpoint = lengthsResult.processingCheckpointMinutes;
-  const staggerMinutes = Math.abs(rootsCheckpoint - lengthsCheckpoint);
-  const startOrder = rootsCheckpoint === lengthsCheckpoint ? "TOGETHER"
-    : rootsCheckpoint > lengthsCheckpoint ? "ROOTS_FIRST" : "LENGTHS_FIRST";
+  const rootsDuration = rootsResult.totalProcessingMinutes ?? rootsCheckpoint;
+  const lengthsDuration = lengthsResult.totalProcessingMinutes ?? lengthsCheckpoint;
+  const staggerMinutes = Math.abs(rootsDuration - lengthsDuration);
+  const startOrder = rootsDuration === lengthsDuration ? "TOGETHER"
+    : rootsDuration > lengthsDuration ? "ROOTS_FIRST" : "LENGTHS_FIRST";
   const applicationInstruction = startOrder === "TOGETHER"
     ? "حطي الجذور والأطوال مع بعض."
     : startOrder === "ROOTS_FIRST"
       ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
       : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
-  const rootsDyeGrams = rootsResult.formula.reduce((sum, component) => sum + component.grams, 0);
-  const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0);
+  const rootsDyeGrams = rootsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
+    (rootsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
+  const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
+    (lengthsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
-    totalOxidantGrams: rootsResult.oxidantGrams + lengthsResult.oxidantGrams,
+    totalOxidantGrams: rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
+      lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0),
     startOrder, staggerMinutes, applicationInstruction,
   };
 }
