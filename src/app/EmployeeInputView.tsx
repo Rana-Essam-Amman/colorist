@@ -37,7 +37,6 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
       <ProcessingTimer durationMinutes={20} checkAfterMinutes={20}
         checkMessage={`إعادة التصبغ - ${region}`}
         startLabel={`انحطت حشوة إعادة التصبغ - ${region}`}
-        autoResumeAfterCheck
         onStatusChange={(event) => {
           onStatusChange?.(event);
           if (event.status === "finished") setFillFinished(true);
