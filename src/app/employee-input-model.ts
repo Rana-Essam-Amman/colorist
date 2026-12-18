@@ -257,7 +257,7 @@ export function deriveEmployeeInput(
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
-  if (hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
+  if (targetNumber !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
   if (!values.hairHistory) {
@@ -285,13 +285,13 @@ export function deriveEmployeeInput(
     !isWholeLevel &&
     targetNumber > 1 && targetNumber < 10;
   if (!Number.isFinite(targetNumber) ||
-      (isWholeLevel ? targetNumber < 1 || targetNumber > 10 : !isValidQuarterLevel)) {
+      (isWholeLevel ? targetNumber < 1 || targetNumber > 12 : !isValidQuarterLevel)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       processingCheckpointMinutes: null,
-      explanation: ["اختاري مستوى صحيحاً من 1 إلى 10 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
+      explanation: ["اختاري مستوى صحيحاً من 1 إلى 12 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."],
       approvedForFormulaExecution: false,
     };
   }
@@ -339,6 +339,10 @@ export function deriveEmployeeInput(
         explanation: [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`],
         approvedForFormulaExecution: false,
       };
+    }
+
+    if (targetNumber === 12) {
+      return deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
     }
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
@@ -435,7 +439,7 @@ function deriveEmployeeZone(
       Math.abs(componentTotal - values.weight) > 0.000001) {
     return blockedZoneResult(`مجموع مكونات خلطة ${zoneName} لا يساوي وزن الصبغة المدخل؛ أوقفي الاشتقاق.`);
   }
-  if (result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+  if ((result.mixingRatio !== "1:1" && result.mixingRatio !== "1:2") || result.oxidantGrams === null ||
       result.oxidantVolume === null || result.processingTimeMin === null ||
       result.processingTimeMax === null || result.processingCheckpointMinutes === null) {
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
