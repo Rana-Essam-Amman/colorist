@@ -323,11 +323,17 @@ describe("employee input presentation adapter", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
   });
 
-  it.each([
-    { greyPercentage: 50, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, status: "NEEDS REPIGMENTATION ASSESSMENT" },
-    { greyPercentage: 0, porosity: "HIGH" as const, hairCondition: "HEALTHY" as const, status: "NEEDS REPIGMENTATION ASSESSMENT" },
-    { greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "CLEARLY_DAMAGED" as const, status: "NEEDS_CONDITION_ASSESSMENT" },
-  ])("blocks ineligible repigmentation inputs without execution details", ({ greyPercentage, porosity, hairCondition, status }) => {
+  const ineligibleRepigmentationCases: Array<{
+    greyPercentage: number;
+    porosity: "NORMAL" | "HIGH";
+    hairCondition: EmployeeHairCondition;
+    status: "NEEDS REPIGMENTATION ASSESSMENT" | "NEEDS_CONDITION_ASSESSMENT";
+  }> = [
+    { greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
+    { greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
+    { greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", status: "NEEDS_CONDITION_ASSESSMENT" },
+  ];
+  it.each(ineligibleRepigmentationCases)("blocks ineligible repigmentation inputs without execution details", ({ greyPercentage, porosity, hairCondition, status }) => {
     const result = deriveEmployeeInput({
       ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
       targetLevel: "6.5", targetReflection: "/85", greyPercentage, porosity, hairCondition,
