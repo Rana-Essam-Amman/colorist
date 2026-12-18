@@ -174,12 +174,13 @@ export default function EmployeeInputView() {
       <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
-      {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
-      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}{result.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، ونقطة شطف الحشوة عند 20 دقيقة" : ""}</p>}
+      {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}{result.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.mixingRatio === "1:2" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}{result.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، ونقطة شطف الحشوة عند 20 دقيقة" : ""}</p>}
+      {result?.mixingRatio === "1:2" && result.formula && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
         {result.repigmentationStep
           ? <EmployeePlanTimers result={result} region="المنطقة" onStatusChange={recordTimerStatus} />
-          : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p></div>
+          : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p>{result.mixingRatio === "1:2" && <p>الوقت المعروض يبدأ من 45:00؛ افحصي عند 45 دقيقة، ويمكن التمديد حتى 60 دقيقة وفق تحمل الشعر وفروة الرأس.</p>}</div>
             <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
               checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
@@ -196,16 +197,16 @@ export default function EmployeeInputView() {
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeRepigmentationDetails result={zonesResult.roots} />
           <EmployeeFormulaResult result={zonesResult.roots} />
-          {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}
+          {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}{zonesResult.roots.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.mixingRatio === "1:2" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeRepigmentationDetails result={zonesResult.lengths} />
           <EmployeeFormulaResult result={zonesResult.lengths} />
-          {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}
+          {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}{zonesResult.lengths.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.mixingRatio === "1:2" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
