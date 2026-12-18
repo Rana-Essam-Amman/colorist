@@ -1299,7 +1299,7 @@ describe("employee toner service", () => {
     const result = deriveEmployeeInput({ ...tonerBase, greyPercentage: 30 }, 60);
     expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
     expect(result.formula).toBeNull();
-    expect(result.explanation.join(" ")).not.toContain("طبيعي");
+    expect(result.explanation).toContain("وجود شيب يحتاج تقييم تونر منفصل؛ لا تُعرض حصة طبيعية أو تركيبة.");
   });
 
   const tonerPorosityCheckpoints: Array<["HIGH" | "NORMAL" | "LOW", number]> = [
