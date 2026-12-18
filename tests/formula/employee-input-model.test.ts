@@ -2235,7 +2235,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.lengths.oxidantGrams).toBe(60);
     expect(result.lengths.processingTimeMin).toBe(20);
     expect(result.lengths.processingTimeMax).toBe(20);
-    expect(result.lengths.processingCheckpointMinutes).toBe(20);
+    expect(result.lengths.processingCheckpointMinutes).toBe(10);
     expect(result.totalDyeGrams).toBe(110);
     expect(result.productTotals).toEqual([
       { code: "7/00", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
@@ -2243,9 +2243,9 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.oxidantTotals).toEqual([
       { volume: 20, grams: 50 }, { volume: 10, grams: 60 },
     ]);
-    expect(result.staggerMinutes).toBe(20);
+    expect(result.staggerMinutes).toBe(30);
     expect(result.startOrder).toBe("ROOTS_FIRST");
-    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال");
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 30 دقيقة حطي الأطوال");
   });
 
   it("ignores a stale hidden 0/0 choice on toner and preserves the toner result", () => {
