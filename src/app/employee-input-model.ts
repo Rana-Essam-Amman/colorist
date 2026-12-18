@@ -550,7 +550,7 @@ function applySelectedCorrectorReinforcement(
   const percentage = reinforcement === "STRONG" ? 25 : 20;
   const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
-  const originalFormula = result.formula;
+  const originalFormula = result.formula.filter((part) => part.code.endsWith(values.targetReflection));
   const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   if (targetGrams <= 0 || originalTotal <= 0) {
     return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
