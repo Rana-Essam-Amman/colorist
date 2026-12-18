@@ -755,3 +755,28 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
   await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 60 غرام");
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
+
+
+test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and target 48g", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/44");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("تقوية الانعكاس").selectOption("LIGHT");
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toContainText("ORANGE");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["48 غ", "12 غ"]);
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 60 غرام");
+  await expect(result.locator(".employee-result-explanations")).toContainText("قوّينا الانعكاس بـORANGE");
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
+});
