@@ -2199,7 +2199,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.lengths.processingTimeMax).toBe(20);
     expect(result.totalDyeGrams).toBe(110);
     expect(result.productTotals).toEqual([
-      { code: "7/00", grams: 50 },
+      { code: "7", grams: 50 },
       { code: "7/38", grams: 30 },
       { code: "0/0", grams: 30 },
     ]);
