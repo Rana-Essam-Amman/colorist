@@ -852,8 +852,8 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await expect(page.locator(".employee-target-field")).toContainText("الانعكاس المطلوب للجذور");
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
-  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
-  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("NATURAL");
+  await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
+  await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
   await page.getByLabel("نسبة الشيب - الجذور").press("ArrowUp");
   await page.getByLabel("نسبة الشيب - الجذور").press("Home");
   await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
