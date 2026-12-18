@@ -24,6 +24,7 @@ export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputS
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
+export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
@@ -37,6 +38,7 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
+  correctorReinforcement?: EmployeeCorrectorReinforcement;
 }
 
 
@@ -477,6 +479,85 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
+function correctorReinforcementAssessment(): EmployeeInputResult {
+  return {
+    status: "NEEDS_CORRECTOR_ASSESSMENT",
+    formula: null,
+    mixingRatio: null,
+    oxidantGrams: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
+    processingCheckpointMinutes: null,
+    explanation: ["يلزم تقييم المصحح قبل عرض الخلطة."],
+    approvedForFormulaExecution: false,
+  };
+}
+
+function selectedCorrectorCode(targetReflection: string): string | null {
+  if (targetReflection === "NATURAL" || targetReflection === "/3" || targetReflection.startsWith("/3") ||
+      targetReflection.startsWith("/8")) return null;
+  if (targetReflection.startsWith("/17")) return "VIOLET";
+  if (targetReflection.startsWith("/1")) return "BLUE";
+  if (targetReflection.startsWith("/2") || targetReflection.startsWith("/7")) return "VIOLET";
+  if (targetReflection.startsWith("/4")) return "ORANGE";
+  if (targetReflection.startsWith("/5") || targetReflection.startsWith("/6")) return "RED";
+  if (targetReflection.startsWith("/9")) return "ANTI-RED";
+  return null;
+}
+
+function applySelectedCorrectorReinforcement(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  targetLevel: number,
+  totalWeight: number | null,
+  hairCondition: EmployeeHairCondition,
+): EmployeeInputResult {
+  const reinforcement = values.correctorReinforcement;
+  const code = selectedCorrectorCode(values.targetReflection);
+  if ((values.serviceType ?? "DYE") !== "DYE" ||
+      !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10 ||
+      values.greyPercentage !== 0 || values.stubbornGrey === true ||
+      result.status !== "DIRECT_MATCH" || result.repigmentationStep !== undefined ||
+      !result.formula || result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+      totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
+      result.formula.some((part) => part.grams === null) || !code || !catalogHasCorrector(code)) {
+    return correctorReinforcementAssessment();
+  }
+  const restrictedCondition = values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
+    hairCondition === "CLEARLY_DAMAGED";
+  if (reinforcement === "STRONG" && restrictedCondition) return correctorReinforcementAssessment();
+  const percentage = reinforcement === "STRONG" ? 25 : 20;
+  const correctorGrams = Math.round(totalWeight * percentage) / 100;
+  const roundedCorrectorGrams = Math.round(correctorGrams * 10) / 10;
+  const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
+  const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  if (targetGrams <= 0 || originalTotal <= 0) return correctorReinforcementAssessment();
+  let allocated = 0;
+  const targetFormula = result.formula.map((part, index) => {
+    const grams = index === result.formula!.length - 1
+      ? targetGrams - allocated
+      : (part.grams ?? 0) * targetGrams / originalTotal;
+    allocated += grams;
+    return {
+      ...part,
+      fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      grams,
+    };
+  });
+  return {
+    ...result,
+    formula: [...targetFormula, {
+      code,
+      fraction: { numerator: Math.round((roundedCorrectorGrams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      grams: roundedCorrectorGrams,
+      explanation: "تقوية انعكاس — قرار داخلي معتمد.",
+    }],
+    explanation: [...result.explanation, `قوّينا الانعكاس بـ${code} بنسبة ${percentage}%.`],
+    approvedForFormulaExecution: false,
+  };
+}
+
 function automaticCorrectorPlan(
   targetLevel: number,
   targetReflection: string,
@@ -515,6 +596,9 @@ function applyAutomaticCorrectors(
   totalWeight: number | null,
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (values.correctorReinforcement && values.correctorReinforcement !== "NONE") {
+    return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
+  }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
       values.hairHistory !== "NATURAL" ||
       values.greyPercentage !== 0 ||
@@ -768,6 +852,7 @@ export interface EmployeeInputZoneValues {
   weight: number | null;
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
+  correctorReinforcement?: EmployeeCorrectorReinforcement;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -825,6 +910,7 @@ function deriveEmployeeZone(
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     longHairDilution: values.longHairDilution === true, hairCondition,
+    correctorReinforcement: values.correctorReinforcement,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -856,12 +942,12 @@ function isExecutableEmployeeInputResult(
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
 export function deriveEmployeeInputZones(
-  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType },
+  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType; correctorReinforcement?: EmployeeCorrectorReinforcement },
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
+  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE", correctorReinforcement: target.correctorReinforcement }, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE", correctorReinforcement: target.correctorReinforcement }, target.targetLevel, target.targetReflection);
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
