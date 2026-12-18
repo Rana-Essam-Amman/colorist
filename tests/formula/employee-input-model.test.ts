@@ -2033,6 +2033,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
-    expect(result.blockedZones[0].explanation).toEqual(["مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم."]);
+    const blocked = result.blockedZones.find((entry) => entry.zone === "الجذور");
+    expect(blocked?.explanation).toEqual(["مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم."]);
   });
 });
