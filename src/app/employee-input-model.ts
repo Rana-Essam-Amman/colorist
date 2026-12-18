@@ -527,6 +527,7 @@ function applySelectedCorrectorReinforcement(
   const restrictedCondition = values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
     hairCondition === "CLEARLY_DAMAGED";
   if (reinforcement === "STRONG" && restrictedCondition) return correctorReinforcementAssessment();
+  // INTERNAL_ENGINEERING_DECISION; ADOPTED_INTERNAL_RULE. The percentage uses entered colour mass, excluding oxidant.
   const percentage = reinforcement === "STRONG" ? 25 : 20;
   const correctorGrams = Math.round(totalWeight * percentage) / 100;
   const roundedCorrectorGrams = Math.round(correctorGrams * 10) / 10;
