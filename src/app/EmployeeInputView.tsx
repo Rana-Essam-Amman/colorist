@@ -227,6 +227,12 @@ export default function EmployeeInputView() {
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
+        <p>مجموع مكونات اللون: {Array.from([...zonesResult.roots.formula, ...zonesResult.lengths.formula]
+          .reduce((totals, part) => {
+            totals.set(part.code, (totals.get(part.code) ?? 0) + part.grams);
+            return totals;
+          }, new Map<string, number>()).entries())
+          .map(([code, grams]) => `${code}: ${Number(grams.toFixed(1))} غ`).join(" · ")}</p>
         <p>مجموع وزن الأكسجين: {zonesResult.totalOxidantGrams} غرام</p><strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
       </section>
       <section className="employee-zone-application-plan" aria-label="خطة التطبيق"><h3>خطة التطبيق</h3><p>{zonesResult.applicationInstruction}</p>
