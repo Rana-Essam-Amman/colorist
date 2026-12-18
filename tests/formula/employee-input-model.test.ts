@@ -1826,9 +1826,12 @@ describe("catalog-bounded automatic correctors", () => {
     const highNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH" }, 60);
     const dryNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
     const damagedNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED" }, 60);
-    expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
-    expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
-    expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
+    expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
+    expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
+    expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
+    expect(highNone.oxidantGrams).toBe(60);
+    expect(dryNone.oxidantGrams).toBe(60);
+    expect(damagedNone.oxidantGrams).toBe(60);
   });
 
   it("caps reinforcement at 20% for HIGH porosity and damaged hair", () => {
@@ -1891,16 +1894,21 @@ describe("catalog-bounded automatic correctors", () => {
     expect(damagedLift.formula).toBeNull();
   });
 
-  it("maps blue and violet reflection families using available catalog shades", () => {
+  it("maps reinforcement correctors using existing catalog shades only", () => {
     const cases = [
+      { targetLevel: "7", currentShadeCode: "7", targetReflection: "/1", expectedCorrector: "BLUE" },
       { targetLevel: "7", currentShadeCode: "7", targetReflection: "/11", expectedCorrector: "BLUE" },
+      { targetLevel: "9", currentShadeCode: "9", targetReflection: "/17", expectedCorrector: "VIOLET" },
       { targetLevel: "8", currentShadeCode: "8", targetReflection: "/27", expectedCorrector: "VIOLET" },
-      { targetLevel: "6", currentShadeCode: "6", targetReflection: "/7", expectedCorrector: "VIOLET" },
-    ] as const;
+      { targetLevel: "7", currentShadeCode: "7", targetReflection: "/44", expectedCorrector: "ORANGE" },
+      { targetLevel: "6", currentShadeCode: "6", targetReflection: "/5", expectedCorrector: "RED" },
+      { targetLevel: "5", currentShadeCode: "5", targetReflection: "/9", expectedCorrector: "ANTI-RED" },
+    ];
     for (const item of cases) {
       const result = deriveEmployeeInput({ ...correctorBase, ...item, correctorReinforcement: "LIGHT" }, 60);
       expect(result.formula?.some((part) => part.code === item.expectedCorrector)).toBe(true);
-      expect(result.formula?.some((part) => part.code === (item.expectedCorrector === "BLUE" ? "VIOLET" : "BLUE"))).toBe(false);
+      expect(result.formula?.some((part) => part.code !== item.expectedCorrector &&
+        ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
     }
   });
 
