@@ -408,7 +408,7 @@ describe("employee input presentation adapter", () => {
     expect([result.startOrder, result.staggerMinutes]).toEqual(["TOGETHER", 0]);
     expect(result.applicationInstruction).toBe("بلشي بالجذور والأطوال مع بعض بنفس الوقت.");
     expect(result.totalDyeGrams).toBe(150);
-    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBe(150);
   });
 
   it("uses the existing engine result for catalog natural fractions and converts the staff-entered weight", () => {
@@ -858,7 +858,7 @@ describe("employee roots and lengths mode", () => {
     expect(r.roots!.formula?.reduce((s,p)=>s+(p.grams??0),0)).toBeCloseTo(30,8);
     const natural = r.roots!.formula?.filter((p)=>!p.code.includes("/")).reduce((s,p)=>s+(p.grams??0),0) ?? 0;
     expect(natural).toBeCloseTo(7.5,8);
-    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,null]);
+    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,90]);
     expect([r.startOrder,r.staggerMinutes]).toEqual(["ROOTS_FIRST",15]);
     expect(r.applicationInstruction).toContain("بلشي بالجذور");
     expect(r.applicationInstruction).toContain("بعد 15 دقيقة");
@@ -1519,7 +1519,7 @@ describe("employee Chroma service", () => {
     expect(result.lengths.oxidantGrams).toBe(60); expect(result.lengths.oxidantVolume).toBe(5);
     expect(result.lengths.processingCheckpointMinutes).toBe(5);
     expect(result.startOrder).toBe("ROOTS_FIRST"); expect(result.staggerMinutes).toBe(5);
-    expect(result.totalDyeGrams).toBe(90); expect(result.totalOxidantGrams).toBeNull();
+    expect(result.totalDyeGrams).toBe(90); expect(result.totalOxidantGrams).toBe(90);
   });
   it("blocks the entire two-zone Chroma job when either region is not eligible", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
