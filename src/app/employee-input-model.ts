@@ -571,9 +571,9 @@ function applySelectedCorrectorReinforcement(
       code,
       fraction: { numerator: Math.round((roundedCorrectorGrams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
       grams: roundedCorrectorGrams,
-      explanation: "تقوية انعكاس — قرار داخلي معتمد.",
+      explanation: "مكوّن تقوية الانعكاس.",
     }],
-    explanation: [...result.explanation, `قوّينا الانعكاس بـ${code} بنسبة ${percentage}%.`],
+    explanation: [...result.explanation, `قوّينا الانعكاس بـ${code}`],
     approvedForFormulaExecution: false,
   };
 }
