@@ -25,6 +25,7 @@ export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVI
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
+export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
@@ -39,6 +40,7 @@ export interface EmployeeInputValues {
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
+  zeroZeroUse?: EmployeeZeroZeroUse;
 }
 
 
@@ -716,7 +718,7 @@ function applyAutomaticCorrectors(
   };
 }
 
-export function deriveEmployeeInput(
+function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
@@ -882,6 +884,89 @@ export function deriveEmployeeInput(
 }
 
 
+function zeroZeroAssessmentResult(message: string): EmployeeInputResult {
+  return {
+    status: "NEEDS_0_0_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false,
+  };
+}
+
+function applyEmployeeZeroZero(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+): EmployeeInputResult {
+  const use = values.zeroZeroUse ?? "NONE";
+  if (use === "NONE") return result;
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  const grey = values.greyPercentage;
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const targetLevel = Number(values.targetLevel);
+  const resistantGrey = use === "RESISTANT_GREY";
+  const dilution = use === "LIGHT_DILUTION" || use === "STRONG_DILUTION";
+  const blocked = (message: string) => zeroZeroAssessmentResult(message);
+
+  if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
+  if (targetLevel === 12) return blocked("0/0 مش مخصص لمستوى 12.");
+  if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
+  if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked("حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً.");
+  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة.");
+  if (resistantGrey && (grey <= 0 || values.stubbornGrey !== true)) return blocked("مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل.");
+  if (dilution && grey !== 0) return blocked("تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط.");
+  if (dilution && values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("المسامية العالية بدها تقييم قبل تخفيف اللون.");
+  if (dilution && (currentLevel === null || !Number.isFinite(targetLevel) || targetLevel < currentLevel)) return blocked("تخفيف اللون ما بناسب هدف أغمق من اللون الحالي.");
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
+      !result.formula || result.status !== "DIRECT_MATCH" ||
+      result.formula.some((part) => part.grams === null || part.code === "0/0")) {
+    return blocked("ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
+  }
+  const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
+  const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const automaticCorrectorWouldApply = !resistantGrey &&
+    values.hairHistory === "NATURAL" && grey === 0 && values.stubbornGrey !== true &&
+    values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
+    targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
+    targetLevel - currentLevel >= 2 && hairCondition !== "CLEARLY_DAMAGED" &&
+    hairCondition !== "ELASTIC_OR_BREAKING" && automaticPlan !== null &&
+    automaticPlan.codes.every(catalogHasCorrector);
+  if (containsCorrector || automaticCorrectorWouldApply) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
+      result.processingTimeMin === null || result.processingTimeMax === null ||
+      result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
+
+  const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : 50;
+  const zeroZeroGrams = Number((totalWeight * percentage / 100).toFixed(1));
+  const originalTargetGrams = Number((totalWeight - zeroZeroGrams).toFixed(1));
+  const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  if (originalTotal <= 0 || originalTargetGrams <= 0) return blocked("ما قدرنا نوزّع وزن اللون بشكل صحيح؛ يلزم تقييم.");
+  const scaled = result.formula.map((part) => Math.round(((part.grams ?? 0) * originalTargetGrams / originalTotal) * 10) / 10);
+  const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
+  const roundingDifference = Number((originalTargetGrams - scaledTotal).toFixed(1));
+  const largestIndex = scaled.reduce((largest, grams, index, all) => grams > (all[largest] ?? 0) ? index : largest, 0);
+  const formula = result.formula.map((part, index) => {
+    const grams = Number(((scaled[index] ?? 0) + (index === largestIndex ? roundingDifference : 0)).toFixed(1));
+    return { ...part, fraction: { numerator: Math.round(grams / totalWeight * 10000), denominator: 10000 }, grams };
+  });
+  formula.push({
+    code: "0/0",
+    fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 10000), denominator: 10000 },
+    grams: zeroZeroGrams,
+    explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : "0/0 لتخفيف اللون.",
+  });
+  const salonNote = resistantGrey
+    ? "0/0 للمساعدة على اختراق الشيب العنيد، دون وعد بتغطية كاملة."
+    : "النتيجة بتكون أخف وأفتح من الدرجة المختارة، بدون تحديد درجة رقمية.";
+  return { ...result, formula, oxidantGrams: totalWeight, salonNote,
+    explanation: [...result.explanation, salonNote], approvedForFormulaExecution: false };
+}
+
+/** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
+export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
+}
+
+
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
@@ -893,6 +978,7 @@ export interface EmployeeInputZoneValues {
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
+  zeroZeroUse?: EmployeeZeroZeroUse;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -951,6 +1037,7 @@ function deriveEmployeeZone(
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     longHairDilution: values.longHairDilution === true, hairCondition,
     ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
+    zeroZeroUse: values.zeroZeroUse ?? "NONE",
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
