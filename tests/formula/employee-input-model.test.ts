@@ -1826,9 +1826,12 @@ describe("catalog-bounded automatic correctors", () => {
     const highStrong = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "STRONG" }, 60);
     const dryLight = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const dryStrong = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
+    const damagedLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7/3", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
+    const damagedStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7/3", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
     expect(highLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
     expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
-    for (const blocked of [highStrong, dryStrong]) {
+    expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
+    for (const blocked of [highStrong, dryStrong, damagedStrong]) {
       expect(blocked.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
       expect(blocked.formula).toBeNull();
       expect(blocked.oxidantGrams).toBeNull();
