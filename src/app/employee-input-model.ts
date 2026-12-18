@@ -531,11 +531,12 @@ function applySelectedCorrectorReinforcement(
   const correctorGrams = Math.round(totalWeight * percentage) / 100;
   const roundedCorrectorGrams = Math.round(correctorGrams * 10) / 10;
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
-  const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  const originalFormula = result.formula;
+  const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   if (targetGrams <= 0 || originalTotal <= 0) return correctorReinforcementAssessment();
   let allocated = 0;
-  const targetFormula = result.formula.map((part, index) => {
-    const grams = index === result.formula!.length - 1
+  const targetFormula = originalFormula.map((part, index) => {
+    const grams = index === originalFormula.length - 1
       ? targetGrams - allocated
       : (part.grams ?? 0) * targetGrams / originalTotal;
     allocated += grams;
