@@ -408,7 +408,7 @@ describe("employee input presentation adapter", () => {
     expect([result.startOrder, result.staggerMinutes]).toEqual(["TOGETHER", 0]);
     expect(result.applicationInstruction).toBe("بلشي بالجذور والأطوال مع بعض بنفس الوقت.");
     expect(result.totalDyeGrams).toBe(150);
-    expect(result.totalOxidantGrams).toBe(150);
+    expect(result.totalOxidantGrams).toBeNull();
   });
 
   it("uses the existing engine result for catalog natural fractions and converts the staff-entered weight", () => {
@@ -1519,7 +1519,7 @@ describe("employee Chroma service", () => {
     expect(result.lengths.oxidantGrams).toBe(60); expect(result.lengths.oxidantVolume).toBe(5);
     expect(result.lengths.processingCheckpointMinutes).toBe(5);
     expect(result.startOrder).toBe("ROOTS_FIRST"); expect(result.staggerMinutes).toBe(5);
-    expect(result.totalDyeGrams).toBe(90); expect(result.totalOxidantGrams).toBe(90);
+    expect(result.totalDyeGrams).toBe(90); expect(result.totalOxidantGrams).toBeNull();
   });
   it("blocks the entire two-zone Chroma job when either region is not eligible", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
@@ -1957,9 +1957,9 @@ describe("catalog-bounded automatic correctors", () => {
 
 
 describe("mixed roots dye and lengths toner or Chroma", () => {
-  const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "6/0", greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
-  const tonerLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/0", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false };
-  const chromaLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/0", greyPercentage: 0, porosity: "NORMAL", weight: 40, stubbornGrey: false, hairCondition: "HEALTHY" };
+  const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
+  const tonerLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false };
+  const chromaLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, stubbornGrey: false, hairCondition: "HEALTHY" };
 
   it("keeps omitted and explicit dye lengths identical", () => {
     const omitted = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
@@ -1996,7 +1996,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
   it("uses 10 Vol for Chroma at current level 10 only when the existing rule selects it", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, { ...chromaLengths, currentShadeCode: "10/0" });
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, { ...chromaLengths, currentShadeCode: "10" });
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected eligible Chroma.");
     expect(result.lengths.oxidantVolume).toBe(10);
@@ -2004,7 +2004,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
   it("applies reinforcement only to roots and not to toner lengths", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7/0" }, tonerLengths);
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7" }, tonerLengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed reinforcement result.");
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["ORANGE", 6]]);
@@ -2012,7 +2012,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
   it("blocks all work when toner lengths are not eligible", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, roots, { ...tonerLengths, currentShadeCode: "7/0" });
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, roots, { ...tonerLengths, currentShadeCode: "7" });
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
@@ -2029,7 +2029,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
   it("blocks mixed toner when roots require repigmentation", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, { ...roots, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/0" }, tonerLengths);
+    const result = deriveEmployeeInputZones({ targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, { ...roots, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9" }, tonerLengths);
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
