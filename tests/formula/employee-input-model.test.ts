@@ -1415,3 +1415,119 @@ describe("employee toner service", () => {
     expect(result.applicationInstruction).toBeNull();
   });
 });
+
+
+describe("employee Chroma service", () => {
+  const chromaBase: EmployeeInputValues = {
+    serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+    targetLevel: "CHROMA", targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+  };
+  it("limits Chroma targets to catalog codes 901 and 977 with catalog labels and null depth", async () => {
+    const { chromaTargetOptions } = await import("../../src/app/employee-input-catalog.js");
+    expect(chromaTargetOptions.map((option) => [option.value, option.label, option.depth])).toEqual([["901", "901", null], ["977", "977", null]]);
+  });
+  for (const code of ["901", "977"]) {
+    it(`derives a standalone 1:1 ${code} mix`, () => {
+      const result = deriveEmployeeInput({ ...chromaBase, targetReflection: code }, 60);
+      expect(result.status).toBe("DIRECT_MATCH");
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([[code, 60]]);
+      expect(result.mixingRatio).toBe("1:1"); expect(result.oxidantGrams).toBe(60);
+      expect(result.oxidantVolume).toBe(10); expect(result.processingTimeMin).toBe(5);
+      expect(result.processingTimeMax).toBe(20); expect(result.processingCheckpointMinutes).toBe(10);
+      expect(result.approvedForFormulaExecution).toBe(false);
+      expect(result.explanation.join(" ")).toContain("OFFICIAL_ELGON_CATALOG");
+      expect(result.explanation.join(" ")).toContain("CROSS_BRAND_CONSENSUS");
+      expect(result.salonNote).toContain("الكروما لحالها");
+    });
+  }
+  it("uses 5 Vol and a 5-minute checkpoint at current level 9", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, currentShadeCode: "9/3" }, 60);
+    expect(result.oxidantVolume).toBe(5); expect(result.processingCheckpointMinutes).toBe(5);
+    expect(result.salonNote).toContain("على مستوى 9 الكروما ممكن تبين أقوى، افحصي بكير");
+  });
+  it("blocks level 8 and below without operational details", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, currentShadeCode: "8/3" }, 60);
+    expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+  for (const hairHistory of ["NATURAL", "PREVIOUSLY_COLORED"] as const) {
+    it(`blocks ${hairHistory} hair`, () => {
+      const result = deriveEmployeeInput({ ...chromaBase, hairHistory }, 60);
+      expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.formula).toBeNull();
+      expect(result.oxidantVolume).toBeNull();
+    });
+  }
+  it("blocks any grey percentage above zero without a natural-grey component", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, greyPercentage: 30 }, 60);
+    expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+  });
+  it("uses 10 Vol and a 15-minute checkpoint for LOW porosity", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, porosity: "LOW" }, 60);
+    expect(result.oxidantVolume).toBe(10); expect(result.processingCheckpointMinutes).toBe(15);
+  });
+  it("uses 5 Vol and a 5-minute checkpoint for HIGH porosity", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, porosity: "HIGH" }, 60);
+    expect(result.oxidantVolume).toBe(5); expect(result.processingCheckpointMinutes).toBe(5);
+  });
+  for (const hairCondition of ["DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED"] as const) {
+    it(`uses 5 Vol and a warning for ${hairCondition}`, () => {
+      const result = deriveEmployeeInput({ ...chromaBase, hairCondition }, 60);
+      expect(result.status).toBe("DIRECT_MATCH"); expect(result.oxidantVolume).toBe(5);
+      expect(result.processingCheckpointMinutes).toBe(5); expect(result.conditionWarning).toBeTruthy();
+    });
+  }
+  it("requires condition assessment for clearly damaged hair with HIGH porosity", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+  });
+  it("requires condition assessment for elastic or breaking hair", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, hairCondition: "ELASTIC_OR_BREAKING" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+  it("ignores a previously selected long-hair toner dilution flag", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, longHairDilution: true }, 60);
+    expect(result.mixingRatio).toBe("1:1"); expect(result.oxidantGrams).toBe(60);
+  });
+  it("blocks missing or non-positive weight without formula, oxidant or timer", () => {
+    for (const weight of [null, 0, -1]) {
+      const result = deriveEmployeeInput(chromaBase, weight);
+      expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.formula).toBeNull();
+      expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+      expect(result.processingCheckpointMinutes).toBeNull();
+    }
+  });
+  it("blocks unknown Chroma targets before eligibility checks", () => {
+    const result = deriveEmployeeInput({ ...chromaBase, targetReflection: "902", hairHistory: "NATURAL" }, 60);
+    expect(result.status).toBe("NOT IN CATALOG"); expect(result.formula).toBeNull();
+  });
+  it("derives two Chroma zones independently and staggers by checkpoint", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "HIGH", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ serviceType: "CHROMA", targetLevel: "CHROMA", targetReflection: "901" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected Chroma zones to be executable.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["901", 30]]);
+    expect(result.roots.oxidantGrams).toBe(30); expect(result.roots.oxidantVolume).toBe(10);
+    expect(result.roots.processingCheckpointMinutes).toBe(10);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["901", 60]]);
+    expect(result.lengths.oxidantGrams).toBe(60); expect(result.lengths.oxidantVolume).toBe(5);
+    expect(result.lengths.processingCheckpointMinutes).toBe(5);
+    expect(result.startOrder).toBe("ROOTS_FIRST"); expect(result.staggerMinutes).toBe(5);
+    expect(result.totalDyeGrams).toBe(90); expect(result.totalOxidantGrams).toBe(90);
+  });
+  it("blocks the entire two-zone Chroma job when either region is not eligible", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "10/38", greyPercentage: 0, porosity: "HIGH", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ serviceType: "CHROMA", targetLevel: "CHROMA", targetReflection: "901" }, roots, lengths);
+    expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull(); expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull(); expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CHROMA_ASSESSMENT",
+      explanation: ["الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما."] }]);
+  });
+});
