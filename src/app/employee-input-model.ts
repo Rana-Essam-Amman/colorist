@@ -1000,8 +1000,11 @@ export function deriveEmployeeInputZones(
     ...(rootServiceType === "DYE" && target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}),
   }, target.targetLevel, target.targetReflection);
   const lengthsServiceType = rootServiceType === "DYE" ? (target.lengthsServiceType ?? "DYE") : rootServiceType;
-  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: lengthsServiceType },
-    target.lengthsTargetLevel ?? target.targetLevel, target.lengthsTargetReflection ?? target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", {
+    ...lengths, serviceType: lengthsServiceType,
+    ...(rootServiceType === "DYE" && lengthsServiceType === "DYE" && target.correctorReinforcement
+      ? { correctorReinforcement: target.correctorReinforcement } : {}),
+  }, target.lengthsTargetLevel ?? target.targetLevel, target.lengthsTargetReflection ?? target.targetReflection);
 
   if (rootServiceType === "DYE" && lengthsServiceType !== "DYE" && rootsResult.status === "READY_WITH_REPIGMENTATION_PLAN") {
     const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
