@@ -188,7 +188,7 @@ function deriveTonerResult(
     return tonerAssessmentResult("المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة.");
   }
   if (values.greyPercentage !== 0) {
-    return tonerAssessmentResult("وجود شيب يحتاج تقييم تونر منفصل؛ لا تُعرض حصة طبيعية أو تركيبة.");
+    return tonerAssessmentResult("وجود شيب يحجب تقييم التونر؛ يلزم تقييم منفصل.");
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
@@ -205,7 +205,6 @@ function deriveTonerResult(
     : values.porosity === "HIGH" ? 5
       : values.porosity === "NORMAL" ? 10 : 15;
   const officialElgonProtocol = targetCode === "10/18" || targetCode === "10/71";
-  const protocolSource = officialElgonProtocol ? "OFFICIAL_ELGON_CATALOG" : "INTERNAL_ENGINEERING_DECISION";
   const protocolDescription = officialElgonProtocol
     ? "بروتوكول Nude من OFFICIAL_ELGON_CATALOG: ترسيب فقط على شعر مفتّح سابقاً، 1:1 مع 10 Vol، حد أقصى 20 دقيقة؛ 1:2 للشعر الطويل فقط."
     : "بروتوكول Mineral من INTERNAL_ENGINEERING_DECISION: تطبيق 1:1 مع 10 Vol، حد أقصى 20 دقيقة؛ 1:2 للشعر الطويل فقط.";
@@ -408,7 +407,9 @@ export function deriveEmployeeInput(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
-  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult((values.serviceType ?? "DYE") === "TONER"
+    ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
+    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if ((values.serviceType ?? "DYE") === "TONER") {
     const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
     return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
@@ -574,7 +575,9 @@ function deriveEmployeeZone(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
-  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
+    ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
+    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if (values.serviceType === "TONER") {
     const tonerCode = `${targetLevel}${targetReflection}`;
     if (!tonerShadeCodes.some((code) => code === tonerCode) || catalogShadeLevel(tonerCode) !== 10 || !catalogHasTonerShade(tonerCode)) {
