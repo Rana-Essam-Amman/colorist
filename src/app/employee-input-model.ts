@@ -563,6 +563,15 @@ function deriveEmployeeZone(
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (values.serviceType === "TONER") {
+    const tonerCode = `${targetLevel}${targetReflection}`;
+    if (!tonerShadeCodes.some((code) => code === tonerCode) || catalogShadeLevel(tonerCode) !== 10 || !catalogHasShade(tonerCode)) {
+      return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+        processingCheckpointMinutes: null, explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${tonerCode}.`],
+        approvedForFormulaExecution: false };
+    }
+  }
   if (numericTargetLevel !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
