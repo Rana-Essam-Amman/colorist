@@ -1822,6 +1822,15 @@ describe("catalog-bounded automatic correctors", () => {
     expect(grey.explanation).toEqual(["تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح."]);
   });
 
+  it("verifies the original formula proportions for HIGH porosity and dry or damaged hair before reinforcement", () => {
+    const highNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH" }, 60);
+    const dryNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    const damagedNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
+    expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
+    expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
+  });
+
   it("caps reinforcement at 20% for HIGH porosity and damaged hair", () => {
     const highLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "LIGHT" }, 60);
     const highStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "STRONG" }, 60);
