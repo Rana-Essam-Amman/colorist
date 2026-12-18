@@ -24,6 +24,7 @@ export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputS
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
+export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
@@ -37,6 +38,7 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
+  correctorReinforcement?: EmployeeCorrectorReinforcement;
 }
 
 
@@ -477,6 +479,112 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
+function correctorReinforcementAssessment(message: string): EmployeeInputResult {
+  return {
+    status: "NEEDS_CORRECTOR_ASSESSMENT",
+    formula: null,
+    mixingRatio: null,
+    oxidantGrams: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
+    processingCheckpointMinutes: null,
+    explanation: [message],
+    approvedForFormulaExecution: false,
+  };
+}
+
+function hasSelectedCorrectorReinforcement(values: EmployeeInputValues): boolean {
+  return values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG";
+}
+
+function selectedCorrectorCode(targetReflection: string): string | null {
+  if (targetReflection === "NATURAL" || targetReflection === "/3" || targetReflection.startsWith("/3") ||
+      targetReflection.startsWith("/8")) return null;
+  if (targetReflection.startsWith("/17")) return "VIOLET";
+  if (targetReflection.startsWith("/1")) return "BLUE";
+  if (targetReflection.startsWith("/2") || targetReflection.startsWith("/7")) return "VIOLET";
+  if (targetReflection.startsWith("/4")) return "ORANGE";
+  if (targetReflection.startsWith("/5") || targetReflection.startsWith("/6")) return "RED";
+  if (targetReflection.startsWith("/9")) return "ANTI-RED";
+  return null;
+}
+
+function applySelectedCorrectorReinforcement(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  targetLevel: number,
+  totalWeight: number | null,
+  hairCondition: EmployeeHairCondition,
+): EmployeeInputResult {
+  const reinforcement = values.correctorReinforcement;
+  const code = selectedCorrectorCode(values.targetReflection);
+  if (result.status !== "DIRECT_MATCH") return result;
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
+  if (values.greyPercentage !== 0) {
+    return correctorReinforcementAssessment("تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح.");
+  }
+  if (!code) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (!catalogHasCorrector(code)) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if ((values.serviceType ?? "DYE") !== "DYE" ||
+      !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+    return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (result.repigmentationStep !== undefined || !result.formula ||
+      result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+      result.formula.some((part) => part.grams === null)) return result;
+  const restrictedPorosity = values.porosity === "HIGH";
+  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
+    hairCondition === "CLEARLY_DAMAGED";
+  if (reinforcement === "STRONG" && restrictedPorosity) {
+    return correctorReinforcementAssessment("المسامية عالية، تقوية الانعكاس حدها 20%؛ يلزم تقييم مصحح.");
+  }
+  if (reinforcement === "STRONG" && restrictedCondition) {
+    return correctorReinforcementAssessment("حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح.");
+  }
+  // INTERNAL_ENGINEERING_DECISION; ADOPTED_INTERNAL_RULE. The percentage uses entered colour mass, excluding oxidant.
+  const percentage = reinforcement === "STRONG" ? 25 : 20;
+  const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
+  const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
+  const originalFormula = result.formula.filter((part) =>
+    part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
+    part.code !== "ANTI-RED" && part.code !== "ORANGE" && part.code !== "0/0");
+  const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  if (targetGrams <= 0 || originalTotal <= 0) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
+  }
+  const scaledGrams = originalFormula.map((part) =>
+    Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10);
+  const scaledTotal = scaledGrams.reduce((sum, grams) => sum + grams, 0);
+  const roundingDifference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const largestComponentIndex = scaledGrams.reduce((largestIndex, grams, index, all) =>
+    grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
+  const targetFormula = originalFormula.map((part, index) => {
+    const grams = Number(((scaledGrams[index] ?? 0) +
+      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(1));
+    return {
+      ...part,
+      fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      grams,
+    };
+  });
+  return {
+    ...result,
+    formula: [...targetFormula, {
+      code,
+      fraction: { numerator: Math.round((roundedCorrectorGrams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      grams: roundedCorrectorGrams,
+      explanation: "مكوّن تقوية الانعكاس.",
+    }],
+    explanation: [...result.explanation, `قوّينا الانعكاس بـ${code}`],
+    approvedForFormulaExecution: false,
+  };
+}
+
 function automaticCorrectorPlan(
   targetLevel: number,
   targetReflection: string,
@@ -515,6 +623,13 @@ function applyAutomaticCorrectors(
   totalWeight: number | null,
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hasSelectedCorrectorReinforcement(values)) {
+    if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null) return result;
+    if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+      return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
+    }
+    return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
+  }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
       values.hairHistory !== "NATURAL" ||
       values.greyPercentage !== 0 ||
@@ -705,12 +820,18 @@ export function deriveEmployeeInput(
     }
 
     if (targetNumber === 12) {
-      return deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
+      const level12Result = deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
+      return hasSelectedCorrectorReinforcement(values) && level12Result.status === "DIRECT_MATCH"
+        ? correctorReinforcementAssessment("مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح.")
+        : level12Result;
     }
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
         currentLevel - targetNumber > 2) {
-      return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+      const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+      return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
+        ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
+        : repigmentationResult;
     }
     const blockedForLightening = lighteningBlock(targetNumber);
     if (blockedForLightening) return blockedForLightening;
@@ -741,7 +862,10 @@ export function deriveEmployeeInput(
 
   if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
       currentLevel - targetNumber > 2) {
-    return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+    const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+    return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
+      ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
+      : repigmentationResult;
   }
   const blockedForLightening = lighteningBlock(targetNumber);
   if (blockedForLightening) return blockedForLightening;
@@ -768,6 +892,7 @@ export interface EmployeeInputZoneValues {
   weight: number | null;
   stubbornGrey?: boolean;
   hairCondition?: EmployeeHairCondition;
+  correctorReinforcement?: EmployeeCorrectorReinforcement;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -825,6 +950,7 @@ function deriveEmployeeZone(
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     longHairDilution: values.longHairDilution === true, hairCondition,
+    ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -856,12 +982,12 @@ function isExecutableEmployeeInputResult(
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
 export function deriveEmployeeInputZones(
-  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType },
+  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType; correctorReinforcement?: EmployeeCorrectorReinforcement },
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
+  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {

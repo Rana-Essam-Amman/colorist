@@ -755,3 +755,83 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
   await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 60 غرام");
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
+
+
+test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and target 48g", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/44");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await expect(page.getByLabel("بدنا نقوّي الانعكاس؟")).toBeVisible();
+  const reinforcementOptions = await page.getByLabel("بدنا نقوّي الانعكاس؟").locator("option").evaluateAll((options) =>
+    options.map((option) => ({ value: option.getAttribute("value") ?? "", label: option.textContent?.trim() ?? "" })),
+  );
+  expect(reinforcementOptions).toEqual([
+    { value: "NONE", label: "لا" },
+    { value: "LIGHT", label: "خفيفة 20%" },
+    { value: "STRONG", label: "قوية 25%" },
+  ]);
+  await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toContainText("ORANGE");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["48 غ", "12 غ"]);
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
+  await expect(result.locator(".employee-result-explanations")).toContainText("قوّينا الانعكاس بـORANGE");
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
+});
+
+
+test("Salon Trial: reinforcement choice stays hidden for toner and Chroma after a previous dye selection", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await expect(page.getByLabel("بدنا نقوّي الانعكاس؟")).toBeVisible();
+  await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
+  await expect(page.getByLabel("بدنا نقوّي الانعكاس؟")).toHaveCount(0);
+  await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
+  await expect(page.getByLabel("بدنا نقوّي الانعكاس؟")).toHaveCount(0);
+});
+
+test("Salon Trial: two-zone reinforcement displays per-product totals and blocks the full job for elastic lengths", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/44");
+  await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
+
+  const roots = page.getByRole("group", { name: "مدخلات الجذور" });
+  const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
+  const regions: Array<[typeof roots, string]> = [[roots, "30"], [lengths, "60"]];
+  for (const [region, weight] of regions) {
+    await region.getByLabel(/تاريخ الشعر/).selectOption("NATURAL");
+    await region.getByLabel(/لون الشعر الحالي/).selectOption("7");
+    const grey = region.getByLabel(/نسبة الشيب/);
+    await grey.press("ArrowUp");
+    await grey.press("Home");
+    await region.getByRole("button", { name: /المسامية.*عادية/ }).click();
+    await region.getByLabel(/وزن صبغة/).fill(weight);
+  }
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list")).toContainText("ORANGE");
+  await expect(page.getByRole("region", { name: "خلطة الأطوال" }).locator(".employee-formula-list")).toContainText("ORANGE");
+  await expect(page.locator(".employee-zone-totals")).toContainText("7/44: 72 غ");
+  await expect(page.locator(".employee-zone-totals")).toContainText("ORANGE: 18 غ");
+  await expect(page.locator(".employee-zone-totals")).toContainText("مجموع وزن الأكسجين: 90 غرام");
+
+  await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.getByText("الشغل كله واقف")).toBeVisible();
+  await expect(page.locator(".employee-zone-results")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
+});
