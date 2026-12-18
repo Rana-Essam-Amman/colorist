@@ -73,8 +73,8 @@ export default function EmployeeInputFields({
   }
   function sharedTargetFields() {
     return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
-      <legend>اللون المطلوب للمنطقتين</legend><div className="employee-target-pair">
-        <label>المستوى المطلوب للمنطقتين
+      <legend>اللون المطلوب للجذور</legend><div className="employee-target-pair">
+        <label>المستوى المطلوب للجذور
           <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
             const next = event.target.value;
             onTargetLevel(next);
@@ -84,7 +84,7 @@ export default function EmployeeInputFields({
             <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
           </select>
         </label>
-        <label>الانعكاس المطلوب للمنطقتين
+        <label>الانعكاس المطلوب للجذور
           <select aria-label="الانعكاس المطلوب للمنطقتين" value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
             <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
