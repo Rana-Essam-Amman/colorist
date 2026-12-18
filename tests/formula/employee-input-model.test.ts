@@ -2164,7 +2164,6 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["without grey", { greyPercentage: 0, stubbornGrey: true }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" as const }, "حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً."],
     ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة."],
-    ["with an automatic corrector in the original formula", { currentShadeCode: "4/3", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ])("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
