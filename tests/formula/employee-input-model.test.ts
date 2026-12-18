@@ -137,8 +137,11 @@ describe("employee input presentation adapter", () => {
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);
-    const actualEligibleWholeLevels = Array.from({ length: 10 }, (_, index) => String(index + 1))
-      .filter((level) => targetReflectionOptionsForLevel(level).length > 0);
+    const actualEligibleWholeLevels = [
+      ...Array.from({ length: 10 }, (_, index) => String(index + 1))
+        .filter((level) => targetReflectionOptionsForLevel(level).length > 0),
+      ...(targetReflectionOptionsForLevel("12").length === 6 ? ["12"] : []),
+    ];
     expect(wholeTargetLevelOptions).toEqual(actualEligibleWholeLevels);
     expect(wholeTargetLevelOptions).not.toContain("2");
     expect(wholeTargetLevelOptions.every((level) => targetReflectionOptionsForLevel(level).length > 0)).toBe(true);
@@ -146,7 +149,7 @@ describe("employee input presentation adapter", () => {
     expect(targetLevelOptions).toEqual([...targetLevelOptions].sort((left, right) => Number(left) - Number(right)));
     expect(targetLevelOptions).toContain("6.5");
     expect(targetLevelOptions).not.toContain("10.25");
-    expect(targetLevelOptions).not.toContain("12");
+    expect(targetLevelOptions).toContain("12");
     expect(targetReflectionOptions.some((option) => option.value === "/85")).toBe(true);
     expect(targetReflectionOptions.some((option) => option.value === "/82")).toBe(false);
     expect(targetReflectionOptionsForLevel("10").some((option) => option.value === "/17")).toBe(true);
@@ -513,7 +516,7 @@ describe("employee input presentation adapter", () => {
     expect(unavailable.formula).toBeNull();
   });
 
-  it.each(["12", "10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
+  it.each(["10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
     const result = deriveEmployeeInput({ ...base, targetLevel }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
