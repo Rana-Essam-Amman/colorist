@@ -707,13 +707,14 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   ]);
   await target.selectOption("901");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("End");
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result).toContainText("DIRECT_MATCH");
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("901");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
