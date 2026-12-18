@@ -57,7 +57,7 @@ export default function EmployeeInputFields({
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
       </label>
-      <label className="employee-input-field">حالة الشعر؟ - ${title}
+      <label className="employee-input-field">حالة الشعر؟ - {title}
         <select aria-label={`حالة الشعر - ${title}`} value={values.hairCondition} onChange={(event) => {
           const value = event.target.value;
           if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") update({ ...values, hairCondition: value });
