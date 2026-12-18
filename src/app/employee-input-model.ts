@@ -1050,16 +1050,26 @@ export function deriveEmployeeInputZones(
     (rootsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
   const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
     (lengthsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
-  const productTotals = [...rootsResult.formula, ...lengthsResult.formula].reduce<Array<{ code: string; grams: number }>>((totals, part) => {
+  const productParts = [
+    ...rootsResult.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    ...lengthsResult.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    ...(rootsResult.repigmentationStep?.formula.filter((part) => part.grams !== null).map((part) => ({ code: part.code, grams: part.grams ?? 0 })) ?? []),
+    ...(lengthsResult.repigmentationStep?.formula.filter((part) => part.grams !== null).map((part) => ({ code: part.code, grams: part.grams ?? 0 })) ?? []),
+  ];
+  const productTotals = productParts.reduce<Array<{ code: string; grams: number }>>((totals, part) => {
     const current = totals.find((entry) => entry.code === part.code);
     if (current) current.grams += part.grams;
     else totals.push({ code: part.code, grams: part.grams });
     return totals;
   }, []);
-  const oxidantTotals = [rootsResult, lengthsResult].reduce<Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>>((totals, zone) => {
-    const current = totals.find((entry) => entry.volume === zone.oxidantVolume);
-    if (current) current.grams += zone.oxidantGrams;
-    else totals.push({ volume: zone.oxidantVolume, grams: zone.oxidantGrams });
+  const oxygenParts = [rootsResult, lengthsResult].flatMap((zone) => [
+    ...(zone.oxidantVolume !== null ? [{ volume: zone.oxidantVolume, grams: zone.oxidantGrams }] : []),
+    ...(zone.repigmentationStep ? [{ volume: zone.repigmentationStep.oxidantVolume, grams: zone.repigmentationStep.oxidantGrams }] : []),
+  ]);
+  const oxidantTotals = oxygenParts.reduce<Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>>((totals, part) => {
+    const current = totals.find((entry) => entry.volume === part.volume);
+    if (current) current.grams += part.grams;
+    else totals.push({ volume: part.volume, grams: part.grams });
     return totals;
   }, []);
   const soleOxidantTotal = oxidantTotals.length === 1 ? oxidantTotals[0] : undefined;
