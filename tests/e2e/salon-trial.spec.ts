@@ -928,9 +928,9 @@ test("Salon Trial: dye exposes the four 0/0 choices and strong dilution shows th
   await page.getByLabel("المستوى الكسري").selectOption("7");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/38");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
-  await grey.press("ArrowRight");
-  await grey.press("Home");
-  await expect(page.getByText("نسبة الشيب: 0%", { exact: true })).toBeVisible();
+  await grey.press("ArrowUp");
+  await grey.press("ArrowDown");
+  await expect(page.locator("output[for='employee-grey-percentage']")).toHaveText("نسبة الشيب: 0%");
   await page.getByRole("button", { name: "عادية" }).click();
   await zeroZero.selectOption("STRONG_DILUTION");
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
@@ -964,7 +964,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("5 غ");
   await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 50 غرام");
-  await expect(result.locator(".employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("35-40 دقيقة");
+  await expect(page.locator(".employee-input-view .employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("35-40 دقيقة");
   await expect(result).toContainText("دون وعد بتغطية كاملة");
 });
 
