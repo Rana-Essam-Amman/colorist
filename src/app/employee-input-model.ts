@@ -260,15 +260,6 @@ export function deriveEmployeeInput(
   if (targetNumber !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
-  if (!values.hairHistory) {
-    return {
-      status: "BLOCKED - NO VALID DERIVATION", formula: null,
-      mixingRatio: null, oxidantGrams: null,
-      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
-      explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
-      approvedForFormulaExecution: false,
-    };
-  }
   if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
@@ -296,6 +287,15 @@ export function deriveEmployeeInput(
     };
   }
 
+  if (!values.hairHistory) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null,
+      mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, stubbornGrey: values.stubbornGrey === true, greyDistributionLevel: 0,
+      explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
+      approvedForFormulaExecution: false,
+    };
+  }
   const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
   const lighteningBlock = (target: number): EmployeeInputResult | null => {
     if (currentLevel === null) return null;
@@ -417,7 +417,7 @@ function deriveEmployeeZone(
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
-  if (hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
+  if (numericTargetLevel !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
