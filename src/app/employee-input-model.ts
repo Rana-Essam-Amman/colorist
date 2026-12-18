@@ -7,6 +7,8 @@ import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
   catalogHasTonerShade,
+  catalogHasChromaShade,
+  chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
   employeeNaturalCodeForLevel,
@@ -19,7 +21,7 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER";
+export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
@@ -233,6 +235,80 @@ function deriveTonerResult(
   return result;
 }
 
+function chromaAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS_CHROMA_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation: [explanation], approvedForFormulaExecution: false };
+}
+
+function deriveChromaResult(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  currentLevel: number | null,
+  targetCode: string,
+): EmployeeInputResult {
+  if (!chromaShadeCodes.includes(targetCode) || !catalogHasChromaShade(targetCode)) {
+    return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
+      explanation: [`كود الكروما غير موجود ضمن أكواد عائلة Chroma المؤهلة: ${targetCode}.`],
+      approvedForFormulaExecution: false };
+  }
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) {
+    return { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null, explanation: ["أدخلي وزناً موجباً للكروما قبل عرض الخلطة."],
+      approvedForFormulaExecution: false };
+  }
+  if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") {
+    return chromaAssessmentResult("الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما.");
+  }
+  if (currentLevel !== 9 && currentLevel !== 10) {
+    return chromaAssessmentResult("المستوى الحالي خارج نطاق أهلية الكروما؛ يلزم تقييم كروما قبل تحديد أي خلطة.");
+  }
+  if (values.greyPercentage !== 0) {
+    return chromaAssessmentResult("وجود شيب يحجب تقييم الكروما؛ يلزم تقييم منفصل.");
+  }
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ومساميتُه عالية ويحتاج تقييم حالة قبل الكروما.");
+  }
+  if (values.porosity !== "LOW" && values.porosity !== "NORMAL" && values.porosity !== "HIGH") {
+    return chromaAssessmentResult("حددي مسامية الشعر قبل تقييم أهلية الكروما.");
+  }
+  const validCondition = hairCondition === "HEALTHY" ||
+    hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" || hairCondition === "CLEARLY_DAMAGED";
+  if (!validCondition) return conditionAssessmentResult("وقفي، الشعر يحتاج تقييم حالة قبل الكروما.");
+  const earlyCheck = currentLevel === 9 || values.porosity === "HIGH" || hairCondition !== "HEALTHY";
+  const oxidantVolume: 5 | 10 = earlyCheck ? 5 : 10;
+  const checkpoint = earlyCheck ? 5 : values.porosity === "NORMAL" ? 10 : 15;
+  const conditionWarning = hairCondition === "HEALTHY" ? undefined
+    : hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
+      ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."
+      : "تنبيه: الشعر تالف بوضوح؛ راقبي تحمّله أثناء الخدمة.";
+  return {
+    status: "DIRECT_MATCH",
+    formula: [{ code: targetCode, fraction: { numerator: 1, denominator: 1 },
+      grams: totalWeight, explanation: "كود Chroma واحد من الكتالوج، دون خلط مع درجات أخرى." }],
+    mixingRatio: "1:1",
+    oxidantGrams: totalWeight,
+    oxidantVolume,
+    processingTimeMin: 5,
+    processingTimeMax: 20,
+    processingCheckpointMinutes: checkpoint,
+    explanation: [
+      "بروتوكول Chroma: OFFICIAL_ELGON_CATALOG؛ على شعر مفتّح سابقاً، Chroma وحدها دون خلط، بنسبة 1:1، وأكسجين 5 أو 10 Vol، ووقت 5–20 دقيقة.",
+      "قواعد الأهلية واختيار Vol ونقاط الفحص: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.",
+    ],
+    approvedForFormulaExecution: false,
+    salonNote: [
+      currentLevel === 9 ? "على مستوى 9 الكروما ممكن تبين أقوى، افحصي بكير." : "",
+      "الكروما لحالها، ما بتنخلط مع درجة ثانية.",
+    ].filter(Boolean).join(" "),
+    ...(conditionWarning ? { conditionWarning } : {}),
+  };
+}
+
 function conditionAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_CONDITION_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
@@ -409,7 +485,12 @@ export function deriveEmployeeInput(
   const targetNumber = Number(values.targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult((values.serviceType ?? "DYE") === "TONER"
     ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
-    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+    : values.serviceType === "CHROMA"
+      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
+      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if ((values.serviceType ?? "DYE") === "CHROMA") {
+    return deriveChromaResult(values, totalWeight, currentLevel, values.targetReflection);
+  }
   if ((values.serviceType ?? "DYE") === "TONER") {
     const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
     return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
@@ -577,7 +658,17 @@ function deriveEmployeeZone(
   const numericTargetLevel = Number(targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
     ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
-    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+    : values.serviceType === "CHROMA"
+      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
+      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (values.serviceType === "CHROMA") {
+    if (!chromaShadeCodes.includes(targetReflection) || !catalogHasChromaShade(targetReflection)) {
+      return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+        processingCheckpointMinutes: null, explanation: [`كود الكروما غير موجود ضمن أكواد عائلة Chroma المؤهلة: ${targetReflection}.`],
+        approvedForFormulaExecution: false };
+    }
+  }
   if (values.serviceType === "TONER") {
     const tonerCode = `${targetLevel}${targetReflection}`;
     if (!tonerShadeCodes.some((code) => code === tonerCode) || catalogShadeLevel(tonerCode) !== 10 || !catalogHasTonerShade(tonerCode)) {
