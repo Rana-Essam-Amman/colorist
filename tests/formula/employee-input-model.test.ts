@@ -2019,9 +2019,14 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
     expect(result.productTotals).toBeNull();
     expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["التونر في هذا المسار مخصص للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم تونر."] }]);
   });
 
   it("blocks all work when Chroma lengths are not previously lightened", () => {
@@ -2029,6 +2034,14 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CHROMA_ASSESSMENT", explanation: ["الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما."] }]);
   });
 
   it("blocks mixed toner when roots require repigmentation", () => {
@@ -2038,5 +2051,31 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.lengths).toBeNull();
     const blocked = result.blockedZones.find((entry) => entry.zone === "الجذور");
     expect(blocked?.explanation).toEqual(["مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم."]);
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+  });
+
+  it("blocks mixed toner completely when lengths are elastic or breaking", () => {
+    const result = deriveEmployeeInputZones(
+      { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
+      roots,
+      { ...tonerLengths, hairCondition: "ELASTIC_OR_BREAKING" },
+    );
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."] }]);
   });
 });
