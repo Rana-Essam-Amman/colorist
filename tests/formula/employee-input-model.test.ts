@@ -838,8 +838,10 @@ describe("employee roots and lengths mode", () => {
     hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "";
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
+    stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, ...overrides });
+    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, stubbornGrey: false,
+    hairCondition: "HEALTHY" as const, ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
     const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
@@ -880,6 +882,33 @@ describe("employee roots and lengths mode", () => {
     expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([20,20]);
     expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([35,35]);
     expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"حطي الجذور والأطوال مع بعض."]);
+  });
+
+  it("keeps the stubborn-grey checkpoint at 40 minutes when the other zone has a repigmentation plan", () => {
+    const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
+      region({ currentShadeCode: "7/3", greyPercentage: 50, stubbornGrey: true, hairCondition: "HEALTHY", weight: 30 }),
+      region({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0,
+        stubbornGrey: false, hairCondition: "HEALTHY", weight: 60 }));
+    expect(r.executionReady).toBe(true);
+    expect(r.roots!.formula.map((part) => [part.code, part.grams])).toEqual([
+      ["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5],
+    ]);
+    expect([r.roots!.oxidantVolume, r.roots!.oxidantGrams, r.roots!.processingTimeMin,
+      r.roots!.processingTimeMax, r.roots!.processingCheckpointMinutes]).toEqual([20, 30, 35, 40, 40]);
+    expect([r.lengths!.repigmentationStep?.formula.map((part) => [part.code, part.grams]),
+      r.lengths!.repigmentationStep?.oxidantVolume, r.lengths!.repigmentationStep?.processingTimeMin,
+      r.lengths!.repigmentationStep?.processingCheckpointMinutes]).toEqual([
+      [["7/44", 30], ["8/34", 30]], 10, 20, 20,
+    ]);
+    expect([r.lengths!.formula.map((part) => [part.code, part.grams]), r.lengths!.oxidantVolume,
+      r.lengths!.processingTimeMin, r.lengths!.processingCheckpointMinutes]).toEqual([
+      [["6/85", 30], ["7/85", 30]], 10, 20, 20,
+    ]);
+    expect([r.lengths!.totalProcessingMinutes, r.startOrder, r.staggerMinutes]).toEqual([40, "TOGETHER", 0]);
+    expect([r.totalDyeGrams, r.totalOxidantGrams]).toEqual([150, 150]);
+    expect(r.applicationInstruction).toBe("بلشي بالجذور والأطوال مع بعض بنفس الوقت.");
+    expect(r.roots!.approvedForFormulaExecution).toBe(false);
+    expect(r.lengths!.approvedForFormulaExecution).toBe(false);
   });
 
   it("checks catalog availability before lightening assessment for 7.5/85", () => {
