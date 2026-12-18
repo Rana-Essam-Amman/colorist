@@ -383,7 +383,7 @@ describe("employee input presentation adapter", () => {
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
     expect(result.blockedZones).toHaveLength(1);
-    expect(result.blockedZones[0].status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(result.blockedZones.map((block) => block.status)).toContain("NEEDS REPIGMENTATION ASSESSMENT");
   });
 
   it("stages the longer repigmentation zone first and includes both steps in zone totals", () => {
