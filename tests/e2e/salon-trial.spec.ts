@@ -683,3 +683,49 @@ test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
   await expect(page.locator(".employee-processing-time")).toContainText("20 دقيقة");
 });
+
+
+test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute checkpoint", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+
+  await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
+  await expect(page.getByLabel("كود الكروما الهدف")).toBeVisible();
+  await expect(page.getByLabel("شعر طويل وبدنا نخفف التونر 1:2؟")).toHaveCount(0);
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("10/38");
+  const target = page.getByLabel("كود الكروما الهدف");
+  const targetOptions = await target.locator("option").evaluateAll((options) =>
+    options.map((option) => ({ value: option.getAttribute("value") ?? "", label: option.textContent?.trim() ?? "" })),
+  );
+  expect(targetOptions).toEqual([
+    { value: "", label: "اختاري كود الكروما" },
+    { value: "901", label: "901" },
+    { value: "977", label: "977" },
+  ]);
+  await target.selectOption("901");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
+  await expect(result.locator(".employee-formula-list")).toContainText("901");
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
+  await expect(page.locator(".employee-processing-time")).toContainText("5-20 دقيقة");
+  await expect(page.locator(".employee-processing-time")).toContainText("افحصي عند 10 دقيقة");
+  await expect(result.locator(".employee-result-explanations")).toContainText("OFFICIAL_ELGON_CATALOG");
+  await expect(result).toContainText("الكروما لحالها، ما بتنخلط مع درجة ثانية");
+
+  const timerRegion = page.locator(".employee-timer-panel");
+  const timer = timerRegion.getByTestId("processing-timer");
+  await timer.getByRole("button", { name: "انحطت الكروما" }).click();
+  await expect(timer.getByTestId("processing-time")).toHaveText("10:00");
+  await page.clock.fastForward(10 * 60 * 1000);
+  await expect(timerRegion.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
+});
