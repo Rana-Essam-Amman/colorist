@@ -24,6 +24,7 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
   onStatusChange?: (event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) => void;
 }) {
   const [fillFinished, setFillFinished] = useState(false);
+  useEffect(() => setFillFinished(false), [result.repigmentationStep]);
   const fillStep = result.repigmentationStep;
   if (!fillStep) {
     return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
