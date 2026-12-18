@@ -152,7 +152,7 @@ export default function EmployeeInputFields({
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label="الشيب عنيد؟" checked={stubbornGrey} onChange={(event) => onStubbornGrey(event.target.checked)} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">
         {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
-          <button type="button" key={option.value} aria-label={`المسامية: ${option.label}`} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}
+          <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}
             onClick={() => onPorosity(option.value)}>{option.label}</button>)}
       </div></fieldset>
       <label className="employee-input-field employee-weight-field">الوزن الكلي الذي تحدده الموظفة (غ)
