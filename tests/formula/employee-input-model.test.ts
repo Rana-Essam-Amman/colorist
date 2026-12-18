@@ -2127,7 +2127,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect([result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
       .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
     expect(result.salonNote).toContain("0/0 للمساعدة على اختراق الشيب العنيد");
-    expect(result.salonNote).not.toContain("تغطية كاملة");
+    expect(result.salonNote).toContain("دون وعد بتغطية كاملة");
     expectWeightConservation(result, 50);
   });
 
