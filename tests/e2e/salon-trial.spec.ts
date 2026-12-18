@@ -635,7 +635,7 @@ test("Salon Trial: toner service exposes only Toners codes and checks at the NOR
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   const tonerOptions = await page.getByLabel("كود التونر الهدف").locator("option").evaluateAll((options) =>
-    options.map((option) => ({ value: (option as HTMLOptionElement).value, label: option.textContent?.trim() ?? "" })),
+    options.map((option) => ({ value: (option.getAttribute("value") ?? ""), label: option.textContent?.trim() ?? "" })),
   );
   expect(tonerOptions).toEqual([
     { value: "", label: "اختاري كود التونر" },
