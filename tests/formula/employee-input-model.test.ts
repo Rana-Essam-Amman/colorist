@@ -1561,6 +1561,17 @@ describe("catalog-bounded automatic correctors", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("adds BLUE 4.8g for a natural 4-to-6 lift at the full 8% base rate", () => {
+    const result = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "4", targetLevel: "6", targetReflection: "NATURAL",
+    }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6", 55.2], ["BLUE", 4.8]]);
+    expect(result.oxidantVolume).toBe(20);
+    expect(result.oxidantGrams).toBe(60);
+    expectWeightConservation(result, 60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("halves BLUE for 7/1 and adds 1.8g", () => {
     const result = deriveEmployeeInput({ ...correctorBase, targetReflection: "/1" }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/1", 58.2], ["BLUE", 1.8]]);
