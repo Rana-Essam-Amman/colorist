@@ -236,7 +236,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(lengths.locator(".employee-formula-list")).toContainText("6/85");
   await expect(lengths.locator(".employee-formula-list")).toContainText("7/85");
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
-  await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
+  await expect(page.getByText("مجموع الأكسجين حسب القوة: 20 Vol: 30 غ · 10 Vol: 60 غ")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
   const applicationPlan = page.getByRole("region", { name: "خطة التطبيق" });
   await expect(applicationPlan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
@@ -554,7 +554,7 @@ test("Salon Trial: repigmentation in lengths and stubborn-grey roots start toget
   );
   await expect(page.getByText("فرق البدء: 0 دقيقة.")).toBeVisible();
   await expect(page.getByText("مجموع وزن الصبغة: 150 غرام")).toBeVisible();
-  await expect(page.getByText("مجموع وزن الأكسجين: 150 غرام")).toBeVisible();
+  await expect(page.getByText("مجموع الأكسجين حسب القوة: 20 Vol: 30 غ · 10 Vol: 120 غ")).toBeVisible();
 
   const rootsRegion = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengthsRegion = page.getByRole("region", { name: "مؤقت الأطوال" });
@@ -850,13 +850,13 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
   await page.getByLabel("نسبة الشيب - الجذور").press("Home");
   await page.getByRole("button", { name: "عادية" }).first().click();
-  await page.getByLabel("وزن اللون الجذور (غ)").fill("30");
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("9");
   await page.getByLabel("كود التونر للأطوال").selectOption("/18");
   await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
   await page.getByRole("button", { name: "عادية" }).last().click();
-  await page.getByLabel("وزن اللون الأطوال (غ)").fill("60");
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7");
