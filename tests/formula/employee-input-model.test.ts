@@ -1828,6 +1828,7 @@ describe("catalog-bounded automatic correctors", () => {
     const damagedNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED" }, 60);
     const baseHigh = deriveChemicalBrain({ currentHairColor: "7", targetColor: "7/44", greyPercentage: 0, porosity: "HIGH" });
     const baseNormal = deriveChemicalBrain({ currentHairColor: "7", targetColor: "7/44", greyPercentage: 0, porosity: "NORMAL" });
+    if (!baseHigh.formula || !baseNormal.formula) throw new Error("Base derivation did not return the expected formula.");
     expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
     expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
     expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
