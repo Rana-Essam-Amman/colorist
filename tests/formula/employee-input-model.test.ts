@@ -881,7 +881,7 @@ describe("employee roots and lengths mode", () => {
     expect(r.executionReady).toBe(true);
     expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([20,20]);
     expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([35,35]);
-    expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"حطي الجذور والأطوال مع بعض."]);
+    expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"بلشي بالجذور والأطوال مع بعض بنفس الوقت."]);
   });
 
   it("checks catalog availability before lightening assessment for 7.5/85", () => {
