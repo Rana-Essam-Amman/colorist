@@ -479,7 +479,7 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
-function correctorReinforcementAssessment(): EmployeeInputResult {
+function correctorReinforcementAssessment(message: string): EmployeeInputResult {
   return {
     status: "NEEDS_CORRECTOR_ASSESSMENT",
     formula: null,
@@ -489,9 +489,13 @@ function correctorReinforcementAssessment(): EmployeeInputResult {
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    explanation: ["يلزم تقييم المصحح قبل عرض الخلطة."],
+    explanation: [message],
     approvedForFormulaExecution: false,
   };
+}
+
+function hasSelectedCorrectorReinforcement(values: EmployeeInputValues): boolean {
+  return values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG";
 }
 
 function selectedCorrectorCode(targetReflection: string): string | null {
@@ -515,22 +519,36 @@ function applySelectedCorrectorReinforcement(
 ): EmployeeInputResult {
   const reinforcement = values.correctorReinforcement;
   const code = selectedCorrectorCode(values.targetReflection);
-  if ((values.serviceType ?? "DYE") !== "DYE" ||
-      !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10 ||
-      values.greyPercentage !== 0 ||
-      result.status !== "DIRECT_MATCH" || result.repigmentationStep !== undefined ||
-      !result.formula || result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
-      totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
-      result.formula.some((part) => part.grams === null) || !code || !catalogHasCorrector(code)) {
-    return correctorReinforcementAssessment();
+  if (result.status !== "DIRECT_MATCH") return result;
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
+  if (values.greyPercentage !== 0) {
+    return correctorReinforcementAssessment("تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح.");
   }
-  const restrictedCondition = values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
+  if (!code) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (!catalogHasCorrector(code)) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if ((values.serviceType ?? "DYE") !== "DYE" ||
+      !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+    return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (result.repigmentationStep !== undefined || !result.formula ||
+      result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+      result.formula.some((part) => part.grams === null)) return result;
+  const restrictedPorosity = values.porosity === "HIGH";
+  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
     hairCondition === "CLEARLY_DAMAGED";
-  if (reinforcement === "STRONG" && restrictedCondition) return correctorReinforcementAssessment();
+  if (reinforcement === "STRONG" && restrictedPorosity) {
+    return correctorReinforcementAssessment("المسامية عالية، تقوية الانعكاس حدها 20%؛ يلزم تقييم مصحح.");
+  }
+  if (reinforcement === "STRONG" && restrictedCondition) {
+    return correctorReinforcementAssessment("حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح.");
+  }
   // INTERNAL_ENGINEERING_DECISION; ADOPTED_INTERNAL_RULE. The percentage uses entered colour mass, excluding oxidant.
   const percentage = reinforcement === "STRONG" ? 25 : 20;
-  const correctorGrams = Math.round(totalWeight * percentage) / 100;
-  const roundedCorrectorGrams = Math.round(correctorGrams * 10) / 10;
+  const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
   const originalFormula = result.formula;
   const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
@@ -598,8 +616,9 @@ function applyAutomaticCorrectors(
   totalWeight: number | null,
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
-  if (values.correctorReinforcement && values.correctorReinforcement !== "NONE") {
-    if ((values.serviceType ?? "DYE") !== "DYE" || !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
+  if (hasSelectedCorrectorReinforcement(values)) {
+    if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null ||
+        !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
@@ -792,12 +811,18 @@ export function deriveEmployeeInput(
     }
 
     if (targetNumber === 12) {
-      return deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
+      const level12Result = deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
+      return hasSelectedCorrectorReinforcement(values) && level12Result.status === "DIRECT_MATCH"
+        ? correctorReinforcementAssessment("مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح.")
+        : level12Result;
     }
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
         currentLevel - targetNumber > 2) {
-      return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+      const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+      return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
+        ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
+        : repigmentationResult;
     }
     const blockedForLightening = lighteningBlock(targetNumber);
     if (blockedForLightening) return blockedForLightening;
@@ -828,7 +853,10 @@ export function deriveEmployeeInput(
 
   if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
       currentLevel - targetNumber > 2) {
-    return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+    const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+    return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
+      ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
+      : repigmentationResult;
   }
   const blockedForLightening = lighteningBlock(targetNumber);
   if (blockedForLightening) return blockedForLightening;
