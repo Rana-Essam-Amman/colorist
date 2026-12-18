@@ -175,10 +175,10 @@ function deriveTonerResult(
       explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${targetCode}.`],
       approvedForFormulaExecution: false };
   }
-  if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) {
     return { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
-      processingCheckpointMinutes: null, explanation: ["أدخلي وزناً موجباً للتونر أو اتركي الحقل فارغاً."],
+      processingCheckpointMinutes: null, explanation: ["أدخلي وزناً موجباً للتونر قبل عرض الخلطة."],
       approvedForFormulaExecution: false };
   }
   if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") {
