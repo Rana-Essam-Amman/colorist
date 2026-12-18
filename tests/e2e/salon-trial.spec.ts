@@ -86,6 +86,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
+  console.log("CHROMA_RESULT_DIAGNOSTIC", await result.innerText());
   await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/17");
