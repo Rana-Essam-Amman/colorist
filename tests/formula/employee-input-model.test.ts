@@ -1052,6 +1052,7 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
   it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
     expect(wholeTargetLevelOptions).toContain("12");
     expect(targetLevelOptions).toContain("12");
+    expect(targetLevelOptions).not.toContain("11");
     expect(targetLevelOptions).not.toContain("12.5");
     expect(targetLevelOptions).not.toContain("13");
     expect(targetReflectionOptionsForLevel("12").map((option) => option.value)).toEqual([
@@ -1060,6 +1061,15 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     expect(targetReflectionOptionsForLevel("12").every((option) =>
       catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `12${option.value}` && entry.family === "Ultra Blondes"),
     )).toBe(true);
+  });
+
+  it("rejects fractional level-12 and every other target above the ordinary catalog range", () => {
+    const fractional = deriveEmployeeInput({ ...level12Base, targetLevel: "12.5" }, 60);
+    const levelEleven = deriveEmployeeInput({ ...level12Base, targetLevel: "11" }, 60);
+    expect(fractional.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(levelEleven.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(fractional.formula).toBeNull();
+    expect(levelEleven.formula).toBeNull();
   });
 
   it("derives the baseline 12/17 protocol as a single 60g component with 120g 40 Vol and a 45-minute checkpoint", () => {
