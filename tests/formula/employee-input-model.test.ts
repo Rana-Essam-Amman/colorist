@@ -1882,18 +1882,16 @@ describe("catalog-bounded automatic correctors", () => {
     expect(damagedLift.formula).toBeNull();
   });
 
-  it("maps violet and blue reflection families without treating 17 as blue", () => {
+  it("maps blue and violet reflection families using available catalog shades", () => {
     const cases = [
-      ["/11", "BLUE"],
-      ["/18", "BLUE"],
-      ["/2", "VIOLET"],
-      ["/7", "VIOLET"],
+      { targetLevel: "7", currentShadeCode: "7", targetReflection: "/11", expectedCorrector: "BLUE" },
+      { targetLevel: "8", currentShadeCode: "8", targetReflection: "/27", expectedCorrector: "VIOLET" },
+      { targetLevel: "6", currentShadeCode: "6", targetReflection: "/7", expectedCorrector: "VIOLET" },
     ] as const;
-    for (const [targetReflection, expectedCorrector] of cases) {
-      const result = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection,
-        correctorReinforcement: "LIGHT" }, 60);
-      expect(result.formula?.some((part) => part.code === expectedCorrector)).toBe(true);
-      expect(result.formula?.some((part) => part.code === (expectedCorrector === "BLUE" ? "VIOLET" : "BLUE"))).toBe(false);
+    for (const item of cases) {
+      const result = deriveEmployeeInput({ ...correctorBase, ...item, correctorReinforcement: "LIGHT" }, 60);
+      expect(result.formula?.some((part) => part.code === item.expectedCorrector)).toBe(true);
+      expect(result.formula?.some((part) => part.code === (item.expectedCorrector === "BLUE" ? "VIOLET" : "BLUE"))).toBe(false);
     }
   });
 
