@@ -453,7 +453,7 @@ function isExecutableEmployeeInputResult(
   return result.formula !== null &&
     result.formula.length > 0 &&
     result.formula.every((component) => typeof component.grams === "number") &&
-    result.mixingRatio === "1:1" &&
+    (result.mixingRatio === "1:1" || result.mixingRatio === "1:2") &&
     result.oxidantGrams !== null &&
     result.oxidantVolume !== null &&
     result.processingTimeMin !== null &&
