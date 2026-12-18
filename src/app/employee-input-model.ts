@@ -490,7 +490,7 @@ function deriveEmployeeZone(
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
-  if (!values.hairHistory || !values.currentShadeCode || values.greyPercentage === null ||
+  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode || values.greyPercentage === null ||
       !Number.isFinite(values.greyPercentage) || values.porosity === "UNKNOWN" ||
       !targetLevel || !targetReflection) {
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
