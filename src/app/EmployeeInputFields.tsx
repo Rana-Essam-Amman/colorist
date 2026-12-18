@@ -6,11 +6,12 @@ type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
   porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
+  longHairDilution: boolean;
 }
 
 export default function EmployeeInputFields({
   mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
-  hairCondition, onHairCondition,
+  hairCondition, onHairCondition, longHairDilution, onLongHairDilution,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
@@ -19,6 +20,7 @@ export default function EmployeeInputFields({
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
+  longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
@@ -102,6 +104,10 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
+      {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
+        <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
+          onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
+      </label>}
       <label className="employee-input-field employee-weight-field">وزن صبغة ${title} (غ)
         <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
@@ -157,6 +163,10 @@ export default function EmployeeInputFields({
           </select>
         </label>
       </div></fieldset>}
+      {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
+        <input type="checkbox" aria-label="شعر طويل وبدنا نخفف التونر 1:2؟" checked={longHairDilution}
+          onChange={(event) => onLongHairDilution(event.target.checked)} />
+      </label>}
       <div className="employee-input-field employee-grey-field">
         <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
         <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output>
