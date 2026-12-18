@@ -550,17 +550,22 @@ function applySelectedCorrectorReinforcement(
   const percentage = reinforcement === "STRONG" ? 25 : 20;
   const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
-  const originalFormula = result.formula.filter((part) => part.code.endsWith(values.targetReflection));
+  const originalFormula = result.formula.filter((part) =>
+    part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
+    part.code !== "ANTI-RED" && part.code !== "ORANGE" && part.code !== "0/0");
   const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   if (targetGrams <= 0 || originalTotal <= 0) {
     return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
   }
-  let allocated = 0;
+  const scaledGrams = originalFormula.map((part) =>
+    Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10);
+  const scaledTotal = scaledGrams.reduce((sum, grams) => sum + grams, 0);
+  const roundingDifference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const largestComponentIndex = scaledGrams.reduce((largestIndex, grams, index, all) =>
+    grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
   const targetFormula = originalFormula.map((part, index) => {
-    const grams = index === originalFormula.length - 1
-      ? Number((targetGrams - allocated).toFixed(6))
-      : Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10;
-    allocated = Number((allocated + grams).toFixed(6));
+    const grams = Number(((scaledGrams[index] ?? 0) +
+      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(1));
     return {
       ...part,
       fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
