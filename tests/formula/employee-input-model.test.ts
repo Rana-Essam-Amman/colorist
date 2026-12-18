@@ -1749,7 +1749,7 @@ describe("catalog-bounded automatic correctors", () => {
     const natural8 = deriveEmployeeInput({
       ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "NATURAL",
     }, 60);
-    expect(natural8.formula?.map((part) => [part.code, part.grams])).toEqual([["8", 57.6], ["BLUE", 2.4]]);
+    expect(natural8.formula?.map((part) => [part.code, part.grams])).toEqual([["8", 57.6], ["BLUE", 1.2], ["VIOLET", 1.2]]);
 
     const brown8 = deriveEmployeeInput({
       ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/85",
