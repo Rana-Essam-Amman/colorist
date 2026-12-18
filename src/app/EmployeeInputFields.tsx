@@ -3,6 +3,15 @@ import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition } from "./employee-input-model.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+const porosityOptions: Array<{ value: Exclude<HairPorosity, "UNKNOWN">; label: string }> = [
+  { value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" },
+];
+function isHairHistory(value: string): value is HairHistory {
+  return value === "" || value === "NATURAL" || value === "PREVIOUSLY_COLORED" || value === "PREVIOUSLY_LIGHTENED";
+}
+function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
+  return value === "SINGLE" || value === "ROOTS_LENGTHS";
+}
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
   porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
@@ -63,9 +72,9 @@ export default function EmployeeInputFields({
   function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void) {
     const id = title === "الجذور" ? "roots" : "lengths";
     return <fieldset className="employee-input-region-card" aria-label={`مدخلات ${title}`}>
-      <legend>تشخيص ${title}</legend>
-      <label className="employee-input-field">تاريخ الشعر - ${title}
-        <select aria-label={`تاريخ الشعر - ${title}`} value={values.hairHistory} onChange={(event) => update({ ...values, hairHistory: event.target.value as HairHistory })} required>
+      <legend>تشخيص {title}</legend>
+      <label className="employee-input-field">تاريخ الشعر - {title}
+        <select aria-label={`تاريخ الشعر - {title}`} value={values.hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) update({ ...values, hairHistory: event.target.value }); }} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
@@ -82,24 +91,24 @@ export default function EmployeeInputFields({
         </select>
         <small>المطاطي بيشد مثل المطاط أو بيقطع وهو مبلول، والتالف الواضح خشن وبيقطع بسهولة أو أطرافه محروقة.</small>
       </label>
-      <label className="employee-input-field">لون الشعر الحالي - ${title}
-        <select aria-label={`لون الشعر الحالي - ${title}`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
+      <label className="employee-input-field">لون الشعر الحالي - {title}
+        <select aria-label={`لون الشعر الحالي - {title}`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
       <div className="employee-input-field employee-grey-field">
-        <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - ${title}</label>
+        <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - {title}</label>
         <output htmlFor={`employee-grey-${id}`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${values.greyPercentage}%`}</output>
         {values.greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
         <input id={`employee-grey-${id}`} type="range" min="0" max="100" step="1" value={values.greyPercentage ?? 0}
-          aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
+          aria-label={`نسبة الشيب - {title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
           onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
       </div>
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label={`الشيب عنيد - ${title}`} checked={values.stubbornGrey} onChange={(event) => update({ ...values, stubbornGrey: event.target.checked })} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
-      <fieldset className="employee-input-field employee-porosity"><legend>المسامية - ${title}</legend>
+      <fieldset className="employee-input-field employee-porosity"><legend>المسامية - {title}</legend>
         <div className="employee-porosity-options">
-          {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
-            <button type="button" key={option.value} aria-label={`المسامية - ${title}: ${option.label}`}
+          {porosityOptions.map((option) =>
+            <button type="button" key={option.value} aria-label={`المسامية - {title}: ${option.label}`}
               aria-pressed={values.porosity === option.value} className={values.porosity === option.value ? "selected" : ""}
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
@@ -108,8 +117,8 @@ export default function EmployeeInputFields({
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
       </label>}
-      <label className="employee-input-field employee-weight-field">وزن صبغة ${title} (غ)
-        <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
+      <label className="employee-input-field employee-weight-field">وزن صبغة {title} (غ)
+        <input aria-label={`وزن صبغة {title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
       </label>
     </fieldset>;
@@ -121,13 +130,13 @@ export default function EmployeeInputFields({
       </select>
     </label>
     <label className="employee-input-field">وضع الشغل
-      <select aria-label="وضع الشغل" value={mode} onChange={(event) => onMode(event.target.value as "SINGLE" | "ROOTS_LENGTHS")}>
+      <select aria-label="وضع الشغل" value={mode} onChange={(event) => { if (isEmployeeMode(event.target.value)) onMode(event.target.value); }}>
         <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
       </select>
     </label>
     {mode === "SINGLE" ? <>
       <label className="employee-input-field">تاريخ الشعر
-        <select value={hairHistory} onChange={(event) => onHairHistory(event.target.value as HairHistory)} required>
+        <select value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
@@ -177,7 +186,7 @@ export default function EmployeeInputFields({
       </div>
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label="الشيب عنيد؟" checked={stubbornGrey} onChange={(event) => onStubbornGrey(event.target.checked)} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">
-        {([{ value: "LOW", label: "منخفضة" }, { value: "NORMAL", label: "عادية" }, { value: "HIGH", label: "عالية" }] as const).map((option) =>
+        {porosityOptions.map((option) =>
           <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}
             onClick={() => onPorosity(option.value)}>{option.label}</button>)}
       </div></fieldset>
