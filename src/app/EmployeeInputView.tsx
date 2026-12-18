@@ -18,9 +18,10 @@ function employeeCheckpointNote(result: EmployeeInputResult, hairCondition: Empl
 }
 
 const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY" };
-function EmployeePlanTimers({ result, region, onStatusChange }: {
+function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
   result: EmployeeInputResult;
   region: string;
+  serviceType: "DYE" | "TONER";
   onStatusChange?: (event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) => void;
 }) {
   const [fillFinished, setFillFinished] = useState(false);
@@ -29,7 +30,7 @@ function EmployeePlanTimers({ result, region, onStatusChange }: {
   if (!fillStep) {
     return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
       checkAfterMinutes={result.processingCheckpointMinutes ?? 20} checkMessage={region}
-      startLabel={`انحطت صبغة ${region}`} autoResumeAfterCheck
+      startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : `انحطت صبغة ${region}`} autoResumeAfterCheck
       {...(onStatusChange ? { onStatusChange } : {})} />;
   }
   return <div className="employee-repigmentation-timers">
@@ -187,10 +188,10 @@ export default function EmployeeInputView() {
       {result?.mixingRatio === "1:2" && result.formula && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
         {result.repigmentationStep
-          ? <EmployeePlanTimers result={result} region="المنطقة" onStatusChange={recordTimerStatus} />
-          : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من نقطة الفحص المحددة حسب المسامية وحالة الشعر." : "الوقت المعروض يبدأ من 45:00؛ افحصي عند 45 دقيقة، ويمكن التمديد حتى 60 دقيقة وفق تحمل الشعر وفروة الرأس."}</p>}</div>
+          ? <EmployeePlanTimers result={result} region="المنطقة" serviceType={serviceType} onStatusChange={recordTimerStatus} />
+          : <><div><h3>{serviceType === "TONER" ? "مؤقت التونر" : "مؤقت الصبغة"}</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من نقطة الفحص المحددة حسب المسامية وحالة الشعر." : "الوقت المعروض يبدأ من 45:00؛ افحصي عند 45 دقيقة، ويمكن التمديد حتى 60 دقيقة وفق تحمل الشعر وفروة الرأس."}</p>}</div>
             <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
-              checkMessage={result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
+              checkMessage={result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : "داي انحط"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
 
@@ -226,11 +227,11 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <EmployeePlanTimers result={zonesResult.roots} region="الجذور"
+          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال"
+          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
