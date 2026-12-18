@@ -585,7 +585,7 @@ function deriveEmployeeZone(
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
   const result = deriveEmployeeInput({
-    serviceType: values.serviceType,
+    serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     hairCondition,
