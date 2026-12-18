@@ -6,9 +6,9 @@ describe("toner and rinse adopted working-rule preview", () => {
     const result = previewToner({
       liftedLevel: 8, underlyingYellow: "LIGHT_YELLOW", target: "GREY", porosity: "OTHER"
     });
-    expect(result.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
+    expect(result.status).toBe("DRAFT_ADOPTED_INTERNAL_RULE");
     expect(result.directToningAllowed).toBe(true);
-    expect(result.modaShade).toBe("UNKNOWN_PENDING_ELGON_MAPPING");
+    expect(result.modaShade).toBe("UNKNOWN_ELGON_MAPPING");
     expect(result.modaGrams).toBe(30);
     expect(result.oxidantGrams).toBe(30);
     expect(result.ratio).toBe("1:1");
@@ -38,11 +38,11 @@ describe("toner and rinse adopted working-rule preview", () => {
     const result = previewToner({
       liftedLevel: 10, underlyingYellow: "PALE_YELLOW", target: "PLATINUM", porosity: "OTHER"
     });
-    expect(result.status).toBe("DRAFT_ADOPTED_WORKING_RULE");
-    expect(result.modaShade).toBe("UNKNOWN_PENDING_ELGON_MAPPING");
+    expect(result.status).toBe("DRAFT_ADOPTED_INTERNAL_RULE");
+    expect(result.modaShade).toBe("UNKNOWN_ELGON_MAPPING");
     expect(result.processingTimeMinutes).toEqual([10, 20]);
     expect(result.checkEveryMinutes).toBe(5);
-    expect(result.fillerDecision).toBe("UNKNOWN_PENDING_ELGON_PROTOCOL");
+    expect(result.fillerDecision).toBe("UNKNOWN_ELGON_PROTOCOL");
     expect(result.secondLighteningSession).toBe("UNKNOWN_PENDING_LIFTING_ASSESSMENT");
   });
 

@@ -45,7 +45,8 @@
     },
     {
       "id": "INTENSIFY",
-      "status": "ADOPTED_WORKING_RULE",
+      "status": "ADOPTED_INTERNAL_RULE",
+      "sourceBasis": "CROSS_BRAND_CONSENSUS",
       "source": {
         "name": "Elgon Moda&Styling chart plus Elgon Canada Manual",
         "provenance": "PROJECT_OWNER_ADOPTED_INTERPRETATION",
@@ -66,7 +67,7 @@
           "grams": 4
         }
       ],
-      "precedence": "Depth 5 specific row is the adopted working rule; do not describe this precedence as a literal Elgon statement."
+      "precedence": "Depth 5 specific row is the adopted internal decision; do not describe this precedence as a literal Elgon statement."
     },
     {
       "id": "CORRECTOR",

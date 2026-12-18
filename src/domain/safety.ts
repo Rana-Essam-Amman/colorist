@@ -29,14 +29,15 @@ export interface SafetyPreview {
   fashionMethod: "MODA_ONLY" | null;
   fashionMaintenanceWarning: string | null;
   warnings: string[];
-  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
+  sourceBasis: "CROSS_BRAND_CONSENSUS";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
 }
 
-export const ADOPTED_SAFETY_RULE =
-  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard" as const;
+export const ADOPTED_SAFETY_RULE: SafetyPreview["adoptedWorkingRule"] =
+  "ADOPTED_INTERNAL_RULE";
 
 export function safetyDefaultsFromDiagnosis(diagnosis: {
   chemicalHistory: { entries: Array<{ treatment: string; occurredAt: string | null; details: string | null }> };
@@ -153,6 +154,7 @@ export function previewSafety(input: SafetyInput): SafetyPreview {
       : null,
     warnings,
     adoptedWorkingRule: ADOPTED_SAFETY_RULE,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false,
     canExport: false,
     canPrint: false

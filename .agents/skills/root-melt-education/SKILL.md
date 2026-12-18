@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: root-melt-education
 description: Educational-only Root Melt concept reference after lightening; never a formula, salon work order, calculation input, or authorization to execute.
@@ -6,7 +8,7 @@ description: Educational-only Root Melt concept reference after lightening; neve
 # Root Melt Education
 
 **Skill status:** REVIEW_REQUIRED  
-**Rule status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION.  
+**Rule status:** ADOPTED_INTERNAL_RULE — adopted internal decision.  
 **Execution status:** EDUCATIONAL ONLY — EXECUTION PROHIBITED.
 
 ## 1. Position in Colorist
@@ -24,15 +26,15 @@ The concept is relevant only when a visible line of demarcation remains after a 
 ## 3. Educational description — not an application protocol
 
 The user-supplied working concept describes:
-- Chroma at a depth **one** or **two** levels deeper than the lightened hair — **PENDING ELGON CONFIRMATION - التنفيذ محظور** for each numeric depth.
-- Oxi-Cream **10 Vol** as the lowest developer strength allowed by this workflow's closed catalog scope — **PENDING ELGON CONFIRMATION - التنفيذ محظور**. This is a user-selected educational placeholder, not proof of Chroma compatibility or permission to apply.
-- A **1:1** ratio — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
-- A duration of **5–10 minutes** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
-- A visual check every **3–5 minutes** — **PENDING ELGON CONFIRMATION - التنفيذ محظور**.
+- Chroma at a depth **one** or **two** levels deeper than the lightened hair — **adopted internal decision - التنفيذ محظور** for each numeric depth.
+- Oxi-Cream **10 Vol** as the lowest developer strength allowed by this workflow's closed catalog scope — **adopted internal decision - التنفيذ محظور**. This is a user-selected educational placeholder, not proof of Chroma compatibility or permission to apply.
+- A **1:1** ratio — **adopted internal decision - التنفيذ محظور**.
+- A duration of **5–10 minutes** — **adopted internal decision - التنفيذ محظور**.
+- A visual check every **3–5 minutes** — **adopted internal decision - التنفيذ محظور**.
 
 The descriptive technique supplied for education is: damp, towel-dried hair; describe placement from the root area outward; describe distribution with a wide-tooth comb; soften/feather the lower edge so the transition does not stop abruptly; avoid describing product travelling far into the lengths, because the stated concern is a dull result.
 
-**Every item in this section is educational text only. It is not a salon procedure, work order, or permission to apply.** The listed values and technique have not been verified as Elgon instructions. Execution is prohibited pending applicable Elgon confirmation and all independent safety/professional gates.
+**Every item in this section is educational text only. It is not a salon procedure, work order, or permission to apply.** The listed values and technique have not been verified as Elgon instructions. Execution is prohibited; any future technical review requires applicable product evidence and all independent safety/professional gates.
 
 ## 4. Closed catalog boundary
 
@@ -52,8 +54,8 @@ Do not introduce Get The Color, Tonalight, any non-Elgon brand, or any other ble
 The Root Melt values and descriptive technique are user-supplied working references. No applicable official Elgon instruction establishing the exact Chroma depth, 10 Vol compatibility, ratio, duration, check interval, or application method has been verified here.
 
 Required status for each technical claim:
-- working-rule status: `ADOPTED_WORKING_RULE`;
-- manufacturer status: `PENDING ELGON CONFIRMATION`;
+- working-rule status: `ADOPTED_INTERNAL_RULE`;
+- manufacturer status: `adopted internal decision`;
 - downstream-use status: `UNKNOWN / BLOCKED`;
 - execution status: `PROHIBITED`.
 

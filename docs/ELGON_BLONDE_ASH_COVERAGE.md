@@ -1,6 +1,8 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon Moda & Styling — Blonde / Ash / Grey Coverage
 
-**Status:** DOCUMENTATION ONLY — PENDING ELGON CONFIRMATION  
+**Status:** DOCUMENTATION ONLY — adopted internal decision  
 **Execution gate:** `approved_for_formula_execution = false`  
 **Scope:** Blonde / ash / grey-related catalog families listed below only. This document does not cover any other family or product line.  
 **Catalog baseline:** `data/elgon/italy/moda-styling.catalog.json`; catalog verification remains `in_review`, publisher revision unknown, and count reconciliation unresolved.
@@ -62,7 +64,7 @@ These five `/81` shades remain attached to their catalog family **Ash Brown**. T
 ### Confidence legend
 
 - **Green:** exact, applicable Elgon manufacturer evidence + independent scientific corroboration + required professional/lab approval. No shade-specific rule in this scope currently qualifies.
-- **Yellow:** general colour-science education only, pending Elgon confirmation. Warning / learning only; not selectable and not executable.
+- **Yellow:** general colour-science education only, adopted internal decision. Warning / learning only; not selectable and not executable.
 - **Red:** no approved shade-specific operational coverage; `UNKNOWN / BLOCKED`.
 
 The two confidence columns are intentionally separate: a yellow educational concept never makes the corresponding shade's operational status yellow or green.
@@ -92,7 +94,7 @@ As a simplified general pigment-model explanation:
 - A blue-plus-violet visual balance may be described as a cool/grey direction in some colour models.
 - A grey/ash appearance is not a single universal pigment recipe. The result depends on the starting substrate, remaining pigment, porosity, product pigments, and the exact shade formulation.
 
-These are **علم ألوان عام بانتظار تأكيد إيلجون**. They do not prove that a specific Moda & Styling shade contains a particular blue/violet balance, or that any specific ash shade will neutralise a client's hair.
+These are **علم ألوان عام — قرار داخلي معتمد**. They do not prove that a specific Moda & Styling shade contains a particular blue/violet balance, or that any specific ash shade will neutralise a client's hair.
 
 ### 2.3 Green cast and over-lightened hair
 
@@ -103,7 +105,7 @@ If a green cast is suspected:
 - record the achieved level, measured residual hue, porosity/condition, prior chemical history, and strand-test evidence;
 - if the required diagnosis or Elgon procedure is missing, return `UNKNOWN / BLOCKED`.
 
-**Status:** 🟡 General colour-science explanation pending Elgon confirmation.  
+**Status:** 🟡 General colour-science explanation adopted internal decision.  
 **Source:** `.agents/skills/color-science-fundamentals/SKILL.md` and the scientific colour-wheel discovery reference listed in the full-coverage document. Neither source validates an Elgon shade-specific correction.
 
 ### 2.4 Lift / oxidant claims supplied for review — not adopted
@@ -209,7 +211,7 @@ The per-code table in Section 1 is the complete in-scope catalog inventory for t
 | Confidence | Meaning | App behavior |
 |---|---|---|
 | 🟢 Green | Exact scoped Elgon rule, independent scientific corroboration, and required professional/lab approvals all verified | Only this status may be considered for execution after all separate gates pass |
-| 🟡 Yellow | General colour-science explanation only; pending Elgon confirmation | Educational warning only; never selectable or executable |
+| 🟡 Yellow | General colour-science explanation only; adopted internal decision | Educational warning only; never selectable or executable |
 | 🔴 Red | No adequate shade-specific operational evidence | `UNKNOWN / BLOCKED`; no formula or chemical instruction |
 
 **Current result:** zero green shade-specific rules. The educational concepts are yellow only. Every in-scope shade remains red for operational formula coverage and blocked for execution.
@@ -233,6 +235,6 @@ The per-code table in Section 1 is the complete in-scope catalog inventory for t
 - No other family coverage document was changed.
 - No executable formula, ratio, developer, corrector dose, toner instruction, processing time, grams, density, or zone split was added.
 - No 10 MIN, Tonalights, Luminance, iBlonde, Ultra Blondes, or other product-line instruction was imported into this family.
-- This document is educational coverage only, not chemical approval, and does not replace diagnosis, strand testing, professional review, or Elgon confirmation.
+- This document is educational coverage only, not chemical approval, and does not replace diagnosis, strand testing, professional review, or the documented internal decision.
 
-**Final state:** PENDING ELGON CONFIRMATION — DOCUMENTATION ONLY — EXECUTION BLOCKED.
+**Final state:** adopted internal decision — DOCUMENTATION ONLY — EXECUTION BLOCKED.

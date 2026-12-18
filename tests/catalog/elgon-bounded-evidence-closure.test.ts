@@ -60,13 +60,13 @@ describe("Elgon bounded evidence closure", () => {
       unit: "ml"
     });
     expect(intensify).toMatchObject({
-      status: "ADOPTED_WORKING_RULE",
+      status: "ADOPTED_INTERNAL_RULE",
       source: { manufacturerQuote: false }
     });
     expect(closure.items.find((item) => item.id === "CNF-MODA-GREY-BASE-001")
       ?.blockingEffect).toContain("not as an independently authenticated artifact");
     expect(closure.items.find((item) => item.id === "CNF-MODA-INTENSIFIER-DEPTH-005")
-      ?.blockingEffect).toContain("ADOPTED_WORKING_RULE");
+      ?.blockingEffect).toContain("ADOPTED_INTERNAL_RULE");
     expect(modaDecisions.executionAuthorization).toEqual({
       APPROVED_FOR_FORMULA_EXECUTION: false,
       formulaGenerationAllowed: false,

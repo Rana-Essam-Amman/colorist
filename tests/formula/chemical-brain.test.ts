@@ -56,7 +56,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
       ["6/81", { numerator: 1, denominator: 1 }],
     ]);
-    expect(result.trace.some((item) => item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE")).toBe(true);
+    expect(result.trace.some((item) => item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE")).toBe(true);
   });
 
   it("requires a repigmentation assessment when the target is more than two tones darker", () => {
@@ -222,7 +222,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       greyPercentage: 71,
       expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]],
     },
-  ])("applies ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION at $greyPercentage% grey", ({ greyPercentage, expected }) => {
+  ])("applies ADOPTED_INTERNAL_RULE at $greyPercentage% grey", ({ greyPercentage, expected }) => {
     const result = deriveChemicalBrain({
       currentHairColor: "7/3",
       targetColor: "6.5/85",
@@ -241,8 +241,8 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     )).toBeCloseTo(1, 8);
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.trace.some((item) =>
-      item.rule === "GREY_COVERAGE_ADOPTED_WORKING_RULE" &&
-      item.detail.includes("ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION"),
+      item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE" &&
+      item.detail.includes("ADOPTED_INTERNAL_RULE"),
     )).toBe(true);
   });
 

@@ -1,6 +1,8 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon brown family — descriptive education only
 
-**Status:** ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION  
+**Status:** ADOPTED_INTERNAL_RULE — adopted internal decision  
 **Scope:** Historical owner-supplied descriptions are retained only as unverified source notes. They are not Elgon shade names, verified shade-family mappings, or technical instructions.  
 **Execution:** وصف فقط، بدون مقادير تنفيذية. UNKNOWN / BLOCKED where Elgon evidence is absent. approved_for_formula_execution = false.
 

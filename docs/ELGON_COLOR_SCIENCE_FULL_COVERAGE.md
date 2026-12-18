@@ -1,6 +1,8 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon Moda & Styling — Full Color Science Coverage (101 printed labels)
 
-**Status:** DOCUMENTATION ONLY — PENDING ELGON CONFIRMATION  
+**Status:** DOCUMENTATION ONLY — adopted internal decision  
 **Execution:** `approved_for_formula_execution = false`  
 **Scope:** Elgon Moda & Styling only. No 10 MIN, Tonalights, Luminance, iBlonde, other Elgon lines, competitor brands, or reel-derived operational rules.  
 **Catalog baseline:** `data/elgon/italy/moda-styling.catalog.json` at commit `358c5e1923b0703921c435d6b3e73acf017a2dfe`. Catalog status is `in_review`; publisher revision is unknown.
@@ -297,7 +299,7 @@ All 101 entries are currently uncovered as shade-specific operational color rule
 - Elgon-specific color-science rule: مش مغطية.
 - Proposed base shade + corrector + oxidant + time: **not derived**.
 - Any proposed split such as 3/4 + 1/4: **not supplied**; no ratio may be invented.
-- State: `UNKNOWN / BLOCKED`; a qualified strand-test protocol and Elgon confirmation are prerequisites, not an invitation to experiment on a client.
+- State: `UNKNOWN / BLOCKED`; a qualified strand-test protocol and internal decision are prerequisites, not an invitation to experiment on a client.
 
 This intentionally does not generate 101 pseudo-recipes. The repository's source-verification contract prohibits using a generic color wheel, a reel, another brand's rule, or AI reasoning to fill a missing Elgon-specific formula. A future record may be added only with exact product/market/revision evidence, independent scientific support for the claim, and professional/lab approval.
 
@@ -310,7 +312,7 @@ The Moda & Styling technical-chart transcription contains a white-hair grid, but
 - 40–70% row: chart transcription shows Natural Base `1/4` and target shade `3/4`; not approved for execution.
 - 70–100% row: chart transcription shows Natural Base `1/2` and target shade `1/2`; not approved for execution.
 
-These are chart observations only, not adopted formula rules. The separate `ADOPTED_WORKING_RULES.md` entries are third-party/user-supplied working rules pending Elgon confirmation and cannot override the chart or fill missing cells.
+These are chart observations only, not adopted formula rules. The separate `ADOPTED_WORKING_RULES.md` entries are third-party/user-supplied internal decisions and cannot override the chart or fill missing cells.
 
 | Catalog family | Double Zero trigger / fraction | Current status |
 |---|---|---|
@@ -330,7 +332,7 @@ These are chart observations only, not adopted formula rules. The separate `ADOP
 
 Color meaning:
 - 🟢 Green: exact Elgon claim confirmed for Moda & Styling, independently corroborated, and professionally approved.
-- 🟡 Yellow: educational derivation only, pending Elgon confirmation; never executable.
+- 🟡 Yellow: educational derivation only, adopted internal decision; never executable.
 - 🔴 Red: no adequate shade-specific coverage evidence; stop / UNKNOWN / BLOCKED.
 
 The current catalog has no qualifying shade-specific operational color-science approvals in the inspected evidence. Therefore every one of the 101 catalog entries is red for formula coverage. This does not deny that the catalog prints the shade/product label; it means no approved rule for using that label in a formula has been established.
@@ -453,8 +455,8 @@ The current catalog has no qualifying shade-specific operational color-science a
 
 1. Repository catalog: `data/elgon/italy/moda-styling.catalog.json` — source PDF pages 2–10; catalog verification `in_review`; publisher revision unknown.
 2. Repository technical transcription: `data/elgon/italy/moda-styling.technical-chart.json` — PDF pages 10–12; verification `in_review`; execution disabled.
-3. `ADOPTED_WORKING_RULES.md` — user-supplied / third-party-attributed working notes, explicitly not Elgon confirmation.
+3. `ADOPTED_WORKING_RULES.md` — user-supplied / third-party-attributed working notes, recorded as internal decisions, not manufacturer instructions.
 4. `.agents/skills/color-science-fundamentals/SKILL.md` — educational-only color-wheel explanation.
 5. `.agents/skills/underlying-pigment-mapping/SKILL.md` — prohibits a universal level-to-pigment chart without exact evidence.
 
-**Final state:** PENDING ELGON CONFIRMATION — DOCUMENTATION ONLY — EXECUTION BLOCKED.
+**Final state:** adopted internal decision — DOCUMENTATION ONLY — EXECUTION BLOCKED.

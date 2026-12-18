@@ -15,9 +15,9 @@ export interface TonerInput {
 }
 
 export interface TonerPreview {
-  status: "BLOCKED" | "ASSESSMENT_REQUIRED" | "DRAFT_ADOPTED_WORKING_RULE";
+  status: "BLOCKED" | "ASSESSMENT_REQUIRED" | "DRAFT_ADOPTED_INTERNAL_RULE";
   directToningAllowed: boolean;
-  modaShade: "UNKNOWN_PENDING_ELGON_MAPPING";
+  modaShade: "UNKNOWN_ELGON_MAPPING";
   modaGrams: 30 | 60;
   oxidantGrams: 30 | 60;
   ratio: "1:1";
@@ -27,10 +27,11 @@ export interface TonerPreview {
   processingTimeMinutes: readonly [10, 20];
   checkEveryMinutes: 3 | 5;
   stopWhenTargetReached: true;
-  fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL";
+  fillerDecision: "UNKNOWN_ELGON_PROTOCOL";
   secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT";
   warnings: string[];
-  adoptedWorkingRule: "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard";
+  adoptedWorkingRule: "ADOPTED_INTERNAL_RULE";
+  sourceBasis: "CROSS_BRAND_CONSENSUS";
   approved_for_formula_execution: false;
   canExport: false;
   canPrint: false;
@@ -60,8 +61,8 @@ export function tonerDefaultsFromDiagnosis(diagnosis: ClientDiagnosis): TonerInp
   };
 }
 
-export const ADOPTED_TONER_RULE =
-  "ADOPTED_WORKING_RULE - pending Elgon confirmation - salon standard" as const;
+export const ADOPTED_TONER_RULE: TonerPreview["adoptedWorkingRule"] =
+  "ADOPTED_INTERNAL_RULE";
 
 function standardBowlGrams(length: Length | null | undefined, density: Density | null | undefined): 30 | 60 {
   return length === "long" && density === "dense" ? 60 : 30;
@@ -72,8 +73,8 @@ export function previewToner(input: TonerInput): TonerPreview {
   const highPorosity = input.porosity === "HIGH";
   const grams = standardBowlGrams(input.hairLength, input.hairDensity);
   const checkEveryMinutes: 3 | 5 = highPorosity ? 3 : 5;
-  const common = {
-    modaShade: "UNKNOWN_PENDING_ELGON_MAPPING" as const,
+  const common: Omit<TonerPreview, "status" | "directToningAllowed" | "warnings"> = {
+    modaShade: "UNKNOWN_ELGON_MAPPING" as const,
     modaGrams: grams,
     oxidantGrams: grams,
     ratio: "1:1" as const,
@@ -83,9 +84,10 @@ export function previewToner(input: TonerInput): TonerPreview {
     processingTimeMinutes: [10, 20] as const,
     checkEveryMinutes,
     stopWhenTargetReached: true as const,
-    fillerDecision: "UNKNOWN_PENDING_ELGON_PROTOCOL" as const,
+    fillerDecision: "UNKNOWN_ELGON_PROTOCOL" as const,
     secondLighteningSession: "UNKNOWN_PENDING_LIFTING_ASSESSMENT" as const,
     adoptedWorkingRule: ADOPTED_TONER_RULE,
+    sourceBasis: "CROSS_BRAND_CONSENSUS",
     approved_for_formula_execution: false as const,
     canExport: false as const,
     canPrint: false as const
@@ -117,7 +119,7 @@ export function previewToner(input: TonerInput): TonerPreview {
 
   return {
     ...common,
-    status: "DRAFT_ADOPTED_WORKING_RULE",
+    status: "DRAFT_ADOPTED_INTERNAL_RULE",
     directToningAllowed: true,
     warnings: [
       ADOPTED_TONER_RULE,

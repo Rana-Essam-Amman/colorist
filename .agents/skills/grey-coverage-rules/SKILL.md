@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: grey-coverage-rules
 description: Govern Elgon grey/white-hair coverage claims and block natural-base fractions or pre-pigmentation rules that lack current dual-source evidence.
@@ -31,7 +33,7 @@ These are product-page statements, not independent proof of client-specific perf
 
 ## 3. Natural / N addition
 
-**Working-rule status:** ADOPTED_WORKING_RULE_PENDING_ELGON_CONFIRMATION.
+**Working-rule status:** ADOPTED_INTERNAL_RULE.
 
 This section records an adopted working rule for Moda&Styling based on the two distributor sources below. It is not a current confirmation from Elgon HQ and is not verified against the current Jordan catalogue. It does not authorize official customer execution.
 
@@ -152,4 +154,4 @@ Scientific references explain pigmentation and dye chemistry; they do not supply
 Formula generation, grey-coverage prediction, chemical execution, AI formula suggestions, and manufacturer-rule mutation remain disabled unless separate evidence and professional approvals are recorded.
 
 Missing grey-coverage data must not stop consultation, diagnosis, or unrelated platform workflows. The formula action remains disabled and displays exactly:
-"غير متوفرة - بانتظار بيانات Elgon الرسمية"
+"غير متوفرة — يلزم الرجوع إلى بيانات Elgon الرسمية عند توفرها"

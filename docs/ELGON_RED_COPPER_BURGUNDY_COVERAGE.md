@@ -1,8 +1,10 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 # Elgon Moda & Styling — Red / Copper / Mahogany & Burgundy Coverage
 
 **Scope:** Moda & Styling catalog only; the catalog's exact family names are preserved. "Burgundy" is an educational grouping label, not a catalog family name. No other shade family is covered here.
 
-**Document status:** Educational inventory and user-supplied reel-observation register only. All five reel combinations are `CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION`.
+**Document status:** Educational inventory and user-supplied reel-observation register only. All five reel combinations are `CODE COMBINATION OBSERVED — documentation only`.
 **Execution gate:** `approved_for_formula_execution = false`.
 **Important:** A catalog shade label, general color-science concept, or social-media observation is not an approved Elgon formula instruction. All shade-specific operational use remains `UNKNOWN / BLOCKED`.
 
@@ -53,7 +55,7 @@ Starting level alone does not establish a client's residual pigment. Prior artif
 
 ### Red / copper interaction and the color wheel
 
-The following is **general color-science education only — pending Elgon confirmation for any Moda & Styling application**:
+The following is **general color-science education only — adopted internal decision for any Moda & Styling application**:
 
 - In a simplified complementary-color model, red and green are opposing hues. Green is therefore the conceptual opposite used when discussing an unwanted red residual hue.
 - Orange and blue are opposing hues. Orange is a warm copper-associated hue; it is not the complementary neutralizer for red.
@@ -61,7 +63,7 @@ The following is **general color-science education only — pending Elgon confir
 - The catalog contains the literal auxiliary label `ORANGE`; it does not print `ARANCIO` as a catalog label. The words are not silently normalized in this document.
 - The conceptual color wheel does not establish which Elgon product to select, whether a corrector is required, the amount, compatibility, developer, or application sequence.
 
-**Sources:** `.agents/skills/color-science-fundamentals/SKILL.md` and the scientific discovery reference on hair-colour wheel / colour-space analysis (https://doi.org/10.1002/col.22818) support general educational discussion only. The Moda & Styling catalog establishes printed product labels, not neutralization instructions. Therefore these statements are labelled **علم ألوان عام بانتظار تأكيد إيلجون** and are not executable.
+**Sources:** `.agents/skills/color-science-fundamentals/SKILL.md` and the scientific discovery reference on hair-colour wheel / colour-space analysis (https://doi.org/10.1002/col.22818) support general educational discussion only. The Moda & Styling catalog establishes printed product labels, not neutralization instructions. Therefore these statements are labelled **علم ألوان عام — قرار داخلي معتمد** and are not executable.
 
 ### Oxidant / lift claims — not adopted
 
@@ -91,17 +93,17 @@ The five links and combination descriptions below are recorded exactly as user-s
 
 Every entry has the exact state:
 
-`CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION`
+`CODE COMBINATION OBSERVED adopted internal decision`
 
 No quantities, percentages, ratios, developer strengths, timing, or application instructions are inferred.
 
 | Requested visual label | User-supplied observed code combination | Source | Status |
 |---|---|---|---|
-| Copper | `ARANCIO + 6/4 (¼) + 7/44` | https://www.instagram.com/p/DP8tcQNjJWC/ | CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION |
-| Reddish brown | `5/555 + 5/5 + 6/5` | https://www.instagram.com/p/DQWSMxejBIx/ | CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION |
-| Strong red | `7/55 + 5/555` | https://www.instagram.com/p/DQ_puCFCIZJ/ | CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION |
-| Red magenta | `6/55 + 7/55 + 7 + I-Care Ruby Red conditioner + Pastel Pink` | https://www.instagram.com/p/DZkM9HvjEnI/ | CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION |
-| Dark ruby red | `0/01 + 5/555 + Oxi-Cream + a small drop of Pure Red Primary` | https://www.facebook.com/reel/734827842483234/ | CODE COMBINATION OBSERVED PENDING ELGON CONFIRMATION |
+| Copper | `ARANCIO + 6/4 (¼) + 7/44` | https://www.instagram.com/p/DP8tcQNjJWC/ | CODE COMBINATION OBSERVED adopted internal decision |
+| Reddish brown | `5/555 + 5/5 + 6/5` | https://www.instagram.com/p/DQWSMxejBIx/ | CODE COMBINATION OBSERVED adopted internal decision |
+| Strong red | `7/55 + 5/555` | https://www.instagram.com/p/DQ_puCFCIZJ/ | CODE COMBINATION OBSERVED adopted internal decision |
+| Red magenta | `6/55 + 7/55 + 7 + I-Care Ruby Red conditioner + Pastel Pink` | https://www.instagram.com/p/DZkM9HvjEnI/ | CODE COMBINATION OBSERVED adopted internal decision |
+| Dark ruby red | `0/01 + 5/555 + Oxi-Cream + a small drop of Pure Red Primary` | https://www.facebook.com/reel/734827842483234/ | CODE COMBINATION OBSERVED adopted internal decision |
 
 **Catalog and scope checks:**
 - `0/01` is not present as a literal entry in the structured Moda & Styling catalog.
@@ -118,7 +120,7 @@ The catalog's `5/00` through `10/00` entries belong to the separate **Intense Na
 
 **Corrector ceiling:** the existing 25% ceiling is unchanged. Any 50% claim from an unverified reel remains **CONFLICT — NOT ADOPTED**. This document does not modify the ceiling, any AWR, or the catalog.
 
-**Status:** all grey-coverage / Double Zero decisions for these families remain `UNKNOWN / BLOCKED` pending applicable Elgon documentation, independent scientific corroboration, and professional/lab approval.
+**Status:** all grey-coverage / Double Zero decisions for these families remain `UNKNOWN / BLOCKED` until applicable Elgon documentation, independent scientific corroboration, and professional/lab approval are available.
 
 ## Section 5 — Final confidence table
 

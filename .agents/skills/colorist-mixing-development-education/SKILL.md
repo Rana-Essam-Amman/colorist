@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-mixing-development-education
 description: Educational-only record of seven user-supplied reel claims about grey blending, shade-number averaging, warm-reflection correction, -00 notation, level-based visual balancing, and dimensional mixtures; never an Elgon instruction or executable formula.
@@ -5,7 +7,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 # تعليم تطوير الخلط وقراءة أمثلة الدرجات — مرجع تعليمي فقط
 
-**الحالة لكل قاعدة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
+**الحالة لكل قاعدة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`  
 **المصدر:** تحليل جاهز قدّمه صاحب المشروع من Instagram وFacebook؛ لم تُفتح الروابط ولم تُراجع مادتها الأصلية في هذه المهمة.  
 **الاستخدام:** توثيق تعليمي لمزاعم الريلز وشرحها بلغة صالون أردنية بسيطة.  
 **التنفيذ:** ممنوع. لا وصفات، ولا توصيات للزبونة، ولا خطوات تطبيق، ولا اعتماد كيميائي.  
@@ -27,7 +29,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-001 — ادعاء الريل عن قاعدة الشيب الذهبية: 7.0 + 7.1
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -49,7 +51,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-002 — التحذير المنقول من 7.0 + 8.1 للشيب
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -65,7 +67,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-003 — المتوسط الحسابي مع الانعكاس الغالب
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -92,7 +94,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-004 — مثال 7.5 وتصحيح الدفء
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -110,7 +112,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-005 — ادعاء ترميز -00 للشيب العنيد
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -131,7 +133,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-006 — ادعاء التحكم بالدفء حسب المستوى
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -152,7 +154,7 @@ description: Educational-only record of seven user-supplied reel claims about gr
 
 ### MIX-DEV-EDU-007 — المثال الثلاثي للأبعاد اللونية
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -206,6 +208,6 @@ description: Educational-only record of seven user-supplied reel claims about gr
 4. مراجعة مهنية موثقة واختبار مناسب عند الحاجة.
 5. موافقة منفصلة وصريحة على أي تغيير في النظام أو التنفيذ.
 
-حتى تحقق كل الشروط، تبقى القواعد السبع `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION` والتنفيذ محظوراً.
+حتى تحقق كل الشروط، تبقى القواعد السبع `ADOPTED_INTERNAL_RULE — adopted internal decision` والتنفيذ محظوراً.
 
 **الثابت:** `approved_for_formula_execution = false`. لا تُفعّل تركيبة أو تنفيذ كيميائي أو تصدير أو طباعة.

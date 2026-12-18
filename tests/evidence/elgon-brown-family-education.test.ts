@@ -15,7 +15,8 @@ const catalog = JSON.parse(
 
 describe("Elgon brown-family educational record", () => {
   it("keeps all observations pending and non-executable", () => {
-    expect(record).toContain("ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION");
+    expect(record).toContain("Decision status: ADOPTED_INTERNAL_RULE.");
+    expect(record).toContain("Decision source: CROSS_BRAND_CONSENSUS.");
     expect(record).toContain("approved_for_formula_execution = false");
     expect(record).toContain("UNKNOWN / BLOCKED");
     expect(record).not.toContain("approved_for_formula_execution = true");

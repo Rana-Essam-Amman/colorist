@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: colorist-reel-brown-red-education
 description: Educational-only record of three user-supplied reel claims about brown-looking colour mixtures, a reddish-brown example, and arithmetic averaging of level numbers; never an Elgon instruction, shade mapping, or executable formula.
@@ -5,7 +7,7 @@ description: Educational-only record of three user-supplied reel claims about br
 
 # تعليم تكوين البني والبني المحمر ومتوسط الأرقام — مرجع تعليمي فقط
 
-**الحالة لكل قاعدة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`  
+**الحالة لكل قاعدة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`  
 **المصدر:** تحليل قدّمه صاحب المشروع لثلاثة Reels من صفحة تألقي مع لازوردي `@__cosmetics_lazurde`. الرابط الأصلي محفوظ تحت كل قاعدة.  
 **الاستخدام:** تسجيل تعليمي لمحتوى الريلز ومناقشة الفكرة فقط.  
 **التنفيذ والخلط والحساب الكيميائي:** محظورة. لا تتحول أي نقطة إلى توصية للزبونة أو اختيار منتج أو تركيبة أو مطوّر أو كمية أو وقت.
@@ -24,7 +26,7 @@ description: Educational-only record of three user-supplied reel claims about br
 
 ### REEL-BROWN-EDU-001 — ادعاء تكوين بني من مزج الأزرق والأحمر
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -42,7 +44,7 @@ description: Educational-only record of three user-supplied reel claims about br
 
 ### REEL-BROWN-EDU-002 — مثال منقول لبني محمر
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -66,7 +68,7 @@ description: Educational-only record of three user-supplied reel claims about br
 
 ### REEL-BROWN-EDU-003 — مثال تعليمي على المتوسط الحسابي للأرقام
 
-**الحالة:** `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`
+**الحالة:** `ADOPTED_INTERNAL_RULE — adopted internal decision`
 
 **شرح صالون مبسّط:**
 
@@ -125,6 +127,6 @@ description: Educational-only record of three user-supplied reel claims about br
 4. مراجعة مهنية موثقة واختبار مناسب عند الحاجة.
 5. موافقة منفصلة وصريحة على أي تغيير في النظام أو التنفيذ.
 
-حتى تحقق كل الشروط، تظل القواعد الثلاث `ADOPTED_WORKING_RULE — PENDING ELGON CONFIRMATION`، ويظل أي استخدام تشغيلي أو حسابي أو كيميائي لها محظوراً.
+حتى تحقق كل الشروط، تظل القواعد الثلاث `ADOPTED_INTERNAL_RULE — adopted internal decision`، ويظل أي استخدام تشغيلي أو حسابي أو كيميائي لها محظوراً.
 
 **الثابت الذي لا يتغير:** `approved_for_formula_execution = false`. لا تُفعّل تركيبة أو تنفيذ كيميائي أو تصدير أو طباعة.

@@ -1,3 +1,5 @@
+> Decision status: ADOPTED_INTERNAL_RULE. Decision source: CROSS_BRAND_CONSENSUS. This is an adopted internal decision, not an official Elgon instruction.
+
 ---
 name: band-correction-double-toning-education
 description: Educational-only reference for band correction, C-Base double toning, and toner-weighting working rules; never authorizes a formula or chemical service.
@@ -7,7 +9,7 @@ description: Educational-only reference for band correction, C-Base double tonin
 
 **Skill status:** REVIEW_REQUIRED  
 **Scope:** Skill 38 — educational overlay for salon colour-learning concepts.  
-**Authority:** ADOPTED_WORKING_RULE AWR-156 only; user-supplied working concepts pending exact Elgon confirmation.  
+**Authority:** ADOPTED_INTERNAL_RULE AWR-156 only; user-supplied working concepts recorded as an internal decision, not an Elgon instruction.  
 **Execution status:** EDUCATION ONLY — all listed values and sequences are non-executable.
 
 ## 1. Purpose and isolation
@@ -52,7 +54,7 @@ Do not translate “one level” or “half a level” into catalogue SKUs, form
 
 ## 4. Toner weighting — adopted working concepts
 
-The following user-supplied values are preserved verbatim in meaning as pending working claims:
+The following user-supplied values are preserved as user-supplied claims recorded for internal educational reference:
 
 - White on a yellow base: add 20% of level-8 base to the toner.
 - Faded copper: add 10–20% of two levels darker.
