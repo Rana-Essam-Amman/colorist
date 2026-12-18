@@ -828,7 +828,7 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
   await expect(page.locator(".employee-zone-totals")).toContainText("ORANGE: 18 غ");
   await expect(page.locator(".employee-zone-totals")).toContainText("مجموع وزن الأكسجين: 90 غرام");
 
-  await lengths.getByLabel("حالة الشعر؟ - الأطوال").selectOption("ELASTIC_OR_BREAKING");
+  await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.getByText("الشغل كله واقف")).toBeVisible();
   await expect(page.locator(".employee-zone-results")).toHaveCount(0);
