@@ -199,7 +199,7 @@ function deriveTonerResult(
   }
   const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
   const longHairDilution = values.longHairDilution === true;
-  const mixingRatio = longHairDilution ? "1:2" as const : "1:1" as const;
+  const mixingRatio: "1:1" | "1:2" = longHairDilution ? "1:2" : "1:1";
   const oxidantMultiplier = longHairDilution ? 2 : 1;
   const checkpoint = hairCondition !== "HEALTHY" ? 5
     : values.porosity === "HIGH" ? 5
