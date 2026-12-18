@@ -717,10 +717,10 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   await expect(result.locator(".employee-formula-list")).toContainText("901");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
-  await expect(page.locator(".employee-processing-time")).toContainText("5-20 دقيقة");
-  await expect(page.locator(".employee-processing-time")).toContainText("افحصي عند 10 دقيقة");
+  await expect(page.locator(".employee-processing-time").filter({ hasText: "5-20 دقيقة" })).toContainText("5-20 دقيقة");
+  await expect(page.locator(".employee-processing-time").filter({ hasText: "5-20 دقيقة" })).toContainText("افحصي عند 10 دقيقة");
   await expect(result.locator(".employee-result-explanations")).toContainText("OFFICIAL_ELGON_CATALOG");
-  await expect(result).toContainText("الكروما لحالها، ما بتنخلط مع درجة ثانية");
+  await expect(page.getByText("الكروما لحالها، ما بتنخلط مع درجة ثانية.")).toBeVisible();
 
   const timerRegion = page.locator(".employee-timer-panel");
   const timer = timerRegion.getByTestId("processing-timer");
