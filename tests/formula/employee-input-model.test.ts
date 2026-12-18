@@ -2119,7 +2119,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
       targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 50);
-    expect(result.formula?.find((part) => part.code === "0/0")?.grams).toBe(5);
+    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
     expect(result.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(45);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(result.oxidantGrams).toBe(50);
@@ -2162,6 +2163,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["without stubborn-grey activation", { greyPercentage: 50, stubbornGrey: false }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["without grey", { greyPercentage: 0, stubbornGrey: true }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" as const }, "حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً."],
+    ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة."],
+    ["with an automatic corrector in the original formula", { currentShadeCode: "4/3", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ])("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
@@ -2216,15 +2219,33 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed roots and toner result.");
-    expect(result.roots.formula.find((part) => part.code === "0/0")?.grams).toBe(5);
+    const originalRoots = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
+      greyPercentage: 50, porosity: "NORMAL", stubbornGrey: true, hairCondition: "HEALTHY",
+    }, 50);
+    expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
+    expect(result.roots.oxidantGrams).toBe(50);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.processingTimeMin).toBe(35);
+    expect(result.roots.processingTimeMax).toBe(40);
+    expect(result.roots.processingCheckpointMinutes).toBe(40);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
     expect(result.lengths.oxidantVolume).toBe(10);
     expect(result.lengths.oxidantGrams).toBe(60);
-    expect(result.oxidantTotals).toEqual(expect.arrayContaining([
+    expect(result.lengths.processingTimeMin).toBe(20);
+    expect(result.lengths.processingTimeMax).toBe(20);
+    expect(result.lengths.processingCheckpointMinutes).toBe(20);
+    expect(result.totalDyeGrams).toBe(110);
+    expect(result.productTotals).toEqual([
+      { code: "7/00", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
+    ]);
+    expect(result.oxidantTotals).toEqual([
       { volume: 20, grams: 50 }, { volume: 10, grams: 60 },
-    ]));
-    expect(result.applicationInstruction).toBeTruthy();
-    expect(result.staggerMinutes).toBeGreaterThanOrEqual(0);
+    ]);
+    expect(result.staggerMinutes).toBe(20);
+    expect(result.startOrder).toBe("ROOTS_FIRST");
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال");
   });
 
   it("ignores a stale hidden 0/0 choice on toner and preserves the toner result", () => {
