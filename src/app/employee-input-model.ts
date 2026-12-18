@@ -531,7 +531,7 @@ function applySelectedCorrectorReinforcement(
     return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
-      !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+      !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
     return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
   }
   if (result.repigmentationStep !== undefined || !result.formula ||
@@ -556,9 +556,9 @@ function applySelectedCorrectorReinforcement(
   let allocated = 0;
   const targetFormula = originalFormula.map((part, index) => {
     const grams = index === originalFormula.length - 1
-      ? targetGrams - allocated
-      : (part.grams ?? 0) * targetGrams / originalTotal;
-    allocated += grams;
+      ? Number((targetGrams - allocated).toFixed(6))
+      : Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10;
+    allocated = Number((allocated + grams).toFixed(6));
     return {
       ...part,
       fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
@@ -618,7 +618,7 @@ function applyAutomaticCorrectors(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
     if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null ||
-        !Number.isInteger(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
+        !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
