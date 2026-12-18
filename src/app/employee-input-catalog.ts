@@ -30,7 +30,7 @@ const familyLabels: Record<string, string> = {
   "Toners": "تونر",
 };
 
-export const tonerShadeCodes = ["10/105", "10/107", "10/011", "10/112", "10/18", "10/71"] as const;
+export const tonerShadeCodes: string[] = ["10/105", "10/107", "10/011", "10/112", "10/18", "10/71"];
 
 export const tonerTargetOptions = tonerShadeCodes
   .filter((code) => shades.some((entry) => entry.code === code && entry.family === "Toners" && entry.depth === 10))
