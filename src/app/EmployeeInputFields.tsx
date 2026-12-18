@@ -155,7 +155,7 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
-      {zoneServiceType === "DYE" && <label className="employee-input-field">استعمال 0/0
+      {zoneServiceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
         <select aria-label={`استعمال 0/0 - ${title}`} value={values.zeroZeroUse}
           onChange={(event) => update({ ...values, zeroZeroUse: event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : "NONE" })}>
           <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option>
@@ -222,7 +222,7 @@ export default function EmployeeInputFields({
         </label>
       </div></fieldset>}
       {correctorReinforcementField()}
-      {serviceType === "DYE" && <label className="employee-input-field">استعمال 0/0
+      {serviceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
         <select aria-label="استعمال 0/0" value={zeroZeroUse}
           onChange={(event) => onZeroZeroUse(event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : "NONE")}>
           <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option>
