@@ -161,8 +161,8 @@ export default function EmployeeInputView() {
   function calculateZones() {
     const derived = deriveEmployeeInputZones({
       serviceType, targetLevel, targetReflection, lengthsServiceType,
-      lengthsTargetLevel: lengthsTargetLevel || targetLevel,
-      lengthsTargetReflection: lengthsTargetReflection || targetReflection,
+      lengthsTargetLevel: lengthsServiceType === "DYE" ? targetLevel : lengthsTargetLevel || targetLevel,
+      lengthsTargetReflection: lengthsServiceType === "DYE" ? targetReflection : lengthsTargetReflection || targetReflection,
       correctorReinforcement,
     }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
