@@ -92,7 +92,7 @@ export function targetReflectionOptionsForLevel(targetLevel: string) {
 }
 
 // Level-12 Ultra Blondes are restricted to the six exact catalog codes approved for this employee path.
-export const level12EligibleReflectionSuffixes = ["/0", "/1", "/11", "/13", "/17", "/72"] as const;
+export const level12EligibleReflectionSuffixes = ["/0", "/1", "/11", "/13", "/17", "/72"];
 
 export const wholeTargetLevelOptions = [
   ...Array.from({ length: 10 }, (_, index) => String(index + 1))
