@@ -137,7 +137,6 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
-      {correctorReinforcementField()}
       {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
@@ -197,6 +196,7 @@ export default function EmployeeInputFields({
           </select>
         </label>
       </div></fieldset>}
+      {correctorReinforcementField()}
       {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label="شعر طويل وبدنا نخفف التونر 1:2؟" checked={longHairDilution}
           onChange={(event) => onLongHairDilution(event.target.checked)} />
