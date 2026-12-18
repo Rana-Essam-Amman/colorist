@@ -913,7 +913,7 @@ function deriveEmployeeZone(
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     longHairDilution: values.longHairDilution === true, hairCondition,
-    correctorReinforcement: values.correctorReinforcement,
+    ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -949,8 +949,8 @@ export function deriveEmployeeInputZones(
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE", correctorReinforcement: target.correctorReinforcement }, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE", correctorReinforcement: target.correctorReinforcement }, target.targetLevel, target.targetReflection);
+  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
