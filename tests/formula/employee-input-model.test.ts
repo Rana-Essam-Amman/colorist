@@ -1703,4 +1703,74 @@ describe("catalog-bounded automatic correctors", () => {
     expect(blocked.staggerMinutes).toBeNull();
     expect(blocked.applicationInstruction).toBeNull();
   });
+
+  it("applies every revised neutralization family using real catalog reflection codes", () => {
+    const target6Ash = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "4", targetLevel: "6", targetReflection: "/1",
+    }, 60);
+    expect(target6Ash.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 57.6], ["BLUE", 2.4]]);
+
+    const target8Pearl = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "/27",
+    }, 60);
+    expect(target8Pearl.formula?.map((part) => [part.code, part.grams])).toEqual([
+      ["8/27", 58.8], ["BLUE", 0.6], ["VIOLET", 0.6],
+    ]);
+
+    const target5Olive = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
+    }, 60);
+    expect(target5Olive.formula?.map((part) => [part.code, part.grams])).toEqual([
+      ["5/9", 57], ["BLUE", 1.5], ["ANTI-RED", 1.5],
+    ]);
+
+    for (const result of [target6Ash, target8Pearl, target5Olive]) {
+      expect(result.oxidantGrams).toBe(60);
+      expectWeightConservation(result, 60);
+    }
+  });
+
+  it("keeps neutral 0, Brown 8, and cold reflection families distinct from neutralization triggers", () => {
+    const natural8 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "NATURAL",
+    }, 60);
+    expect(natural8.formula?.map((part) => [part.code, part.grams])).toEqual([["8", 57.6], ["BLUE", 2.4]]);
+
+    const brown8 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/85",
+    }, 60);
+    expect(brown8.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 56.4], ["BLUE", 3.6]]);
+
+    const olive9 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/9",
+    }, 60);
+    const intenseGray11 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/11",
+    }, 60);
+    const ash1 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/1",
+    }, 60);
+    const ashPearl17 = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "7", targetLevel: "9", targetReflection: "/17",
+    }, 60);
+    for (const result of [natural8, brown8, olive9, intenseGray11, ash1, ashPearl17]) {
+      expect(result.formula?.some((part) => ["BLUE", "VIOLET", "ANTI-RED"].includes(part.code))).toBe(true);
+      expect(result.oxidantGrams).toBe(60);
+      expectWeightConservation(result, 60);
+    }
+    expect(olive9.formula?.map((part) => part.grams)).toEqual([56.4, 3.6]);
+    expect(intenseGray11.formula?.map((part) => part.grams)).toEqual([56.4, 3.6]);
+    expect(ash1.formula?.map((part) => part.grams)).toEqual([58.2, 1.8]);
+    expect(ashPearl17.formula?.map((part) => part.grams)).toEqual([59.4, 0.6]);
+  });
+
+  it("does not add a corrector to a fully warm catalog target 7/44", () => {
+    const warm = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/44",
+    }, 60);
+    expect(warm.formula?.map((part) => part.code)).toEqual(["7/44"]);
+    expect(warm.formula?.map((part) => part.grams)).toEqual([60]);
+    expect(warm.oxidantGrams).toBe(60);
+  });
+
 });
