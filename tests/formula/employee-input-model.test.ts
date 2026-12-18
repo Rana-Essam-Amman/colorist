@@ -2181,18 +2181,31 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
   it("dilutes lengths only and keeps roots and grouped oxygen totals independent", () => {
     const result = deriveEmployeeInputZones(
-      { targetLevel: "7", targetReflection: "/38", lengthsTargetLevel: "8", lengthsTargetReflection: "/38" },
-      { hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" },
-      { hairHistory: "NATURAL", currentShadeCode: "8", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY", zeroZeroUse: "STRONG_DILUTION" },
+      { targetLevel: "7", targetReflection: "NATURAL", lengthsTargetLevel: "7", lengthsTargetReflection: "/38" },
+      { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL", weight: 50, hairCondition: "HEALTHY" },
+      { hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY", zeroZeroUse: "STRONG_DILUTION" },
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected eligible two-zone result.");
-    expect(result.roots.formula.some((part) => part.code === "0/0")).toBe(false);
-    expect(result.lengths.formula.find((part) => part.code === "0/0")?.grams).toBe(30);
-    expect(result.lengths.formula.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + part.grams, 0)).toBe(30);
-    expect(result.totalDyeGrams).toBe(90);
-    expect(result.productTotals?.find((part) => part.code === "0/0")?.grams).toBe(30);
-    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 90 }]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.oxidantGrams).toBe(50);
+    expect(result.roots.processingTimeMin).toBe(35);
+    expect(result.roots.processingTimeMax).toBe(40);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/38", 30], ["0/0", 30]]);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.lengths.processingTimeMin).toBe(20);
+    expect(result.lengths.processingTimeMax).toBe(20);
+    expect(result.totalDyeGrams).toBe(110);
+    expect(result.productTotals).toEqual([
+      { code: "7/00", grams: 50 },
+      { code: "7/38", grams: 30 },
+      { code: "0/0", grams: 30 },
+    ]);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 50 }, { volume: 10, grams: 60 }]);
+    expect(result.staggerMinutes).toBe(15);
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
   });
 
   it("keeps resistant-grey roots separate from toner lengths in a mixed service", () => {
