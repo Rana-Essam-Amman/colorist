@@ -6,14 +6,14 @@ import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targe
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
-const base: EmployeeInputValues = {
+const base = {
   hairHistory: "NATURAL" as const,
   currentShadeCode: "5/3",
   targetLevel: "6.5",
   targetReflection: "NATURAL",
   greyPercentage: 0,
   porosity: "NORMAL",
-};
+} satisfies EmployeeInputValues;
 
 function expectWeightConservation(
   result: ReturnType<typeof deriveEmployeeInput>,
@@ -779,7 +779,7 @@ describe("employee input presentation adapter", () => {
     },
     {
       name: "previously lightened 9/3 to 8/3",
-      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 },
+      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
   ])("selects $volume Vol and $min-$max minutes for $name", ({ values, volume, min, max }) => {
@@ -842,7 +842,7 @@ describe("employee roots and lengths mode", () => {
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
     stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
-  }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
+  }> = {}): EmployeeInputZoneValues => ({ hairHistory: "NATURAL", currentShadeCode: "5/3",
     greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false,
     hairCondition: "HEALTHY", ...overrides });
 
@@ -955,7 +955,7 @@ describe("employee roots and lengths mode", () => {
 
 describe("adopted internal stubborn-grey employee rule based on cross-brand consensus", () => {
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
-    targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true };
+    targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true } satisfies EmployeeInputValues;
 
   it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
