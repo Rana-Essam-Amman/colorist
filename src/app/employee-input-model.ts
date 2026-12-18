@@ -617,8 +617,10 @@ function applyAutomaticCorrectors(
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
-    if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null ||
-        !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) return result;
+    if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null) return result;
+    if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+      return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
+    }
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
