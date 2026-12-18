@@ -214,7 +214,7 @@ function deriveRepigmentationPlan(
     grams: totalWeight * part.fraction.numerator / part.fraction.denominator }));
   const targetCode = suffix ? `${targetLevel}${suffix}` : String(targetLevel);
   const target = deriveChemicalBrain({
-    currentHairColor: targetCode,
+    currentHairColor: String(targetLevel),
     targetColor: targetCode,
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
