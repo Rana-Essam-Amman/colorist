@@ -1036,3 +1036,155 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
 });
 
 });
+
+
+describe("employee level-12 Ultra Blondes high-lift path", () => {
+  const level12Base = {
+    hairHistory: "NATURAL" as const,
+    currentShadeCode: "7/3",
+    targetLevel: "12",
+    targetReflection: "/17",
+    greyPercentage: 0,
+    porosity: "NORMAL" as const,
+    hairCondition: "HEALTHY" as const,
+  };
+
+  it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
+    expect(wholeTargetLevelOptions).toContain("12");
+    expect(targetLevelOptions).toContain("12");
+    expect(targetLevelOptions).not.toContain("12.5");
+    expect(targetLevelOptions).not.toContain("13");
+    expect(targetReflectionOptionsForLevel("12").map((option) => option.value)).toEqual([
+      "/0", "/1", "/11", "/13", "/17", "/72",
+    ]);
+    expect(targetReflectionOptionsForLevel("12").every((option) =>
+      catalog.entries.some((entry) => entry.entryType === "shade" && entry.code === `12${option.value}` && entry.family === "Ultra Blondes"),
+    )).toBe(true);
+  });
+
+  it("derives the baseline 12/17 protocol as a single 60g component with 120g 40 Vol and a 45-minute checkpoint", () => {
+    const result = deriveEmployeeInput(level12Base, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.mixingRatio).toBe("1:2");
+    expect(result.oxidantGrams).toBe(120);
+    expect(result.oxidantVolume).toBe(40);
+    expect(result.processingTimeMin).toBe(45);
+    expect(result.processingTimeMax).toBe(60);
+    expect(result.processingCheckpointMinutes).toBe(45);
+    expect(result.explanation).toContain("بروتوكول الخلط والأكسجين والوقت: OFFICIAL_ELGON_CATALOG.");
+    expect(result.explanation).toContain("قواعد الأهلية: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("allows LOW porosity with the same level-12 mix", () => {
+    const result = deriveEmployeeInput({ ...level12Base, porosity: "LOW" }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.oxidantGrams).toBe(120);
+    expect(result.oxidantVolume).toBe(40);
+    expect(result.processingTimeMin).toBe(45);
+    expect(result.processingTimeMax).toBe(60);
+    expect(result.processingCheckpointMinutes).toBe(45);
+  });
+
+  it.each(["6/3", "8/3"])("allows current level %s", (currentShadeCode) => {
+    const result = deriveEmployeeInput({ ...level12Base, currentShadeCode }, 60);
+    expect(result.formula?.map((part) => part.code)).toEqual(["12/17"]);
+    expect(result.oxidantGrams).toBe(120);
+  });
+
+  it.each(["5/3", "9/3"])("blocks current level %s for high-lift assessment without execution details", (currentShadeCode) => {
+    const result = deriveEmployeeInput({ ...level12Base, currentShadeCode }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  it.each(["PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"] as const)("keeps the existing lightening block for %s hair", (hairHistory) => {
+    const result = deriveEmployeeInput({ ...level12Base, hairHistory }, 60);
+    expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.blockingReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("blocks any grey percentage above zero without a natural quota or execution details", () => {
+    const result = deriveEmployeeInput({ ...level12Base, greyPercentage: 30 }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("blocks HIGH porosity for high-lift assessment while LOW and NORMAL remain eligible", () => {
+    const result = deriveEmployeeInput({ ...level12Base, porosity: "HIGH" }, 60);
+    expect(result.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("requires condition assessment for clearly damaged hair and keeps dry or slightly damaged hair eligible with a warning", () => {
+    const blocked = deriveEmployeeInput({ ...level12Base, hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(blocked.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(blocked.formula).toBeNull();
+    expect(blocked.oxidantGrams).toBeNull();
+    expect(blocked.processingTimeMin).toBeNull();
+
+    const dry = deriveEmployeeInput({ ...level12Base, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    expect(dry.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(dry.oxidantGrams).toBe(120);
+    expect(dry.oxidantVolume).toBe(40);
+    expect(dry.processingTimeMin).toBe(45);
+    expect(dry.processingTimeMax).toBe(60);
+    expect(dry.processingCheckpointMinutes).toBe(45);
+    expect(dry.conditionWarning).toBeTruthy();
+  });
+
+  it("keeps level-12 two-zone totals at 90g dye and 180g oxidant with zero stagger", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "8/3", greyPercentage: 0, porosity: "LOW", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both level-12 zones to be eligible.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["12/17", 30]]);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect(result.roots.oxidantGrams).toBe(60);
+    expect(result.lengths.oxidantGrams).toBe(120);
+    expect(result.roots.oxidantVolume).toBe(40);
+    expect(result.lengths.oxidantVolume).toBe(40);
+    expect(result.roots.processingTimeMin).toBe(45);
+    expect(result.roots.processingTimeMax).toBe(60);
+    expect(result.roots.processingCheckpointMinutes).toBe(45);
+    expect(result.lengths.processingTimeMin).toBe(45);
+    expect(result.lengths.processingTimeMax).toBe(60);
+    expect(result.lengths.processingCheckpointMinutes).toBe(45);
+    expect(result.staggerMinutes).toBe(0);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(180);
+  });
+
+  it("blocks both zones and suppresses every plan and total when one level-12 zone is previously colored", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.blockedZones[0]?.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+  });
+});
