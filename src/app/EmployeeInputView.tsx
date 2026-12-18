@@ -12,7 +12,7 @@ function employeeCheckpointNote(result: EmployeeInputResult, hairCondition: Empl
   if (hairCondition !== "HEALTHY" && result.processingTimeMin !== null &&
       result.processingTimeMax !== null && result.processingCheckpointMinutes === result.processingTimeMin &&
       result.processingTimeMax > result.processingTimeMin) {
-    return " · افحصي عند الحد الأدنى، وإذا الشيب ما تغطى والشعر متحمل كمّلي للحد الأعلى";
+    return " · هذه نقطة الحد الأدنى؛ إذا الشيب ما تغطى والشعر متحمل كمّلي للحد الأعلى";
   }
   return " لأن الشيب عنيد";
 }
