@@ -1267,15 +1267,18 @@ describe("employee toner service", () => {
     expect(result.processingTimeMax).toBe(20);
   });
 
-  it("attributes Mineral toner to the internal engineering decision, not the official Elgon catalog", () => {
-    const result = deriveEmployeeInput({ ...tonerBase, targetReflection: "/107" }, 60);
-    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/107", 60]]);
-    expect(result.mixingRatio).toBe("1:1");
-    expect(result.oxidantGrams).toBe(60);
-    expect(result.explanation.join(" ")).toContain("INTERNAL_ENGINEERING_DECISION");
-    expect(result.explanation.join(" ")).toContain("CROSS_BRAND_CONSENSUS");
-    expect(result.explanation.join(" ")).not.toContain("OFFICIAL_ELGON_CATALOG");
-  });
+  it.each(["/105", "/107", "/011", "/112"])(
+    "attributes Mineral %s toner to the internal engineering decision, not the official Elgon catalog",
+    (targetReflection) => {
+      const result = deriveEmployeeInput({ ...tonerBase, targetReflection }, 60);
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([[`10${targetReflection}`, 60]]);
+      expect(result.mixingRatio).toBe("1:1");
+      expect(result.oxidantGrams).toBe(60);
+      expect(result.explanation.join(" ")).toContain("INTERNAL_ENGINEERING_DECISION");
+      expect(result.explanation.join(" ")).toContain("CROSS_BRAND_CONSENSUS");
+      expect(result.explanation.join(" ")).not.toContain("OFFICIAL_ELGON_CATALOG");
+    },
+  );
 
   it("keeps 10/71 under the official Elgon toner protocol", () => {
     const result = deriveEmployeeInput({ ...tonerBase, targetReflection: "/71" }, 60);
