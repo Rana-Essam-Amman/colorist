@@ -344,7 +344,7 @@ export function deriveEmployeeInput(
     !isWholeLevel &&
     targetNumber > 1 && targetNumber < 10;
   if (!Number.isFinite(targetNumber) ||
-      (isWholeLevel ? targetNumber < 1 || targetNumber > 12 : !isValidQuarterLevel)) {
+      (isWholeLevel ? targetNumber < 1 || (targetNumber > 10 && targetNumber !== 12) : !isValidQuarterLevel)) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
       mixingRatio: null, oxidantGrams: null,
