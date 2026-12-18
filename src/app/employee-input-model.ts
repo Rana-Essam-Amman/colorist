@@ -1,5 +1,6 @@
 import {
   deriveChemicalBrain,
+  type ChemicalBrainComponent,
   type HairPorosity,
 } from "../domain/formula/chemical-brain.js";
 import {
@@ -8,10 +9,11 @@ import {
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
   employeeNaturalCodeForLevel,
+  employeeRepigmentationCodeForLevel,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
-export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult } from "./employee-input-result.js";
+export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
@@ -161,6 +163,92 @@ function addHairConditionWarning(result: EmployeeInputResult, hairCondition: Emp
   return { ...result, conditionWarning };
 }
 
+
+function repigmentationAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS REPIGMENTATION ASSESSMENT", formula: null, mixingRatio: null,
+    oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: [explanation], approvedForFormulaExecution: false };
+}
+
+// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
+function deriveRepigmentationPlan(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  currentLevel: number,
+  targetLevel: number,
+  suffix: string,
+): EmployeeInputResult {
+  const difference = currentLevel - targetLevel;
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (difference > 3.5 || values.greyPercentage !== 0 || values.porosity !== "NORMAL") {
+    return repigmentationAssessmentResult("إعادة التصبغ تحتاج تقييماً إضافياً قبل تحديد الخطة.");
+  }
+  if (hairCondition === "CLEARLY_DAMAGED") {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل خطوتي إعادة التصبغ واللون الهدف.");
+  }
+  if (hairCondition !== "HEALTHY" && hairCondition !== "DRY_OR_SLIGHTLY_DAMAGED") {
+    return conditionAssessmentResult("وقفي، الشعر يحتاج تقييم حالة قبل الصبغة.");
+  }
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) {
+    return repigmentationAssessmentResult("أدخلي وزن الصبغة لتحديد مكونات وجرامات خطوتي إعادة التصبغ واللون الهدف.");
+  }
+
+  const fillLevel = targetLevel + 1;
+  const lowerFillLevel = Math.floor(fillLevel);
+  const quarter = Math.round((fillLevel - lowerFillLevel) * 4);
+  const preferCopper = targetLevel < 7;
+  const fillParts: ChemicalBrainComponent[] = [];
+  const lowerCode = employeeRepigmentationCodeForLevel(lowerFillLevel, preferCopper);
+  if (!lowerCode) return repigmentationAssessmentResult("كود الحشوة الدافئ المطلوب غير متوفر في كتالوج الموظفة.");
+  if (quarter === 0) {
+    fillParts.push({ code: lowerCode, fraction: { numerator: 1, denominator: 1 }, explanation: "مكوّن حشوة دافئ من الكتالوج." });
+  } else {
+    const upperCode = employeeRepigmentationCodeForLevel(lowerFillLevel + 1, preferCopper);
+    if (!upperCode) return repigmentationAssessmentResult("كود الحشوة الدافئ للمستوى المجاور غير متوفر في كتالوج الموظفة.");
+    fillParts.push(
+      { code: lowerCode, fraction: { numerator: 4 - quarter, denominator: 4 }, explanation: "مكوّن حشوة دافئ من الكتالوج." },
+      { code: upperCode, fraction: { numerator: quarter, denominator: 4 }, explanation: "مكوّن حشوة دافئ من الكتالوج." },
+    );
+  }
+  const fillFormula = fillParts.map((part) => ({ ...part,
+    grams: totalWeight * part.fraction.numerator / part.fraction.denominator }));
+  const targetCode = suffix ? `${targetLevel}${suffix}` : String(targetLevel);
+  const target = deriveChemicalBrain({
+    currentHairColor: String(targetLevel),
+    targetColor: targetCode,
+    greyPercentage: values.greyPercentage,
+    porosity: values.porosity,
+  });
+  const presentedTarget = presentEmployeeInputResult(target, suffix, totalWeight);
+  if (!presentedTarget.formula || presentedTarget.mixingRatio !== "1:1" ||
+      presentedTarget.oxidantGrams === null) {
+    return repigmentationAssessmentResult("خلطة اللون الهدف غير مكتملة في الكتالوج؛ أوقفي العمل واطلبي تقييماً.");
+  }
+  const targetWithOxidant = applyEmployeeOxidantSelection(
+    presentedTarget, values.hairHistory, currentLevel, targetLevel,
+    values.greyPercentage, false, hairCondition,
+  );
+  if (targetWithOxidant.oxidantVolume !== 10 || targetWithOxidant.oxidantGrams === null ||
+      targetWithOxidant.processingTimeMin !== 20 || targetWithOxidant.processingTimeMax !== 20 ||
+      targetWithOxidant.processingCheckpointMinutes !== 20) {
+    return repigmentationAssessmentResult("بيانات خطوة اللون الهدف غير مكتملة؛ أوقفي العمل واطلبي تقييماً.");
+  }
+  const result: EmployeeInputResult = {
+    ...targetWithOxidant,
+    status: "READY_WITH_REPIGMENTATION_PLAN",
+    repigmentationStep: {
+      formula: fillFormula, mixingRatio: "1:1", oxidantGrams: totalWeight,
+      oxidantVolume: 10, processingTimeMin: 20, processingTimeMax: 20,
+      processingCheckpointMinutes: 20,
+    },
+    totalProcessingMinutes: 40,
+    explanation: [...targetWithOxidant.explanation,
+      "خطوة 1: إعادة تصبغ بحشوة دافئة، ثم اشطفي وجففي بالمنشفة.",
+      "خطوة 2: طبّقي خلطة اللون الهدف."],
+  };
+  return addHairConditionWarning(result, hairCondition);
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -253,6 +341,10 @@ export function deriveEmployeeInput(
       };
     }
 
+    if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
+        currentLevel - targetNumber > 2) {
+      return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+    }
     const blockedForLightening = lighteningBlock(targetNumber);
     if (blockedForLightening) return blockedForLightening;
     const result = deriveChemicalBrain({
@@ -277,6 +369,10 @@ export function deriveEmployeeInput(
     };
   }
 
+  if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
+      currentLevel - targetNumber > 2) {
+    return deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
+  }
   const blockedForLightening = lighteningBlock(targetNumber);
   if (blockedForLightening) return blockedForLightening;
   const result = deriveChemicalBrain({
@@ -387,20 +483,25 @@ export function deriveEmployeeInputZones(
   }
   const rootsCheckpoint = rootsResult.processingCheckpointMinutes;
   const lengthsCheckpoint = lengthsResult.processingCheckpointMinutes;
-  const staggerMinutes = Math.abs(rootsCheckpoint - lengthsCheckpoint);
-  const startOrder = rootsCheckpoint === lengthsCheckpoint ? "TOGETHER"
-    : rootsCheckpoint > lengthsCheckpoint ? "ROOTS_FIRST" : "LENGTHS_FIRST";
+  const rootsDuration = rootsResult.totalProcessingMinutes ?? rootsCheckpoint;
+  const lengthsDuration = lengthsResult.totalProcessingMinutes ?? lengthsCheckpoint;
+  const staggerMinutes = Math.abs(rootsDuration - lengthsDuration);
+  const startOrder = rootsDuration === lengthsDuration ? "TOGETHER"
+    : rootsDuration > lengthsDuration ? "ROOTS_FIRST" : "LENGTHS_FIRST";
   const applicationInstruction = startOrder === "TOGETHER"
-    ? "حطي الجذور والأطوال مع بعض."
+    ? "بلشي بالجذور والأطوال مع بعض بنفس الوقت."
     : startOrder === "ROOTS_FIRST"
       ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
       : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
-  const rootsDyeGrams = rootsResult.formula.reduce((sum, component) => sum + component.grams, 0);
-  const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0);
+  const rootsDyeGrams = rootsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
+    (rootsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
+  const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
+    (lengthsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
-    totalOxidantGrams: rootsResult.oxidantGrams + lengthsResult.oxidantGrams,
+    totalOxidantGrams: rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
+      lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0),
     startOrder, staggerMinutes, applicationInstruction,
   };
 }

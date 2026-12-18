@@ -117,3 +117,19 @@ export function employeeNaturalCodeForLevel(level: number, intense: boolean): st
   );
   return entry?.code ?? null;
 }
+
+
+/** Warm repigmentation shades restricted to ordinary employee-eligible catalog entries. */
+export function employeeRepigmentationCodeForLevel(level: number, preferCopper: boolean): string | null {
+  const preferredFamilies = preferCopper ? ["Copper", "Golden"] : ["Golden", "Copper"];
+  for (const family of preferredFamilies) {
+    const entry = shades.find((candidate) =>
+      candidate.depth === level &&
+      candidate.family === family &&
+      isOrdinaryEmployeeShade(candidate.code) &&
+      (family === "Copper" || candidate.code.endsWith("/3")),
+    );
+    if (entry) return entry.code;
+  }
+  return null;
+}

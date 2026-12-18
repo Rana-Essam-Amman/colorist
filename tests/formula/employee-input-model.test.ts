@@ -259,6 +259,155 @@ describe("employee input presentation adapter", () => {
     expect(result.formula).toBeNull();
   });
 
+
+  it("builds a two-step warm repigmentation plan for previously lightened hair within the existing gate", () => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(result.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
+    expect(result.repigmentationStep?.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["8/34", 30]]);
+    expect(result.repigmentationStep?.oxidantGrams).toBe(60);
+    expect(result.repigmentationStep?.oxidantVolume).toBe(10);
+    expect(result.repigmentationStep?.processingTimeMin).toBe(20);
+    expect(result.repigmentationStep?.processingCheckpointMinutes).toBe(20);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantVolume).toBe(10);
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(20);
+    expect(result.totalProcessingMinutes).toBe(40);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps direct darker deposit on previously lightened hair outside the repigmentation gate", () => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "8", targetReflection: "/3", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/3", 60]]);
+    expect(result.repigmentationStep).toBeUndefined();
+    expect(result.oxidantVolume).toBe(10);
+    expect(result.processingTimeMin).toBe(20);
+  });
+
+  it("preserves the strict greater-than-two-level activation boundary", () => {
+    const before = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    const atOrBeyond = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "6.75", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    expect(before.status).not.toBe("READY_WITH_REPIGMENTATION_PLAN");
+    expect(before.repigmentationStep).toBeUndefined();
+    expect(atOrBeyond.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
+    expect(atOrBeyond.repigmentationStep?.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 15], ["8/34", 45]]);
+    const maximumEligibleDistance = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    expect(maximumEligibleDistance.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
+    expect(maximumEligibleDistance.totalProcessingMinutes).toBe(40);
+  });
+
+  it("keeps repigmentation blocked when the darkening difference exceeds 3.5 levels", () => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      targetLevel: "6", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.repigmentationStep).toBeUndefined();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  const ineligibleRepigmentationCases: Array<{
+    greyPercentage: number;
+    porosity: "NORMAL" | "HIGH";
+    hairCondition: EmployeeHairCondition;
+    status: "NEEDS REPIGMENTATION ASSESSMENT" | "NEEDS_CONDITION_ASSESSMENT";
+  }> = [
+    { greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
+    { greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
+    { greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", status: "NEEDS_CONDITION_ASSESSMENT" },
+  ];
+  it.each(ineligibleRepigmentationCases)("blocks ineligible repigmentation inputs without execution details", ({ greyPercentage, porosity, hairCondition, status }) => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "6.5", targetReflection: "/85", greyPercentage, porosity, hairCondition,
+    }, 60);
+    expect(result.status).toBe(status);
+    expect(result.formula).toBeNull();
+    expect(result.repigmentationStep).toBeUndefined();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  it("allows dry or slightly damaged hair with the repigmentation warning", () => {
+    const result = deriveEmployeeInput({
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+    }, 60);
+    expect(result.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
+    expect(result.conditionWarning).toContain("جاف أو تالف شوي");
+    expect(result.repigmentationStep?.formula.map((part) => part.code)).toEqual(["7/44", "8/34"]);
+  });
+
+  it("blocks both zones with null plans and totals when repigmentation eligibility fails in either zone", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50,
+      porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0,
+      porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toHaveLength(1);
+    expect(result.blockedZones.map((block) => block.status)).toContain("NEEDS REPIGMENTATION ASSESSMENT");
+  });
+
+  it("keeps stubborn-grey roots at the 40-minute checkpoint while repigmentation lengths start together", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50,
+      porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both zones to be executable.");
+    expect([result.roots.processingTimeMin, result.roots.processingTimeMax,
+      result.roots.processingCheckpointMinutes]).toEqual([35, 40, 40]);
+    expect(result.lengths.totalProcessingMinutes).toBe(40);
+    expect(result.lengths.repigmentationStep?.processingCheckpointMinutes).toBe(20);
+    expect([result.startOrder, result.staggerMinutes]).toEqual(["TOGETHER", 0]);
+    expect(result.applicationInstruction).toBe("بلشي بالجذور والأطوال مع بعض بنفس الوقت.");
+    expect(result.totalDyeGrams).toBe(150);
+    expect(result.totalOxidantGrams).toBe(150);
+  });
+
   it("uses the existing engine result for catalog natural fractions and converts the staff-entered weight", () => {
     const result = deriveEmployeeInput(base, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
@@ -689,8 +838,10 @@ describe("employee roots and lengths mode", () => {
     hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "";
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
+    stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, ...overrides });
+    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, stubbornGrey: false,
+    hairCondition: "HEALTHY" as const, ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
     const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
@@ -730,7 +881,7 @@ describe("employee roots and lengths mode", () => {
     expect(r.executionReady).toBe(true);
     expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([20,20]);
     expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([35,35]);
-    expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"حطي الجذور والأطوال مع بعض."]);
+    expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"بلشي بالجذور والأطوال مع بعض بنفس الوقت."]);
   });
 
   it("checks catalog availability before lightening assessment for 7.5/85", () => {

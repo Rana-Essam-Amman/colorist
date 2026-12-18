@@ -9,14 +9,27 @@ import { catalogHasShade } from "./employee-input-catalog.js";
 export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
   | "DIRECT_MATCH"
+  | "READY_WITH_REPIGMENTATION_PLAN"
   | "NEEDS REPIGMENTATION ASSESSMENT"
   | "NEEDS LIGHTENING ASSESSMENT"
   | "NEEDS_CONDITION_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
+export interface EmployeeRepigmentationStep {
+  formula: Array<ChemicalBrainComponent & { grams: number | null }>;
+  mixingRatio: "1:1";
+  oxidantGrams: number;
+  oxidantVolume: 10;
+  processingTimeMin: 20;
+  processingTimeMax: 20;
+  processingCheckpointMinutes: 20;
+}
+
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
+  repigmentationStep?: EmployeeRepigmentationStep;
+  totalProcessingMinutes?: number;
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
   mixingRatio: "1:1" | null;
   oxidantGrams: number | null;

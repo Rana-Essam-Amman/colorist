@@ -18,6 +18,60 @@ function employeeCheckpointNote(result: EmployeeInputResult, hairCondition: Empl
 }
 
 const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY" };
+function EmployeePlanTimers({ result, region, onStatusChange }: {
+  result: EmployeeInputResult;
+  region: string;
+  onStatusChange?: (event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) => void;
+}) {
+  const [fillFinished, setFillFinished] = useState(false);
+  useEffect(() => setFillFinished(false), [result.repigmentationStep]);
+  const fillStep = result.repigmentationStep;
+  if (!fillStep) {
+    return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
+      checkAfterMinutes={result.processingCheckpointMinutes ?? 20} checkMessage={region}
+      startLabel={`انحطت صبغة ${region}`} autoResumeAfterCheck
+      {...(onStatusChange ? { onStatusChange } : {})} />;
+  }
+  return <div className="employee-repigmentation-timers">
+    <section aria-label={`مؤقت إعادة التصبغ - ${region}`}>
+      <h4>مؤقت إعادة التصبغ - {region}</h4>
+      <ProcessingTimer durationMinutes={20} checkAfterMinutes={20}
+        checkMessage={`إعادة التصبغ - ${region}`}
+        startLabel={`انحطت حشوة إعادة التصبغ - ${region}`}
+        onStatusChange={(event) => {
+          onStatusChange?.(event);
+          if (event.status === "finished") setFillFinished(true);
+        }} />
+    </section>
+    {fillFinished && <section aria-label={`مؤقت اللون الهدف - ${region}`}>
+      <h4>مؤقت اللون الهدف - {region}</h4>
+      <ProcessingTimer durationMinutes={20} checkAfterMinutes={20}
+        checkMessage={`اللون الهدف - ${region}`}
+        startLabel={`انحط اللون الهدف - ${region}`}
+        autoResumeAfterCheck {...(onStatusChange ? { onStatusChange } : {})} />
+    </section>}
+  </div>;
+}
+
+function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult | null }) {
+  const step = result?.repigmentationStep;
+  if (!step) return null;
+  return <section className="employee-repigmentation-plan" aria-label="خطة إعادة التصبغ">
+    <h3>خطوة 1: إعادة تصبغ</h3>
+    <ul className="employee-formula-list">
+      {step.formula.map((part) => <li key={part.code}>
+        <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div>
+        <strong>{part.grams?.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ</strong>
+      </li>)}
+    </ul>
+    <p>الأكسجين للحشوة: {step.oxidantVolume} Vol، {step.oxidantGrams} غرام.</p>
+    <p>وقت إعادة التصبغ: 20 دقيقة.</p>
+    <p>المدة الإجمالية للخطة: {result.totalProcessingMinutes ?? 40} دقيقة · نقطة الشطف بعد 20 دقيقة.</p>
+    <p>بعدها اشطفي وجففي بالمنشفة.</p>
+    <h3>خطوة 2: اللون الهدف</h3>
+  </section>;
+}
+
 
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
@@ -117,14 +171,17 @@ export default function EmployeeInputView() {
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
     {mode === "SINGLE" && <>
+      <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
-      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}</p>}
+      {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}{result.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، ونقطة شطف الحشوة عند 20 دقيقة" : ""}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
-        <div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p></div>
-        <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
-          checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} />
+        {result.repigmentationStep
+          ? <EmployeePlanTimers result={result} region="المنطقة" onStatusChange={recordTimerStatus} />
+          : <><div><h3>مؤقت الصبغة</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p></div>
+            <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
+              checkMessage="عند الحد الأدنى لوقت المعالجة" startLabel="داي انحط" autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
 
@@ -137,16 +194,18 @@ export default function EmployeeInputView() {
       {zonesResult.executionReady && <>
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
+          <EmployeeRepigmentationDetails result={zonesResult.roots} />
           <EmployeeFormulaResult result={zonesResult.roots} />
           {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
+          <EmployeeRepigmentationDetails result={zonesResult.lengths} />
           <EmployeeFormulaResult result={zonesResult.lengths} />
           {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
-          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
@@ -156,14 +215,12 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <ProcessingTimer key="roots" durationMinutes={zonesResult.roots.processingCheckpointMinutes}
-            checkAfterMinutes={zonesResult.roots.processingCheckpointMinutes} checkMessage="الجذور" startLabel="انحطت صبغة الجذور"
-            autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
+          <EmployeePlanTimers result={zonesResult.roots} region="الجذور"
+            onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <ProcessingTimer key="lengths" durationMinutes={zonesResult.lengths.processingCheckpointMinutes}
-            checkAfterMinutes={zonesResult.lengths.processingCheckpointMinutes} checkMessage="الأطوال" startLabel="انحطت صبغة الأطوال"
-            autoResumeAfterCheck onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
+          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال"
+            onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
       </>}
