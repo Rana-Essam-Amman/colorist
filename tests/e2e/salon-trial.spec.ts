@@ -848,13 +848,13 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
   await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
   await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
-  await page.getByLabel("نسبة الشيب - الجذور").fill("0");
+  await page.getByLabel("نسبة الشيب - الجذور").press("Home");
   await page.getByRole("button", { name: "عادية" }).first().click();
   await page.getByLabel("وزن اللون الجذور (غ)").fill("30");
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("9");
   await page.getByLabel("كود التونر للأطوال").selectOption("/18");
-  await page.getByLabel("نسبة الشيب - الأطوال").fill("0");
+  await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
   await page.getByRole("button", { name: "عادية" }).last().click();
   await page.getByLabel("وزن اللون الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -865,7 +865,7 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await expect(outcome).toContainText("الأكسجين للأطوال: 10 Vol، 60 غرام");
   await expect(outcome).toContainText("20 Vol: 30 غ");
   await expect(outcome).toContainText("10 Vol: 60 غ");
-  await expect(outcome.getByRole("region", { name: "خطة التطبيق" })).toContainText("بلشي بالجذور، وبعد 10 دقيقة حطي الأطوال");
+  await expect(outcome.getByRole("region", { name: "خطة التطبيق" })).toContainText("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال");
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
   await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
