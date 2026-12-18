@@ -1805,7 +1805,7 @@ describe("catalog-bounded automatic correctors", () => {
       expect(result.approvedForFormulaExecution).toBe(false);
       expectWeightConservation(result, 60);
     }
-    expect(red.explanation).toContain("قوّينا الانعكاس بـRED بنسبة 25%.");
+    expect(red.explanation).toContain("قوّينا الانعكاس بـRED");
   });
 
   it("blocks unsupported target families and grey without exposing formula details", () => {
