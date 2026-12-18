@@ -982,12 +982,39 @@ function isExecutableEmployeeInputResult(
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
 export function deriveEmployeeInputZones(
-  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType; correctorReinforcement?: EmployeeCorrectorReinforcement },
+  target: {
+    targetLevel: string;
+    targetReflection: string;
+    serviceType?: EmployeeServiceType;
+    lengthsServiceType?: EmployeeServiceType;
+    lengthsTargetLevel?: string;
+    lengthsTargetReflection?: string;
+    correctorReinforcement?: EmployeeCorrectorReinforcement;
+  },
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE", ...(target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}) }, target.targetLevel, target.targetReflection);
+  const rootServiceType = target.serviceType ?? "DYE";
+  const rootsResult = deriveEmployeeZone("الجذور", {
+    ...roots, serviceType: rootServiceType,
+    ...(rootServiceType === "DYE" && target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}),
+  }, target.targetLevel, target.targetReflection);
+  const lengthsServiceType = rootServiceType === "DYE" ? (target.lengthsServiceType ?? "DYE") : rootServiceType;
+  const lengthsResult = deriveEmployeeZone("الأطوال", {
+    ...lengths, serviceType: lengthsServiceType,
+    ...(rootServiceType === "DYE" && lengthsServiceType === "DYE" && target.correctorReinforcement
+      ? { correctorReinforcement: target.correctorReinforcement } : {}),
+  }, target.lengthsTargetLevel ?? target.targetLevel, target.lengthsTargetReflection ?? target.targetReflection);
+
+  if (rootServiceType === "DYE" && lengthsServiceType !== "DYE" && rootsResult.status === "READY_WITH_REPIGMENTATION_PLAN") {
+    const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
+    return {
+      roots: null, lengths: null,
+      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation] }],
+      executionReady: false, totalDyeGrams: null, totalOxidantGrams: null,
+      productTotals: null, oxidantTotals: null, startOrder: null, staggerMinutes: null, applicationInstruction: null,
+    };
+  }
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
@@ -1001,7 +1028,7 @@ export function deriveEmployeeInputZones(
       }));
     return {
       roots: null, lengths: null, blockedZones, executionReady: false,
-      totalDyeGrams: null, totalOxidantGrams: null, startOrder: null,
+      totalDyeGrams: null, totalOxidantGrams: null, productTotals: null, oxidantTotals: null, startOrder: null,
       staggerMinutes: null, applicationInstruction: null,
     };
   }
@@ -1009,23 +1036,50 @@ export function deriveEmployeeInputZones(
   const lengthsCheckpoint = lengthsResult.processingCheckpointMinutes;
   const rootsDuration = rootsResult.totalProcessingMinutes ?? rootsCheckpoint;
   const lengthsDuration = lengthsResult.totalProcessingMinutes ?? lengthsCheckpoint;
-  const staggerMinutes = Math.abs(rootsDuration - lengthsDuration);
-  const startOrder = rootsDuration === lengthsDuration ? "TOGETHER"
+  const mixedService = rootServiceType === "DYE" && (lengthsServiceType === "TONER" || lengthsServiceType === "CHROMA");
+  const staggerMinutes = mixedService ? Math.max(0, rootsDuration - lengthsDuration) : Math.abs(rootsDuration - lengthsDuration);
+  const startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER" = mixedService ? "ROOTS_FIRST" : rootsDuration === lengthsDuration ? "TOGETHER"
     : rootsDuration > lengthsDuration ? "ROOTS_FIRST" : "LENGTHS_FIRST";
-  const applicationInstruction = startOrder === "TOGETHER"
-    ? "بلشي بالجذور والأطوال مع بعض بنفس الوقت."
-    : startOrder === "ROOTS_FIRST"
-      ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
-      : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
+  const applicationInstruction = mixedService
+    ? staggerMinutes > 0 ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال` : "حطي الجذور والأطوال ورا بعض"
+    : startOrder === "TOGETHER" ? "بلشي بالجذور والأطوال مع بعض بنفس الوقت."
+      : startOrder === "ROOTS_FIRST"
+        ? `بلشي بالجذور، وبعد ${staggerMinutes} دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.`
+        : `بلشي بالأطوال، وبعد ${staggerMinutes} دقيقة حطي الجذور، حتى توصلوا لنقطة الفحص مع بعض.`;
   const rootsDyeGrams = rootsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
     (rootsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
   const lengthsDyeGrams = lengthsResult.formula.reduce((sum, component) => sum + component.grams, 0) +
     (lengthsResult.repigmentationStep?.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0) ?? 0);
+  const productParts = [
+    ...rootsResult.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    ...lengthsResult.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    ...(rootsResult.repigmentationStep?.formula.filter((part) => part.grams !== null).map((part) => ({ code: part.code, grams: part.grams ?? 0 })) ?? []),
+    ...(lengthsResult.repigmentationStep?.formula.filter((part) => part.grams !== null).map((part) => ({ code: part.code, grams: part.grams ?? 0 })) ?? []),
+  ];
+  const productTotals = productParts.reduce<Array<{ code: string; grams: number }>>((totals, part) => {
+    const current = totals.find((entry) => entry.code === part.code);
+    if (current) current.grams += part.grams;
+    else totals.push({ code: part.code, grams: part.grams });
+    return totals;
+  }, []);
+  const oxygenParts = [rootsResult, lengthsResult].flatMap((zone) => [
+    ...(zone.oxidantVolume !== null ? [{ volume: zone.oxidantVolume, grams: zone.oxidantGrams }] : []),
+    ...(zone.repigmentationStep ? [{ volume: zone.repigmentationStep.oxidantVolume, grams: zone.repigmentationStep.oxidantGrams }] : []),
+  ]);
+  const oxidantTotals = oxygenParts.reduce<Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>>((totals, part) => {
+    const current = totals.find((entry) => entry.volume === part.volume);
+    if (current) current.grams += part.grams;
+    else totals.push({ volume: part.volume, grams: part.grams });
+    return totals;
+  }, []);
+  const soleOxidantTotal = oxidantTotals.length === 1 ? oxidantTotals[0] : undefined;
+  const totalOxidantGrams = mixedService ? soleOxidantTotal?.grams ?? null
+    : rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
+      lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0);
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
-    totalOxidantGrams: rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
-      lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0),
-    startOrder, staggerMinutes, applicationInstruction,
+    totalOxidantGrams,
+    productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,
   };
 }

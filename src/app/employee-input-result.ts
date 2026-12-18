@@ -167,7 +167,9 @@ export type EmployeeInputZonesResult =
       lengths: EmployeeInputExecutableResult;
       blockedZones: [];
       totalDyeGrams: number;
-      totalOxidantGrams: number;
+      totalOxidantGrams: number | null;
+      productTotals: Array<{ code: string; grams: number }>;
+      oxidantTotals: Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>;
       startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER";
       staggerMinutes: number;
       applicationInstruction: string;
@@ -179,6 +181,8 @@ export type EmployeeInputZonesResult =
       blockedZones: EmployeeInputZoneBlock[];
       totalDyeGrams: null;
       totalOxidantGrams: null;
+      productTotals: null;
+      oxidantTotals: null;
       startOrder: null;
       staggerMinutes: null;
       applicationInstruction: null;

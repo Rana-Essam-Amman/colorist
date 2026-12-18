@@ -1954,3 +1954,128 @@ describe("catalog-bounded automatic correctors", () => {
   });
 
 });
+
+
+describe("mixed roots dye and lengths toner or Chroma", () => {
+  const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
+  const tonerLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false };
+  const chromaLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, stubbornGrey: false, hairCondition: "HEALTHY" };
+
+  it("keeps omitted and explicit dye lengths identical", () => {
+    const omitted = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
+    const explicit = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "DYE", lengthsTargetLevel: "7", lengthsTargetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
+    expect(explicit).toEqual(omitted);
+    if (!explicit.executionReady) throw new Error("Expected existing dye/dye result.");
+    expect(explicit.totalOxidantGrams).toBe(90);
+  });
+
+  it("derives dye roots and eligible toner lengths with oxygen grouped by strength", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, roots, tonerLengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected mixed toner result.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 30]]);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 10, grams: 60 }]);
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال");
+  });
+
+  it("keeps the Chroma 9/0 current-level rule at 5 Vol and reports actual grey formula components", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, { ...roots, greyPercentage: 50 }, chromaLengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected mixed Chroma result.");
+    expect(result.roots.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(30);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 30]]);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["901", 40]]);
+    expect(result.lengths.oxidantVolume).toBe(5);
+    expect(result.lengths.oxidantGrams).toBe(40);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 5, grams: 40 }]);
+  });
+
+  it("uses 10 Vol for Chroma at current level 10 only when the existing rule selects it", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, { ...chromaLengths, currentShadeCode: "10" });
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected eligible Chroma.");
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantGrams).toBe(40);
+  });
+
+  it("applies reinforcement only to roots and not to toner lengths", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7" }, tonerLengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected mixed reinforcement result.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["ORANGE", 6]]);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/71", 60]]);
+  });
+
+  it("blocks all work when toner lengths are not eligible", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, roots, { ...tonerLengths, currentShadeCode: "7" });
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة."] }]);
+  });
+
+  it("blocks all work when Chroma lengths are not previously lightened", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, { ...chromaLengths, hairHistory: "NATURAL" });
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CHROMA_ASSESSMENT", explanation: ["الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما."] }]);
+  });
+
+  it("blocks mixed toner when roots require repigmentation", () => {
+    const result = deriveEmployeeInputZones({ targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, { ...roots, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9" }, tonerLengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    const blocked = result.blockedZones.find((entry) => entry.zone === "الجذور");
+    expect(blocked?.explanation).toEqual(["مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم."]);
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+  });
+
+  it("blocks mixed toner completely when lengths are elastic or breaking", () => {
+    const result = deriveEmployeeInputZones(
+      { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
+      roots,
+      { ...tonerLengths, hairCondition: "ELASTIC_OR_BREAKING" },
+    );
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."] }]);
+  });
+});
