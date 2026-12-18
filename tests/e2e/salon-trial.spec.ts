@@ -620,11 +620,10 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
 });
 
 
-test("Salon Trial: toner service exposes only Toners codes and checks at the NORMAL 15-minute checkpoint", async ({ page }) => {
+test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMAL 10 minutes", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
-
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("10/38");
@@ -633,6 +632,7 @@ test("Salon Trial: toner service exposes only Toners codes and checks at the NOR
   await grey.press("ArrowUp");
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
+  await expect(page.getByLabel("شعر طويل وبدنا نخفف التونر 1:2؟")).not.toBeChecked();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   const tonerOptions = await page.getByLabel("كود التونر الهدف").locator("option").evaluateAll((options) =>
     options.map((option) => ({ value: (option.getAttribute("value") ?? ""), label: option.textContent?.trim() ?? "" })),
@@ -646,22 +646,40 @@ test("Salon Trial: toner service exposes only Toners codes and checks at the NOR
     { value: "/18", label: "10/18" },
     { value: "/71", label: "10/71" },
   ]);
-
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
   await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/18");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
-  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
   const processing = page.locator(".employee-processing-time");
-  await expect(processing).toContainText("10-20 دقيقة");
-  await expect(processing).toContainText("افحصي عند 15 دقيقة");
-
+  await expect(processing).toContainText("20 دقيقة");
+  await expect(processing).not.toContainText("10-20 دقيقة");
+  await expect(processing).toContainText("افحصي عند 10 دقيقة");
+  await expect(processing).toContainText("OFFICIAL_ELGON_CATALOG");
   const timerRegion = page.locator(".employee-timer-panel");
   const timer = timerRegion.getByTestId("processing-timer");
   await timer.getByRole("button", { name: "انحط التونر" }).click();
-  await expect(timer.getByTestId("processing-time")).toHaveText("15:00");
-  await page.clock.fastForward(15 * 60 * 1000);
+  await expect(timer.getByTestId("processing-time")).toHaveText("10:00");
+  await page.clock.fastForward(10 * 60 * 1000);
   await expect(timerRegion.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
+});
+
+test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("10/38");
+  await page.getByLabel("كود التونر الهدف").selectOption("/18");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("شعر طويل وبدنا نخفف التونر 1:2؟").check();
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
+  await expect(page.locator(".employee-processing-time")).toContainText("20 دقيقة");
 });
