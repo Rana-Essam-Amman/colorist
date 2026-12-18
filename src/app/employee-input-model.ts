@@ -1059,10 +1059,11 @@ export function deriveEmployeeInputZones(
     else totals.push({ volume: zone.oxidantVolume, grams: zone.oxidantGrams });
     return totals;
   }, []);
+  const soleOxidantTotal = oxidantTotals.length === 1 ? oxidantTotals[0] : undefined;
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
-    totalOxidantGrams: oxidantTotals.length === 1 ? oxidantTotals[0].grams : null,
+    totalOxidantGrams: soleOxidantTotal?.grams ?? null,
     productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,
   };
 }
