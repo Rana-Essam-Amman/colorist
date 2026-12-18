@@ -28,9 +28,20 @@ const familyLabels: Record<string, string> = {
   "Mahogany and Violet": "ماهوجني وبنفسجي",
   "Ultra Blondes": "أشقر فائق",
   "Toners": "تونر",
+  "Chroma": "كروما",
 };
 
 export const tonerShadeCodes: string[] = ["10/105", "10/107", "10/011", "10/112", "10/18", "10/71"];
+
+const chromaEntries = catalog.entries.filter(
+  (entry) => entry.entryType === "shade" && entry.family === "Chroma" &&
+    (entry.code === "901" || entry.code === "977"),
+);
+export const chromaShadeCodes = ["901", "977"];
+export const chromaTargetOptions = chromaShadeCodes
+  .map((code) => chromaEntries.find((entry) => entry.code === code))
+  .filter((entry) => entry !== undefined)
+  .map((entry) => ({ value: entry.code, label: entry.displayName, depth: entry.depth }));
 
 export const tonerTargetOptions = tonerShadeCodes
   .filter((code) => shades.some((entry) => entry.code === code && entry.family === "Toners" && entry.depth === 10))
@@ -115,6 +126,11 @@ export const targetLevelOptions = [
 
 export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
+}
+
+export function catalogHasChromaShade(code: string): boolean {
+  return catalog.entries.some((entry) => entry.entryType === "shade" &&
+    entry.family === "Chroma" && entry.code === code);
 }
 
 export function catalogHasTonerShade(code: string): boolean {
