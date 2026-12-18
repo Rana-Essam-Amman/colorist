@@ -263,7 +263,7 @@ test("Salon Trial: switching a single diagnosis to two zones carries it to roots
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
-  await page.getByLabel("حالة الشعر؟").selectOption("CLEARLY_DAMAGED");
+  await page.getByLabel("تقييم سلامة الشعر").selectOption("CLEARLY_DAMAGED");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
 
@@ -271,10 +271,10 @@ test("Salon Trial: switching a single diagnosis to two zones carries it to roots
   const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
   await expect(roots.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("NATURAL");
   await expect(roots.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("7/3");
-  await expect(roots.getByLabel("حالة الشعر - الجذور")).toHaveValue("CLEARLY_DAMAGED");
+  await expect(roots.getByLabel("تقييم سلامة الشعر - الجذور")).toHaveValue("CLEARLY_DAMAGED");
   await expect(lengths.getByLabel("تاريخ الشعر - الأطوال")).toHaveValue("");
   await expect(lengths.getByLabel("لون الشعر الحالي - الأطوال")).toHaveValue("");
-  await expect(lengths.getByLabel("حالة الشعر - الأطوال")).toHaveValue("HEALTHY");
+  await expect(lengths.getByLabel("تقييم سلامة الشعر - الأطوال")).toHaveValue("HEALTHY");
 });
 
 test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
@@ -287,15 +287,15 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
 
   const roots = page.getByRole("group", { name: "مدخلات الجذور" });
   const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
-  await expect(roots.getByLabel("حالة الشعر - الجذور")).toHaveValue("HEALTHY");
-  await expect(lengths.getByLabel("حالة الشعر - الأطوال")).toHaveValue("HEALTHY");
+  await expect(roots.getByLabel("تقييم سلامة الشعر - الجذور")).toHaveValue("HEALTHY");
+  await expect(lengths.getByLabel("تقييم سلامة الشعر - الأطوال")).toHaveValue("HEALTHY");
   await roots.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await roots.getByLabel("لون الشعر الحالي - الجذور").selectOption("7/3");
   const rootsGrey = roots.getByLabel("نسبة الشيب - الجذور");
   await rootsGrey.press("Home");
   for (let i = 0; i < 50; i += 1) await rootsGrey.press("ArrowUp");
   await roots.getByLabel("الشيب عنيد - الجذور").check();
-  await roots.getByLabel("حالة الشعر - الجذور").selectOption("CLEARLY_DAMAGED");
+  await roots.getByLabel("تقييم سلامة الشعر - الجذور").selectOption("CLEARLY_DAMAGED");
   await roots.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
   await roots.getByLabel("وزن صبغة الجذور (غ)").fill("30");
 
@@ -303,7 +303,7 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
   await lengths.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
   const lengthsGrey = lengths.getByLabel("نسبة الشيب - الأطوال");
   await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
-  await lengths.getByLabel("حالة الشعر - الأطوال").selectOption("HEALTHY");
+  await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("HEALTHY");
   await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();

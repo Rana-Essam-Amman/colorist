@@ -58,7 +58,7 @@ export default function EmployeeInputFields({
         </select>
       </label>
       <label className="employee-input-field">حالة الشعر؟ - {title}
-        <select aria-label={`حالة الشعر - ${title}`} value={values.hairCondition} onChange={(event) => {
+        <select aria-label={`تقييم سلامة الشعر - ${title}`} value={values.hairCondition} onChange={(event) => {
           const value = event.target.value;
           if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") update({ ...values, hairCondition: value });
         }}>
@@ -111,7 +111,7 @@ export default function EmployeeInputFields({
         </select>
       </label>
       <label className="employee-input-field">حالة الشعر؟
-        <select aria-label="حالة الشعر؟" value={hairCondition} onChange={(event) => {
+        <select aria-label="تقييم سلامة الشعر" value={hairCondition} onChange={(event) => {
           const value = event.target.value;
           if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") onHairCondition(value);
         }}>
