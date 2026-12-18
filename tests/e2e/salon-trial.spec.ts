@@ -685,7 +685,7 @@ test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
-  await expect(page.locator(".employee-processing-time")).toContainText("20 دقيقة");
+  await expect(page.locator(".employee-input-view .employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("20 دقيقة");
 });
 
 
