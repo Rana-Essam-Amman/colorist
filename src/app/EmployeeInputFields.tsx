@@ -1,4 +1,4 @@
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions } from "./employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition } from "./employee-input-model.js";
 
@@ -25,7 +25,7 @@ export default function EmployeeInputFields({
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
-  serviceType: "DYE" | "TONER"; onServiceType: (value: "DYE" | "TONER") => void;
+  serviceType: "DYE" | "TONER" | "CHROMA"; onServiceType: (value: "DYE" | "TONER" | "CHROMA") => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
@@ -48,8 +48,18 @@ export default function EmployeeInputFields({
       </select>
     </label>;
   }
+  function chromaTargetField() {
+    return <label className="employee-input-field">كود الكروما الهدف
+      <select aria-label="كود الكروما الهدف" value={targetReflection} onChange={(event) => {
+        onTargetLevel("CHROMA"); onTargetReflection(event.target.value);
+      }} required>
+        <option value="">اختاري كود الكروما</option>
+        {chromaTargetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>;
+  }
   function sharedTargetFields() {
-    return serviceType === "TONER" ? tonerTargetField() : <fieldset className="employee-input-field employee-target-field">
+    return serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب للمنطقتين</legend><div className="employee-target-pair">
         <label>المستوى المطلوب للمنطقتين
           <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
@@ -125,8 +135,8 @@ export default function EmployeeInputFields({
   }
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
     <label className="employee-input-field">نوع الخدمة؟
-      <select aria-label="نوع الخدمة؟" value={serviceType} onChange={(event) => onServiceType(event.target.value === "TONER" ? "TONER" : "DYE")}>
-        <option value="DYE">صبغة</option><option value="TONER">تونر</option>
+      <select aria-label="نوع الخدمة؟" value={serviceType} onChange={(event) => onServiceType(event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : "DYE")}>
+        <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما (Chroma)</option>
       </select>
     </label>
     <label className="employee-input-field">وضع الشغل
@@ -158,7 +168,7 @@ export default function EmployeeInputFields({
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
-      {serviceType === "TONER" ? tonerTargetField() : <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب</legend><div className="employee-target-pair">
+      {serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب</legend><div className="employee-target-pair">
         <label>المستوى الكسري
           <select value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
             const next = event.target.value; onTargetLevel(next);
