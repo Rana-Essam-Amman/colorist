@@ -1791,9 +1791,9 @@ describe("catalog-bounded automatic correctors", () => {
 
   it("uses the selected corrector and exact 20% or 25% colour-phase split", () => {
     const copper = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" }, 60);
-    const red = deriveEmployeeInput({ ...correctorBase, targetLevel: "6", currentShadeCode: "5", targetReflection: "/5", correctorReinforcement: "STRONG" }, 60);
+    const red = deriveEmployeeInput({ ...correctorBase, targetLevel: "6", currentShadeCode: "6", targetReflection: "/5", correctorReinforcement: "STRONG" }, 60);
     const ash = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
-    const pearl = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetLevel: "9", targetReflection: "/17", correctorReinforcement: "LIGHT" }, 60);
+    const pearl = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "9", targetLevel: "9", targetReflection: "/17", correctorReinforcement: "LIGHT" }, 60);
     const olive = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "LIGHT" }, 60);
     expect(copper.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
     expect(red.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 45], ["RED", 15]]);
