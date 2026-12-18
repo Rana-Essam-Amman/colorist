@@ -785,7 +785,7 @@ test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and ta
   await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("ORANGE");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["48 غ", "12 غ"]);
-  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 60 غرام");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
   await expect(result.locator(".employee-result-explanations")).toContainText("قوّينا الانعكاس بـORANGE");
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
