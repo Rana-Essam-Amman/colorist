@@ -6,6 +6,7 @@ import {
 import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
+  catalogHasTonerShade,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
   employeeNaturalCodeForLevel,
@@ -166,7 +167,7 @@ function deriveTonerResult(
   targetCode: string,
 ): EmployeeInputResult {
   if (!tonerShadeCodes.some((code) => code === targetCode) ||
-      catalogShadeLevel(targetCode) !== 10 || !catalogHasShade(targetCode)) {
+      catalogShadeLevel(targetCode) !== 10 || !catalogHasTonerShade(targetCode)) {
     return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
       oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
       processingCheckpointMinutes: null,
@@ -565,7 +566,7 @@ function deriveEmployeeZone(
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if (values.serviceType === "TONER") {
     const tonerCode = `${targetLevel}${targetReflection}`;
-    if (!tonerShadeCodes.some((code) => code === tonerCode) || catalogShadeLevel(tonerCode) !== 10 || !catalogHasShade(tonerCode)) {
+    if (!tonerShadeCodes.some((code) => code === tonerCode) || catalogShadeLevel(tonerCode) !== 10 || !catalogHasTonerShade(tonerCode)) {
       return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
         processingCheckpointMinutes: null, explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${tonerCode}.`],
