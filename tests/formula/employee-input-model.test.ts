@@ -1690,7 +1690,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 28.2], ["BLUE", 1.8]]);
     expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7", 60]]);
     const zoneTotals = [...zones.roots.formula, ...zones.lengths.formula]
-      .reduce((totals, part) => ({ ...totals, [part.code]: (totals[part.code] ?? 0) + part.grams }), {} as Record<string, number>);
+      .reduce<Record<string, number>>((totals, part) => ({ ...totals, [part.code]: (totals[part.code] ?? 0) + part.grams }), {});
     expect(zoneTotals).toEqual({ "7": 88.2, BLUE: 1.8 });
     expect(zones.totalDyeGrams).toBe(90);
     expect(zones.totalOxidantGrams).toBe(90);
