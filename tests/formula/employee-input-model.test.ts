@@ -2187,7 +2187,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected eligible two-zone result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.oxidantGrams).toBe(50);
     expect(result.roots.processingTimeMin).toBe(35);
