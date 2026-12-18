@@ -1826,9 +1826,20 @@ describe("catalog-bounded automatic correctors", () => {
     const highNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH" }, 60);
     const dryNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
     const damagedNone = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    const baseHigh = deriveChemicalBrain({ currentHairColor: "7", targetColor: "7/44", greyPercentage: 0, porosity: "HIGH" });
+    const baseNormal = deriveChemicalBrain({ currentHairColor: "7", targetColor: "7/44", greyPercentage: 0, porosity: "NORMAL" });
     expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["7", 30]]);
     expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
     expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 60]]);
+    expect(highNone.formula?.map((part) => [part.code, part.grams])).toEqual(
+      baseHigh.formula.map((part) => [part.code, 60 * part.fraction.numerator / part.fraction.denominator]),
+    );
+    expect(dryNone.formula?.map((part) => [part.code, part.grams])).toEqual(
+      baseNormal.formula.map((part) => [part.code, 60 * part.fraction.numerator / part.fraction.denominator]),
+    );
+    expect(damagedNone.formula?.map((part) => [part.code, part.grams])).toEqual(
+      baseNormal.formula.map((part) => [part.code, 60 * part.fraction.numerator / part.fraction.denominator]),
+    );
     expect(highNone.oxidantGrams).toBe(60);
     expect(dryNone.oxidantGrams).toBe(60);
     expect(damagedNone.oxidantGrams).toBe(60);
