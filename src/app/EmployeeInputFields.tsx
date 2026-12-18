@@ -254,7 +254,7 @@ export default function EmployeeInputFields({
         </select>
       </label>}
       {sharedTargetFields()}
-      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, "DYE")}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType)}</div>
+      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, serviceType)}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType)}</div>
     </>}
   </section>;
 }
