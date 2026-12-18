@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
-import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
-const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false };
+const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY" };
 
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
@@ -20,6 +20,7 @@ export default function EmployeeInputView() {
   const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
   const [stubbornGrey, setStubbornGrey] = useState(false);
+  const [hairCondition, setHairCondition] = useState<EmployeeHairCondition>("HEALTHY");
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -37,7 +38,7 @@ export default function EmployeeInputView() {
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
-      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true };
+      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition };
       setRoots(initial); setLengths(initial);
     }
     setMode(next); setResult(null); setZonesResult(null);
@@ -57,22 +58,22 @@ export default function EmployeeInputView() {
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
     const inputSummary = [
       `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
-      `انعكاس الكتالوج المختار: ${targetReflection}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
+      `انعكاس الكتالوج المختار: ${targetReflection}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
-    const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey }, parsedWeight);
+    const derived = deriveEmployeeInput({ hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
     const derived = deriveEmployeeInputZones({ targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
-    recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
-    recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
+    recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الحالة: ${roots.hairCondition} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
+    recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الحالة: ${lengths.hairCondition} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
     if (derived.executionReady) {
       recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
       recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
@@ -98,6 +99,7 @@ export default function EmployeeInputView() {
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
+      hairCondition={hairCondition} onHairCondition={(v) => clearSingleResult(setHairCondition, v)}
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
@@ -107,6 +109,7 @@ export default function EmployeeInputView() {
 
     {mode === "SINGLE" && <>
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
+      {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? " لأن الشيب عنيد" : ""}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
@@ -126,11 +129,13 @@ export default function EmployeeInputView() {
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeFormulaResult result={zonesResult.roots} />
+          {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام</p>
           <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin}-{zonesResult.roots.processingTimeMax} دقيقة · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.stubbornGrey ? " لأن الشيب عنيد" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeFormulaResult result={zonesResult.lengths} />
+          {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام</p>
           <p className="employee-processing-time">وقت معالجة الأطوال: {zonesResult.lengths.processingTimeMin}-{zonesResult.lengths.processingTimeMax} دقيقة · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.stubbornGrey ? " لأن الشيب عنيد" : ""}</p>
         </section>

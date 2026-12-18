@@ -1,20 +1,23 @@
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import type { EmployeeHairCondition } from "./employee-input-model.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
 }
 
 export default function EmployeeInputFields({
   mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
+  hairCondition, onHairCondition,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
@@ -53,6 +56,18 @@ export default function EmployeeInputFields({
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
+      </label>
+      <label className="employee-input-field">حالة الشعر؟ - ${title}
+        <select aria-label={`حالة الشعر - ${title}`} value={values.hairCondition} onChange={(event) => {
+          const value = event.target.value;
+          if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") update({ ...values, hairCondition: value });
+        }}>
+          <option value="HEALTHY">سليم</option>
+          <option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو تالف شوي</option>
+          <option value="CLEARLY_DAMAGED">تالف واضح</option>
+          <option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option>
+        </select>
+        <small>المطاطي بيشد مثل المطاط أو بيقطع وهو مبلول، والتالف الواضح خشن وبيقطع بسهولة أو أطرافه محروقة.</small>
       </label>
       <label className="employee-input-field">لون الشعر الحالي - ${title}
         <select aria-label={`لون الشعر الحالي - ${title}`} value={values.currentShade} onChange={(event) => update({ ...values, currentShade: event.target.value })} required>
@@ -94,6 +109,18 @@ export default function EmployeeInputFields({
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
           <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
         </select>
+      </label>
+      <label className="employee-input-field">حالة الشعر؟
+        <select aria-label="حالة الشعر؟" value={hairCondition} onChange={(event) => {
+          const value = event.target.value;
+          if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") onHairCondition(value);
+        }}>
+          <option value="HEALTHY">سليم</option>
+          <option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو تالف شوي</option>
+          <option value="CLEARLY_DAMAGED">تالف واضح</option>
+          <option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option>
+        </select>
+        <small>المطاطي بيشد مثل المطاط أو بيقطع وهو مبلول، والتالف الواضح خشن وبيقطع بسهولة أو أطرافه محروقة.</small>
       </label>
       <label className="employee-input-field">لون الشعر الحالي
         <select value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>

@@ -14,6 +14,7 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
 
 export interface EmployeeInputValues {
@@ -24,6 +25,7 @@ export interface EmployeeInputValues {
   greyPercentage: number;
   porosity: HairPorosity;
   stubbornGrey?: boolean;
+  hairCondition?: EmployeeHairCondition;
 }
 
 
@@ -34,6 +36,7 @@ function applyEmployeeOxidantSelection(
   targetLevel: number,
   greyPercentage: number,
   stubbornGrey: boolean,
+  hairCondition: EmployeeHairCondition,
 ): EmployeeInputResult {
   if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
 
@@ -83,9 +86,10 @@ function applyEmployeeOxidantSelection(
     processingTimeMin = 35;
     processingTimeMax = 40;
   }
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax,
-    processingCheckpointMinutes: stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin,
-    stubbornGrey };
+  const originalCheckpoint = stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin;
+  const processingCheckpointMinutes = hairCondition !== "HEALTHY" && originalCheckpoint === processingTimeMax
+    ? processingTimeMin : originalCheckpoint;
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey };
 
 }
 
@@ -143,10 +147,31 @@ function applyEmployeeStubbornGreyDistribution(
     explanation: result.explanation };
 }
 
+function conditionAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS_CONDITION_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation: [explanation], approvedForFormulaExecution: false, blockingReason: "HAIR_CONDITION_REQUIRES_ASSESSMENT" };
+}
+
+function addHairConditionWarning(result: EmployeeInputResult, hairCondition: EmployeeHairCondition): EmployeeInputResult {
+  if (!result.formula || hairCondition === "HEALTHY") return result;
+  const conditionWarning = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
+    ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."
+    : "تنبيه: الشعر تالف بوضوح؛ راقبي تحمّله أثناء الخدمة.";
+  return { ...result, conditionWarning };
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const targetNumber = Number(values.targetLevel);
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
+  }
   if (!values.hairHistory) {
     return {
       status: "BLOCKED - NO VALID DERIVATION", formula: null,
@@ -166,7 +191,6 @@ export function deriveEmployeeInput(
       approvedForFormulaExecution: false,
     };
   }
-  const targetNumber = Number(values.targetLevel);
   const isWholeLevel = Number.isInteger(targetNumber);
   const isValidQuarterLevel = Number.isFinite(targetNumber) &&
     Number.isInteger(targetNumber * 4) &&
@@ -185,7 +209,6 @@ export function deriveEmployeeInput(
   }
 
   const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
-  const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const lighteningBlock = (target: number): EmployeeInputResult | null => {
     if (currentLevel === null) return null;
     const targetLift = target - currentLevel;
@@ -238,7 +261,7 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
+    return addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition);
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -262,7 +285,7 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true);
+  return addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition);
 }
 
 
@@ -273,6 +296,7 @@ export interface EmployeeInputZoneValues {
   porosity: HairPorosity;
   weight: number | null;
   stubbornGrey?: boolean;
+  hairCondition?: EmployeeHairCondition;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -289,6 +313,13 @@ function deriveEmployeeZone(
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const numericTargetLevel = Number(targetLevel);
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
+  }
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
@@ -300,6 +331,7 @@ function deriveEmployeeZone(
   const result = deriveEmployeeInput({
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
+    hairCondition,
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -312,7 +344,7 @@ function deriveEmployeeZone(
       result.processingTimeMax === null || result.processingCheckpointMinutes === null) {
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
-  return result;
+  return addHairConditionWarning(result, hairCondition);
 }
 
 function isExecutableEmployeeInputResult(

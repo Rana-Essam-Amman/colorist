@@ -258,6 +258,74 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 });
 
 
+
+test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  const roots = page.getByRole("group", { name: "مدخلات الجذور" });
+  const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
+  await expect(roots.getByLabel("حالة الشعر - الجذور")).toHaveValue("HEALTHY");
+  await expect(lengths.getByLabel("حالة الشعر - الأطوال")).toHaveValue("HEALTHY");
+  await roots.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await roots.getByLabel("لون الشعر الحالي - الجذور").selectOption("7/3");
+  const rootsGrey = roots.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("Home");
+  for (let i = 0; i < 50; i += 1) await rootsGrey.press("ArrowUp");
+  await roots.getByLabel("الشيب عنيد - الجذور").check();
+  await roots.getByLabel("حالة الشعر - الجذور").selectOption("CLEARLY_DAMAGED");
+  await roots.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await roots.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await lengths.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await lengths.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  const lengthsGrey = lengths.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
+  await lengths.getByLabel("حالة الشعر - الأطوال").selectOption("HEALTHY");
+  await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const rootsResult = page.getByRole("region", { name: "خلطة الجذور" });
+  const lengthsResult = page.getByRole("region", { name: "خلطة الأطوال" });
+  await expect(rootsResult.locator(".employee-formula-list li")).toHaveCount(4);
+  await expect(rootsResult.locator(".employee-formula-list")).toContainText("6/00");
+  await expect(rootsResult.locator(".employee-formula-list")).toContainText("7/00");
+  await expect(rootsResult.locator(".employee-formula-list")).toContainText("6/85");
+  await expect(rootsResult.locator(".employee-formula-list")).toContainText("7/85");
+  await expect(rootsResult.locator(".employee-formula-list li strong")).toHaveText(["7.5 غ", "7.5 غ", "7.5 غ", "7.5 غ"]);
+  await expect(rootsResult).toContainText("20 Vol، 30 غرام");
+  await expect(rootsResult).toContainText("35-40 دقيقة");
+  await expect(rootsResult).toContainText("افحصي عند 35 دقيقة");
+  await expect(rootsResult).toContainText("إذا الشيب ما تغطى والشعر متحمل كمّلي للحد الأعلى");
+  await expect(rootsResult).toContainText("الشعر تالف بوضوح");
+
+  await expect(lengthsResult.locator(".employee-formula-list li")).toHaveCount(2);
+  await expect(lengthsResult.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
+  await expect(lengthsResult).toContainText("10 Vol، 60 غرام");
+  await expect(lengthsResult).toContainText("20 دقيقة");
+  await expect(lengthsResult).toContainText("افحصي عند 20 دقيقة");
+  const plan = page.getByRole("region", { name: "خطة التطبيق" });
+  await expect(plan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+
+  const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
+  const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
+  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await expect(rootsTimer.getByTestId("processing-time")).toHaveText("35:00");
+  await page.clock.fastForward(15 * 60 * 1000);
+  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
+  await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
+  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
+  await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الأطوال" })).toBeVisible();
+});
+
 test("Salon Trial: a blocked lengths region hides every split execution detail", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
