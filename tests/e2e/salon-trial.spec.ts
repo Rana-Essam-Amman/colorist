@@ -879,3 +879,39 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
   await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
 });
+
+test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas, totals, plans and timers", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("خدمة الأطوال").selectOption("TONER");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
+  await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
+  await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
+  await page.getByLabel("نسبة الشيب - الجذور").press("ArrowUp");
+  await page.getByLabel("نسبة الشيب - الجذور").press("Home");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_LIGHTENED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("9");
+  await page.getByLabel("كود التونر للأطوال").selectOption("/18");
+  await page.getByLabel("نسبة الشيب - الأطوال").press("ArrowUp");
+  await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
+
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
+  await expect(outcome.getByText("الشغل كله واقف")).toBeVisible();
+  await expect(outcome).toContainText("الشعر مطاطي أو بيقطع");
+  await expect(outcome.locator(".employee-zone-results")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(outcome.locator(".employee-zone-timers")).toHaveCount(0);
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toHaveCount(0);
+  await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).toHaveCount(0);
+});
