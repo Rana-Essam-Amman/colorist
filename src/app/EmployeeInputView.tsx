@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
-import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
@@ -87,6 +87,7 @@ export default function EmployeeInputView() {
   const [stubbornGrey, setStubbornGrey] = useState(false);
   const [hairCondition, setHairCondition] = useState<EmployeeHairCondition>("HEALTHY");
   const [longHairDilution, setLongHairDilution] = useState(false);
+  const [correctorReinforcement, setCorrectorReinforcement] = useState<EmployeeCorrectorReinforcement>("NONE");
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -135,7 +136,7 @@ export default function EmployeeInputView() {
       `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
       `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
     ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition, correctorReinforcement }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
@@ -144,7 +145,7 @@ export default function EmployeeInputView() {
       porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
-    const derived = deriveEmployeeInputZones({ serviceType, targetLevel, targetReflection }, toZoneValues(roots), toZoneValues(lengths));
+    const derived = deriveEmployeeInputZones({ serviceType, targetLevel, targetReflection, correctorReinforcement }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
     recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الحالة: ${roots.hairCondition} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
     recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الحالة: ${lengths.hairCondition} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
@@ -175,6 +176,7 @@ export default function EmployeeInputView() {
       greyPercentage={greyPercentage} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
       hairCondition={hairCondition} onHairCondition={(v) => clearSingleResult(setHairCondition, v)}
       longHairDilution={longHairDilution} onLongHairDilution={(v) => clearSingleResult(setLongHairDilution, v)}
+      correctorReinforcement={correctorReinforcement} onCorrectorReinforcement={(v) => clearSingleResult(setCorrectorReinforcement, v)}
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
