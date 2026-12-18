@@ -463,8 +463,16 @@ export function deriveEmployeeInputZones(
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
+  const rootsDerived = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
+  const lengthsDerived = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
+  const rootsResult = lengthsDerived.repigmentationStep && !rootsDerived.repigmentationStep &&
+      rootsDerived.stubbornGrey && rootsDerived.processingTimeMin === 35 && rootsDerived.processingTimeMax === 40
+    ? { ...rootsDerived, processingTimeMax: 35, processingCheckpointMinutes: 35 }
+    : rootsDerived;
+  const lengthsResult = rootsDerived.repigmentationStep && !lengthsDerived.repigmentationStep &&
+      lengthsDerived.stubbornGrey && lengthsDerived.processingTimeMin === 35 && lengthsDerived.processingTimeMax === 40
+    ? { ...lengthsDerived, processingTimeMax: 35, processingCheckpointMinutes: 35 }
+    : lengthsDerived;
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
