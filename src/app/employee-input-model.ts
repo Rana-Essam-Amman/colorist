@@ -898,7 +898,7 @@ function applyEmployeeZeroZero(
   totalWeight: number | null,
 ): EmployeeInputResult {
   const use = values.zeroZeroUse ?? "NONE";
-  if (use === "NONE") return result;
+  if (use === "NONE" || (values.serviceType ?? "DYE") !== "DYE") return result;
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const grey = values.greyPercentage;
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
@@ -946,11 +946,11 @@ function applyEmployeeZeroZero(
   const largestIndex = scaled.reduce((largest, grams, index, all) => grams > (all[largest] ?? 0) ? index : largest, 0);
   const formula = result.formula.map((part, index) => {
     const grams = Number(((scaled[index] ?? 0) + (index === largestIndex ? roundingDifference : 0)).toFixed(1));
-    return { ...part, fraction: { numerator: Math.round(grams / totalWeight * 10000), denominator: 10000 }, grams };
+    return { ...part, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 }, grams };
   });
   formula.push({
     code: "0/0",
-    fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 10000), denominator: 10000 },
+    fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
     grams: zeroZeroGrams,
     explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : "0/0 لتخفيف اللون.",
   });
