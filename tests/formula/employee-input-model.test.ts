@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveEmployeeInput, deriveEmployeeInputZones } from "../../src/app/employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
 import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
@@ -26,6 +26,114 @@ function expectWeightConservation(
 }
 
 describe("employee input presentation adapter", () => {
+  it("keeps the existing acceptance result unchanged for HEALTHY and for an omitted condition", () => {
+    const healthy = deriveEmployeeInput({ ...base, hairCondition: "HEALTHY" }, 60);
+    const omitted = deriveEmployeeInput(base, 60);
+    expect(omitted).toEqual(healthy);
+    expect(healthy.formula?.map((part) => [part.code, part.grams])).toEqual([["6", 30], ["7", 30]]);
+    expect(healthy.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks elastic or breaking hair before every formula and execution field", () => {
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", hairCondition: "ELASTIC_OR_BREAKING" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(result.explanation).toEqual(["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]);
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks clearly damaged hair on every lift, including a one-level lift", () => {
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "6/3", targetLevel: "7", targetReflection: "/85", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  const damagedConditions: EmployeeHairCondition[] = ["CLEARLY_DAMAGED", "DRY_OR_SLIGHTLY_DAMAGED"];
+  for (const hairCondition of damagedConditions) {
+    it(`advances stubborn-grey checkpoint to the minimum for damaged condition ${hairCondition} without changing mix or oxidant`, () => {
+      const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true, hairCondition }, 30);
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5]]);
+      expect(result.oxidantVolume).toBe(20);
+      expect(result.oxidantGrams).toBe(30);
+      expect(result.processingTimeMin).toBe(35);
+      expect(result.processingTimeMax).toBe(40);
+      expect(result.processingCheckpointMinutes).toBe(35);
+      expect(result.conditionWarning).toBeTruthy();
+      expect(result.approvedForFormulaExecution).toBe(false);
+    });
+  }
+
+  it("keeps the 30 Vol three-level lift unchanged for dry or slightly damaged hair", () => {
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 60]]);
+    expect(result.oxidantVolume).toBe(30);
+    expect(result.processingTimeMin).toBe(40);
+    expect(result.processingTimeMax).toBe(45);
+    expect(result.processingCheckpointMinutes).toBe(40);
+    expect(result.conditionWarning).toBeTruthy();
+  });
+
+  it("allows clearly damaged previously lightened hair to deposit darker without changing the existing formula or oxidant", () => {
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/3", 60]]);
+    expect(result.oxidantVolume).toBe(10);
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(20);
+    expect(result.conditionWarning).toBeTruthy();
+  });
+
+  it("stops both zones and hides all execution details when either zone is elastic or breaking", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "ELASTIC_OR_BREAKING" };
+    const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."] }]);
+  });
+
+  it("uses condition-adjusted checkpoints to stagger damaged stubborn-grey roots before healthy lengths", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
+    const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both zones to be executable.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5]]);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.processingTimeMin).toBe(35);
+    expect(result.roots.processingTimeMax).toBe(40);
+    expect(result.roots.processingCheckpointMinutes).toBe(35);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.processingTimeMin).toBe(20);
+    expect(result.lengths.processingTimeMax).toBe(20);
+    expect(result.lengths.processingCheckpointMinutes).toBe(20);
+    expect(result.startOrder).toBe("ROOTS_FIRST");
+    expect(result.staggerMinutes).toBe(15);
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+  });
+
+
   it("limits shade selectors to catalog entries and fractional levels to adjacent natural levels", () => {
     const catalogCodes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(currentShadeOptions.every((option) => catalogCodes.has(option.code))).toBe(true);

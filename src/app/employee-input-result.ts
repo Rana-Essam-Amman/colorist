@@ -11,6 +11,7 @@ export type EmployeeInputStatus =
   | "DIRECT_MATCH"
   | "NEEDS REPIGMENTATION ASSESSMENT"
   | "NEEDS LIGHTENING ASSESSMENT"
+  | "NEEDS_CONDITION_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
@@ -27,7 +28,8 @@ export interface EmployeeInputResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS";
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+  conditionWarning?: string;
 }
 
 function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeInputResult {
