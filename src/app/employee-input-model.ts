@@ -10,6 +10,7 @@ import {
   targetReflectionOptionsForLevel,
   employeeNaturalCodeForLevel,
   employeeRepigmentationCodeForLevel,
+  level12EligibleReflectionSuffixes,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
