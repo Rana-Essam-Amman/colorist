@@ -643,10 +643,11 @@ export function deriveEmployeeInputZones(
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
-    const blockedZones = [
-      { zone: "الجذور" as const, result: rootsResult, ready: rootsReady },
-      { zone: "الأطوال" as const, result: lengthsResult, ready: lengthsReady },
-    ].filter(({ ready }) => !ready)
+    const blockedZoneInputs: Array<{ zone: "الجذور" | "الأطوال"; result: EmployeeInputResult; ready: boolean }> = [
+      { zone: "الجذور", result: rootsResult, ready: rootsReady },
+      { zone: "الأطوال", result: lengthsResult, ready: lengthsReady },
+    ];
+    const blockedZones = blockedZoneInputs.filter(({ ready }) => !ready)
       .map(({ zone, result }) => ({
         zone, status: result.status, explanation: result.explanation,
       }));
