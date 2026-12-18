@@ -259,6 +259,24 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 
 
 
+test("Salon Trial: switching a single diagnosis to two zones carries it to roots and resets lengths to editable defaults", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("حالة الشعر؟").selectOption("CLEARLY_DAMAGED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+
+  const roots = page.getByRole("group", { name: "مدخلات الجذور" });
+  const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
+  await expect(roots.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("NATURAL");
+  await expect(roots.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("7/3");
+  await expect(roots.getByLabel("حالة الشعر - الجذور")).toHaveValue("CLEARLY_DAMAGED");
+  await expect(lengths.getByLabel("تاريخ الشعر - الأطوال")).toHaveValue("");
+  await expect(lengths.getByLabel("لون الشعر الحالي - الأطوال")).toHaveValue("");
+  await expect(lengths.getByLabel("حالة الشعر - الأطوال")).toHaveValue("HEALTHY");
+});
+
 test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");

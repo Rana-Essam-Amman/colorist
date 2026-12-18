@@ -48,7 +48,7 @@ export default function EmployeeInputView() {
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition };
-      setRoots(initial); setLengths(initial);
+      setRoots(initial); setLengths(emptyRegion);
     }
     setMode(next); setResult(null); setZonesResult(null);
   }
