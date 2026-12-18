@@ -927,8 +927,7 @@ function applyEmployeeZeroZero(
     values.hairHistory === "NATURAL" && grey === 0 && values.stubbornGrey !== true &&
     values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
     targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
-    targetLevel - currentLevel >= 2 && hairCondition !== "CLEARLY_DAMAGED" &&
-    hairCondition !== "ELASTIC_OR_BREAKING" && automaticPlan !== null &&
+    targetLevel - currentLevel >= 2 && automaticPlan !== null &&
     automaticPlan.codes.every(catalogHasCorrector);
   if (containsCorrector || automaticCorrectorWouldApply) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
