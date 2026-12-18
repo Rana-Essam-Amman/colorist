@@ -94,10 +94,10 @@ export default function EmployeeInputView() {
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
-    if (targetLevel && !targetLevelOptions.includes(targetLevel)) {
+    if (serviceType !== "CHROMA" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
       setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
     }
-  }, [targetLevel]);
+  }, [targetLevel, serviceType]);
 
   function recordAudit(event: string, detail: string) {
     setAuditEntries((current) => [...current, { at: new Date().toISOString(), event, detail }]);
