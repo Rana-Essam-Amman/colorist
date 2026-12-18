@@ -657,7 +657,7 @@ test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMA
   await expect(processing).toContainText("20 دقيقة");
   await expect(processing).not.toContainText("10-20 دقيقة");
   await expect(processing).toContainText("افحصي عند 10 دقيقة");
-  await expect(processing).toContainText("OFFICIAL_ELGON_CATALOG");
+  await expect(result.locator(".employee-result-explanations")).toContainText("OFFICIAL_ELGON_CATALOG");
   const timerRegion = page.locator(".employee-timer-panel");
   const timer = timerRegion.getByTestId("processing-timer");
   await timer.getByRole("button", { name: "انحط التونر" }).click();
