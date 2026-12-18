@@ -812,7 +812,8 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
 
   const roots = page.getByRole("group", { name: "مدخلات الجذور" });
   const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
-  for (const [region, weight] of [[roots, "30"], [lengths, "60"]] as const) {
+  const regions: Array<[typeof roots, string]> = [[roots, "30"], [lengths, "60"]];
+  for (const [region, weight] of regions) {
     await region.getByLabel(/تاريخ الشعر/).selectOption("NATURAL");
     await region.getByLabel(/لون الشعر الحالي/).selectOption("7");
     const grey = region.getByLabel(/نسبة الشيب/);
