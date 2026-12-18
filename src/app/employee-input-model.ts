@@ -170,6 +170,7 @@ function repigmentationAssessmentResult(explanation: string): EmployeeInputResul
     processingCheckpointMinutes: null, explanation: [explanation], approvedForFormulaExecution: false };
 }
 
+// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
 function deriveRepigmentationPlan(
   values: EmployeeInputValues,
   totalWeight: number | null,
