@@ -41,10 +41,9 @@ export default function EmployeeInputFields({
 }) {
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
   function correctorReinforcementField() {
-    if (serviceType !== "DYE" || !Number.isInteger(Number(targetLevel)) ||
-        Number(targetLevel) < 4 || Number(targetLevel) > 10) return null;
-    return <label className="employee-input-field">تقوية الانعكاس
-      <select aria-label="تقوية الانعكاس" value={correctorReinforcement}
+    if (serviceType !== "DYE") return null;
+    return <label className="employee-input-field">بدنا نقوّي الانعكاس؟
+      <select aria-label="بدنا نقوّي الانعكاس؟" value={correctorReinforcement}
         onChange={(event) => onCorrectorReinforcement(event.target.value === "LIGHT" ? "LIGHT" : event.target.value === "STRONG" ? "STRONG" : "NONE")}>
         <option value="NONE">لا</option>
         <option value="LIGHT">خفيفة 20%</option>
