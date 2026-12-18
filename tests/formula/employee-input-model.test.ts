@@ -1105,7 +1105,8 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
   });
 
-  it.each(["PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"] as const)("keeps the existing lightening block for %s hair", (hairHistory) => {
+  const previouslyProcessedHistories: Array<"PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
+  it.each(previouslyProcessedHistories)("keeps the existing lightening block for %s hair", (hairHistory) => {
     const result = deriveEmployeeInput({ ...level12Base, hairHistory }, 60);
     expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
     expect(result.blockingReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
