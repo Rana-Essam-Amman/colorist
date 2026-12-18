@@ -11,16 +11,19 @@ import {
   employeeNaturalCodeForLevel,
   employeeRepigmentationCodeForLevel,
   level12EligibleReflectionSuffixes,
+  tonerShadeCodes,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+export type EmployeeServiceType = "DYE" | "TONER";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
+  serviceType?: EmployeeServiceType;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   targetLevel: string;
@@ -148,6 +151,70 @@ function applyEmployeeStubbornGreyDistribution(
     ? totalWeight * part.fraction.numerator / part.fraction.denominator : null })),
     stubbornGrey, greyDistributionLevel: effective,
     explanation: result.explanation };
+}
+
+function tonerAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation: [explanation], approvedForFormulaExecution: false };
+}
+
+function deriveTonerResult(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  currentLevel: number | null,
+  targetCode: string,
+): EmployeeInputResult {
+  if (!tonerShadeCodes.some((code) => code === targetCode) ||
+      catalogShadeLevel(targetCode) !== 10 || !catalogHasOrdinaryEmployeeShade(targetCode)) {
+    return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
+      oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
+      explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${targetCode}.`],
+      approvedForFormulaExecution: false };
+  }
+  if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") {
+    return tonerAssessmentResult("التونر في هذا المسار مخصص للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم تونر.");
+  }
+  if (currentLevel !== 9 && currentLevel !== 10) {
+    return tonerAssessmentResult("المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة.");
+  }
+  if (values.greyPercentage !== 0) {
+    return tonerAssessmentResult("وجود شيب يحتاج تقييم تونر منفصل؛ لا تُعرض حصة طبيعية أو تركيبة.");
+  }
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ومساميتُه عالية ويحتاج تقييم حالة قبل التونر.");
+  }
+  if (values.porosity !== "LOW" && values.porosity !== "NORMAL" && values.porosity !== "HIGH") {
+    return tonerAssessmentResult("حددي مسامية الشعر قبل تقييم أهلية التونر.");
+  }
+  const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+  const checkpoint = hairCondition === "HEALTHY"
+    ? values.porosity === "HIGH" ? 10 : values.porosity === "NORMAL" ? 15 : 20
+    : 10;
+  const result: EmployeeInputResult = {
+    status: "DIRECT_MATCH",
+    formula: [{ code: targetCode, fraction: { numerator: 1, denominator: 1 },
+      grams: validWeight ? totalWeight : null, explanation: "كود تونر واحد من عائلة Toners." }],
+    mixingRatio: "1:2",
+    oxidantGrams: validWeight ? totalWeight * 2 : null,
+    oxidantVolume: 10,
+    processingTimeMin: 10,
+    processingTimeMax: 20,
+    processingCheckpointMinutes: checkpoint,
+    explanation: ["بروتوكول التونر: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS. النسبة 1:2، و10 Vol، ووقت المعالجة 10–20 دقيقة."],
+    approvedForFormulaExecution: false,
+    ...(currentLevel === 9 ? { salonNote: "على مستوى 9 التونر بعطي لون خفيف وما بفتّح" } : {}),
+    ...(hairCondition !== "HEALTHY" ? {
+      conditionWarning: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
+        ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."
+        : "تنبيه: الشعر تالف بوضوح؛ راقبي تحمّله أثناء الخدمة.",
+      salonNote: [currentLevel === 9 ? "على مستوى 9 التونر بعطي لون خفيف وما بفتّح" : "",
+        "افحصي اللون بصرياً من أول نقطة فحص؛ حالة الشعر بتحتاج متابعة مستمرة."].filter(Boolean).join(" · "),
+    } : {}),
+  };
+  return result;
 }
 
 function conditionAssessmentResult(explanation: string): EmployeeInputResult {
@@ -325,6 +392,10 @@ export function deriveEmployeeInput(
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if ((values.serviceType ?? "DYE") === "TONER") {
+    const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
+    return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
+  }
   if (targetNumber !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
@@ -458,6 +529,7 @@ export function deriveEmployeeInput(
 
 
 export interface EmployeeInputZoneValues {
+  serviceType?: EmployeeServiceType;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   greyPercentage: number | null;
@@ -497,6 +569,7 @@ function deriveEmployeeZone(
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
   const result = deriveEmployeeInput({
+    serviceType: values.serviceType,
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     hairCondition,
@@ -531,12 +604,12 @@ function isExecutableEmployeeInputResult(
 
 /** Reuses the existing single-region derivation independently for roots and lengths. */
 export function deriveEmployeeInputZones(
-  target: { targetLevel: string; targetReflection: string },
+  target: { targetLevel: string; targetReflection: string; serviceType?: EmployeeServiceType },
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootsResult = deriveEmployeeZone("الجذور", roots, target.targetLevel, target.targetReflection);
-  const lengthsResult = deriveEmployeeZone("الأطوال", lengths, target.targetLevel, target.targetReflection);
+  const rootsResult = deriveEmployeeZone("الجذور", { ...roots, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
+  const lengthsResult = deriveEmployeeZone("الأطوال", { ...lengths, serviceType: target.serviceType ?? "DYE" }, target.targetLevel, target.targetReflection);
   const rootsReady = isExecutableEmployeeInputResult(rootsResult);
   const lengthsReady = isExecutableEmployeeInputResult(lengthsResult);
   if (!rootsReady || !lengthsReady) {
