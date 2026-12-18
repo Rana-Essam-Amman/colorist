@@ -3,7 +3,7 @@ import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeIn
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
-import { targetLevelOptions } from "./employee-input-catalog.js";
+import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
@@ -77,6 +77,9 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
   const [serviceType, setServiceType] = useState<"DYE" | "TONER" | "CHROMA">("DYE");
+  const [lengthsServiceType, setLengthsServiceType] = useState<"DYE" | "TONER" | "CHROMA">("DYE");
+  const [lengthsTargetLevel, setLengthsTargetLevel] = useState("");
+  const [lengthsTargetReflection, setLengthsTargetReflection] = useState("");
   const [hairHistory, setHairHistory] = useState<"" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED">("");
   const [currentShade, setCurrentShade] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
@@ -118,6 +121,17 @@ export default function EmployeeInputView() {
     setTargetReflection("");
     setResult(null); setZonesResult(null);
   }
+  function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
+    setLengthsServiceType(next);
+    if (next === "TONER") { setLengthsTargetLevel("10"); setLengthsTargetReflection("/105"); }
+    else if (next === "CHROMA") { setLengthsTargetLevel("CHROMA"); setLengthsTargetReflection("901"); }
+    else {
+      const options = targetReflectionOptionsForLevel(targetLevel);
+      setLengthsTargetLevel(targetLevel);
+      setLengthsTargetReflection(options.some((option) => option.value === targetReflection) ? targetReflection : options[0]?.value ?? "");
+    }
+    setZonesResult(null);
+  }
   function calculateSingle() {
     if (!hairHistory || !currentShade || !targetLevel || !targetReflection || greyPercentage === null || porosity === "UNKNOWN") {
       const blocked: EmployeeInputResult = {
@@ -145,7 +159,12 @@ export default function EmployeeInputView() {
       porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
-    const derived = deriveEmployeeInputZones({ serviceType, targetLevel, targetReflection, correctorReinforcement }, toZoneValues(roots), toZoneValues(lengths));
+    const derived = deriveEmployeeInputZones({
+      serviceType, targetLevel, targetReflection, lengthsServiceType,
+      lengthsTargetLevel: lengthsTargetLevel || targetLevel,
+      lengthsTargetReflection: lengthsTargetReflection || targetReflection,
+      correctorReinforcement,
+    }, toZoneValues(roots), toZoneValues(lengths));
     setZonesResult(derived); setResult(null);
     recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الحالة: ${roots.hairCondition} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
     recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الحالة: ${lengths.hairCondition} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
@@ -177,6 +196,9 @@ export default function EmployeeInputView() {
       hairCondition={hairCondition} onHairCondition={(v) => clearSingleResult(setHairCondition, v)}
       longHairDilution={longHairDilution} onLongHairDilution={(v) => clearSingleResult(setLongHairDilution, v)}
       correctorReinforcement={correctorReinforcement} onCorrectorReinforcement={(v) => clearSingleResult(setCorrectorReinforcement, v)}
+      lengthsServiceType={lengthsServiceType} onLengthsServiceType={changeLengthsServiceType}
+      lengthsTargetLevel={lengthsTargetLevel} lengthsTargetReflection={lengthsTargetReflection}
+      onLengthsTargetLevel={setLengthsTargetLevel} onLengthsTargetReflection={setLengthsTargetReflection}
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
@@ -215,7 +237,7 @@ export default function EmployeeInputView() {
           {zonesResult.roots.salonNote && <p className="employee-processing-time">{zonesResult.roots.salonNote}</p>}
           {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}{zonesResult.roots.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام{zonesResult.roots.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
-          <p className="employee-processing-time">وقت معالجة الجذور: {(serviceType === "TONER" || serviceType === "CHROMA") && zonesResult.roots.processingTimeMin === zonesResult.roots.processingTimeMax ? `${zonesResult.roots.processingTimeMin} دقيقة` : `${zonesResult.roots.processingTimeMin}-${zonesResult.roots.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin === zonesResult.roots.processingTimeMax ? `${zonesResult.roots.processingTimeMin} دقيقة` : `${zonesResult.roots.processingTimeMin}-${zonesResult.roots.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeRepigmentationDetails result={zonesResult.lengths} />
@@ -223,27 +245,22 @@ export default function EmployeeInputView() {
           {zonesResult.lengths.salonNote && <p className="employee-processing-time">{zonesResult.lengths.salonNote}</p>}
           {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}{zonesResult.lengths.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام{zonesResult.lengths.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
-          <p className="employee-processing-time">وقت معالجة الأطوال: {(serviceType === "TONER" || serviceType === "CHROMA") && zonesResult.lengths.processingTimeMin === zonesResult.lengths.processingTimeMax ? `${zonesResult.lengths.processingTimeMin} دقيقة` : `${zonesResult.lengths.processingTimeMin}-${zonesResult.lengths.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
+          <p className="employee-processing-time">وقت معالجة الأطوال: {(serviceType === "TONER" || serviceType === "CHROMA" || lengthsServiceType === "TONER" || lengthsServiceType === "CHROMA") && zonesResult.lengths.processingTimeMin === zonesResult.lengths.processingTimeMax ? `${zonesResult.lengths.processingTimeMin} دقيقة` : `${zonesResult.lengths.processingTimeMin}-${zonesResult.lengths.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
-        <p>مجموع مكونات اللون: {Array.from([...zonesResult.roots.formula, ...zonesResult.lengths.formula]
-          .reduce((totals, part) => {
-            totals.set(part.code, (totals.get(part.code) ?? 0) + part.grams);
-            return totals;
-          }, new Map<string, number>()).entries())
-          .map(([code, grams]) => `${code}: ${Number(grams.toFixed(1))} غ`).join(" · ")}</p>
-        <p>مجموع وزن الأكسجين: {zonesResult.totalOxidantGrams} غرام</p><strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
+        <p>مجموع مكونات اللون: {zonesResult.productTotals.map((part) => `${part.code}: ${Number(part.grams.toFixed(1))} غ`).join(" · ")}</p>
+        <p>مجموع الأكسجين حسب القوة: {zonesResult.oxidantTotals.map((part) => `${part.volume} Vol: ${Number(part.grams.toFixed(1))} غ`).join(" · ")}</p><strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
       </section>
       <section className="employee-zone-application-plan" aria-label="خطة التطبيق"><h3>خطة التطبيق</h3><p>{zonesResult.applicationInstruction}</p>
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType}
+          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType === "DYE" ? "DYE" : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType}
+          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType === "DYE" ? lengthsServiceType : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
