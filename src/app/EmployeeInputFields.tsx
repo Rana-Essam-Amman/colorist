@@ -1,4 +1,4 @@
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition } from "./employee-input-model.js";
 
@@ -9,12 +9,13 @@ export interface EmployeeRegionFormValues {
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
+  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
+  serviceType: "DYE" | "TONER"; onServiceType: (value: "DYE" | "TONER") => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
@@ -26,8 +27,18 @@ export default function EmployeeInputFields({
   onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
 }) {
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
+  function tonerTargetField() {
+    return <label className="employee-input-field">كود التونر الهدف
+      <select aria-label="كود التونر الهدف" value={targetReflection} onChange={(event) => {
+        onTargetLevel("10"); onTargetReflection(event.target.value);
+      }} required>
+        <option value="">اختاري كود التونر</option>
+        {tonerTargetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>;
+  }
   function sharedTargetFields() {
-    return <fieldset className="employee-input-field employee-target-field">
+    return serviceType === "TONER" ? tonerTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب للمنطقتين</legend><div className="employee-target-pair">
         <label>المستوى المطلوب للمنطقتين
           <select aria-label="المستوى المطلوب للمنطقتين" value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
@@ -98,6 +109,11 @@ export default function EmployeeInputFields({
     </fieldset>;
   }
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
+    <label className="employee-input-field">نوع الخدمة؟
+      <select aria-label="نوع الخدمة؟" value={serviceType} onChange={(event) => onServiceType(event.target.value === "TONER" ? "TONER" : "DYE")}>
+        <option value="DYE">صبغة</option><option value="TONER">تونر</option>
+      </select>
+    </label>
     <label className="employee-input-field">وضع الشغل
       <select aria-label="وضع الشغل" value={mode} onChange={(event) => onMode(event.target.value as "SINGLE" | "ROOTS_LENGTHS")}>
         <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
@@ -127,7 +143,7 @@ export default function EmployeeInputFields({
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
-      <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب</legend><div className="employee-target-pair">
+      {serviceType === "TONER" ? tonerTargetField() : <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب</legend><div className="employee-target-pair">
         <label>المستوى الكسري
           <select value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
             const next = event.target.value; onTargetLevel(next);
@@ -140,7 +156,7 @@ export default function EmployeeInputFields({
             <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
-      </div></fieldset>
+      </div></fieldset>}
       <div className="employee-input-field employee-grey-field">
         <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
         <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output>
