@@ -660,7 +660,7 @@ test("Salon Trial: toner service exposes only Toners codes and checks at the NOR
 
   const timerRegion = page.locator(".employee-timer-panel");
   const timer = timerRegion.getByTestId("processing-timer");
-  await timer.getByRole("button", { name: "داي انحط" }).click();
+  await timer.getByRole("button", { name: "انحط التونر" }).click();
   await expect(timer.getByTestId("processing-time")).toHaveText("15:00");
   await page.clock.fastForward(15 * 60 * 1000);
   await expect(timerRegion.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
