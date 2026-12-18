@@ -552,7 +552,9 @@ function applySelectedCorrectorReinforcement(
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
   const originalFormula = result.formula;
   const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
-  if (targetGrams <= 0 || originalTotal <= 0) return correctorReinforcementAssessment();
+  if (targetGrams <= 0 || originalTotal <= 0) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
+  }
   let allocated = 0;
   const targetFormula = originalFormula.map((part, index) => {
     const grams = index === originalFormula.length - 1
