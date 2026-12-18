@@ -250,7 +250,7 @@ export default function EmployeeInputView() {
       </div>
       <section className="employee-zone-totals"><p>مجموع وزن الصبغة: {zonesResult.totalDyeGrams} غرام</p>
         <p>مجموع مكونات اللون: {zonesResult.productTotals.map((part) => `${part.code}: ${Number(part.grams.toFixed(1))} غ`).join(" · ")}</p>
-        {serviceType === "DYE" && lengthsServiceType !== "DYE"
+        {(serviceType === "DYE" && lengthsServiceType !== "DYE") || zonesResult.oxidantTotals.length > 1
           ? <p>مجموع الأكسجين حسب القوة: {zonesResult.oxidantTotals.map((part) => `${part.volume} Vol: ${Number(part.grams.toFixed(1))} غ`).join(" · ")}</p>
           : <p>مجموع وزن الأكسجين: {zonesResult.totalOxidantGrams} غرام</p>}<strong>تنبيه: كل خلطة تنخلط بوعاء لحالها.</strong>
       </section>
