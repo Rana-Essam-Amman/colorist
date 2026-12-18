@@ -21,7 +21,8 @@ export interface EmployeeRegionFormValues {
 export default function EmployeeInputFields({
   mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution,
-  correctorReinforcement, onCorrectorReinforcement,
+  correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
+  lengthsTargetLevel, lengthsTargetReflection, onLengthsTargetLevel, onLengthsTargetReflection,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
@@ -32,6 +33,9 @@ export default function EmployeeInputFields({
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; onCorrectorReinforcement: (value: "NONE" | "LIGHT" | "STRONG") => void;
+  lengthsServiceType: "DYE" | "TONER" | "CHROMA"; onLengthsServiceType: (value: "DYE" | "TONER" | "CHROMA") => void;
+  lengthsTargetLevel: string; lengthsTargetReflection: string;
+  onLengthsTargetLevel: (value: string) => void; onLengthsTargetReflection: (value: string) => void;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
   onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
@@ -42,8 +46,9 @@ export default function EmployeeInputFields({
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
   function correctorReinforcementField() {
     if (serviceType !== "DYE") return null;
-    return <label className="employee-input-field">بدنا نقوّي الانعكاس؟
-      <select aria-label="بدنا نقوّي الانعكاس؟" value={correctorReinforcement}
+    const label = mode === "ROOTS_LENGTHS" ? "بدنا نقوّي انعكاس الجذور؟" : "بدنا نقوّي الانعكاس؟";
+    return <label className="employee-input-field">{label}
+      <select aria-label={label} value={correctorReinforcement}
         onChange={(event) => onCorrectorReinforcement(event.target.value === "LIGHT" ? "LIGHT" : event.target.value === "STRONG" ? "STRONG" : "NONE")}>
         <option value="NONE">لا</option>
         <option value="LIGHT">خفيفة 20%</option>
@@ -92,7 +97,7 @@ export default function EmployeeInputFields({
       </div>
     </fieldset>}{correctorReinforcementField()}</>;
   }
-  function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void) {
+  function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void, zoneServiceType: "DYE" | "TONER" | "CHROMA") {
     const id = title === "الجذور" ? "roots" : "lengths";
     return <fieldset className="employee-input-region-card" aria-label={`مدخلات ${title}`}>
       <legend>تشخيص {title}</legend>
@@ -119,6 +124,31 @@ export default function EmployeeInputFields({
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
+      {title === "الأطوال" && mode === "ROOTS_LENGTHS" && serviceType === "DYE" && (
+        zoneServiceType === "TONER" ? <label className="employee-input-field">كود التونر للأطوال
+          <select aria-label="كود التونر للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
+            <option value="">اختاري كود التونر</option>{tonerTargetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label> : zoneServiceType === "CHROMA" ? <label className="employee-input-field">كود Chroma للأطوال
+          <select aria-label="كود Chroma للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
+            <option value="">اختاري كود Chroma</option>{chromaTargetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label> : <fieldset className="employee-input-field employee-target-field"><legend>اللون المطلوب للأطوال</legend><div className="employee-target-pair">
+          <label>المستوى المطلوب للأطوال
+            <select aria-label="المستوى المطلوب للأطوال" value={targetLevelOptions.includes(lengthsTargetLevel) ? lengthsTargetLevel : ""} onChange={(event) => {
+              const next = event.target.value;
+              onLengthsTargetLevel(next);
+              if (Number.isInteger(Number(next)) && lengthsTargetReflection &&
+                  !targetReflectionOptionsForLevel(next).some((option) => option.value === lengthsTargetReflection)) onLengthsTargetReflection("");
+            }} required><option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}</select>
+          </label>
+          <label>الانعكاس المطلوب للأطوال
+            <select aria-label="الانعكاس المطلوب للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
+              <option value="">اختاري الانعكاس</option>{targetReflectionOptionsForLevel(lengthsTargetLevel).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+        </div></fieldset>
+      )}
       <div className="employee-input-field employee-grey-field">
         <label htmlFor={`employee-grey-${id}`}>نسبة الشيب - {title}</label>
         <output htmlFor={`employee-grey-${id}`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${values.greyPercentage}%`}</output>
@@ -136,7 +166,7 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
-      {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
+      {zoneServiceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
       </label>}
@@ -218,8 +248,13 @@ export default function EmployeeInputFields({
         <input type="number" min="0.01" step="any" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
       </label>
     </> : <>
+      {serviceType === "DYE" && <label className="employee-input-field">خدمة الأطوال
+        <select aria-label="خدمة الأطوال" value={lengthsServiceType} onChange={(event) => onLengthsServiceType(event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : "DYE")}>
+          <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">Chroma</option>
+        </select>
+      </label>}
       {sharedTargetFields()}
-      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots)}{regionFields("الأطوال", lengths, onLengths)}</div>
+      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, "DYE")}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType)}</div>
     </>}
   </section>;
 }
