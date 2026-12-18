@@ -2147,7 +2147,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["automatic corrector blocks dilution", { currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85" }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ])("%s without any executable details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({ ...dilutionBase, ...overrides, zeroZeroUse: "LIGHT_DILUTION" }, 60);
-    expect(result.status).toBe("NEEDS_0_0_ASSESSMENT");
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(result.explanation).toContain(message);
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
@@ -2168,7 +2168,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
       greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY",
       ...overrides, zeroZeroUse: "RESISTANT_GREY",
     }, 50);
-    expect(result.status).toBe("NEEDS_0_0_ASSESSMENT");
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(result.explanation).toContain(message);
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
