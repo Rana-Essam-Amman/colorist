@@ -843,7 +843,7 @@ describe("employee roots and lengths mode", () => {
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
     stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, stubbornGrey: false,
+    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false,
     hairCondition: "HEALTHY", ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
@@ -955,7 +955,7 @@ describe("employee roots and lengths mode", () => {
 
 describe("adopted internal stubborn-grey employee rule based on cross-brand consensus", () => {
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
-    targetReflection: "/85", porosity: "NORMAL" as const, stubbornGrey: true };
+    targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true };
 
   it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
@@ -1223,13 +1223,13 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
 describe("employee toner service", () => {
   const tonerBase: EmployeeInputValues = {
     serviceType: "TONER",
-    hairHistory: "PREVIOUSLY_LIGHTENED" as const,
+    hairHistory: "PREVIOUSLY_LIGHTENED",
     currentShadeCode: "10/38",
     targetLevel: "10",
     targetReflection: "/18",
     greyPercentage: 0,
-    porosity: "NORMAL" as const,
-    hairCondition: "HEALTHY" as const,
+    porosity: "NORMAL",
+    hairCondition: "HEALTHY",
   };
 
   it("defaults an omitted service to the unchanged dye acceptance result", () => {
