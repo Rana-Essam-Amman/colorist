@@ -507,6 +507,7 @@ test("Salon Trial: previously lightened hair runs repigmentation then target wit
   await page.clock.fastForward(20 * 60 * 1000);
   await expect(fillTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
   await fillTimer.getByRole("button", { name: "تم الفحص" }).click();
+  await page.clock.fastForward(250);
 
   const targetTimer = page.getByRole("region", { name: "مؤقت اللون الهدف - المنطقة" });
   await targetTimer.getByRole("button", { name: "انحط اللون الهدف - المنطقة" }).click();
@@ -564,6 +565,7 @@ test("Salon Trial: repigmentation in lengths starts first by total duration and 
   await page.clock.fastForward(15 * 60 * 1000);
   await expect(fillTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
   await fillTimer.getByRole("button", { name: "تم الفحص" }).click();
+  await page.clock.fastForward(250);
 
   const targetTimer = lengthsTimer.getByRole("region", { name: "مؤقت اللون الهدف - الأطوال" });
   await targetTimer.getByRole("button", { name: "انحط اللون الهدف - الأطوال" }).click();
