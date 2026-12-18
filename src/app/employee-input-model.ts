@@ -485,7 +485,9 @@ export function deriveEmployeeInput(
   const targetNumber = Number(values.targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult((values.serviceType ?? "DYE") === "TONER"
     ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
-    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+    : values.serviceType === "CHROMA"
+      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
+      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if ((values.serviceType ?? "DYE") === "CHROMA") {
     return deriveChromaResult(values, totalWeight, currentLevel, values.targetReflection);
   }
@@ -656,7 +658,9 @@ function deriveEmployeeZone(
   const numericTargetLevel = Number(targetLevel);
   if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
     ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
-    : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+    : values.serviceType === "CHROMA"
+      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
+      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if (values.serviceType === "CHROMA") {
     if (!chromaShadeCodes.includes(targetReflection) || !catalogHasChromaShade(targetReflection)) {
       return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
