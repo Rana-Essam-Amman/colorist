@@ -308,7 +308,7 @@ describe("employee input presentation adapter", () => {
     expect(atOrBeyond.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
     expect(atOrBeyond.repigmentationStep?.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 15], ["8/34", 45]]);
     const maximumEligibleDistance = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/3",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
       targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
     }, 60);
     expect(maximumEligibleDistance.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
@@ -317,7 +317,7 @@ describe("employee input presentation adapter", () => {
 
   it("keeps repigmentation blocked when the darkening difference exceeds 3.5 levels", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/3",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
       targetLevel: "6", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
     }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
