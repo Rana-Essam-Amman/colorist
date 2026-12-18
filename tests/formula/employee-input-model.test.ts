@@ -2165,7 +2165,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   ])("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
-      greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY",
+      porosity: "NORMAL", hairCondition: "HEALTHY",
       ...overrides, zeroZeroUse: "RESISTANT_GREY",
     }, 50);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
