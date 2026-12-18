@@ -172,7 +172,7 @@ export default function EmployeeInputView() {
 
     {mode === "SINGLE" && <>
       <EmployeeRepigmentationDetails result={result} />
-      <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result}
+      <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}{result.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، ونقطة شطف الحشوة عند 20 دقيقة" : ""}</p>}
