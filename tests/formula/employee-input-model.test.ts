@@ -1039,14 +1039,14 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
 
 
 describe("employee level-12 Ultra Blondes high-lift path", () => {
-  const level12Base = {
-    hairHistory: "NATURAL" as const,
+  const level12Base: Parameters<typeof deriveEmployeeInput>[0] = {
+    hairHistory: "NATURAL",
     currentShadeCode: "7/3",
     targetLevel: "12",
     targetReflection: "/17",
     greyPercentage: 0,
-    porosity: "NORMAL" as const,
-    hairCondition: "HEALTHY" as const,
+    porosity: "NORMAL",
+    hairCondition: "HEALTHY",
   };
 
   it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
@@ -1110,6 +1110,22 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     const result = deriveEmployeeInput({ ...level12Base, hairHistory }, 60);
     expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
     expect(result.blockingReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("keeps the existing elastic-or-breaking condition block on level 12", () => {
+    const result = deriveEmployeeInput({ ...level12Base, hairCondition: "ELASTIC_OR_BREAKING" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+
+  it("keeps catalog blocking ahead of level-12 eligibility checks", () => {
+    const result = deriveEmployeeInput({ ...level12Base, hairHistory: "PREVIOUSLY_COLORED", targetReflection: "/99", porosity: "HIGH" }, 60);
+    expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
     expect(result.oxidantGrams).toBeNull();
     expect(result.processingTimeMin).toBeNull();
