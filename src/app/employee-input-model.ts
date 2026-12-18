@@ -1073,10 +1073,13 @@ export function deriveEmployeeInputZones(
     return totals;
   }, []);
   const soleOxidantTotal = oxidantTotals.length === 1 ? oxidantTotals[0] : undefined;
+  const totalOxidantGrams = mixedService ? soleOxidantTotal?.grams ?? null
+    : rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
+      lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0);
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
-    totalOxidantGrams: soleOxidantTotal?.grams ?? null,
+    totalOxidantGrams,
     productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,
   };
 }
