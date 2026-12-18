@@ -886,7 +886,7 @@ function deriveEmployeeInputBase(
 
 function zeroZeroAssessmentResult(message: string): EmployeeInputResult {
   return {
-    status: "NEEDS_0_0_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    status: "يلزم تقييم قبل استعمال 0/0", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
     processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false,
   };
@@ -916,10 +916,10 @@ function applyEmployeeZeroZero(
   if (dilution && grey !== 0) return blocked("تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط.");
   if (dilution && values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("المسامية العالية بدها تقييم قبل تخفيف اللون.");
   if (dilution && (currentLevel === null || !Number.isFinite(targetLevel) || targetLevel < currentLevel)) return blocked("تخفيف اللون ما بناسب هدف أغمق من اللون الحالي.");
-  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
-      !result.formula || result.status !== "DIRECT_MATCH" ||
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 || !Number.isInteger(totalWeight * 10) ||
+      !result.formula || (result.status !== "DIRECT_MATCH" && result.status !== "DERIVED_FRACTIONAL_LEVEL") ||
       result.formula.some((part) => part.grams === null || part.code === "0/0")) {
-    return blocked("ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
+    return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
   const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
