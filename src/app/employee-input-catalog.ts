@@ -128,6 +128,15 @@ export function catalogHasShade(code: string): boolean {
   return shades.some((entry) => entry.code === code);
 }
 
+/** Corrector products are auxiliary catalog entries, not shade codes. */
+export function catalogHasCorrector(code: string): boolean {
+  return catalog.entries.some((entry) =>
+    entry.entryType === "auxiliary_color_product" &&
+    entry.family === "Correctors" &&
+    entry.code === code,
+  );
+}
+
 export function catalogHasChromaShade(code: string): boolean {
   return catalog.entries.some((entry) => entry.entryType === "shade" &&
     entry.family === "Chroma" && entry.code === code);

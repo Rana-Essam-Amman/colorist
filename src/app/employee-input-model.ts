@@ -8,6 +8,7 @@ import {
   catalogHasShade,
   catalogHasTonerShade,
   catalogHasChromaShade,
+  catalogHasCorrector,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
@@ -476,6 +477,130 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
+function automaticCorrectorPlan(
+  targetLevel: number,
+  targetReflection: string,
+): { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string } | null {
+  const plans: Record<number, { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string }> = {
+    5: { codes: ["BLUE", "ANTI-RED"], basePercentage: 10, neutralizingReflections: [1, 9],
+      note: "ضفنا مصحح أزرق ومضاد أحمر ضد الأحمر البرتقالي." },
+    6: { codes: ["BLUE"], basePercentage: 8, neutralizingReflections: [1],
+      note: "ضفنا مصحح أزرق ضد البرتقالي." },
+    7: { codes: ["BLUE"], basePercentage: 6, neutralizingReflections: [1],
+      note: "ضفنا مصحح أزرق ضد البرتقالي." },
+    8: { codes: ["BLUE", "VIOLET"], basePercentage: 4, neutralizingReflections: [1, 2, 7],
+      note: "ضفنا مصحح أزرق وبنفسجي ضد الأصفر الذهبي." },
+    9: { codes: ["VIOLET"], basePercentage: 2, neutralizingReflections: [2, 7],
+      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
+    10: { codes: ["VIOLET"], basePercentage: 1, neutralizingReflections: [2, 7],
+      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
+  };
+  const plan = plans[targetLevel];
+  if (!plan) return null;
+  const digits = targetReflection === "NATURAL"
+    ? [0]
+    : targetReflection.startsWith("/")
+      ? Array.from(targetReflection.slice(1), (digit) => Number(digit))
+      : [];
+  if (digits.length === 0 || digits.some((digit) => !Number.isInteger(digit))) return null;
+  if (digits.every((digit) => [3, 4, 5, 6].includes(digit))) return null;
+  return plan;
+}
+
+function applyAutomaticCorrectors(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  currentLevel: number | null,
+  targetLevel: number,
+  totalWeight: number | null,
+): EmployeeInputResult {
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if ((values.serviceType ?? "DYE") !== "DYE" ||
+      values.hairHistory !== "NATURAL" ||
+      values.greyPercentage !== 0 ||
+      values.stubbornGrey === true ||
+      values.porosity === "UNKNOWN" ||
+      !Number.isInteger(targetLevel) ||
+      targetLevel < 5 || targetLevel > 10 ||
+      currentLevel === null || targetLevel - currentLevel < 2 ||
+      hairCondition === "CLEARLY_DAMAGED" ||
+      hairCondition === "ELASTIC_OR_BREAKING" ||
+      result.status !== "DIRECT_MATCH" ||
+      result.repigmentationStep !== undefined ||
+      !result.formula ||
+      totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
+      result.formula.some((part) => part.grams === null) ||
+      result.oxidantGrams === null) {
+    return result;
+  }
+
+  const plan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  if (!plan || !plan.codes.every(catalogHasCorrector)) return result;
+  const neutralizingMatch = plan.neutralizingReflections.some((reflection) =>
+    values.targetReflection !== "NATURAL" &&
+    values.targetReflection.startsWith("/") &&
+    values.targetReflection.slice(1).includes(String(reflection)),
+  );
+  let finalPercentage = plan.basePercentage * (neutralizingMatch ? 0.5 : 1);
+  if (values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
+    finalPercentage *= 0.5;
+  }
+
+  const correctorTotalGrams = Math.round(totalWeight * finalPercentage / 100 * 10) / 10;
+  if (correctorTotalGrams <= 0) return result;
+  const originalFormula = result.formula;
+  const originalFormulaTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  if (originalFormulaTotal <= 0) return result;
+  const targetFormulaGrams = Number((totalWeight - correctorTotalGrams).toFixed(6));
+  if (targetFormulaGrams <= 0) return result;
+
+  let allocatedGrams = 0;
+  const scaledFormula = originalFormula.map((part, index) => {
+    const grams = index === originalFormula.length - 1
+      ? targetFormulaGrams - allocatedGrams
+      : (part.grams ?? 0) * targetFormulaGrams / originalFormulaTotal;
+    allocatedGrams += grams;
+    return {
+      ...part,
+      fraction: {
+        numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000,
+        denominator: 1000,
+      },
+      grams,
+    };
+  });
+
+  const firstCorrectorGrams = plan.codes.length === 1
+    ? correctorTotalGrams
+    : Math.ceil(correctorTotalGrams * 5) / 10;
+  const correctorWeights = plan.codes.length === 1
+    ? [correctorTotalGrams]
+    : [firstCorrectorGrams, Number((correctorTotalGrams - firstCorrectorGrams).toFixed(6))];
+  const correctorComponents = plan.codes.flatMap((code, index) => {
+    const grams = correctorWeights[index] ?? 0;
+    return grams > 0 ? [{
+      code,
+      fraction: {
+        numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000,
+        denominator: 1000,
+      },
+      grams,
+      explanation: "مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة.",
+    }] : [];
+  });
+
+  return {
+    ...result,
+    formula: [...scaledFormula, ...correctorComponents],
+    explanation: [
+      ...result.explanation,
+      plan.note,
+      `نسبة المصحح النهائية: ${finalPercentage}% من وزن الصبغة.`,
+    ],
+    approvedForFormulaExecution: false,
+  };
+}
+
 export function deriveEmployeeInput(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -595,7 +720,10 @@ export function deriveEmployeeInput(
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
     });
-    return addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition);
+    return applyAutomaticCorrectors(
+      addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      values, currentLevel, targetNumber, totalWeight,
+    );
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -623,7 +751,10 @@ export function deriveEmployeeInput(
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
   });
-  return addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition);
+    return applyAutomaticCorrectors(
+      addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      values, currentLevel, targetNumber, totalWeight,
+    );
 }
 
 
