@@ -940,7 +940,7 @@ test("Salon Trial: dye exposes the four 0/0 choices and strong dilution shows th
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("30 غ");
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol");
-  await expect(page.locator(".employee-processing-time")).toContainText("20 دقيقة");
+  await expect(page.locator(".employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("20 دقيقة");
   await expect(result).toContainText("أخف وأفتح");
 });
 
