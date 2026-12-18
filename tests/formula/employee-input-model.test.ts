@@ -12,7 +12,7 @@ const base = {
   targetLevel: "6.5",
   targetReflection: "NATURAL",
   greyPercentage: 0,
-  porosity: "NORMAL" as const,
+  porosity: "NORMAL",
 };
 
 function expectWeightConservation(
@@ -779,7 +779,7 @@ describe("employee input presentation adapter", () => {
     },
     {
       name: "previously lightened 9/3 to 8/3",
-      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED" as const, currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 },
+      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 },
       volume: 10, min: 20, max: 20,
     },
   ])("selects $volume Vol and $min-$max minutes for $name", ({ values, volume, min, max }) => {
@@ -844,7 +844,7 @@ describe("employee roots and lengths mode", () => {
     stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
     greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, stubbornGrey: false,
-    hairCondition: "HEALTHY" as const, ...overrides });
+    hairCondition: "HEALTHY", ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
     const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
