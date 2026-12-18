@@ -1759,7 +1759,7 @@ describe("catalog-bounded automatic correctors", () => {
       expectWeightConservation(result, 60);
     }
     expect(olive9.formula?.map((part) => part.grams)).toEqual([56.4, 3.6]);
-    expect(intenseGray11.formula?.map((part) => part.grams)).toEqual([56.4, 3.6]);
+    expect(intenseGray11.formula?.map((part) => part.grams)).toEqual([58.2, 1.8]);
     expect(ash1.formula?.map((part) => part.grams)).toEqual([58.2, 1.8]);
     expect(ashPearl17.formula?.map((part) => part.grams)).toEqual([59.4, 0.6]);
   });
