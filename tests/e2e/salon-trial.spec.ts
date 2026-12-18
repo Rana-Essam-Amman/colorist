@@ -484,6 +484,7 @@ test("Salon Trial: previously lightened hair runs repigmentation then target wit
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await grey.press("ArrowUp");
+  await grey.press("End");
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
