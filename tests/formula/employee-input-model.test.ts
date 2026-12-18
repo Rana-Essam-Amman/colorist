@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputValues, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
-import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
-const base = {
-  hairHistory: "NATURAL" as const,
+const base: EmployeeInputValues = {
+  hairHistory: "NATURAL",
   currentShadeCode: "5/3",
   targetLevel: "6.5",
   targetReflection: "NATURAL",
   greyPercentage: 0,
-  porosity: "NORMAL" as const,
-};
+  porosity: "NORMAL",
+} satisfies EmployeeInputValues;
 
 function expectWeightConservation(
   result: ReturnType<typeof deriveEmployeeInput>,
@@ -654,7 +654,8 @@ describe("employee input presentation adapter", () => {
   });
 
   it("accepts natural fractional levels with high or low porosity without adjusting the natural mix", () => {
-    for (const porosity of ["HIGH", "LOW"] as const) {
+    const porosities: Array<"HIGH" | "LOW"> = ["HIGH", "LOW"];
+    for (const porosity of porosities) {
       const result = deriveEmployeeInput({ ...base, porosity }, 60);
       expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
       expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([
@@ -769,17 +770,17 @@ describe("employee input presentation adapter", () => {
     },
     {
       name: "previously colored 8/3 to 7/85 with no grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
     {
       name: "previously colored 8/3 to 7/85 with 50% grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 },
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 } satisfies EmployeeInputValues,
       volume: 20, min: 35, max: 40,
     },
     {
       name: "previously lightened 9/3 to 8/3",
-      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED" as const, currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 },
+      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
   ])("selects $volume Vol and $min-$max minutes for $name", ({ values, volume, min, max }) => {
@@ -842,9 +843,9 @@ describe("employee roots and lengths mode", () => {
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
     stubbornGrey: boolean; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
-  }> = {}) => ({ hairHistory: "NATURAL" as const, currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL" as const, weight: 30, stubbornGrey: false,
-    hairCondition: "HEALTHY" as const, ...overrides });
+  }> = {}): EmployeeInputZoneValues => ({ hairHistory: "NATURAL", currentShadeCode: "5/3",
+    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false,
+    hairCondition: "HEALTHY", ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
     const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
@@ -955,7 +956,7 @@ describe("employee roots and lengths mode", () => {
 
 describe("adopted internal stubborn-grey employee rule based on cross-brand consensus", () => {
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
-    targetReflection: "/85", porosity: "NORMAL" as const, stubbornGrey: true };
+    targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true } satisfies EmployeeInputValues;
 
   it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
@@ -1211,6 +1212,202 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
     expect(result.blockedZones[0]?.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+  });
+});
+
+
+describe("employee toner service", () => {
+  const tonerBase: EmployeeInputValues = {
+    serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+    targetLevel: "10", targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+  };
+
+  it("defaults an omitted service to the unchanged dye acceptance result", () => {
+    expect(deriveEmployeeInput(base, 60)).toEqual(deriveEmployeeInput({ ...base, serviceType: "DYE" }, 60));
+  });
+
+  it("limits toner targets to the six exact Toners family codes", () => {
+    expect(tonerTargetOptions.map((option) => `10${option.value}`)).toEqual([
+      "10/105", "10/107", "10/011", "10/112", "10/18", "10/71",
+    ]);
+    const invalid = deriveEmployeeInput({ ...tonerBase, targetReflection: "/1" }, 60);
+    expect(invalid.status).toBe("NOT IN CATALOG");
+    expect(invalid.formula).toBeNull();
+    expect(invalid.oxidantGrams).toBeNull();
+  });
+
+  it("derives 10/18 as 60g toner plus 60g 10 Vol, 20-minute cap and 10-minute check", () => {
+    const result = deriveEmployeeInput(tonerBase, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantVolume).toBe(10);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(10);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.explanation.join(" ")).toContain("OFFICIAL_ELGON_CATALOG");
+    expect(result.explanation.join(" ")).toContain("CROSS_BRAND_CONSENSUS");
+    expect(result.explanation.join(" ")).toContain("ADOPTED_INTERNAL_RULE");
+  });
+
+  it("uses 1:2 only when the long-hair option is explicitly selected", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, longHairDilution: true }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.mixingRatio).toBe("1:2");
+    expect(result.oxidantGrams).toBe(120);
+    expect(result.oxidantVolume).toBe(10);
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+  });
+
+  it.each(["/105", "/107", "/011", "/112"])(
+    "attributes Mineral %s toner to the internal engineering decision, not the official Elgon catalog",
+    (targetReflection) => {
+      const result = deriveEmployeeInput({ ...tonerBase, targetReflection }, 60);
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([[`10${targetReflection}`, 60]]);
+      expect(result.mixingRatio).toBe("1:1");
+      expect(result.oxidantGrams).toBe(60);
+      expect(result.explanation.join(" ")).toContain("INTERNAL_ENGINEERING_DECISION");
+      expect(result.explanation.join(" ")).toContain("CROSS_BRAND_CONSENSUS");
+      expect(result.explanation.join(" ")).not.toContain("OFFICIAL_ELGON_CATALOG");
+    },
+  );
+
+  it("keeps 10/71 under the official Elgon toner protocol", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, targetReflection: "/71" }, 60);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.explanation.join(" ")).toContain("OFFICIAL_ELGON_CATALOG");
+  });
+
+  it("allows current level 9 to deposit toner level 10 without lightening", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, currentShadeCode: "9/3" }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.processingCheckpointMinutes).toBe(10);
+    expect(result.salonNote).toContain("على مستوى 9 التونر بعطي لون خفيف وما بفتّح");
+  });
+
+  it("blocks current level 8 and below without formula or execution details", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, currentShadeCode: "8/3" }, 60);
+    expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+
+  const blockedTonerHistories: Array<"NATURAL" | "PREVIOUSLY_COLORED"> = ["NATURAL", "PREVIOUSLY_COLORED"];
+  it.each(blockedTonerHistories)("blocks %s hair history for toner", (hairHistory) => {
+    const result = deriveEmployeeInput({ ...tonerBase, hairHistory }, 60);
+    expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+  });
+
+  it("blocks any grey percentage without formula or natural component details", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, greyPercentage: 30 }, 60);
+    expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.explanation).toEqual(["وجود شيب يحجب تقييم التونر؛ يلزم تقييم منفصل."]);
+  });
+
+  const tonerPorosityCheckpoints: Array<["HIGH" | "NORMAL" | "LOW", number]> = [
+    ["HIGH", 5], ["NORMAL", 10], ["LOW", 15],
+  ];
+  it.each(tonerPorosityCheckpoints)("sets the %s porosity checkpoint to %i minutes", (porosity, checkpoint) => {
+    const result = deriveEmployeeInput({ ...tonerBase, porosity }, 60);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(checkpoint);
+  });
+
+  it("moves damaged toner hair to a 5-minute visual checkpoint and warns", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(5);
+    expect(result.conditionWarning).toBeTruthy();
+    expect(result.salonNote).toContain("افحصي اللون بصرياً مبكراً");
+    expect(result.salonNote).toContain("ولا تتجاوزي 20 دقيقة");
+  });
+
+  it("allows slightly damaged hair but blocks clearly damaged high-porosity hair", () => {
+    const slightlyDamaged = deriveEmployeeInput({ ...tonerBase, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    expect(slightlyDamaged.status).toBe("DIRECT_MATCH");
+    expect(slightlyDamaged.processingCheckpointMinutes).toBe(5);
+    expect(slightlyDamaged.conditionWarning).toBeTruthy();
+    const blocked = deriveEmployeeInput({ ...tonerBase, porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(blocked.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(blocked.formula).toBeNull();
+    expect(blocked.oxidantGrams).toBeNull();
+  });
+
+  it("keeps elastic or breaking hair blocked before toner catalog and eligibility checks", () => {
+    const result = deriveEmployeeInput({ ...tonerBase, hairCondition: "ELASTIC_OR_BREAKING", targetReflection: "/1" }, 60);
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(result.formula).toBeNull();
+  });
+
+  it("derives two toner zones with roots first by the five-minute checkpoint difference", () => {
+    const roots: EmployeeInputZoneValues = {
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY",
+      longHairDilution: false,
+    };
+    const lengths: EmployeeInputZoneValues = {
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+      longHairDilution: true,
+    };
+    const result = deriveEmployeeInputZones({ serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both toner zones to be executable.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 30]]);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.roots.oxidantVolume).toBe(10);
+    expect(result.roots.processingCheckpointMinutes).toBe(10);
+    expect(result.roots.salonNote).toContain("على مستوى 9 التونر بعطي لون خفيف وما بفتّح");
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.lengths.oxidantGrams).toBe(120);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.processingCheckpointMinutes).toBe(5);
+    expect(result.startOrder).toBe("ROOTS_FIRST");
+    expect(result.staggerMinutes).toBe(5);
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 5 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(150);
+  });
+
+  it("stops the entire two-zone toner job when either region is not previously lightened", () => {
+    const roots: EmployeeInputZoneValues = {
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "10/38",
+      greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({ serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
     expect(result.totalDyeGrams).toBeNull();
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.startOrder).toBeNull();
