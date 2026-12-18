@@ -78,6 +78,7 @@ export default function EmployeeInputFields({
     </label>;
   }
   function sharedTargetFields() {
+    const targetScope = serviceType === "DYE" && lengthsServiceType !== "DYE" ? "الجذور" : "المنطقتين";
     return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب {targetScope}</legend><div className="employee-target-pair">
         <label>المستوى المطلوب {targetScope}
