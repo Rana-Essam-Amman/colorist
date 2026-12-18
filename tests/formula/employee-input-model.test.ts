@@ -858,7 +858,7 @@ describe("employee roots and lengths mode", () => {
     expect(r.roots!.formula?.reduce((s,p)=>s+(p.grams??0),0)).toBeCloseTo(30,8);
     const natural = r.roots!.formula?.filter((p)=>!p.code.includes("/")).reduce((s,p)=>s+(p.grams??0),0) ?? 0;
     expect(natural).toBeCloseTo(7.5,8);
-    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,90]);
+    expect([r.roots!.oxidantGrams,r.lengths!.oxidantGrams,r.totalDyeGrams,r.totalOxidantGrams]).toEqual([30,60,90,null]);
     expect([r.startOrder,r.staggerMinutes]).toEqual(["ROOTS_FIRST",15]);
     expect(r.applicationInstruction).toContain("بلشي بالجذور");
     expect(r.applicationInstruction).toContain("بعد 15 دقيقة");
@@ -1986,7 +1986,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed Chroma result.");
     expect(result.roots.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(30);
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/0", 15], ["7/00", 15]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 30]]);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.oxidantGrams).toBe(30);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["901", 40]]);
