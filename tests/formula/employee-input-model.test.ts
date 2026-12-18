@@ -75,9 +75,9 @@ describe("employee input presentation adapter", () => {
     });
   }
 
-  it("keeps the 30 Vol three-level lift unchanged for dry or slightly damaged hair", () => {
+  it("keeps the 30 Vol three-level lift and halves its corrector for dry or slightly damaged hair", () => {
     const result = deriveEmployeeInput({ ...base, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
-    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 60]]);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 58.2], ["BLUE", 1.8]]);
     expect(result.oxidantVolume).toBe(30);
     expect(result.processingTimeMin).toBe(40);
     expect(result.processingTimeMax).toBe(45);
@@ -236,7 +236,7 @@ describe("employee input presentation adapter", () => {
       porosity: "NORMAL",
     }, 60);
     expect(exactlyThree.status).toBe("DIRECT_MATCH");
-    expect(exactlyThree.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 60]]);
+    expect(exactlyThree.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 56.4], ["BLUE", 3.6]]);
     expect(exactlyThree.oxidantGrams).toBe(60);
     expect(exactlyThree.approvedForFormulaExecution).toBe(false);
   });
@@ -1618,7 +1618,7 @@ describe("catalog-bounded automatic correctors", () => {
     const oneLevel = deriveEmployeeInput({
       ...correctorBase, currentShadeCode: "6", targetReflection: "/1",
     }, 60);
-    const warm = deriveEmployeeInput({ ...correctorBase, targetReflection: "/4" }, 60);
+    const warm = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44" }, 60);
     const grey = deriveEmployeeInput({
       ...correctorBase, targetReflection: "/1", greyPercentage: 30,
     }, 60);
