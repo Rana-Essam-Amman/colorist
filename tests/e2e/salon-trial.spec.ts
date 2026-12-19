@@ -923,7 +923,12 @@ test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows th
   const zeroZero = page.getByLabel("استعمال 0/0");
   await expect(zeroZero).toBeVisible();
   await expect(zeroZero.locator("option")).toHaveText(["بدون", "تخفيف خفيف", "تخفيف قوي", "مساعدة شيب عنيد", "تقوية تفتيح"]);
-  await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
+  const enhancementDescription = page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
+  await expect(enhancementDescription).toHaveCount(0);
+  await zeroZero.selectOption("LIGHTENING_ENHANCEMENT");
+  await expect(enhancementDescription).toBeVisible();
+  await zeroZero.selectOption("STRONG_DILUTION");
+  await expect(enhancementDescription).toHaveCount(0);
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7");
   await page.getByLabel("المستوى الكسري").selectOption("7");
