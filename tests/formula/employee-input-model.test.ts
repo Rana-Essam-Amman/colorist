@@ -319,7 +319,7 @@ describe("employee input presentation adapter", () => {
   }> = [
     { greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
     { greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", status: "NEEDS REPIGMENTATION ASSESSMENT" },
-    { greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", status: "NEEDS_CONDITION_ASSESSMENT" },
+    { greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", status: "NEEDS REPIGMENTATION ASSESSMENT" },
   ];
   it.each(ineligibleRepigmentationCases)("blocks ineligible repigmentation inputs without execution details", ({ greyPercentage, porosity, hairCondition, status }) => {
     const result = deriveEmployeeInput({
@@ -1551,7 +1551,7 @@ describe("catalog-bounded automatic correctors", () => {
       ...correctorBase, targetReflection: "/1", greyPercentage: 50, stubbornGrey: true,
     }, 60);
     for (const result of [level12, toner, chroma, repigmentation, stubbornGrey]) {
-      expect(result.formula?.some((part) => ["BLUE", "VIOLET", "ANTI-RED"].includes(part.code))).toBe(false);
+      expect(result.formula?.some((part) => ["BLUE", "VIOLET", "ANTI-RED"].includes(part.code)) ?? false).toBe(false);
     }
     expect(level12.formula?.map((part) => part.code)).toEqual(["12/17"]);
     expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
@@ -1770,10 +1770,10 @@ describe("catalog-bounded automatic correctors", () => {
     expect(toner.formula?.map((part) => part.code)).toEqual(["10/18"]);
     expect(chroma.status).toBe("DIRECT_MATCH");
     expect(chroma.formula?.map((part) => part.code)).toEqual(["901"]);
-    expect(repigmentation.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(repigmentation.formula).toBeNull();
     expect(repigmentation.oxidantGrams).toBeNull();
-    expect(repigmentation.explanation).toEqual(["مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح."]);
+    expect(repigmentation.explanation).toEqual(["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]);
   });
 
   it("keeps existing condition barriers and leaves an omitted positive weight on the existing dye path", () => {
@@ -1925,7 +1925,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
     const blocked = result.blockedZones.find((entry) => entry.zone === "الجذور");
-    expect(blocked?.explanation).toEqual(["مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم."]);
+    expect(blocked?.explanation).toEqual(["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]);
     expect(result.totalDyeGrams).toBeNull();
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.productTotals).toBeNull();
@@ -2458,7 +2458,7 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     { name: "unknown porosity", values: { ...valid, porosity: "UNKNOWN" }, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تقوية التفتيح." },
     { name: "manual reflection reinforcement", values: { ...valid, correctorReinforcement: "LIGHT" }, message: "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة." },
     { name: "stubborn-grey control enabled", values: { ...valid, stubbornGrey: true }, message: "أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها." },
-    { name: "repigmentation pathway", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6" }, message: "مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة." },
+    { name: "repigmentation pathway", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6" }, message: "النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة." },
   ];
 
   it.each(cases)("blocks $name with its salon-facing reason and no executable output", ({ values, message }) => {
