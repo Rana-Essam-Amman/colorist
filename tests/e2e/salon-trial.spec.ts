@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and checks at 35 minutes", async ({ page }) => {
+test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks at 35 and finishes at 40 minutes", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
@@ -41,14 +41,16 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix and che
 
   await page.getByRole("button", { name: "داي انحط" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
-  await expect(page.getByTestId("processing-time")).toHaveText("35:00");
+  await expect(page.getByTestId("processing-time")).toHaveText("40:00");
 
   await page.clock.fastForward(35 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
-  await expect(page.getByTestId("processing-time")).toHaveText("00:00");
+  await expect(page.getByTestId("processing-time")).toHaveText("05:00");
   await expect(audit.getByText(/Check Please/)).toBeVisible();
 
   await page.clock.fastForward(8_000);
+  await expect(page.getByTestId("processing-time")).toHaveText("04:52");
+  await page.clock.fastForward(5 * 60 * 1000 - 8_000);
 
   await expect(page.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("00:00");
@@ -171,7 +173,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
   await expect(page.getByText("الأكسجين: 30 Vol، 60 غرام")).toBeVisible();
   await expect(page.getByText("وقت المعالجة: 40-45 دقيقة")).toBeVisible();
   await page.getByRole("button", { name: "داي انحط" }).click();
-  await expect(page.getByTestId("processing-time")).toHaveText("40:00");
+  await expect(page.getByTestId("processing-time")).toHaveText("45:00");
   await page.clock.fastForward(39 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
   await expect(page.getByTestId("processing-time")).toHaveText("06:00");
@@ -181,7 +183,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
   await page.clock.fastForward(8_000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
   await expect(page.getByTestId("processing-time")).toHaveText("04:52");
-  await page.clock.fastForward(5 * 60 * 1000);
+  await page.clock.fastForward(5 * 60 * 1000 - 8_000);
   await expect(page.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("00:00");
 });
