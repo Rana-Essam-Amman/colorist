@@ -1,6 +1,6 @@
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
-import type { EmployeeHairCondition } from "./employee-input-model.js";
+import type { EmployeeHairCondition, EmployeeZeroZeroUse } from "./employee-input-model.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 const porosityOptions: Array<{ value: Exclude<HairPorosity, "UNKNOWN">; label: string }> = [
@@ -15,12 +15,12 @@ function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
   porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
-  longHairDilution: boolean;
+  longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
 }
 
 export default function EmployeeInputFields({
   mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
-  hairCondition, onHairCondition, longHairDilution, onLongHairDilution,
+  hairCondition, onHairCondition, longHairDilution, onLongHairDilution, zeroZeroUse, onZeroZeroUse,
   correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
   lengthsTargetLevel, lengthsTargetReflection, onLengthsTargetLevel, onLengthsTargetReflection,
   onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
@@ -32,6 +32,7 @@ export default function EmployeeInputFields({
   greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
+  zeroZeroUse: EmployeeZeroZeroUse; onZeroZeroUse: (value: EmployeeZeroZeroUse) => void;
   correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; onCorrectorReinforcement: (value: "NONE" | "LIGHT" | "STRONG") => void;
   lengthsServiceType: "DYE" | "TONER" | "CHROMA"; onLengthsServiceType: (value: "DYE" | "TONER" | "CHROMA") => void;
   lengthsTargetLevel: string; lengthsTargetReflection: string;
@@ -154,6 +155,13 @@ export default function EmployeeInputFields({
               onClick={() => update({ ...values, porosity: option.value })}>{option.label}</button>)}
         </div>
       </fieldset>
+      {zoneServiceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
+        <select aria-label={`استعمال 0/0 - ${title}`} value={values.zeroZeroUse}
+          onChange={(event) => update({ ...values, zeroZeroUse: event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : "NONE" })}>
+          <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option>
+          <option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">مساعدة شيب عنيد</option>
+        </select>
+      </label>}
       {zoneServiceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
@@ -214,6 +222,13 @@ export default function EmployeeInputFields({
         </label>
       </div></fieldset>}
       {correctorReinforcementField()}
+      {serviceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
+        <select aria-label="استعمال 0/0" value={zeroZeroUse}
+          onChange={(event) => onZeroZeroUse(event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : "NONE")}>
+          <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option>
+          <option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">مساعدة شيب عنيد</option>
+        </select>
+      </label>}
       {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label="شعر طويل وبدنا نخفف التونر 1:2؟" checked={longHairDilution}
           onChange={(event) => onLongHairDilution(event.target.checked)} />
