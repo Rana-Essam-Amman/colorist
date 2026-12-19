@@ -922,7 +922,7 @@ test("Salon Trial: dye exposes the four 0/0 choices and strong dilution shows th
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   const zeroZero = page.getByLabel("استعمال 0/0");
   await expect(zeroZero).toBeVisible();
-  await expect(zeroZero.locator("option")).toHaveText(["بدون", "تخفيف خفيف", "تخفيف قوي", "مساعدة شيب عنيد"]);
+  await expect(zeroZero.locator("option")).toHaveText(["بدون", "تخفيف خفيف", "تخفيف قوي", "مساعدة شيب عنيد", "تقوية تفتيح"]);
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -942,6 +942,31 @@ test("Salon Trial: dye exposes the four 0/0 choices and strong dilution shows th
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol");
   await expect(page.locator(".employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("20 دقيقة");
   await expect(result).toContainText("أخف وأفتح");
+});
+
+
+test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and uses 70g 20 Vol oxidant", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("4");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT");
+  await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const result = page.locator(".employee-result");
+  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
+  await expect(result.locator(".employee-formula-list")).toContainText("0/0");
+  await expect(result.locator(".employee-formula-list")).toContainText("10 غ");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 70 غرام");
+  await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
+  await expect(result).toContainText("دون وعد بدرجة إضافية أو نتيجة مضمونة");
 });
 
 test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-grey control", async ({ page }) => {
