@@ -1394,7 +1394,7 @@ describe("employee Chroma service", () => {
     { name: "clearly damaged hair", values: { ...chromaBase, hairCondition: "CLEARLY_DAMAGED" as const } },
   ])("blocks $name because it requires unavailable 5 Vol", ({ values }) => {
     const result = deriveEmployeeInput(values, 60);
-    expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.explanation).toEqual([unavailable]);
+    expect(result.status).toBe("NEEDS_CHROMA_ASSESSMENT"); expect(result.blockingReason).toBe("UNAVAILABLE_OXIDANT_VOLUME"); expect(result.explanation).toEqual([unavailable]);
     expect(result.formula).toBeNull(); expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull();
     expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
     expect(result.processingTimeMax).toBeNull(); expect(result.processingCheckpointMinutes).toBeNull();
@@ -2512,7 +2512,7 @@ describe("employee clear gloss service", () => {
     { name: "previously colored hair with grey", values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "7/38", greyPercentage: 50 }, weight: 60 },
   ])("blocks $name without execution fields", ({ values, weight }) => {
     const result = deriveEmployeeInput(values, weight);
-    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.explanation).toEqual([message]);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.blockingReason).toBe("UNAVAILABLE_OXIDANT_VOLUME"); expect(result.explanation).toEqual([message]);
     expect(result.formula).toBeNull(); expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull();
     expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
     expect(result.processingTimeMax).toBeNull(); expect(result.processingCheckpointMinutes).toBeNull();
