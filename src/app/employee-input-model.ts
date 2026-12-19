@@ -910,8 +910,22 @@ function applyEmployeeZeroZero(
   if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
   if (targetLevel === 12) return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
-  if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked("حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً.");
-  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة.");
+  const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
+  if (lighteningEnhancement) {
+    if (values.hairHistory !== "NATURAL") return blocked("تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.");
+    if (grey !== 0) return blocked("تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0.");
+    if (values.stubbornGrey === true) return blocked("أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها.");
+    if (values.porosity === "HIGH") return blocked("المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة.");
+    if (hairCondition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع تقوية التفتيح ويلزم تقييم وعلاج قبل أي خلطة.");
+    if (hairCondition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ تقوية التفتيح غير مناسبة ويلزم تقييم حالة الشعر أولاً.");
+    if (currentLevel === null || !Number.isInteger(targetLevel)) return blocked("مستوى الشعر الحالي أو الهدف غير واضح؛ لا يمكن التحقق من أهلية تقوية التفتيح.");
+    if (targetLevel - currentLevel < 2) return blocked("تقوية التفتيح لا تُستخدم لرفع مستوى واحد؛ يلزم فرق مستويين على الأقل.");
+    if (targetLevel - currentLevel > 3) return blocked("الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات.");
+  }
+  if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked(hairCondition === "ELASTIC_OR_BREAKING"
+    ? "الشعر مطاطي أو بيقطع؛ يلزم تقييم وعلاج قبل استعمال 0/0."
+    : "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0.");
+  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة.");
   if (resistantGrey && (grey <= 0 || values.stubbornGrey !== true)) return blocked("مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل.");
   if (dilution && grey !== 0) return blocked("تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط.");
   if (dilution && values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("المسامية العالية بدها تقييم قبل تخفيف اللون.");
@@ -921,16 +935,8 @@ function applyEmployeeZeroZero(
       result.formula.some((part) => part.grams === null || part.code === "0/0")) {
     return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
-  const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
   if (!lighteningEnhancement && containsCorrector) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
-  if (lighteningEnhancement && (
-    values.hairHistory !== "NATURAL" || grey !== 0 || values.stubbornGrey === true ||
-    (values.porosity !== "LOW" && values.porosity !== "NORMAL") ||
-    (hairCondition !== "HEALTHY" && hairCondition !== "DRY_OR_SLIGHTLY_DAMAGED") ||
-    currentLevel === null || !Number.isInteger(targetLevel) ||
-    targetLevel - currentLevel < 2 || targetLevel - currentLevel > 3 || targetLevel === 12
-  )) return blocked("تقوية التفتيح متاحة فقط للشعر الطبيعي دون شيب، وبفرق مستويين أو ثلاثة، ومسامية منخفضة أو عادية، وحالة سليمة أو متضررة قليلاً، ودون تقوية انعكاس يدوية.");
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
       result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
