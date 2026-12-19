@@ -25,7 +25,7 @@ export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVI
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
-export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY";
+export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
@@ -921,20 +921,22 @@ function applyEmployeeZeroZero(
       result.formula.some((part) => part.grams === null || part.code === "0/0")) {
     return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
+  const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
-  const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
-  const automaticCorrectorWouldApply = !resistantGrey &&
-    values.hairHistory === "NATURAL" && grey === 0 && values.stubbornGrey !== true &&
-    values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
-    targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
-    targetLevel - currentLevel >= 2 && automaticPlan !== null &&
-    automaticPlan.codes.every(catalogHasCorrector);
-  if (containsCorrector || automaticCorrectorWouldApply) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  if (!lighteningEnhancement && containsCorrector) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  if (lighteningEnhancement && (
+    values.hairHistory !== "NATURAL" || grey !== 0 || values.stubbornGrey === true ||
+    (values.porosity !== "LOW" && values.porosity !== "NORMAL") ||
+    (hairCondition !== "HEALTHY" && hairCondition !== "DRY_OR_SLIGHTLY_DAMAGED") ||
+    currentLevel === null || !Number.isInteger(targetLevel) ||
+    targetLevel - currentLevel < 2 || targetLevel - currentLevel > 3 || targetLevel === 12 ||
+    values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG"
+  )) return blocked("تقوية التفتيح متاحة فقط للشعر الطبيعي دون شيب، وبفرق مستويين أو ثلاثة، ومسامية منخفضة أو عادية، وحالة سليمة أو متضررة قليلاً، ودون تقوية انعكاس يدوية.");
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
       result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
 
-  const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : 50;
+  const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : lighteningEnhancement ? (100 / 6) : 50;
   const zeroZeroGrams = Number((totalWeight * percentage / 100).toFixed(1));
   const originalTargetGrams = Number((totalWeight - zeroZeroGrams).toFixed(1));
   const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
@@ -951,12 +953,18 @@ function applyEmployeeZeroZero(
     code: "0/0",
     fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
     grams: zeroZeroGrams,
-    explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : "0/0 لتخفيف اللون.",
+    explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : lighteningEnhancement ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب." : "0/0 لتخفيف اللون.",
   });
-  const salonNote = resistantGrey
+  const baseSalonNote = resistantGrey
     ? "0/0 للمساعدة على اختراق الشيب العنيد، دون وعد بتغطية كاملة."
     : "النتيجة بتكون أخف وأفتح من الدرجة المختارة، بدون تحديد درجة رقمية.";
-  return { ...result, formula, oxidantGrams: totalWeight, salonNote,
+  const oxidantGrams = lighteningEnhancement
+    ? Number((originalTargetGrams + zeroZeroGrams * 2).toFixed(1))
+    : totalWeight;
+  const salonNote = lighteningEnhancement
+    ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب، دون وعد بدرجة إضافية أو نتيجة مضمونة."
+    : baseSalonNote;
+  return { ...result, formula, oxidantGrams, salonNote,
     explanation: [...result.explanation, salonNote], approvedForFormulaExecution: false };
 }
 
