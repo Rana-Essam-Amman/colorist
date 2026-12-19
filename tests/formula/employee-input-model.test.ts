@@ -2767,6 +2767,13 @@ describe("tone-on-tone 0/0 strands service", () => {
     const targetCode = target === "unknown" ? "99/99" : target === "level twelve" ? "12/0" : "0/0";
     const result = deriveEmployeeInput({ ...toneBase, targetReflection: targetCode }, 60);
     expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.explanation).toEqual(["اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة."]);
   });
 });
