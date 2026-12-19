@@ -1340,3 +1340,51 @@ test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dy
   await service.selectOption("TONE_ON_TONE_STRANDS");
   await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
 });
+
+test("Salon Trial: 0/0 colour removal is a standalone service with guarded light and strong results", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  const service = page.getByLabel("نوع الخدمة؟");
+  await expect(service.locator('option[value="ZERO_ZERO_COLOUR_REMOVAL"]')).toHaveText("إزالة لون 0/0");
+  await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
+  await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
+  await expect(page.getByLabel("اللون المطلوب")).toHaveCount(0); await expect(page.getByLabel("استعمال 0/0")).toHaveCount(0);
+  await expect(page.getByLabel("الشيب عنيد؟")).toHaveCount(0);
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("المستوى الحالي").selectOption("6");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home");
+  for (let i = 0; i < 20; i++) await grey.press("ArrowUp");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("قوة الإزالة").selectOption("LIGHT"); await page.getByLabel("خصلة الاختبار").selectOption("ACCEPTED");
+  await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("40");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  let result = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["40 غ"]);
+  await expect(result).toContainText("الأكسجين: 20 Vol، 80 غرام"); await expect(result).toContainText("نسبة الخلط: 1:2");
+  await expect(result).toContainText("نقطة الفحص: 15 دقيقة · الحد الأقصى: 25 دقيقة");
+  await expect(result).toContainText("بيخفف اللون الصناعي تدريجياً؛ مش سحب لون ومش مضمون يوصل لدرجة معينة.");
+  await page.getByLabel("قوة الإزالة").selectOption("STRONG");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("35");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  result = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["35 غ"]);
+  await expect(result).toContainText("الأكسجين: 30 Vol، 70 غرام");
+  await expect(result).toContainText("نقطة الفحص: 10 دقيقة · الحد الأقصى: 20 دقيقة");
+});
+
+test("Salon Trial: 0/0 colour removal blocks an unaccepted strand test without execution UI and stays out of mixed services", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  const service = page.getByLabel("نوع الخدمة؟"); await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED"); await page.getByLabel("المستوى الحالي").selectOption("6");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("Home");
+  await page.getByRole("button", { name: "منخفضة" }).click();
+  await page.getByLabel("خصلة الاختبار").selectOption("NOT_ACCEPTED");
+  await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("40");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const blocked = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
+  await expect(blocked).toContainText("اعملي خصلة اختبار أولاً؛ نتيجة إزالة اللون بتختلف حسب تراكم الصبغة.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(blocked.locator(selector)).toHaveCount(0);
+  await service.selectOption("DYE"); await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await expect(page.getByLabel("خدمة الأطوال").locator('option[value="ZERO_ZERO_COLOUR_REMOVAL"]')).toHaveCount(0);
+  await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL"); await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
+});
