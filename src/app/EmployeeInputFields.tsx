@@ -230,7 +230,7 @@ export default function EmployeeInputFields({
           <option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">مساعدة شيب عنيد</option>
           <option value="LIGHTENING_ENHANCEMENT">تقوية تفتيح</option>
         </select>
-        <small>0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب</small>
+        {zeroZeroUse === "LIGHTENING_ENHANCEMENT" && <small>0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب</small>}
       </label>}
       {serviceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
         <input type="checkbox" aria-label="شعر طويل وبدنا نخفف التونر 1:2؟" checked={longHairDilution}

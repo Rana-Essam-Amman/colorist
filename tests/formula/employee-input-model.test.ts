@@ -2402,18 +2402,21 @@ describe("employee 0/0 lightening enhancement", () => {
     },
   );
 
-  it("does not create an automatic corrector for resistant-grey assistance, keeping the prior corrector gate", () => {
+  it("blocks resistant-grey assistance when its target shade requires an automatic corrector", () => {
     const result = deriveEmployeeInput({
-      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+      hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7",
       targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
-    expect(result.status).toBe("DIRECT_MATCH");
-    expect(result.formula?.map((part) => part.code)).toEqual(["7/00", "0/0"]);
-    expect(result.formula?.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
-    expect(result.formula?.map((part) => part.grams)).toEqual([54, 6]);
-    expect(result.oxidantVolume).toBe(30);
-    expect(result.oxidantGrams).toBe(60);
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
@@ -2531,6 +2534,34 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(30);
     expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 30 دقيقة حطي الأطوال");
+  });
+});
+
+describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
+  it("blocks roots with automatic-corrector requirements before returning any zone totals", () => {
+    const result = deriveEmployeeInputZones(
+      { targetLevel: "7", targetReflection: "NATURAL" },
+      {
+        hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50,
+        porosity: "NORMAL", weight: 60, stubbornGrey: true, hairCondition: "HEALTHY",
+        zeroZeroUse: "RESISTANT_GREY",
+      },
+      {
+        hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
+        porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+      },
+    );
+    expect(result.executionReady).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull();
+    expect(result.staggerMinutes).toBeNull();
+    expect(result.applicationInstruction).toBeNull();
+    expect(result.blockedZones?.[0]?.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   });
 });
 

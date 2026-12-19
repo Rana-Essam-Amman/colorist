@@ -957,14 +957,19 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await grey.press("ArrowUp");
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
-  await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT");
+  const zeroZero = page.getByLabel("استعمال 0/0");
+  await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toHaveCount(0);
+  await zeroZero.selectOption("LIGHTENING_ENHANCEMENT");
+  await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
   await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
+  await expect(result.locator(".employee-formula-list")).toContainText("47 غ");
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("10 غ");
+  await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
   await expect(page.locator(".employee-oxidant-weight")).toContainText("30 Vol، 70 غرام");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
   await expect(result).toContainText("دون وعد بدرجة إضافية أو نتيجة مضمونة");
@@ -986,12 +991,11 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("50");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
-  await expect(result).toContainText("0/0");
-  await expect(result.locator(".employee-formula-list")).toContainText("0/0");
-  await expect(result.locator(".employee-formula-list")).toContainText("5 غ");
-  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 50 غرام");
-  await expect(page.locator(".employee-input-view .employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("35-40 دقيقة");
-  await expect(result).toContainText("دون وعد بتغطية كاملة");
+  await expect(result).toContainText("يلزم تقييم قبل استعمال 0/0");
+  await expect(result).toContainText("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  await expect(result.locator(".employee-formula-list")).toHaveCount(0);
+  await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
+  await expect(page.locator(".employee-input-view .employee-processing-time")).toHaveCount(0);
 });
 
 test("Salon Trial: 0/0 is absent from full toner, full Chroma and level-12 dye", async ({ page }) => {
