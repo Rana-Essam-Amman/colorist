@@ -702,6 +702,7 @@ test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMA
 });
 
 test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
@@ -717,6 +718,19 @@ test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
   await expect(page.locator(".employee-input-view .employee-processing-time").filter({ hasText: "وقت المعالجة:" })).toContainText("20 دقيقة");
+  const timerRegion = page.locator(".employee-timer-panel");
+  await expect(timerRegion).toContainText("نقطة الفحص: 10 دقيقة · الحد الأقصى: 20 دقيقة.");
+  await expect(timerRegion).toContainText("المؤقت يبدأ من الحد الأقصى، وبيظهر تنبيه الفحص عند النقطة المحددة حسب المسامية وحالة الشعر.");
+  const timer = timerRegion.getByTestId("processing-timer");
+  await timer.getByRole("button", { name: "انحط التونر" }).click();
+  await expect(timer.getByTestId("processing-time")).toHaveText("20:00");
+  await page.clock.fastForward(10 * 60 * 1000);
+  await expect(timer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
+  await expect(timer.getByTestId("processing-time")).toHaveText("10:00");
+  await page.clock.fastForward(8_000);
+  await expect(timer.getByTestId("processing-time")).toHaveText("09:52");
+  await page.clock.fastForward(10 * 60 * 1000);
+  await expect(timer.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
 });
 
 
