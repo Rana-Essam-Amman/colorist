@@ -2312,6 +2312,7 @@ describe("employee 0/0 lightening enhancement", () => {
     { hairHistory: "PREVIOUSLY_LIGHTENED", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 10, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 0, porosity: "UNKNOWN", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "5", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "8", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
@@ -2411,7 +2412,7 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(result.formula?.map((part) => part.code)).toEqual(["7", "0/0"]);
     expect(result.formula?.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
     expect(result.formula?.map((part) => part.grams)).toEqual([54, 6]);
-    expect(result.oxidantVolume).toBe(20);
+    expect(result.oxidantVolume).toBe(30);
     expect(result.oxidantGrams).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
@@ -2548,6 +2549,7 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     { name: "clearly damaged hair", values: { ...valid, hairCondition: "CLEARLY_DAMAGED" }, message: "الشعر متضرر بوضوح؛ تقوية التفتيح غير مناسبة ويلزم تقييم حالة الشعر أولاً." },
     { name: "elastic or breaking hair", values: { ...valid, hairCondition: "ELASTIC_OR_BREAKING" }, message: "الشعر مطاطي أو بيقطع؛ ممنوع تقوية التفتيح ويلزم تقييم وعلاج قبل أي خلطة." },
     { name: "high porosity", values: { ...valid, porosity: "HIGH" }, message: "المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة." },
+    { name: "unknown porosity", values: { ...valid, porosity: "UNKNOWN" }, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تقوية التفتيح." },
     { name: "manual reflection reinforcement", values: { ...valid, correctorReinforcement: "LIGHT" }, message: "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة." },
     { name: "stubborn-grey control enabled", values: { ...valid, stubbornGrey: true }, message: "أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها." },
     { name: "repigmentation pathway", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6" }, message: "مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة." },

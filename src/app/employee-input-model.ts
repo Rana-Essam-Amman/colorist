@@ -915,7 +915,11 @@ function applyEmployeeZeroZero(
     if (values.hairHistory !== "NATURAL") return blocked("تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.");
     if (grey !== 0) return blocked("تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0.");
     if (values.stubbornGrey === true) return blocked("أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها.");
-    if (values.porosity === "HIGH") return blocked("المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة.");
+    if (values.porosity !== "LOW" && values.porosity !== "NORMAL") {
+      return blocked(values.porosity === "HIGH"
+        ? "المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة."
+        : "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تقوية التفتيح.");
+    }
     if (hairCondition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع تقوية التفتيح ويلزم تقييم وعلاج قبل أي خلطة.");
     if (hairCondition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ تقوية التفتيح غير مناسبة ويلزم تقييم حالة الشعر أولاً.");
     if (currentLevel === null || !Number.isInteger(targetLevel)) return blocked("مستوى الشعر الحالي أو الهدف غير واضح؛ لا يمكن التحقق من أهلية تقوية التفتيح.");
@@ -936,7 +940,16 @@ function applyEmployeeZeroZero(
     return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
-  if (!lighteningEnhancement && containsCorrector) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const automaticCorrectorWouldApply = !resistantGrey &&
+    values.hairHistory === "NATURAL" && grey === 0 && values.stubbornGrey !== true &&
+    values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
+    targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
+    targetLevel - currentLevel >= 2 && automaticPlan !== null &&
+    automaticPlan.codes.every(catalogHasCorrector);
+  if (!lighteningEnhancement && (containsCorrector || automaticCorrectorWouldApply)) {
+    return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
       result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");

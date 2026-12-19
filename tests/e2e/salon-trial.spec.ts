@@ -1028,6 +1028,7 @@ test("Salon Trial: 0/0 is independent by zone and hidden on mixed toner lengths"
   await expect(rootsZeroZero.locator("option")).toContainText("تقوية تفتيح");
   await expect(lengthsZeroZero.locator("option")).toContainText("تقوية تفتيح");
   await rootsZeroZero.selectOption("LIGHTENING_ENHANCEMENT");
+  await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await expect(lengthsZeroZero).toHaveValue("NONE");
   await lengthsZeroZero.selectOption("STRONG_DILUTION");
   await expect(rootsZeroZero).toHaveValue("LIGHTENING_ENHANCEMENT");
