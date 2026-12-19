@@ -632,7 +632,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   const processing = page.locator(".employee-processing-time");
   await expect(processing).toContainText("45-60 دقيقة");
   await expect(processing).toContainText("افحصي عند 45 دقيقة");
-  await expect(processing).toContainText("المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس.");
+  await expect(page.locator(".employee-timer-panel")).toContainText("المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس.");
   await expect(processing).toContainText("إذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60");
   await expect(page.locator(".employee-condition-warning")).toContainText("إذا صار حرقان شديد اشطفي فوراً.");
 
@@ -1031,7 +1031,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("10 غ");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
-  await expect(page.locator(".employee-oxidant-weight")).toContainText("30 Vol، 70 غرام");
+  await expect(result.locator(".employee-oxidant-weight").filter({ hasText: "الأكسجين: 30 Vol، 70 غرام" })).toContainText("30 Vol، 70 غرام");
   await expect(page.locator(".employee-oxidant-weight").filter({ hasText: "تفصيل الأكسجين" })).toContainText("للخلطة الأصلية 50 غ (1:1) + لـ0/0 20 غ (1:2) = 70 غ");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
   await expect(result).toContainText("دون وعد بدرجة إضافية أو نتيجة مضمونة");
