@@ -2024,7 +2024,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   ];
   it.each(dilutionBlockCases)("%s without any executable details", (_label, values, message) => {
     const result = deriveEmployeeInput(values, 60);
-    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(result.explanation).toContain(message);
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
