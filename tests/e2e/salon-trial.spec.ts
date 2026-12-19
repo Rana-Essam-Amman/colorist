@@ -503,7 +503,7 @@ test("Salon Trial: previously lightened darkening over two levels shows repigmen
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
-  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("End"); await grey.press("ArrowUp"); await grey.press("Home");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -584,6 +584,7 @@ test("Salon Trial: Level 12 blocks dry or slightly damaged hair without executio
   await page.getByLabel("المستوى الكسري").selectOption("12");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
   await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -737,6 +738,7 @@ test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async 
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   await page.getByLabel("كود الكروما الهدف").selectOption("901");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن الكروما الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -1073,7 +1075,7 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
     { name: "high porosity", message: "المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة.", porosity: "عالية" },
     { name: "manual reflection reinforcement", message: "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة.", manual: true },
     { name: "stubborn-grey control enabled", message: "أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها.", stubborn: true },
-    { name: "repigmentation pathway", message: "مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.", repigmentation: true },
+    { name: "repigmentation pathway", message: "النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.", repigmentation: true },
   ];
 
   for (const scenario of cases) {
@@ -1109,7 +1111,7 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
     await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
     await page.getByRole("button", { name: "عرض النتيجة" }).click();
     const result = page.locator(".employee-result");
-    await expect(result, scenario.name).toContainText("يلزم تقييم قبل استعمال 0/0");
+    await expect(result, scenario.name).toContainText(scenario.repigmentation ? "NEEDS REPIGMENTATION ASSESSMENT" : "يلزم تقييم قبل استعمال 0/0");
     await expect(result, scenario.name).toContainText(scenario.message);
     await expect(result.locator(".employee-formula-list"), scenario.name).toHaveCount(0);
     await expect(result.locator(".employee-oxidant-weight"), scenario.name).toHaveCount(0);
@@ -1154,6 +1156,8 @@ test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution 
   const shade = page.getByLabel("درجة الفانتازيا"); await shade.selectOption("6/5");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("المستوى الحالي").selectOption("10");
   await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.getByRole("region", { name: "نتيجة فانتازيا باستيل 0/0" });
   await expect(result).toContainText("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.");
