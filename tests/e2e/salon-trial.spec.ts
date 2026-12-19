@@ -1296,11 +1296,10 @@ test("Salon Trial: tone-on-tone shade selector follows current level and hides s
   for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(blocked.locator(selector)).toHaveCount(0);
 });
 
-test("Salon Trial: tone-on-tone blocks all seven ineligible diagnoses without any execution UI", async ({ page }) => {
+test("Salon Trial: tone-on-tone blocks all selectable ineligible diagnoses without any execution UI", async ({ page }) => {
   const cases = [
     { name: "lighter than current", current: "6", initialCurrent: "7/38", target: "7/38", message: "هاي خصل تفتيح، مش tone-on-tone؛ اختاري درجة بنفس المستوى أو أغمق بدرجة وحدة." },
     { name: "more than one level darker", current: "7", initialCurrent: "6", target: "5/5", message: "الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone." },
-    { name: "target missing from catalog", current: "6", target: "99/99", message: "اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة." },
     { name: "high porosity", current: "6", target: "6/5", porosity: "عالية", message: "المسامية عالية؛ خصل tone-on-tone بدها تقييم قبل التطبيق." },
     { name: "unknown porosity", current: "6", target: "6/5", porosity: null, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل خصل tone-on-tone." },
     { name: "clearly damaged", current: "6", target: "6/5", condition: "CLEARLY_DAMAGED", message: "الشعر متضرر بوضوح؛ ما بنعمل خصل tone-on-tone قبل تقييم حالته." },
