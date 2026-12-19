@@ -2284,12 +2284,14 @@ describe("employee 0/0 lightening enhancement", () => {
     const original = deriveEmployeeInput(base, 60);
     const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.map((part) => part.code)).toContain(expectedCorrector);
+    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(enhanced.status).toBe("DIRECT_MATCH");
     expect(enhanced.formula?.map((part) => part.code)).toContain(expectedCorrector);
     expect(enhanced.formula?.map((part) => part.code).filter((code) => code === expectedCorrector)).toHaveLength(1);
     expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
     const scaledOriginal = enhanced.formula?.filter((part) => part.code !== "0/0") ?? [];
+    expect(scaledOriginal.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3]]);
     expect(scaledOriginal.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     for (const part of original.formula ?? []) {
@@ -2333,6 +2335,7 @@ describe("employee 0/0 lightening enhancement", () => {
     const enhanced = deriveEmployeeInput({ hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(enhanced.status).toBe("DIRECT_MATCH");
+    expect(enhanced.formula?.map((part) => [part.code, part.grams])).toEqual([["7/38", 47], ["BLUE", 3], ["0/0", 10]]);
     expect(enhanced.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
     expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
@@ -2341,6 +2344,59 @@ describe("employee 0/0 lightening enhancement", () => {
     expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
     expect(enhanced.approvedForFormulaExecution).toBe(false);
     expectWeightConservation(enhanced, 60);
+  });
+
+  it("allows dry or slightly damaged hair and preserves its reduced automatic corrector when enhanced", () => {
+    const base: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+      targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+      hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+    };
+    const original = deriveEmployeeInput(base, 60);
+    const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
+    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 58.2], ["BLUE", 1.8]]);
+    expect(enhanced.status).toBe("DIRECT_MATCH");
+    expect(enhanced.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 48.5], ["BLUE", 1.5], ["0/0", 10]]);
+    expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantVolume).toBe(30);
+    expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([40, 45, 40]);
+    expect(enhanced.approvedForFormulaExecution).toBe(false);
+    expectWeightConservation(enhanced, 60);
+  });
+
+  it.each(["LIGHT_DILUTION", "STRONG_DILUTION"] as const)(
+    "blocks automatic corrector coexistence with %s while preserving the prior block",
+    (zeroZeroUse) => {
+      const result = deriveEmployeeInput({
+        hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+        targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+        hairCondition: "HEALTHY", zeroZeroUse,
+      }, 60);
+      expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+      expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+      expect(result.formula).toBeNull();
+      expect(result.mixingRatio).toBeNull();
+      expect(result.oxidantGrams).toBeNull();
+      expect(result.oxidantVolume).toBeNull();
+      expect(result.processingTimeMin).toBeNull();
+      expect(result.processingTimeMax).toBeNull();
+      expect(result.processingCheckpointMinutes).toBeNull();
+    },
+  );
+
+  it("does not create an automatic corrector for resistant-grey assistance, keeping the prior corrector gate", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+      targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
+      stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => part.code)).toEqual(["7/00", "0/0"]);
+    expect(result.formula?.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
+    expect(result.formula?.map((part) => part.grams)).toEqual([54, 6]);
+    expect(result.oxidantVolume).toBe(20);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.approvedForFormulaExecution).toBe(false);
   });
 
   it("keeps manual reflection reinforcement blocked with lightening enhancement", () => {
@@ -2401,7 +2457,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected both dye zones to be executable.");
     expectScaledOriginal(rootOriginal, result.roots, 60);
-    expect(result.roots.formula.map((part) => part.code)).toContain("BLUE");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
     expect(result.roots.formula.filter((part) => part.code === "BLUE")).toHaveLength(1);
     expect(result.roots.oxidantGrams).toBe(70);
     expect(result.roots.oxidantVolume).toBe(30);
@@ -2411,10 +2467,10 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.lengths.oxidantVolume).toBe(20);
     expect([result.lengths.processingTimeMin, result.lengths.processingTimeMax, result.lengths.processingCheckpointMinutes]).toEqual([35, 40, 35]);
     expect(result.totalDyeGrams).toBe(120);
-    expect(result.productTotals).toEqual(expect.arrayContaining([
-      ...result.roots.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    expect(result.productTotals).toEqual([
+      { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "7/38", grams: 60 },
-    ]));
+    ]);
     expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 20, grams: 60 }]);
     expect(result.totalOxidantGrams).toBe(130);
     expect(result.startOrder).toBe("ROOTS_FIRST");
@@ -2439,7 +2495,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected enhanced roots and eligible toner lengths.");
     expectScaledOriginal(rootOriginal, result.roots, 60);
-    expect(result.roots.formula.map((part) => part.code)).toContain("BLUE");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
     expect(result.roots.oxidantGrams).toBe(70);
     expect(result.roots.oxidantVolume).toBe(30);
     expect([result.roots.processingTimeMin, result.roots.processingTimeMax, result.roots.processingCheckpointMinutes]).toEqual([40, 45, 40]);
@@ -2448,10 +2504,10 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.lengths.oxidantVolume).toBe(10);
     expect([result.lengths.processingTimeMin, result.lengths.processingTimeMax, result.lengths.processingCheckpointMinutes]).toEqual([20, 20, 10]);
     expect(result.totalDyeGrams).toBe(120);
-    expect(result.productTotals).toEqual(expect.arrayContaining([
-      ...result.roots.formula.map((part) => ({ code: part.code, grams: part.grams })),
+    expect(result.productTotals).toEqual([
+      { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "10/18", grams: 60 },
-    ]));
+    ]);
     expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 10, grams: 60 }]);
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.startOrder).toBe("ROOTS_FIRST");
