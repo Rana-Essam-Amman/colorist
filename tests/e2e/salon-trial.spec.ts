@@ -496,116 +496,43 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
   await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الأطوال" })).toBeVisible();
 });
 
-test("Salon Trial: previously lightened hair runs repigmentation then target with sequential timers", async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
+test("Salon Trial: previously lightened darkening over two levels shows repigmentation assessment only", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
-  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
-  await grey.press("ArrowUp");
-  await grey.press("End");
-  await grey.press("ArrowUp"); await grey.press("Home");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("End"); await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
-
   const result = page.locator(".employee-result");
-  await expect(result.getByText("READY_WITH_REPIGMENTATION_PLAN")).toBeVisible();
-  const plan = page.getByRole("region", { name: "خطة إعادة التصبغ" });
-  await expect(plan).toContainText("خطوة 1: إعادة تصبغ");
-  await expect(plan.locator(".employee-formula-list")).toContainText("7/44");
-  await expect(plan.locator(".employee-formula-list")).toContainText("8/34");
-  await expect(plan).toContainText("اشطفي وجففي بالمنشفة");
-  await expect(plan).toContainText("خطوة 2: اللون الهدف");
-  await expect(result.locator(".employee-formula-list")).toContainText("6/85");
-  await expect(result.locator(".employee-formula-list")).toContainText("7/85");
-  await expect(page.getByText("المدة الإجمالية للخطة: 40 دقيقة", { exact: false })).toBeVisible();
-
-  const fillTimer = page.getByRole("region", { name: "مؤقت إعادة التصبغ - المنطقة" });
-  await fillTimer.getByRole("button", { name: "انحطت حشوة إعادة التصبغ - المنطقة" }).click();
-  await expect(fillTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20 * 60 * 1000);
-  await expect(fillTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
-  await fillTimer.getByRole("button", { name: "تم الفحص" }).click();
-  await page.clock.fastForward(250);
-
-  const targetTimer = page.getByRole("region", { name: "مؤقت اللون الهدف - المنطقة" });
-  await targetTimer.getByRole("button", { name: "انحط اللون الهدف - المنطقة" }).click();
-  await expect(targetTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20 * 60 * 1000);
-  await expect(targetTimer.getByRole("alert").filter({ hasText: "Check Please" })).toBeVisible();
+  await expect(result).toContainText("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel", ".employee-zone-totals", ".employee-zone-application-plan"]) await expect(page.locator(selector)).toHaveCount(0);
 });
-
-test("Salon Trial: repigmentation in lengths and stubborn-grey roots start together with zone-step scoped timers", async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
-  await page.goto("/tests/e2e/workflow-harness.html");
-  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+test("Salon Trial: a repigmentation assessment in one zone suppresses the complete mixed-zone plan", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
-
-  const roots = page.getByRole("group", { name: "مدخلات الجذور" });
-  const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
+  const roots = page.getByRole("group", { name: "مدخلات الجذور" }); const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
   await roots.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await roots.getByLabel("لون الشعر الحالي - الجذور").selectOption("7/3");
-  const rootsGrey = roots.getByLabel("نسبة الشيب - الجذور");
-  await rootsGrey.press("Home");
+  const rootsGrey = roots.getByLabel("نسبة الشيب - الجذور"); await rootsGrey.press("Home");
   for (let i = 0; i < 50; i += 1) await rootsGrey.press("ArrowUp");
   await roots.getByLabel("الشيب عنيد - الجذور").check();
   await roots.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
   await roots.getByLabel("وزن صبغة الجذور (غ)").fill("30");
-
   await lengths.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_LIGHTENED");
   await lengths.getByLabel("لون الشعر الحالي - الأطوال").selectOption("9/3");
-  const lengthsGrey = lengths.getByLabel("نسبة الشيب - الأطوال");
-  await lengthsGrey.press("ArrowUp");
-  await lengthsGrey.press("Home");
+  const lengthsGrey = lengths.getByLabel("نسبة الشيب - الأطوال"); await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
   await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
-
-  const rootsResult = page.getByRole("region", { name: "خلطة الجذور" });
-  const lengthsResult = page.getByRole("region", { name: "خلطة الأطوال" });
-  await expect(rootsResult).toContainText("وقت معالجة الجذور: 35-40 دقيقة · افحصي عند 40 دقيقة");
-  await expect(lengthsResult).toContainText("المدة الإجمالية للخطة 40 دقيقة");
-  await expect(page.getByRole("region", { name: "خطة التطبيق" })).toContainText(
-    "بلشي بالجذور والأطوال مع بعض بنفس الوقت.",
-  );
-  await expect(page.getByText("فرق البدء: 0 دقيقة.")).toBeVisible();
-  await expect(page.getByText("مجموع وزن الصبغة: 150 غرام")).toBeVisible();
-  await expect(page.getByText("مجموع وزن الأكسجين: 150 غرام")).toBeVisible();
-
-  const rootsRegion = page.getByRole("region", { name: "مؤقت الجذور" });
-  const lengthsRegion = page.getByRole("region", { name: "مؤقت الأطوال" });
-  const fillStepRegion = lengthsRegion.getByRole("region", { name: "مؤقت إعادة التصبغ - الأطوال" });
-  const rootsTimer = rootsRegion.getByRole("button", { name: "انحطت صبغة الجذور" });
-  const fillTimer = fillStepRegion.getByRole("button", { name: "انحطت حشوة إعادة التصبغ - الأطوال" });
-  await rootsTimer.click();
-  await fillTimer.click();
-  await expect(rootsRegion.getByTestId("processing-time")).toHaveText("40:00");
-  await expect(fillStepRegion.getByTestId("processing-time")).toHaveText("20:00");
-
-  await page.clock.fastForward(20 * 60 * 1000);
-  await expect(fillStepRegion.getByRole("alert").filter({ hasText: "Check Please" })
-    .filter({ hasText: "إعادة التصبغ - الأطوال" })).toBeVisible();
-  await expect(rootsRegion.getByTestId("processing-time")).toHaveText("20:00");
-  await fillStepRegion.getByRole("button", { name: "تم الفحص" }).click();
-  await page.clock.fastForward(250);
-
-  const targetStepRegion = lengthsRegion.getByRole("region", { name: "مؤقت اللون الهدف - الأطوال" });
-  await targetStepRegion.getByRole("button", { name: "انحط اللون الهدف - الأطوال" }).click();
-  await expect(targetStepRegion.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20 * 60 * 1000);
-  await expect(rootsRegion.getByRole("alert").filter({ hasText: "Check Please" })
-    .filter({ hasText: "الجذور" })).toBeVisible();
-  await expect(targetStepRegion.getByRole("alert").filter({ hasText: "Check Please" })
-    .filter({ hasText: "اللون الهدف - الأطوال" })).toBeVisible();
+  await expect(page.locator(".employee-result")).toContainText("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel", ".employee-zone-totals", ".employee-zone-application-plan"]) await expect(page.locator(selector)).toHaveCount(0);
 });
-
-
 test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extension note and safety warning", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
