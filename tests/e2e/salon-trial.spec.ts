@@ -1157,7 +1157,7 @@ test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution 
   const shade = page.getByLabel("درجة الفانتازيا"); await shade.selectOption("6/5");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("المستوى الحالي").selectOption("10");
   await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.getByRole("region", { name: "نتيجة فانتازيا باستيل 0/0" });
