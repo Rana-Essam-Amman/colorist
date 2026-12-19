@@ -2497,8 +2497,10 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
       {
         hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
         greyPercentage: values.greyPercentage, porosity: values.porosity, weight: 60,
-        stubbornGrey: values.stubbornGrey, hairCondition: values.hairCondition,
-        zeroZeroUse: values.zeroZeroUse, correctorReinforcement: values.correctorReinforcement,
+        ...(values.stubbornGrey !== undefined ? { stubbornGrey: values.stubbornGrey } : {}),
+        ...(values.hairCondition !== undefined ? { hairCondition: values.hairCondition } : {}),
+        ...(values.zeroZeroUse !== undefined ? { zeroZeroUse: values.zeroZeroUse } : {}),
+        ...(values.correctorReinforcement !== undefined ? { correctorReinforcement: values.correctorReinforcement } : {}),
       },
       {
         hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
