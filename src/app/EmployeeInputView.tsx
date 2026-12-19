@@ -304,7 +304,6 @@ export default function EmployeeInputView() {
         <ul className="employee-formula-list"><li><div><b dir="ltr">0/0</b><span>إزالة اللون الصناعي تدريجياً</span></div><strong>{result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li></ul>
         <p>مجموع 0/0: {result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
         <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol، {result.oxidantGrams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
-      {result && employeeLighteningEnhancementOxidantBreakdown(result, zeroZeroUse) && <p className="employee-oxidant-weight">{employeeLighteningEnhancementOxidantBreakdown(result, zeroZeroUse)}</p>}
         <p>نسبة الخلط: 1:2 (0/0 إلى الأكسجين).</p>
         <p className="employee-processing-time">نقطة الفحص: {result.processingCheckpointMinutes} دقيقة · الحد الأقصى: {result.processingTimeMax} دقيقة.</p>
         <p>{result.salonNote}</p>
