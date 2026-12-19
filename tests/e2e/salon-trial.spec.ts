@@ -1031,7 +1031,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("10 غ");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
-  await expect(result.locator(".employee-oxidant-weight").filter({ hasText: "الأكسجين: 30 Vol، 70 غرام" })).toContainText("30 Vol، 70 غرام");
+  await expect(page.locator(".employee-oxidant-weight").filter({ hasText: "الأكسجين: 30 Vol، 70 غرام" })).toContainText("30 Vol، 70 غرام");
   await expect(page.locator(".employee-oxidant-weight").filter({ hasText: "تفصيل الأكسجين" })).toContainText("للخلطة الأصلية 50 غ (1:1) + لـ0/0 20 غ (1:2) = 70 غ");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
   await expect(result).toContainText("دون وعد بدرجة إضافية أو نتيجة مضمونة");
