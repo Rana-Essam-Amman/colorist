@@ -263,24 +263,14 @@ describe("employee input presentation adapter", () => {
   });
 
 
-  it("builds a two-step warm repigmentation plan for previously lightened hair within the existing gate", () => {
-    const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
-      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0,
-      porosity: "NORMAL", hairCondition: "HEALTHY",
-    }, 60);
-    expect(result.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
-    expect(result.repigmentationStep?.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 30], ["8/34", 30]]);
-    expect(result.repigmentationStep?.oxidantGrams).toBe(60);
-    expect(result.repigmentationStep?.oxidantVolume).toBe(10);
-    expect(result.repigmentationStep?.processingTimeMin).toBe(20);
-    expect(result.repigmentationStep?.processingCheckpointMinutes).toBe(20);
-    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
-    expect(result.oxidantGrams).toBe(60);
-    expect(result.oxidantVolume).toBe(10);
-    expect(result.processingTimeMin).toBe(20);
-    expect(result.processingCheckpointMinutes).toBe(20);
-    expect(result.totalProcessingMinutes).toBe(40);
+  it("returns assessment only for more-than-two-level darkening on previously lightened hair", () => {
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull(); expect(result.totalProcessingMinutes).toBeUndefined();
+    expect(result.explanation).toEqual(["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
