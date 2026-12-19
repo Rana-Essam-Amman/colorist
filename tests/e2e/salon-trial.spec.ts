@@ -1186,3 +1186,52 @@ test("Salon Trial: fantasy pastel is a standalone service with catalog shades an
   await page.getByLabel("قوة الباستيل").selectOption("CLEAR"); await page.getByLabel("المستوى الحالي").selectOption("9"); await page.getByRole("button",{name:"منخفضة"}).click(); await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED"); await shade.selectOption("7/44"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); await page.getByRole("button",{name:"عرض النتيجة"}).click();
   r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("7/44"); await expect(r).toContainText("25 غ"); await expect(r).toContainText("5 Vol، 50 غرام");
 });
+
+test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking message", async ({ page }) => {
+  const cases = [
+    { name: "natural history", history: "NATURAL", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
+    { name: "cosmetic history", history: "PREVIOUSLY_COLORED", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
+    { name: "grey above zero", grey: true, message: "تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة." },
+    { name: "high porosity", porosity: "HIGH", message: "المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق." },
+    { name: "unknown porosity", porosity: "UNKNOWN", message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا." },
+    { name: "clearly damaged", condition: "CLEARLY_DAMAGED", message: "الشعر متضرر بوضوح؛ ما بنعمل فانتازيا باستيل قبل تقييم حالته." },
+    { name: "elastic or breaking", condition: "ELASTIC_OR_BREAKING", message: "الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة." },
+  ];
+  for (const scenario of cases) {
+    await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+    await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
+    await page.getByLabel("تاريخ الشعر").selectOption(scenario.history ?? "PREVIOUSLY_LIGHTENED");
+    await page.getByLabel("المستوى الحالي").selectOption("10");
+    await page.getByLabel("درجة الفانتازيا").selectOption("6/5");
+    await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
+    if (scenario.porosity !== "UNKNOWN") await page.getByRole("button", { name: scenario.porosity === "HIGH" ? "عالية" : "عادية" }).click();
+    if (scenario.grey) { const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home"); await grey.press("ArrowUp"); }
+    if (scenario.condition) await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
+    await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+    await page.getByRole("button", { name: "عرض النتيجة" }).click();
+    const result = page.getByRole("region", { name: "نتيجة فانتازيا باستيل 0/0" });
+    await expect(result, scenario.name).toContainText(scenario.message);
+    for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel", ".employee-zone-totals", ".employee-zone-application-plan"]) {
+      await expect(result.locator(selector), scenario.name).toHaveCount(0);
+    }
+  }
+});
+test("Salon Trial: fantasy pastel current level choices are only catalog levels 9 and 10", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
+  const level = page.getByLabel("المستوى الحالي");
+  await expect(level.locator("option")).toHaveCount(3);
+  await expect(level.locator('option[value="9"]')).toHaveCount(1);
+  await expect(level.locator('option[value="10"]')).toHaveCount(1);
+  await expect(level.locator('option[value="8"]')).toHaveCount(0);
+  await expect(level.locator('option[value="12/0"]')).toHaveCount(0);
+});
+test("Salon Trial: fantasy pastel is excluded from mixed root and length choices", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  const service = page.getByLabel("نوع الخدمة؟");
+  await service.selectOption("DYE"); await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await expect(page.getByLabel("خدمة الأطوال").locator('option[value="FANTASY_PASTEL"]')).toHaveCount(0);
+  await service.selectOption("FANTASY_PASTEL");
+  await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
+  await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
+});

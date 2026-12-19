@@ -2687,5 +2687,5 @@ describe("employee fantasy pastel 0/0 service", () => {
     {name:"damaged",values:{hairCondition:"CLEARLY_DAMAGED"},message:"الشعر متضرر بوضوح؛ ما بنعمل فانتازيا باستيل قبل تقييم حالته."},
     {name:"elastic",values:{hairCondition:"ELASTIC_OR_BREAKING"},message:"الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة."}
   ];
-  for(const c of cases) it("blocks "+c.name+" without execution fields",()=>{const r=deriveEmployeeInput({...base,...c.values},60);expect(r.explanation).toEqual([c.message]);expect(r.formula).toBeNull();expect(r.oxidantGrams).toBeNull();expect(r.oxidantVolume).toBeNull();expect(r.processingTimeMin).toBeNull();expect(r.processingTimeMax).toBeNull();expect(r.processingCheckpointMinutes).toBeNull();expect(r.approvedForFormulaExecution).toBe(false);});
+  for(const c of cases) it("blocks "+c.name+" without execution fields",()=>{const r=deriveEmployeeInput({...base,...c.values},60);expect(r.explanation).toEqual([c.message]);expect(r.formula).toBeNull();expect(r.mixingRatio).toBeNull();expect(r.oxidantGrams).toBeNull();expect(r.oxidantVolume).toBeNull();expect(r.processingTimeMin).toBeNull();expect(r.processingTimeMax).toBeNull();expect(r.processingCheckpointMinutes).toBeNull();expect(r.approvedForFormulaExecution).toBe(false);});
 });
