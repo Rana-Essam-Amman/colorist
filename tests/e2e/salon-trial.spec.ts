@@ -1012,6 +1012,9 @@ test("Salon Trial: 0/0 is absent from full toner, full Chroma and level-12 dye",
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
   await expect(page.getByLabel("استعمال 0/0 - الجذور")).toHaveCount(0);
   await expect(page.getByLabel("استعمال 0/0 - الأطوال")).toHaveCount(0);
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
+  await expect(page.getByLabel("استعمال 0/0 - الجذور")).toHaveCount(0);
+  await expect(page.getByLabel("استعمال 0/0 - الأطوال")).toHaveCount(0);
 });
 
 test("Salon Trial: 0/0 is independent by zone and hidden on mixed toner lengths", async ({ page }) => {
