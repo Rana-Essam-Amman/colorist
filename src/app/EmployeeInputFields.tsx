@@ -297,7 +297,7 @@ export default function EmployeeInputFields({
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
       </label>}
-      <label className="employee-input-field employee-weight-field">وزن صبغة {title} (غ)
+      <label className="employee-input-field employee-weight-field">{regionWeightLabel}
         <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
       </label>
