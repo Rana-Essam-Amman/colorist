@@ -1202,7 +1202,7 @@ test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking messa
     await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
     await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
     await page.getByLabel("تاريخ الشعر").selectOption(scenario.history ?? "PREVIOUSLY_LIGHTENED");
-    await page.getByLabel("المستوى الحالي").selectOption(scenario.level ?? "10");
+    await page.getByLabel("المستوى الحالي").selectOption("10");
     await page.getByLabel("درجة الفانتازيا").selectOption(scenario.shade ?? "6/5");
     await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
     if (scenario.porosity !== "UNKNOWN") await page.getByRole("button", { name: scenario.porosity === "HIGH" ? "عالية" : "عادية" }).click();
