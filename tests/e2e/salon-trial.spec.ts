@@ -946,7 +946,7 @@ test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows th
 });
 
 
-test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and uses 70g 20 Vol oxidant", async ({ page }) => {
+test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and uses 70g 30 Vol oxidant", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
@@ -965,7 +965,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
   await expect(result.locator(".employee-formula-list")).toContainText("10 غ");
-  await expect(page.locator(".employee-oxidant-weight")).toContainText("20 Vol، 70 غرام");
+  await expect(page.locator(".employee-oxidant-weight")).toContainText("30 Vol، 70 غرام");
   await expect(result.locator(".employee-result-explanations")).toContainText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب");
   await expect(result).toContainText("دون وعد بدرجة إضافية أو نتيجة مضمونة");
 });
