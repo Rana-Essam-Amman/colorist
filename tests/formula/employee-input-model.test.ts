@@ -2395,7 +2395,7 @@ describe("employee 0/0 lightening enhancement", () => {
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
     expect(result.status).toBe("DIRECT_MATCH");
-    expect(result.formula?.map((part) => part.code)).toEqual(["7/00", "0/0"]);
+    expect(result.formula?.map((part) => part.code)).toEqual(["7", "0/0"]);
     expect(result.formula?.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
     expect(result.formula?.map((part) => part.grams)).toEqual([54, 6]);
     expect(result.oxidantVolume).toBe(20);
