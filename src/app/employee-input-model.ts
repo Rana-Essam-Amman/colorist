@@ -22,7 +22,7 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
+export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
@@ -718,10 +718,32 @@ function applyAutomaticCorrectors(
   };
 }
 
+function deriveClearGlossResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const blocked = (message: string): EmployeeInputResult => ({ status: "BLOCKED - NO VALID DERIVATION",
+    formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+    processingTimeMax: null, processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false });
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ الغلوس الشفاف بده تقييم قبل التطبيق.");
+  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل الغلوس الشفاف.");
+  if (hairCondition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل غلوس شفاف قبل تقييم حالته.");
+  if (hairCondition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع الغلوس الشفاف ويلزم تقييم وعلاج قبل أي خلطة.");
+  if (!values.hairHistory || !catalogHasShade(values.currentShadeCode) || catalogShadeLevel(values.currentShadeCode) === null ||
+      !Number.isFinite(values.greyPercentage) || values.greyPercentage < 0 || values.greyPercentage > 100)
+    return blocked("أكملي تاريخ الشعر والمستوى الحالي ونسبة الشيب قبل الغلوس الشفاف.");
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للـ 0/0 قبل عرض الغلوس الشفاف.");
+  const grams = Math.round(totalWeight * 10) / 10;
+  if (grams <= 0) return blocked("وزن 0/0 بعد التقريب يجب أن يكون أكبر من صفر.");
+  const note = "لللمعة بس؛ ما بيغطي شيب، وما بيغيّر اللون، وما بيفتّح.";
+  return { status: "DIRECT_MATCH", formula: [{ code: "0/0", fraction: { numerator: 1, denominator: 1 },
+    grams, explanation: "غلوس شفاف للمعة فقط." }], mixingRatio: "1:1", oxidantGrams: grams, oxidantVolume: 5,
+    processingTimeMin: 10, processingTimeMax: 20, processingCheckpointMinutes: 10, explanation: [note],
+    approvedForFormulaExecution: false, salonNote: note };
+}
 function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
@@ -988,6 +1010,7 @@ function applyEmployeeZeroZero(
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
 }
 
@@ -1020,6 +1043,7 @@ function deriveEmployeeZone(
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
+  if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
