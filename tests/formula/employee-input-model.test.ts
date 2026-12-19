@@ -2739,7 +2739,7 @@ describe("tone-on-tone 0/0 strands service", () => {
     const stale = deriveEmployeeInput({ ...toneBase, correctorReinforcement: "STRONG", zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, longHairDilution: true }, 60);
     expect(stale).toEqual(clean);
   });
-  it.each(["SOFT", "DEFINED"] as const)("conserves rounded component grams and uses total input weight for oxygen at %s strength", (strength) => {
+  it.each(["SOFT", "DEFINED"])("conserves rounded component grams and uses total input weight for oxygen at %s strength", (strength) => {
     const result = deriveEmployeeInput({ ...toneBase, targetLevel: strength }, 33.3);
     const components = result.formula ?? [];
     expect(components[0]?.grams).toBe(strength === "SOFT" ? 16.7 : 25);
@@ -2763,7 +2763,7 @@ describe("tone-on-tone 0/0 strands service", () => {
     expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
     expect(result.processingCheckpointMinutes).toBeNull(); expect(result.approvedForFormulaExecution).toBe(false);
   });
-  it.each(["unknown", "level twelve", "0/0"] as const)("rejects an invalid %s target", (target) => {
+  it.each(["unknown", "level twelve", "0/0"])("rejects an invalid %s target", (target) => {
     const targetCode = target === "unknown" ? "99/99" : target === "level twelve" ? "12/0" : "0/0";
     const result = deriveEmployeeInput({ ...toneBase, targetReflection: targetCode }, 60);
     expect(result.formula).toBeNull();
