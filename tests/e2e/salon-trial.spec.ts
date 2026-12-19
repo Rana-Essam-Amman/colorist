@@ -585,7 +585,7 @@ test("Salon Trial: Level 12 blocks dry or slightly damaged hair without executio
   await page.getByLabel("المستوى الكسري").selectOption("12");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
   await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -737,9 +737,9 @@ test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async 
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
-  await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
+  await page.getByLabel("المستوى الحالي").selectOption("9");
   await page.getByLabel("كود الكروما الهدف").selectOption("901");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن الكروما الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -1135,7 +1135,7 @@ test("Salon Trial: clear gloss is contained because 5 Vol is unavailable", async
     await page.getByLabel("نوع الخدمة؟").selectOption("CLEAR_GLOSS");
     await page.getByLabel("تاريخ الشعر").selectOption(scenario.history); await page.getByLabel("المستوى الحالي").selectOption(scenario.current);
     await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
-    const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home");
+    const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
     for (let i = 0; i < scenario.grey; i += 1) await grey.press("ArrowUp");
     await page.getByRole("button", { name: "عادية" }).click(); await page.getByLabel("وزن 0/0 بالغرام").fill("60");
     await page.getByRole("button", { name: "عرض النتيجة" }).click();
