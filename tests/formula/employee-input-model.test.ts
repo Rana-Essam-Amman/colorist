@@ -2339,7 +2339,9 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
     expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantVolume).toBe(20);
     expect(enhanced.oxidantVolume).toBe(original.oxidantVolume);
+    expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([35, 40, 35]);
     expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
     expect(enhanced.approvedForFormulaExecution).toBe(false);
     expectWeightConservation(enhanced, 60);
