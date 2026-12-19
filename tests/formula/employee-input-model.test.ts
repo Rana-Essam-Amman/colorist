@@ -2273,9 +2273,9 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
 describe("employee 0/0 lightening enhancement", () => {
   it.each([
-    { currentShadeCode: "4", targetReflection: "NATURAL", expectedCorrector: "BLUE" },
-    { currentShadeCode: "5", targetReflection: "/38", expectedCorrector: "BLUE" },
-  ])("keeps the automatic corrector in the original formula for $currentShadeCode to level 7", ({ currentShadeCode, targetReflection, expectedCorrector }) => {
+    { currentShadeCode: "4", targetReflection: "NATURAL", expectedTarget: "7", expectedCorrector: "BLUE" },
+    { currentShadeCode: "5", targetReflection: "/38", expectedTarget: "7/38", expectedCorrector: "BLUE" },
+  ])("keeps the automatic corrector in the original formula for $currentShadeCode to level 7", ({ currentShadeCode, targetReflection, expectedTarget, expectedCorrector }) => {
     const base: EmployeeInputValues = {
       hairHistory: "NATURAL", currentShadeCode, targetLevel: "7",
       targetReflection, greyPercentage: 0, porosity: "NORMAL",
@@ -2284,14 +2284,14 @@ describe("employee 0/0 lightening enhancement", () => {
     const original = deriveEmployeeInput(base, 60);
     const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.map((part) => part.code)).toContain(expectedCorrector);
-    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
+    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([[expectedTarget, 56.4], ["BLUE", 3.6]]);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(enhanced.status).toBe("DIRECT_MATCH");
     expect(enhanced.formula?.map((part) => part.code)).toContain(expectedCorrector);
     expect(enhanced.formula?.map((part) => part.code).filter((code) => code === expectedCorrector)).toHaveLength(1);
     expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
     const scaledOriginal = enhanced.formula?.filter((part) => part.code !== "0/0") ?? [];
-    expect(scaledOriginal.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3]]);
+    expect(scaledOriginal.map((part) => [part.code, part.grams])).toEqual([[expectedTarget, 47], ["BLUE", 3]]);
     expect(scaledOriginal.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     for (const part of original.formula ?? []) {
