@@ -287,7 +287,7 @@ function deriveChromaResult(
   if (!validCondition) return conditionAssessmentResult("وقفي، الشعر يحتاج تقييم حالة قبل الكروما.");
   const earlyCheck = currentLevel === 9 || values.porosity === "HIGH" || hairCondition !== "HEALTHY";
   if (earlyCheck) {
-    return chromaAssessmentResult("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.");
+    return { ...chromaAssessmentResult("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي."), blockingReason: "UNAVAILABLE_OXIDANT_VOLUME" };
   }
   const oxidantVolume: 10 = 10;
   const checkpoint = earlyCheck ? 5 : values.porosity === "NORMAL" ? 10 : 15;
@@ -655,6 +655,7 @@ function deriveFantasyPastelResult(_values: EmployeeInputValues, _totalWeight: n
     processingCheckpointMinutes: null,
     explanation: ["هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي."],
     approvedForFormulaExecution: false,
+    blockingReason: "UNAVAILABLE_OXIDANT_VOLUME",
   };
 }
 
@@ -670,6 +671,7 @@ function deriveClearGlossResult(_values: EmployeeInputValues, _totalWeight: numb
     processingCheckpointMinutes: null,
     explanation: ["هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي."],
     approvedForFormulaExecution: false,
+    blockingReason: "UNAVAILABLE_OXIDANT_VOLUME",
   };
 }
 function deriveToneOnToneStrandsResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
