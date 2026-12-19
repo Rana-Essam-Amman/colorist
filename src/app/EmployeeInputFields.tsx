@@ -157,9 +157,9 @@ export default function EmployeeInputFields({
       </fieldset>
       {zoneServiceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
         <select aria-label={`استعمال 0/0 - ${title}`} value={values.zeroZeroUse}
-          onChange={(event) => update({ ...values, zeroZeroUse: event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : "NONE" })}>
+          onChange={(event) => update({ ...values, zeroZeroUse: event.target.value === "LIGHT_DILUTION" ? "LIGHT_DILUTION" : event.target.value === "STRONG_DILUTION" ? "STRONG_DILUTION" : event.target.value === "RESISTANT_GREY" ? "RESISTANT_GREY" : event.target.value === "LIGHTENING_ENHANCEMENT" ? "LIGHTENING_ENHANCEMENT" : "NONE" })}>
           <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option>
-          <option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">مساعدة شيب عنيد</option>
+          <option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">مساعدة شيب عنيد</option><option value="LIGHTENING_ENHANCEMENT">تقوية تفتيح</option>
         </select>
       </label>}
       {zoneServiceType === "TONER" && <label className="employee-input-field">شعر طويل وبدنا نخفف التونر 1:2؟
