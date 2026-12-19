@@ -1174,3 +1174,15 @@ test("Salon Trial: clear gloss is excluded from mixed zones while dye 0/0 remain
   await expect(page.getByLabel("خدمة الأطوال").locator('option[value="CLEAR_GLOSS"]')).toHaveCount(0);
   await service.selectOption("CLEAR_GLOSS"); await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
 });
+test("Salon Trial: fantasy pastel is a standalone service with catalog shades and guarded formulas", async ({page}) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button",{name:"إدخال الموظفة"}).click(); await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
+  await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("درجة الفانتازيا")).toBeVisible(); await expect(page.getByLabel("قوة الباستيل")).toBeVisible();
+  await expect(page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام")).toBeVisible();
+  for(const label of ["بدنا نقوّي الانعكاس؟","استعمال 0/0","الشيب عنيد؟"]) await expect(page.getByLabel(label)).toHaveCount(0);
+  const shade=page.getByLabel("درجة الفانتازيا"); await expect(shade.locator('option[value="6/5"]')).toHaveCount(1); await expect(shade.locator('option[value="9/3"]')).toHaveCount(0);
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("المستوى الحالي").selectOption("10"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button",{name:"عادية"}).click();
+  await shade.selectOption("6/5"); await page.getByLabel("قوة الباستيل").selectOption("LIGHT"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button",{name:"عرض النتيجة"}).click();
+  let r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("6/5"); await expect(r).toContainText("15 غ"); await expect(r).toContainText("45 غ"); await expect(r).toContainText("5 Vol، 60 غرام");
+  await page.getByLabel("قوة الباستيل").selectOption("CLEAR"); await page.getByLabel("المستوى الحالي").selectOption("9"); await page.getByRole("button",{name:"منخفضة"}).click(); await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED"); await shade.selectOption("7/44"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); await page.getByRole("button",{name:"عرض النتيجة"}).click();
+  r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("7/44"); await expect(r).toContainText("25 غ"); await expect(r).toContainText("5 Vol، 50 غرام");
+});

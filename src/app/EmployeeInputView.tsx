@@ -99,7 +99,7 @@ export default function EmployeeInputView() {
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
-    if (serviceType !== "CHROMA" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
+    if (serviceType !== "CHROMA" && serviceType !== "FANTASY_PASTEL" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
       setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
     }
   }, [targetLevel, serviceType]);
@@ -108,6 +108,7 @@ export default function EmployeeInputView() {
     setAuditEntries((current) => [...current, { at: new Date().toISOString(), event, detail }]);
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
+    if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL") next = "SINGLE";
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
       setRoots(initial); setLengths(emptyRegion);
@@ -116,7 +117,7 @@ export default function EmployeeInputView() {
   }
   function changeServiceType(next: EmployeeServiceType) {
     setServiceType(next);
-    if (next === "CLEAR_GLOSS") setMode("SINGLE");
+    if (next === "CLEAR_GLOSS" || next === "FANTASY_PASTEL") setMode("SINGLE");
     if (next === "TONER") setTargetLevel("10");
     else if (next === "CHROMA") setTargetLevel("CHROMA");
     else setTargetLevel("");
@@ -136,7 +137,11 @@ export default function EmployeeInputView() {
   }
   function calculateSingle() {
     const clearGloss = serviceType === "CLEAR_GLOSS";
-    if (!hairHistory || !currentShade || (!clearGloss && (!targetLevel || !targetReflection)) || greyPercentage === null || (!clearGloss && porosity === "UNKNOWN")) {
+    const fantasyPastel = serviceType === "FANTASY_PASTEL";
+    const standaloneService = clearGloss || fantasyPastel;
+    if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
+        (fantasyPastel && (!targetLevel || !targetReflection)) || greyPercentage === null ||
+        (!standaloneService && porosity === "UNKNOWN")) {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
@@ -148,7 +153,9 @@ export default function EmployeeInputView() {
       return;
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
-    const inputSummary = clearGloss
+    const inputSummary = fantasyPastel
+      ? [`الخدمة: فانتازيا باستيل 0/0`, `تاريخ الشعر: ${hairHistory}`, `المستوى الحالي: ${currentShade}`, `درجة الفانتازيا: ${targetReflection}`, `قوة الباستيل: ${targetLevel}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`, `وزن اللون الكلي قبل الأكسجين: ${weight}`].join(" · ")
+      : clearGloss
       ? [`الخدمة: غلوس شفاف 0/0`, `تاريخ الشعر: ${hairHistory}`, `المستوى الحالي: ${currentShade}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`, `وزن 0/0: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`].join(" · ")
       : [
         `تاريخ الشعر: ${hairHistory}`, `الشعر الحالي: ${currentShade}`, `الهدف: ${targetLevel}`,
@@ -212,6 +219,17 @@ export default function EmployeeInputView() {
       onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
+    {mode === "SINGLE" && serviceType === "FANTASY_PASTEL" && result && <>
+      {result.formula ? <section className="employee-result employee-fantasy-pastel-result" aria-label="نتيجة فانتازيا باستيل 0/0">
+        <h3>فانتازيا باستيل 0/0</h3><ul className="employee-formula-list">
+          <li><div><b dir="ltr">{result.formula[0]?.code}</b><span>درجة الفانتازيا</span></div><strong>{result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li>
+          <li><div><b dir="ltr">0/0</b><span>تخفيف باستيل</span></div><strong>{result.formula[1]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li></ul>
+        <p>مجموع اللون: {result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0).toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
+        <p className="employee-oxidant-weight">الأكسجين: 5 Vol، {result.oxidantGrams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p><p>نسبة الخلط: 1:1.</p>
+        <p className="employee-processing-time">نقطة الفحص: 10 دقائق · الحد الأقصى: 20 دقيقة.</p><p>{result.salonNote}</p>
+        <section className="employee-timer-panel" aria-label="مؤقت فانتازيا باستيل"><ProcessingTimer durationMinutes={20} checkAfterMinutes={10} checkMessage="فانتازيا باستيل 0/0" startLabel="انحطت فانتازيا باستيل 0/0" autoResumeAfterCheck /></section>
+      </section> : <section className="employee-result employee-fantasy-pastel-blocked" aria-label="نتيجة فانتازيا باستيل 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
+    </>}
     {mode === "SINGLE" && serviceType === "CLEAR_GLOSS" && result && <>
       {result.formula ? <section className="employee-result employee-clear-gloss-result" aria-label="نتيجة الغلوس الشفاف 0/0">
         <h3>غلوس شفاف 0/0</h3>

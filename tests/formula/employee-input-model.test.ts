@@ -2670,3 +2670,22 @@ describe("employee clear gloss service", () => {
     expect(r.processingTimeMax).toBeNull(); expect(r.processingCheckpointMinutes).toBeNull(); expect(r.approvedForFormulaExecution).toBe(false);
   });
 });
+describe("employee fantasy pastel 0/0 service", () => {
+  const base: EmployeeInputValues = { serviceType: "FANTASY_PASTEL", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10", targetLevel: "LIGHT", targetReflection: "6/5", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
+  it("calculates 25/75 at 60g with 5 Vol", () => { const r = deriveEmployeeInput(base, 60); expect(r.formula?.map(p => [p.code,p.grams])).toEqual([["6/5",15],["0/0",45]]); expect(r.oxidantGrams).toBe(60); expect(r.oxidantVolume).toBe(5); expect([r.processingCheckpointMinutes,r.processingTimeMax]).toEqual([10,20]); expect(r.approvedForFormulaExecution).toBe(false); });
+  it("calculates 50/50 at 50g on level 9", () => { const r = deriveEmployeeInput({...base,currentShadeCode:"9",targetLevel:"CLEAR",targetReflection:"7/44",porosity:"LOW",hairCondition:"DRY_OR_SLIGHTLY_DAMAGED"},50); expect(r.formula?.map(p=>[p.code,p.grams])).toEqual([["7/44",25],["0/0",25]]); expect(r.oxidantGrams).toBe(50); });
+  it("ignores stale hidden controls", () => { expect(deriveEmployeeInput({...base,correctorReinforcement:"STRONG",zeroZeroUse:"RESISTANT_GREY",stubbornGrey:true},60)).toEqual(deriveEmployeeInput(base,60)); });
+  it("preserves rounding total and oxidant weight", () => { for(const weight of [12.3,37.7,60,50.5]) { const r=deriveEmployeeInput(base,weight); expect(r.formula?.reduce((sum,p)=>sum+(p.grams??0),0)).toBeCloseTo(weight,8); expect(r.oxidantGrams).toBe(weight); } });
+  const cases: Array<{name:string;values:Partial<EmployeeInputValues>;message:string}> = [
+    {name:"natural",values:{hairHistory:"NATURAL"},message:"تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي."},
+    {name:"cosmetic",values:{hairHistory:"PREVIOUSLY_COLORED"},message:"تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي."},
+    {name:"level below 9",values:{currentShadeCode:"8"},message:"قاعدة التفتيح لازم تكون مستوى 9 أو 10 قبل تأثير الفانتازيا."},
+    {name:"grey",values:{greyPercentage:1},message:"تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة."},
+    {name:"shade",values:{targetReflection:"9/3"},message:"اختاري درجة فانتازيا بانعكاس واضح؛ الدرجات الطبيعية أو الهادية ما بتعطي تأثير فانتازيا."},
+    {name:"high porosity",values:{porosity:"HIGH"},message:"المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق."},
+    {name:"unknown porosity",values:{porosity:"UNKNOWN"},message:"المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا."},
+    {name:"damaged",values:{hairCondition:"CLEARLY_DAMAGED"},message:"الشعر متضرر بوضوح؛ ما بنعمل فانتازيا باستيل قبل تقييم حالته."},
+    {name:"elastic",values:{hairCondition:"ELASTIC_OR_BREAKING"},message:"الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة."}
+  ];
+  for(const c of cases) it("blocks "+c.name+" without execution fields",()=>{const r=deriveEmployeeInput({...base,...c.values},60);expect(r.explanation).toEqual([c.message]);expect(r.formula).toBeNull();expect(r.oxidantGrams).toBeNull();expect(r.oxidantVolume).toBeNull();expect(r.processingTimeMin).toBeNull();expect(r.processingTimeMax).toBeNull();expect(r.processingCheckpointMinutes).toBeNull();expect(r.approvedForFormulaExecution).toBe(false);});
+});
