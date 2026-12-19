@@ -25,7 +25,7 @@ export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVI
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
-export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY";
+export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
@@ -910,8 +910,26 @@ function applyEmployeeZeroZero(
   if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
   if (targetLevel === 12) return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
-  if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked("حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً.");
-  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة.");
+  const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
+  if (lighteningEnhancement) {
+    if (values.hairHistory !== "NATURAL") return blocked("تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.");
+    if (grey !== 0) return blocked("تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0.");
+    if (values.stubbornGrey === true) return blocked("أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها.");
+    if (values.porosity !== "LOW" && values.porosity !== "NORMAL") {
+      return blocked(values.porosity === "HIGH"
+        ? "المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة."
+        : "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تقوية التفتيح.");
+    }
+    if (hairCondition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع تقوية التفتيح ويلزم تقييم وعلاج قبل أي خلطة.");
+    if (hairCondition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ تقوية التفتيح غير مناسبة ويلزم تقييم حالة الشعر أولاً.");
+    if (currentLevel === null || !Number.isInteger(targetLevel)) return blocked("مستوى الشعر الحالي أو الهدف غير واضح؛ لا يمكن التحقق من أهلية تقوية التفتيح.");
+    if (targetLevel - currentLevel < 2) return blocked("تقوية التفتيح لا تُستخدم لرفع مستوى واحد؛ يلزم فرق مستويين على الأقل.");
+    if (targetLevel - currentLevel > 3) return blocked("الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات.");
+  }
+  if (hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING") return blocked(hairCondition === "ELASTIC_OR_BREAKING"
+    ? "الشعر مطاطي أو بيقطع؛ يلزم تقييم وعلاج قبل استعمال 0/0."
+    : "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0.");
+  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة.");
   if (resistantGrey && (grey <= 0 || values.stubbornGrey !== true)) return blocked("مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل.");
   if (dilution && grey !== 0) return blocked("تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط.");
   if (dilution && values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("المسامية العالية بدها تقييم قبل تخفيف اللون.");
@@ -923,18 +941,20 @@ function applyEmployeeZeroZero(
   }
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
   const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
-  const automaticCorrectorWouldApply = !resistantGrey &&
-    values.hairHistory === "NATURAL" && grey === 0 && values.stubbornGrey !== true &&
+  const automaticCorrectorRequired = values.hairHistory === "NATURAL" &&
     values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
     targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
     targetLevel - currentLevel >= 2 && automaticPlan !== null &&
     automaticPlan.codes.every(catalogHasCorrector);
-  if (containsCorrector || automaticCorrectorWouldApply) return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  const blocksAutomaticCorrectorCoexistence = use !== "LIGHTENING_ENHANCEMENT";
+  if (blocksAutomaticCorrectorCoexistence && (containsCorrector || automaticCorrectorRequired)) {
+    return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
       result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
 
-  const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : 50;
+  const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : lighteningEnhancement ? (100 / 6) : 50;
   const zeroZeroGrams = Number((totalWeight * percentage / 100).toFixed(1));
   const originalTargetGrams = Number((totalWeight - zeroZeroGrams).toFixed(1));
   const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
@@ -951,12 +971,18 @@ function applyEmployeeZeroZero(
     code: "0/0",
     fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
     grams: zeroZeroGrams,
-    explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : "0/0 لتخفيف اللون.",
+    explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : lighteningEnhancement ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب." : "0/0 لتخفيف اللون.",
   });
-  const salonNote = resistantGrey
+  const baseSalonNote = resistantGrey
     ? "0/0 للمساعدة على اختراق الشيب العنيد، دون وعد بتغطية كاملة."
     : "النتيجة بتكون أخف وأفتح من الدرجة المختارة، بدون تحديد درجة رقمية.";
-  return { ...result, formula, oxidantGrams: totalWeight, salonNote,
+  const oxidantGrams = lighteningEnhancement
+    ? Number((originalTargetGrams + zeroZeroGrams * 2).toFixed(1))
+    : totalWeight;
+  const salonNote = lighteningEnhancement
+    ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب، دون وعد بدرجة إضافية أو نتيجة مضمونة."
+    : baseSalonNote;
+  return { ...result, formula, oxidantGrams, salonNote,
     explanation: [...result.explanation, salonNote], approvedForFormulaExecution: false };
 }
 
