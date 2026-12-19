@@ -1125,24 +1125,20 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     expect(result.processingTimeMin).toBeNull();
   });
 
-  it("requires condition assessment for clearly damaged hair and keeps dry or slightly damaged hair eligible with a warning", () => {
-    const blocked = deriveEmployeeInput({ ...level12Base, hairCondition: "CLEARLY_DAMAGED" }, 60);
-    expect(blocked.status).toBe("NEEDS_CONDITION_ASSESSMENT");
-    expect(blocked.formula).toBeNull();
-    expect(blocked.oxidantGrams).toBeNull();
-    expect(blocked.processingTimeMin).toBeNull();
-
+  it("blocks dry or slightly damaged hair at level 12 while preserving the healthy protocol", () => {
+    const healthy = deriveEmployeeInput(level12Base, 60);
+    expect(healthy.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect([healthy.mixingRatio, healthy.oxidantGrams, healthy.oxidantVolume, healthy.processingTimeMin, healthy.processingTimeMax, healthy.processingCheckpointMinutes]).toEqual(["1:2", 120, 40, 45, 60, 45]);
     const dry = deriveEmployeeInput({ ...level12Base, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
-    expect(dry.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
-    expect(dry.oxidantGrams).toBe(120);
-    expect(dry.oxidantVolume).toBe(40);
-    expect(dry.processingTimeMin).toBe(45);
-    expect(dry.processingTimeMax).toBe(60);
-    expect(dry.processingCheckpointMinutes).toBe(45);
-    expect(dry.conditionWarning).toBeTruthy();
-  });
-
-  it("keeps level-12 two-zone totals at 90g dye and 180g oxidant with zero stagger", () => {
+    expect(dry.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(dry.explanation).toEqual(["شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة."]);
+    expect(dry.formula).toBeNull(); expect(dry.mixingRatio).toBeNull(); expect(dry.oxidantGrams).toBeNull();
+    expect(dry.oxidantVolume).toBeNull(); expect(dry.processingTimeMin).toBeNull();
+    expect(dry.processingTimeMax).toBeNull(); expect(dry.processingCheckpointMinutes).toBeNull();
+    expect(dry.approvedForFormulaExecution).toBe(false);
+    const damaged = deriveEmployeeInput({ ...level12Base, hairCondition: "CLEARLY_DAMAGED" }, 60);
+    expect(damaged.status).toBe("NEEDS_CONDITION_ASSESSMENT"); expect(damaged.formula).toBeNull();
+  });  it("keeps level-12 two-zone totals at 90g dye and 180g oxidant with zero stagger", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
     const lengths: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "8/3", greyPercentage: 0, porosity: "LOW", weight: 60, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
