@@ -59,6 +59,15 @@ export function isFantasyPastelShadeCode(code: string): boolean {
   return fantasyPastelShadeOptions.some((option) => option.value === code);
 }
 
+export function toneOnToneShadeOptionsForCurrentCode(currentShadeCode: string) {
+  const currentLevel = catalogShadeLevel(currentShadeCode);
+  if (currentLevel === null) return [];
+  return shades
+    .filter((entry) => entry.code !== "0/0" && entry.depth !== 12 &&
+      typeof entry.depth === "number" && entry.depth <= currentLevel && entry.depth >= currentLevel - 1)
+    .map((entry) => ({ value: entry.code, label: entry.code, depth: entry.depth }));
+}
+
 const fractionalTargetLevelOptions = Array.from({ length: 11 }, (_, index) => index + 1)
   .filter((level) => naturalLevels.has(level) && naturalLevels.has(level + 1))
   .flatMap((level) => [0.25, 0.5, 0.75].map((part) => (level + part).toFixed(2).replace(/0$/, "")));

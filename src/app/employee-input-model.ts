@@ -23,7 +23,7 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL";
+export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL" | "TONE_ON_TONE_STRANDS";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
@@ -763,6 +763,48 @@ function deriveClearGlossResult(values: EmployeeInputValues, totalWeight: number
     processingTimeMin: 10, processingTimeMax: 20, processingCheckpointMinutes: 10, explanation: [note],
     approvedForFormulaExecution: false, salonNote: note };
 }
+function deriveToneOnToneStrandsResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const blocked = (message: string): EmployeeInputResult => ({
+    status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false,
+  });
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const targetLevel = catalogShadeLevel(values.targetReflection);
+  const condition = values.hairCondition ?? "HEALTHY";
+  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ خصل tone-on-tone بدها تقييم قبل التطبيق.");
+  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل خصل tone-on-tone.");
+  if (condition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل خصل tone-on-tone قبل تقييم حالته.");
+  if (condition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع خصل tone-on-tone ويلزم تقييم وعلاج قبل أي خلطة.");
+  if (currentLevel === null || !catalogHasShade(values.currentShadeCode) ||
+      targetLevel === null || !catalogHasShade(values.targetReflection) ||
+      values.targetReflection === "0/0" || targetLevel === 12) {
+    return blocked("اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة.");
+  }
+  if (targetLevel > currentLevel) return blocked("هاي خصل تفتيح، مش tone-on-tone؛ اختاري درجة بنفس المستوى أو أغمق بدرجة وحدة.");
+  if (targetLevel < currentLevel - 1) return blocked("الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone.");
+  if (values.targetLevel !== "SOFT" && values.targetLevel !== "DEFINED") return blocked("اختاري قوة الخصل قبل عرض النتيجة.");
+  if (!values.hairHistory || !Number.isFinite(values.greyPercentage) || values.greyPercentage < 0 || values.greyPercentage > 100) {
+    return blocked("أكملي تاريخ الشعر ونسبة الشيب قبل عرض خصل tone-on-tone.");
+  }
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للون الكلي قبل الأكسجين.");
+  const share = values.targetLevel === "SOFT" ? 50 : 75;
+  const shadeGrams = Math.round(totalWeight * share / 100 * 10) / 10;
+  const zeroGrams = Number((totalWeight - shadeGrams).toFixed(1));
+  if (shadeGrams <= 0 || zeroGrams <= 0) return blocked("الوزن المدخل لا يسمح بتوزيع موجب لدرجة الخصل و0/0.");
+  const note = "النتيجة بُعد لوني بنفس المستوى تقريباً؛ مش تفتيح ومش تغطية شيب.";
+  return {
+    status: "DIRECT_MATCH",
+    formula: [
+      { code: values.targetReflection, fraction: { numerator: shadeGrams, denominator: totalWeight }, grams: shadeGrams, explanation: "درجة الخصل tone-on-tone." },
+      { code: "0/0", fraction: { numerator: zeroGrams, denominator: totalWeight }, grams: zeroGrams, explanation: "0/0 لتخفيف درجة الخصل." },
+    ],
+    mixingRatio: "1:1", oxidantGrams: totalWeight, oxidantVolume: 10,
+    processingTimeMin: 20, processingTimeMax: 30, processingCheckpointMinutes: 20,
+    explanation: [note], approvedForFormulaExecution: false, salonNote: note,
+  };
+}
+
 function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -1036,6 +1078,7 @@ function applyEmployeeZeroZero(
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
+  if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
 }
 
@@ -1070,6 +1113,7 @@ function deriveEmployeeZone(
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
   if (values.serviceType === "FANTASY_PASTEL") return blockedZoneResult("فانتازيا باستيل 0/0 متاحة كخدمة كاملة مستقلة فقط.");
+  if (values.serviceType === "TONE_ON_TONE_STRANDS") return blockedZoneResult("خصل tone-on-tone 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);

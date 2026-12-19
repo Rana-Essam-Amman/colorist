@@ -1237,3 +1237,107 @@ test("Salon Trial: fantasy pastel is excluded from mixed root and length choices
   await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
   await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
 });
+
+test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples and the 20/30 minute timing", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS");
+  await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
+  await expect(page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام")).toBeVisible();
+  for (const label of ["بدنا نقوّي الانعكاس؟", "استعمال 0/0", "الشيب عنيد؟"]) await expect(page.getByLabel(label)).toHaveCount(0);
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL"); await page.getByLabel("لون الشعر الحالي").selectOption("6");
+  let shades = page.getByLabel("درجة الخصل");
+  await expect(shades.locator('option[value="6/5"]')).toHaveCount(1);
+  await expect(shades.locator('option[value="7/38"]')).toHaveCount(0);
+  await expect(shades.locator('option[value="4/3"]')).toHaveCount(0);
+  await expect(shades.locator('option[value="12/0"]')).toHaveCount(0);
+  await expect(shades.locator('option[value="0/0"]')).toHaveCount(0);
+  await shades.selectOption("6/5"); await page.getByLabel("قوة الخصل").selectOption("SOFT");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  let result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
+  await expect(result).toContainText("الأكسجين: 10 Vol، 60 غرام");
+  await expect(result).toContainText("نقطة الفحص: 20 دقيقة · الحد الأقصى: 30 دقيقة");
+  await expect(result).toContainText("النتيجة بُعد لوني بنفس المستوى تقريباً؛ مش تفتيح ومش تغطية شيب.");
+  await expect(result.getByRole("region", { name: "مؤقت خصل tone-on-tone" })).toBeVisible();
+
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED"); await page.getByLabel("لون الشعر الحالي").selectOption("7/38");
+  shades = page.getByLabel("درجة الخصل"); await expect(shades.locator('option[value="6/7"]')).toHaveCount(1); await shades.selectOption("6/7");
+  await page.getByLabel("قوة الخصل").selectOption("DEFINED");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home");
+  for (let index = 0; index < 30; index += 1) await grey.press("ArrowUp");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("40"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "10 غ"]);
+  await expect(result).toContainText("الأكسجين: 10 Vol، 40 غرام"); await expect(result).toContainText("مش تغطية شيب");
+
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("لون الشعر الحالي").selectOption("9");
+  await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
+  shades = page.getByLabel("درجة الخصل"); await expect(shades.locator('option[value="8/34"]')).toHaveCount(1); await shades.selectOption("8/34");
+  await page.getByLabel("قوة الخصل").selectOption("SOFT"); await grey.press("Home"); await page.getByRole("button", { name: "منخفضة" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["25 غ", "25 غ"]);
+  await expect(result).toContainText("الأكسجين: 10 Vol، 50 غرام");
+});
+
+test("Salon Trial: tone-on-tone shade selector follows current level and hides stale out-of-range targets", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS"); await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("6");
+  const target = page.getByLabel("درجة الخصل"); await target.selectOption("5/11");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7"); await expect(target).toHaveValue("");
+  await expect(target.locator('option[value="5/11"]')).toHaveCount(0);
+  await page.getByLabel("قوة الخصل").selectOption("SOFT"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByRole("button", { name: "عادية" }).click(); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const blocked = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+  await expect(blocked).toContainText("الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(blocked.locator(selector)).toHaveCount(0);
+});
+
+test("Salon Trial: tone-on-tone blocks all seven ineligible diagnoses without any execution UI", async ({ page }) => {
+  const cases = [
+    { name: "lighter than current", current: "6", initialCurrent: "7/38", target: "7/38", message: "هاي خصل تفتيح، مش tone-on-tone؛ اختاري درجة بنفس المستوى أو أغمق بدرجة وحدة." },
+    { name: "more than one level darker", current: "7", initialCurrent: "6", target: "5/5", message: "الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone." },
+    { name: "target missing from catalog", current: "6", target: "99/99", message: "اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة." },
+    { name: "high porosity", current: "6", target: "6/5", porosity: "عالية", message: "المسامية عالية؛ خصل tone-on-tone بدها تقييم قبل التطبيق." },
+    { name: "unknown porosity", current: "6", target: "6/5", porosity: null, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل خصل tone-on-tone." },
+    { name: "clearly damaged", current: "6", target: "6/5", condition: "CLEARLY_DAMAGED", message: "الشعر متضرر بوضوح؛ ما بنعمل خصل tone-on-tone قبل تقييم حالته." },
+    { name: "elastic or breaking", current: "6", target: "6/5", condition: "ELASTIC_OR_BREAKING", message: "الشعر مطاطي أو بيقطع؛ ممنوع خصل tone-on-tone ويلزم تقييم وعلاج قبل أي خلطة." },
+  ];
+  for (const scenario of cases) {
+    await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+    await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS"); await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+    await page.getByLabel("لون الشعر الحالي").selectOption(scenario.initialCurrent ?? scenario.current);
+    const target = page.getByLabel("درجة الخصل"); if (scenario.target !== "99/99") await target.selectOption(scenario.target);
+    if (scenario.initialCurrent) await page.getByLabel("لون الشعر الحالي").selectOption(scenario.current);
+    await page.getByLabel("قوة الخصل").selectOption("SOFT"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+    if (scenario.porosity !== undefined) { if (scenario.porosity) await page.getByRole("button", { name: scenario.porosity }).click(); }
+    else await page.getByRole("button", { name: "عادية" }).click();
+    if (scenario.condition) await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
+    await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
+    const result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+    await expect(result, scenario.name).toContainText(scenario.message);
+    for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(result.locator(selector), scenario.name).toHaveCount(0);
+  }
+});
+
+test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dye zones and mixed services", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
+  await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("STRONG");
+  await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT"); await page.getByLabel("الشيب عنيد؟").check();
+  await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS");
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL"); await page.getByLabel("لون الشعر الحالي").selectOption("6");
+  await page.getByLabel("درجة الخصل").selectOption("6/5"); await page.getByLabel("قوة الخصل").selectOption("SOFT");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
+  const service = page.getByLabel("نوع الخدمة؟"); await service.selectOption("DYE");
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await expect(page.getByLabel("خدمة الأطوال").locator('option[value="TONE_ON_TONE_STRANDS"]')).toHaveCount(0);
+  await service.selectOption("TONE_ON_TONE_STRANDS");
+  await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
+});
