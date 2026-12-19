@@ -2366,6 +2366,21 @@ describe("employee 0/0 lightening enhancement", () => {
   });
 
   const dilutionUses: NonNullable<EmployeeInputValues["zeroZeroUse"]>[] = ["LIGHT_DILUTION", "STRONG_DILUTION"];
+  it("allows LOW porosity with healthy hair and preserves the full automatic corrector when enhanced", () => {
+    const enhanced = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+      targetReflection: "NATURAL", greyPercentage: 0, porosity: "LOW",
+      hairCondition: "HEALTHY", zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(enhanced.status).toBe("DIRECT_MATCH");
+    expect(enhanced.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
+    expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantVolume).toBe(30);
+    expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([40, 45, 40]);
+    expect(enhanced.approvedForFormulaExecution).toBe(false);
+    expectWeightConservation(enhanced, 60);
+  });
+
   it.each(dilutionUses)(
     "blocks automatic corrector coexistence with %s while preserving the prior block",
     (zeroZeroUse) => {
