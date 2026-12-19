@@ -40,8 +40,8 @@ function employeeFacingExplanation(line: string): string {
   return line
     .replace(/\s+من\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
     .replace(/:\s*OFFICIAL_ELGON_CATALOG؛\s*/g, ": ")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\\.?/g, "")
-    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\.?/g, "")
+    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
