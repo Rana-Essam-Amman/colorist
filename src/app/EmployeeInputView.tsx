@@ -272,17 +272,7 @@ export default function EmployeeInputView() {
       onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
-    {mode === "SINGLE" && serviceType === "FANTASY_PASTEL" && result && <>
-      {result.formula ? <section className="employee-result employee-fantasy-pastel-result" aria-label="نتيجة فانتازيا باستيل 0/0">
-        <h3>فانتازيا باستيل 0/0</h3><ul className="employee-formula-list">
-          <li><div><b dir="ltr">{result.formula[0]?.code}</b><span>درجة الفانتازيا</span></div><strong>{result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li>
-          <li><div><b dir="ltr">0/0</b><span>تخفيف باستيل</span></div><strong>{result.formula[1]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li></ul>
-        <p>مجموع اللون: {result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0).toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
-        <p className="employee-oxidant-weight">الأكسجين: 5 Vol، {result.oxidantGrams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p><p>نسبة الخلط: 1:1.</p>
-        <p className="employee-processing-time">نقطة الفحص: 10 دقائق · الحد الأقصى: 20 دقيقة.</p><p>{result.salonNote}</p>
-        <section className="employee-timer-panel" aria-label="مؤقت فانتازيا باستيل"><ProcessingTimer durationMinutes={20} checkAfterMinutes={10} checkMessage="فانتازيا باستيل 0/0" startLabel="انحطت فانتازيا باستيل 0/0" autoResumeAfterCheck /></section>
-      </section> : <section className="employee-result employee-fantasy-pastel-blocked" aria-label="نتيجة فانتازيا باستيل 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
-    </>}
+    {mode === "SINGLE" && serviceType === "FANTASY_PASTEL" && result && <section className="employee-result employee-fantasy-pastel-blocked" aria-label="نتيجة فانتازيا باستيل 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     {mode === "SINGLE" && serviceType === "TONE_ON_TONE_STRANDS" && result && <>
       {result.formula ? <section className="employee-result employee-tone-on-tone-result" aria-label="نتيجة خصل tone-on-tone 0/0">
         <h3>خصل tone-on-tone 0/0</h3>
@@ -312,18 +302,7 @@ export default function EmployeeInputView() {
           startLabel="انحطت إزالة لون 0/0" autoResumeAfterCheck /></section>
       </section> : <section className="employee-result employee-zero-zero-removal-blocked" aria-label="نتيجة إزالة لون 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     </>}
-    {mode === "SINGLE" && serviceType === "CLEAR_GLOSS" && result && <>
-      {result.formula ? <section className="employee-result employee-clear-gloss-result" aria-label="نتيجة الغلوس الشفاف 0/0">
-        <h3>غلوس شفاف 0/0</h3>
-        <ul className="employee-formula-list"><li><div><b dir="ltr">0/0</b><span>غلوس شفاف للمعة فقط</span></div><strong>{result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li></ul>
-        <p>مجموع 0/0: {result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
-        <p className="employee-oxidant-weight">الأكسجين: 5 Vol، {result.oxidantGrams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
-        <p>نسبة الخلط: 1:1.</p><p className="employee-processing-time">نقطة الفحص: 10 دقائق · الحد الأقصى: 20 دقيقة.</p>
-        <p>{result.salonNote}</p>
-        <section className="employee-timer-panel" aria-label="مؤقت الغلوس الشفاف"><ProcessingTimer durationMinutes={20} checkAfterMinutes={10}
-          checkMessage="غلوس شفاف 0/0" startLabel="انحط الغلوس الشفاف 0/0" autoResumeAfterCheck /></section>
-      </section> : <section className="employee-result employee-clear-gloss-blocked" aria-label="نتيجة الغلوس الشفاف 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
-    </>}
+    {mode === "SINGLE" && serviceType === "CLEAR_GLOSS" && result && <section className="employee-result employee-clear-gloss-blocked" aria-label="نتيجة الغلوس الشفاف 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && <>
       <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={employeeFacingResult(result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result)} />
