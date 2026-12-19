@@ -965,6 +965,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   const zeroZero = page.getByLabel("استعمال 0/0");
   await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toHaveCount(0);
   await zeroZero.selectOption("LIGHTENING_ENHANCEMENT");
+  await expect(zeroZero).toHaveValue("LIGHTENING_ENHANCEMENT");
   await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -1001,6 +1002,9 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-input-view .employee-processing-time")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-totals")).toHaveCount(0);
+  await expect(page.locator(".employee-zone-application-plan")).toHaveCount(0);
+  await expect(page.locator(".employee-timer-panel")).toHaveCount(0);
 });
 
 test("Salon Trial: 0/0 is absent from full toner, full Chroma and level-12 dye", async ({ page }) => {
@@ -1100,5 +1104,8 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
     await expect(result.locator(".employee-formula-list"), scenario.name).toHaveCount(0);
     await expect(result.locator(".employee-oxidant-weight"), scenario.name).toHaveCount(0);
     await expect(result.locator(".employee-processing-time"), scenario.name).toHaveCount(0);
+    await expect(page.locator(".employee-zone-totals"), scenario.name).toHaveCount(0);
+    await expect(page.locator(".employee-zone-application-plan"), scenario.name).toHaveCount(0);
+    await expect(page.locator(".employee-timer-panel"), scenario.name).toHaveCount(0);
   }
 });
