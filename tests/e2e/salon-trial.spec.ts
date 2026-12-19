@@ -1398,6 +1398,8 @@ test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dy
 test("Salon Trial: 0/0 colour removal is a standalone service with guarded light and strong results", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   const service = page.getByLabel("نوع الخدمة؟");
+  await service.selectOption("DYE");
+  await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT");
   await expect(service.locator('option[value="ZERO_ZERO_COLOUR_REMOVAL"]')).toHaveText("إزالة لون 0/0");
   await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
   await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("خدمة الأطوال")).toHaveCount(0);
@@ -1415,6 +1417,7 @@ test("Salon Trial: 0/0 colour removal is a standalone service with guarded light
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["40 غ"]);
   await expect(result).toContainText("الأكسجين: 20 Vol، 80 غرام"); await expect(result).toContainText("نسبة الخلط: 1:2");
   await expect(result).toContainText("نقطة الفحص: 15 دقيقة · الحد الأقصى: 25 دقيقة");
+  await expect(result.locator(".employee-oxidant-weight")).not.toContainText("تفصيل الأكسجين");
   await expect(result).toContainText("بيخفف اللون الصناعي تدريجياً؛ مش سحب لون ومش مضمون يوصل لدرجة معينة.");
   await page.getByLabel("قوة الإزالة").selectOption("STRONG");
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
