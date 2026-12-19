@@ -929,8 +929,7 @@ function applyEmployeeZeroZero(
     (values.porosity !== "LOW" && values.porosity !== "NORMAL") ||
     (hairCondition !== "HEALTHY" && hairCondition !== "DRY_OR_SLIGHTLY_DAMAGED") ||
     currentLevel === null || !Number.isInteger(targetLevel) ||
-    targetLevel - currentLevel < 2 || targetLevel - currentLevel > 3 || targetLevel === 12 ||
-    values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG"
+    targetLevel - currentLevel < 2 || targetLevel - currentLevel > 3 || targetLevel === 12
   )) return blocked("تقوية التفتيح متاحة فقط للشعر الطبيعي دون شيب، وبفرق مستويين أو ثلاثة، ومسامية منخفضة أو عادية، وحالة سليمة أو متضررة قليلاً، ودون تقوية انعكاس يدوية.");
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
