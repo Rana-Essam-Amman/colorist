@@ -38,7 +38,7 @@ export interface EmployeeInputResult {
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
   mixingRatio: "1:1" | "1:2" | null;
   oxidantGrams: number | null;
-  oxidantVolume: 5 | 10 | 20 | 30 | 40 | null;
+  oxidantVolume: 10 | 20 | 30 | 40 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
   processingCheckpointMinutes: number | null;
@@ -46,7 +46,7 @@ export interface EmployeeInputResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME";
   conditionWarning?: string;
   salonNote?: string;
 }
@@ -155,7 +155,7 @@ export type EmployeeInputExecutableResult = Omit<
   formula: Array<ChemicalBrainComponent & { grams: number }>;
   mixingRatio: "1:1" | "1:2";
   oxidantGrams: number;
-  oxidantVolume: 5 | 10 | 20 | 30 | 40;
+  oxidantVolume: 10 | 20 | 30 | 40;
   processingTimeMin: number;
   processingTimeMax: number;
   processingCheckpointMinutes: number;
@@ -170,7 +170,7 @@ export type EmployeeInputZonesResult =
       totalDyeGrams: number;
       totalOxidantGrams: number | null;
       productTotals: Array<{ code: string; grams: number }>;
-      oxidantTotals: Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>;
+      oxidantTotals: Array<{ volume: 10 | 20 | 30 | 40; grams: number }>;
       startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER";
       staggerMinutes: number;
       applicationInstruction: string;
