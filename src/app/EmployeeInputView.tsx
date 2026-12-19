@@ -38,11 +38,11 @@ function employeeLighteningEnhancementOxidantBreakdown(
 function employeeFacingExplanation(line: string): string {
   if (/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS/.test(line)) return "";
   return line
-    .replace(/\\s+من\\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
-    .replace(/:\\s*OFFICIAL_ELGON_CATALOG؛\\s*/g, ": ")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\\s*OFFICIAL_ELGON_CATALOG\\.?/g, "")
+    .replace(/\s+من\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
+    .replace(/:\s*OFFICIAL_ELGON_CATALOG؛\s*/g, ": ")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\\.?/g, "")
     .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
-    .replace(/\\s{2,}/g, " ")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 
