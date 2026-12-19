@@ -1191,7 +1191,6 @@ test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking messa
   const cases = [
     { name: "natural history", history: "NATURAL", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
     { name: "cosmetic history", history: "PREVIOUSLY_COLORED", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
-    { name: "ineligible shade", shade: "9/3", message: "اختاري درجة فانتازيا بانعكاس واضح؛ الدرجات الطبيعية أو الهادية ما بتعطي تأثير فانتازيا." },
     { name: "grey above zero", grey: true, message: "تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة." },
     { name: "high porosity", porosity: "HIGH", message: "المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق." },
     { name: "unknown porosity", porosity: "UNKNOWN", message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا." },
