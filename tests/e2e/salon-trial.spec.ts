@@ -577,6 +577,20 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
 });
 
 
+test("Salon Trial: Level 12 blocks dry or slightly damaged hair without execution details", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("المستوى الكسري").selectOption("12");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
+  await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const result = page.locator(".employee-result");
+  await expect(result).toContainText("شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(page.locator(selector)).toHaveCount(0);
+});
 test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMAL 10 minutes", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
