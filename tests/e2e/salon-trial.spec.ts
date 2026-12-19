@@ -917,12 +917,13 @@ test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas,
 });
 
 
-test("Salon Trial: dye exposes the four 0/0 choices and strong dilution shows the exact 30g allocation", async ({ page }) => {
+test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows the exact 30g allocation", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   const zeroZero = page.getByLabel("استعمال 0/0");
   await expect(zeroZero).toBeVisible();
   await expect(zeroZero.locator("option")).toHaveText(["بدون", "تخفيف خفيف", "تخفيف قوي", "مساعدة شيب عنيد", "تقوية تفتيح"]);
+  await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7");
   await page.getByLabel("المستوى الكسري").selectOption("7");

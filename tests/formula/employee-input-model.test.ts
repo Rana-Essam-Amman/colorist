@@ -2328,6 +2328,21 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("scales 5/0 to 7/38 lightening enhancement to 50g original plus 10g 0/0 and 70g oxidant", () => {
+    const original = deriveEmployeeInput({ hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
+    const enhanced = deriveEmployeeInput({ hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
+    expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(enhanced.status).toBe("DIRECT_MATCH");
+    expect(enhanced.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
+    expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
+    expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantVolume).toBe(original.oxidantVolume);
+    expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes]).toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
+    expect(enhanced.approvedForFormulaExecution).toBe(false);
+    expectWeightConservation(enhanced, 60);
+  });
+
   it("keeps manual reflection reinforcement blocked with lightening enhancement", () => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
