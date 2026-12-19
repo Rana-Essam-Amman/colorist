@@ -1,4 +1,4 @@
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions, fantasyPastelShadeOptions } from "./employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse } from "./employee-input-model.js";
 
@@ -88,6 +88,52 @@ export default function EmployeeInputFields({
     <label className="employee-input-field">قوة الباستيل<select aria-label="قوة الباستيل" value={targetLevel} onChange={(event) => onTargetLevel(event.target.value)} required><option value="">اختاري قوة الباستيل</option><option value="LIGHT">باستيل خفيف</option><option value="CLEAR">باستيل واضح</option></select></label>
     <label className="employee-input-field employee-weight-field">وزن اللون الكلي قبل الأكسجين بالغرام<input aria-label="وزن اللون الكلي قبل الأكسجين بالغرام" type="number" min="0.1" step="0.1" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" /></label>
   </>; }
+  function toneOnToneFields() {
+    const strandOptions = toneOnToneShadeOptionsForCurrentCode(currentShade);
+    return <>
+      <label className="employee-input-field">تاريخ الشعر
+        <select aria-label="تاريخ الشعر" value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
+          <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي</option><option value="PREVIOUSLY_COLORED">مصبوغ تجميلياً</option><option value="PREVIOUSLY_LIGHTENED">مفتّح مسبقاً</option>
+        </select>
+      </label>
+      <label className="employee-input-field">حالة الشعر؟
+        <select aria-label="تقييم سلامة الشعر" value={hairCondition} onChange={(event) => {
+          const value = event.target.value;
+          if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") onHairCondition(value);
+        }}>
+          <option value="HEALTHY">سليم</option><option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو متضرر شوي</option><option value="CLEARLY_DAMAGED">متضرر بوضوح</option><option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option>
+        </select>
+      </label>
+      <label className="employee-input-field">لون الشعر الحالي
+        <select aria-label="لون الشعر الحالي" value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required>
+          <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+        </select>
+      </label>
+      <div className="employee-input-field employee-grey-field">
+        <label htmlFor="employee-grey-percentage">نسبة الشيب</label>
+        <output htmlFor="employee-grey-percentage" aria-live="polite">{greyPercentage === null ? "غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output>
+        <input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0} aria-label="نسبة الشيب من صفر إلى مئة بالمئة"
+          onChange={(event) => onGreyPercentage(Number(event.target.value))} onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} />
+      </div>
+      <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">
+        {porosityOptions.map((option) => <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""} onClick={() => onPorosity(option.value)}>{option.label}</button>)}
+      </div></fieldset>
+      <label className="employee-input-field">درجة الخصل
+        <select aria-label="درجة الخصل" value={strandOptions.some((option) => option.value === targetReflection) ? targetReflection : ""}
+          onChange={(event) => onTargetReflection(event.target.value)} required>
+          <option value="">اختاري درجة خصل</option>{strandOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
+      <label className="employee-input-field">قوة الخصل
+        <select aria-label="قوة الخصل" value={targetLevel} onChange={(event) => onTargetLevel(event.target.value)} required>
+          <option value="">اختاري قوة الخصل</option><option value="SOFT">خصل ناعمة · 50% درجة الخصل + 50% 0/0</option><option value="DEFINED">خصل واضحة · 75% درجة الخصل + 25% 0/0</option>
+        </select>
+      </label>
+      <label className="employee-input-field employee-weight-field">وزن اللون الكلي قبل الأكسجين بالغرام
+        <input aria-label="وزن اللون الكلي قبل الأكسجين بالغرام" type="number" min="0.1" step="0.1" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
+      </label>
+    </>;
+  }
   function clearGlossFields() { return <>
     <label className="employee-input-field">تاريخ الشعر<select aria-label="تاريخ الشعر" value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
       <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option><option value="PREVIOUSLY_COLORED">مصبوغ تجميلياً</option><option value="PREVIOUSLY_LIGHTENED">مفتّح سابقاً</option></select></label>
@@ -203,16 +249,16 @@ export default function EmployeeInputFields({
   }
   return <section className="employee-input-form" aria-label="مدخلات الموظفة">
     <label className="employee-input-field">نوع الخدمة؟
-      <select aria-label="نوع الخدمة؟" value={serviceType} onChange={(event) => onServiceType(event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : event.target.value === "CLEAR_GLOSS" ? "CLEAR_GLOSS" : event.target.value === "FANTASY_PASTEL" ? "FANTASY_PASTEL" : "DYE")}>
-        <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما (Chroma)</option><option value="CLEAR_GLOSS">غلوس شفاف 0/0</option><option value="FANTASY_PASTEL">فانتازيا باستيل 0/0</option>
+      <select aria-label="نوع الخدمة؟" value={serviceType} onChange={(event) => onServiceType(event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : event.target.value === "CLEAR_GLOSS" ? "CLEAR_GLOSS" : event.target.value === "FANTASY_PASTEL" ? "FANTASY_PASTEL" : event.target.value === "TONE_ON_TONE_STRANDS" ? "TONE_ON_TONE_STRANDS" : "DYE")}>
+        <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما (Chroma)</option><option value="CLEAR_GLOSS">غلوس شفاف 0/0</option><option value="FANTASY_PASTEL">فانتازيا باستيل 0/0</option><option value="TONE_ON_TONE_STRANDS">خصل tone-on-tone 0/0</option>
       </select>
     </label>
-    {serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && <label className="employee-input-field">وضع الشغل
+    {serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && <label className="employee-input-field">وضع الشغل
       <select aria-label="وضع الشغل" value={mode} onChange={(event) => { if (isEmployeeMode(event.target.value)) onMode(event.target.value); }}>
         <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
       </select>
     </label>}
-    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : <>
+    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : serviceType === "TONE_ON_TONE_STRANDS" ? toneOnToneFields() : <>
       <label className="employee-input-field">تاريخ الشعر
         <select value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
@@ -288,7 +334,7 @@ export default function EmployeeInputFields({
         </select>
       </label>}
       {sharedTargetFields()}
-      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType)}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType)}</div>
+      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" ? "DYE" : serviceType)}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" ? "DYE" : serviceType)}</div>
     </>}
   </section>;
 }

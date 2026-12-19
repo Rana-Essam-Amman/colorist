@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputValues, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
 import { deriveChemicalBrain, type HairPorosity } from "../../src/domain/formula/chemical-brain.js";
-import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions, fantasyPastelShadeOptions } from "../../src/app/employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 
@@ -2700,4 +2700,80 @@ describe("employee fantasy pastel 0/0 service", () => {
     {name:"elastic",values:{hairCondition:"ELASTIC_OR_BREAKING"},message:"الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة."}
   ];
   for(const c of cases) it("blocks "+c.name+" without execution fields",()=>{const r=deriveEmployeeInput({...base,...c.values},60);expect(r.explanation).toEqual([c.message]);expect(r.formula).toBeNull();expect(r.mixingRatio).toBeNull();expect(r.oxidantGrams).toBeNull();expect(r.oxidantVolume).toBeNull();expect(r.processingTimeMin).toBeNull();expect(r.processingTimeMax).toBeNull();expect(r.processingCheckpointMinutes).toBeNull();expect(r.approvedForFormulaExecution).toBe(false);});
+});
+
+describe("tone-on-tone 0/0 strands service", () => {
+  const toneBase: EmployeeInputValues = { serviceType: "TONE_ON_TONE_STRANDS", hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "SOFT", targetReflection: "6/5", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
+  it("offers only same-level and one-level-darker catalog shades and refreshes by current level", () => {
+    const levelSix = toneOnToneShadeOptionsForCurrentCode("6").map((option) => option.value);
+    expect(levelSix).toContain("6/5"); expect(levelSix).toContain("5/11"); expect(levelSix).not.toContain("7/38");
+    expect(levelSix).not.toContain("4/3"); expect(levelSix).not.toContain("12/0"); expect(levelSix).not.toContain("0/0");
+    const levelSeven = toneOnToneShadeOptionsForCurrentCode("7").map((option) => option.value);
+    expect(levelSeven).toContain("7/44"); expect(levelSeven).toContain("6/7");
+    expect(levelSeven).not.toContain("8/34"); expect(levelSeven).not.toContain("5/11");
+  });
+  it("derives natural level-six soft strands as 30g shade, 30g 0/0 and 60g 10 Vol", () => {
+    const result = deriveEmployeeInput(toneBase, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 30], ["0/0", 30]]);
+    expect(result.oxidantVolume).toBe(10); expect(result.oxidantGrams).toBe(60);
+    expect(result.processingCheckpointMinutes).toBe(20); expect(result.processingTimeMax).toBe(30);
+    expect(result.salonNote).toBe("النتيجة بُعد لوني بنفس المستوى تقريباً؛ مش تفتيح ومش تغطية شيب.");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("derives cosmetic color with 30% grey as 30g strand shade, 10g 0/0 and 40g 10 Vol", () => {
+    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/38", targetReflection: "6/7", targetLevel: "DEFINED", greyPercentage: 30 }, 40);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/7", 30], ["0/0", 10]]);
+    expect(result.oxidantVolume).toBe(10); expect(result.oxidantGrams).toBe(40);
+    expect(result.processingCheckpointMinutes).toBe(20); expect(result.processingTimeMax).toBe(30);
+    expect(result.salonNote).toContain("مش تفتيح ومش تغطية شيب"); expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("derives previously lightened level-nine dry hair as 25g 8/34, 25g 0/0 and 50g 10 Vol", () => {
+    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetReflection: "8/34", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 50);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/34", 25], ["0/0", 25]]);
+    expect(result.oxidantVolume).toBe(10); expect(result.oxidantGrams).toBe(50);
+    expect(result.processingCheckpointMinutes).toBe(20); expect(result.processingTimeMax).toBe(30);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("ignores stale hidden corrector, reinforcement, 0/0-use and stubborn-grey values completely", () => {
+    const clean = deriveEmployeeInput(toneBase, 60);
+    const stale = deriveEmployeeInput({ ...toneBase, correctorReinforcement: "STRONG", zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, longHairDilution: true }, 60);
+    expect(stale).toEqual(clean);
+  });
+  it.each(["SOFT", "DEFINED"])("conserves rounded component grams and uses total input weight for oxygen at %s strength", (strength) => {
+    const result = deriveEmployeeInput({ ...toneBase, targetLevel: strength }, 33.3);
+    const components = result.formula ?? [];
+    expect(components[0]?.grams).toBe(strength === "SOFT" ? 16.7 : 25);
+    expect(components[1]?.grams).toBe(strength === "SOFT" ? 16.6 : 8.3);
+    expect(components.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeCloseTo(33.3, 8);
+    expect(result.oxidantGrams).toBe(33.3); expect(result.oxidantVolume).toBe(10);
+  });
+  const blockedCases: Array<{ name: string; values: EmployeeInputValues; message: string }> = [
+    { name: "lighter target", values: { ...toneBase, targetReflection: "7/38" }, message: "هاي خصل تفتيح، مش tone-on-tone؛ اختاري درجة بنفس المستوى أو أغمق بدرجة وحدة." },
+    { name: "more than one level darker", values: { ...toneBase, currentShadeCode: "7", targetReflection: "5/5" }, message: "الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone." },
+    { name: "missing, level twelve or 0/0 target", values: { ...toneBase, targetReflection: "12/0" }, message: "اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة." },
+    { name: "high porosity", values: { ...toneBase, porosity: "HIGH" }, message: "المسامية عالية؛ خصل tone-on-tone بدها تقييم قبل التطبيق." },
+    { name: "unknown porosity", values: { ...toneBase, porosity: "UNKNOWN" }, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل خصل tone-on-tone." },
+    { name: "clearly damaged", values: { ...toneBase, hairCondition: "CLEARLY_DAMAGED" }, message: "الشعر متضرر بوضوح؛ ما بنعمل خصل tone-on-tone قبل تقييم حالته." },
+    { name: "elastic or breaking", values: { ...toneBase, hairCondition: "ELASTIC_OR_BREAKING" }, message: "الشعر مطاطي أو بيقطع؛ ممنوع خصل tone-on-tone ويلزم تقييم وعلاج قبل أي خلطة." },
+  ];
+  for (const scenario of blockedCases) it(`blocks ${scenario.name} with the exact message and no execution fields`, () => {
+    const result = deriveEmployeeInput(scenario.values, 60);
+    expect(result.explanation).toEqual([scenario.message]); expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull(); expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it.each(["unknown", "level twelve", "0/0"])("rejects an invalid %s target", (target) => {
+    const targetCode = target === "unknown" ? "99/99" : target === "level twelve" ? "12/0" : "0/0";
+    const result = deriveEmployeeInput({ ...toneBase, targetReflection: targetCode }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.explanation).toEqual(["اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة."]);
+  });
 });
