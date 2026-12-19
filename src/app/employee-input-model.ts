@@ -9,6 +9,7 @@ import {
   catalogHasTonerShade,
   catalogHasChromaShade,
   catalogHasCorrector,
+  isFantasyPastelShadeCode,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
@@ -22,7 +23,7 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS";
+export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
@@ -718,6 +719,29 @@ function applyAutomaticCorrectors(
   };
 }
 
+function deriveFantasyPastelResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const blocked = (message: string): EmployeeInputResult => ({ status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false });
+  const level = catalogShadeLevel(values.currentShadeCode), condition = values.hairCondition ?? "HEALTHY";
+  if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") return blocked("تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي.");
+  if (level !== 9 && level !== 10) return blocked("قاعدة التفتيح لازم تكون مستوى 9 أو 10 قبل تأثير الفانتازيا.");
+  if (values.greyPercentage !== 0) return blocked("تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة.");
+  if (!isFantasyPastelShadeCode(values.targetReflection)) return blocked("اختاري درجة فانتازيا بانعكاس واضح؛ الدرجات الطبيعية أو الهادية ما بتعطي تأثير فانتازيا.");
+  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق.");
+  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا.");
+  if (condition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل فانتازيا باستيل قبل تقييم حالته.");
+  if (condition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة.");
+  if (values.targetLevel !== "LIGHT" && values.targetLevel !== "CLEAR") return blocked("اختاري قوة الباستيل قبل عرض النتيجة.");
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للون الكلي قبل الأكسجين.");
+  const share = values.targetLevel === "LIGHT" ? 25 : 50;
+  const fantasyGrams = Math.round(totalWeight * share / 100 * 10) / 10;
+  const zeroGrams = Number((totalWeight - fantasyGrams).toFixed(1));
+  if (fantasyGrams <= 0 || zeroGrams <= 0) return blocked("الوزن المدخل لا يسمح بتوزيع موجب لدرجة الفانتازيا و0/0.");
+  const note = "النتيجة باستيل شفافة وبتخف مع الغسيل؛ ما بتغطي شيب وما بتفتّح، ونظافة قاعدة التفتيح بتأثر على اللون النهائي.";
+  return { status: "DIRECT_MATCH", formula: [
+    { code: values.targetReflection, fraction: { numerator: fantasyGrams, denominator: totalWeight }, grams: fantasyGrams, explanation: "درجة الفانتازيا." },
+    { code: "0/0", fraction: { numerator: zeroGrams, denominator: totalWeight }, grams: zeroGrams, explanation: "0/0 لتخفيف درجة الفانتازيا." },
+  ], mixingRatio: "1:1", oxidantGrams: totalWeight, oxidantVolume: 5, processingTimeMin: 10, processingTimeMax: 20, processingCheckpointMinutes: 10, explanation: [note], approvedForFormulaExecution: false, salonNote: note };
+}
 function deriveClearGlossResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   const blocked = (message: string): EmployeeInputResult => ({ status: "BLOCKED - NO VALID DERIVATION",
     formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
@@ -1010,6 +1034,7 @@ function applyEmployeeZeroZero(
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
 }
@@ -1044,6 +1069,7 @@ function deriveEmployeeZone(
   targetReflection: string,
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
+  if (values.serviceType === "FANTASY_PASTEL") return blockedZoneResult("فانتازيا باستيل 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
