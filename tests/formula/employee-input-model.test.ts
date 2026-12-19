@@ -287,27 +287,20 @@ describe("employee input presentation adapter", () => {
     expect(result.processingTimeMin).toBe(20);
   });
 
-  it("preserves the strict greater-than-two-level activation boundary", () => {
-    const before = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
-      targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
-    }, 60);
-    const atOrBeyond = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
-      targetLevel: "6.75", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
-    }, 60);
-    expect(before.status).not.toBe("READY_WITH_REPIGMENTATION_PLAN");
-    expect(before.repigmentationStep).toBeUndefined();
-    expect(atOrBeyond.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
-    expect(atOrBeyond.repigmentationStep?.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 15], ["8/34", 45]]);
-    const maximumEligibleDistance = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
-      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
-    }, 60);
-    expect(maximumEligibleDistance.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
-    expect(maximumEligibleDistance.totalProcessingMinutes).toBe(40);
+  it("keeps exactly two levels outside the new repigmentation block and blocks any greater difference", () => {
+    const exactlyTwo = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+    expect(exactlyTwo.status).toBe("DIRECT_MATCH"); expect(exactlyTwo.formula).not.toBeNull();
+    expect(exactlyTwo.oxidantVolume).toBe(10); expect(exactlyTwo.processingTimeMin).toBe(20);
+    expect(exactlyTwo.repigmentationStep).toBeUndefined();
+    for (const targetLevel of ["6.75", "6.5", "6"]) {
+      const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel, targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+      expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
+      expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
+      expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+      expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
+      expect(result.processingCheckpointMinutes).toBeNull();
+    }
   });
-
   it("keeps repigmentation blocked when the darkening difference exceeds 3.5 levels", () => {
     const result = deriveEmployeeInput({
       ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
