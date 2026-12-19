@@ -1,6 +1,5 @@
 import {
   deriveChemicalBrain,
-  type ChemicalBrainComponent,
   type HairPorosity,
 } from "../domain/formula/chemical-brain.js";
 import {
@@ -9,7 +8,6 @@ import {
   catalogHasTonerShade,
   catalogHasChromaShade,
   catalogHasCorrector,
-  isFantasyPastelShadeCode,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
