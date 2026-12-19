@@ -1179,18 +1179,20 @@ test("Salon Trial: fantasy pastel is a standalone service with catalog shades an
   await expect(page.getByLabel("وضع الشغل")).toHaveCount(0); await expect(page.getByLabel("درجة الفانتازيا")).toBeVisible(); await expect(page.getByLabel("قوة الباستيل")).toBeVisible();
   await expect(page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام")).toBeVisible();
   for(const label of ["بدنا نقوّي الانعكاس؟","استعمال 0/0","الشيب عنيد؟"]) await expect(page.getByLabel(label)).toHaveCount(0);
-  const shade=page.getByLabel("درجة الفانتازيا"); await expect(shade.locator('option[value="6/5"]')).toHaveCount(1); await expect(shade.locator('option[value="9/3"]')).toHaveCount(0); await expect(shade.locator('option[value="10/38"]')).toHaveCount(0);
+  const shade=page.getByLabel("درجة الفانتازيا"); await expect(shade.locator('option[value="6/5"]')).toHaveCount(1); await expect(shade.locator('option[value="9/3"]')).toHaveCount(0); await expect(shade.locator('option[value="10/38"]')).toHaveCount(0); await expect(shade.locator('option[value="8/17"]')).toHaveCount(0); await expect(shade.locator('option[value="5/11"]')).toHaveCount(0);
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("المستوى الحالي").selectOption("10"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button",{name:"عادية"}).click();
   await shade.selectOption("6/5"); await page.getByLabel("قوة الباستيل").selectOption("LIGHT"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await page.getByRole("button",{name:"عرض النتيجة"}).click();
-  let r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("6/5"); await expect(r).toContainText("15 غ"); await expect(r).toContainText("45 غ"); await expect(r).toContainText("5 Vol، 60 غرام");
+  let r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("6/5"); await expect(r).toContainText("15 غ"); await expect(r).toContainText("45 غ"); await expect(r).toContainText("مجموع اللون: 60 غرام"); await expect(r).toContainText("5 Vol، 60 غرام"); await expect(r).toContainText("نسبة الخلط: 1:1"); await expect(r).toContainText("نقطة الفحص: 10 دقائق · الحد الأقصى: 20 دقيقة"); await expect(r).toContainText("النتيجة باستيل شفافة وبتخف مع الغسيل؛ ما بتغطي شيب وما بتفتّح، ونظافة قاعدة التفتيح بتأثر على اللون النهائي."); await expect(r.getByLabel("مؤقت فانتازيا باستيل")).toBeVisible();
   await page.getByLabel("قوة الباستيل").selectOption("CLEAR"); await page.getByLabel("المستوى الحالي").selectOption("9"); await page.getByRole("button",{name:"منخفضة"}).click(); await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED"); await shade.selectOption("7/44"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); await page.getByRole("button",{name:"عرض النتيجة"}).click();
-  r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("7/44"); await expect(r).toContainText("25 غ"); await expect(r).toContainText("5 Vol، 50 غرام");
+  r=page.getByRole("region",{name:"نتيجة فانتازيا باستيل 0/0"}); await expect(r).toContainText("7/44"); await expect(r).toContainText("25 غ"); await expect(r).toContainText("مجموع اللون: 50 غرام"); await expect(r).toContainText("5 Vol، 50 غرام"); await expect(r).toContainText("نقطة الفحص: 10 دقائق · الحد الأقصى: 20 دقيقة");
 });
 
 test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking message", async ({ page }) => {
   const cases = [
     { name: "natural history", history: "NATURAL", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
     { name: "cosmetic history", history: "PREVIOUSLY_COLORED", message: "تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي." },
+    { name: "level below 9", level: "8", message: "قاعدة التفتيح لازم تكون مستوى 9 أو 10 قبل تأثير الفانتازيا." },
+    { name: "ineligible shade", shade: "9/3", message: "اختاري درجة فانتازيا بانعكاس واضح؛ الدرجات الطبيعية أو الهادية ما بتعطي تأثير فانتازيا." },
     { name: "grey above zero", grey: true, message: "تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة." },
     { name: "high porosity", porosity: "HIGH", message: "المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق." },
     { name: "unknown porosity", porosity: "UNKNOWN", message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا." },
@@ -1201,8 +1203,8 @@ test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking messa
     await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
     await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
     await page.getByLabel("تاريخ الشعر").selectOption(scenario.history ?? "PREVIOUSLY_LIGHTENED");
-    await page.getByLabel("المستوى الحالي").selectOption("10");
-    await page.getByLabel("درجة الفانتازيا").selectOption("6/5");
+    await page.getByLabel("المستوى الحالي").selectOption(scenario.level ?? "10");
+    await page.getByLabel("درجة الفانتازيا").selectOption(scenario.shade ?? "6/5");
     await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
     if (scenario.porosity !== "UNKNOWN") await page.getByRole("button", { name: scenario.porosity === "HIGH" ? "عالية" : "عادية" }).click();
     const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
