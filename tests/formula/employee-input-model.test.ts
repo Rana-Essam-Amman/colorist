@@ -339,18 +339,13 @@ describe("employee input presentation adapter", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
   });
 
-  it("allows dry or slightly damaged hair with the repigmentation warning", () => {
-    const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
-      targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0,
-      porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
-    }, 60);
-    expect(result.status).toBe("READY_WITH_REPIGMENTATION_PLAN");
-    expect(result.conditionWarning).toContain("جاف أو تالف شوي");
-    expect(result.repigmentationStep?.formula.map((part) => part.code)).toEqual(["7/44", "8/34"]);
-  });
-
-  it("blocks both zones with null plans and totals when repigmentation eligibility fails in either zone", () => {
+  it("keeps the more-than-two-level repigmentation assessment blocked for dry or slightly damaged hair", () => {
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
+    expect(result.repigmentationStep).toBeUndefined(); expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull(); expect(result.processingCheckpointMinutes).toBeNull();
+  });  it("blocks both zones with null plans and totals when repigmentation eligibility fails in either zone", () => {
     const roots: EmployeeInputZoneValues = {
       hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50,
       porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
