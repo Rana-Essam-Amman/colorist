@@ -940,6 +940,7 @@ function applyEmployeeZeroZero(
 
   if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
   if (targetLevel === 12) return result;
+  if (result.status === "NEEDS REPIGMENTATION ASSESSMENT") return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
   const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
   if (lighteningEnhancement) {
