@@ -2139,14 +2139,15 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(explicit.formula?.some((part) => part.code === "0/0")).toBe(false);
   });
 
-  it.each([
+  const dilutionBlockCases: Array<[string, Partial<EmployeeInputValues>, string]> = [
     ["grey blocks dilution", { greyPercentage: 30 }, "تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط."],
     ["darker target blocks dilution", { currentShadeCode: "8", targetLevel: "7" }, "تخفيف اللون ما بناسب هدف أغمق من اللون الحالي."],
-    ["clearly damaged hair blocks dilution", { hairCondition: "CLEARLY_DAMAGED" as const }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
-    ["high porosity blocks dilution", { porosity: "HIGH" as const }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
-    ["reinforcement blocks dilution", { correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
+    ["clearly damaged hair blocks dilution", { hairCondition: "CLEARLY_DAMAGED" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
+    ["high porosity blocks dilution", { porosity: "HIGH" }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
+    ["reinforcement blocks dilution", { correctorReinforcement: "LIGHT" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
     ["automatic corrector blocks dilution", { currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85" }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
-  ])("%s without any executable details", (_label, overrides, message) => {
+  ];
+  it.each(dilutionBlockCases)("%s without any executable details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({ ...dilutionBase, ...overrides, zeroZeroUse: "LIGHT_DILUTION" }, 60);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(result.explanation).toContain(message);
@@ -2159,12 +2160,13 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
   });
 
-  it.each([
+  const resistantGreyBlockCases: Array<[string, Partial<EmployeeInputValues>, string]> = [
     ["without stubborn-grey activation", { greyPercentage: 50, stubbornGrey: false }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["without grey", { greyPercentage: 0, stubbornGrey: true }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
-    ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" as const }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
-    ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
-  ])("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
+    ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
+    ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
+  ];
+  it.each(resistantGreyBlockCases)("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
       porosity: "NORMAL", hairCondition: "HEALTHY",
@@ -2309,17 +2311,18 @@ describe("employee 0/0 lightening enhancement", () => {
     expectWeightConservation(enhanced, 60);
   });
 
-  it.each([
-    { hairHistory: "PREVIOUSLY_COLORED" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
-    { hairHistory: "PREVIOUSLY_LIGHTENED" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
-    { hairHistory: "NATURAL" as const, greyPercentage: 10, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
-    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "HIGH" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
-    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "CLEARLY_DAMAGED" as const, targetLevel: "7", currentShadeCode: "4" },
-    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "5", currentShadeCode: "4" },
-    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "8", currentShadeCode: "4" },
-  ])("blocks ineligible lightening enhancement without execution output: $hairHistory / $currentShadeCode to $targetLevel", (values) => {
+  const ineligibleEnhancementCases: EmployeeInputValues[] = [
+    { hairHistory: "PREVIOUSLY_COLORED", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "PREVIOUSLY_LIGHTENED", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 10, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "5", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "8", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+  ];
+  it.each(ineligibleEnhancementCases)("blocks ineligible lightening enhancement without execution output: $hairHistory / $currentShadeCode to $targetLevel", (values) => {
     const result = deriveEmployeeInput({
-      ...values, targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+      ...values,
     }, 60);
     expect(result.formula).toBeNull();
     expect(result.oxidantGrams).toBeNull();
@@ -2364,7 +2367,8 @@ describe("employee 0/0 lightening enhancement", () => {
     expectWeightConservation(enhanced, 60);
   });
 
-  it.each(["LIGHT_DILUTION", "STRONG_DILUTION"] as const)(
+  const dilutionUses: NonNullable<EmployeeInputValues["zeroZeroUse"]>[] = ["LIGHT_DILUTION", "STRONG_DILUTION"];
+  it.each(dilutionUses)(
     "blocks automatic corrector coexistence with %s while preserving the prior block",
     (zeroZeroUse) => {
       const result = deriveEmployeeInput({
