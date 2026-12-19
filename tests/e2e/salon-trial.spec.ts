@@ -630,6 +630,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   const processing = page.locator(".employee-processing-time");
   await expect(processing).toContainText("45-60 دقيقة");
   await expect(processing).toContainText("افحصي عند 45 دقيقة");
+  await expect(processing).toContainText("المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس.");
   await expect(processing).toContainText("إذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60");
   await expect(page.locator(".employee-condition-warning")).toContainText("إذا صار حرقان شديد اشطفي فوراً.");
 
