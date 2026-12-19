@@ -1866,21 +1866,14 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال");
   });
 
-  it("keeps the Chroma 9/0 current-level rule at 5 Vol and reports actual grey formula components", () => {
+    it("blocks mixed zones when Chroma lengths require unavailable 5 Vol", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, { ...roots, greyPercentage: 50 }, chromaLengths);
-    expect(result.executionReady).toBe(true);
-    if (!result.executionReady) throw new Error("Expected mixed Chroma result.");
-    expect(result.roots.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(30);
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 30]]);
-    expect(result.roots.oxidantVolume).toBe(20);
-    expect(result.roots.oxidantGrams).toBe(30);
-    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["901", 40]]);
-    expect(result.lengths.oxidantVolume).toBe(5);
-    expect(result.lengths.oxidantGrams).toBe(40);
-    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 30 }, { volume: 5, grams: 40 }]);
-  });
-
-  it("uses 10 Vol for Chroma at current level 10 only when the existing rule selects it", () => {
+    expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
+    expect(result.blockedZones).toHaveLength(1); expect(result.blockedZones[0]?.status).toBe("NEEDS_CHROMA_ASSESSMENT");
+    expect(result.totalDyeGrams).toBeNull(); expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull(); expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull(); expect(result.staggerMinutes).toBeNull(); expect(result.applicationInstruction).toBeNull();
+  });it("uses 10 Vol for Chroma at current level 10 only when the existing rule selects it", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, { ...chromaLengths, currentShadeCode: "10" });
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected eligible Chroma.");
