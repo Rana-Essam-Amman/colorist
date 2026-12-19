@@ -35,6 +35,26 @@ function employeeLighteningEnhancementOxidantBreakdown(
   return `تفصيل الأكسجين (${result.oxidantVolume} Vol): للخلطة الأصلية ${originalOxidantGrams} غ (1:1) + لـ0/0 ${zeroZeroOxidantGrams} غ (1:2) = ${result.oxidantGrams} غ.`;
 }
 
+function employeeFacingExplanation(line: string): string {
+  if (/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS/.test(line)) return "";
+  return line
+    .replace(/\\s+من\\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
+    .replace(/:\\s*OFFICIAL_ELGON_CATALOG؛\\s*/g, ": ")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\\s*OFFICIAL_ELGON_CATALOG\\.?/g, "")
+    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
+    .replace(/\\s{2,}/g, " ")
+    .trim();
+}
+
+function employeeFacingResult(result: EmployeeInputResult | null): EmployeeInputResult | null {
+  if (!result) return null;
+  return {
+    ...result,
+    formula: result.formula?.map((part) => ({ ...part, explanation: employeeFacingExplanation(part.explanation) })) ?? null,
+    explanation: result.explanation.map(employeeFacingExplanation).filter((line) => line.length > 0),
+  };
+}
+
 const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE" };
 function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
   result: EmployeeInputResult;
@@ -84,7 +104,7 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
     <h3>خطوة 1: إعادة تصبغ</h3>
     <ul className="employee-formula-list">
       {step.formula.map((part) => <li key={part.code}>
-        <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div>
+        <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
         <strong>{part.grams?.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ</strong>
       </li>)}
     </ul>
@@ -307,7 +327,7 @@ export default function EmployeeInputView() {
     </>}
     {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && <>
       <EmployeeRepigmentationDetails result={result} />
-      <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
+      <EmployeeFormulaResult result={employeeFacingResult(result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result)} />
       {result?.salonNote && <p className="employee-processing-time">{result.salonNote}</p>}
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}{result.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>}
@@ -332,7 +352,7 @@ export default function EmployeeInputView() {
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeRepigmentationDetails result={zonesResult.roots} />
-          <EmployeeFormulaResult result={zonesResult.roots} />
+          <EmployeeFormulaResult result={employeeFacingResult(zonesResult.roots)} />
           {zonesResult.roots.salonNote && <p className="employee-processing-time">{zonesResult.roots.salonNote}</p>}
           {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}{zonesResult.roots.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام{zonesResult.roots.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
@@ -341,7 +361,7 @@ export default function EmployeeInputView() {
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeRepigmentationDetails result={zonesResult.lengths} />
-          <EmployeeFormulaResult result={zonesResult.lengths} />
+          <EmployeeFormulaResult result={employeeFacingResult(zonesResult.lengths)} />
           {zonesResult.lengths.salonNote && <p className="employee-processing-time">{zonesResult.lengths.salonNote}</p>}
           {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}{zonesResult.lengths.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام{zonesResult.lengths.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
