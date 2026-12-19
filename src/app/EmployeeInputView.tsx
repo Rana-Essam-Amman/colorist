@@ -17,6 +17,44 @@ function employeeCheckpointNote(result: EmployeeInputResult, hairCondition: Empl
   return " لأن الشيب عنيد";
 }
 
+function employeeLighteningEnhancementOxidantBreakdown(
+  result: EmployeeInputResult,
+  zeroZeroUse: EmployeeZeroZeroUse,
+): string | null {
+  if (zeroZeroUse !== "LIGHTENING_ENHANCEMENT" || !result.formula ||
+      result.oxidantGrams === null || result.oxidantVolume === null) return null;
+  const zeroZeroGrams = result.formula.find((part) => part.code === "0/0")?.grams;
+  if (zeroZeroGrams === null || zeroZeroGrams === undefined) return null;
+  const originalColourGrams = result.formula
+    .filter((part) => part.code !== "0/0")
+    .reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  const originalOxidantGrams = Number(originalColourGrams.toFixed(1));
+  const zeroZeroOxidantGrams = Number((zeroZeroGrams * 2).toFixed(1));
+  const calculatedTotal = Number((originalOxidantGrams + zeroZeroOxidantGrams).toFixed(1));
+  if (Math.abs(calculatedTotal - result.oxidantGrams) > 0.05) return null;
+  return `تفصيل الأكسجين (${result.oxidantVolume} Vol): للخلطة الأصلية ${originalOxidantGrams} غ (1:1) + لـ0/0 ${zeroZeroOxidantGrams} غ (1:2) = ${result.oxidantGrams} غ.`;
+}
+
+function employeeFacingExplanation(line: string): string {
+  if (/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS/.test(line)) return "";
+  return line
+    .replace(/\s+من\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
+    .replace(/:\s*OFFICIAL_ELGON_CATALOG؛\s*/g, ": ")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\.?/g, "")
+    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function employeeFacingResult(result: EmployeeInputResult | null): EmployeeInputResult | null {
+  if (!result) return null;
+  return {
+    ...result,
+    formula: result.formula?.map((part) => ({ ...part, explanation: employeeFacingExplanation(part.explanation) })) ?? null,
+    explanation: result.explanation.map(employeeFacingExplanation).filter((line) => line.length > 0),
+  };
+}
+
 const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE" };
 function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
   result: EmployeeInputResult;
@@ -28,10 +66,15 @@ function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
   useEffect(() => setFillFinished(false), [result.repigmentationStep]);
   const fillStep = result.repigmentationStep;
   if (!fillStep) {
-    return <ProcessingTimer durationMinutes={result.processingCheckpointMinutes ?? 20}
-      checkAfterMinutes={result.processingCheckpointMinutes ?? 20} checkMessage={region}
-      startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `انحطت صبغة ${region}`} autoResumeAfterCheck
-      {...(onStatusChange ? { onStatusChange } : {})} />;
+    const checkpointMinutes = result.processingCheckpointMinutes ?? result.processingTimeMin ?? 20;
+    const maximumMinutes = result.processingTimeMax ?? checkpointMinutes;
+    return <>
+      <p>نقطة الفحص: {checkpointMinutes} دقيقة · الحد الأقصى: {maximumMinutes} دقيقة.</p>
+      <ProcessingTimer durationMinutes={maximumMinutes}
+        checkAfterMinutes={checkpointMinutes} checkMessage={region}
+        startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `انحطت صبغة ${region}`} autoResumeAfterCheck
+        {...(onStatusChange ? { onStatusChange } : {})} />
+    </>;
   }
   return <div className="employee-repigmentation-timers">
     <section aria-label={`مؤقت إعادة التصبغ - ${region}`}>
@@ -61,7 +104,7 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
     <h3>خطوة 1: إعادة تصبغ</h3>
     <ul className="employee-formula-list">
       {step.formula.map((part) => <li key={part.code}>
-        <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div>
+        <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
         <strong>{part.grams?.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ</strong>
       </li>)}
     </ul>
@@ -283,17 +326,18 @@ export default function EmployeeInputView() {
     </>}
     {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && <>
       <EmployeeRepigmentationDetails result={result} />
-      <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
+      <EmployeeFormulaResult result={employeeFacingResult(result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result)} />
       {result?.salonNote && <p className="employee-processing-time">{result.salonNote}</p>}
       {result?.conditionWarning && <p className="employee-condition-warning">{result.conditionWarning}</p>}
       {result?.formula && result.oxidantVolume !== null && <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol{result.oxidantGrams === null ? "" : `، ${result.oxidantGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غرام`}{result.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>}
+      {serviceType === "DYE" && result && employeeLighteningEnhancementOxidantBreakdown(result, zeroZeroUse) && <p className="employee-oxidant-weight">{employeeLighteningEnhancementOxidantBreakdown(result, zeroZeroUse)}</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && <p className="employee-processing-time">وقت المعالجة: {result.processingTimeMin === result.processingTimeMax ? `${result.processingTimeMin} دقيقة` : `${result.processingTimeMin}-${result.processingTimeMax} دقيقة`} · افحصي عند {result.processingCheckpointMinutes ?? result.processingTimeMin} دقيقة{result.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{result.stubbornGrey && (greyPercentage ?? 0) > 0 ? employeeCheckpointNote(result, hairCondition) : ""}{result.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، ونقطة شطف الحشوة عند 20 دقيقة" : ""}</p>}
       {result?.mixingRatio === "1:2" && result.formula && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
       {result?.formula && result.processingTimeMin !== null && result.processingTimeMax !== null && result.processingCheckpointMinutes !== null && <section className="employee-timer-panel">
         {result.repigmentationStep
           ? <EmployeePlanTimers result={result} region="المنطقة" serviceType={serviceType} onStatusChange={recordTimerStatus} />
-          : <><div><h3>{serviceType === "TONER" ? "مؤقت التونر" : serviceType === "CHROMA" ? "مؤقت الكروما" : "مؤقت الصبغة"}</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من نقطة الفحص المحددة حسب المسامية وحالة الشعر." : "الوقت المعروض يبدأ من 45:00؛ افحصي عند 45 دقيقة، ويمكن التمديد حتى 60 دقيقة وفق تحمل الشعر وفروة الرأس."}</p>}</div>
-            <ProcessingTimer durationMinutes={result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
+          : <><div><h3>{serviceType === "TONER" ? "مؤقت التونر" : serviceType === "CHROMA" ? "مؤقت الكروما" : "مؤقت الصبغة"}</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة · الحد الأقصى: {result.processingTimeMax} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من الحد الأقصى، وبيظهر تنبيه الفحص عند النقطة المحددة حسب المسامية وحالة الشعر." : "المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس."}</p>}</div>
+            <ProcessingTimer durationMinutes={result.processingTimeMax ?? result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
               checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "داي انحط"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
@@ -308,18 +352,20 @@ export default function EmployeeInputView() {
       <div className="employee-zone-results">
         <section className="employee-zone-result-card" aria-label="خلطة الجذور"><h3>خلطة الجذور</h3>
           <EmployeeRepigmentationDetails result={zonesResult.roots} />
-          <EmployeeFormulaResult result={zonesResult.roots} />
+          <EmployeeFormulaResult result={employeeFacingResult(zonesResult.roots)} />
           {zonesResult.roots.salonNote && <p className="employee-processing-time">{zonesResult.roots.salonNote}</p>}
           {zonesResult.roots.conditionWarning && <p className="employee-condition-warning">{zonesResult.roots.conditionWarning}</p>}{zonesResult.roots.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للجذور: {zonesResult.roots.oxidantVolume} Vol، {zonesResult.roots.oxidantGrams} غرام{zonesResult.roots.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
+          {employeeLighteningEnhancementOxidantBreakdown(zonesResult.roots, roots.zeroZeroUse) && <p className="employee-oxidant-weight">{employeeLighteningEnhancementOxidantBreakdown(zonesResult.roots, roots.zeroZeroUse)}</p>}
           <p className="employee-processing-time">وقت معالجة الجذور: {zonesResult.roots.processingTimeMin === zonesResult.roots.processingTimeMax ? `${zonesResult.roots.processingTimeMin} دقيقة` : `${zonesResult.roots.processingTimeMin}-${zonesResult.roots.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.roots.processingCheckpointMinutes} دقيقة{zonesResult.roots.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.roots.stubbornGrey && (roots.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.roots, roots.hairCondition) : ""}{zonesResult.roots.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
         <section className="employee-zone-result-card" aria-label="خلطة الأطوال"><h3>خلطة الأطوال</h3>
           <EmployeeRepigmentationDetails result={zonesResult.lengths} />
-          <EmployeeFormulaResult result={zonesResult.lengths} />
+          <EmployeeFormulaResult result={employeeFacingResult(zonesResult.lengths)} />
           {zonesResult.lengths.salonNote && <p className="employee-processing-time">{zonesResult.lengths.salonNote}</p>}
           {zonesResult.lengths.conditionWarning && <p className="employee-condition-warning">{zonesResult.lengths.conditionWarning}</p>}{zonesResult.lengths.mixingRatio === "1:2" && <p className="employee-condition-warning">إذا صار حرقان شديد اشطفي فوراً.</p>}
           <p className="employee-oxidant-weight">الأكسجين للأطوال: {zonesResult.lengths.oxidantVolume} Vol، {zonesResult.lengths.oxidantGrams} غرام{zonesResult.lengths.mixingRatio === "1:2" ? " (نسبة 1:2)" : ""}</p>
+          {employeeLighteningEnhancementOxidantBreakdown(zonesResult.lengths, lengths.zeroZeroUse) && <p className="employee-oxidant-weight">{employeeLighteningEnhancementOxidantBreakdown(zonesResult.lengths, lengths.zeroZeroUse)}</p>}
           <p className="employee-processing-time">وقت معالجة الأطوال: {(serviceType === "TONER" || serviceType === "CHROMA" || lengthsServiceType === "TONER" || lengthsServiceType === "CHROMA") && zonesResult.lengths.processingTimeMin === zonesResult.lengths.processingTimeMax ? `${zonesResult.lengths.processingTimeMin} دقيقة` : `${zonesResult.lengths.processingTimeMin}-${zonesResult.lengths.processingTimeMax} دقيقة`} · افحصي عند {zonesResult.lengths.processingCheckpointMinutes} دقيقة{zonesResult.lengths.mixingRatio === "1:2" && serviceType === "DYE" ? "، وإذا التفتيح ما وصل والشعر وفروة الراس متحملين كمّلي ل60" : ""}{zonesResult.lengths.stubbornGrey && (lengths.greyPercentage ?? 0) > 0 ? employeeCheckpointNote(zonesResult.lengths, lengths.hairCondition) : ""}{zonesResult.lengths.repigmentationStep ? " · المدة الإجمالية للخطة 40 دقيقة، وشطف الحشوة عند 20 دقيقة" : ""}</p>
         </section>
       </div>

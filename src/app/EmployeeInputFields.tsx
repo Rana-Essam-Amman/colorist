@@ -48,6 +48,11 @@ export default function EmployeeInputFields({
   onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
 }) {
   const reflectionOptions = targetReflectionOptionsForLevel(targetLevel);
+  const totalWeightLabel = serviceType === "TONER"
+    ? "وزن التونر الكلي قبل الأكسجين بالغرام"
+    : serviceType === "CHROMA"
+      ? "وزن الكروما الكلي قبل الأكسجين بالغرام"
+      : "وزن اللون الكلي قبل الأكسجين بالغرام";
   function correctorReinforcementField() {
     if (serviceType !== "DYE") return null;
     const mixedDye = mode === "ROOTS_LENGTHS" && serviceType === "DYE" && lengthsServiceType !== "DYE";
@@ -221,6 +226,12 @@ export default function EmployeeInputFields({
   }
   function regionFields(title: "الجذور" | "الأطوال", values: EmployeeRegionFormValues, update: (next: EmployeeRegionFormValues) => void, zoneServiceType: "DYE" | "TONER" | "CHROMA") {
     const id = title === "الجذور" ? "roots" : "lengths";
+    const regionName = title === "الجذور" ? "للجذور" : "للأطوال";
+    const regionWeightLabel = zoneServiceType === "TONER"
+      ? `وزن التونر ${regionName} (غ)`
+      : zoneServiceType === "CHROMA"
+        ? `وزن الكروما ${regionName} (غ)`
+        : `وزن صبغة ${title} (غ)`;
     return <fieldset className="employee-input-region-card" aria-label={`مدخلات ${title}`}>
       <legend>تشخيص {title}</legend>
       <label className="employee-input-field">تاريخ الشعر - {title}
@@ -286,8 +297,8 @@ export default function EmployeeInputFields({
         <input type="checkbox" aria-label={`شعر طويل وبدنا نخفف التونر 1:2؟ - ${title}`} checked={values.longHairDilution}
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
       </label>}
-      <label className="employee-input-field employee-weight-field">وزن صبغة {title} (غ)
-        <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
+      <label className="employee-input-field employee-weight-field">{regionWeightLabel}
+        <input aria-label={regionWeightLabel} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
       </label>
     </fieldset>;
@@ -369,8 +380,8 @@ export default function EmployeeInputFields({
           <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""}
             onClick={() => onPorosity(option.value)}>{option.label}</button>)}
       </div></fieldset>
-      <label className="employee-input-field employee-weight-field">الوزن الكلي الذي تحدده الموظفة (غ)
-        <input type="number" min="0.01" step="any" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
+      <label className="employee-input-field employee-weight-field">{totalWeightLabel}
+        <input aria-label={totalWeightLabel} type="number" min="0.01" step="any" inputMode="decimal" value={weight} onChange={(event) => onWeight(event.target.value)} placeholder="مثال: 60" />
       </label>
     </>) : <>
       {serviceType === "DYE" && <label className="employee-input-field">خدمة الأطوال
