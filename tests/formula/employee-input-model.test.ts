@@ -2506,10 +2506,12 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
 describe("employee clear gloss service", () => {
   const base: EmployeeInputValues = { serviceType: "CLEAR_GLOSS", hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "", targetReflection: "", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const message = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
+  const previouslyLightened: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10" };
+  const previouslyColored: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/38", greyPercentage: 50 };
   it.each([
     { name: "natural hair", values: base, weight: 60 },
-    { name: "previously lightened hair", values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED" as const, currentShadeCode: "10" }, weight: 45 },
-    { name: "previously colored hair with grey", values: { ...base, hairHistory: "PREVIOUSLY_COLORED" as const, currentShadeCode: "7/38", greyPercentage: 50 }, weight: 60 },
+    { name: "previously lightened hair", values: previouslyLightened, weight: 45 },
+    { name: "previously colored hair with grey", values: previouslyColored, weight: 60 },
   ])("blocks $name without execution fields", ({ values, weight }) => {
     const result = deriveEmployeeInput(values, weight);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.blockingReason).toBe("UNAVAILABLE_OXIDANT_VOLUME"); expect(result.explanation).toEqual([message]);
@@ -2522,16 +2524,17 @@ describe("employee clear gloss service", () => {
 describe("employee fantasy pastel 0/0 service", () => {
   const base: EmployeeInputValues = { serviceType: "FANTASY_PASTEL", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10", targetLevel: "LIGHT", targetReflection: "6/5", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const message = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
+  const fiftyFifty: EmployeeInputValues = { ...base, currentShadeCode: "9", targetLevel: "CLEAR", targetReflection: "7/44", porosity: "LOW", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" };
   it("exposes exactly the approved 20 fantasy pastel catalog codes", () => {
     expect(fantasyPastelShadeOptions).toHaveLength(20);
     expect(fantasyPastelShadeOptions.some((option) => ["8/17", "9/17", "10/17"].includes(option.value))).toBe(false);
   });
   it.each([
     { name: "25/75 pastel", values: base, weight: 60 },
-    { name: "50/50 pastel", values: { ...base, currentShadeCode: "9", targetLevel: "CLEAR", targetReflection: "7/44", porosity: "LOW" as const, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" as const }, weight: 50 },
+    { name: "50/50 pastel", values: fiftyFifty, weight: 50 },
   ])("blocks $name without execution fields", ({ values, weight }) => {
     const result = deriveEmployeeInput(values, weight);
-    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.explanation).toEqual([message]);
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION"); expect(result.blockingReason).toBe("UNAVAILABLE_OXIDANT_VOLUME"); expect(result.explanation).toEqual([message]);
     expect(result.formula).toBeNull(); expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull();
     expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
     expect(result.processingTimeMax).toBeNull(); expect(result.processingCheckpointMinutes).toBeNull();
