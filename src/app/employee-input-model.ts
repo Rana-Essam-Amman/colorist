@@ -310,10 +310,7 @@ function deriveChromaResult(
       "قواعد الأهلية واختيار Vol ونقاط الفحص: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.",
     ],
     approvedForFormulaExecution: false,
-    salonNote: [
-      currentLevel === 9 ? "على مستوى 9 الكروما ممكن تبين أقوى، افحصي بكير." : "",
-      "الكروما لحالها، ما بتنخلط مع درجة ثانية.",
-    ].filter(Boolean).join(" "),
+    salonNote: "الكروما لحالها، ما بتنخلط مع درجة ثانية.",
     ...(conditionWarning ? { conditionWarning } : {}),
   };
 }
