@@ -38,7 +38,7 @@ export interface EmployeeInputResult {
   formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
   mixingRatio: "1:1" | "1:2" | null;
   oxidantGrams: number | null;
-  oxidantVolume: 5 | 10 | 20 | 30 | 40 | null;
+  oxidantVolume: 10 | 20 | 30 | 40 | null;
   processingTimeMin: number | null;
   processingTimeMax: number | null;
   processingCheckpointMinutes: number | null;
