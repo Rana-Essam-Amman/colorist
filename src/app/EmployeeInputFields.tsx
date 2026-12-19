@@ -298,7 +298,7 @@ export default function EmployeeInputFields({
           onChange={(event) => update({ ...values, longHairDilution: event.target.checked })} />
       </label>}
       <label className="employee-input-field employee-weight-field">{regionWeightLabel}
-        <input aria-label={`وزن صبغة ${title} (غ)`} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
+        <input aria-label={regionWeightLabel} type="number" min="0.01" step="any" inputMode="decimal" value={values.weight}
           onChange={(event) => update({ ...values, weight: event.target.value })} placeholder="مثال: 30" />
       </label>
     </fieldset>;
