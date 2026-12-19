@@ -1025,8 +1025,8 @@ test("Salon Trial: 0/0 is independent by zone and hidden on mixed toner lengths"
   const lengthsZeroZero = page.getByLabel("استعمال 0/0 - الأطوال");
   await expect(rootsZeroZero).toBeVisible();
   await expect(lengthsZeroZero).toBeVisible();
-  await expect(rootsZeroZero.locator("option")).toContainText("تقوية تفتيح");
-  await expect(lengthsZeroZero.locator("option")).toContainText("تقوية تفتيح");
+  await expect(rootsZeroZero.locator('option[value="LIGHTENING_ENHANCEMENT"]')).toHaveText("تقوية تفتيح");
+  await expect(lengthsZeroZero.locator('option[value="LIGHTENING_ENHANCEMENT"]')).toHaveText("تقوية تفتيح");
   await rootsZeroZero.selectOption("LIGHTENING_ENHANCEMENT");
   await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await expect(lengthsZeroZero).toHaveValue("NONE");
