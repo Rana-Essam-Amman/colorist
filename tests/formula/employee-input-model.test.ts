@@ -2777,3 +2777,68 @@ describe("tone-on-tone 0/0 strands service", () => {
     expect(result.explanation).toEqual(["اختاري درجة خصل موجودة بنفس المستوى أو أغمق بدرجة وحدة."]);
   });
 });
+
+describe("guarded 0/0 colour removal service", () => {
+  const base: EmployeeInputValues = {
+    serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+    currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17",
+    greyPercentage: 20, porosity: "NORMAL", hairCondition: "HEALTHY",
+    zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true,
+  };
+  it("derives light removal for level six with 20% grey at 40g 0/0", () => {
+    const result = deriveEmployeeInput(base, 40);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["0/0", 40]]);
+    expect(result.oxidantGrams).toBe(80); expect(result.oxidantVolume).toBe(20);
+    expect(result.mixingRatio).toBe("1:2"); expect(result.processingCheckpointMinutes).toBe(15);
+    expect(result.processingTimeMax).toBe(25);
+    expect(result.salonNote).toBe("بيخفف اللون الصناعي تدريجياً؛ مش سحب لون ومش مضمون يوصل لدرجة معينة.");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("derives stronger removal for level five with 35g 0/0", () => {
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "5/5", greyPercentage: 0, porosity: "LOW", zeroZeroRemovalStrength: "STRONG" }, 35);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["0/0", 35]]);
+    expect(result.oxidantGrams).toBe(70); expect(result.oxidantVolume).toBe(30);
+    expect(result.mixingRatio).toBe("1:2"); expect(result.processingCheckpointMinutes).toBe(10);
+    expect(result.processingTimeMax).toBe(20); expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("allows slightly dry hair only for light removal", () => {
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/38", greyPercentage: 40, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 30);
+    expect(result.formula?.[0]?.grams).toBe(30); expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantVolume).toBe(20); expect(result.processingCheckpointMinutes).toBe(15);
+    expect(result.processingTimeMax).toBe(25);
+  });
+  it("ignores every stale hidden dye control and target field", () => {
+    const clean = deriveEmployeeInput(base, 40);
+    const stale = deriveEmployeeInput({ ...base, targetLevel: "1", targetReflection: "1/1", correctorReinforcement: "STRONG",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true }, 40);
+    expect(stale).toEqual(clean);
+  });
+  function expectRounding(strength: "LIGHT" | "STRONG") {
+    const result = deriveEmployeeInput({ ...base, zeroZeroRemovalStrength: strength }, 33.3);
+    expect(result.formula?.[0]?.grams).toBe(33.3); expect(result.oxidantGrams).toBe(66.6);
+    expect(result.mixingRatio).toBe("1:2");
+    expect(result.oxidantVolume).toBe(strength === "LIGHT" ? 20 : 30);
+    expect(result.processingCheckpointMinutes).toBe(strength === "LIGHT" ? 15 : 10);
+    expect(result.processingTimeMax).toBe(strength === "LIGHT" ? 25 : 20);
+  }
+  it("rounds 33.3g light removal oxygen to 66.6g", () => expectRounding("LIGHT"));
+  it("rounds 33.3g strong removal oxygen to 66.6g", () => expectRounding("STRONG"));
+  const blockedCases: Array<{ name: string; values: Partial<EmployeeInputValues>; message: string }> = [
+    { name: "natural hair", values: { hairHistory: "NATURAL" }, message: "الشعر طبيعي؛ ما في لون صناعي نشيله بـ0/0." },
+    { name: "previously lightened hair", values: { hairHistory: "PREVIOUSLY_LIGHTENED" }, message: "الشعر مفتّح مسبقاً؛ إزالة لون 0/0 ممكن تجهده وبدها تقييم قبل أي خلطة." },
+    { name: "current level eight", values: { currentShadeCode: "8" }, message: "اللون الحالي فاتح؛ إزالة 0/0 ممكن تجهد الشعر وما تعطي فرق واضح." },
+    { name: "unaccepted strand test", values: { strandTestAccepted: false }, message: "اعملي خصلة اختبار أولاً؛ نتيجة إزالة اللون بتختلف حسب تراكم الصبغة." },
+    { name: "strong removal on slightly dry hair", values: { zeroZeroRemovalStrength: "STRONG", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, message: "الإزالة الأقوى مع شعر جاف أو متضرر شوي مخاطرة؛ اختاري إزالة خفيفة أو قيّمي الحالة." },
+    { name: "high porosity", values: { porosity: "HIGH" }, message: "المسامية عالية؛ إزالة لون 0/0 بدها تقييم قبل التطبيق." },
+    { name: "unknown porosity", values: { porosity: "UNKNOWN" }, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل إزالة اللون." },
+    { name: "clearly damaged", values: { hairCondition: "CLEARLY_DAMAGED" }, message: "الشعر متضرر بوضوح؛ ما بنعمل إزالة لون 0/0 قبل تقييم حالته." },
+    { name: "elastic or breaking", values: { hairCondition: "ELASTIC_OR_BREAKING" }, message: "الشعر مطاطي أو بيقطع؛ ممنوع إزالة لون 0/0 ويلزم تقييم وعلاج قبل أي خلطة." },
+  ];
+  for (const scenario of blockedCases) it(`blocks ${scenario.name} with exact message and no execution data`, () => {
+    const result = deriveEmployeeInput({ ...base, ...scenario.values }, 40);
+    expect(result.explanation).toEqual([scenario.message]); expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull(); expect(result.approvedForFormulaExecution).toBe(false);
+  });
+});

@@ -23,13 +23,16 @@ import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type Em
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL" | "TONE_ON_TONE_STRANDS";
+export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL" | "TONE_ON_TONE_STRANDS" | "ZERO_ZERO_COLOUR_REMOVAL";
+export type EmployeeZeroZeroRemovalStrength = "LIGHT" | "STRONG";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
@@ -805,6 +808,46 @@ function deriveToneOnToneStrandsResult(values: EmployeeInputValues, totalWeight:
   };
 }
 
+function deriveZeroZeroColourRemovalResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const blocked = (message: string): EmployeeInputResult => ({
+    status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false,
+  });
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const condition = values.hairCondition ?? "HEALTHY";
+  const strength = values.zeroZeroRemovalStrength;
+  if (values.hairHistory === "NATURAL") return blocked("الشعر طبيعي؛ ما في لون صناعي نشيله بـ0/0.");
+  if (values.hairHistory === "PREVIOUSLY_LIGHTENED") return blocked("الشعر مفتّح مسبقاً؛ إزالة لون 0/0 ممكن تجهده وبدها تقييم قبل أي خلطة.");
+  if (values.hairHistory !== "PREVIOUSLY_COLORED") return blocked("حددي تاريخ الشعر المصبوغ تجميلياً قبل إزالة اللون.");
+  if (currentLevel === null || !catalogHasShade(values.currentShadeCode)) return blocked("اختاري المستوى الحالي من الكتالوج قبل إزالة اللون.");
+  if (currentLevel > 7) return blocked("اللون الحالي فاتح؛ إزالة 0/0 ممكن تجهد الشعر وما تعطي فرق واضح.");
+  if (values.strandTestAccepted !== true) return blocked("اعملي خصلة اختبار أولاً؛ نتيجة إزالة اللون بتختلف حسب تراكم الصبغة.");
+  if (strength !== "LIGHT" && strength !== "STRONG") return blocked("اختاري قوة الإزالة قبل عرض النتيجة.");
+  if (strength === "STRONG" && condition === "DRY_OR_SLIGHTLY_DAMAGED") return blocked("الإزالة الأقوى مع شعر جاف أو متضرر شوي مخاطرة؛ اختاري إزالة خفيفة أو قيّمي الحالة.");
+  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ إزالة لون 0/0 بدها تقييم قبل التطبيق.");
+  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل إزالة اللون.");
+  if (condition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل إزالة لون 0/0 قبل تقييم حالته.");
+  if (condition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع إزالة لون 0/0 ويلزم تقييم وعلاج قبل أي خلطة.");
+  if (values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("حددي مسامية الشعر قبل إزالة اللون.");
+  if (condition !== "HEALTHY" && !(strength === "LIGHT" && condition === "DRY_OR_SLIGHTLY_DAMAGED")) return blocked("حالة الشعر تحتاج تقييماً قبل إزالة اللون.");
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً لـ0/0 قبل عرض إزالة اللون.");
+  const zeroGrams = Number((Math.round(totalWeight * 10) / 10).toFixed(1));
+  if (zeroGrams <= 0) return blocked("وزن 0/0 بعد التقريب يجب أن يكون أكبر من صفر.");
+  const oxidantVolume = strength === "LIGHT" ? 20 : 30;
+  const checkpoint = strength === "LIGHT" ? 15 : 10;
+  const maximum = strength === "LIGHT" ? 25 : 20;
+  const oxidantGrams = Number((zeroGrams * 2).toFixed(1));
+  const note = "بيخفف اللون الصناعي تدريجياً؛ مش سحب لون ومش مضمون يوصل لدرجة معينة.";
+  return {
+    status: "DIRECT_MATCH",
+    formula: [{ code: "0/0", fraction: { numerator: 1, denominator: 1 }, grams: zeroGrams, explanation: "0/0 لتخفيف اللون الصناعي تدريجياً." }],
+    mixingRatio: "1:2", oxidantGrams, oxidantVolume,
+    processingTimeMin: checkpoint, processingTimeMax: maximum, processingCheckpointMinutes: checkpoint,
+    explanation: [note], approvedForFormulaExecution: false, salonNote: note,
+  };
+}
+
 function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -1079,6 +1122,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
+  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
 }
 
@@ -1114,6 +1158,7 @@ function deriveEmployeeZone(
   if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
   if (values.serviceType === "FANTASY_PASTEL") return blockedZoneResult("فانتازيا باستيل 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return blockedZoneResult("خصل tone-on-tone 0/0 متاحة كخدمة كاملة مستقلة فقط.");
+  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return blockedZoneResult("إزالة لون 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);

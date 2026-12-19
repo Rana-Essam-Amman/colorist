@@ -92,6 +92,8 @@ export default function EmployeeInputView() {
   const [longHairDilution, setLongHairDilution] = useState(false);
   const [correctorReinforcement, setCorrectorReinforcement] = useState<EmployeeCorrectorReinforcement>("NONE");
   const [zeroZeroUse, setZeroZeroUse] = useState<EmployeeZeroZeroUse>("NONE");
+  const [zeroZeroRemovalStrength, setZeroZeroRemovalStrength] = useState<"LIGHT" | "STRONG">("LIGHT");
+  const [strandTestAccepted, setStrandTestAccepted] = useState(false);
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -99,7 +101,7 @@ export default function EmployeeInputView() {
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
-    if (serviceType !== "CHROMA" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
+    if (serviceType !== "CHROMA" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
       setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
     }
   }, [targetLevel, serviceType]);
@@ -108,7 +110,7 @@ export default function EmployeeInputView() {
     setAuditEntries((current) => [...current, { at: new Date().toISOString(), event, detail }]);
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
-    if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS") next = "SINGLE";
+    if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") next = "SINGLE";
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
       setRoots(initial); setLengths(emptyRegion);
@@ -117,7 +119,7 @@ export default function EmployeeInputView() {
   }
   function changeServiceType(next: EmployeeServiceType) {
     setServiceType(next);
-    if (next === "CLEAR_GLOSS" || next === "FANTASY_PASTEL" || next === "TONE_ON_TONE_STRANDS") setMode("SINGLE");
+    if (next === "CLEAR_GLOSS" || next === "FANTASY_PASTEL" || next === "TONE_ON_TONE_STRANDS" || next === "ZERO_ZERO_COLOUR_REMOVAL") setMode("SINGLE");
     if (next === "TONER") setTargetLevel("10");
     else if (next === "CHROMA") setTargetLevel("CHROMA");
     else setTargetLevel("");
@@ -139,7 +141,8 @@ export default function EmployeeInputView() {
     const clearGloss = serviceType === "CLEAR_GLOSS";
     const fantasyPastel = serviceType === "FANTASY_PASTEL";
     const toneOnTone = serviceType === "TONE_ON_TONE_STRANDS";
-    const standaloneService = clearGloss || fantasyPastel || toneOnTone;
+    const zeroZeroRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL";
+    const standaloneService = clearGloss || fantasyPastel || toneOnTone || zeroZeroRemoval;
     if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
         ((fantasyPastel || toneOnTone) && (!targetLevel || !targetReflection)) || greyPercentage === null ||
         (!standaloneService && porosity === "UNKNOWN")) {
@@ -154,7 +157,9 @@ export default function EmployeeInputView() {
       return;
     }
     const parsedWeight = weight.trim() === "" ? null : Number(weight);
-    const inputSummary = toneOnTone
+    const inputSummary = zeroZeroRemoval
+      ? [`الخدمة: إزالة لون 0/0`, `تاريخ الشعر: ${hairHistory}`, `المستوى الحالي: ${currentShade}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`, `القوة: ${zeroZeroRemovalStrength}`, `خصلة الاختبار مقبولة: ${strandTestAccepted}`, `وزن 0/0 قبل الأكسجين: ${weight}`].join(" · ")
+      : toneOnTone
       ? [`الخدمة: خصل tone-on-tone 0/0`, `تاريخ الشعر: ${hairHistory}`, `المستوى الحالي: ${currentShade}`, `درجة الخصل: ${targetReflection}`, `قوة الخصل: ${targetLevel}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`, `وزن اللون الكلي قبل الأكسجين: ${weight}`].join(" · ")
       : fantasyPastel
       ? [`الخدمة: فانتازيا باستيل 0/0`, `تاريخ الشعر: ${hairHistory}`, `المستوى الحالي: ${currentShade}`, `درجة الفانتازيا: ${targetReflection}`, `قوة الباستيل: ${targetLevel}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `المسامية: ${porosity}`, `وزن اللون الكلي قبل الأكسجين: ${weight}`].join(" · ")
@@ -165,7 +170,7 @@ export default function EmployeeInputView() {
         `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
         `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
       ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
@@ -202,7 +207,7 @@ export default function EmployeeInputView() {
   }
 
   return <section className="employee-input-view" dir="rtl">
-    <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
+    <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
     <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
@@ -211,6 +216,8 @@ export default function EmployeeInputView() {
       hairCondition={hairCondition} onHairCondition={(v) => clearSingleResult(setHairCondition, v)}
       longHairDilution={longHairDilution} onLongHairDilution={(v) => clearSingleResult(setLongHairDilution, v)}
       zeroZeroUse={zeroZeroUse} onZeroZeroUse={(v) => clearSingleResult(setZeroZeroUse, v)}
+      zeroZeroRemovalStrength={zeroZeroRemovalStrength} onZeroZeroRemovalStrength={(v) => clearSingleResult(setZeroZeroRemovalStrength, v)}
+      strandTestAccepted={strandTestAccepted} onStrandTestAccepted={(v) => clearSingleResult(setStrandTestAccepted, v)}
       correctorReinforcement={correctorReinforcement} onCorrectorReinforcement={(v) => clearSingleResult(setCorrectorReinforcement, v)}
       lengthsServiceType={lengthsServiceType} onLengthsServiceType={changeLengthsServiceType}
       lengthsTargetLevel={lengthsTargetLevel} lengthsTargetReflection={lengthsTargetReflection}
@@ -248,6 +255,20 @@ export default function EmployeeInputView() {
         <section className="employee-timer-panel" aria-label="مؤقت خصل tone-on-tone"><ProcessingTimer durationMinutes={30} checkAfterMinutes={20} checkMessage="خصل tone-on-tone 0/0" startLabel="انحطت خصل tone-on-tone 0/0" autoResumeAfterCheck /></section>
       </section> : <section className="employee-result employee-tone-on-tone-blocked" aria-label="نتيجة خصل tone-on-tone 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     </>}
+    {mode === "SINGLE" && serviceType === "ZERO_ZERO_COLOUR_REMOVAL" && result && <>
+      {result.formula ? <section className="employee-result employee-zero-zero-removal-result" aria-label="نتيجة إزالة لون 0/0">
+        <h3>إزالة لون 0/0</h3>
+        <ul className="employee-formula-list"><li><div><b dir="ltr">0/0</b><span>إزالة اللون الصناعي تدريجياً</span></div><strong>{result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غ</strong></li></ul>
+        <p>مجموع 0/0: {result.formula[0]?.grams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
+        <p className="employee-oxidant-weight">الأكسجين: {result.oxidantVolume} Vol، {result.oxidantGrams?.toLocaleString("en-US", { maximumFractionDigits: 1 })} غرام.</p>
+        <p>نسبة الخلط: 1:2 (0/0 إلى الأكسجين).</p>
+        <p className="employee-processing-time">نقطة الفحص: {result.processingCheckpointMinutes} دقيقة · الحد الأقصى: {result.processingTimeMax} دقيقة.</p>
+        <p>{result.salonNote}</p>
+        <section className="employee-timer-panel" aria-label="مؤقت إزالة لون 0/0"><ProcessingTimer durationMinutes={result.processingTimeMax ?? 20}
+          checkAfterMinutes={result.processingCheckpointMinutes ?? 10} checkMessage="إزالة لون 0/0"
+          startLabel="انحطت إزالة لون 0/0" autoResumeAfterCheck /></section>
+      </section> : <section className="employee-result employee-zero-zero-removal-blocked" aria-label="نتيجة إزالة لون 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
+    </>}
     {mode === "SINGLE" && serviceType === "CLEAR_GLOSS" && result && <>
       {result.formula ? <section className="employee-result employee-clear-gloss-result" aria-label="نتيجة الغلوس الشفاف 0/0">
         <h3>غلوس شفاف 0/0</h3>
@@ -260,7 +281,7 @@ export default function EmployeeInputView() {
           checkMessage="غلوس شفاف 0/0" startLabel="انحط الغلوس الشفاف 0/0" autoResumeAfterCheck /></section>
       </section> : <section className="employee-result employee-clear-gloss-blocked" aria-label="نتيجة الغلوس الشفاف 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     </>}
-    {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && <>
+    {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && <>
       <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.salonNote && <p className="employee-processing-time">{result.salonNote}</p>}
@@ -312,11 +333,11 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" ? "DYE" : serviceType}
+          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "DYE" : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" ? "DYE" : serviceType === "DYE" ? lengthsServiceType : serviceType}
+          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "DYE" : serviceType === "DYE" ? lengthsServiceType : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>
