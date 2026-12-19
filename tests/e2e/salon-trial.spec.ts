@@ -1019,3 +1019,60 @@ test("Salon Trial: 0/0 is independent by zone and hidden on mixed toner lengths"
   await expect(page.getByLabel("استعمال 0/0 - الجذور")).toBeVisible();
   await expect(page.getByLabel("استعمال 0/0 - الأطوال")).toHaveCount(0);
 });
+
+
+test("Salon Trial: lightening enhancement blocking matrix shows the reason and no execution output in the UI", async ({ page }) => {
+  const cases = [
+    { name: "previous cosmetic colour", message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.", history: "PREVIOUSLY_COLORED" },
+    { name: "previous lightening", message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.", history: "PREVIOUSLY_LIGHTENED" },
+    { name: "10 percent grey", message: "تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0.", grey: 10 },
+    { name: "one-level lift", message: "تقوية التفتيح لا تُستخدم لرفع مستوى واحد؛ يلزم فرق مستويين على الأقل.", current: "6" },
+    { name: "four-level lift", message: "الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات.", target: "8" },
+    { name: "clearly damaged hair", message: "الشعر متضرر بوضوح؛ تقوية التفتيح غير مناسبة ويلزم تقييم حالة الشعر أولاً.", condition: "CLEARLY_DAMAGED" },
+    { name: "elastic or breaking hair", message: "الشعر مطاطي أو بيقطع؛ ممنوع تقوية التفتيح ويلزم تقييم وعلاج قبل أي خلطة.", condition: "ELASTIC_OR_BREAKING" },
+    { name: "high porosity", message: "المسامية العالية لا تناسب تقوية التفتيح؛ يلزم تقييم الشعر قبل تحديد الخلطة.", porosity: "عالية" },
+    { name: "manual reflection reinforcement", message: "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة.", manual: true },
+    { name: "stubborn-grey control enabled", message: "أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها.", stubborn: true },
+    { name: "repigmentation pathway", message: "مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.", repigmentation: true },
+  ];
+
+  for (const scenario of cases) {
+    await page.goto("/tests/e2e/workflow-harness.html");
+    await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+    await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+    await page.getByLabel("لون الشعر الحالي").selectOption("4");
+    await page.getByLabel("المستوى الكسري").selectOption("7");
+    await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+    const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+    await grey.press("ArrowUp");
+    await grey.press("Home");
+    await page.getByRole("button", { name: "عادية" }).click();
+    await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT");
+
+    if (scenario.history) await page.getByLabel("تاريخ الشعر").selectOption(scenario.history);
+    if (scenario.current) await page.getByLabel("لون الشعر الحالي").selectOption(scenario.current);
+    if (scenario.target) await page.getByLabel("المستوى الكسري").selectOption(scenario.target);
+    if (scenario.condition) await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
+    if (scenario.porosity) await page.getByRole("button", { name: scenario.porosity }).click();
+    if (scenario.manual) await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
+    if (scenario.stubborn) await page.getByLabel("الشيب عنيد؟").check();
+    if (scenario.grey) {
+      await grey.press("Home");
+      for (let index = 0; index < scenario.grey; index += 1) await grey.press("ArrowUp");
+    }
+    if (scenario.repigmentation) {
+      await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
+      await page.getByLabel("لون الشعر الحالي").selectOption("9");
+      await page.getByLabel("المستوى الكسري").selectOption("6");
+    }
+
+    await page.getByLabel("الوزن الكلي الذي تحدده الموظفة (غ)").fill("60");
+    await page.getByRole("button", { name: "عرض النتيجة" }).click();
+    const result = page.locator(".employee-result");
+    await expect(result, scenario.name).toContainText("يلزم تقييم قبل استعمال 0/0");
+    await expect(result, scenario.name).toContainText(scenario.message);
+    await expect(result.locator(".employee-formula-list"), scenario.name).toHaveCount(0);
+    await expect(result.locator(".employee-oxidant-weight"), scenario.name).toHaveCount(0);
+    await expect(result.locator(".employee-processing-time"), scenario.name).toHaveCount(0);
+  }
+});
