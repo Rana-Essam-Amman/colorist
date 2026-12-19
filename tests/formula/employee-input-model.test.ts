@@ -2404,7 +2404,7 @@ describe("employee 0/0 lightening enhancement", () => {
 
   it("blocks resistant-grey assistance when its target shade requires an automatic corrector", () => {
     const result = deriveEmployeeInput({
-      hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7",
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
       targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
@@ -2542,7 +2542,7 @@ describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
     const result = deriveEmployeeInputZones(
       { targetLevel: "7", targetReflection: "NATURAL" },
       {
-        hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50,
+        hairHistory: "NATURAL", currentShadeCode: "4", greyPercentage: 50,
         porosity: "NORMAL", weight: 60, stubbornGrey: true, hairCondition: "HEALTHY",
         zeroZeroUse: "RESISTANT_GREY",
       },

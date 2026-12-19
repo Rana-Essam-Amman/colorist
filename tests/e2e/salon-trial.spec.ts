@@ -979,7 +979,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
-  await page.getByLabel("لون الشعر الحالي").selectOption("6");
+  await page.getByLabel("لون الشعر الحالي").selectOption("4");
   await page.getByLabel("المستوى الكسري").selectOption("7");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
