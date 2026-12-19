@@ -2380,7 +2380,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(scaledParts.map((part) => [part.code, part.grams])).toEqual(
       originalParts.map((part, index) => [part.code, expected[index]]),
     );
-    expect(scaledParts.reduce((sum, part) => sum + part.grams, 0)).toBe(50);
+    expect(scaledParts.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
   }
 
