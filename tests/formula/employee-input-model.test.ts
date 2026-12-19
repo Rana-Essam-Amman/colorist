@@ -2269,3 +2269,74 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.formula?.some((part) => part.code === "0/0")).toBe(false);
   });
 });
+
+
+describe("employee 0/0 lightening enhancement", () => {
+  it.each([
+    { currentShadeCode: "4", targetReflection: "NATURAL", expectedCorrector: "BLUE" },
+    { currentShadeCode: "5", targetReflection: "/38", expectedCorrector: "BLUE" },
+  ])("keeps the automatic corrector in the original formula for $currentShadeCode to level 7", ({ currentShadeCode, targetReflection, expectedCorrector }) => {
+    const base: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode, targetLevel: "7",
+      targetReflection, greyPercentage: 0, porosity: "NORMAL",
+      hairCondition: "HEALTHY",
+    };
+    const original = deriveEmployeeInput(base, 60);
+    const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
+    expect(original.formula?.map((part) => part.code)).toContain(expectedCorrector);
+    expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(enhanced.status).toBe("DIRECT_MATCH");
+    expect(enhanced.formula?.map((part) => part.code)).toContain(expectedCorrector);
+    expect(enhanced.formula?.map((part) => part.code).filter((code) => code === expectedCorrector)).toHaveLength(1);
+    expect(enhanced.formula?.find((part) => part.code === "0/0")?.grams).toBe(10);
+    const scaledOriginal = enhanced.formula?.filter((part) => part.code !== "0/0") ?? [];
+    expect(scaledOriginal.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
+    expect(enhanced.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    for (const part of original.formula ?? []) {
+      const scaled = scaledOriginal.find((candidate) => candidate.code === part.code);
+      expect(scaled?.grams).toBeCloseTo((part.grams ?? 0) * 5 / 6, 1);
+    }
+    const originalCorrector = original.formula?.find((part) => part.code === expectedCorrector);
+    const scaledCorrector = scaledOriginal.find((part) => part.code === expectedCorrector);
+    expect(scaledCorrector?.grams).toBeCloseTo((originalCorrector?.grams ?? 0) * 5 / 6, 1);
+    expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantVolume).toBe(original.oxidantVolume);
+    expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes])
+      .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
+    expect(enhanced.approvedForFormulaExecution).toBe(false);
+    expectWeightConservation(enhanced, 60);
+  });
+
+  it.each([
+    { hairHistory: "PREVIOUSLY_COLORED" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
+    { hairHistory: "PREVIOUSLY_LIGHTENED" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
+    { hairHistory: "NATURAL" as const, greyPercentage: 10, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
+    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "HIGH" as const, hairCondition: "HEALTHY" as const, targetLevel: "7", currentShadeCode: "4" },
+    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "CLEARLY_DAMAGED" as const, targetLevel: "7", currentShadeCode: "4" },
+    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "5", currentShadeCode: "4" },
+    { hairHistory: "NATURAL" as const, greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const, targetLevel: "8", currentShadeCode: "4" },
+  ])("blocks ineligible lightening enhancement without execution output: $hairHistory / $currentShadeCode to $targetLevel", (values) => {
+    const result = deriveEmployeeInput({
+      ...values, targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps manual reflection reinforcement blocked with lightening enhancement", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
+      targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+      hairCondition: "HEALTHY", correctorReinforcement: "LIGHT",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+  });
+});
