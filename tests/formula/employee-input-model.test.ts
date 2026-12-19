@@ -368,29 +368,16 @@ describe("employee input presentation adapter", () => {
     expect(result.blockedZones.map((block) => block.status)).toContain("NEEDS REPIGMENTATION ASSESSMENT");
   });
 
-  it("keeps stubborn-grey roots at the 40-minute checkpoint while repigmentation lengths start together", () => {
-    const roots: EmployeeInputZoneValues = {
-      hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50,
-      porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
-    };
-    const lengths: EmployeeInputZoneValues = {
-      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0,
-      porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
-    };
+    it("suppresses the entire two-zone plan when one region requires repigmentation assessment", () => {
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
-    expect(result.executionReady).toBe(true);
-    if (!result.executionReady) throw new Error("Expected both zones to be executable.");
-    expect([result.roots.processingTimeMin, result.roots.processingTimeMax,
-      result.roots.processingCheckpointMinutes]).toEqual([35, 40, 40]);
-    expect(result.lengths.totalProcessingMinutes).toBe(40);
-    expect(result.lengths.repigmentationStep?.processingCheckpointMinutes).toBe(20);
-    expect([result.startOrder, result.staggerMinutes]).toEqual(["TOGETHER", 0]);
-    expect(result.applicationInstruction).toBe("بلشي بالجذور والأطوال مع بعض بنفس الوقت.");
-    expect(result.totalDyeGrams).toBe(150);
-    expect(result.totalOxidantGrams).toBe(150);
-  });
-
-  it("uses the existing engine result for catalog natural fractions and converts the staff-entered weight", () => {
+    expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
+    expect(result.blockedZones).toHaveLength(1); expect(result.blockedZones[0]?.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(result.totalDyeGrams).toBeNull(); expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull(); expect(result.oxidantTotals).toBeNull();
+    expect(result.startOrder).toBeNull(); expect(result.staggerMinutes).toBeNull(); expect(result.applicationInstruction).toBeNull();
+  });it("uses the existing engine result for catalog natural fractions and converts the staff-entered weight", () => {
     const result = deriveEmployeeInput(base, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6", 30], ["7", 30]]);
