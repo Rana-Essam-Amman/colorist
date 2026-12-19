@@ -14,7 +14,6 @@ import {
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
   employeeNaturalCodeForLevel,
-  employeeRepigmentationCodeForLevel,
   level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
@@ -289,7 +288,10 @@ function deriveChromaResult(
     hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" || hairCondition === "CLEARLY_DAMAGED";
   if (!validCondition) return conditionAssessmentResult("وقفي، الشعر يحتاج تقييم حالة قبل الكروما.");
   const earlyCheck = currentLevel === 9 || values.porosity === "HIGH" || hairCondition !== "HEALTHY";
-  const oxidantVolume: 5 | 10 = earlyCheck ? 5 : 10;
+  if (earlyCheck) {
+    return chromaAssessmentResult("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.");
+  }
+  const oxidantVolume: 10 = 10;
   const checkpoint = earlyCheck ? 5 : values.porosity === "NORMAL" ? 10 : 15;
   const conditionWarning = hairCondition === "HEALTHY" ? undefined
     : hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
@@ -306,7 +308,7 @@ function deriveChromaResult(
     processingTimeMax: 20,
     processingCheckpointMinutes: checkpoint,
     explanation: [
-      "بروتوكول Chroma: OFFICIAL_ELGON_CATALOG؛ على شعر مفتّح سابقاً، Chroma وحدها دون خلط، بنسبة 1:1، وأكسجين 5 أو 10 Vol، ووقت 5–20 دقيقة.",
+      "بروتوكول Chroma: OFFICIAL_ELGON_CATALOG؛ على شعر مفتّح سابقاً، Chroma وحدها دون خلط، بنسبة 1:1، وأكسجين 10 Vol، ووقت 5–20 دقيقة.",
       "قواعد الأهلية واختيار Vol ونقاط الفحص: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.",
     ],
     approvedForFormulaExecution: false,
@@ -339,85 +341,6 @@ function repigmentationAssessmentResult(explanation: string): EmployeeInputResul
     processingCheckpointMinutes: null, explanation: [explanation], approvedForFormulaExecution: false };
 }
 
-// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
-function deriveRepigmentationPlan(
-  values: EmployeeInputValues,
-  totalWeight: number | null,
-  currentLevel: number,
-  targetLevel: number,
-  suffix: string,
-): EmployeeInputResult {
-  const difference = currentLevel - targetLevel;
-  const hairCondition = values.hairCondition ?? "HEALTHY";
-  if (difference > 3.5 || values.greyPercentage !== 0 || values.porosity !== "NORMAL") {
-    return repigmentationAssessmentResult("إعادة التصبغ تحتاج تقييماً إضافياً قبل تحديد الخطة.");
-  }
-  if (hairCondition === "CLEARLY_DAMAGED") {
-    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل خطوتي إعادة التصبغ واللون الهدف.");
-  }
-  if (hairCondition !== "HEALTHY" && hairCondition !== "DRY_OR_SLIGHTLY_DAMAGED") {
-    return conditionAssessmentResult("وقفي، الشعر يحتاج تقييم حالة قبل الصبغة.");
-  }
-  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) {
-    return repigmentationAssessmentResult("أدخلي وزن الصبغة لتحديد مكونات وجرامات خطوتي إعادة التصبغ واللون الهدف.");
-  }
-
-  const fillLevel = targetLevel + 1;
-  const lowerFillLevel = Math.floor(fillLevel);
-  const quarter = Math.round((fillLevel - lowerFillLevel) * 4);
-  const preferCopper = targetLevel < 7;
-  const fillParts: ChemicalBrainComponent[] = [];
-  const lowerCode = employeeRepigmentationCodeForLevel(lowerFillLevel, preferCopper);
-  if (!lowerCode) return repigmentationAssessmentResult("كود الحشوة الدافئ المطلوب غير متوفر في كتالوج الموظفة.");
-  if (quarter === 0) {
-    fillParts.push({ code: lowerCode, fraction: { numerator: 1, denominator: 1 }, explanation: "مكوّن حشوة دافئ من الكتالوج." });
-  } else {
-    const upperCode = employeeRepigmentationCodeForLevel(lowerFillLevel + 1, preferCopper);
-    if (!upperCode) return repigmentationAssessmentResult("كود الحشوة الدافئ للمستوى المجاور غير متوفر في كتالوج الموظفة.");
-    fillParts.push(
-      { code: lowerCode, fraction: { numerator: 4 - quarter, denominator: 4 }, explanation: "مكوّن حشوة دافئ من الكتالوج." },
-      { code: upperCode, fraction: { numerator: quarter, denominator: 4 }, explanation: "مكوّن حشوة دافئ من الكتالوج." },
-    );
-  }
-  const fillFormula = fillParts.map((part) => ({ ...part,
-    grams: totalWeight * part.fraction.numerator / part.fraction.denominator }));
-  const targetCode = suffix ? `${targetLevel}${suffix}` : String(targetLevel);
-  const target = deriveChemicalBrain({
-    currentHairColor: String(targetLevel),
-    targetColor: targetCode,
-    greyPercentage: values.greyPercentage,
-    porosity: values.porosity,
-  });
-  const presentedTarget = presentEmployeeInputResult(target, suffix, totalWeight);
-  if (!presentedTarget.formula || presentedTarget.mixingRatio !== "1:1" ||
-      presentedTarget.oxidantGrams === null) {
-    return repigmentationAssessmentResult("خلطة اللون الهدف غير مكتملة في الكتالوج؛ أوقفي العمل واطلبي تقييماً.");
-  }
-  const targetWithOxidant = applyEmployeeOxidantSelection(
-    presentedTarget, values.hairHistory, currentLevel, targetLevel,
-    values.greyPercentage, false, hairCondition,
-  );
-  if (targetWithOxidant.oxidantVolume !== 10 || targetWithOxidant.oxidantGrams === null ||
-      targetWithOxidant.processingTimeMin !== 20 || targetWithOxidant.processingTimeMax !== 20 ||
-      targetWithOxidant.processingCheckpointMinutes !== 20) {
-    return repigmentationAssessmentResult("بيانات خطوة اللون الهدف غير مكتملة؛ أوقفي العمل واطلبي تقييماً.");
-  }
-  const result: EmployeeInputResult = {
-    ...targetWithOxidant,
-    status: "READY_WITH_REPIGMENTATION_PLAN",
-    repigmentationStep: {
-      formula: fillFormula, mixingRatio: "1:1", oxidantGrams: totalWeight,
-      oxidantVolume: 10, processingTimeMin: 20, processingTimeMax: 20,
-      processingCheckpointMinutes: 20,
-    },
-    totalProcessingMinutes: 40,
-    explanation: [...targetWithOxidant.explanation,
-      "خطوة 1: إعادة تصبغ بحشوة دافئة، ثم اشطفي وجففي بالمنشفة.",
-      "خطوة 2: طبّقي خلطة اللون الهدف."],
-  };
-  return addHairConditionWarning(result, hairCondition);
-}
-
 // Protocol source: OFFICIAL_ELGON_CATALOG — Ultra Blondes: 1:2, 40 Vol, 45–60 minutes.
 // Eligibility source: ADOPTED_INTERNAL_RULE; CROSS_BRAND_CONSENSUS. These gates are not attributed to Elgon.
 function highLiftAssessmentResult(explanation: string): EmployeeInputResult {
@@ -447,6 +370,9 @@ function deriveLevel12UltraBlonde(
       blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" };
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
+    return conditionAssessmentResult("شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة.");
+  }
   if (hairCondition === "CLEARLY_DAMAGED") {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل أي تفتيح.");
   }
@@ -722,49 +648,34 @@ function applyAutomaticCorrectors(
   };
 }
 
-function deriveFantasyPastelResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  const blocked = (message: string): EmployeeInputResult => ({ status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false });
-  const level = catalogShadeLevel(values.currentShadeCode), condition = values.hairCondition ?? "HEALTHY";
-  if (values.hairHistory !== "PREVIOUSLY_LIGHTENED") return blocked("تأثير الفانتازيا بده قاعدة مفتّحة مسبقاً؛ ما بينعمل على شعر طبيعي أو مصبوغ عادي.");
-  if (level !== 9 && level !== 10) return blocked("قاعدة التفتيح لازم تكون مستوى 9 أو 10 قبل تأثير الفانتازيا.");
-  if (values.greyPercentage !== 0) return blocked("تأثير الفانتازيا ما بيغطي الشيب؛ يلزم شيب 0% لهالخدمة.");
-  if (!isFantasyPastelShadeCode(values.targetReflection)) return blocked("اختاري درجة فانتازيا بانعكاس واضح؛ الدرجات الطبيعية أو الهادية ما بتعطي تأثير فانتازيا.");
-  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ تأثير الفانتازيا بده تقييم قبل التطبيق.");
-  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تأثير الفانتازيا.");
-  if (condition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل فانتازيا باستيل قبل تقييم حالته.");
-  if (condition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع تأثير الفانتازيا ويلزم تقييم وعلاج قبل أي خلطة.");
-  if (values.targetLevel !== "LIGHT" && values.targetLevel !== "CLEAR") return blocked("اختاري قوة الباستيل قبل عرض النتيجة.");
-  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للون الكلي قبل الأكسجين.");
-  const share = values.targetLevel === "LIGHT" ? 25 : 50;
-  const fantasyGrams = Math.round(totalWeight * share / 100 * 10) / 10;
-  const zeroGrams = Number((totalWeight - fantasyGrams).toFixed(1));
-  if (fantasyGrams <= 0 || zeroGrams <= 0) return blocked("الوزن المدخل لا يسمح بتوزيع موجب لدرجة الفانتازيا و0/0.");
-  const note = "النتيجة باستيل شفافة وبتخف مع الغسيل؛ ما بتغطي شيب وما بتفتّح، ونظافة قاعدة التفتيح بتأثر على اللون النهائي.";
-  return { status: "DIRECT_MATCH", formula: [
-    { code: values.targetReflection, fraction: { numerator: fantasyGrams, denominator: totalWeight }, grams: fantasyGrams, explanation: "درجة الفانتازيا." },
-    { code: "0/0", fraction: { numerator: zeroGrams, denominator: totalWeight }, grams: zeroGrams, explanation: "0/0 لتخفيف درجة الفانتازيا." },
-  ], mixingRatio: "1:1", oxidantGrams: totalWeight, oxidantVolume: 5, processingTimeMin: 10, processingTimeMax: 20, processingCheckpointMinutes: 10, explanation: [note], approvedForFormulaExecution: false, salonNote: note };
+function deriveFantasyPastelResult(_values: EmployeeInputValues, _totalWeight: number | null): EmployeeInputResult {
+  return {
+    status: "BLOCKED - NO VALID DERIVATION",
+    formula: null,
+    mixingRatio: null,
+    oxidantGrams: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
+    processingCheckpointMinutes: null,
+    explanation: ["هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي."],
+    approvedForFormulaExecution: false,
+  };
 }
-function deriveClearGlossResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  const blocked = (message: string): EmployeeInputResult => ({ status: "BLOCKED - NO VALID DERIVATION",
-    formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
-    processingTimeMax: null, processingCheckpointMinutes: null, explanation: [message], approvedForFormulaExecution: false });
-  const hairCondition = values.hairCondition ?? "HEALTHY";
-  if (values.porosity === "HIGH") return blocked("المسامية عالية؛ الغلوس الشفاف بده تقييم قبل التطبيق.");
-  if (values.porosity === "UNKNOWN") return blocked("المسامية غير محددة؛ حدديها منخفضة أو عادية قبل الغلوس الشفاف.");
-  if (hairCondition === "CLEARLY_DAMAGED") return blocked("الشعر متضرر بوضوح؛ ما بنعمل غلوس شفاف قبل تقييم حالته.");
-  if (hairCondition === "ELASTIC_OR_BREAKING") return blocked("الشعر مطاطي أو بيقطع؛ ممنوع الغلوس الشفاف ويلزم تقييم وعلاج قبل أي خلطة.");
-  if (!values.hairHistory || !catalogHasShade(values.currentShadeCode) || catalogShadeLevel(values.currentShadeCode) === null ||
-      !Number.isFinite(values.greyPercentage) || values.greyPercentage < 0 || values.greyPercentage > 100)
-    return blocked("أكملي تاريخ الشعر والمستوى الحالي ونسبة الشيب قبل الغلوس الشفاف.");
-  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للـ 0/0 قبل عرض الغلوس الشفاف.");
-  const grams = Math.round(totalWeight * 10) / 10;
-  if (grams <= 0) return blocked("وزن 0/0 بعد التقريب يجب أن يكون أكبر من صفر.");
-  const note = "لللمعة بس؛ ما بيغطي شيب، وما بيغيّر اللون، وما بيفتّح.";
-  return { status: "DIRECT_MATCH", formula: [{ code: "0/0", fraction: { numerator: 1, denominator: 1 },
-    grams, explanation: "غلوس شفاف للمعة فقط." }], mixingRatio: "1:1", oxidantGrams: grams, oxidantVolume: 5,
-    processingTimeMin: 10, processingTimeMax: 20, processingCheckpointMinutes: 10, explanation: [note],
-    approvedForFormulaExecution: false, salonNote: note };
+
+function deriveClearGlossResult(_values: EmployeeInputValues, _totalWeight: number | null): EmployeeInputResult {
+  return {
+    status: "BLOCKED - NO VALID DERIVATION",
+    formula: null,
+    mixingRatio: null,
+    oxidantGrams: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
+    processingCheckpointMinutes: null,
+    explanation: ["هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي."],
+    approvedForFormulaExecution: false,
+  };
 }
 function deriveToneOnToneStrandsResult(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   const blocked = (message: string): EmployeeInputResult => ({
@@ -961,10 +872,7 @@ function deriveEmployeeInputBase(
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
         currentLevel - targetNumber > 2) {
-      const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
-      return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
-        ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
-        : repigmentationResult;
+      return repigmentationAssessmentResult("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
     }
     const blockedForLightening = lighteningBlock(targetNumber);
     if (blockedForLightening) return blockedForLightening;
@@ -995,10 +903,7 @@ function deriveEmployeeInputBase(
 
   if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
       currentLevel - targetNumber > 2) {
-    const repigmentationResult = deriveRepigmentationPlan(values, totalWeight, currentLevel, targetNumber, suffix);
-    return hasSelectedCorrectorReinforcement(values) && repigmentationResult.status === "READY_WITH_REPIGMENTATION_PLAN"
-      ? correctorReinforcementAssessment("مع إعادة التصبغ ما بنضيف مصحح تقوية؛ يلزم تقييم مصحح.")
-      : repigmentationResult;
+    return repigmentationAssessmentResult("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
   }
   const blockedForLightening = lighteningBlock(targetNumber);
   if (blockedForLightening) return blockedForLightening;
@@ -1317,7 +1222,7 @@ export function deriveEmployeeInputZones(
     ...(zone.oxidantVolume !== null ? [{ volume: zone.oxidantVolume, grams: zone.oxidantGrams }] : []),
     ...(zone.repigmentationStep ? [{ volume: zone.repigmentationStep.oxidantVolume, grams: zone.repigmentationStep.oxidantGrams }] : []),
   ]);
-  const oxidantTotals = oxygenParts.reduce<Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>>((totals, part) => {
+  const oxidantTotals = oxygenParts.reduce<Array<{ volume: 10 | 20 | 30 | 40; grams: number }>>((totals, part) => {
     const current = totals.find((entry) => entry.volume === part.volume);
     if (current) current.grams += part.grams;
     else totals.push({ volume: part.volume, grams: part.grams });
