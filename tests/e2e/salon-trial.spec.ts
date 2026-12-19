@@ -1205,7 +1205,9 @@ test("Salon Trial: fantasy pastel blocked diagnoses show only the blocking messa
     await page.getByLabel("درجة الفانتازيا").selectOption("6/5");
     await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
     if (scenario.porosity !== "UNKNOWN") await page.getByRole("button", { name: scenario.porosity === "HIGH" ? "عالية" : "عادية" }).click();
-    if (scenario.grey) { const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("Home"); await grey.press("ArrowUp"); }
+    const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+    if (scenario.grey) { await grey.press("Home"); await grey.press("ArrowUp"); }
+    else { await grey.press("ArrowUp"); await grey.press("Home"); }
     if (scenario.condition) await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
     await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
     await page.getByRole("button", { name: "عرض النتيجة" }).click();
