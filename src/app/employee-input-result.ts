@@ -46,7 +46,7 @@ export interface EmployeeInputResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME";
   conditionWarning?: string;
   salonNote?: string;
 }
