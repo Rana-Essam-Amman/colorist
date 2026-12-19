@@ -155,7 +155,7 @@ export type EmployeeInputExecutableResult = Omit<
   formula: Array<ChemicalBrainComponent & { grams: number }>;
   mixingRatio: "1:1" | "1:2";
   oxidantGrams: number;
-  oxidantVolume: 5 | 10 | 20 | 30 | 40;
+  oxidantVolume: 10 | 20 | 30 | 40;
   processingTimeMin: number;
   processingTimeMax: number;
   processingCheckpointMinutes: number;
@@ -170,7 +170,7 @@ export type EmployeeInputZonesResult =
       totalDyeGrams: number;
       totalOxidantGrams: number | null;
       productTotals: Array<{ code: string; grams: number }>;
-      oxidantTotals: Array<{ volume: 5 | 10 | 20 | 30 | 40; grams: number }>;
+      oxidantTotals: Array<{ volume: 10 | 20 | 30 | 40; grams: number }>;
       startOrder: "ROOTS_FIRST" | "LENGTHS_FIRST" | "TOGETHER";
       staggerMinutes: number;
       applicationInstruction: string;
