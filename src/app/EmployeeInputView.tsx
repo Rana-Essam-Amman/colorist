@@ -242,7 +242,7 @@ export default function EmployeeInputView() {
           checkMessage="غلوس شفاف 0/0" startLabel="انحط الغلوس الشفاف 0/0" autoResumeAfterCheck /></section>
       </section> : <section className="employee-result employee-clear-gloss-blocked" aria-label="نتيجة الغلوس الشفاف 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
     </>}
-    {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && <>
+    {mode === "SINGLE" && serviceType !== "CLEAR_GLOSS" && serviceType !== "FANTASY_PASTEL" && <>
       <EmployeeRepigmentationDetails result={result} />
       <EmployeeFormulaResult result={result && result.mixingRatio === "1:1" && result.oxidantVolume !== null ? { ...result, mixingRatio: null } : result} />
       {result?.salonNote && <p className="employee-processing-time">{result.salonNote}</p>}
@@ -294,11 +294,11 @@ export default function EmployeeInputView() {
         <p>فرق البدء: {zonesResult.staggerMinutes} دقيقة.</p></section>
       <div className="employee-zone-timers">
         <section className="employee-timer-panel" aria-label="مؤقت الجذور"><h3>مؤقت الجذور</h3>
-          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType === "CLEAR_GLOSS" ? "DYE" : serviceType}
+          <EmployeePlanTimers result={zonesResult.roots} region="الجذور" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الجذور", event)} />
         </section>
         <section className="employee-timer-panel" aria-label="مؤقت الأطوال"><h3>مؤقت الأطوال</h3>
-          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType === "CLEAR_GLOSS" ? "DYE" : serviceType === "DYE" ? lengthsServiceType : serviceType}
+          <EmployeePlanTimers result={zonesResult.lengths} region="الأطوال" serviceType={serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType === "DYE" ? lengthsServiceType : serviceType}
             onStatusChange={(event) => recordZoneTimerStatus("الأطوال", event)} />
         </section>
       </div>

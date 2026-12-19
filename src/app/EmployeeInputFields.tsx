@@ -288,7 +288,7 @@ export default function EmployeeInputFields({
         </select>
       </label>}
       {sharedTargetFields()}
-      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, serviceType === "CLEAR_GLOSS" ? "DYE" : serviceType)}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType === "CLEAR_GLOSS" ? "DYE" : serviceType)}</div>
+      <div className="employee-input-regions">{regionFields("الجذور", roots, onRoots, serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType)}{regionFields("الأطوال", lengths, onLengths, serviceType === "DYE" ? lengthsServiceType : serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" ? "DYE" : serviceType)}</div>
     </>}
   </section>;
 }
