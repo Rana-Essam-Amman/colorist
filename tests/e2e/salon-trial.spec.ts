@@ -503,7 +503,7 @@ test("Salon Trial: previously lightened darkening over two levels shows repigmen
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
-  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("Home");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
@@ -530,7 +530,8 @@ test("Salon Trial: a repigmentation assessment in one zone suppresses the comple
   await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
-  await expect(page.locator(".employee-result")).toContainText("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
+  const zoneOutcome = page.locator(".employee-zones-outcome");
+  await expect(zoneOutcome).toContainText("النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة.");
   for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel", ".employee-zone-totals", ".employee-zone-application-plan"]) await expect(page.locator(selector)).toHaveCount(0);
 });
 test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extension note and safety warning", async ({ page }) => {
@@ -584,7 +585,7 @@ test("Salon Trial: Level 12 blocks dry or slightly damaged hair without executio
   await page.getByLabel("المستوى الكسري").selectOption("12");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
   await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
