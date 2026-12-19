@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeInputValues, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 import { presentEmployeeInputResult } from "../../src/app/employee-input-result.js";
-import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
+import { deriveChemicalBrain, type HairPorosity } from "../../src/domain/formula/chemical-brain.js";
 import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
@@ -2623,5 +2623,50 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     expect(zones.startOrder).toBeNull();
     expect(zones.staggerMinutes).toBeNull();
     expect(zones.applicationInstruction).toBeNull();
+  });
+});
+
+
+describe("employee clear gloss service", () => {
+  const base: EmployeeInputValues = { serviceType: "CLEAR_GLOSS", hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "", targetReflection: "", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
+  it("derives natural 6/0 at 60g with 5 Vol, 10-minute check and 20-minute maximum", () => {
+    const r = deriveEmployeeInput(base, 60); expect(r.status).toBe("DIRECT_MATCH");
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["0/0", 60]]); expect(r.mixingRatio).toBe("1:1");
+    expect(r.oxidantVolume).toBe(5); expect(r.oxidantGrams).toBe(60); expect([r.processingCheckpointMinutes, r.processingTimeMax]).toEqual([10, 20]);
+    expect(r.salonNote).toBe("لللمعة بس؛ ما بيغطي شيب، وما بيغيّر اللون، وما بيفتّح."); expect(r.approvedForFormulaExecution).toBe(false);
+  });
+  it("allows previously lightened 10/0, LOW porosity and slightly dry hair at 45g", () => {
+    const r = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10", porosity: "LOW", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 45);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["0/0", 45]]); expect(r.oxidantVolume).toBe(5); expect(r.oxidantGrams).toBe(45);
+    expect([r.processingCheckpointMinutes, r.processingTimeMax]).toEqual([10, 20]); expect(r.approvedForFormulaExecution).toBe(false);
+  });
+  it("allows cosmetic 7/38 with 50% grey without covering grey or changing colour", () => {
+    const r = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/38", greyPercentage: 50 }, 60);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["0/0", 60]]); expect(r.oxidantVolume).toBe(5); expect(r.oxidantGrams).toBe(60);
+    expect(r.salonNote).toBe("لللمعة بس؛ ما بيغطي شيب، وما بيغيّر اللون، وما بيفتّح.");
+    expect(r.approvedForFormulaExecution).toBe(false);
+  });
+  it("allows level 12 when the hair history is explicitly supplied", () => {
+    const r = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "12/0" }, 35);
+    expect(r.status).toBe("DIRECT_MATCH");
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["0/0", 35]]);
+    expect(r.oxidantVolume).toBe(5); expect(r.oxidantGrams).toBe(35);
+    expect(r.approvedForFormulaExecution).toBe(false);
+  });
+  it("ignores stale hidden target, corrector, reinforcement, 0/0-use and stubborn-grey values", () => {
+    const clean = deriveEmployeeInput(base, 60); const stale = deriveEmployeeInput({ ...base, targetLevel: "12", targetReflection: "/1", correctorReinforcement: "STRONG", zeroZeroUse: "RESISTANT_GREY", stubbornGrey: true }, 60);
+    expect(stale).toEqual(clean);
+  });
+  const blocked: Array<{ name: string; porosity: HairPorosity; hairCondition: EmployeeHairCondition; message: string }> = [
+    { name: "high porosity", porosity: "HIGH", hairCondition: "HEALTHY", message: "المسامية عالية؛ الغلوس الشفاف بده تقييم قبل التطبيق." },
+    { name: "unknown porosity", porosity: "UNKNOWN", hairCondition: "HEALTHY", message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل الغلوس الشفاف." },
+    { name: "clearly damaged", porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", message: "الشعر متضرر بوضوح؛ ما بنعمل غلوس شفاف قبل تقييم حالته." },
+    { name: "elastic or breaking", porosity: "LOW", hairCondition: "ELASTIC_OR_BREAKING", message: "الشعر مطاطي أو بيقطع؛ ممنوع الغلوس الشفاف ويلزم تقييم وعلاج قبل أي خلطة." },
+  ];
+  for (const s of blocked) it("blocks " + s.name + " with no execution output", () => {
+    const r = deriveEmployeeInput({ ...base, porosity: s.porosity, hairCondition: s.hairCondition }, 60);
+    expect(r.explanation).toEqual([s.message]); expect(r.formula).toBeNull(); expect(r.mixingRatio).toBeNull();
+    expect(r.oxidantGrams).toBeNull(); expect(r.oxidantVolume).toBeNull(); expect(r.processingTimeMin).toBeNull();
+    expect(r.processingTimeMax).toBeNull(); expect(r.processingCheckpointMinutes).toBeNull(); expect(r.approvedForFormulaExecution).toBe(false);
   });
 });
