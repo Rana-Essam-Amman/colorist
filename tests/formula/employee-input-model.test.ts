@@ -2142,9 +2142,9 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   it.each([
     ["grey blocks dilution", { greyPercentage: 30 }, "تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط."],
     ["darker target blocks dilution", { currentShadeCode: "8", targetLevel: "7" }, "تخفيف اللون ما بناسب هدف أغمق من اللون الحالي."],
-    ["clearly damaged hair blocks dilution", { hairCondition: "CLEARLY_DAMAGED" as const }, "حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً."],
+    ["clearly damaged hair blocks dilution", { hairCondition: "CLEARLY_DAMAGED" as const }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
     ["high porosity blocks dilution", { porosity: "HIGH" as const }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
-    ["reinforcement blocks dilution", { correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة."],
+    ["reinforcement blocks dilution", { correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
     ["automatic corrector blocks dilution", { currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85" }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ])("%s without any executable details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({ ...dilutionBase, ...overrides, zeroZeroUse: "LIGHT_DILUTION" }, 60);
@@ -2162,8 +2162,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   it.each([
     ["without stubborn-grey activation", { greyPercentage: 50, stubbornGrey: false }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["without grey", { greyPercentage: 0, stubbornGrey: true }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
-    ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" as const }, "حالة الشعر ما بتناسب استعمال 0/0؛ يلزم تقييم الشعر أولاً."],
-    ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس بنفس المنطقة."],
+    ["with clearly damaged hair", { greyPercentage: 50, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" as const }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
+    ["with reflection reinforcement", { greyPercentage: 50, stubbornGrey: true, correctorReinforcement: "LIGHT" as const }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
   ])("blocks resistant-grey assistance %s without execution details", (_label, overrides, message) => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
@@ -2446,7 +2446,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
     expect(result.lengths.oxidantGrams).toBe(60);
     expect(result.lengths.oxidantVolume).toBe(10);
-    expect([result.lengths.processingTimeMin, result.lengths.processingTimeMax, result.lengths.processingCheckpointMinutes]).toEqual([20, 20, 20]);
+    expect([result.lengths.processingTimeMin, result.lengths.processingTimeMax, result.lengths.processingCheckpointMinutes]).toEqual([20, 20, 10]);
     expect(result.totalDyeGrams).toBe(120);
     expect(result.productTotals).toEqual(expect.arrayContaining([
       ...result.roots.formula.map((part) => ({ code: part.code, grams: part.grams })),
@@ -2455,8 +2455,8 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 10, grams: 60 }]);
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.startOrder).toBe("ROOTS_FIRST");
-    expect(result.staggerMinutes).toBe(20);
-    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال");
+    expect(result.staggerMinutes).toBe(30);
+    expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 30 دقيقة حطي الأطوال");
   });
 });
 
@@ -2492,5 +2492,28 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     expect(result.processingTimeMax).toBeNull();
     expect(result.processingCheckpointMinutes).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
+    const zones = deriveEmployeeInputZones(
+      { targetLevel: values.targetLevel, targetReflection: values.targetReflection },
+      {
+        hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
+        greyPercentage: values.greyPercentage, porosity: values.porosity, weight: 60,
+        stubbornGrey: values.stubbornGrey, hairCondition: values.hairCondition,
+        zeroZeroUse: values.zeroZeroUse, correctorReinforcement: values.correctorReinforcement,
+      },
+      {
+        hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
+        porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
+      },
+    );
+    expect(zones.executionReady).toBe(false);
+    expect(zones.roots).toBeNull();
+    expect(zones.lengths).toBeNull();
+    expect(zones.totalDyeGrams).toBeNull();
+    expect(zones.totalOxidantGrams).toBeNull();
+    expect(zones.productTotals).toBeNull();
+    expect(zones.oxidantTotals).toBeNull();
+    expect(zones.startOrder).toBeNull();
+    expect(zones.staggerMinutes).toBeNull();
+    expect(zones.applicationInstruction).toBeNull();
   });
 });
