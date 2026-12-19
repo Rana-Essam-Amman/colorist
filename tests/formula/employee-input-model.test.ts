@@ -2463,7 +2463,8 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
 
   it.each(cases)("blocks $name with its salon-facing reason and no executable output", ({ values, message }) => {
     const result = deriveEmployeeInput(values, 60);
-    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    const repigmentationOnly = values.hairHistory === "PREVIOUSLY_LIGHTENED" && values.currentShadeCode === "9" && values.targetLevel === "6";
+    expect(result.status).toBe(repigmentationOnly ? "NEEDS REPIGMENTATION ASSESSMENT" : "يلزم تقييم قبل استعمال 0/0");
     expect(result.explanation).toContain(message);
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
