@@ -51,7 +51,7 @@ export const currentShadeOptions = shades.map((entry) => ({
   code: entry.code,
   label: `${entry.code} · ${familyLabels[entry.family] ?? entry.family}`,
 }));
-const fantasyPastelFamilies = new Set(["Copper", "Red", "Mahogany and Violet"]);
+const fantasyPastelFamilies = new Set(["Copper", "Red", "Mahogany and Violet", "Ash Pearl", "Intense Gray"]);
 export const fantasyPastelShadeOptions = shades.filter((entry) => typeof entry.depth === "number" && entry.depth >= 5 && entry.depth <= 10 && fantasyPastelFamilies.has(entry.family))
   .map((entry) => ({ value: entry.code, label: entry.code, depth: entry.depth, family: entry.family }));
 export function isFantasyPastelShadeCode(code: string): boolean {
