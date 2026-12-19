@@ -717,6 +717,19 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
 });
 
 
+test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
+  await page.getByLabel("كود الكروما الهدف").selectOption("901");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن الكروما الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const result = page.locator(".employee-result");
+  await expect(result).toContainText("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(page.locator(selector)).toHaveCount(0);
+});
 test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 oxidant", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
