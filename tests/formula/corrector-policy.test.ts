@@ -78,6 +78,7 @@ describe("unified corrector dosage policy", () => {
     expect(intensifyCorrectorDose({ targetLevel: 5, strength: "STRONG", weight: 30, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(2);
     expect(intensifyCorrectorDose({ targetLevel: 5, strength: "STRONG", weight: 120, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(8);
     expect(intensifyCorrectorDose({ targetLevel: 3, strength: "STRONG", weight: 120, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(12);
+    expect(intensifyCorrectorDose({ targetLevel: 5, strength: "LIGHT", weight: 120, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(4);
   });
   it("applies one half-dose modifier for either or both condition flags", () => {
     const input = { targetLevel: 5, strength: "LIGHT" as const, weight: 60 };
