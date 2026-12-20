@@ -2919,6 +2919,17 @@ describe("diagnosed unwanted reflection neutralization", () => {
       unverifiedFractional.processingTimeMin, unverifiedFractional.processingTimeMax, unverifiedFractional.processingCheckpointMinutes])
       .toEqual([null, null, null, null, null, null]);
 
+    const mixedFamilyFractional = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/88" }, 60);
+    expect(mixedFamilyFractional.formula).toBeNull();
+    expect(mixedFamilyFractional.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([mixedFamilyFractional.mixingRatio, mixedFamilyFractional.oxidantGrams, mixedFamilyFractional.oxidantVolume,
+      mixedFamilyFractional.processingTimeMin, mixedFamilyFractional.processingTimeMax, mixedFamilyFractional.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
+    const fullCompoundReflection = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(fullCompoundReflection.formula).toBeNull();
+    expect(fullCompoundReflection.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+
     const integerAsh = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/1" }, 60);
     const integerCopper = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/44" }, 60);
     const integerNatural = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "NATURAL" }, 60);
@@ -3110,6 +3121,52 @@ describe("diagnosed unwanted reflection neutralization", () => {
       expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
       expect(result.oxidantGrams).toBeNull();
     }
+  });
+
+  it("rejects legacy invalid diagnosis and severity values instead of treating them as NONE or calculating a corrector", () => {
+    const invalidReflection = Object.assign({ ...dyed }, { unwantedReflection: "OLD_COPPER" });
+    const invalidSeverity = Object.assign({ ...dyed }, { unwantedReflectionSeverity: "VERY_STRONG" });
+    for (const values of [invalidReflection, invalidSeverity]) {
+      const result = deriveEmployeeInput(values, 60);
+      expect(result.formula).toBeNull();
+      expect(result.explanation).toEqual([values === invalidReflection
+        ? "قيمة تشخيص الانعكاس غير صالحة؛ أعيدي تحديد التشخيص قبل الخلطة."
+        : "حددي قديش الانعكاس واضح قبل الخلطة."]);
+      expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+        result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+        .toEqual([null, null, null, null, null, null]);
+    }
+  });
+
+  it("blocks diagnosed neutralization combined with 0/0 lightening enhancement as mixed purposes", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7", targetReflection: "NATURAL",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+      unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم."]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("keeps diagnosed neutralization with manual INTENSIFY blocked when 0/0 dilution is selected", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة."]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("preserves legacy 0/0 rounding and weights when no diagnosed corrector is selected", () => {
+    const result = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 48], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
   });
 
   it("keeps root and length diagnoses, correctors and weights independent", () => {
