@@ -1137,7 +1137,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
   await expect(result).toContainText("يلزم تقييم قبل استعمال 0/0");
-  await expect(result).toContainText("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  await expect(result).toContainText("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-input-view .employee-processing-time")).toHaveCount(0);
