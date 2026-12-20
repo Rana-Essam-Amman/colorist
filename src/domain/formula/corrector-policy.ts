@@ -7,7 +7,7 @@ export interface DiagnosedNeutralizationInput {
   severity?: UnwantedReflectionSeverity;
   weight: number;
   targetReflection: string;
-  targetFamily: "NEUTRALIZES" | "REINFORCES" | "OTHER";
+  targetFamily: "NEUTRALIZES" | "REINFORCES" | "OTHER" | "UNVERIFIED";
   highPorosity: boolean;
   dryOrSlightlyDamaged: boolean;
 }
@@ -20,7 +20,7 @@ export interface CorrectorPolicyDecision {
   doseReduced: boolean;
   reductionReasons: string[];
   stacking: "NONE" | "LARGER_DOSE_SELECTED" | "BLOCKED";
-  blockedReason: "UNKNOWN_REFLECTION" | "MISSING_SEVERITY" | "GREY_PRESENT" | "MISSING_CATALOG_CORRECTOR" | "CONFLICTING_CORRECTORS" | "TARGET_REINFORCES_UNWANTED" | "INTENSIFY_CONFLICT" | null;
+  blockedReason: "UNKNOWN_REFLECTION" | "MISSING_SEVERITY" | "GREY_PRESENT" | "MISSING_CATALOG_CORRECTOR" | "CONFLICTING_CORRECTORS" | "TARGET_REINFORCES_UNWANTED" | "UNVERIFIED_TARGET_FAMILY" | "INTENSIFY_CONFLICT" | null;
 }
 const codeByReflection: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, CorrectorCode> = {
   RED: "ANTI-RED", ORANGE: "BLUE", YELLOW: "VIOLET", GREEN: "RED",
@@ -35,6 +35,7 @@ export function diagnosedNeutralizationPolicy(input: DiagnosedNeutralizationInpu
   if (input.reflection === "UNKNOWN") return { ...base, blockedReason: "UNKNOWN_REFLECTION" };
   if (!input.severity) return { ...base, blockedReason: "MISSING_SEVERITY" };
   if (input.weight <= 0 || !Number.isFinite(input.weight)) return { ...base, blockedReason: "MISSING_SEVERITY" };
+  if (input.targetFamily === "UNVERIFIED") return { ...base, blockedReason: "UNVERIFIED_TARGET_FAMILY" };
   if (input.targetFamily === "REINFORCES") return { ...base, blockedReason: "TARGET_REINFORCES_UNWANTED" };
   const code = codeByReflection[input.reflection];
   if (!correctorAvailable(code)) return { ...base, blockedReason: "MISSING_CATALOG_CORRECTOR" };
