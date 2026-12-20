@@ -5,6 +5,7 @@ import { deriveChemicalBrain, type HairPorosity } from "../../src/domain/formula
 import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
+import { anticipatedCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
 const base: EmployeeInputValues = {
   hairHistory: "NATURAL",
@@ -1785,23 +1786,82 @@ describe("catalog-bounded automatic correctors", () => {
   });
 
 
-  it("uses the selected corrector and exact 20% or 25% colour-phase split", () => {
+  it("uses the selected catalog corrector with the unified level-based dosage", () => {
     const copper = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" }, 60);
     const red = deriveEmployeeInput({ ...correctorBase, targetLevel: "6", currentShadeCode: "6", targetReflection: "/5", correctorReinforcement: "STRONG" }, 60);
     const ash = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
     const pearl = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "9", targetLevel: "9", targetReflection: "/17", correctorReinforcement: "LIGHT" }, 60);
     const olive = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "LIGHT" }, 60);
-    expect(copper.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
-    expect(red.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 45], ["RED", 15]]);
-    expect(ash.formula?.map((part) => [part.code, part.grams])).toEqual([["7/1", 48], ["BLUE", 12]]);
-    expect(pearl.formula?.map((part) => [part.code, part.grams])).toEqual([["9/17", 48], ["VIOLET", 12]]);
-    expect(olive.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 48], ["ANTI-RED", 12]]);
+    expect(copper.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
+    expect(red.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 57], ["RED", 3]]);
+    expect(ash.formula?.map((part) => [part.code, part.grams])).toEqual([["7/1", 58.2], ["BLUE", 1.8]]);
+    expect(pearl.formula?.map((part) => [part.code, part.grams])).toEqual([["9/17", 59.5], ["VIOLET", 0.5]]);
+    expect(olive.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
     for (const result of [copper, red, ash, pearl, olive]) {
       expect(result.oxidantGrams).toBe(60);
       expect(result.approvedForFormulaExecution).toBe(false);
       expectWeightConservation(result, 60);
     }
     expect(red.explanation).toContain("قوّينا الانعكاس بـRED");
+  });
+
+
+  it("uses level-specific STRONG and LIGHT doses, including fractional targets and proportional component deductions", () => {
+    const strong5 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 60);
+    const strong65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/1", correctorReinforcement: "STRONG" }, 60);
+    const light65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
+    expect(strong5.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
+    expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 28.75], ["7/1", 28.75], ["BLUE", 2.5]]);
+    expect(light65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 29.375], ["7/1", 29.375], ["BLUE", 1.25]]);
+    expect(light65.formula?.find((part) => part.code === "BLUE")?.grams).toBe(1.25);
+    for (const result of [strong5, strong65, light65]) {
+      expect(result.approvedForFormulaExecution).toBe(false);
+      expectWeightConservation(result, 60);
+    }
+  });
+
+  it("preserves Base eligibility at employee level 4–10 and keeps ANTICIPATED_UNDERTONE safety dose over a smaller manual INTENSIFY dose", () => {
+    const levelThree = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "3", targetLevel: "3", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
+    const levelEleven = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "10", targetLevel: "11", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
+    expect(levelThree.status).not.toBe("DIRECT_MATCH");
+    expect(levelThree.formula).toBeNull();
+    expect(levelEleven.status).not.toBe("DIRECT_MATCH");
+    expect(levelEleven.formula).toBeNull();
+
+    const selected = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+    }, 60);
+    expect(selected.formula?.filter((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))
+      .map((part) => [part.code, part.grams])).toEqual([["BLUE", 1.8]]);
+    expectWeightConservation(selected, 60);
+  });
+
+  it("keeps oxygen, time and checkpoint fixed while only the INTENSIFY corrector deduction changes", () => {
+    const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
+    const unchanged = deriveEmployeeInput(base, 60);
+    const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
+    const strong = deriveEmployeeInput({ ...base, correctorReinforcement: "STRONG" }, 60);
+    expect(light.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
+    expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
+    const processingProtocol = (result: ReturnType<typeof deriveEmployeeInput>) => [
+      result.oxidantVolume, result.oxidantGrams, result.processingTimeMin,
+      result.processingTimeMax, result.processingCheckpointMinutes,
+    ];
+    expect(processingProtocol(light)).toEqual(processingProtocol(strong));
+    expect(processingProtocol(light)).toEqual(processingProtocol(unchanged));
+    expect(processingProtocol(unchanged)).toEqual([10, 60, 20, 20, 20]);
+    expect((light.formula?.[0]?.grams ?? 0) - (strong.formula?.[0]?.grams ?? 0)).toBe(2);
+    expect((strong.formula?.[1]?.grams ?? 0) - (light.formula?.[1]?.grams ?? 0)).toBe(2);
+  });
+
+  it("scales level-five strong INTENSIFY linearly at 30g and 120g colour weights", () => {
+    const half = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 30);
+    const double = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 120);
+    expect(half.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(2);
+    expect(double.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(8);
+    expectWeightConservation(half, 30);
+    expectWeightConservation(double, 120);
   });
 
   it("blocks unsupported target families and grey without exposing formula details", () => {
@@ -1842,27 +1902,36 @@ describe("catalog-bounded automatic correctors", () => {
     expect(damagedNone.oxidantGrams).toBe(60);
   });
 
-  it("caps reinforcement at 20% for HIGH porosity and damaged hair", () => {
+  it("halves LIGHT dosage for HIGH porosity or dry hair and keeps STRONG high-porosity blocked", () => {
+    const levelFiveHighLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", porosity: "HIGH", correctorReinforcement: "LIGHT" }, 60);
+    const levelFiveDryLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
+    const levelFiveBothLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const highLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "LIGHT" }, 60);
     const highStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "STRONG" }, 60);
     const dryLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const dryStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
     const damagedLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const damagedStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
-    expect(highLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["7", 24], ["ORANGE", 12]]);
-    expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
-    expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
+    expect(levelFiveHighLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    expect(levelFiveDryLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    expect(levelFiveBothLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    for (const result of [levelFiveHighLight, levelFiveDryLight, levelFiveBothLight]) expectWeightConservation(result, 60);
+    expect(highLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.75], ["7", 29.75], ["ORANGE", 0.5]]);
+    expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59.5], ["ORANGE", 0.5]]);
+    expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(highLight.oxidantGrams).toBe(60);
     expect(dryLight.oxidantGrams).toBe(60);
     expect(damagedLight.oxidantGrams).toBe(60);
-    for (const blocked of [highStrong, dryStrong, damagedStrong]) {
-      expect(blocked.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
-      expect(blocked.formula).toBeNull();
-      expect(blocked.oxidantGrams).toBeNull();
-    }
-    expect(highStrong.explanation).toEqual(["المسامية عالية، تقوية الانعكاس حدها 20%؛ يلزم تقييم مصحح."]);
-    expect(dryStrong.explanation).toEqual(["حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح."]);
-    expect(damagedStrong.explanation).toEqual(["حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح."]);
+    expect(highStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(highStrong.formula).toBeNull();
+    expect(highStrong.oxidantGrams).toBeNull();
+    expect(dryStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(dryStrong.formula).toBeNull();
+    expect(dryStrong.oxidantGrams).toBeNull();
+    expect(damagedStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(damagedStrong.formula).toBeNull();
+    expect(damagedStrong.oxidantGrams).toBeNull();
+    expect(highStrong.explanation).toEqual(["المسامية عالية؛ التقوية القوية محجوبة وتحتاج تقييم مصحح."]);
   });
 
   it("keeps NONE and an omitted reinforcement identical to the existing automatic corrector result", () => {
@@ -1877,9 +1946,10 @@ describe("catalog-bounded automatic correctors", () => {
     const toner = deriveEmployeeInput({ ...correctorBase, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38", targetLevel: "10", targetReflection: "/18", correctorReinforcement: "LIGHT" }, 60);
     const chroma = deriveEmployeeInput({ ...correctorBase, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", correctorReinforcement: "LIGHT" }, 60);
     const repigmentation = deriveEmployeeInput({ ...correctorBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", correctorReinforcement: "LIGHT" }, 60);
-    expect(level12.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
-    expect(level12.formula).toBeNull();
-    expect(level12.explanation).toEqual(["مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح."]);
+    const level12Baseline = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7/3", targetLevel: "12", targetReflection: "/17" }, 60);
+    expect(level12).toEqual(level12Baseline);
+    expect(level12.status).toBe("DIRECT_MATCH");
+    expect(level12.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
     expect(toner.status).toBe("DIRECT_MATCH");
     expect(toner.formula?.map((part) => part.code)).toEqual(["10/18"]);
     expect(chroma.status).toBe("DIRECT_MATCH");
@@ -1923,7 +1993,29 @@ describe("catalog-bounded automatic correctors", () => {
     }
   });
 
-  it("applies the same 20% reinforcement independently to both zones and blocks both when one is elastic", () => {
+  it("calculates different corrector doses independently for root and length target levels", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0,
+      porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({
+      targetLevel: "7", targetReflection: "/44", lengthsTargetLevel: "8", lengthsTargetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+    }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independent per-zone intensify results.");
+    expect(result.roots.formula.find((part) => part.code === "ORANGE")?.grams).toBe(0.5);
+    expect(result.lengths.formula.find((part) => part.code === "BLUE")?.grams).toBe(0.75);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 30 }, { volume: 20, grams: 60 }]);
+    expect(result.totalOxidantGrams).toBe(result.roots.oxidantGrams + result.lengths.oxidantGrams);
+  });
+
+  it("applies the level-based reinforcement independently to both zones and blocks both when one is elastic", () => {
     const roots: EmployeeInputZoneValues = {
       hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0,
       porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
@@ -1935,8 +2027,8 @@ describe("catalog-bounded automatic correctors", () => {
     const zones = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" }, roots, lengths);
     expect(zones.executionReady).toBe(true);
     if (!zones.executionReady) throw new Error("Expected eligible two-zone reinforcement.");
-    expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["ORANGE", 6]]);
-    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
+    expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.5], ["ORANGE", 0.5]]);
+    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(zones.totalDyeGrams).toBe(90);
     expect(zones.totalOxidantGrams).toBe(90);
     const blocked = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" },
@@ -1999,7 +2091,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7" }, tonerLengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed reinforcement result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["ORANGE", 6]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.5], ["ORANGE", 0.5]]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/71", 60]]);
   });
 
@@ -3044,8 +3136,10 @@ describe("diagnosed unwanted reflection neutralization", () => {
     ]);
   });
 
-  it("allows light 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+  it("scales diagnosed BLUE from the full 60g colour weight before light 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput(dyed, 60);
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(3.5);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 45.2], ["BLUE", 2.8], ["0/0", 12]]);
     expectWeightConservation(result, 60);
     const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
@@ -3054,16 +3148,35 @@ describe("diagnosed unwanted reflection neutralization", () => {
       baseline.processingTimeMax, baseline.processingCheckpointMinutes]);
   });
 
-  it("allows strong 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+  it("scales diagnosed BLUE from the full 60g colour weight before strong 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput(dyed, 60);
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "STRONG_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(3.5);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75], ["0/0", 30]]);
     expectWeightConservation(result, 60);
   });
 
-  it("applies target-family dose reduction before scaling a diagnosed formula with light 0/0 dilution", () => {
+  it("applies target-family reduction to the full 60g before scaling diagnosed BLUE with light 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput({ ...dyed, targetReflection: "/1" }, 60);
     const result = deriveEmployeeInput({ ...dyed, targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(1.75);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]]);
     expectWeightConservation(result, 60);
+  });
+
+  it("blocks 0/0 dilution when ANTICIPATED_UNDERTONE and DIAGNOSED_NEUTRALIZATION are mixed purposes", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+    expect(result.explanation).toEqual([
+      "الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.",
+    ]);
   });
 
   it("keeps 0/0 dilution blocked when an anticipated undertone corrector is already required", () => {
@@ -3240,4 +3353,168 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(result.totalOxidantGrams).toBe(90);
   });
 
+});
+
+
+describe("explicit corrector dosage closure acceptance", () => {
+  const diagnosed: EmployeeInputValues = {
+    hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
+    targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+    unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+  };
+
+  it("blocks DIAGNOSED_NEUTRALIZATION with INTENSIFY without an executable mix", () => {
+    const result = deriveEmployeeInput({ ...diagnosed, correctorReinforcement: "STRONG" }, 60);
+    expect(result.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("selects only the larger same-code BLUE dose for anticipated 3.6g and diagnosed MEDIUM 3.5g", () => {
+    const result = deriveEmployeeInput({
+      ...diagnosed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
+    expect(result.formula?.filter((part) => part.code === "BLUE").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(3.6);
+    expectWeightConservation(result, 60);
+  });
+
+  it("selects only diagnosed STRONG BLUE 4.5g over anticipated BLUE 3.6g without adding", () => {
+    const result = deriveEmployeeInput({
+      ...diagnosed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", unwantedReflectionSeverity: "STRONG",
+    }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 55.5], ["BLUE", 4.5]]);
+    expect(result.formula?.filter((part) => part.code === "BLUE").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(4.5);
+    expectWeightConservation(result, 60);
+  });
+
+  it("blocks ANTICIPATED BLUE plus diagnosed BLUE/VIOLET multi-corrector conflict without a mix", () => {
+    const result = deriveEmployeeInput({
+      ...diagnosed, hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "8",
+      targetReflection: "/1", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("merges same-code ANTICIPATED_UNDERTONE and STRONG INTENSIFY by maximum dose within the 6g ceiling", () => {
+    const targetFive: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    };
+    const anticipated = anticipatedCorrectorDose({
+      targetLevel: 5, targetReflection: "/9", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false,
+    });
+    expect(anticipated?.components.map((part) => [part.code, part.finalGrams])).toEqual([
+      ["BLUE", 1.5], ["ANTI-RED", 1.5],
+    ]);
+    expect(anticipated?.totalGrams).toBe(3);
+
+    const result = deriveEmployeeInput({ ...targetFive, correctorReinforcement: "STRONG" }, 60);
+    const correctors = (result.formula ?? []).filter((part) =>
+      ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
+    expect(correctors.map((part) => [part.code, part.grams])).toEqual([["BLUE", 1.5], ["ANTI-RED", 4]]);
+    expect(correctors.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(5.5);
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks different-code INTENSIFY when target-6 ANTICIPATED_UNDERTONE is 4.8g and strong INTENSIFY requests 3g", () => {
+    const targetSix: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "6", targetReflection: "/7",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    };
+    const anticipated = anticipatedCorrectorDose({
+      targetLevel: 6, targetReflection: "/7", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false,
+    });
+    expect(anticipated?.components.map((part) => [part.code, part.finalGrams])).toEqual([
+      ["BLUE", 4.8],
+    ]);
+    expect(anticipated?.totalGrams).toBe(4.8);
+
+    const result = deriveEmployeeInput({ ...targetSix, correctorReinforcement: "STRONG" }, 60);
+    expect(result.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual([
+      "مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.",
+    ]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("derives two zones independently at target 5 STRONG 4g and target 8 LIGHT 0.75g with separate Vol totals", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY", correctorReinforcement: "STRONG",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "6/3", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY", correctorReinforcement: "LIGHT",
+    };
+    const result = deriveEmployeeInputZones({
+      targetLevel: "5", targetReflection: "/9", lengthsTargetLevel: "8", lengthsTargetReflection: "/1",
+    }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independent per-zone formula results.");
+    expect(result.roots.formula.find((part) => part.code === "ANTI-RED")?.grams).toBe(4);
+    expect(result.lengths.formula.find((part) => part.code === "BLUE")?.grams).toBe(0.75);
+    expect(result.roots.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
+    expect(result.lengths.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
+    expect(result.roots.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantVolume).toBe(20);
+    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 60 }, { volume: 20, grams: 60 }]);
+    expect(result.totalDyeGrams).toBe(120);
+  });
+
+  it("ignores stale INTENSIFY on Toner, Chroma, Level 12 and standalone 0/0 service results", () => {
+    const cases: EmployeeInputValues[] = [
+      { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "10",
+        targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL", serviceType: "TONER" },
+      { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "CHROMA",
+        targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", serviceType: "CHROMA" },
+      { hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
+        targetReflection: "/17", greyPercentage: 0, porosity: "NORMAL" },
+      { serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17", greyPercentage: 20,
+        porosity: "NORMAL", hairCondition: "HEALTHY", zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true },
+    ];
+    for (const values of cases) {
+      const baseline = deriveEmployeeInput(values, 60);
+      const stale = deriveEmployeeInput({ ...values, correctorReinforcement: "STRONG" }, 60);
+      expect(stale).toEqual(baseline);
+      expect(stale.formula?.map((part) => [part.code, part.grams])).toEqual(
+        baseline.formula?.map((part) => [part.code, part.grams]),
+      );
+      expect([stale.oxidantVolume, stale.oxidantGrams, stale.processingTimeMin,
+        stale.processingTimeMax, stale.processingCheckpointMinutes]).toEqual([
+        baseline.oxidantVolume, baseline.oxidantGrams, baseline.processingTimeMin,
+        baseline.processingTimeMax, baseline.processingCheckpointMinutes,
+      ]);
+    }
+  });
+
+  it("blocks 0/0 LIGHT_DILUTION with manual INTENSIFY without an executable mix", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
+      targetReflection: "/44", greyPercentage: 0, porosity: "NORMAL",
+      unwantedReflection: "NONE", correctorReinforcement: "STRONG", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
 });

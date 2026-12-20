@@ -62,8 +62,8 @@ export default function EmployeeInputFields({
       <select aria-label="بدنا نقوّي الانعكاس؟" value={correctorReinforcement}
         onChange={(event) => onCorrectorReinforcement(event.target.value === "LIGHT" ? "LIGHT" : event.target.value === "STRONG" ? "STRONG" : "NONE")}>
         <option value="NONE">لا</option>
-        <option value="LIGHT">خفيفة 20%</option>
-        <option value="STRONG">قوية 25%</option>
+        <option value="LIGHT">تقوية خفيفة</option>
+        <option value="STRONG">تقوية قوية</option>
       </select>
     </label>;
   }

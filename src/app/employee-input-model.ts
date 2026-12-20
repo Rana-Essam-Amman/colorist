@@ -1,5 +1,5 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
-import { diagnosedNeutralizationPolicy, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
+import { anticipatedCorrectorDose, anticipatedCorrectorPlan, diagnosedNeutralizationPolicy, intensifyCorrectorDose, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
@@ -400,10 +400,12 @@ function applySelectedCorrectorReinforcement(
   targetLevel: number,
   totalWeight: number | null,
   hairCondition: EmployeeHairCondition,
+  anticipatedComponents: Array<{ code: string; grams: number }> = [],
 ): EmployeeInputResult {
   const reinforcement = values.correctorReinforcement;
+  if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
   const code = selectedCorrectorCode(values.targetReflection);
-  if (result.status !== "DIRECT_MATCH") return result;
+  if (result.status !== "DIRECT_MATCH" && result.status !== "DERIVED_FRACTIONAL_LEVEL") return result;
   if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
   if (values.greyPercentage !== 0) {
     return correctorReinforcementAssessment("تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح.");
@@ -422,18 +424,36 @@ function applySelectedCorrectorReinforcement(
       result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.formula.some((part) => part.grams === null)) return result;
   const restrictedPorosity = values.porosity === "HIGH";
-  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
-    hairCondition === "CLEARLY_DAMAGED";
+  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" || hairCondition === "CLEARLY_DAMAGED";
   if (reinforcement === "STRONG" && restrictedPorosity) {
-    return correctorReinforcementAssessment("المسامية عالية، تقوية الانعكاس حدها 20%؛ يلزم تقييم مصحح.");
+    return correctorReinforcementAssessment("المسامية عالية؛ التقوية القوية محجوبة وتحتاج تقييم مصحح.");
   }
   if (reinforcement === "STRONG" && restrictedCondition) {
-    return correctorReinforcementAssessment("حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح.");
+    return correctorReinforcementAssessment("حالة الشعر لا تتحمل التقوية القوية؛ يلزم تقييم مصحح.");
   }
-  // INTERNAL_ENGINEERING_DECISION; ADOPTED_INTERNAL_RULE. The percentage uses entered colour mass, excluding oxidant.
-  const percentage = reinforcement === "STRONG" ? 25 : 20;
-  const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
-  const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
+  const dose = intensifyCorrectorDose({
+    targetLevel, strength: reinforcement, weight: totalWeight,
+    highPorosity: restrictedPorosity,
+    dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+    code,
+  });
+  const roundedCorrectorGrams = Number((dose?.totalGrams ?? 0).toFixed(6));
+  if (roundedCorrectorGrams <= 0 || roundedCorrectorGrams > totalWeight * 0.1) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد جرعة تقوية صالحة؛ يلزم تقييم مصحح.");
+  }
+  const finalCorrectors = anticipatedComponents.map((component) => ({ ...component }));
+  const sameCodeIndex = finalCorrectors.findIndex((component) => component.code === code);
+  if (sameCodeIndex >= 0) {
+    const existing = finalCorrectors[sameCodeIndex];
+    if (existing) finalCorrectors[sameCodeIndex] = { code, grams: Math.max(existing.grams, roundedCorrectorGrams) };
+  } else {
+    finalCorrectors.push({ code, grams: roundedCorrectorGrams });
+  }
+  const finalCorrectorTotal = Number(finalCorrectors.reduce((sum, component) => sum + component.grams, 0).toFixed(6));
+  if (finalCorrectorTotal > totalWeight * 0.1) {
+    return correctorReinforcementAssessment("مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.");
+  }
+  const targetGrams = Number((totalWeight - finalCorrectorTotal).toFixed(6));
   const originalFormula = result.formula.filter((part) =>
     part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
     part.code !== "ANTI-RED" && part.code !== "ORANGE" && part.code !== "0/0");
@@ -442,28 +462,30 @@ function applySelectedCorrectorReinforcement(
     return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
   }
   const scaledGrams = originalFormula.map((part) =>
-    Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10);
+    Number(((part.grams ?? 0) * targetGrams / originalTotal).toFixed(6)));
   const scaledTotal = scaledGrams.reduce((sum, grams) => sum + grams, 0);
-  const roundingDifference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const roundingDifference = Number((targetGrams - scaledTotal).toFixed(6));
   const largestComponentIndex = scaledGrams.reduce((largestIndex, grams, index, all) =>
     grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
   const targetFormula = originalFormula.map((part, index) => {
     const grams = Number(((scaledGrams[index] ?? 0) +
-      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(1));
+      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(6));
     return {
       ...part,
-      fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      fraction: { numerator: Math.round(grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
       grams,
     };
   });
   return {
     ...result,
-    formula: [...targetFormula, {
-      code,
-      fraction: { numerator: Math.round((roundedCorrectorGrams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
-      grams: roundedCorrectorGrams,
-      explanation: "مكوّن تقوية الانعكاس.",
-    }],
+    formula: [...targetFormula, ...finalCorrectors.map((component) => ({
+      code: component.code,
+      fraction: { numerator: Math.round(component.grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      grams: component.grams,
+      explanation: anticipatedComponents.some((anticipated) => anticipated.code === component.code)
+        ? "مصحح من خطة الرفع المتوقع؛ اختيرت الجرعة الأكبر دون جمع."
+        : "مكوّن تقوية الانعكاس.",
+    }))],
     explanation: [...result.explanation, `قوّينا الانعكاس بـ${code}`],
     approvedForFormulaExecution: false,
   };
@@ -551,10 +573,11 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   if (decision.blockedReason === "UNVERIFIED_TARGET_FAMILY") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "MISSING_CATALOG_CORRECTOR") return unwantedReflectionAssessment("المصحح المطلوب غير متوفر بالكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "CONFLICTING_CORRECTORS") return unwantedReflectionAssessment("في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة.");
-  if (!decision.code || decision.grams === null) return result;
+  if (!decision.code || !decision.doseTrace) return result;
+  const correctorGrams = decision.doseTrace.finalGrams;
   const formulaWithoutCorrectors = result.formula.filter(part => !["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
   const baseTotal = formulaWithoutCorrectors.reduce((sum, part) => sum + (part.grams ?? 0), 0);
-  const targetGrams = Number((totalWeight - decision.grams).toFixed(6));
+  const targetGrams = Number((totalWeight - correctorGrams).toFixed(6));
   if (baseTotal <= 0 || targetGrams <= 0) return unwantedReflectionAssessment("تعذر توزيع مكونات التحييد؛ يلزم تقييم قبل الخلطة.");
   const scaled = formulaWithoutCorrectors.map(part => (part.grams ?? 0) * targetGrams / baseTotal);
   const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
@@ -564,8 +587,8 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
     const grams = (scaled[index] ?? 0) + (index === largest ? difference : 0);
     return { ...part, grams, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 } };
   });
-  formula.push({ code: decision.code, fraction: { numerator: Math.round(decision.grams / totalWeight * 1_000_000), denominator: 1_000_000 },
-    grams: decision.grams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
+  formula.push({ code: decision.code, fraction: { numerator: Math.round(correctorGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
+    grams: correctorGrams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
   const fractionTotalNumerator = formula.reduce((sum, part) => sum + part.fraction.numerator, 0);
   const fractionDifference = 1_000_000 - fractionTotalNumerator;
   const largestFractionIndex = formula.reduce((best, part, index, all) =>
@@ -576,35 +599,6 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   return { ...result, formula: normalizedFormula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
 }
 
-function automaticCorrectorPlan(
-  targetLevel: number,
-  targetReflection: string,
-): { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string } | null {
-  const plans: Record<number, { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string }> = {
-    5: { codes: ["BLUE", "ANTI-RED"], basePercentage: 10, neutralizingReflections: [1, 9],
-      note: "ضفنا مصحح أزرق ومضاد أحمر ضد الأحمر البرتقالي." },
-    6: { codes: ["BLUE"], basePercentage: 8, neutralizingReflections: [1],
-      note: "ضفنا مصحح أزرق ضد البرتقالي." },
-    7: { codes: ["BLUE"], basePercentage: 6, neutralizingReflections: [1],
-      note: "ضفنا مصحح أزرق ضد البرتقالي." },
-    8: { codes: ["BLUE", "VIOLET"], basePercentage: 4, neutralizingReflections: [1, 2, 7],
-      note: "ضفنا مصحح أزرق وبنفسجي ضد الأصفر الذهبي." },
-    9: { codes: ["VIOLET"], basePercentage: 2, neutralizingReflections: [2, 7],
-      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
-    10: { codes: ["VIOLET"], basePercentage: 1, neutralizingReflections: [2, 7],
-      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
-  };
-  const plan = plans[targetLevel];
-  if (!plan) return null;
-  const digits = targetReflection === "NATURAL"
-    ? [0]
-    : targetReflection.startsWith("/")
-      ? Array.from(targetReflection.slice(1), (digit) => Number(digit))
-      : [];
-  if (digits.length === 0 || digits.some((digit) => !Number.isInteger(digit))) return null;
-  if (digits.every((digit) => [3, 4, 5, 6].includes(digit))) return null;
-  return plan;
-}
 
 function applyAutomaticCorrectors(
   result: EmployeeInputResult,
@@ -619,7 +613,29 @@ function applyAutomaticCorrectors(
     if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
       return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
     }
-    return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
+    const anticipatedEligible = values.hairHistory === "NATURAL" &&
+      values.greyPercentage === 0 && values.stubbornGrey !== true &&
+      values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
+      targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
+      targetLevel - currentLevel >= 2 &&
+      hairCondition !== "CLEARLY_DAMAGED" && hairCondition !== "ELASTIC_OR_BREAKING" &&
+      result.status === "DIRECT_MATCH" && result.repigmentationStep === undefined &&
+      result.formula !== null && result.oxidantGrams !== null &&
+      result.formula.every((part) => part.grams !== null);
+    const plan = anticipatedEligible ? anticipatedCorrectorPlan(targetLevel, values.targetReflection) : null;
+    const anticipatedDose = plan && plan.codes.every(catalogHasCorrector)
+      ? anticipatedCorrectorDose({
+        targetLevel, targetReflection: values.targetReflection, weight: totalWeight,
+        highPorosity: values.porosity === "HIGH",
+        dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+      })
+      : null;
+    const anticipatedComponents = anticipatedDose?.components.map((component) => ({
+      code: component.code, grams: Number(component.finalGrams.toFixed(6)),
+    })) ?? [];
+    return applySelectedCorrectorReinforcement(
+      result, values, targetLevel, totalWeight, hairCondition, anticipatedComponents,
+    );
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
       values.hairHistory !== "NATURAL" ||
@@ -640,19 +656,15 @@ function applyAutomaticCorrectors(
     return result;
   }
 
-  const plan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const plan = anticipatedCorrectorPlan(targetLevel, values.targetReflection);
   if (!plan || !plan.codes.every(catalogHasCorrector)) return result;
-  const neutralizingMatch = plan.neutralizingReflections.some((reflection) =>
-    values.targetReflection !== "NATURAL" &&
-    values.targetReflection.startsWith("/") &&
-    values.targetReflection.slice(1).includes(String(reflection)),
-  );
-  let finalPercentage = plan.basePercentage * (neutralizingMatch ? 0.5 : 1);
-  if (values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
-    finalPercentage *= 0.5;
-  }
-
-  const correctorTotalGrams = Math.round(totalWeight * finalPercentage / 100 * 10) / 10;
+  const dose = anticipatedCorrectorDose({
+    targetLevel, targetReflection: values.targetReflection, weight: totalWeight,
+    highPorosity: values.porosity === "HIGH",
+    dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+  });
+  if (!dose) return result;
+  const correctorTotalGrams = Number(dose.totalGrams.toFixed(6));
   if (correctorTotalGrams <= 0) return result;
   const originalFormula = result.formula;
   const originalFormulaTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
@@ -676,12 +688,7 @@ function applyAutomaticCorrectors(
     };
   });
 
-  const firstCorrectorGrams = plan.codes.length === 1
-    ? correctorTotalGrams
-    : Math.ceil(correctorTotalGrams * 5) / 10;
-  const correctorWeights = plan.codes.length === 1
-    ? [correctorTotalGrams]
-    : [firstCorrectorGrams, Number((correctorTotalGrams - firstCorrectorGrams).toFixed(6))];
+  const correctorWeights = dose.components.map((component) => Number(component.finalGrams.toFixed(6)));
   const correctorComponents = plan.codes.flatMap((code, index) => {
     const grams = correctorWeights[index] ?? 0;
     return grams > 0 ? [{
@@ -691,7 +698,7 @@ function applyAutomaticCorrectors(
         denominator: 1000,
       },
       grams,
-      explanation: "مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة.",
+      explanation: "مصحح لتقوية الانعكاس المختار.",
     }] : [];
   });
 
@@ -701,7 +708,6 @@ function applyAutomaticCorrectors(
     explanation: [
       ...result.explanation,
       plan.note,
-      `نسبة المصحح النهائية: ${finalPercentage}% من وزن الصبغة.`,
     ],
     approvedForFormulaExecution: false,
   };
@@ -926,9 +932,8 @@ function deriveEmployeeInputBase(
 
     if (targetNumber === 12) {
       const level12Result = deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
-      return hasSelectedCorrectorReinforcement(values) && level12Result.status === "DIRECT_MATCH"
-        ? correctorReinforcementAssessment("مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح.")
-        : level12Result;
+      // A stale reinforcement selector must not alter the independent Level 12 service path.
+      return level12Result;
     }
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
@@ -1060,7 +1065,7 @@ function applyEmployeeZeroZero(
     return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
-  const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const automaticPlan = anticipatedCorrectorPlan(targetLevel, values.targetReflection);
   const automaticCorrectorRequired = values.hairHistory === "NATURAL" &&
     values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
     targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
