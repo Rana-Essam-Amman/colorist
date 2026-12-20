@@ -233,6 +233,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
   const rg=page.getByLabel("نسبة الشيب - الجذور"); await rg.press("Home");
   for(let i=0;i<50;i++) await rg.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("GREY_BLENDING");
   await page.getByRole("button",{name:"المسامية - الجذور: عادية"}).click();
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
 
@@ -417,8 +418,8 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
-  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
-  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
 
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("9/3");
