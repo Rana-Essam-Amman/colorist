@@ -38,6 +38,18 @@ describe("diagnosed neutralization policy", () => {
   it("blocks intensification stacking", () => {
     expect(diagnosedNeutralizationPolicy(input(), available, null, true).blockedReason).toBe("INTENSIFY_CONFLICT");
   });
+  it("returns diagnosed neutralization dosage and its complete internal trace from the shared policy", () => {
+    const result = diagnosedNeutralizationPolicy(input({
+      severity: "STRONG", targetFamily: "NEUTRALIZES", highPorosity: true, dryOrSlightlyDamaged: true,
+    }), available, null, false);
+    expect(result.grams).toBe(2.25);
+    expect(result.doseTrace).toEqual({
+      purpose: "DIAGNOSED_NEUTRALIZATION", code: "BLUE", baseGramsPer60: 4.5,
+      targetLevel: null, severity: "STRONG", modifier: "HALF",
+      modifierReason: "TARGET_REFLECTION_NEUTRALIZES_DIAGNOSED|HIGH_POROSITY|DRY_OR_SLIGHTLY_DAMAGED",
+      finalGrams: 2.25,
+    });
+  });
 });
 
 
