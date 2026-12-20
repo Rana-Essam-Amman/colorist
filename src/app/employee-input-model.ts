@@ -1061,6 +1061,17 @@ function applyEmployeeZeroZero(
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const dyeService = (values.serviceType ?? "DYE") === "DYE";
+  if (dyeService && values.targetLevel !== "12") {
+    const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
+    if (processed && values.unwantedReflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
+    if (values.unwantedReflection === "UNKNOWN") return unwantedReflectionAssessment("الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة.");
+    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+    if (selectedReflection && !values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
+    if (selectedReflection && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+    if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
+  }
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
