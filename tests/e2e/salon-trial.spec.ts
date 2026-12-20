@@ -60,7 +60,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await expect(audit.getByText("الغرامات", { exact: true })).toBeVisible();
   await expect(audit.getByText(/6\/85: 30 غ · 7\/85: 30 غ/)).toBeVisible();
 
-  await page.getByRole("button", { name: "داي انحط" }).click();
+  await page.getByRole("button", { name: "تم وضع الصبغة" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("40:00");
 
@@ -180,7 +180,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.getByTestId("processing-timer")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "داي انحط" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toHaveCount(0);
 });
 
 
@@ -203,7 +203,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
 
   await expect(page.getByText("الأكسجين: 30 Vol، 60 غرام")).toBeVisible();
   await expect(page.getByText("وقت المعالجة: 40-45 دقيقة")).toBeVisible();
-  await page.getByRole("button", { name: "داي انحط" }).click();
+  await page.getByRole("button", { name: "تم وضع الصبغة" }).click();
   await expect(page.getByTestId("processing-time")).toHaveText("45:00");
   await page.clock.fastForward(39 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toHaveCount(0);
@@ -239,7 +239,7 @@ test("Salon Trial: repigmentation assessment hides oxidant, processing time, and
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-processing-time")).toHaveCount(0);
   await expect(page.getByTestId("processing-timer")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "داي انحط" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toHaveCount(0);
 });
 
 
@@ -292,12 +292,12 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
   await expect(rootsTimer).toContainText("نقطة الفحص: 35 دقيقة · الحد الأقصى: 40 دقيقة.");
   const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
-  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await rootsTimer.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
   await page.clock.fastForward(15*60*1000);
   await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
   await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
-  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
   await page.clock.fastForward(20*60*1000);
   await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الجذور"})).toBeVisible();
@@ -391,12 +391,12 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
 
   const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
-  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await rootsTimer.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
   await page.clock.fastForward(15 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
   await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
-  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
   await page.clock.fastForward(20 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
@@ -445,7 +445,7 @@ test("Salon Trial: a blocked lengths region hides every split execution detail",
   await expect(outcome.locator(".employee-zone-application-plan")).toHaveCount(0);
   await expect(outcome.locator(".employee-zone-timers")).toHaveCount(0);
   await expect(outcome.getByText(/Vol/)).toHaveCount(0);
-  await expect(outcome.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+  await expect(outcome.getByRole("button", { name: /تم وضع الصبغة/ })).toHaveCount(0);
 });
 
 test("Salon Trial: a blocked roots region hides the valid lengths result and all execution controls", async ({ page }) => {
@@ -483,7 +483,7 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await expect(outcome.locator(".employee-zone-application-plan")).toHaveCount(0);
   await expect(outcome.locator(".employee-zone-timers")).toHaveCount(0);
   await expect(outcome.getByText(/Vol/)).toHaveCount(0);
-  await expect(outcome.getByRole("button", { name: /انحطت صبغة/ })).toHaveCount(0);
+  await expect(outcome.getByRole("button", { name: /تم وضع الصبغة/ })).toHaveCount(0);
 });
 
 
@@ -531,13 +531,13 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
 
   const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
-  await rootsTimer.getByRole("button", { name: "انحطت صبغة الجذور" }).click();
+  await rootsTimer.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
   await page.clock.fastForward(20 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
   await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
 
-  await lengthsTimer.getByRole("button", { name: "انحطت صبغة الأطوال" }).click();
+  await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
   await page.clock.fastForward(20 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
@@ -619,7 +619,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   await expect(page.locator(".employee-condition-warning")).toContainText("إذا صار حرقان شديد اشطفي فوراً.");
 
   const timer = page.getByTestId("processing-timer");
-  await timer.getByRole("button", { name: "داي انحط" }).click();
+  await timer.getByRole("button", { name: "تم وضع الصبغة" }).click();
   await expect(timer.getByTestId("processing-time")).toHaveText("60:00");
   await page.clock.fastForward(45 * 60 * 1000);
   await expect(timer.getByRole("alert").filter({ hasText: "Check Please" })
