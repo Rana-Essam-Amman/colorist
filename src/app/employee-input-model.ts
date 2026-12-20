@@ -1200,7 +1200,7 @@ function buildEmployeeInputTrace(
     chemicalRules: result.chemicalTrace ?? [],
     ignoredInputs,
     timer: hasMix && duration !== null && checkpoint !== null
-      ? { durationMinutes: duration, checkpointMinutes: checkpoint, startEvent: "تم وضع الصبغة" }
+      ? { durationMinutes: duration, checkpointMinutes: checkpoint, startEvent: "DYE_APPLIED" }
       : null,
   };
 }
