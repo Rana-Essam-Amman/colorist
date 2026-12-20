@@ -29,6 +29,12 @@ describe("diagnosed neutralization policy", () => {
     expect(diagnosedNeutralizationPolicy(input(), () => false, null, false).blockedReason).toBe("MISSING_CATALOG_CORRECTOR");
     expect(diagnosedNeutralizationPolicy(input({ targetFamily: "REINFORCES" }), available, null, false).blockedReason).toBe("TARGET_REINFORCES_UNWANTED");
   });
+  it("blocks when a fractional target family cannot be verified from both catalog components", () => {
+    const result = diagnosedNeutralizationPolicy(input({ targetFamily: "UNVERIFIED" }), available, null, false);
+    expect(result.blockedReason).toBe("UNVERIFIED_TARGET_FAMILY");
+    expect(result.code).toBeNull();
+    expect(result.grams).toBeNull();
+  });
   it("blocks intensification stacking", () => {
     expect(diagnosedNeutralizationPolicy(input(), available, null, true).blockedReason).toBe("INTENSIFY_CONFLICT");
   });
