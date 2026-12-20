@@ -21,6 +21,7 @@ export interface CorrectorPolicyDecision {
   reductionReasons: string[];
   stacking: "NONE" | "LARGER_DOSE_SELECTED" | "BLOCKED";
   blockedReason: "UNKNOWN_REFLECTION" | "MISSING_SEVERITY" | "GREY_PRESENT" | "MISSING_CATALOG_CORRECTOR" | "CONFLICTING_CORRECTORS" | "TARGET_REINFORCES_UNWANTED" | "UNVERIFIED_TARGET_FAMILY" | "INTENSIFY_CONFLICT" | null;
+  doseTrace?: CorrectorDoseTrace;
 }
 const codeByReflection: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, CorrectorCode> = {
   RED: "ANTI-RED", ORANGE: "BLUE", YELLOW: "VIOLET", GREEN: "RED",
@@ -49,10 +50,18 @@ export function diagnosedNeutralizationPolicy(input: DiagnosedNeutralizationInpu
   const baseGrams = input.weight * gramsPer60[input.severity] / 60;
   const grams = Number((baseGrams * (reduced ? 0.5 : 1)).toFixed(6));
   if (anticipated && anticipated.code !== code) return { ...base, blockedReason: "CONFLICTING_CORRECTORS", stacking: "BLOCKED" };
-  if (anticipated) return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code,
-    grams: Math.max(grams, anticipated.grams), doseReduced: reduced, reductionReasons,
-    stacking: "LARGER_DOSE_SELECTED" };
-  return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams, doseReduced: reduced, reductionReasons };
+  if (anticipated) {
+    const finalGrams = Math.max(grams, anticipated.grams);
+    return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams: finalGrams, doseReduced: reduced, reductionReasons,
+      stacking: "LARGER_DOSE_SELECTED",
+      doseTrace: { purpose: "DIAGNOSED_NEUTRALIZATION", code, baseGramsPer60: gramsPer60[input.severity],
+        targetLevel: null, severity: input.severity, modifier: reduced ? "HALF" : "NONE",
+        modifierReason: reductionReasons[0] ?? null, finalGrams } };
+  }
+  return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams, doseReduced: reduced, reductionReasons,
+    doseTrace: { purpose: "DIAGNOSED_NEUTRALIZATION", code, baseGramsPer60: gramsPer60[input.severity],
+      targetLevel: null, severity: input.severity, modifier: reduced ? "HALF" : "NONE",
+      modifierReason: reductionReasons[0] ?? null, finalGrams: grams } };
 }
 
 
