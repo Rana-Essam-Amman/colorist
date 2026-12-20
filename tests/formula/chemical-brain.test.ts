@@ -223,7 +223,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       greyPercentage: 71,
       expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]],
     },
-  ])("applies ADOPTED_INTERNAL_RULE at $greyPercentage% grey", ({ greyPercentage, expected }) => {
+  ])("applies GREY_BLENDING and records its distribution at $greyPercentage% grey", ({ greyPercentage, expected }) => {
     const result = deriveChemicalBrain({
       currentHairColor: "7/3",
       targetColor: "6.5/85",
@@ -242,10 +242,10 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       0,
     )).toBeCloseTo(1, 8);
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(result.trace.some((item) =>
-      item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE" &&
-      item.detail.includes("ADOPTED_INTERNAL_RULE"),
-    )).toBe(true);
+    const distributionTrace = result.trace.find((item) => item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE");
+    expect(distributionTrace?.detail).toContain("Strategy GREY_BLENDING");
+    const naturalShare = greyPercentage <= 40 ? 0 : greyPercentage <= 70 ? 25 : 50;
+    expect(distributionTrace?.detail).toContain(`natural share ${naturalShare}%`);
   });
 
   it("returns NOT IN CATALOG when a required ordinary natural shade is absent", () => {
