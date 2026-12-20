@@ -2391,6 +2391,34 @@ describe("employee 0/0 lightening enhancement", () => {
     },
   );
 
+  it.each([
+    { targetReflection: "/00", zeroZeroUse: "LIGHT_DILUTION" as const, expected: [["7/00", 45.2], ["BLUE", 2.8], ["0/0", 12]] },
+    { targetReflection: "/00", zeroZeroUse: "STRONG_DILUTION" as const, expected: [["7/00", 28.25], ["BLUE", 1.75], ["0/0", 30]] },
+    { targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" as const, expected: [["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]] },
+  ])("scales diagnosed neutralization after $zeroZeroUse for $targetReflection", ({ targetReflection, zeroZeroUse, expected }) => {
+    const result = deriveEmployeeInput({
+      ...dyed, currentShadeCode: "6", targetLevel: "7", targetReflection, zeroZeroUse,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual(expected);
+    expectWeightConservation(result, 60);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantVolume).toBe(20);
+    expect([result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([35, 40, 35]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps diagnosed neutralization with lightening enhancement explicitly blocked for assessment", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, currentShadeCode: "4", targetLevel: "7", targetReflection: "NATURAL",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.explanation).toEqual(["ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم."]);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+  });
+
   it("blocks resistant-grey assistance when its target shade requires an automatic corrector", () => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
@@ -2937,6 +2965,19 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(integerCopper.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
     expect(integerCopper.formula).toBeNull();
     expect(integerNatural.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+  });
+
+  it("requires exact full reflection components for fractional family classification", () => {
+    const compound = deriveEmployeeInput({ ...dyed, unwantedReflection: "RED", targetLevel: "6.5", targetReflection: "/85" }, 60);
+    expect(compound.formula?.map(part => [part.code, part.grams])).toEqual([["6/85", 28.25], ["7/85", 28.25], ["ANTI-RED", 3.5]]);
+    expectWeightConservation(compound, 60);
+
+    const missingExactComponent = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(missingExactComponent.formula).toBeNull();
+    expect(missingExactComponent.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([missingExactComponent.mixingRatio, missingExactComponent.oxidantGrams, missingExactComponent.oxidantVolume,
+      missingExactComponent.processingTimeMin, missingExactComponent.processingTimeMax, missingExactComponent.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
   });
 
   it("classifies fractional catalog families for RED, YELLOW and GREEN using verified component codes", () => {
