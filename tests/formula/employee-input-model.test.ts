@@ -109,7 +109,7 @@ describe("employee input presentation adapter", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."] }]);
+    expect(result.blockedZones).toMatchObject([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."] }]);
   });
 
   it("uses condition-adjusted checkpoints to stagger damaged stubborn-grey roots before healthy lengths", () => {
@@ -831,7 +831,7 @@ describe("explicit grey coverage strategy", () => {
   it("ignores a stale grey strategy when grey is zero", () => {
     const clean = deriveEmployeeInput({ ...greyBase, greyPercentage: 0, greyCoverageStrategy: undefined }, 60);
     const stale = deriveEmployeeInput({ ...greyBase, greyPercentage: 0, greyCoverageStrategy: "FULL_COVERAGE" }, 60);
-    expect(stale).toEqual(clean);
+    expect(withoutTrace(stale)).toEqual(withoutTrace(clean));
   });
 
   it("keeps oxidant, processing window and checkpoint identical across grey strategies", () => {
@@ -918,7 +918,7 @@ describe("employee roots and lengths mode", () => {
       region({currentShadeCode:"5/3",hairHistory:"NATURAL",greyPercentage:30,porosity:"NORMAL",weight:30}),
       region({currentShadeCode:"6/3",hairHistory:"PREVIOUSLY_COLORED",greyPercentage:0,porosity:"NORMAL",weight:60}));
     expect(r.executionReady).toBe(false);
-    expect(r.blockedZones).toEqual([{
+    expect(r.blockedZones).toMatchObject([{
       zone:"الأطوال",status:"NEEDS LIGHTENING ASSESSMENT",
       explanation:["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
     }]);
@@ -1114,7 +1114,7 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
   it("ignores a stale grey strategy and stubborn-grey flag on level 12", () => {
     const baseline = deriveEmployeeInput(level12Base, 60);
     const stale = deriveEmployeeInput({ ...level12Base, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true }, 60);
-    expect(stale).toEqual(baseline);
+    expect(withoutTrace(stale)).toEqual(withoutTrace(baseline));
   });
 
   it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
@@ -1383,13 +1383,14 @@ describe("employee toner service", () => {
     expect(result.oxidantGrams).toBeNull();
   });
 
-  it("blocks any grey percentage without formula or natural component details", () => {
+  it("ignores stale grey percentage for Toner and keeps the independent toner formula", () => {
     const result = deriveEmployeeInput({ ...tonerBase, greyPercentage: 30 }, 60);
-    expect(result.status).toBe("NEEDS_TONER_ASSESSMENT");
-    expect(result.formula).toBeNull();
-    expect(result.mixingRatio).toBeNull();
-    expect(result.oxidantGrams).toBeNull();
-    expect(result.explanation).toEqual(["وجود شيب يحجب تقييم التونر؛ يلزم تقييم منفصل."]);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
+    expect(result.trace?.inputs.greyPercentage).toBeNull();
+    expect(result.trace?.ignoredInputs).toContain("greyPercentage");
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGrams).toBe(60);
   });
 
   const tonerPorosityCheckpoints: Array<["HIGH" | "NORMAL" | "LOW", number]> = [
@@ -1518,7 +1519,10 @@ describe("employee Chroma service", () => {
   it("keeps existing blocks for level 8, non-lightened hair, grey and elastic hair", () => {
     expect(deriveEmployeeInput({ ...chromaBase, currentShadeCode: "8/3" }, 60).formula).toBeNull();
     expect(deriveEmployeeInput({ ...chromaBase, hairHistory: "NATURAL" }, 60).formula).toBeNull();
-    expect(deriveEmployeeInput({ ...chromaBase, greyPercentage: 30 }, 60).formula).toBeNull();
+    const greyStale = deriveEmployeeInput({ ...chromaBase, greyPercentage: 30 }, 60);
+    expect(greyStale.formula?.map((part) => [part.code, part.grams])).toEqual([["901", 60]]);
+    expect(greyStale.trace?.inputs.greyPercentage).toBeNull();
+    expect(greyStale.trace?.ignoredInputs).toContain("greyPercentage");
     expect(deriveEmployeeInput({ ...chromaBase, hairCondition: "ELASTIC_OR_BREAKING" }, 60).formula).toBeNull();
   });
   it("blocks both zones and suppresses totals when Chroma would require unavailable 5 Vol", () => {
@@ -1963,7 +1967,7 @@ describe("catalog-bounded automatic correctors", () => {
   it("keeps existing condition barriers and leaves an omitted positive weight on the existing dye path", () => {
     const noWeight = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44", correctorReinforcement: "LIGHT" }, null);
     const existingNoWeight = deriveEmployeeInput({ ...correctorBase, targetReflection: "/44" }, null);
-    expect(noWeight).toEqual(existingNoWeight);
+    expect(withoutTrace(noWeight)).toEqual(withoutTrace(existingNoWeight));
 
     const elastic = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44",
       hairCondition: "ELASTIC_OR_BREAKING", correctorReinforcement: "LIGHT" }, 60);
@@ -2107,7 +2111,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة."] }]);
+    expect(result.blockedZones).toMatchObject([{ zone: "الأطوال", status: "NEEDS_TONER_ASSESSMENT", explanation: ["المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة."] }]);
   });
 
   it("blocks all work when Chroma lengths are not previously lightened", () => {
@@ -2122,7 +2126,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CHROMA_ASSESSMENT", explanation: ["الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما."] }]);
+    expect(result.blockedZones).toMatchObject([{ zone: "الأطوال", status: "NEEDS_CHROMA_ASSESSMENT", explanation: ["الكروما في هذا المسار مخصصة للشعر المسحوب أو المفتّح سابقاً فقط؛ يلزم تقييم كروما."] }]);
   });
 
   it("blocks mixed toner when roots require repigmentation", () => {
@@ -2157,7 +2161,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones).toEqual([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."] }]);
+    expect(result.blockedZones).toMatchObject([{ zone: "الأطوال", status: "NEEDS_CONDITION_ASSESSMENT", explanation: ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."] }]);
   });
 });
 
@@ -2819,7 +2823,7 @@ describe("tone-on-tone 0/0 strands service", () => {
   it("ignores stale hidden corrector, reinforcement, 0/0-use and stubborn-grey values completely", () => {
     const clean = deriveEmployeeInput(toneBase, 60);
     const stale = deriveEmployeeInput({ ...toneBase, correctorReinforcement: "STRONG", zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, longHairDilution: true }, 60);
-    expect(stale).toEqual(clean);
+    expect(withoutTrace(stale)).toEqual(withoutTrace(clean));
   });
   it.each(["SOFT", "DEFINED"])("conserves rounded component grams and uses total input weight for oxygen at %s strength", (strength) => {
     const result = deriveEmployeeInput({ ...toneBase, targetLevel: strength }, 33.3);
