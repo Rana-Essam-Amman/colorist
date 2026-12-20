@@ -409,12 +409,31 @@ describe("employee formula trace contract", () => {
     expect(first.executionReady).toBe(true);
     expect(reversed.executionReady).toBe(true);
     if (!first.executionReady || !reversed.executionReady) throw new Error("Both orders must remain executable.");
-    expect(first.roots.formula.map((part) => part.grams)).toEqual(reversed.lengths.formula.map((part) => part.grams));
-    expect(first.lengths.formula.map((part) => part.grams)).toEqual(reversed.roots.formula.map((part) => part.grams));
-    expect(first.roots.oxidantVolume).toBe(reversed.lengths.oxidantVolume);
-    expect(first.lengths.oxidantVolume).toBe(reversed.roots.oxidantVolume);
-    expect(first.roots.processingTimeMax).toBe(reversed.lengths.processingTimeMax);
-    expect(first.lengths.processingTimeMax).toBe(reversed.roots.processingTimeMax);
+    const comparableZone = (value: typeof first.roots) => ({
+      status: value.status,
+      blockingReason: value.blockingReason ?? null,
+      components: value.formula?.map((part) => ({ code: part.code, grams: part.grams })) ?? null,
+      colourTotal: value.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0) ?? null,
+      oxidant: {
+        volume: value.oxidantVolume, grams: value.oxidantGrams, ratio: value.mixingRatio,
+        group: value.trace?.mix?.oxygenGroupKey,
+      },
+      vesselService: value.trace?.serviceType,
+      timing: {
+        minimum: value.processingTimeMin, maximum: value.processingTimeMax,
+        checkpoint: value.processingCheckpointMinutes,
+        timer: value.trace?.timer,
+      },
+      usedInputs: value.trace?.inputs,
+      ignoredInputs: value.trace?.ignoredInputs,
+      chemicalRules: value.trace?.chemicalRules,
+    });
+    expect(comparableZone(first.roots)).toEqual(comparableZone(reversed.lengths));
+    expect(comparableZone(first.lengths)).toEqual(comparableZone(reversed.roots));
+    expect(first.roots.trace?.mix?.vesselKey).toBe("الجذور:DYE");
+    expect(first.lengths.trace?.mix?.vesselKey).toBe("الأطوال:DYE");
+    expect(reversed.roots.trace?.mix?.vesselKey).toBe("الجذور:DYE");
+    expect(reversed.lengths.trace?.mix?.vesselKey).toBe("الأطوال:DYE");
   });
 
   it("keeps trace out of the employee-facing view source", () => {
@@ -570,5 +589,40 @@ describe("employee formula trace contract", () => {
     expect(JSON.parse(serialized)).toEqual(first.trace);
     expect(serialized).not.toMatch(/email|phone|customerId|clientId|userId|personalIdentifier/i);
     expect(first.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks same-zone dye after colour removal until strand testing and a fresh diagnosis are recorded", () => {
+    const removal = deriveEmployeeInput({
+      ...dye, serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+      currentShadeCode: "5/3", targetLevel: "REMOVAL", targetReflection: "0/0",
+      zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true,
+    }, 40);
+    expect(removal.formula).not.toBeNull();
+    expect(removal.approvedForFormulaExecution).toBe(false);
+
+    const pending = deriveEmployeeInput({
+      ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "5/3",
+      targetLevel: "8", targetReflection: "/85", unwantedReflection: "NONE",
+      colourRemovalAssessmentPending: true,
+    }, 60);
+    expect(pending.status).toBe("NEEDS_POST_REMOVAL_ASSESSMENT");
+    expect(pending.blockingReason).toBe("COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
+    expect(pending.trace?.outcome.reasonCode).toBe("COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
+    expect(pending.trace?.mix).toBeNull();
+    expect(pending.trace?.timer).toBeNull();
+    expect(pending.formula).toBeNull();
+    expect(pending.oxidantGrams).toBeNull();
+    expect(pending.approvedForFormulaExecution).toBe(false);
+
+    const reassessed = deriveEmployeeInput({
+      ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6",
+      targetLevel: "8", targetReflection: "/85", unwantedReflection: "NONE",
+      colourRemovalAssessmentPending: false,
+    }, 60);
+    expect(reassessed.formula).not.toBeNull();
+    expect(reassessed.trace?.inputs.currentShadeCode).toBe("6");
+    expect(reassessed.trace?.inputs.naturalLevel).toBe(6);
+    expect(reassessed.trace?.mix?.oxidantVolume).toBe(20);
+    expect(reassessed.approvedForFormulaExecution).toBe(false);
   });
 });
