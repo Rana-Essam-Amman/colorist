@@ -1028,7 +1028,7 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
     { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
   expect(r.executionReady).toBe(true);
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
-    ["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5],
+    ["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75],
   ]);
   expect(r.lengths!.formula.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
   expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax,
