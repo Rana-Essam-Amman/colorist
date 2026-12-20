@@ -428,7 +428,7 @@ describe("employee formula trace contract", () => {
   it("blocks Level 12 specifically while retaining a healthy ordinary sibling trace", () => {
     const result = deriveEmployeeInputZones({
       targetLevel: "6", targetReflection: "NATURAL",
-      lengthsTargetLevel: "12", lengthsTargetReflection: "12/17",
+      lengthsTargetLevel: "12", lengthsTargetReflection: "/17",
     }, zone({ currentShadeCode: "5/3", greyPercentage: 0, hairCondition: "HEALTHY",
       porosity: "NORMAL", weight: 30 }),
        zone({ currentShadeCode: "7/3", greyPercentage: 0, hairCondition: "HEALTHY",
