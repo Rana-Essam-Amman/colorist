@@ -1118,7 +1118,7 @@ function applyEmployeeZeroZero(
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
 function buildEmployeeInputTrace(
-  values: EmployeeInputValues,
+  values: EmployeeInputTraceValues,
   totalWeight: number | null,
   result: EmployeeInputResult,
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
@@ -1235,7 +1235,7 @@ function normalizeEmployeeServiceValues(
 
 function traceForZone(
   result: EmployeeInputResult,
-  values: EmployeeInputValues,
+  values: EmployeeInputZoneValues & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">,
   zone: "الجذور" | "الأطوال",
   weight: number | null,
 ): NonNullable<EmployeeInputResult["trace"]> {
@@ -1306,6 +1306,8 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
   return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
+
+export type EmployeeInputTraceValues = EmployeeInputValues | (EmployeeInputZoneValues & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
 
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
