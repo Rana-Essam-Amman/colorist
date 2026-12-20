@@ -14,7 +14,7 @@ function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
 }
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING"; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
   longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
 }
 
@@ -30,7 +30,7 @@ export default function EmployeeInputFields({
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING"; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  greyPercentage: number | null; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   zeroZeroUse: EmployeeZeroZeroUse; onZeroZeroUse: (value: EmployeeZeroZeroUse) => void;

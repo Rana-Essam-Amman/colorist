@@ -38,7 +38,7 @@ export interface EmployeeInputValues {
   greyPercentage: number;
   porosity: HairPorosity;
   stubbornGrey?: boolean;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING";
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
@@ -996,7 +996,7 @@ export interface EmployeeInputZoneValues {
   porosity: HairPorosity;
   weight: number | null;
   stubbornGrey?: boolean;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING";
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;

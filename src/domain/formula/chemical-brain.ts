@@ -20,7 +20,7 @@ export interface ChemicalBrainInput {
   targetColor: string;
   greyPercentage: number;
   porosity: HairPorosity;
-  greyCoverageStrategy?: GreyCoverageStrategy;
+  greyCoverageStrategy?: GreyCoverageStrategy | undefined;
   stubbornGrey?: boolean;
 }
 
