@@ -953,11 +953,11 @@ function deriveEmployeeInputBase(
   const lowerLevel = Math.floor(targetNumber);
   const expectedCodes = [`${lowerLevel}${suffix}`, `${lowerLevel + 1}${suffix}`];
   if (!expectedCodes.every(catalogHasShade)) {
-    if ((values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-        values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN") &&
+    const reflection = values.unwantedReflection;
+    if ((reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") &&
         values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
         !hasSelectedCorrectorReinforcement(values)) {
-      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, values.unwantedReflection);
+      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
       if (family === "REINFORCES") {
         return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
       }
