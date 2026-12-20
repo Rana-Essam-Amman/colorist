@@ -956,7 +956,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
     targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true } satisfies EmployeeInputValues;
 
-  it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
+  it("uses the same-level /00 natural share for low stubborn grey", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
     expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
       ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
@@ -971,7 +971,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
     expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
       ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
     ]);
-    expect(r.greyDistributionLevel).toBe(2);
+    expect(r.greyDistributionLevel).toBe(1);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([20, 35, 40, 40]);
   });
