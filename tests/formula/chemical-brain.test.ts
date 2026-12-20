@@ -339,6 +339,15 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6.5/85", greyPercentage, porosity: "NORMAL", greyCoverageStrategy: strategy });
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual(expected);
   });
+  it.each([
+    { greyPercentage: 40, expected: [["6/85", 1, 2], ["7/85", 1, 2]] },
+    { greyPercentage: 41, expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]] },
+    { greyPercentage: 70, expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]] },
+    { greyPercentage: 71, expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]] },
+  ])("applies GREY_BLENDING at the $greyPercentage% boundary", ({ greyPercentage, expected }) => {
+    const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6.5/85", greyPercentage, porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING" });
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual(expected);
+  });
 
   it("keeps blending ratios unchanged for stubborn grey at 50% and does not change them at 80%", () => {
     const fifty = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/85", greyPercentage: 50, porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: true });

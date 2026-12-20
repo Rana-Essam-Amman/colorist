@@ -123,6 +123,13 @@ function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boole
  * Applies the adopted grey allocation only to reflective target components.
  * This is not represented as an officially verified Elgon manufacturer rule.
  */
+function greyNaturalSharePercentage(greyPercentage: number, strategy: GreyCoverageStrategy, stubbornGrey: boolean): number {
+  if (greyPercentage <= 0) return 0;
+  if (greyPercentage <= 40) return strategy === "FULL_COVERAGE" || stubbornGrey ? 25 : 0;
+  if (greyPercentage <= 70) return strategy === "FULL_COVERAGE" ? 50 : 25;
+  return 50;
+}
+
 function applyGreyCoverageWorkingRule(
   formula: ChemicalBrainComponent[],
   greyPercentage: number,
@@ -130,11 +137,7 @@ function applyGreyCoverageWorkingRule(
   stubbornGrey: boolean,
 ): { formula: ChemicalBrainComponent[]; missingCode?: string } {
   if (greyPercentage <= 0) return { formula };
-  const naturalShareValue = greyPercentage <= 40
-    ? strategy === "FULL_COVERAGE" || stubbornGrey ? 0.25 : 0
-    : greyPercentage <= 70
-      ? strategy === "FULL_COVERAGE" ? 0.5 : 0.25
-      : 0.5;
+  const naturalShareValue = greyNaturalSharePercentage(greyPercentage, strategy, stubbornGrey) / 100;
   if (naturalShareValue === 0) return { formula };
   const targetShare = fraction(Math.round((1 - naturalShareValue) * 100), 100);
   const naturalShare = fraction(Math.round(naturalShareValue * 100), 100);
@@ -423,7 +426,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
         sourceBasis: "CROSS_BRAND_CONSENSUS",
-        detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
+        detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%.`,
       });
     }
     const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity, input.stubbornGrey === true);
@@ -449,7 +452,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
             : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."
           : "The requested shade matches a code listed in the Moda&Styling catalog.",
         ...(isReflectiveCode(targetRaw) && input.greyPercentage > 0
-          ? ["Grey allocation follows ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."]
+          ? ["Grey allocation follows the selected coverage strategy."]
           : []),
       ],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
@@ -545,7 +548,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
       sourceBasis: "CROSS_BRAND_CONSENSUS",
-      detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
+      detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%.`,
     });
   }
 
@@ -582,7 +585,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         : ["No porosity adjustment is applied to non-intense reflections or to normal porosity."]),
       ...(input.greyPercentage > 0
         ? [fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
-            ? "Grey allocation was applied under ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."
+            ? "Grey allocation follows the selected coverage strategy."
             : "The existing natural-target path selected catalogued /00 shades because grey is present."]
         : []),
     ],

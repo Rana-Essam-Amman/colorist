@@ -239,7 +239,9 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
-  const lg=page.getByLabel("نسبة الشيب - الأطوال"); await lg.press("ArrowUp"); await lg.press("Home");
+  const lg=page.getByLabel("نسبة الشيب - الأطوال"); await lg.press("Home");
+  for(let i=0;i<30;i++) await lg.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الأطوال").selectOption("FULL_COVERAGE");
   await page.getByRole("button",{name:"المسامية - الأطوال: عادية"}).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button",{name:"عرض النتيجة"}).click();
@@ -889,9 +891,11 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
   await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
-  await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
-  await page.getByLabel("نسبة الشيب - الجذور").press("ArrowUp");
-  await page.getByLabel("نسبة الشيب - الجذور").press("Home");
+  await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("/85");
+  const rootGrey = page.getByLabel("نسبة الشيب - الجذور");
+  rootGrey.press("Home");
+  for (let i = 0; i < 30; i += 1) rootGrey.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("FULL_COVERAGE");
   await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_LIGHTENED");
@@ -904,8 +908,10 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   for (const strategy of await page.locator('select[aria-label^="استراتيجية تغطية الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
-  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7");
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7/85");
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).not.toContainText("7/00");
   await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).toContainText("10/18");
+  await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).not.toContainText("استراتيجية تغطية الشيب");
   await expect(outcome).toContainText("الأكسجين للجذور: 20 Vol، 30 غرام");
   await expect(outcome).toContainText("الأكسجين للأطوال: 10 Vol، 60 غرام");
   await expect(outcome).toContainText("20 Vol: 30 غ");
