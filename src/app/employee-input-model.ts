@@ -1262,7 +1262,7 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  if (values.colourRemovalAssessmentPending === true) {
+  if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
       status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
