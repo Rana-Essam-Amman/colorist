@@ -1028,7 +1028,7 @@ function applyEmployeeZeroZero(
     return blocked(totalWeight !== null && Number.isFinite(totalWeight) && !Number.isInteger(totalWeight * 10) ? "وزن اللون لازم يكون بمضاعفات 0.1 غ قبل إضافة 0/0." : "ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   }
   const containsCorrector = result.formula.some((part) => catalogHasCorrector(part.code));
-  const automaticPlan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const automaticPlan = anticipatedCorrectorPlan(targetLevel, values.targetReflection);
   const automaticCorrectorRequired = values.hairHistory === "NATURAL" &&
     values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
     targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
