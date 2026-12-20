@@ -34,6 +34,11 @@ describe("employee formula trace contract", () => {
     expect(first.trace?.mix?.processingTimeMin).toBe(first.processingTimeMin);
     expect(first.trace?.mix?.processingTimeMax).toBe(first.processingTimeMax);
     expect(first.trace?.mix?.checkpointMinutes).toBe(first.processingCheckpointMinutes);
+    expect(first.trace?.mix?.vesselKey).toBe("مفردة:DYE");
+    expect(first.trace?.mix?.oxygenGroupKey).toBe(`VOL_${first.oxidantVolume}`);
+    expect(first.trace?.outcome.status).toBe(first.status);
+    expect(first.trace?.outcome.reasonCode).toBeNull();
+    expect(first.trace?.timer).toEqual({ durationMinutes: first.processingTimeMax, checkpointMinutes: first.processingCheckpointMinutes, startEvent: "DYE_APPLIED" });
     expect(first.trace?.timer?.startEvent).toBe("DYE_APPLIED");
     expect(first.trace?.chemicalRules.length).toBeGreaterThan(0);
     expect(first.approvedForFormulaExecution).toBe(false);
@@ -511,6 +516,50 @@ describe("employee formula trace contract", () => {
     expect(result.lengths.trace?.timer).toEqual({
       durationMinutes: 20, checkpointMinutes: 10, startEvent: "DYE_APPLIED",
     });
+  });
+
+  it("keeps Fantasy Pastel independently contained by the exact unavailable 5 Vol gate", () => {
+    const result = deriveEmployeeInput({
+      serviceType: "FANTASY_PASTEL", hairHistory: "PREVIOUSLY_LIGHTENED",
+      currentShadeCode: "10", targetLevel: "FANTASY", targetReflection: "6/5",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(result.trace?.serviceType).toBe("FANTASY_PASTEL");
+    expect(result.trace?.outcome.reasonCode).toBe("UNAVAILABLE_OXIDANT_VOLUME");
+    expect(result.trace?.decisions.find((item) => item.key === "oxygenVolume")?.value).toBeNull();
+    expect(result.trace?.mix).toBeNull();
+    expect(result.trace?.timer).toBeNull();
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps repigmentation conflicts with grey, 0/0 dilution, and corrector at assessment only", () => {
+    const cases = [
+      { name: "grey", values: { greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" as const } },
+      { name: "0/0 dilution", values: { greyPercentage: 0, zeroZeroUse: "LIGHT_DILUTION" as const, longHairDilution: true } },
+      { name: "corrector", values: { greyPercentage: 0, unwantedReflection: "NONE" as const, correctorReinforcement: "STRONG" as const } },
+    ];
+    for (const scenario of cases) {
+      const result = deriveEmployeeInput({
+        hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
+        targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+        hairCondition: "HEALTHY", ...scenario.values,
+      }, 60);
+      expect(result.status, scenario.name).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+      expect(result.trace?.decisions.find((item) => item.key === "repigmentation")?.value, scenario.name).toBe("ASSESSMENT_REQUIRED");
+      expect(result.trace?.outcome.reasonCode, scenario.name).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+      expect(result.trace?.mix, scenario.name).toBeNull();
+      expect(result.trace?.timer, scenario.name).toBeNull();
+      expect(result.formula, scenario.name).toBeNull();
+      expect(result.oxidantGrams, scenario.name).toBeNull();
+      expect(result.oxidantVolume, scenario.name).toBeNull();
+      expect(result.processingTimeMin, scenario.name).toBeNull();
+      expect(result.approvedForFormulaExecution, scenario.name).toBe(false);
+    }
   });
 
   it("serializes direct trace deterministically without personal identifiers or formula-execution approval", () => {
