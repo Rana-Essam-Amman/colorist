@@ -2997,8 +2997,8 @@ describe("diagnosed unwanted reflection neutralization", () => {
     const neutralizingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; level: string; current: string; target: string; corrector: string }> = [
       { reflection: "RED", level: "7", current: "7/44", target: "/9", corrector: "ANTI-RED" },
       { reflection: "ORANGE", level: "7", current: "7/44", target: "/1", corrector: "BLUE" },
-      { reflection: "YELLOW", level: "9", current: "9/44", target: "/27", corrector: "VIOLET" },
-      { reflection: "GREEN", level: "7", current: "7/44", target: "/5", corrector: "RED" },
+      { reflection: "YELLOW", level: "9", current: "9/42", target: "/27", corrector: "VIOLET" },
+      { reflection: "GREEN", level: "6", current: "6/4", target: "/5", corrector: "RED" },
     ];
     for (const item of neutralizingCases) {
       const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current, targetLevel: item.level,
@@ -3007,15 +3007,15 @@ describe("diagnosed unwanted reflection neutralization", () => {
       expectWeightConservation(result, 60);
     }
 
-    const reinforcingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; target: string }> = [
-      { reflection: "RED", target: "/5" },
-      { reflection: "ORANGE", target: "/44" },
-      { reflection: "YELLOW", target: "/3" },
-      { reflection: "GREEN", target: "/9" },
+    const reinforcingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; level: string; current: string; target: string }> = [
+      { reflection: "RED", level: "6", current: "6/4", target: "/5" },
+      { reflection: "ORANGE", level: "7", current: "7/44", target: "/44" },
+      { reflection: "YELLOW", level: "7", current: "7/44", target: "/3" },
+      { reflection: "GREEN", level: "7", current: "7/44", target: "/9" },
     ];
     for (const item of reinforcingCases) {
-      const result = deriveEmployeeInput({ ...dyed, unwantedReflection: item.reflection,
-        unwantedReflectionSeverity: "MEDIUM", targetReflection: item.target }, 60);
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current, targetLevel: item.level,
+        unwantedReflection: item.reflection, unwantedReflectionSeverity: "MEDIUM", targetReflection: item.target }, 60);
       expect(result.formula).toBeNull();
       expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
       expect(result.oxidantGrams).toBeNull();
@@ -3029,7 +3029,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
       unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
     };
     const lengths: EmployeeInputZoneValues = {
-      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/5", greyPercentage: 0,
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/55", greyPercentage: 0,
       porosity: "NORMAL", weight: 60, unwantedReflection: "RED",
       unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
     };
