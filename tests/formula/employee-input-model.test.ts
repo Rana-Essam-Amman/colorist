@@ -3124,14 +3124,17 @@ describe("diagnosed unwanted reflection neutralization", () => {
   });
 
   it("rejects legacy invalid diagnosis and severity values instead of treating them as NONE or calculating a corrector", () => {
-    const invalidReflection = Object.assign({ ...dyed }, { unwantedReflection: "OLD_COPPER" });
-    const invalidSeverity = Object.assign({ ...dyed }, { unwantedReflectionSeverity: "VERY_STRONG" });
-    for (const values of [invalidReflection, invalidSeverity]) {
+    const invalidReflection: EmployeeInputValues = { ...dyed };
+    Object.assign(invalidReflection, { unwantedReflection: "OLD_COPPER" });
+    const invalidSeverity: EmployeeInputValues = { ...dyed };
+    Object.assign(invalidSeverity, { unwantedReflectionSeverity: "VERY_STRONG" });
+    for (const [values, message] of [
+      [invalidReflection, "قيمة تشخيص الانعكاس غير صالحة؛ أعيدي تحديد التشخيص قبل الخلطة."],
+      [invalidSeverity, "حددي قديش الانعكاس واضح قبل الخلطة."],
+    ] as const) {
       const result = deriveEmployeeInput(values, 60);
       expect(result.formula).toBeNull();
-      expect(result.explanation).toEqual([values === invalidReflection
-        ? "قيمة تشخيص الانعكاس غير صالحة؛ أعيدي تحديد التشخيص قبل الخلطة."
-        : "حددي قديش الانعكاس واضح قبل الخلطة."]);
+      expect(result.explanation).toEqual([message]);
       expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
         result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
         .toEqual([null, null, null, null, null, null]);
