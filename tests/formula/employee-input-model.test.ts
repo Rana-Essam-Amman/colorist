@@ -2931,7 +2931,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
       { unwanted: "GREEN", level: "6.5", target: "/9", expected: "REINFORCES" },
     ];
     for (const item of cases) {
-      const result = deriveEmployeeInput({ ...dyed, targetLevel: item.level, targetReflection: item.target,
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current ?? "7/44", targetLevel: item.level, targetReflection: item.target,
         unwantedReflection: item.unwanted, unwantedReflectionSeverity: "MEDIUM" }, 60);
       if (item.expected === "REINFORCES") {
         expect(result.formula).toBeNull();
