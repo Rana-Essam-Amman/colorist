@@ -190,6 +190,7 @@ export function presentEmployeeInputResult(
     processingCheckpointMinutes: null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
+    chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })),
   };
 }
 
