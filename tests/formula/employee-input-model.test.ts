@@ -2800,4 +2800,23 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(result.formula).toBeNull();
     expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
   });
+
+  it("uses the larger same-code dose when anticipated lift and diagnosed neutralization both require BLUE", () => {
+    const result = deriveEmployeeInput({
+      ...correctorBase, unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("blocks diagnosed correction when the anticipated lift already requires multiple correctors", () => {
+    const result = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "/1",
+      unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.explanation).toEqual(["في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة."]);
+  });
+
 });
