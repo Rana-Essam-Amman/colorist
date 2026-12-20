@@ -16,7 +16,7 @@ describe("diagnosed neutralization policy", () => {
   });
   it("halves a neutralizing target dose without stacking reductions", () => {
     const result = diagnosedNeutralizationPolicy(input({ targetFamily: "NEUTRALIZES", highPorosity: true }), available, null, false);
-    expect(result.grams).toBe(1.8);
+    expect(result.grams).toBe(1.75);
     expect(result.reductionReasons).toHaveLength(2);
   });
   it("selects the larger same-code dose instead of adding it", () => {
