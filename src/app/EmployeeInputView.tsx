@@ -159,13 +159,17 @@ export default function EmployeeInputView() {
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") next = "SINGLE";
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
-      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
+      const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, greyCoverageStrategy, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
+      setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
       setRoots(initial); setLengths(emptyRegion);
     }
     setMode(next); setResult(null); setZonesResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
     setServiceType(next);
+    setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
+    setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
+    setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "CLEAR_GLOSS" || next === "FANTASY_PASTEL" || next === "TONE_ON_TONE_STRANDS" || next === "ZERO_ZERO_COLOUR_REMOVAL") setMode("SINGLE");
     if (next === "TONER") setTargetLevel("10");
     else if (next === "CHROMA") setTargetLevel("CHROMA");
@@ -175,6 +179,7 @@ export default function EmployeeInputView() {
   }
   function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
     setLengthsServiceType(next);
+    if (next !== "DYE") setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "TONER") { setLengthsTargetLevel("10"); setLengthsTargetReflection("/105"); }
     else if (next === "CHROMA") { setLengthsTargetLevel("CHROMA"); setLengthsTargetReflection("901"); }
     else {
