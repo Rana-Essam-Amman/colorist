@@ -87,7 +87,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("allows clearly damaged previously lightened hair to deposit darker without changing the existing formula or oxidant", () => {
-    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", hairCondition: "CLEARLY_DAMAGED" }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/3", 60]]);
     expect(result.oxidantVolume).toBe(10);
     expect(result.processingTimeMin).toBe(20);
@@ -98,7 +98,7 @@ describe("employee input presentation adapter", () => {
 
   it("stops both zones and hides all execution details when either zone is elastic or breaking", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
-    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "ELASTIC_OR_BREAKING" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "ELASTIC_OR_BREAKING" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
@@ -113,7 +113,7 @@ describe("employee input presentation adapter", () => {
 
   it("uses condition-adjusted checkpoints to stagger damaged stubborn-grey roots before healthy lengths", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "CLEARLY_DAMAGED" };
-    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected both zones to be executable.");
@@ -180,7 +180,7 @@ describe("employee input presentation adapter", () => {
 
   it("blocks lift on previously colored hair before returning formula or oxidant", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
+      ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3",
       targetLevel: "7.25", targetReflection: "/3",
     }, 60);
     expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
@@ -193,7 +193,7 @@ describe("employee input presentation adapter", () => {
 
   it("derives same-level previously colored hair without invoking the lightening guard", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
+      ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3",
       targetLevel: "7", targetReflection: "/85", greyPercentage: 30,
     }, 60);
     expect(result.status).toBe("DIRECT_MATCH");
@@ -203,7 +203,7 @@ describe("employee input presentation adapter", () => {
 
   it("derives a darker target on previously colored hair without triggering repigmentation", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3",
+      ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3",
       targetLevel: "7", targetReflection: "/85",
     }, 60);
     expect(result.status).toBe("DIRECT_MATCH");
@@ -212,7 +212,7 @@ describe("employee input presentation adapter", () => {
 
   it("blocks lift on previously lightened hair before returning formula or oxidant", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       targetLevel: "10", targetReflection: "/17",
     }, 60);
     expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
@@ -244,7 +244,7 @@ describe("employee input presentation adapter", () => {
 
   it("keeps catalog validation ahead of the hair-history lightening guard", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
+      ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3",
       targetLevel: "8", targetReflection: "/85",
     }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
@@ -255,7 +255,7 @@ describe("employee input presentation adapter", () => {
 
   it("preserves the repigmentation guard for darker previously colored hair", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "9",
+      ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "9",
       targetLevel: "6", targetReflection: "/85",
     }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
@@ -265,7 +265,7 @@ describe("employee input presentation adapter", () => {
 
 
   it("returns assessment only for more-than-two-level darkening on previously lightened hair", () => {
-    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
     expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
     expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
@@ -274,7 +274,7 @@ describe("employee input presentation adapter", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });  it("keeps direct darker deposit on previously lightened hair outside the repigmentation gate", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       targetLevel: "8", targetReflection: "/3", greyPercentage: 0,
       porosity: "NORMAL", hairCondition: "HEALTHY",
     }, 60);
@@ -286,12 +286,12 @@ describe("employee input presentation adapter", () => {
   });
 
   it("keeps exactly two levels outside the new repigmentation block and blocks any greater difference", () => {
-    const exactlyTwo = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+    const exactlyTwo = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
     expect(exactlyTwo.status).toBe("DIRECT_MATCH"); expect(exactlyTwo.formula).not.toBeNull();
     expect(exactlyTwo.oxidantVolume).toBe(10); expect(exactlyTwo.processingTimeMin).toBe(20);
     expect(exactlyTwo.repigmentationStep).toBeUndefined();
     for (const targetLevel of ["6.75", "6.5", "6"]) {
-      const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel, targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+      const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel, targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
       expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
       expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
       expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
@@ -300,7 +300,7 @@ describe("employee input presentation adapter", () => {
     }
   });  it("keeps repigmentation blocked when the darkening difference exceeds 3.5 levels", () => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38",
       targetLevel: "6", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL",
     }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
@@ -324,7 +324,7 @@ describe("employee input presentation adapter", () => {
   ];
   it.each(ineligibleRepigmentationCases)("blocks ineligible repigmentation inputs without execution details", ({ greyPercentage, porosity, hairCondition, status }) => {
     const result = deriveEmployeeInput({
-      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       targetLevel: "6.5", targetReflection: "/85", greyPercentage, porosity, hairCondition,
     }, 60);
     expect(result.status).toBe(status);
@@ -337,7 +337,7 @@ describe("employee input presentation adapter", () => {
   });
 
     it("keeps the more-than-two-level repigmentation assessment blocked for dry or slightly damaged hair", () => {
-    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
     expect(result.repigmentationStep).toBeUndefined(); expect(result.oxidantGrams).toBeNull();
     expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
@@ -348,7 +348,7 @@ describe("employee input presentation adapter", () => {
       porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
     };
     const lengths: EmployeeInputZoneValues = {
-      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0,
+      hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", greyPercentage: 0,
       porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
     };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
@@ -366,7 +366,7 @@ describe("employee input presentation adapter", () => {
 
     it("suppresses the entire two-zone plan when one region requires repigmentation assessment", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY" };
-    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
     expect(result.blockedZones).toHaveLength(1); expect(result.blockedZones[0]?.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
@@ -735,17 +735,17 @@ describe("employee input presentation adapter", () => {
     },
     {
       name: "previously colored 8/3 to 7/85 with no grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 } satisfies EmployeeInputValues,
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
     {
       name: "previously colored 8/3 to 7/85 with 50% grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 } satisfies EmployeeInputValues,
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 } satisfies EmployeeInputValues,
       volume: 20, min: 35, max: 40,
     },
     {
       name: "previously lightened 9/3 to 8/3",
-      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 } satisfies EmployeeInputValues,
+      values: { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0 } satisfies EmployeeInputValues,
       volume: 10, min: 20, max: 20,
     },
   ])("selects $volume Vol and $min-$max minutes for $name", ({ values, volume, min, max }) => {
@@ -858,15 +858,15 @@ describe("employee roots and lengths mode", () => {
     hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "";
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
-    stubbornGrey: boolean; greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING"; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
+    stubbornGrey: boolean; greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING"; unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined; unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}): EmployeeInputZoneValues => ({ hairHistory: "NATURAL", currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING",
+    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE",
     hairCondition: "HEALTHY", ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
     const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
       region({ currentShadeCode: "5/3", greyPercentage: 50, weight: 30 }),
-      region({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", weight: 60 }));
+      region({ hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3", weight: 60 }));
     expect(r.executionReady).toBe(true);
     expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax]).toEqual([20, 35, 40]);
     expect([r.lengths!.oxidantVolume, r.lengths!.processingTimeMin, r.lengths!.processingTimeMax]).toEqual([10, 20, 20]);
@@ -970,6 +970,47 @@ describe("employee roots and lengths mode", () => {
   });
 });
 
+
+describe("diagnosed neutralization across roots and lengths", () => {
+  it("derives different diagnosed correctors per region and keeps Vol totals separate", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL",
+      weight: 60, hairCondition: "HEALTHY", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", greyPercentage: 0, porosity: "NORMAL",
+      weight: 60, hairCondition: "HEALTHY", unwantedReflection: "RED", unwantedReflectionSeverity: "MEDIUM",
+    };
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independent diagnosed zone formulas.");
+    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+    expect(result.lengths.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["ANTI-RED", 3.5]]);
+    expect([result.roots.oxidantVolume, result.lengths.oxidantVolume]).toEqual([20, 10]);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 60 }, { volume: 10, grams: 60 }]);
+  });
+
+  it("applies diagnosed correction to dye roots only and leaves toner lengths unchanged", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", greyPercentage: 0, porosity: "NORMAL",
+      weight: 60, hairCondition: "HEALTHY", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0, porosity: "NORMAL",
+      weight: 40, hairCondition: "HEALTHY", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    };
+    const result = deriveEmployeeInputZones({
+      targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER",
+      lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
+    }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected dye roots and toner lengths to be executable.");
+    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+    expect(result.lengths.formula.map(part => [part.code, part.grams])).toEqual([["10/18", 40]]);
+    expect(result.lengths.oxidantVolume).toBe(10);
+  });
+});
+
 describe("adopted internal stubborn-grey employee rule based on cross-brand consensus", () => {
   const stubbornBase = { ...base, currentShadeCode: "7/3", targetLevel: "6.5",
     targetReflection: "/85", porosity: "NORMAL", stubbornGrey: true } satisfies EmployeeInputValues;
@@ -1022,7 +1063,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   });
 
   it("raises a previously lightened 10 Vol selection to the 20 Vol minimum", () => {
-    const r = deriveEmployeeInput({ ...stubbornBase, hairHistory: "PREVIOUSLY_LIGHTENED",
+    const r = deriveEmployeeInput({ ...stubbornBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE",
       currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 30 }, 60);
     expect(r.formula?.filter((p) => p.code === "8/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
@@ -1041,7 +1082,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
 it("uses the stubborn-grey checkpoint for roots-first stagger while lengths remain ordinary", () => {
   const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
     { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", stubbornGrey: true, weight: 30 },
-    { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
+    { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
   expect(r.executionReady).toBe(true);
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
     ["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75],
@@ -1160,7 +1201,7 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
   });
 
   it("keeps catalog blocking ahead of level-12 eligibility checks", () => {
-    const result = deriveEmployeeInput({ ...level12Base, hairHistory: "PREVIOUSLY_COLORED", targetReflection: "/99", porosity: "HIGH" }, 60);
+    const result = deriveEmployeeInput({ ...level12Base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", targetReflection: "/99", porosity: "HIGH" }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
     expect(result.oxidantGrams).toBeNull();
@@ -1224,7 +1265,7 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
 
   it("blocks both zones and suppresses every plan and total when one level-12 zone is previously colored", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
-    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "8/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "12", targetReflection: "/17" }, roots, lengths);
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
@@ -1241,7 +1282,7 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
 
 describe("employee toner service", () => {
   const tonerBase: EmployeeInputValues = {
-    serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+    serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38",
     targetLevel: "10", targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
   };
 
@@ -1391,12 +1432,12 @@ describe("employee toner service", () => {
 
   it("derives two toner zones with roots first by the five-minute checkpoint difference", () => {
     const roots: EmployeeInputZoneValues = {
-      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY",
       longHairDilution: false,
     };
     const lengths: EmployeeInputZoneValues = {
-      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38",
       greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
       longHairDilution: true,
     };
@@ -1421,11 +1462,11 @@ describe("employee toner service", () => {
 
   it("stops the entire two-zone toner job when either region is not previously lightened", () => {
     const roots: EmployeeInputZoneValues = {
-      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY",
     };
     const lengths: EmployeeInputZoneValues = {
-      serviceType: "TONER", hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "10/38",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "10/38",
       greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
     };
     const result = deriveEmployeeInputZones({ serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
@@ -1442,7 +1483,7 @@ describe("employee toner service", () => {
 
 
 describe("employee Chroma service", () => {
-  const chromaBase: EmployeeInputValues = { serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
+  const chromaBase: EmployeeInputValues = { serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const unavailable = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
   it("ignores a stale grey strategy and stubborn-grey flag on Chroma", () => {
     const baseline = deriveEmployeeInput(chromaBase, 60);
@@ -1481,7 +1522,7 @@ describe("employee Chroma service", () => {
   });
   it("blocks both zones and suppresses totals when Chroma would require unavailable 5 Vol", () => {
     const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" };
-    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, hairCondition: "HEALTHY" };
+    const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, roots, lengths);
     expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
     expect(result.blockedZones).toHaveLength(1); expect(result.blockedZones[0]?.status).toBe("NEEDS_CHROMA_ASSESSMENT");
@@ -1609,15 +1650,15 @@ describe("catalog-bounded automatic correctors", () => {
       ...correctorBase, currentShadeCode: "7/3", targetLevel: "12", targetReflection: "/17",
     }, 60);
     const toner = deriveEmployeeInput({
-      ...correctorBase, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED",
+      ...correctorBase, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE",
       currentShadeCode: "10/38", targetLevel: "10", targetReflection: "/18",
     }, 60);
     const chroma = deriveEmployeeInput({
-      ...correctorBase, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED",
+      ...correctorBase, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE",
       currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901",
     }, 60);
     const repigmentation = deriveEmployeeInput({
-      ...correctorBase, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      ...correctorBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3",
       targetLevel: "6.5", targetReflection: "/85",
     }, 60);
     const stubbornGrey = deriveEmployeeInput({
@@ -1833,9 +1874,9 @@ describe("catalog-bounded automatic correctors", () => {
 
   it("blocks level 12 and repigmentation reinforcement while leaving toner and Chroma unchanged", () => {
     const level12 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7/3", targetLevel: "12", targetReflection: "/17", correctorReinforcement: "LIGHT" }, 60);
-    const toner = deriveEmployeeInput({ ...correctorBase, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "10", targetReflection: "/18", correctorReinforcement: "LIGHT" }, 60);
-    const chroma = deriveEmployeeInput({ ...correctorBase, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", correctorReinforcement: "LIGHT" }, 60);
-    const repigmentation = deriveEmployeeInput({ ...correctorBase, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", correctorReinforcement: "LIGHT" }, 60);
+    const toner = deriveEmployeeInput({ ...correctorBase, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38", targetLevel: "10", targetReflection: "/18", correctorReinforcement: "LIGHT" }, 60);
+    const chroma = deriveEmployeeInput({ ...correctorBase, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", correctorReinforcement: "LIGHT" }, 60);
+    const repigmentation = deriveEmployeeInput({ ...correctorBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", correctorReinforcement: "LIGHT" }, 60);
     expect(level12.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     expect(level12.formula).toBeNull();
     expect(level12.explanation).toEqual(["مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح."]);
@@ -1913,8 +1954,8 @@ describe("catalog-bounded automatic correctors", () => {
 
 describe("mixed roots dye and lengths toner or Chroma", () => {
   const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
-  const tonerLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false };
-  const chromaLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, stubbornGrey: false, hairCondition: "HEALTHY" };
+  const tonerLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false };
+  const chromaLengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 40, stubbornGrey: false, hairCondition: "HEALTHY" };
 
   it("keeps omitted and explicit dye lengths identical", () => {
     const omitted = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, { ...roots, weight: 60 });
@@ -1993,7 +2034,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
   it("blocks mixed toner when roots require repigmentation", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, { ...roots, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9" }, tonerLengths);
+    const result = deriveEmployeeInputZones({ targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, { ...roots, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9" }, tonerLengths);
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
@@ -2093,7 +2134,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["clearly damaged hair blocks dilution", { ...dilutionBase, hairCondition: "CLEARLY_DAMAGED", zeroZeroUse: "LIGHT_DILUTION" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
     ["high porosity blocks dilution", { ...dilutionBase, porosity: "HIGH", zeroZeroUse: "LIGHT_DILUTION" }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
     ["reinforcement blocks dilution", { ...dilutionBase, correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
-    ["automatic corrector blocks dilution", { ...dilutionBase, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", zeroZeroUse: "LIGHT_DILUTION" }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
+    ["automatic corrector blocks dilution", { ...dilutionBase, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", zeroZeroUse: "LIGHT_DILUTION" }, "الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ];
   it.each(dilutionBlockCases)("%s without any executable details", (_label, values, message) => {
     const result = deriveEmployeeInput(values, 60);
@@ -2160,7 +2201,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     const result = deriveEmployeeInputZones(
       { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
       { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 50, stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY" },
-      { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" },
+      { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" },
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed roots and toner result.");
@@ -2195,7 +2236,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
   it("ignores a stale hidden 0/0 choice on toner and preserves the toner result", () => {
     const result = deriveEmployeeInput({
-      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "10",
+      hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", targetLevel: "10",
       targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL",
       serviceType: "TONER", zeroZeroUse: "STRONG_DILUTION",
     }, 60);
@@ -2218,6 +2259,11 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
 
 describe("employee 0/0 lightening enhancement", () => {
+  const dyed: EmployeeInputValues = {
+    hairHistory: "NATURAL", currentShadeCode: "7/44", targetLevel: "7",
+    targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+    unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+  };
   it.each([
     { currentShadeCode: "4", targetReflection: "NATURAL", expectedTarget: "7", expectedCorrector: "BLUE" },
     { currentShadeCode: "5", targetReflection: "/38", expectedTarget: "7/38", expectedCorrector: "BLUE" },
@@ -2256,8 +2302,8 @@ describe("employee 0/0 lightening enhancement", () => {
   });
 
   const ineligibleEnhancementCases: EmployeeInputValues[] = [
-    { hairHistory: "PREVIOUSLY_COLORED", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
-    { hairHistory: "PREVIOUSLY_LIGHTENED", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
+    { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 10, porosity: "NORMAL", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
     { hairHistory: "NATURAL", greyPercentage: 0, porosity: "UNKNOWN", hairCondition: "HEALTHY", targetLevel: "7", currentShadeCode: "4", targetReflection: "NATURAL", zeroZeroUse: "LIGHTENING_ENHANCEMENT" },
@@ -2339,7 +2385,7 @@ describe("employee 0/0 lightening enhancement", () => {
         hairCondition: "HEALTHY", zeroZeroUse,
       }, 60);
       expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
-      expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+      expect(result.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
       expect(result.formula).toBeNull();
       expect(result.mixingRatio).toBeNull();
       expect(result.oxidantGrams).toBeNull();
@@ -2350,6 +2396,34 @@ describe("employee 0/0 lightening enhancement", () => {
     },
   );
 
+  it.each([
+    { targetReflection: "/00", zeroZeroUse: "LIGHT_DILUTION" as const, expected: [["7/00", 45.2], ["BLUE", 2.8], ["0/0", 12]] },
+    { targetReflection: "/00", zeroZeroUse: "STRONG_DILUTION" as const, expected: [["7/00", 28.25], ["BLUE", 1.75], ["0/0", 30]] },
+    { targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" as const, expected: [["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]] },
+  ])("scales diagnosed neutralization after $zeroZeroUse for $targetReflection", ({ targetReflection, zeroZeroUse, expected }) => {
+    const result = deriveEmployeeInput({
+      ...dyed, currentShadeCode: "6", targetLevel: "7", targetReflection, zeroZeroUse,
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual(expected);
+    expectWeightConservation(result, 60);
+    expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantVolume).toBe(20);
+    expect([result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([35, 40, 35]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps diagnosed neutralization with lightening enhancement explicitly blocked for assessment", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, currentShadeCode: "4", targetLevel: "7", targetReflection: "NATURAL",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.explanation).toEqual(["ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم."]);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+  });
+
   it("blocks resistant-grey assistance when its target shade requires an automatic corrector", () => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
@@ -2357,7 +2431,7 @@ describe("employee 0/0 lightening enhancement", () => {
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
-    expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
     expect(result.oxidantGrams).toBeNull();
@@ -2449,7 +2523,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
 
   it("derives enhanced 4/0→7/0 roots with 9/0→10/18 toner lengths and staggered mixed-service checkpoints", () => {
     const tonerLengths: EmployeeInputZoneValues = {
-      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9",
       greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false,
       hairCondition: "HEALTHY",
     };
@@ -2509,7 +2583,7 @@ describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones?.[0]?.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.blockedZones?.[0]?.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   });
 });
 
@@ -2520,8 +2594,8 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "LIGHTENING_ENHANCEMENT",
   };
   const cases: Array<{ name: string; values: EmployeeInputValues; message: string }> = [
-    { name: "previous cosmetic colour", values: { ...valid, hairHistory: "PREVIOUSLY_COLORED" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
-    { name: "previous lightening", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
+    { name: "previous cosmetic colour", values: { ...valid, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
+    { name: "previous lightening", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
     { name: "10 percent grey", values: { ...valid, greyPercentage: 10 }, message: "تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0." },
     { name: "one-level lift", values: { ...valid, currentShadeCode: "6" }, message: "تقوية التفتيح لا تُستخدم لرفع مستوى واحد؛ يلزم فرق مستويين على الأقل." },
     { name: "four-level lift", values: { ...valid, targetLevel: "8" }, message: "الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات." },
@@ -2531,7 +2605,7 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     { name: "unknown porosity", values: { ...valid, porosity: "UNKNOWN" }, message: "المسامية غير محددة؛ حدديها منخفضة أو عادية قبل تقوية التفتيح." },
     { name: "manual reflection reinforcement", values: { ...valid, correctorReinforcement: "LIGHT" }, message: "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة." },
     { name: "stubborn-grey control enabled", values: { ...valid, stubbornGrey: true }, message: "أوقفي خيار الشيب العنيد قبل تقوية التفتيح؛ لا يجتمع المساران في المنطقة نفسها." },
-    { name: "repigmentation pathway", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6" }, message: "النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة." },
+    { name: "repigmentation pathway", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", targetLevel: "6" }, message: "النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة." },
   ];
 
   it.each(cases)("blocks $name with its salon-facing reason and no executable output", ({ values, message }) => {
@@ -2579,8 +2653,8 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
 describe("employee clear gloss service", () => {
   const base: EmployeeInputValues = { serviceType: "CLEAR_GLOSS", hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "", targetReflection: "", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const message = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
-  const previouslyLightened: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10" };
-  const previouslyColored: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/38", greyPercentage: 50 };
+  const previouslyLightened: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10" };
+  const previouslyColored: EmployeeInputValues = { ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/38", greyPercentage: 50 };
   it.each([
     { name: "natural hair", values: base, weight: 60 },
     { name: "previously lightened hair", values: previouslyLightened, weight: 45 },
@@ -2595,7 +2669,7 @@ describe("employee clear gloss service", () => {
   });
 });
 describe("employee fantasy pastel 0/0 service", () => {
-  const base: EmployeeInputValues = { serviceType: "FANTASY_PASTEL", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10", targetLevel: "LIGHT", targetReflection: "6/5", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
+  const base: EmployeeInputValues = { serviceType: "FANTASY_PASTEL", hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "10", targetLevel: "LIGHT", targetReflection: "6/5", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const message = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
   const fiftyFifty: EmployeeInputValues = { ...base, currentShadeCode: "9", targetLevel: "CLEAR", targetReflection: "7/44", porosity: "LOW", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" };
   it("exposes exactly the approved 20 fantasy pastel catalog codes", () => {
@@ -2637,14 +2711,14 @@ describe("tone-on-tone 0/0 strands service", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("derives cosmetic color with 30% grey as 30g strand shade, 10g 0/0 and 40g 10 Vol", () => {
-    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/38", targetReflection: "6/7", targetLevel: "DEFINED", greyPercentage: 30 }, 40);
+    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/38", targetReflection: "6/7", targetLevel: "DEFINED", greyPercentage: 30 }, 40);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/7", 30], ["0/0", 10]]);
     expect(result.oxidantVolume).toBe(10); expect(result.oxidantGrams).toBe(40);
     expect(result.processingCheckpointMinutes).toBe(20); expect(result.processingTimeMax).toBe(30);
     expect(result.salonNote).toContain("مش تفتيح ومش تغطية شيب"); expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("derives previously lightened level-nine dry hair as 25g 8/34, 25g 0/0 and 50g 10 Vol", () => {
-    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetReflection: "8/34", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 50);
+    const result = deriveEmployeeInput({ ...toneBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", targetReflection: "8/34", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 50);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/34", 25], ["0/0", 25]]);
     expect(result.oxidantVolume).toBe(10); expect(result.oxidantGrams).toBe(50);
     expect(result.processingCheckpointMinutes).toBe(20); expect(result.processingTimeMax).toBe(30);
@@ -2696,7 +2770,7 @@ describe("tone-on-tone 0/0 strands service", () => {
 
 describe("guarded 0/0 colour removal service", () => {
   const base: EmployeeInputValues = {
-    serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+    serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE",
     currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17",
     greyPercentage: 20, porosity: "NORMAL", hairCondition: "HEALTHY",
     zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true,
@@ -2757,4 +2831,413 @@ describe("guarded 0/0 colour removal service", () => {
     expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
     expect(result.processingCheckpointMinutes).toBeNull(); expect(result.approvedForFormulaExecution).toBe(false);
   });
+});
+
+describe("diagnosed unwanted reflection neutralization", () => {
+  const dyed: EmployeeInputValues = {
+    hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
+    targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+    unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+  };
+  it("neutralizes diagnosed orange at 3.5g BLUE per 60g and preserves total mass", () => {
+    const result = deriveEmployeeInput(dyed, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+    expectWeightConservation(result, 60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("halves diagnosed orange for the catalog-classified Ash target 7/1", () => {
+    const result = deriveEmployeeInput({ ...dyed, targetReflection: "/1" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 58.25], ["BLUE", 1.75]]);
+    expectWeightConservation(result, 60);
+  });
+  it("blocks missing diagnosis, missing severity, UNKNOWN, grey overlap, and manual intensify", () => {
+    const cases: Array<[EmployeeInputValues, string]> = [
+      [{ ...dyed, unwantedReflection: undefined }, "حددي الانعكاس المزعج الموجود قبل الخلطة."],
+      [{ ...dyed, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "9", targetReflection: "/3", unwantedReflection: undefined }, "حددي الانعكاس المزعج الموجود قبل الخلطة."],
+      [{ ...dyed, unwantedReflectionSeverity: undefined }, "حددي قديش الانعكاس واضح قبل الخلطة."],
+      [{ ...dyed, unwantedReflection: "UNKNOWN" }, "الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة."],
+      [{ ...dyed, greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" }, "تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة."],
+      [{ ...dyed, correctorReinforcement: "LIGHT" }, "اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة."],
+    ];
+    for (const [values, message] of cases) {
+      const result = deriveEmployeeInput(values, 60);
+      expect(result.formula).toBeNull();
+      expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume, result.processingTimeMin,
+        result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
+      expect(result.approvedForFormulaExecution).toBe(false);
+      expect(result.explanation).toEqual([message]);
+    }
+  });
+  it("allows explicit NONE to preserve the prior dyed formula without a diagnosed corrector", () => {
+    const result = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+  it("blocks a target that reinforces the diagnosed copper family", () => {
+    const result = deriveEmployeeInput({ ...dyed, targetReflection: "/44" }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+  });
+
+  it("uses the larger same-code dose when anticipated lift and diagnosed neutralization both require BLUE", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("blocks diagnosed correction when the anticipated lift already requires multiple correctors", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "8", targetReflection: "/1", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+      unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.explanation).toEqual(["في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة."]);
+  });
+
+
+  it("maps RED, YELLOW and GREEN diagnoses to their dedicated correctors at medium or light severity", () => {
+    const red = deriveEmployeeInput({ ...dyed, currentShadeCode: "6", targetLevel: "6", targetReflection: "NATURAL", unwantedReflection: "RED" }, 60);
+    const yellow = deriveEmployeeInput({ ...dyed, currentShadeCode: "10", targetLevel: "9", targetReflection: "NATURAL", unwantedReflection: "YELLOW", unwantedReflectionSeverity: "LIGHT" }, 60);
+    const green = deriveEmployeeInput({ ...dyed, currentShadeCode: "7", targetLevel: "7", targetReflection: "NATURAL", unwantedReflection: "GREEN", unwantedReflectionSeverity: "STRONG" }, 60);
+    expect(red.formula?.map(part => [part.code, part.grams])).toEqual([["6", 56.5], ["ANTI-RED", 3.5]]);
+    expect(yellow.formula?.map(part => [part.code, part.grams])).toEqual([["9", 58.5], ["VIOLET", 1.5]]);
+    expect(green.formula?.map(part => [part.code, part.grams])).toEqual([["7", 55.5], ["RED", 4.5]]);
+    for (const result of [red, yellow, green]) expectWeightConservation(result, 60);
+  });
+
+  it.each([[30, 1.75, 28.25], [120, 7, 113]])("scales diagnosed orange dose proportionally at %ig total colour weight", (weight, blue, target) => {
+    const result = deriveEmployeeInput(dyed, weight);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", target], ["BLUE", blue]]);
+    expectWeightConservation(result, weight);
+  });
+
+  it("applies only one half-dose reduction when HIGH porosity and slight damage are both present", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+    }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 58.25], ["BLUE", 1.75]]);
+    expectWeightConservation(result, 60);
+  });
+
+
+  it("scales correction proportionally across both components of a fractional target", () => {
+    const result = deriveEmployeeInput({ ...dyed, currentShadeCode: "7/44", targetLevel: "6.5", targetReflection: "/1" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.125], ["7/1", 29.125], ["BLUE", 1.75]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("classifies fractional targets from both catalog components and preserves the 7/1, 7/44 and natural baselines", () => {
+    const fractionalAsh = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/1" }, 60);
+    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.125], ["7/1", 29.125], ["BLUE", 1.75]]);
+    expectWeightConservation(fractionalAsh, 60);
+
+    const fractionalCopper = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(fractionalCopper.formula).toBeNull();
+    expect(fractionalCopper.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([fractionalCopper.mixingRatio, fractionalCopper.oxidantGrams, fractionalCopper.oxidantVolume,
+      fractionalCopper.processingTimeMin, fractionalCopper.processingTimeMax, fractionalCopper.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
+    const fractionalNatural = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "NATURAL" }, 60);
+    expect(fractionalNatural.formula?.map(part => [part.code, part.grams])).toEqual([["6", 28.25], ["7", 28.25], ["BLUE", 3.5]]);
+    expectWeightConservation(fractionalNatural, 60);
+
+    const unverifiedFractional = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/4" }, 60);
+    expect(unverifiedFractional.formula).toBeNull();
+    expect(unverifiedFractional.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([unverifiedFractional.mixingRatio, unverifiedFractional.oxidantGrams, unverifiedFractional.oxidantVolume,
+      unverifiedFractional.processingTimeMin, unverifiedFractional.processingTimeMax, unverifiedFractional.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
+    const mixedFamilyFractional = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/88" }, 60);
+    expect(mixedFamilyFractional.formula).toBeNull();
+    expect(mixedFamilyFractional.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([mixedFamilyFractional.mixingRatio, mixedFamilyFractional.oxidantGrams, mixedFamilyFractional.oxidantVolume,
+      mixedFamilyFractional.processingTimeMin, mixedFamilyFractional.processingTimeMax, mixedFamilyFractional.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
+    const fullCompoundReflection = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(fullCompoundReflection.formula).toBeNull();
+    expect(fullCompoundReflection.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+
+    const integerAsh = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/1" }, 60);
+    const integerCopper = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/44" }, 60);
+    const integerNatural = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "NATURAL" }, 60);
+    expect(integerAsh.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 58.25], ["BLUE", 1.75]]);
+    expect(integerCopper.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect(integerCopper.formula).toBeNull();
+    expect(integerNatural.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+  });
+
+  it("requires exact full reflection components for fractional family classification", () => {
+    const compound = deriveEmployeeInput({ ...dyed, unwantedReflection: "RED", targetLevel: "6.5", targetReflection: "/85" }, 60);
+    expect(compound.formula?.map(part => [part.code, part.grams])).toEqual([["6/85", 28.25], ["7/85", 28.25], ["ANTI-RED", 3.5]]);
+    expectWeightConservation(compound, 60);
+
+    const missingExactComponent = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(missingExactComponent.formula).toBeNull();
+    expect(missingExactComponent.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([missingExactComponent.mixingRatio, missingExactComponent.oxidantGrams, missingExactComponent.oxidantVolume,
+      missingExactComponent.processingTimeMin, missingExactComponent.processingTimeMax, missingExactComponent.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("classifies fractional catalog families for RED, YELLOW and GREEN using verified component codes", () => {
+    const cases: Array<{ unwanted: "RED" | "YELLOW" | "GREEN"; level: string; target: string; expected: "NEUTRALIZES" | "REINFORCES"; current?: string }> = [
+      { unwanted: "RED", level: "6.5", target: "/9", expected: "NEUTRALIZES" },
+      { unwanted: "RED", level: "5.5", target: "/5", expected: "REINFORCES" },
+      { unwanted: "YELLOW", level: "8.5", target: "/27", expected: "NEUTRALIZES", current: "9/42" },
+      { unwanted: "YELLOW", level: "6.5", target: "/3", expected: "REINFORCES" },
+      { unwanted: "GREEN", level: "5.5", target: "/5", expected: "NEUTRALIZES" },
+      { unwanted: "GREEN", level: "6.5", target: "/9", expected: "REINFORCES" },
+    ];
+    for (const item of cases) {
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current ?? "7/44", targetLevel: item.level, targetReflection: item.target,
+        unwantedReflection: item.unwanted, unwantedReflectionSeverity: "MEDIUM" }, 60);
+      if (item.expected === "REINFORCES") {
+        expect(result.formula).toBeNull();
+        expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+      } else {
+        expect(result.formula).not.toBeNull();
+        expect(result.formula?.some(part => part.code === "VIOLET" || part.code === "ANTI-RED" || part.code === "RED")).toBe(true);
+      }
+    }
+  });
+
+  const halfDoseCases: Array<[Partial<Pick<EmployeeInputValues, "porosity" | "hairCondition">>, number]> = [
+    [{ porosity: "HIGH" }, 1.75],
+    [{ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 1.75],
+    [{ porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 1.75],
+  ];
+  it.each(halfDoseCases)("applies one half-dose only for reduction factors %o", (overrides, expectedBlue) => {
+    const result = deriveEmployeeInput({ ...dyed, ...overrides }, 60);
+    expect(result.formula?.find(part => part.code === "BLUE")?.grams).toBe(expectedBlue);
+    expectWeightConservation(result, 60);
+  });
+
+  it("keeps positive-grey and explicit NONE paths separate from diagnosed neutralization", () => {
+    const grey = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
+    expect(grey.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(grey.explanation).toEqual(["تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة."]);
+    expect(grey.formula).toBeNull();
+    expect([grey.mixingRatio, grey.oxidantGrams, grey.oxidantVolume, grey.processingTimeMin,
+      grey.processingTimeMax, grey.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
+    const greyNone = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE" }, 60);
+    expect(greyNone.formula?.map(part => [part.code, part.grams])).toEqual([["7/00", 60]]);
+    expect([greyNone.oxidantVolume, greyNone.processingTimeMin, greyNone.processingTimeMax]).toEqual([20, 35, 40]);
+    const none = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
+    const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", unwantedReflectionSeverity: undefined }, 60);
+    expect(none.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
+    expect(none.formula).toEqual(baseline.formula);
+  });
+
+  it("keeps the existing oxygen and processing plan unchanged when only diagnosed neutralization is added", () => {
+    const none = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
+    const diagnosed = deriveEmployeeInput(dyed, 60);
+    expect([diagnosed.oxidantVolume, diagnosed.oxidantGrams, diagnosed.processingTimeMin,
+      diagnosed.processingTimeMax, diagnosed.processingCheckpointMinutes]).toEqual([
+      none.oxidantVolume, none.oxidantGrams, none.processingTimeMin,
+      none.processingTimeMax, none.processingCheckpointMinutes,
+    ]);
+  });
+
+  it("allows light 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+    const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 45.2], ["BLUE", 2.8], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
+    const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect([result.oxidantVolume, result.oxidantGrams, result.processingTimeMin, result.processingTimeMax,
+      result.processingCheckpointMinutes]).toEqual([baseline.oxidantVolume, baseline.oxidantGrams, baseline.processingTimeMin,
+      baseline.processingTimeMax, baseline.processingCheckpointMinutes]);
+  });
+
+  it("allows strong 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+    const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "STRONG_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75], ["0/0", 30]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("applies target-family dose reduction before scaling a diagnosed formula with light 0/0 dilution", () => {
+    const result = deriveEmployeeInput({ ...dyed, targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("keeps 0/0 dilution blocked when an anticipated undertone corrector is already required", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume, result.processingTimeMin,
+      result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
+    expect(result.explanation).toEqual(["الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."]);
+  });
+
+  it("does not let missing diagnosis or UNKNOWN hide existing repigmentation, grey-strategy, condition or level-12 barriers", () => {
+    const repigmentation = deriveEmployeeInput({
+      ...dyed, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5",
+      targetReflection: "/85", unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+    }, 60);
+    expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(repigmentation.explanation).toEqual(["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]);
+
+    const grey = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", greyPercentage: 30,
+      greyCoverageStrategy: undefined, unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+    }, 60);
+    expect(grey.explanation).toEqual(["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]);
+    expect(grey.formula).toBeNull();
+
+    const condition = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7",
+      hairCondition: "ELASTIC_OR_BREAKING", unwantedReflection: "UNKNOWN",
+    }, 60);
+    expect(condition.status).toBe("NEEDS_CONDITION_ASSESSMENT");
+    expect(condition.explanation).toEqual(["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]);
+
+    const level12 = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
+      targetReflection: "/17", unwantedReflection: "UNKNOWN",
+    }, 60);
+    expect(level12.formula?.map(part => part.code)).toEqual(["12/17"]);
+    expect(level12.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("ignores stale diagnosis for toner, Chroma, level 12 and standalone 0/0 removal", () => {
+    const cases: EmployeeInputValues[] = [
+      { ...dyed, serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+        targetLevel: "10", targetReflection: "/18", unwantedReflection: "NONE" },
+      { ...dyed, serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+        targetLevel: "CHROMA", targetReflection: "901", unwantedReflection: "NONE" },
+      { ...dyed, hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
+        targetReflection: "/17", unwantedReflection: "NONE" },
+      { ...dyed, serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17", greyPercentage: 0,
+        unwantedReflection: "NONE", zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true },
+    ];
+    for (const values of cases) {
+      const clean = deriveEmployeeInput(values, 60);
+      const stale = deriveEmployeeInput({ ...values, unwantedReflection: "ORANGE",
+        unwantedReflectionSeverity: "MEDIUM" }, 60);
+      expect(stale).toEqual(clean);
+    }
+  });
+
+  it("classifies target families from catalog entries as neutralizing, reinforcing or other", () => {
+    const neutralizing = deriveEmployeeInput({ ...dyed, targetReflection: "/1" }, 60);
+    const reinforcing = deriveEmployeeInput({ ...dyed, targetReflection: "/44" }, 60);
+    const other = deriveEmployeeInput({ ...dyed, targetReflection: "NATURAL" }, 60);
+    expect(neutralizing.explanation).not.toContain("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+    expect(reinforcing.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect(reinforcing.formula).toBeNull();
+    expect(other.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+    expect(catalog.entries.find(entry => entry.entryType === "shade" && entry.code === "7/1")?.family).toBe("Ash");
+    expect(catalog.entries.find(entry => entry.entryType === "shade" && entry.code === "7/44")?.family).toBe("Copper");
+    expect(catalog.entries.find(entry => entry.entryType === "shade" && entry.code === "7")?.family).toBe("Naturals");
+  });
+
+  it("classifies neutralizing and reinforcing target families for all four diagnosed reflections", () => {
+    const neutralizingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; level: string; current: string; target: string; corrector: string }> = [
+      { reflection: "RED", level: "7", current: "7/44", target: "/9", corrector: "ANTI-RED" },
+      { reflection: "ORANGE", level: "7", current: "7/44", target: "/1", corrector: "BLUE" },
+      { reflection: "YELLOW", level: "9", current: "9/42", target: "/27", corrector: "VIOLET" },
+      { reflection: "GREEN", level: "6", current: "6/4", target: "/5", corrector: "RED" },
+    ];
+    for (const item of neutralizingCases) {
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current, targetLevel: item.level,
+        targetReflection: item.target, unwantedReflection: item.reflection, unwantedReflectionSeverity: "MEDIUM" }, 60);
+      expect(result.formula?.map(part => [part.code, part.grams])).toEqual([[item.level + item.target, 58.25], [item.corrector, 1.75]]);
+      expectWeightConservation(result, 60);
+    }
+
+    const reinforcingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; level: string; current: string; target: string }> = [
+      { reflection: "RED", level: "6", current: "6/4", target: "/5" },
+      { reflection: "ORANGE", level: "7", current: "7/44", target: "/44" },
+      { reflection: "YELLOW", level: "7", current: "7/44", target: "/3" },
+      { reflection: "GREEN", level: "7", current: "7/44", target: "/9" },
+    ];
+    for (const item of reinforcingCases) {
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current, targetLevel: item.level,
+        unwantedReflection: item.reflection, unwantedReflectionSeverity: "MEDIUM", targetReflection: item.target }, 60);
+      expect(result.formula).toBeNull();
+      expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+      expect(result.oxidantGrams).toBeNull();
+    }
+  });
+
+  it("rejects legacy invalid diagnosis and severity values instead of treating them as NONE or calculating a corrector", () => {
+    const invalidReflection: EmployeeInputValues = { ...dyed };
+    Object.assign(invalidReflection, { unwantedReflection: "OLD_COPPER" });
+    const invalidSeverity: EmployeeInputValues = { ...dyed };
+    Object.assign(invalidSeverity, { unwantedReflectionSeverity: "VERY_STRONG" });
+    for (const [values, message] of [
+      [invalidReflection, "قيمة تشخيص الانعكاس غير صالحة؛ أعيدي تحديد التشخيص قبل الخلطة."],
+      [invalidSeverity, "حددي قديش الانعكاس واضح قبل الخلطة."],
+    ] as const) {
+      const result = deriveEmployeeInput(values, 60);
+      expect(result.formula).toBeNull();
+      expect(result.explanation).toEqual([message]);
+      expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+        result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+        .toEqual([null, null, null, null, null, null]);
+    }
+  });
+
+  it("blocks diagnosed neutralization combined with 0/0 lightening enhancement as mixed purposes", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7", targetReflection: "NATURAL",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+      unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم."]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("keeps diagnosed neutralization with manual INTENSIFY blocked when 0/0 dilution is selected", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual(["اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة."]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+  });
+
+  it("preserves legacy 0/0 rounding and weights when no diagnosed corrector is selected", () => {
+    const result = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 48], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("keeps root and length diagnoses, correctors and weights independent", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", greyPercentage: 0,
+      porosity: "NORMAL", weight: 30, unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/55", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, unwantedReflection: "RED",
+      unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independently diagnosed zones to be executable.");
+    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75]]);
+    expect(result.lengths.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["ANTI-RED", 3.5]]);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(90);
+  });
+
 });

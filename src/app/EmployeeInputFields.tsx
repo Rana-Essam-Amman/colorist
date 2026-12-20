@@ -1,6 +1,7 @@
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode, catalogShadeLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse } from "./employee-input-model.js";
+import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 const porosityOptions: Array<{ value: Exclude<HairPorosity, "UNKNOWN">; label: string }> = [
@@ -14,23 +15,23 @@ function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
 }
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
   longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
+  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, unwantedReflection, unwantedReflectionSeverity, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution, zeroZeroUse, onZeroZeroUse,
   correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
   zeroZeroRemovalStrength, onZeroZeroRemovalStrength, strandTestAccepted, onStrandTestAccepted,
   lengthsTargetLevel, lengthsTargetReflection, onLengthsTargetLevel, onLengthsTargetReflection,
-  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onPorosity, onWeight,
+  onHairHistory, onCurrentShade, onTargetLevel, onTargetReflection, onGreyPercentage, onUnwantedReflection, onUnwantedReflectionSeverity, onPorosity, onWeight,
   roots, lengths, onRoots, onLengths,
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  greyPercentage: number | null; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   zeroZeroUse: EmployeeZeroZeroUse; onZeroZeroUse: (value: EmployeeZeroZeroUse) => void;
@@ -42,7 +43,7 @@ export default function EmployeeInputFields({
   onLengthsTargetLevel: (value: string) => void; onLengthsTargetReflection: (value: string) => void;
   onHairHistory: (value: HairHistory) => void; onCurrentShade: (value: string) => void;
   onTargetLevel: (value: string) => void; onTargetReflection: (value: string) => void;
-  onGreyPercentage: (value: number) => void; onPorosity: (value: HairPorosity) => void;
+  onGreyPercentage: (value: number) => void; onUnwantedReflection: (value: UnwantedReflection | undefined) => void; onUnwantedReflectionSeverity: (value: UnwantedReflectionSeverity | undefined) => void; onPorosity: (value: HairPorosity) => void;
   onWeight: (value: string) => void; onStubbornGrey: (value: boolean) => void;
   roots: EmployeeRegionFormValues; lengths: EmployeeRegionFormValues;
   onRoots: (value: EmployeeRegionFormValues) => void; onLengths: (value: EmployeeRegionFormValues) => void;
@@ -277,6 +278,21 @@ export default function EmployeeInputFields({
           onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value), greyCoverageStrategy: Number(event.currentTarget.value) === 0 ? undefined : values.greyCoverageStrategy })} />
       </div>
       {zoneServiceType === "DYE" && targetLevel !== "12" && (values.greyPercentage ?? 0) > 0 && <label className="employee-input-field">استراتيجية تغطية الشيب - {title}<select aria-label={`استراتيجية تغطية الشيب - ${title}`} value={values.greyCoverageStrategy ?? ""} onChange={(event) => update({ ...values, greyCoverageStrategy: event.target.value === "FULL_COVERAGE" || event.target.value === "GREY_BLENDING" ? event.target.value : undefined })} required><option value="">اختاري استراتيجية الشيب</option><option value="FULL_COVERAGE">تغطية كاملة — نغطي الشيب قد ما بنقدر.</option><option value="GREY_BLENDING">دمج الشيب — نخفف ظهور الشيب ونخلي الانعكاس أوضح.</option></select></label>}
+      {zoneServiceType === "DYE" && targetLevel !== "12" && <fieldset className="employee-input-field">
+        <legend>الانعكاس المزعج الموجود - {title}</legend>
+        <select aria-label={`الانعكاس المزعج الموجود - ${title}`} value={values.unwantedReflection ?? ""} onChange={(event) => {
+          const value = event.target.value;
+          const reflection = value === "NONE" || value === "RED" || value === "ORANGE" || value === "YELLOW" || value === "GREEN" || value === "UNKNOWN" ? value : undefined;
+          update({ ...values, unwantedReflection: reflection, unwantedReflectionSeverity: reflection === "NONE" || reflection === "UNKNOWN" ? undefined : values.unwantedReflectionSeverity });
+        }}>
+          <option value="">اختاري التشخيص</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
+        </select>
+        {(values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" || values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN") && <label>قديش واضح؟
+          <select aria-label={`قديش واضح؟ - ${title}`} value={values.unwantedReflectionSeverity ?? ""} onChange={(event) => update({ ...values, unwantedReflectionSeverity: event.target.value === "LIGHT" || event.target.value === "MEDIUM" || event.target.value === "STRONG" ? event.target.value : undefined })}>
+            <option value="">اختاري الشدة</option><option value="LIGHT">خفيف</option><option value="MEDIUM">واضح</option><option value="STRONG">قوي</option>
+          </select>
+        </label>}
+      </fieldset>}
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label={`الشيب عنيد - ${title}`} checked={values.stubbornGrey} onChange={(event) => update({ ...values, stubbornGrey: event.target.checked })} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية - {title}</legend>
         <div className="employee-porosity-options">
@@ -353,6 +369,21 @@ export default function EmployeeInputFields({
           </select>
         </label>
       </div></fieldset>}
+      {serviceType === "DYE" && targetLevel !== "12" && <fieldset className="employee-input-field"><legend>الانعكاس المزعج الموجود</legend>
+        <select aria-label="الانعكاس المزعج الموجود" value={unwantedReflection ?? ""} onChange={(event) => {
+          const value = event.target.value;
+          const reflection = value === "NONE" || value === "RED" || value === "ORANGE" || value === "YELLOW" || value === "GREEN" || value === "UNKNOWN" ? value : undefined;
+          onUnwantedReflection(reflection);
+          if (reflection === "NONE" || reflection === "UNKNOWN") onUnwantedReflectionSeverity(undefined);
+        }}>
+          <option value="">اختاري التشخيص</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
+        </select>
+        {(unwantedReflection === "RED" || unwantedReflection === "ORANGE" || unwantedReflection === "YELLOW" || unwantedReflection === "GREEN") && <label>قديش واضح؟
+          <select aria-label="قديش واضح؟" value={unwantedReflectionSeverity ?? ""} onChange={(event) => onUnwantedReflectionSeverity(event.target.value === "LIGHT" || event.target.value === "MEDIUM" || event.target.value === "STRONG" ? event.target.value : undefined)}>
+            <option value="">اختاري الشدة</option><option value="LIGHT">خفيف</option><option value="MEDIUM">واضح</option><option value="STRONG">قوي</option>
+          </select>
+        </label>}
+      </fieldset>}
       {correctorReinforcementField()}
       {serviceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
         <select aria-label="استعمال 0/0" value={zeroZeroUse}

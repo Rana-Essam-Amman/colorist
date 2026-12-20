@@ -5,6 +5,7 @@ import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
@@ -55,7 +56,7 @@ function employeeFacingResult(result: EmployeeInputResult | null): EmployeeInput
   };
 }
 
-const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, greyCoverageStrategy: undefined, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE" };
+const emptyRegion: EmployeeRegionFormValues = { hairHistory: "", currentShade: "", greyPercentage: null, greyCoverageStrategy: undefined, unwantedReflection: undefined, unwantedReflectionSeverity: undefined, porosity: "UNKNOWN", weight: "", stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE" };
 function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
   result: EmployeeInputResult;
   region: string;
@@ -129,6 +130,8 @@ export default function EmployeeInputView() {
   const [targetReflection, setTargetReflection] = useState("");
   const [greyPercentage, setGreyPercentage] = useState<number | null>(null);
   const [greyCoverageStrategy, setGreyCoverageStrategy] = useState<"FULL_COVERAGE" | "GREY_BLENDING" | undefined>(undefined);
+  const [unwantedReflection, setUnwantedReflection] = useState<UnwantedReflection | undefined>(undefined);
+  const [unwantedReflectionSeverity, setUnwantedReflectionSeverity] = useState<UnwantedReflectionSeverity | undefined>(undefined);
   const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
   const [stubbornGrey, setStubbornGrey] = useState(false);
@@ -157,12 +160,16 @@ export default function EmployeeInputView() {
     if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") next = "SINGLE";
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, greyCoverageStrategy, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
+      setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
       setRoots(initial); setLengths(emptyRegion);
     }
     setMode(next); setResult(null); setZonesResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
     setServiceType(next);
+    setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
+    setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
+    setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "CLEAR_GLOSS" || next === "FANTASY_PASTEL" || next === "TONE_ON_TONE_STRANDS" || next === "ZERO_ZERO_COLOUR_REMOVAL") setMode("SINGLE");
     if (next === "TONER") setTargetLevel("10");
     else if (next === "CHROMA") setTargetLevel("CHROMA");
@@ -172,6 +179,7 @@ export default function EmployeeInputView() {
   }
   function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
     setLengthsServiceType(next);
+    if (next !== "DYE") setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "TONER") { setLengthsTargetLevel("10"); setLengthsTargetReflection("/105"); }
     else if (next === "CHROMA") { setLengthsTargetLevel("CHROMA"); setLengthsTargetReflection("901"); }
     else {
@@ -214,13 +222,13 @@ export default function EmployeeInputView() {
         `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
         `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
       ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      greyCoverageStrategy: region.greyCoverageStrategy, porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, zeroZeroUse: region.zeroZeroUse, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      greyCoverageStrategy: region.greyCoverageStrategy, unwantedReflection: region.unwantedReflection, unwantedReflectionSeverity: region.unwantedReflectionSeverity, porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, zeroZeroUse: region.zeroZeroUse, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
     const derived = deriveEmployeeInputZones({
@@ -256,7 +264,7 @@ export default function EmployeeInputView() {
     <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
-      greyPercentage={greyPercentage} greyCoverageStrategy={greyCoverageStrategy} onGreyCoverageStrategy={(v) => clearSingleResult(setGreyCoverageStrategy, v)} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
+      greyPercentage={greyPercentage} greyCoverageStrategy={greyCoverageStrategy} onGreyCoverageStrategy={(v) => clearSingleResult(setGreyCoverageStrategy, v)} unwantedReflection={unwantedReflection} unwantedReflectionSeverity={unwantedReflectionSeverity} onUnwantedReflection={(v) => clearSingleResult(setUnwantedReflection, v)} onUnwantedReflectionSeverity={(v) => clearSingleResult(setUnwantedReflectionSeverity, v)} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
       hairCondition={hairCondition} onHairCondition={(v) => clearSingleResult(setHairCondition, v)}
       longHairDilution={longHairDilution} onLongHairDilution={(v) => clearSingleResult(setLongHairDilution, v)}
       zeroZeroUse={zeroZeroUse} onZeroZeroUse={(v) => clearSingleResult(setZeroZeroUse, v)}
