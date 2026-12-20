@@ -424,4 +424,102 @@ describe("employee formula trace contract", () => {
     const view = readFileSync("src/app/EmployeeInputView.tsx", "utf8");
     expect(view).toContain("تم وضع الصبغة");
   });
+
+  it("blocks Level 12 specifically while retaining a healthy ordinary sibling trace", () => {
+    const result = deriveEmployeeInputZones({
+      targetLevel: "6", targetReflection: "NATURAL",
+      lengthsTargetLevel: "12", lengthsTargetReflection: "12/17",
+    }, zone({ currentShadeCode: "5/3", greyPercentage: 0, hairCondition: "HEALTHY",
+      porosity: "NORMAL", weight: 30 }),
+       zone({ currentShadeCode: "7/3", greyPercentage: 0, hairCondition: "HEALTHY",
+         porosity: "HIGH", weight: 60 }));
+    expect(result.executionReady).toBe(false);
+    if (result.executionReady) throw new Error("Level 12 eligibility must block mixed execution.");
+    const rootsTrace = result.zoneTraces.find((item) => item.zone === "الجذور")?.trace;
+    const lengthsTrace = result.zoneTraces.find((item) => item.zone === "الأطوال")?.trace;
+    expect(rootsTrace?.outcome.status).toBe("DIRECT_MATCH");
+    expect(rootsTrace?.mix?.totalColourGrams).toBe(30);
+    expect(rootsTrace?.mix?.oxidantGrams).toBe(30);
+    expect(rootsTrace?.timer?.startEvent).toBe("DYE_APPLIED");
+    expect(lengthsTrace?.serviceType).toBe("LEVEL_12");
+    expect(lengthsTrace?.outcome.status).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(lengthsTrace?.outcome.reasonCode).toBe("NEEDS_HIGH_LIFT_ASSESSMENT");
+    expect(lengthsTrace?.mix).toBeNull();
+    expect(lengthsTrace?.timer).toBeNull();
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.blockedZones.some((item) => item.zone === "الأطوال" &&
+      item.explanation.some((message) => message.includes("المسامية العالية محجوبة")))).toBe(true);
+  });
+
+  it("blocks independent Clear Gloss for unavailable 5 Vol without a partial executable plan", () => {
+    const result = deriveEmployeeInputZones({
+      targetLevel: "7", targetReflection: "NATURAL",
+      lengthsServiceType: "CLEAR_GLOSS", lengthsTargetLevel: "7", lengthsTargetReflection: "NATURAL",
+    }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
+       zone({ serviceType: "CLEAR_GLOSS", currentShadeCode: "6/3", greyPercentage: 0, weight: 40 }));
+    expect(result.executionReady).toBe(false);
+    if (result.executionReady) throw new Error("Clear Gloss must remain blocked while 5 Vol is unavailable.");
+    const valid = result.zoneTraces.find((item) => item.zone === "الجذور")?.trace;
+    const blocked = result.zoneTraces.find((item) => item.zone === "الأطوال")?.trace;
+    expect(valid?.mix?.totalColourGrams).toBe(30);
+    expect(valid?.timer?.startEvent).toBe("DYE_APPLIED");
+    expect(blocked?.serviceType).toBe("CLEAR_GLOSS");
+    expect(blocked?.outcome.reasonCode).toBe("UNAVAILABLE_OXIDANT_VOLUME");
+    expect(blocked?.mix).toBeNull();
+    expect(blocked?.timer).toBeNull();
+    expect(blocked?.decisions.find((item) => item.key === "oxygenVolume")?.value).toBeNull();
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
+    expect(result.blockedZones.find((item) => item.zone === "الأطوال")?.explanation.join(" "))
+      .toContain("أكسجين 5");
+  });
+
+  it("aggregates different Vol into separate numeric oxygen totals and independent vessels", () => {
+    const result = deriveEmployeeInputZones({
+      targetLevel: "6", targetReflection: "NATURAL",
+      lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
+    }, zone({ hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
+      weight: 60, porosity: "NORMAL" }),
+       zone({ serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED",
+         currentShadeCode: "9/3", greyPercentage: null, weight: 30, porosity: "NORMAL" }));
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Both valid different-Vol zones must be executable.");
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.roots.oxidantGrams).toBe(60);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantGrams).toBe(30);
+    expect(result.oxidantTotals).toEqual([
+      { volume: 20, grams: 60 },
+      { volume: 10, grams: 30 },
+    ]);
+    expect(result.roots.trace?.mix?.oxygenGroupKey).toBe("VOL_20");
+    expect(result.lengths.trace?.mix?.oxygenGroupKey).toBe("VOL_10");
+    expect(result.roots.trace?.mix?.vesselKey).toBe("الجذور:DYE");
+    expect(result.lengths.trace?.mix?.vesselKey).toBe("الأطوال:TONER");
+    expect(result.roots.trace?.mix?.mixingRatio).toBe("1:1");
+    expect(result.lengths.trace?.mix?.mixingRatio).toBe("1:1");
+    expect(result.roots.trace?.timer).toEqual({
+      durationMinutes: 40, checkpointMinutes: 35, startEvent: "DYE_APPLIED",
+    });
+    expect(result.lengths.trace?.timer).toEqual({
+      durationMinutes: 20, checkpointMinutes: 10, startEvent: "DYE_APPLIED",
+    });
+  });
+
+  it("serializes direct trace deterministically without personal identifiers or formula-execution approval", () => {
+    const first = deriveEmployeeInput(dye, 60);
+    const second = deriveEmployeeInput(dye, 60);
+    const serialized = JSON.stringify(first.trace);
+    expect(serialized).toBe(JSON.stringify(second.trace));
+    expect(JSON.parse(serialized)).toEqual(first.trace);
+    expect(serialized).not.toMatch(/email|phone|customerId|clientId|userId|personalIdentifier/i);
+    expect(first.approvedForFormulaExecution).toBe(false);
+  });
 });
