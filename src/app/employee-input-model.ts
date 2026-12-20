@@ -41,8 +41,8 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
-  unwantedReflection?: UnwantedReflection;
-  unwantedReflectionSeverity?: UnwantedReflectionSeverity;
+  unwantedReflection?: UnwantedReflection | undefined;
+  unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
@@ -476,7 +476,7 @@ function unwantedReflectionAssessment(message: string): EmployeeInputResult {
     explanation: [message], approvedForFormulaExecution: false };
 }
 
-function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: UnwantedReflection): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
+function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: Exclude<UnwantedReflection, "NONE" | "UNKNOWN">): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
   const code = reflection === "NATURAL" ? targetLevel : `${targetLevel}${reflection}`;
   const family = catalogShadeFamily(code);
   if (!family) return "OTHER";
