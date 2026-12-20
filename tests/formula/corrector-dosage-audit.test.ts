@@ -27,6 +27,10 @@ describe("repository-wide corrector dosage safety audit", () => {
 
   it("keeps approvedForFormulaExecution literal-false-only in every production source", () => {
     const violations: string[] = [];
+    const falseAliases = new Set(sources.flatMap((source) => source.lines.flatMap((line) => {
+      const match = /\\b(?:export\\s+)?const\\s+([A-Z][A-Z0-9_]*)\\s*=\\s*false\\s+as\\s+const\\b/.exec(line);
+      return match?.[1] ? [match[1]] : [];
+    })));
     for (const source of sources) {
       source.lines.forEach((line, index) => {
         if (!line.includes("approvedForFormulaExecution")) return;
