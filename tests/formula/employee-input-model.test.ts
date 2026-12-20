@@ -2803,7 +2803,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
   it("uses the larger same-code dose when anticipated lift and diagnosed neutralization both require BLUE", () => {
     const result = deriveEmployeeInput({
-      ...correctorBase, unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
     }, 60);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
     expectWeightConservation(result, 60);
@@ -2811,7 +2811,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
   it("blocks diagnosed correction when the anticipated lift already requires multiple correctors", () => {
     const result = deriveEmployeeInput({
-      ...correctorBase, currentShadeCode: "6", targetLevel: "8", targetReflection: "/1",
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "8", targetReflection: "/1", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
       unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
     }, 60);
     expect(result.formula).toBeNull();
