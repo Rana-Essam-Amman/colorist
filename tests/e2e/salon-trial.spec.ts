@@ -1649,6 +1649,7 @@ test("Salon Trial: employee UI hides trace and governance internals for direct, 
   await assertNoInternals();
 
   await page.getByLabel("المستوى الكسري").selectOption("12");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/17");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-result")).toContainText("يلزم تقييم الهاي لفت");
   await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toHaveCount(0);
