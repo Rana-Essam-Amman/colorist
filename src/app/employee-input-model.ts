@@ -1187,6 +1187,43 @@ function buildEmployeeInputTrace(
   };
 }
 
+function normalizeEmployeeServiceValues(
+  values: EmployeeInputValues,
+): EmployeeInputValues {
+  const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  if (serviceType === "TONER" || serviceType === "CHROMA") {
+    return {
+      ...values, greyPercentage: 0, greyCoverageStrategy: undefined, stubbornGrey: false,
+      unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+      correctorReinforcement: undefined, zeroZeroUse: "NONE",
+    };
+  }
+  if (serviceType === "LEVEL_12") {
+    return {
+      ...values, stubbornGrey: false, unwantedReflection: undefined,
+      unwantedReflectionSeverity: undefined, correctorReinforcement: undefined, zeroZeroUse: "NONE",
+    };
+  }
+  if (serviceType === "FANTASY_PASTEL" || serviceType === "CLEAR_GLOSS" ||
+      serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") {
+    return {
+      ...values, unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+      correctorReinforcement: undefined, greyCoverageStrategy: undefined, stubbornGrey: false,
+      zeroZeroUse: "NONE",
+    };
+  }
+  return values;
+}
+
+function traceForZone(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  zone: "الجذور" | "الأطوال",
+  weight: number | null,
+): NonNullable<EmployeeInputResult["trace"]> {
+  return result.trace ?? buildEmployeeInputTrace(values, weight, result, zone);
+}
+
 function createEmployeeInputTrace(
   values: EmployeeInputValues,
   totalWeight: number | null,
@@ -1247,8 +1284,9 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 
 
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  const result = deriveEmployeeInputCore(values, totalWeight);
-  return createEmployeeInputTrace(values, totalWeight, result);
+  const normalizedValues = normalizeEmployeeServiceValues(values);
+  const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
+  return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
 
 export interface EmployeeInputZoneValues {
@@ -1353,7 +1391,8 @@ function deriveEmployeeZone(
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
-  const result = deriveEmployeeZoneCore(zoneName, values, targetLevel, targetReflection);
+  const normalizedValues = normalizeEmployeeServiceValues({ ...values, targetLevel, targetReflection });
+  const result = deriveEmployeeZoneCore(zoneName, { ...values, ...normalizedValues }, targetLevel, targetReflection);
   const trace = result.trace ?? buildEmployeeInputTrace({
     serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory,
@@ -1418,8 +1457,8 @@ export function deriveEmployeeInputZones(
     const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
     return {
       roots: null, lengths: null,
-      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: rootsResult.trace ?? buildEmployeeInputTrace({ ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, roots.weight, rootsResult, "الجذور") }],
-      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace ?? buildEmployeeInputTrace({ ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, roots.weight, rootsResult, "الجذور") }, { zone: "الأطوال", trace: lengthsResult.trace ?? buildEmployeeInputTrace({ ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, lengths.weight, lengthsResult, "الأطوال") }],
+      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }],
+      zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }],
       executionReady: false, totalDyeGrams: null, totalOxidantGrams: null,
       productTotals: null, oxidantTotals: null, startOrder: null, staggerMinutes: null, applicationInstruction: null,
     };
@@ -1433,11 +1472,11 @@ export function deriveEmployeeInputZones(
     ];
     const blockedZones = blockedZoneInputs.filter(({ ready }) => !ready)
       .map(({ zone, result }) => ({
-        zone, status: result.status, explanation: result.explanation, trace: result.trace ?? buildEmployeeInputTrace({ ...(zone === "الجذور" ? roots : lengths), serviceType: zone === "الجذور" ? rootServiceType : lengthsServiceType, targetLevel: zone === "الجذور" ? target.targetLevel : target.lengthsTargetLevel ?? target.targetLevel, targetReflection: zone === "الجذور" ? target.targetReflection : target.lengthsTargetReflection ?? target.targetReflection }, zone === "الجذور" ? roots.weight : lengths.weight, result, zone),
+        zone, status: result.status, explanation: result.explanation, trace: traceForZone(result, { ...(zone === "الجذور" ? roots : lengths), serviceType: zone === "الجذور" ? rootServiceType : lengthsServiceType, targetLevel: zone === "الجذور" ? target.targetLevel : target.lengthsTargetLevel ?? target.targetLevel, targetReflection: zone === "الجذور" ? target.targetReflection : target.lengthsTargetReflection ?? target.targetReflection }, zone, zone === "الجذور" ? roots.weight : lengths.weight),
       }));
     return {
       roots: null, lengths: null, blockedZones,
-      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }], executionReady: false,
+      zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }], executionReady: false,
       totalDyeGrams: null, totalOxidantGrams: null, productTotals: null, oxidantTotals: null, startOrder: null,
       staggerMinutes: null, applicationInstruction: null,
     };
@@ -1488,7 +1527,7 @@ export function deriveEmployeeInputZones(
       lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0);
   return {
     roots: rootsResult, lengths: lengthsResult, blockedZones: [],
-    zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }], executionReady: true,
+    zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
     totalOxidantGrams,
     productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,
