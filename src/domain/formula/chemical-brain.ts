@@ -264,6 +264,12 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({ rule: "GREY_STRATEGY_REQUIRED", detail: "Grey is present but no explicit FULL_COVERAGE or GREY_BLENDING strategy was selected; formula derivation is blocked." });
     return blocked("BLOCKED - NO VALID DERIVATION: Choose an explicit grey coverage strategy before deriving a dye formula.", trace);
   }
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy !== undefined) {
+    trace.push({
+      rule: "GREY_STRATEGY_SELECTED",
+      detail: `Strategy ${input.greyCoverageStrategy} selected for ${input.greyPercentage}% grey; stubborn grey ${input.stubbornGrey === true ? "enabled" : "disabled"}.`,
+    });
+  }
 
   if (input.porosity === "UNKNOWN") {
     trace.push({ rule: "POROSITY_GATE", detail: "Porosity is UNKNOWN; a safe adjustment cannot be selected." });

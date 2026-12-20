@@ -317,6 +317,8 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual(expected);
     expect(result.formula?.reduce((sum, part) => sum + part.fraction.numerator / part.fraction.denominator, 0)).toBeCloseTo(1, 8);
     expect(result.approvedForFormulaExecution).toBe(false);
+    const selectedTrace = result.trace.find((item) => item.rule === "GREY_STRATEGY_SELECTED");
+    expect(selectedTrace?.detail).toContain(`Strategy ${strategy}`);
     const greyTrace = result.trace.find((item) => item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE");
     expect(greyTrace?.detail).toContain(`Strategy ${strategy}`);
     expect(greyTrace?.detail).toContain(`grey ${greyPercentage}%`);
