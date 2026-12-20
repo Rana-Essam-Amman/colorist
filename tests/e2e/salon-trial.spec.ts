@@ -1611,3 +1611,115 @@ test("Salon Trial: roots and lengths keep different unwanted-reflection diagnose
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
   await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
 });
+
+
+
+test("Salon Trial: employee UI hides trace and governance internals for direct, blocked, and mixed results", async ({ page }) => {
+  const forbidden = [
+    "EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
+    "NEEDS_HIGH_LIFT_ASSESSMENT", "UNAVAILABLE_OXIDANT_VOLUME",
+    "ANTICIPATED_UNDERTONE", "DIAGNOSED_NEUTRALIZATION", "INTENSIFY",
+    "oxygenGroupKey", "VOL_10", "VOL_20", "schemaVersion", "reasonCode",
+    "chemicalRules", "ignoredInputs", "vesselKey", "mixingRatio",
+    "OFFICIAL_ELGON_CATALOG", "ADOPTED_INTERNAL_RULE",
+    "CROSS_BRAND_CONSENSUS", "INTERNAL_ENGINEERING_DECISION",
+  ];
+  const assertNoInternals = async () => {
+    const visibleText = await page.locator("body").innerText();
+    for (const token of forbidden) expect(visibleText).not.toContain(token);
+  };
+
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6.5");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  for (const strategy of await page.locator('select[aria-label^="استراتيجية تغطية الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-result")).toContainText("مطابقة مباشرة");
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toBeVisible();
+  await assertNoInternals();
+
+  await page.getByLabel("المستوى الكسري").selectOption("12");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-result")).toContainText("يلزم تقييم الهاي لفت");
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toHaveCount(0);
+  await expect(page.locator(".employee-timer-panel")).toHaveCount(0);
+  await assertNoInternals();
+
+  await page.getByLabel("المستوى الكسري").selectOption("6.5");
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("نسبة الشيب - الجذور").press("Home");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("5/3");
+  await page.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
+  await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("30");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.getByRole("region", { name: "نتيجة المنطقتين" })).toContainText("المشكلة بالأطوال");
+  await expect(page.getByRole("region", { name: "نتيجة المنطقتين" })).toContainText("يلزم تقييم سلامة الشعر");
+  await expect(page.getByRole("button", { name: /تم وضع الصبغة/ })).toHaveCount(0);
+  await expect(page.locator(".employee-timer-panel")).toHaveCount(0);
+  await assertNoInternals();
+});
+
+
+test("Salon Trial: full-coverage grey roots and lengths run independent start, checkpoint, and end alerts", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("Home");
+  for (let i = 0; i < 100; i += 1) await rootsGrey.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("FULL_COVERAGE");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("NONE");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const roots = page.getByRole("region", { name: "مؤقت الجذور" });
+  const lengths = page.getByRole("region", { name: "مؤقت الأطوال" });
+  await roots.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
+  await expect(roots.getByTestId("processing-time")).toBeVisible();
+  await expect(lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" })).toBeVisible();
+  await page.clock.fastForward(15 * 60 * 1000);
+  await expect(lengths.getByTestId("processing-time")).toHaveCount(0);
+  await expect(lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" })).toBeVisible();
+  await lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(roots.getByRole("alert").filter({ hasText: "الجذور" })).toBeVisible();
+  await expect(lengths.getByRole("alert").filter({ hasText: "الأطوال" })).toBeVisible();
+  await expect(roots.getByRole("alert").getByText(/Check Please/)).toBeVisible();
+  await expect(lengths.getByRole("alert").getByText(/Check Please/)).toBeVisible();
+  await page.clock.fastForward(8_000);
+  await page.clock.fastForward(5 * 60 * 1000);
+  await expect(roots.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
+  await expect(lengths.getByRole("alert").getByText("خلص الوقت - اشطفي")).toBeVisible();
+  const visibleText = await page.locator("body").innerText();
+  expect(visibleText).not.toContain("DYE_APPLIED");
+});
