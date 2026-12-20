@@ -86,15 +86,37 @@ describe("unified corrector dosage policy", () => {
     expect(result?.totalGrams).toBe(2);
     expect(result?.components[0]?.modifier).toBe("NONE");
   });
-  it("preserves anticipated-undertone percentages, target split and reductions", () => {
-    const level7 = anticipatedCorrectorDose({ targetLevel: 7, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
-    const level5 = anticipatedCorrectorDose({ targetLevel: 5, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
-    const level8 = anticipatedCorrectorDose({ targetLevel: 8, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
-    expect(level7?.totalGrams).toBe(3.6);
-    expect(level7?.components.map((item) => item.finalGrams)).toEqual([3.6]);
-    expect(level5?.totalGrams).toBe(6);
-    expect(level5?.components.map((item) => item.finalGrams)).toEqual([3,3]);
-    expect(level8?.totalGrams).toBe(2.4);
-    expect(level8?.components.map((item) => item.finalGrams)).toEqual([1.2,1.2]);
+  it("preserves anticipated-undertone doses and component splits for every current target level", () => {
+    const expected: Array<[number, number, number[]]> = [
+      [5, 6, [3, 3]], [6, 4.8, [4.8]], [7, 3.6, [3.6]],
+      [8, 2.4, [1.2, 1.2]], [9, 1.2, [1.2]], [10, 0.6, [0.6]],
+    ];
+    for (const [targetLevel, grams, components] of expected) {
+      const result = anticipatedCorrectorDose({
+        targetLevel, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false,
+      });
+      expect(result?.totalGrams).toBe(grams);
+      expect(result?.components.map((item) => item.finalGrams)).toEqual(components);
+    }
+    const half = anticipatedCorrectorDose({
+      targetLevel: 7, targetReflection: "/1", weight: 60, highPorosity: true, dryOrSlightlyDamaged: true,
+    });
+    expect(half?.totalGrams).toBe(1.8);
+    expect(half?.components[0]?.modifier).toBe("HALF");
+    expect(half?.components[0]?.modifierReason).toBe("TARGET_REFLECTION_NEUTRALIZED");
+  });
+  it.each([["LIGHT", 1.5], ["MEDIUM", 3.5], ["STRONG", 4.5]] as const)(
+    "preserves diagnosed neutralization severity %s at %sg per 60g", (severity, grams) => {
+      const result = diagnosedNeutralizationPolicy(input({ severity }), available, null, false);
+      expect(result.grams).toBe(grams);
+      expect(result.doseTrace?.baseGramsPer60).toBe(grams);
+    },
+  );
+  it("keeps levels above 10 and level 12 blocked by the existing INTENSIFY eligibility boundary", () => {
+    for (const targetLevel of [11, 12]) {
+      expect(intensifyCorrectorDose({
+        targetLevel, strength: "LIGHT", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false,
+      })).toBeNull();
+    }
   });
 });
