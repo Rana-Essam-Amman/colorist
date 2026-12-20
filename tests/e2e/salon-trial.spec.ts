@@ -1383,3 +1383,24 @@ test("Salon Trial: 0/0 colour removal blocks an unaccepted strand test without e
   await expect(page.getByLabel("خدمة الأطوال").locator('option[value="ZERO_ZERO_COLOUR_REMOVAL"]')).toHaveCount(0);
   await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL"); await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
 });
+
+test("Salon Trial: positive grey blocks execution until an explicit strategy is selected", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("Home"); for (let i = 0; i < 30; i += 1) await grey.press("ArrowUp");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const blocked = page.locator(".employee-result");
+  await expect(blocked).toContainText("اختاري تغطية كاملة أو دمج الشيب قبل الخلطة.");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(page.locator(selector)).toHaveCount(0);
+  await page.getByLabel("استراتيجية تغطية الشيب").selectOption("FULL_COVERAGE");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-formula-list")).toBeVisible();
+});
