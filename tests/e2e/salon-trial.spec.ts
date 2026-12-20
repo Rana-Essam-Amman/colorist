@@ -1619,10 +1619,14 @@ test("Salon Trial: roots and lengths keep different unwanted-reflection diagnose
 test("Salon Trial: employee UI hides trace and governance internals for direct, blocked, and mixed results", async ({ page }) => {
   const forbidden = [
     "EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
-    "NEEDS_HIGH_LIFT_ASSESSMENT", "UNAVAILABLE_OXIDANT_VOLUME",
+    "NEEDS_HIGH_LIFT_ASSESSMENT", "NEEDS_REPIGMENTATION_ASSESSMENT",
+    "NEEDS LIGHTENING ASSESSMENT", "NEEDS_CONDITION_ASSESSMENT",
+    "UNAVAILABLE_OXIDANT_VOLUME", "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+    "NEEDS_POST_REMOVAL_ASSESSMENT", "APPROVED_FOR_FORMULA_EXECUTION",
     "ANTICIPATED_UNDERTONE", "DIAGNOSED_NEUTRALIZATION", "INTENSIFY",
-    "oxygenGroupKey", "VOL_10", "VOL_20", "schemaVersion", "reasonCode",
-    "chemicalRules", "ignoredInputs", "vesselKey", "mixingRatio",
+    "oxygenGroupKey", "OXYGEN_GROUP_KEY", "VOL_10", "VOL_20",
+    "schemaVersion", "reasonCode", "chemicalRules", "ignoredInputs",
+    "vesselKey", "mixingRatio", "MIXING_RATIO", "startEvent",
     "OFFICIAL_ELGON_CATALOG", "ADOPTED_INTERNAL_RULE",
     "CROSS_BRAND_CONSENSUS", "INTERNAL_ENGINEERING_DECISION",
   ];
