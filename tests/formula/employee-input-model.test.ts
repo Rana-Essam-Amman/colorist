@@ -1000,7 +1000,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
     const r = deriveEmployeeInput({ ...stubbornBase, currentShadeCode: "4/3",
       targetLevel: "7", greyPercentage: 30 }, 60);
     expect(r.formula?.reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBeCloseTo(60, 8);
-    expect(r.formula?.filter((p) => p.code === "7").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect(r.formula?.filter((p) => p.code === "7/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([30, 40, 45, 45]);
   });
@@ -1008,7 +1008,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   it("raises a previously lightened 10 Vol selection to the 20 Vol minimum", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, hairHistory: "PREVIOUSLY_LIGHTENED",
       currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 30 }, 60);
-    expect(r.formula?.filter((p) => p.code === "8").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect(r.formula?.filter((p) => p.code === "8/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([20, 35, 40, 40]);
   });
@@ -1906,7 +1906,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
   });
 
     it("blocks mixed zones when Chroma lengths require unavailable 5 Vol", () => {
-    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, { ...roots, greyPercentage: 50 }, chromaLengths);
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "CHROMA", lengthsTargetLevel: "CHROMA", lengthsTargetReflection: "901" }, { ...roots, greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING" }, chromaLengths);
     expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
     expect(result.blockedZones).toHaveLength(1); expect(result.blockedZones[0]?.status).toBe("NEEDS_CHROMA_ASSESSMENT");
     expect(result.totalDyeGrams).toBeNull(); expect(result.totalOxidantGrams).toBeNull();
