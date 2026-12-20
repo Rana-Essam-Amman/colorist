@@ -402,6 +402,7 @@ function applySelectedCorrectorReinforcement(
   hairCondition: EmployeeHairCondition,
 ): EmployeeInputResult {
   const reinforcement = values.correctorReinforcement;
+  if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
   const code = selectedCorrectorCode(values.targetReflection);
   if (result.status !== "DIRECT_MATCH") return result;
   if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
