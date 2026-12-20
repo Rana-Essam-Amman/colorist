@@ -3,9 +3,9 @@ import { diagnosedNeutralizationPolicy } from "../../src/domain/formula/correcto
 
 describe("diagnosed neutralization policy", () => {
   const available = () => true;
-  const input = (overrides: Partial<Parameters<typeof diagnosedNeutralizationPolicy>[0]> = {}) => ({
-    reflection: "ORANGE" as const, severity: "MEDIUM" as const, weight: 60,
-    targetReflection: "NATURAL", targetFamily: "OTHER" as const,
+  const input = (overrides: Partial<Parameters<typeof diagnosedNeutralizationPolicy>[0]> = {}): Parameters<typeof diagnosedNeutralizationPolicy>[0] => ({
+    reflection: "ORANGE", severity: "MEDIUM", weight: 60,
+    targetReflection: "NATURAL", targetFamily: "OTHER",
     highPorosity: false, dryOrSlightlyDamaged: false, ...overrides,
   });
   it("maps diagnosed orange to BLUE at 3.5g per 60g", () => {
