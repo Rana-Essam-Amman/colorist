@@ -2702,7 +2702,7 @@ describe("guarded 0/0 colour removal service", () => {
   it("ignores every stale hidden dye control and target field", () => {
     const clean = deriveEmployeeInput(base, 40);
     const stale = deriveEmployeeInput({ ...base, targetLevel: "1", targetReflection: "1/1", correctorReinforcement: "STRONG",
-      zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true }, 40);
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, greyCoverageStrategy: "FULL_COVERAGE" }, 40);
     expect(stale).toEqual(clean);
   });
   function expectRounding(strength: "LIGHT" | "STRONG") {
