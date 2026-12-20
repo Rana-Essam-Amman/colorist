@@ -842,6 +842,7 @@ function deriveEmployeeInputBase(
     const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
     return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
   }
+  if (greyPercentage === null) return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
   if (targetNumber !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
@@ -1417,14 +1418,14 @@ function deriveEmployeeZone(
     targetReflection,
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
-    stubbornGrey: values.stubbornGrey,
+    stubbornGrey: values.stubbornGrey === true,
     greyCoverageStrategy: values.greyCoverageStrategy,
     unwantedReflection: values.unwantedReflection,
     unwantedReflectionSeverity: values.unwantedReflectionSeverity,
-    hairCondition: values.hairCondition,
+    hairCondition: values.hairCondition ?? "HEALTHY",
     correctorReinforcement: values.correctorReinforcement,
-    zeroZeroUse: values.zeroZeroUse,
-    longHairDilution: values.longHairDilution,
+    zeroZeroUse: values.zeroZeroUse ?? "NONE",
+    longHairDilution: values.longHairDilution === true,
   }, values.weight, result, zoneName);
   return { ...result, trace: { ...trace, zone: zoneName } };
 }
