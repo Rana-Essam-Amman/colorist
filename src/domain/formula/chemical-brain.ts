@@ -412,7 +412,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       }
       const porosityDominatesGrey = input.greyPercentage <= 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(exactFormula);
       const greyAdjusted = porosityDominatesGrey
-        ? { formula: exactFormula }
+        ? { formula: exactFormula, missingCode: undefined }
         : applyGreyCoverageWorkingRule(exactFormula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
       if (porosityDominatesGrey) trace.push({ rule: "GREY_POROSITY_MAX_SHARE", detail: "For grey at or below 40%, the existing porosity share is at least as large as the selected grey allocation; the larger share is used once, not stacked." });
       if (greyAdjusted.missingCode) {
@@ -534,7 +534,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     }
     const porosityDominatesGrey = input.greyPercentage <= 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(formula);
     const greyAdjusted = porosityDominatesGrey
-      ? { formula }
+      ? { formula, missingCode: undefined }
       : applyGreyCoverageWorkingRule(formula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
     if (porosityDominatesGrey) trace.push({ rule: "GREY_POROSITY_MAX_SHARE", detail: "For grey at or below 40%, the existing porosity share is at least as large as the selected grey allocation; the larger share is used once, not stacked." });
     if (greyAdjusted.missingCode) {
