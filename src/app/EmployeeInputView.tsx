@@ -38,12 +38,26 @@ function employeeLighteningEnhancementOxidantBreakdown(
 }
 
 function employeeFacingExplanation(line: string): string {
-  if (/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS/.test(line)) return "";
   return line
-    .replace(/\s+من\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
-    .replace(/:\s*OFFICIAL_ELGON_CATALOG؛\s*/g, ": ")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\.?/g, "")
+    .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
+    .replace(/\s+من\s*:/g, ":")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\.?/g, "")
     .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
+    .replace(/NEEDS_HIGH_LIFT_ASSESSMENT|NEEDS HIGH LIFT ASSESSMENT/g, "يلزم تقييم الهاي لفت")
+    .replace(/NEEDS_REPIGMENTATION_ASSESSMENT|NEEDS REPIGMENTATION ASSESSMENT/g, "يلزم تقييم إعادة التصبغ")
+    .replace(/NEEDS_LIGHTENING_ASSESSMENT|NEEDS LIGHTENING ASSESSMENT/g, "يلزم تقييم التفتيح")
+    .replace(/NEEDS_CONDITION_ASSESSMENT/g, "يلزم تقييم سلامة الشعر")
+    .replace(/UNAVAILABLE_OXIDANT_VOLUME/g, "الأكسجين غير متاح للخدمة")
+    .replace(/COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED|NEEDS_POST_REMOVAL_ASSESSMENT/g, "يلزم إعادة التشخيص بعد إزالة اللون")
+    .replace(/DYE_APPLIED/g, "تم وضع الصبغة")
+    .replace(/ANTICIPATED_UNDERTONE/g, "توقع الانعكاس")
+    .replace(/DIAGNOSED_NEUTRALIZATION/g, "تشخيص التعادل")
+    .replace(/INTENSIFY/g, "تقوية الانعكاس")
+    .replace(/oxygenGroupKey|reasonCode|schemaVersion|chemicalRules|ignoredInputs|vesselKey|mixingRatio|startEvent|approvedForFormulaExecution/g, "")
+    .replace(/VOL_10/g, "10 Vol")
+    .replace(/VOL_20/g, "20 Vol")
+    .replace(/\b(?:AWR|CHEMICAL_RULE|CHEM_RULE)[-_][A-Z0-9_-]+\b/g, "")
+    .replace(/EmployeeInputTrace|EmployeeInputZoneTrace/g, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
@@ -408,7 +422,7 @@ export default function EmployeeInputView() {
       <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
       <p>يسجل المدخلات والاشتقاق والغرامات وحالات المؤقت داخل هذه الجلسة فقط؛ لا يُرسل إلى الخادم ولا يُحفظ بعد إغلاق الصفحة.</p>
       {auditEntries.length === 0 ? <p className="employee-result-empty">ستظهر خطوات التجربة هنا بعد عرض النتيجة وتشغيل المؤقت.</p>
-        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{entry.detail}</span></li>)}</ol>}
+        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{employeeFacingExplanation(entry.detail)}</span></li>)}</ol>}
     </section>
   </section>;
 }
