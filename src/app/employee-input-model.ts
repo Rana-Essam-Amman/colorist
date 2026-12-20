@@ -1104,6 +1104,12 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (!base.formula) {
     const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
       values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+    if (selectedReflection && base.status === "NOT IN CATALOG" && values.greyPercentage === 0 &&
+        values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
+      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, values.unwantedReflection);
+      if (family === "REINFORCES") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+      if (family === "UNVERIFIED") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
+    }
     if (selectedReflection && hasSelectedCorrectorReinforcement(values) && base.status === "NEEDS_CORRECTOR_ASSESSMENT") {
       return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
     }
