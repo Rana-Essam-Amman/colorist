@@ -30,19 +30,13 @@ describe("repository-wide corrector dosage safety audit", () => {
     for (const source of sources) {
       source.lines.forEach((line, index) => {
         if (!line.includes("approvedForFormulaExecution")) return;
-        const location = \${source.path}:\${index + 1};
-        if (/approvedForFormulaExecution\s*[:=]\s*true\b/.test(line)) {
-          violations.push(\${location}: literal true assignment);
-        }
-        if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(line)) {
-          violations.push(\${location}: boolean type permits true);
-        }
-        if (/approvedForFormulaExecution\s*=\s*(?!false\b)/.test(line)) {
-          violations.push(\${location}: non-false assignment);
-        }
+        const location = source.path + ":" + (index + 1);
+        if (/approvedForFormulaExecution\s*[:=]\s*true\b/.test(line)) violations.push(location + ": literal true assignment");
+        if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(line)) violations.push(location + ": boolean type permits true");
+        if (/approvedForFormulaExecution\s*=\s*(?!false\b)/.test(line)) violations.push(location + ": non-false assignment");
         if (/approvedForFormulaExecution\s*:\s*(?!false\b)/.test(line) &&
             !/approvedForFormulaExecution\s*:\s*false\s*(?:as const)?\s*[,;}]/.test(line)) {
-          violations.push(\${location}: non-literal-false property value or declaration);
+          violations.push(location + ": non-literal-false property value or declaration");
         }
       });
     }
@@ -57,7 +51,7 @@ describe("repository-wide corrector dosage safety audit", () => {
       source.lines.forEach((line, index) => {
         const context = source.lines.slice(Math.max(0, index - 2), Math.min(source.lines.length, index + 3)).join(" ");
         if (legacyDose.test(line) && reinforcementContext.test(context)) {
-          violations.push(\${source.path}:\${index + 1}: \${line.trim()});
+          violations.push(source.path + ":" + (index + 1) + ": " + line.trim());
         }
       });
     }
