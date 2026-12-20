@@ -97,7 +97,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("stops both zones and hides all execution details when either zone is elastic or breaking", () => {
-    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: false, hairCondition: "HEALTHY" };
     const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "ELASTIC_OR_BREAKING" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(false);
@@ -344,7 +344,7 @@ describe("employee input presentation adapter", () => {
     expect(result.processingTimeMax).toBeNull(); expect(result.processingCheckpointMinutes).toBeNull();
   });it("blocks both zones with null plans and totals when repigmentation eligibility fails in either zone", () => {
     const roots: EmployeeInputZoneValues = {
-      hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", greyCoverageStrategy: "GREY_BLENDING",
+      hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING",
       porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY",
     };
     const lengths: EmployeeInputZoneValues = {
@@ -568,7 +568,6 @@ describe("employee input presentation adapter", () => {
       greyPercentage: 41,
       greyCoverageStrategy: "GREY_BLENDING",
       porosity: "NORMAL",
-      greyCoverageStrategy: "GREY_BLENDING",
     });
     const result = presentEmployeeInputResult(engineResult, "/85", 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
@@ -583,7 +582,6 @@ describe("employee input presentation adapter", () => {
       greyPercentage: 71,
       greyCoverageStrategy: "GREY_BLENDING",
       porosity: "NORMAL",
-      greyCoverageStrategy: "GREY_BLENDING",
     });
     const result = presentEmployeeInputResult(engineResult, "/85", 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
@@ -609,7 +607,6 @@ describe("employee input presentation adapter", () => {
       greyPercentage: 41,
       greyCoverageStrategy: "GREY_BLENDING",
       porosity: "HIGH",
-      greyCoverageStrategy: "GREY_BLENDING",
     }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
@@ -812,8 +809,7 @@ describe("explicit grey coverage strategy", () => {
   };
 
   it.each([
-    { greyPercentage: 30,
-      greyCoverageStrategy: "GREY_BLENDING", strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
+    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
     { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 30], ["7/85", 30]] },
     { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
     { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6", 15], ["7/85", 15], ["7", 15]] },
