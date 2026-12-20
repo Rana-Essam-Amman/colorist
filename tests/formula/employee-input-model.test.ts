@@ -2052,7 +2052,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   });
 
   const dilutionBlockCases: Array<[string, EmployeeInputValues, string]> = [
-    ["grey blocks dilution", { ...dilutionBase, greyPercentage: 30, zeroZeroUse: "LIGHT_DILUTION" }, "تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط."],
+    ["grey blocks dilution", { ...dilutionBase, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", zeroZeroUse: "LIGHT_DILUTION" }, "تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط."],
     ["darker target blocks dilution", { ...dilutionBase, currentShadeCode: "8", targetLevel: "7", zeroZeroUse: "LIGHT_DILUTION" }, "تخفيف اللون ما بناسب هدف أغمق من اللون الحالي."],
     ["clearly damaged hair blocks dilution", { ...dilutionBase, hairCondition: "CLEARLY_DAMAGED", zeroZeroUse: "LIGHT_DILUTION" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
     ["high porosity blocks dilution", { ...dilutionBase, porosity: "HIGH", zeroZeroUse: "LIGHT_DILUTION" }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
@@ -2480,7 +2480,7 @@ describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
 describe("employee 0/0 lightening enhancement blocking matrix", () => {
   const valid: EmployeeInputValues = {
     hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
-    targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+    targetReflection: "NATURAL", greyPercentage: 0, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
     hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "LIGHTENING_ENHANCEMENT",
   };
   const cases: Array<{ name: string; values: EmployeeInputValues; message: string }> = [
