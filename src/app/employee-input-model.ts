@@ -953,9 +953,9 @@ function deriveEmployeeInputBase(
   const lowerLevel = Math.floor(targetNumber);
   const expectedCodes = [`${lowerLevel}${suffix}`, `${lowerLevel + 1}${suffix}`];
   if (!expectedCodes.every(catalogHasShade)) {
-    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
-    if (selectedReflection && values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
+    if ((values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+        values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN") &&
+        values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
         !hasSelectedCorrectorReinforcement(values)) {
       const family = targetReflectionFamily(values.targetLevel, values.targetReflection, values.unwantedReflection);
       if (family === "REINFORCES") {
