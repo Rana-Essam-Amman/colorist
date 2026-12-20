@@ -33,7 +33,7 @@ describe("employee formula trace contract", () => {
     expect(first.trace?.mix?.processingTimeMin).toBe(first.processingTimeMin);
     expect(first.trace?.mix?.processingTimeMax).toBe(first.processingTimeMax);
     expect(first.trace?.mix?.checkpointMinutes).toBe(first.processingCheckpointMinutes);
-    expect(first.trace?.timer?.startEvent).toBe("تم وضع الصبغة");
+    expect(first.trace?.timer?.startEvent).toBe("DYE_APPLIED");
     expect(first.trace?.chemicalRules.length).toBeGreaterThan(0);
     expect(first.approvedForFormulaExecution).toBe(false);
   });
