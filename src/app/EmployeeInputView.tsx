@@ -267,7 +267,7 @@ export default function EmployeeInputView() {
       lengthsTargetLevel={lengthsTargetLevel} lengthsTargetReflection={lengthsTargetReflection}
       onLengthsTargetLevel={setLengthsTargetLevel} onLengthsTargetReflection={setLengthsTargetReflection}
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
-      onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => clearSingleResult(setGreyPercentage, v)}
+      onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => { clearSingleResult(setGreyPercentage, v); if (v === 0) setGreyCoverageStrategy(undefined); }}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
       roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); }}
       onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
