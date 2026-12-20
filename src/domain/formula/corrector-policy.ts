@@ -122,9 +122,12 @@ export function anticipatedCorrectorDose(input: {
     input.targetReflection !== "NATURAL" && input.targetReflection.startsWith("/") &&
     input.targetReflection.slice(1).includes(String(reflection)));
   const reduced = neutralizing || input.highPorosity || input.dryOrSlightlyDamaged;
-  const reason = neutralizing ? "TARGET_REFLECTION_NEUTRALIZED"
-    : input.highPorosity ? "HIGH_POROSITY"
-      : input.dryOrSlightlyDamaged ? "DRY_OR_SLIGHTLY_DAMAGED" : null;
+  const reasons = [
+    ...(neutralizing ? ["TARGET_REFLECTION_NEUTRALIZED"] : []),
+    ...(input.highPorosity ? ["HIGH_POROSITY"] : []),
+    ...(input.dryOrSlightlyDamaged ? ["DRY_OR_SLIGHTLY_DAMAGED"] : []),
+  ];
+  const reason = reasons.length ? reasons.join("|") : null;
   const baseTotalPer60 = Math.min(6, plan.percentage * 60 / 100);
   const totalGrams = Number((baseTotalPer60 * input.weight / 60 * (reduced ? 0.5 : 1)).toFixed(6));
   const first = plan.codes.length === 1 ? totalGrams : Math.ceil(totalGrams * 5) / 10;
@@ -156,6 +159,9 @@ export function intensifyCorrectorDose(input: {
   return { totalGrams: finalGrams, components: [{ purpose: "INTENSIFY", code: input.code ?? "INTENSIFY",
     baseGramsPer60, targetLevel: input.targetLevel, severity: null,
     modifier: reduced ? "HALF" : "NONE",
-    modifierReason: input.highPorosity ? "HIGH_POROSITY" : input.dryOrSlightlyDamaged ? "DRY_OR_SLIGHTLY_DAMAGED" : null,
+    modifierReason: [
+      ...(input.highPorosity ? ["HIGH_POROSITY"] : []),
+      ...(input.dryOrSlightlyDamaged ? ["DRY_OR_SLIGHTLY_DAMAGED"] : []),
+    ].join("|") || null,
     finalGrams }] };
 }
