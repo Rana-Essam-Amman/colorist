@@ -465,7 +465,77 @@ function applySelectedCorrectorReinforcement(
   };
 }
 
-function automaticCorrectorPlan(
+
+function unwantedReflectionAssessment(message: string): EmployeeInputResult {
+  return { status: "NEEDS_CORRECTOR_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation: [message], approvedForFormulaExecution: false };
+}
+
+function targetReflectionFamily(reflection: string, unwanted: UnwantedReflection): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
+  const digits = reflection === "NATURAL" ? [0] : reflection.startsWith("/")
+    ? Array.from(reflection.slice(1), digit => Number(digit)) : [];
+  if (unwanted === "ORANGE" && digits.some(digit => digit === 1)) return "NEUTRALIZES";
+  if (unwanted === "RED" && digits.some(digit => digit === 9)) return "NEUTRALIZES";
+  if (unwanted === "YELLOW" && digits.some(digit => digit === 2 || digit === 7)) return "NEUTRALIZES";
+  if (unwanted === "GREEN" && digits.some(digit => digit === 5 || digit === 6)) return "NEUTRALIZES";
+  if (unwanted === "RED" && digits.some(digit => digit === 5 || digit === 6)) return "REINFORCES";
+  if (unwanted === "ORANGE" && digits.some(digit => digit === 4)) return "REINFORCES";
+  if (unwanted === "YELLOW" && digits.some(digit => digit === 2 || digit === 7)) return "REINFORCES";
+  if (unwanted === "GREEN" && digits.some(digit => digit === 3)) return "REINFORCES";
+  return "OTHER";
+}
+
+function applyDiagnosedNeutralization(result: EmployeeInputResult, values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const service = values.serviceType ?? "DYE";
+  if (service !== "DYE") return result;
+  const reflection = values.unwantedReflection;
+  const previouslyProcessed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
+  if (previouslyProcessed && reflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
+  if (reflection === undefined || reflection === "NONE") return result;
+  if (reflection === "UNKNOWN") return unwantedReflectionAssessment("الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة.");
+  if (!values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
+  if (values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+  if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") {
+    return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
+  }
+  if (result.status !== "DIRECT_MATCH" && result.status !== "DERIVED_FRACTIONAL_LEVEL") return result;
+  if (!result.formula || totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0 ||
+      result.formula.some(part => part.grams === null) || result.mixingRatio !== "1:1") return result;
+  const codeByReflection: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, string> = {
+    RED: "ANTI-RED", ORANGE: "BLUE", YELLOW: "VIOLET", GREEN: "RED",
+  };
+  const expectedCode = codeByReflection[reflection];
+  const anticipatedParts = result.formula.filter(part => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
+  const anticipated = anticipatedParts.length === 0 ? null : anticipatedParts.length === 1
+    ? { code: anticipatedParts[0]!.code, grams: anticipatedParts[0]!.grams ?? 0 } : null;
+  const family = targetReflectionFamily(values.targetReflection, reflection);
+  const decision = diagnosedNeutralizationPolicy({
+    reflection, severity: values.unwantedReflectionSeverity, weight: totalWeight, targetReflection: values.targetReflection,
+    targetFamily: family, highPorosity: values.porosity === "HIGH",
+    dryOrSlightlyDamaged: (values.hairCondition ?? "HEALTHY") === "DRY_OR_SLIGHTLY_DAMAGED",
+  }, catalogHasCorrector, anticipated, false);
+  if (decision.blockedReason === "TARGET_REINFORCES_UNWANTED") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+  if (decision.blockedReason === "MISSING_CATALOG_CORRECTOR") return unwantedReflectionAssessment("المصحح المطلوب غير متوفر بالكتالوج؛ يلزم تقييم قبل الخلطة.");
+  if (decision.blockedReason === "CONFLICTING_CORRECTORS") return unwantedReflectionAssessment("في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة.");
+  if (!decision.code || decision.grams === null) return result;
+  const formulaWithoutCorrectors = result.formula.filter(part => !["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
+  const baseTotal = formulaWithoutCorrectors.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  const targetGrams = Number((totalWeight - decision.grams).toFixed(6));
+  if (baseTotal <= 0 || targetGrams <= 0) return unwantedReflectionAssessment("تعذر توزيع مكونات التحييد؛ يلزم تقييم قبل الخلطة.");
+  const scaled = formulaWithoutCorrectors.map(part => Math.round((part.grams ?? 0) * targetGrams / baseTotal * 10) / 10);
+  const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
+  const difference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const largest = scaled.reduce((best, grams, index, all) => grams > (all[best] ?? 0) ? index : best, 0);
+  const formula = formulaWithoutCorrectors.map((part, index) => {
+    const grams = Number(((scaled[index] ?? 0) + (index === largest ? difference : 0)).toFixed(1));
+    return { ...part, grams, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 } };
+  });
+  formula.push({ code: decision.code, fraction: { numerator: Math.round(decision.grams / totalWeight * 1_000_000), denominator: 1_000_000 },
+    grams: decision.grams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
+  return { ...result, formula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
+}
+\nfunction automaticCorrectorPlan(
   targetLevel: number,
   targetReflection: string,
 ): { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string } | null {
@@ -983,7 +1053,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  return applyEmployeeZeroZero(deriveEmployeeInputBase(values, totalWeight), values, totalWeight);
+  const base = deriveEmployeeInputBase(values, totalWeight);\n  return applyEmployeeZeroZero(applyDiagnosedNeutralization(base, values, totalWeight), values, totalWeight);
 }
 
 
