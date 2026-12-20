@@ -3381,9 +3381,9 @@ describe("explicit corrector dosage closure acceptance", () => {
   });
 
   it("keeps ANTICIPATED_UNDERTONE precedence over manual INTENSIFY at target 5 and never stacks 6g plus 4g", () => {
-    const targetFive = {
-      hairHistory: "NATURAL" as const, currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
-      greyPercentage: 0, porosity: "NORMAL" as const, hairCondition: "HEALTHY" as const,
+    const targetFive: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
     const anticipatedOnly = deriveEmployeeInput(targetFive, 60);
     expect(anticipatedOnly.formula?.filter((part) =>
