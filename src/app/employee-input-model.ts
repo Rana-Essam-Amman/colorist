@@ -1116,10 +1116,14 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const base = deriveEmployeeInputBase(values, totalWeight);
+  const hasAnticipatedCorrector = base.formula?.some((part) => catalogHasCorrector(part.code)) ?? false;
+  const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+  const allowDiagnosedZeroZero = hasDiagnosedReflection && !hasAnticipatedCorrector;
   // Preserve every pre-existing domain barrier and its salon-facing reason.
-  // Evaluate 0/0 eligibility first, even when the base dye path is already blocked,
-  // because its own guard may be the controlling reason for the selected 0/0 use.
-  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight);
+  // The preflight may allow the diagnosed-corrector path only when the base formula
+  // contains no anticipated corrector; automatic lift plans remain independently blocked.
+  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight, allowDiagnosedZeroZero);
   if (!base.formula) {
     const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
       values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
@@ -1151,10 +1155,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   }
   const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
   if (!diagnosed.formula) return diagnosed;
-  const hasAnticipatedCorrector = base.formula.some((part) => catalogHasCorrector(part.code));
-  const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
-  return applyEmployeeZeroZero(diagnosed, values, totalWeight, hasDiagnosedReflection && !hasAnticipatedCorrector);
+  return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero);
 }
 
 
