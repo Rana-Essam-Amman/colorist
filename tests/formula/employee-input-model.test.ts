@@ -827,6 +827,12 @@ describe("explicit grey coverage strategy", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("ignores a stale grey strategy when grey is zero", () => {
+    const clean = deriveEmployeeInput({ ...greyBase, greyPercentage: 0, greyCoverageStrategy: undefined }, 60);
+    const stale = deriveEmployeeInput({ ...greyBase, greyPercentage: 0, greyCoverageStrategy: "FULL_COVERAGE" }, 60);
+    expect(stale).toEqual(clean);
+  });
+
   it("keeps oxidant, processing window and checkpoint identical across grey strategies", () => {
     const full = deriveEmployeeInput({ ...greyBase, greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }, 60);
     const blending = deriveEmployeeInput({ ...greyBase, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
