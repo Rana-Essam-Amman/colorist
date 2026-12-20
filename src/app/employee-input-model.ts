@@ -538,7 +538,8 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
     grams: decision.grams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
   return { ...result, formula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
 }
-\nfunction automaticCorrectorPlan(
+
+function automaticCorrectorPlan(
   targetLevel: number,
   targetReflection: string,
 ): { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string } | null {
@@ -1056,7 +1057,8 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  const base = deriveEmployeeInputBase(values, totalWeight);\n  return applyEmployeeZeroZero(applyDiagnosedNeutralization(base, values, totalWeight), values, totalWeight);
+  const base = deriveEmployeeInputBase(values, totalWeight);
+  return applyEmployeeZeroZero(applyDiagnosedNeutralization(base, values, totalWeight), values, totalWeight);
 }
 
 
