@@ -311,22 +311,27 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 
 
 
-test("Salon Trial: switching a single diagnosis to two zones carries it to roots and resets lengths to editable defaults", async ({ page }) => {
+test("Salon Trial: switching a single diagnosis to two zones clears the old diagnosis and resets lengths to editable defaults", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
-  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("تقييم سلامة الشعر").selectOption("CLEARLY_DAMAGED");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
+  await page.getByLabel("الانعكاس المزعج الموجود").selectOption("ORANGE");
+  await page.getByLabel("قديش واضح؟").selectOption("MEDIUM");
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
 
   const roots = page.getByRole("group", { name: "مدخلات الجذور" });
   const lengths = page.getByRole("group", { name: "مدخلات الأطوال" });
-  await expect(roots.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("NATURAL");
+  await expect(roots.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("PREVIOUSLY_COLORED");
   await expect(roots.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("7/3");
   await expect(roots.getByLabel("تقييم سلامة الشعر - الجذور")).toHaveValue("CLEARLY_DAMAGED");
+  await expect(roots.getByLabel("الانعكاس المزعج الموجود - الجذور")).toHaveValue("");
+  await expect(roots.getByLabel("قديش واضح؟ - الجذور")).toHaveCount(0);
   await expect(lengths.getByLabel("تاريخ الشعر - الأطوال")).toHaveValue("");
   await expect(lengths.getByLabel("لون الشعر الحالي - الأطوال")).toHaveValue("");
   await expect(lengths.getByLabel("تقييم سلامة الشعر - الأطوال")).toHaveValue("HEALTHY");
+  await expect(lengths.getByLabel("الانعكاس المزعج الموجود - الأطوال")).toHaveValue("");
 });
 
 test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
