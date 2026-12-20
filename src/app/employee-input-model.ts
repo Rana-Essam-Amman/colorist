@@ -1126,7 +1126,7 @@ function buildEmployeeInputTrace(
     typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
   const hasMix = result.formula !== null && components.length === result.formula.length;
   const ignoredInputs = serviceType === "TONER" || serviceType === "CHROMA"
-    ? ["correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity"]
+    ? ["greyPercentage", "greyCoverageStrategy", "stubbornGrey", "correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity"]
     : serviceType === "LEVEL_12"
       ? ["correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity", "stubbornGrey"]
       : serviceType === "FANTASY_PASTEL" || serviceType === "CLEAR_GLOSS" ||
