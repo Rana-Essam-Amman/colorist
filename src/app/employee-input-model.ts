@@ -1324,8 +1324,8 @@ export interface EmployeeInputZoneValues {
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
   zeroZeroUse?: EmployeeZeroZeroUse | undefined;
-  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength | undefined;
-  strandTestAccepted?: boolean | undefined;
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
