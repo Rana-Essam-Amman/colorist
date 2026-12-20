@@ -73,7 +73,7 @@ function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
       <p>نقطة الفحص: {checkpointMinutes} دقيقة · الحد الأقصى: {maximumMinutes} دقيقة.</p>
       <ProcessingTimer durationMinutes={maximumMinutes}
         checkAfterMinutes={checkpointMinutes} checkMessage={region}
-        startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `انحطت صبغة ${region}`} autoResumeAfterCheck
+        startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `تم وضع الصبغة - ${region}`} autoResumeAfterCheck
         {...(onStatusChange ? { onStatusChange } : {})} />
     </>;
   }
@@ -326,7 +326,7 @@ export default function EmployeeInputView() {
           ? <EmployeePlanTimers result={result} region="المنطقة" serviceType={serviceType} onStatusChange={recordTimerStatus} />
           : <><div><h3>{serviceType === "TONER" ? "مؤقت التونر" : serviceType === "CHROMA" ? "مؤقت الكروما" : "مؤقت الصبغة"}</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة · الحد الأقصى: {result.processingTimeMax} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من الحد الأقصى، وبيظهر تنبيه الفحص عند النقطة المحددة حسب المسامية وحالة الشعر." : "المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس."}</p>}</div>
             <ProcessingTimer durationMinutes={result.processingTimeMax ?? result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
-              checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "داي انحط"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
+              checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "تم وضع الصبغة"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
 
