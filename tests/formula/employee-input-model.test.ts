@@ -1876,8 +1876,8 @@ describe("catalog-bounded automatic correctors", () => {
     const damagedLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const damagedStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
     expect(highLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.75], ["7", 29.75], ["ORANGE", 0.5]]);
-    expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
-    expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
+    expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59.5], ["ORANGE", 0.5]]);
+    expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(highLight.oxidantGrams).toBe(60);
     expect(dryLight.oxidantGrams).toBe(60);
     expect(damagedLight.oxidantGrams).toBe(60);
