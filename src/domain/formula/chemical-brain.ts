@@ -126,7 +126,7 @@ function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boole
 function applyGreyCoverageWorkingRule(
   formula: ChemicalBrainComponent[],
   greyPercentage: number,
-  strategy: GreyCoverageStrategy,
+  strategy: GreyCoverageStrategy | undefined,
   stubbornGrey: boolean,
 ): { formula: ChemicalBrainComponent[]; missingCode?: string } {
   if (greyPercentage <= 0) return { formula };
@@ -408,7 +408,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
           [...trace, { rule: "POROSITY_GREY_INTERACTION", detail: "The existing porosity adjustment is not combined with the adopted grey-coverage allocation when both would add natural components." }],
         );
       }
-      const greyAdjusted = applyGreyCoverageWorkingRule(exactFormula, input.greyPercentage, input.greyCoverageStrategy ?? "GREY_BLENDING", input.stubbornGrey === true);
+      const greyAdjusted = applyGreyCoverageWorkingRule(exactFormula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
       if (greyAdjusted.missingCode) {
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required grey-coverage natural code ${greyAdjusted.missingCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
@@ -526,7 +526,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         [...trace, { rule: "POROSITY_GREY_INTERACTION", detail: "The existing porosity adjustment is not combined with the adopted grey-coverage allocation when both would add natural components." }],
       );
     }
-    const greyAdjusted = applyGreyCoverageWorkingRule(formula, input.greyPercentage, input.greyCoverageStrategy ?? "GREY_BLENDING", input.stubbornGrey === true);
+    const greyAdjusted = applyGreyCoverageWorkingRule(formula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
     if (greyAdjusted.missingCode) {
       trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required grey-coverage natural code ${greyAdjusted.missingCode} is missing from the catalog.` });
       return blocked("NOT IN CATALOG", trace);
