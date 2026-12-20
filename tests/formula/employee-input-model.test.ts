@@ -1819,6 +1819,23 @@ describe("catalog-bounded automatic correctors", () => {
     }
   });
 
+  it("preserves Base eligibility at employee level 4–10 and preserves manual INTENSIFY precedence over ANTICIPATED_UNDERTONE", () => {
+    const levelThree = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "3", targetLevel: "3", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
+    const levelEleven = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "10", targetLevel: "11", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
+    expect(levelThree.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(levelThree.formula).toBeNull();
+    expect(levelEleven.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(levelEleven.formula).toBeNull();
+
+    const selected = deriveEmployeeInput({
+      ...correctorBase, currentShadeCode: "5", targetLevel: "7", targetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+    }, 60);
+    expect(selected.formula?.filter((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))
+      .map((part) => [part.code, part.grams])).toEqual([["BLUE", 1]]);
+    expectWeightConservation(selected, 60);
+  });
+
   it("keeps oxidant volume, grams and processing unchanged when only INTENSIFY strength changes", () => {
     const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
     const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
