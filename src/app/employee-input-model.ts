@@ -1067,8 +1067,10 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const base = deriveEmployeeInputBase(values, totalWeight);
   // Preserve every pre-existing domain barrier and its salon-facing reason.
-  // Diagnosis gates apply only when the legacy dye path would otherwise derive.
+  // Include existing 0/0 eligibility guards before introducing the diagnosis gate.
   if (!base.formula) return base;
+  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight);
+  if (!existingZeroZeroResult.formula) return existingZeroZeroResult;
   const dyeService = (values.serviceType ?? "DYE") === "DYE";
   if (dyeService && values.targetLevel !== "12") {
     const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
