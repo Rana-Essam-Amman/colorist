@@ -327,10 +327,10 @@ describe("employee formula trace contract", () => {
 
   it("keeps removal and dye in separate zones with independent oxygen groups and timers", () => {
     const result = deriveEmployeeInputZones({
-      targetLevel: "7", targetReflection: "NATURAL",
+      targetLevel: "6.5", targetReflection: "/85",
       lengthsServiceType: "ZERO_ZERO_COLOUR_REMOVAL",
       lengthsTargetLevel: "12", lengthsTargetReflection: "12/17",
-    }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
+    }, zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 30 }),
        zone({ serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
          currentShadeCode: "6", greyPercentage: 20, weight: 40,
          zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true }));
@@ -349,14 +349,14 @@ describe("employee formula trace contract", () => {
 
   it("is invariant to swapping two same-service zone inputs while preserving each weight-scaled mix", () => {
     const first = deriveEmployeeInputZones(
-      { targetLevel: "6.5", targetReflection: "NATURAL" },
-      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 30 }),
-      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 60 }),
+      { targetLevel: "6.5", targetReflection: "/85" },
+      zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 30 }),
+      zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 60 }),
     );
     const reversed = deriveEmployeeInputZones(
-      { targetLevel: "6.5", targetReflection: "NATURAL" },
-      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 60 }),
-      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 30 }),
+      { targetLevel: "6.5", targetReflection: "/85" },
+      zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 60 }),
+      zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 30 }),
     );
     expect(first.executionReady).toBe(true);
     expect(reversed.executionReady).toBe(true);
