@@ -1431,7 +1431,7 @@ function deriveEmployeeZone(
     correctorReinforcement: values.correctorReinforcement,
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
     longHairDilution: values.longHairDilution === true,
-    zeroZeroRemovalStrength: values.zeroZeroRemovalStrength,
+    ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
     strandTestAccepted: values.strandTestAccepted === true,
   }, values.weight, result, zoneName);
   return { ...result, trace: { ...trace, zone: zoneName,
