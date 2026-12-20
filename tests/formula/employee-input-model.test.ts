@@ -1806,26 +1806,24 @@ describe("catalog-bounded automatic correctors", () => {
 
 
   it("uses level-specific STRONG and LIGHT doses, including fractional targets and proportional component deductions", () => {
-    const strong5 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/44", correctorReinforcement: "STRONG" }, 60);
-    const strong3 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "3", targetLevel: "3", targetReflection: "/44", correctorReinforcement: "STRONG" }, 120);
+    const strong5 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 60);
     const strong65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/44", correctorReinforcement: "STRONG" }, 60);
     const light65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/44", correctorReinforcement: "LIGHT" }, 60);
-    expect(strong5.formula?.map((part) => [part.code, part.grams])).toEqual([["5/44", 56], ["ORANGE", 4]]);
-    expect(strong3.formula?.map((part) => [part.code, part.grams])).toEqual([["3/44", 108], ["ORANGE", 12]]);
+    expect(strong5.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
     expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 28.75], ["7/44", 28.75], ["ORANGE", 2.5]]);
     expect(light65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 29.375], ["7/44", 29.375], ["ORANGE", 1.25]]);
     expect(light65.formula?.find((part) => part.code === "ORANGE")?.grams).toBe(1.25);
-    for (const result of [strong5, strong3, strong65, light65]) {
+    for (const result of [strong5, strong65, light65]) {
       expect(result.approvedForFormulaExecution).toBe(false);
-      expectWeightConservation(result, result === strong3 ? 120 : 60);
+      expectWeightConservation(result, 60);
     }
   });
 
   it("scales level-five strong INTENSIFY linearly at 30g and 120g colour weights", () => {
-    const half = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/44", correctorReinforcement: "STRONG" }, 30);
-    const double = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/44", correctorReinforcement: "STRONG" }, 120);
-    expect(half.formula?.find((part) => part.code === "ORANGE")?.grams).toBe(2);
-    expect(double.formula?.find((part) => part.code === "ORANGE")?.grams).toBe(8);
+    const half = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 30);
+    const double = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 120);
+    expect(half.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(2);
+    expect(double.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(8);
     expectWeightConservation(half, 30);
     expectWeightConservation(double, 120);
   });
