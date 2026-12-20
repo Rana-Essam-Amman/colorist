@@ -9,6 +9,7 @@ import {
   catalogHasTonerShade,
   catalogHasChromaShade,
   catalogHasCorrector,
+  catalogShadeFamily,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
@@ -475,17 +476,24 @@ function unwantedReflectionAssessment(message: string): EmployeeInputResult {
     explanation: [message], approvedForFormulaExecution: false };
 }
 
-function targetReflectionFamily(reflection: string, unwanted: UnwantedReflection): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
-  const digits = reflection === "NATURAL" ? [0] : reflection.startsWith("/")
-    ? Array.from(reflection.slice(1), digit => Number(digit)) : [];
-  if (unwanted === "ORANGE" && digits.some(digit => digit === 1)) return "NEUTRALIZES";
-  if (unwanted === "RED" && digits.some(digit => digit === 9)) return "NEUTRALIZES";
-  if (unwanted === "YELLOW" && digits.some(digit => digit === 2 || digit === 7)) return "NEUTRALIZES";
-  if (unwanted === "GREEN" && digits.some(digit => digit === 5 || digit === 6)) return "NEUTRALIZES";
-  if (unwanted === "RED" && digits.some(digit => digit === 5 || digit === 6)) return "REINFORCES";
-  if (unwanted === "ORANGE" && digits.some(digit => digit === 4)) return "REINFORCES";
-  if (unwanted === "YELLOW" && digits.some(digit => digit === 2 || digit === 7)) return "REINFORCES";
-  if (unwanted === "GREEN" && digits.some(digit => digit === 3)) return "REINFORCES";
+function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: UnwantedReflection): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
+  const code = reflection === "NATURAL" ? targetLevel : `${targetLevel}${reflection}`;
+  const family = catalogShadeFamily(code);
+  if (!family) return "OTHER";
+  const reinforcingFamilies: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, string[]> = {
+    RED: ["Red", "Mahogany and Violet"],
+    ORANGE: ["Copper"],
+    YELLOW: ["Golden", "Golden Blondes", "Golden Ash"],
+    GREEN: ["Olive"],
+  };
+  const neutralizingFamilies: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, string[]> = {
+    RED: ["Olive"],
+    ORANGE: ["Ash", "Ash Pearl", "Intense Gray"],
+    YELLOW: ["Pearl", "Ash Pearl", "Mahogany and Violet"],
+    GREEN: ["Red", "Mahogany and Violet"],
+  };
+  if (reinforcingFamilies[unwanted].includes(family)) return "REINFORCES";
+  if (neutralizingFamilies[unwanted].includes(family)) return "NEUTRALIZES";
   return "OTHER";
 }
 
@@ -512,7 +520,7 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   const anticipatedParts = result.formula.filter(part => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
   const anticipated = anticipatedParts.length === 0 ? null : anticipatedParts.length === 1
     ? { code: anticipatedParts[0]!.code, grams: anticipatedParts[0]!.grams ?? 0 } : null;
-  const family = targetReflectionFamily(values.targetReflection, reflection);
+  const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
   const decision = diagnosedNeutralizationPolicy({
     reflection, severity: values.unwantedReflectionSeverity, weight: totalWeight, targetReflection: values.targetReflection,
     targetFamily: family, highPorosity: values.porosity === "HIGH",
