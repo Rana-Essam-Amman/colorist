@@ -287,6 +287,36 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.trace.some((item) => item.rule === "POROSITY_GREY_INTERACTION")).toBe(true);
   });
 
+  it("requires an explicit strategy for any positive grey percentage", () => {
+    const result = deriveChemicalBrain({ currentHairColor: "5", targetColor: "6/85", greyPercentage: 30, porosity: "NORMAL" });
+    expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(result.formula).toBeNull();
+    expect(result.trace.some((item) => item.rule === "GREY_STRATEGY_REQUIRED")).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("ignores a stale strategy when grey is zero", () => {
+    const without = deriveChemicalBrain({ ...base, targetColor: "6/85", greyPercentage: 0 });
+    const withStale = deriveChemicalBrain({ ...base, targetColor: "6/85", greyPercentage: 0, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true });
+    expect(withStale.formula).toEqual(without.formula);
+  });
+
+  it.each([
+    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 3, 4], ["6", 1, 4]] },
+    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 1, 1]] },
+    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 3, 4], ["6/00", 1, 4]] },
+    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 1, 2], ["6", 1, 2]] },
+    { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 3, 4], ["6", 1, 4]] },
+    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 1, 2], ["6/00", 1, 2]] },
+    { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 1, 2], ["6/00", 1, 2]] },
+    { greyPercentage: 80, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 1, 2], ["6/00", 1, 2]] },
+  ])("applies explicit $strategy allocation at $greyPercentage% grey", ({ greyPercentage, strategy, stubbornGrey, expected }) => {
+    const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/85", greyPercentage, porosity: "NORMAL", greyCoverageStrategy: strategy, stubbornGrey });
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual(expected);
+    expect(result.formula?.reduce((sum, part) => sum + part.fraction.numerator / part.fraction.denominator, 0)).toBeCloseTo(1, 8);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("keeps formula execution disabled and never emits fixed gram quantities", () => {
     const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
