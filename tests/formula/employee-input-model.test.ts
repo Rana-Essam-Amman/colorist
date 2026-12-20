@@ -13,6 +13,7 @@ const base: EmployeeInputValues = {
   targetReflection: "NATURAL",
   greyPercentage: 0,
   porosity: "NORMAL",
+  greyCoverageStrategy: "GREY_BLENDING",
 } satisfies EmployeeInputValues;
 
 function expectWeightConservation(
