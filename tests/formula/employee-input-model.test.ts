@@ -2820,6 +2820,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
   it("blocks missing diagnosis, missing severity, UNKNOWN, grey overlap, and manual intensify", () => {
     const cases: Array<[EmployeeInputValues, string]> = [
       [{ ...dyed, unwantedReflection: undefined }, "حددي الانعكاس المزعج الموجود قبل الخلطة."],
+      [{ ...dyed, hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "9", targetReflection: "/3", unwantedReflection: undefined }, "حددي الانعكاس المزعج الموجود قبل الخلطة."],
       [{ ...dyed, unwantedReflectionSeverity: undefined }, "حددي قديش الانعكاس واضح قبل الخلطة."],
       [{ ...dyed, unwantedReflection: "UNKNOWN" }, "الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة."],
       [{ ...dyed, greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" }, "تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة."],
