@@ -111,8 +111,8 @@ export function employeeInputExplanationLabel(line: string): string {
 export function employeeInputAuditLabel(line: string): string {
   return line
     .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
-    .replace(/\\s+من\\s*:/g, ":")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\\s*\\.?/g, "")
+    .replace(/\s+من\s*:/g, ":")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\\.?/g, "")
     .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
     .replace(/NEEDS_HIGH_LIFT_ASSESSMENT|NEEDS HIGH LIFT ASSESSMENT/g, "يلزم تقييم الهاي لفت")
     .replace(/NEEDS_REPIGMENTATION_ASSESSMENT|NEEDS REPIGMENTATION ASSESSMENT/g, "يلزم تقييم إعادة التصبغ")
@@ -127,9 +127,9 @@ export function employeeInputAuditLabel(line: string): string {
     .replace(/oxygenGroupKey|reasonCode|schemaVersion|chemicalRules|ignoredInputs|vesselKey|mixingRatio|startEvent|approvedForFormulaExecution/g, "")
     .replace(/VOL_10/g, "10 Vol")
     .replace(/VOL_20/g, "20 Vol")
-    .replace(/\\b(?:AWR|CHEMICAL_RULE|CHEM_RULE)[-_][A-Z0-9_-]+\\b/g, "")
+    .replace(/\b(?:AWR|CHEMICAL_RULE|CHEM_RULE)[-_][A-Z0-9_-]+\b/g, "")
     .replace(/EmployeeInputTrace|EmployeeInputZoneTrace/g, "")
-    .replace(/\\s{2,}/g, " ")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 
