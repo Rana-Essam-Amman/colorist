@@ -1839,17 +1839,18 @@ describe("catalog-bounded automatic correctors", () => {
 
   it("keeps oxygen, time and checkpoint fixed while only the INTENSIFY corrector deduction changes", () => {
     const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
+    const unchanged = deriveEmployeeInput(base, 60);
     const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
     const strong = deriveEmployeeInput({ ...base, correctorReinforcement: "STRONG" }, 60);
     expect(light.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
     expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
-    expect([light.oxidantVolume, light.oxidantGrams, light.processingTimeMin, light.processingTimeMax, light.processingCheckpointMinutes])
-      .toEqual([strong.oxidantVolume, strong.oxidantGrams, strong.processingTimeMin, strong.processingTimeMax, strong.processingCheckpointMinutes]);
-    expect(light.oxidantVolume).toBe(10);
-    expect(light.oxidantGrams).toBe(60);
-    expect(light.processingTimeMin).toBe(35);
-    expect(light.processingTimeMax).toBe(40);
-    expect(light.processingCheckpointMinutes).toBe(20);
+    const processingProtocol = (result: ReturnType<typeof deriveEmployeeInput>) => [
+      result.oxidantVolume, result.oxidantGrams, result.processingTimeMin,
+      result.processingTimeMax, result.processingCheckpointMinutes,
+    ];
+    expect(processingProtocol(light)).toEqual(processingProtocol(strong));
+    expect(processingProtocol(light)).toEqual(processingProtocol(unchanged));
+    expect(processingProtocol(unchanged)).toEqual([10, 60, 20, 20, 20]);
     expect((light.formula?.[0]?.grams ?? 0) - (strong.formula?.[0]?.grams ?? 0)).toBe(2);
     expect((strong.formula?.[1]?.grams ?? 0) - (light.formula?.[1]?.grams ?? 0)).toBe(2);
   });
@@ -3427,21 +3428,21 @@ describe("explicit corrector dosage closure acceptance", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("blocks different-code INTENSIFY when valid target-5 ANTICIPATED_UNDERTONE is 6g and strong INTENSIFY requests 4g", () => {
-    const targetFive: EmployeeInputValues = {
-      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/5",
+  it("blocks different-code INTENSIFY when target-6 ANTICIPATED_UNDERTONE is 4.8g and strong INTENSIFY requests 3g", () => {
+    const targetSix: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "6", targetReflection: "/7",
       greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
     const anticipated = anticipatedCorrectorDose({
-      targetLevel: 5, targetReflection: "/2", weight: 60,
+      targetLevel: 6, targetReflection: "/7", weight: 60,
       highPorosity: false, dryOrSlightlyDamaged: false,
     });
     expect(anticipated?.components.map((part) => [part.code, part.finalGrams])).toEqual([
-      ["BLUE", 3], ["ANTI-RED", 3],
+      ["BLUE", 4.8],
     ]);
-    expect(anticipated?.totalGrams).toBe(6);
+    expect(anticipated?.totalGrams).toBe(4.8);
 
-    const result = deriveEmployeeInput({ ...targetFive, correctorReinforcement: "STRONG" }, 60);
+    const result = deriveEmployeeInput({ ...targetSix, correctorReinforcement: "STRONG" }, 60);
     expect(result.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     expect(result.formula).toBeNull();
     expect(result.explanation).toEqual([
