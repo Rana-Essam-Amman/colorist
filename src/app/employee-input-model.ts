@@ -1061,6 +1061,14 @@ function applyEmployeeZeroZero(
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
+  if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
+  if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
+  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
+  const base = deriveEmployeeInputBase(values, totalWeight);
+  // Preserve every pre-existing domain barrier and its salon-facing reason.
+  // Diagnosis gates apply only when the legacy dye path would otherwise derive.
+  if (!base.formula) return base;
   const dyeService = (values.serviceType ?? "DYE") === "DYE";
   if (dyeService && values.targetLevel !== "12") {
     const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
@@ -1072,11 +1080,6 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
     if (selectedReflection && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
     if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
   }
-  if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
-  if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
-  if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
-  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  const base = deriveEmployeeInputBase(values, totalWeight);
   return applyEmployeeZeroZero(applyDiagnosedNeutralization(base, values, totalWeight), values, totalWeight);
 }
 
