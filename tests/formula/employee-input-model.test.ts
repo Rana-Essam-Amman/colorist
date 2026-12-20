@@ -1845,6 +1845,13 @@ describe("catalog-bounded automatic correctors", () => {
     expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
     expect([light.oxidantVolume, light.oxidantGrams, light.processingTimeMin, light.processingTimeMax, light.processingCheckpointMinutes])
       .toEqual([strong.oxidantVolume, strong.oxidantGrams, strong.processingTimeMin, strong.processingTimeMax, strong.processingCheckpointMinutes]);
+    expect(light.oxidantVolume).toBe(20);
+    expect(light.oxidantGrams).toBe(60);
+    expect(light.processingTimeMin).toBe(35);
+    expect(light.processingTimeMax).toBe(40);
+    expect(light.processingCheckpointMinutes).toBe(20);
+    expect((light.formula?.[0]?.grams ?? 0) - (strong.formula?.[0]?.grams ?? 0)).toBe(2);
+    expect((strong.formula?.[1]?.grams ?? 0) - (light.formula?.[1]?.grams ?? 0)).toBe(2);
   });
 
   it("scales level-five strong INTENSIFY linearly at 30g and 120g colour weights", () => {
@@ -3154,6 +3161,21 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(1.75);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]]);
     expectWeightConservation(result, 60);
+  });
+
+  it("blocks 0/0 dilution when ANTICIPATED_UNDERTONE and DIAGNOSED_NEUTRALIZATION are mixed purposes", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(result.formula).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+    expect(result.explanation).toEqual([
+      "الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.",
+    ]);
   });
 
   it("keeps 0/0 dilution blocked when an anticipated undertone corrector is already required", () => {
