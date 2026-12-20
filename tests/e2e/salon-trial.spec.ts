@@ -1574,3 +1574,40 @@ test("Salon Trial: previously coloured dye without reflection diagnosis exposes 
     await expect(result.locator(selector)).toHaveCount(0);
   }
 });
+
+
+test("Salon Trial: roots and lengths keep different unwanted-reflection diagnoses and correctors independent", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("NATURAL");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("7/44");
+  await page.getByLabel("الانعكاس المزعج الموجود - الجذور").selectOption("ORANGE");
+  await page.getByLabel("قديش واضح؟ - الجذور").selectOption("MEDIUM");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp"); await rootsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/5");
+  await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("RED");
+  await page.getByLabel("قديش واضح؟ - الأطوال").selectOption("MEDIUM");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const roots = page.getByRole("region", { name: "خلطة الجذور" });
+  const lengths = page.getByRole("region", { name: "خلطة الأطوال" });
+  await expect(roots.locator(".employee-formula-list")).toContainText("BLUE");
+  await expect(roots.locator(".employee-formula-list")).not.toContainText("ANTI-RED");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("ANTI-RED");
+  await expect(lengths.locator(".employee-formula-list")).not.toContainText("BLUE");
+  await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
+  await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
+});
