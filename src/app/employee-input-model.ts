@@ -54,7 +54,12 @@ function applyEmployeeOxidantSelection(
   stubbornGrey: boolean,
   hairCondition: EmployeeHairCondition,
 ): EmployeeInputResult {
-  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
+  const greyDistributionLevel: 0 | 1 | 2 = greyPercentage <= 0 ? 0
+    : greyPercentage <= 40 ? stubbornGrey ? 1 : 0
+      : greyPercentage <= 70 ? stubbornGrey ? 2 : 1 : 2;
+  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) {
+    return { ...result, stubbornGrey, greyDistributionLevel };
+  }
 
   const levelDifference = targetLevel - currentLevel;
   let oxidantVolume: 10 | 20 | 30;
@@ -105,7 +110,7 @@ function applyEmployeeOxidantSelection(
   const originalCheckpoint = stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin;
   const processingCheckpointMinutes = hairCondition !== "HEALTHY" && originalCheckpoint === processingTimeMax
     ? processingTimeMin : originalCheckpoint;
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey };
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey, greyDistributionLevel };
 
 }
 
