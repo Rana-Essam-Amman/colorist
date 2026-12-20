@@ -821,8 +821,7 @@ describe("explicit grey coverage strategy", () => {
   });
 
   it("blocks positive grey without a strategy and withholds every execution field", () => {
-    const { greyCoverageStrategy: _strategy, ...withoutStrategy } = greyBase;
-    const result = deriveEmployeeInput({ ...withoutStrategy, greyPercentage: 30 }, 60);
+    const result = deriveEmployeeInput({ ...greyBase, greyCoverageStrategy: undefined, greyPercentage: 30 }, 60);
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
     expect(result.oxidantGrams).toBeNull();
