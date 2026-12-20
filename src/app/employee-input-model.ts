@@ -404,7 +404,7 @@ function applySelectedCorrectorReinforcement(
   const reinforcement = values.correctorReinforcement;
   if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
   const code = selectedCorrectorCode(values.targetReflection);
-  if (result.status !== "DIRECT_MATCH") return result;
+  if (result.status !== "DIRECT_MATCH" && result.status !== "DERIVED_FRACTIONAL_LEVEL") return result;
   if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
   if (values.greyPercentage !== 0) {
     return correctorReinforcementAssessment("تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح.");
@@ -416,14 +416,14 @@ function applySelectedCorrectorReinforcement(
     return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
-      !Number.isFinite(targetLevel) || targetLevel < 3 || targetLevel > 10) {
+      !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
     return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
   }
   if (result.repigmentationStep !== undefined || !result.formula ||
       result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.formula.some((part) => part.grams === null)) return result;
   const restrictedPorosity = values.porosity === "HIGH";
-  const restrictedCondition = hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING";
+  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" || hairCondition === "CLEARLY_DAMAGED";
   if (reinforcement === "STRONG" && restrictedPorosity) {
     return correctorReinforcementAssessment("المسامية عالية؛ التقوية القوية محجوبة وتحتاج تقييم مصحح.");
   }
