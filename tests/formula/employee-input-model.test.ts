@@ -1877,12 +1877,19 @@ describe("catalog-bounded automatic correctors", () => {
   });
 
   it("halves LIGHT dosage for HIGH porosity or dry hair and keeps STRONG high-porosity blocked", () => {
+    const levelFiveHighLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", porosity: "HIGH", correctorReinforcement: "LIGHT" }, 60);
+    const levelFiveDryLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
+    const levelFiveBothLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const highLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "LIGHT" }, 60);
     const highStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", porosity: "HIGH", correctorReinforcement: "STRONG" }, 60);
     const dryLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const dryStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
     const damagedLight = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "LIGHT" }, 60);
     const damagedStrong = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "7", targetReflection: "/44", hairCondition: "CLEARLY_DAMAGED", correctorReinforcement: "STRONG" }, 60);
+    expect(levelFiveHighLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    expect(levelFiveDryLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    expect(levelFiveBothLight.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(1);
+    for (const result of [levelFiveHighLight, levelFiveDryLight, levelFiveBothLight]) expectWeightConservation(result, 60);
     expect(highLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.75], ["7", 29.75], ["ORANGE", 0.5]]);
     expect(dryLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59.5], ["ORANGE", 0.5]]);
     expect(damagedLight.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
@@ -1892,7 +1899,9 @@ describe("catalog-bounded automatic correctors", () => {
     expect(highStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     expect(highStrong.formula).toBeNull();
     expect(highStrong.oxidantGrams).toBeNull();
-    expect(dryStrong.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
+    expect(dryStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(dryStrong.formula).toBeNull();
+    expect(dryStrong.oxidantGrams).toBeNull();
     expect(damagedStrong.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     expect(damagedStrong.formula).toBeNull();
     expect(damagedStrong.oxidantGrams).toBeNull();
