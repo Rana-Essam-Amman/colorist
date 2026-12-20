@@ -659,7 +659,7 @@ function applyAutomaticCorrectors(
         denominator: 1000,
       },
       grams,
-      explanation: "مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة.",
+      explanation: "مصحح لتقوية الانعكاس المختار.",
     }] : [];
   });
 
