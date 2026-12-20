@@ -1054,6 +1054,7 @@ function deriveEmployeeZone(
     serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
+    greyCoverageStrategy: values.greyCoverageStrategy,
     longHairDilution: values.longHairDilution === true, hairCondition,
     ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
