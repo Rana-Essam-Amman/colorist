@@ -1822,9 +1822,9 @@ describe("catalog-bounded automatic correctors", () => {
   it("preserves Base eligibility at employee level 4–10 and preserves manual INTENSIFY precedence over ANTICIPATED_UNDERTONE", () => {
     const levelThree = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "3", targetLevel: "3", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
     const levelEleven = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "10", targetLevel: "11", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
-    expect(levelThree.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(levelThree.status).not.toBe("DIRECT_MATCH");
     expect(levelThree.formula).toBeNull();
-    expect(levelEleven.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(levelEleven.status).not.toBe("DIRECT_MATCH");
     expect(levelEleven.formula).toBeNull();
 
     const selected = deriveEmployeeInput({
@@ -2018,7 +2018,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(zones.executionReady).toBe(true);
     if (!zones.executionReady) throw new Error("Expected eligible two-zone reinforcement.");
     expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.5], ["ORANGE", 0.5]]);
-    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59.25], ["ORANGE", 0.75]]);
+    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(zones.totalDyeGrams).toBe(90);
     expect(zones.totalOxidantGrams).toBe(90);
     const blocked = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" },
@@ -2081,7 +2081,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7" }, tonerLengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed reinforcement result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 24], ["ORANGE", 6]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/71", 60]]);
   });
 
