@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeInputValues, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
+import { anticipatedCorrectorDose, intensifyCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
 const dye: EmployeeInputValues = {
   hairHistory: "NATURAL", currentShadeCode: "5/3", targetLevel: "6.5", targetReflection: "NATURAL",
@@ -103,6 +104,9 @@ describe("employee formula trace contract", () => {
     }, 60);
     expect(stale).toEqual(clean);
     expect(stale.trace?.ignoredInputs).toContain("greyPercentage");
+    const unknownGrey = deriveEmployeeInput({ ...chromaBase, greyPercentage: null }, 60);
+    expect(unknownGrey.status).toBe("DIRECT_MATCH");
+    expect(unknownGrey.trace?.inputs.greyPercentage).toBeNull();
     expect(stale.trace?.mix?.components).toEqual([{ code: "901", grams: 60 }]);
   });
 
@@ -184,6 +188,40 @@ describe("employee formula trace contract", () => {
     expect(result.blockedZones.some((item) => item.zone === "الجذور" && item.status === "NEEDS_CORRECTOR_ASSESSMENT")).toBe(true);
     expect(result.zoneTraces.find((item) => item.zone === "الجذور")?.trace.mix).toBeNull();
     expect(result.zoneTraces.find((item) => item.zone === "الجذور")?.trace.outcome.reasonCode).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(result.zoneTraces.find((item) => item.zone === "الأطوال")?.trace.mix?.totalColourGrams).toBe(30);
+    expect(result.totalDyeGrams).toBeNull();
+  });
+
+
+  it("traces the exact target-level-six corrector ceiling conflict without an executable partial mix", () => {
+    const anticipated = anticipatedCorrectorDose({
+      targetLevel: 6, targetReflection: "/7", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false,
+    });
+    const strongViolet = intensifyCorrectorDose({
+      targetLevel: 6, strength: "STRONG", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false, code: "VIOLET",
+    });
+    expect(anticipated?.components.map((item) => [item.code, item.finalGrams])).toEqual([["BLUE", 4.8]]);
+    expect(strongViolet?.components.map((item) => [item.code, item.finalGrams])).toEqual([["VIOLET", 3]]);
+
+    const result = deriveEmployeeInputZones({
+      targetLevel: "6", targetReflection: "/7", correctorReinforcement: "STRONG",
+      lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
+    }, zone({ currentShadeCode: "4", weight: 60, porosity: "NORMAL", correctorReinforcement: "STRONG" }),
+       zone({ serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+         weight: 30, greyPercentage: null }));
+    expect(result.executionReady).toBe(false);
+    if (result.executionReady) throw new Error("The 7.8g combined corrector amount must be blocked.");
+    const blockedRoots = result.zoneTraces.find((item) => item.zone === "الجذور");
+    expect(blockedRoots?.trace.outcome.reasonCode).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(blockedRoots?.trace.mix).toBeNull();
+    expect(blockedRoots?.trace.chemicalRules).toContainEqual({
+      rule: "CORRECTOR_TOTAL_CEILING",
+      detail: "BLUE 4.8g + VIOLET 3g = 7.8g; ceiling 6g",
+    });
+    expect(result.blockedZones.some((item) => item.zone === "الجذور" &&
+      item.explanation.some((message) => message.includes("مجموع المصححات سيتجاوز 6غ")))).toBe(true);
     expect(result.zoneTraces.find((item) => item.zone === "الأطوال")?.trace.mix?.totalColourGrams).toBe(30);
     expect(result.totalDyeGrams).toBeNull();
   });
@@ -295,8 +333,9 @@ describe("employee formula trace contract", () => {
 
     const repigmentation = deriveEmployeeInput({
       hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
-      targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
-      unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION",
+      targetReflection: "NATURAL", greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE",
+      porosity: "NORMAL", unwantedReflection: "NONE", correctorReinforcement: "STRONG",
+      zeroZeroUse: "LIGHT_DILUTION", longHairDilution: true,
     }, 60);
     expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(repigmentation.trace?.outcome.reasonCode).toBe("NEEDS REPIGMENTATION ASSESSMENT");
