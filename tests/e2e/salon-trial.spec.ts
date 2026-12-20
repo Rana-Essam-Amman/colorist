@@ -1714,6 +1714,8 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
 
   const roots = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengths = page.getByRole("region", { name: "مؤقت الأطوال" });
+  await expect(roots).toContainText("نقطة الفحص: 35 دقيقة · الحد الأقصى: 40 دقيقة.");
+  await expect(lengths).toContainText("نقطة الفحص: 20 دقيقة · الحد الأقصى: 20 دقيقة.");
   await roots.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(roots.getByTestId("processing-time")).toBeVisible();
   await expect(lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" })).toBeVisible();
