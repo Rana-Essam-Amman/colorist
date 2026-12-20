@@ -907,7 +907,6 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن التونر للأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="استراتيجية تغطية الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7/85");
