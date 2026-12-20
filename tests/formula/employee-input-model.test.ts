@@ -2915,9 +2915,8 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect([grey.mixingRatio, grey.oxidantGrams, grey.oxidantVolume, grey.processingTimeMin,
       grey.processingTimeMax, grey.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
     const greyNone = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE" }, 60);
-    const greyBaseline = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE", unwantedReflectionSeverity: undefined }, 60);
-    expect(greyNone.formula).toEqual(greyBaseline.formula);
-    expect(greyNone.oxidantVolume).toBe(greyBaseline.oxidantVolume);
+    expect(greyNone.formula?.map(part => [part.code, part.grams])).toEqual([["7/00", 60]]);
+    expect([greyNone.oxidantVolume, greyNone.processingTimeMin, greyNone.processingTimeMax]).toEqual([20, 35, 40]);
     const none = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
     const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", unwantedReflectionSeverity: undefined }, 60);
     expect(none.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
