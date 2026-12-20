@@ -2993,4 +2993,55 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(catalog.entries.find(entry => entry.entryType === "shade" && entry.code === "7")?.family).toBe("Naturals");
   });
 
+  it("classifies neutralizing and reinforcing target families for all four diagnosed reflections", () => {
+    const neutralizingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; level: string; current: string; target: string; corrector: string }> = [
+      { reflection: "RED", level: "7", current: "7/44", target: "/9", corrector: "ANTI-RED" },
+      { reflection: "ORANGE", level: "7", current: "7/44", target: "/1", corrector: "BLUE" },
+      { reflection: "YELLOW", level: "9", current: "9/44", target: "/27", corrector: "VIOLET" },
+      { reflection: "GREEN", level: "7", current: "7/44", target: "/5", corrector: "RED" },
+    ];
+    for (const item of neutralizingCases) {
+      const result = deriveEmployeeInput({ ...dyed, currentShadeCode: item.current, targetLevel: item.level,
+        targetReflection: item.target, unwantedReflection: item.reflection, unwantedReflectionSeverity: "MEDIUM" }, 60);
+      expect(result.formula?.map(part => [part.code, part.grams])).toEqual([[item.level + item.target, 58.25], [item.corrector, 1.75]]);
+      expectWeightConservation(result, 60);
+    }
+
+    const reinforcingCases: Array<{ reflection: "RED" | "ORANGE" | "YELLOW" | "GREEN"; target: string }> = [
+      { reflection: "RED", target: "/5" },
+      { reflection: "ORANGE", target: "/44" },
+      { reflection: "YELLOW", target: "/3" },
+      { reflection: "GREEN", target: "/9" },
+    ];
+    for (const item of reinforcingCases) {
+      const result = deriveEmployeeInput({ ...dyed, unwantedReflection: item.reflection,
+        unwantedReflectionSeverity: "MEDIUM", targetReflection: item.target }, 60);
+      expect(result.formula).toBeNull();
+      expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+      expect(result.oxidantGrams).toBeNull();
+    }
+  });
+
+  it("keeps root and length diagnoses, correctors and weights independent", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", greyPercentage: 0,
+      porosity: "NORMAL", weight: 30, unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/5", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, unwantedReflection: "RED",
+      unwantedReflectionSeverity: "MEDIUM", hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "NATURAL" }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independently diagnosed zones to be executable.");
+    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75]]);
+    expect(result.lengths.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["ANTI-RED", 3.5]]);
+    expect(result.roots.oxidantGrams).toBe(30);
+    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(90);
+  });
+
 });
