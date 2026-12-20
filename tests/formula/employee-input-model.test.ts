@@ -2931,7 +2931,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
     const fractionalCopper = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
     expect(fractionalCopper.formula).toBeNull();
-    expect(fractionalCopper.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect(fractionalCopper.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
     expect([fractionalCopper.mixingRatio, fractionalCopper.oxidantGrams, fractionalCopper.oxidantVolume,
       fractionalCopper.processingTimeMin, fractionalCopper.processingTimeMax, fractionalCopper.processingCheckpointMinutes])
       .toEqual([null, null, null, null, null, null]);
@@ -2956,7 +2956,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
     const fullCompoundReflection = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
     expect(fullCompoundReflection.formula).toBeNull();
-    expect(fullCompoundReflection.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect(fullCompoundReflection.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
 
     const integerAsh = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/1" }, 60);
     const integerCopper = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/44" }, 60);
