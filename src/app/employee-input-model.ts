@@ -1,5 +1,5 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
-import { diagnosedNeutralizationPolicy, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
+import { anticipatedCorrectorDose, anticipatedCorrectorPlan, diagnosedNeutralizationPolicy, intensifyCorrectorDose, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
@@ -415,24 +415,29 @@ function applySelectedCorrectorReinforcement(
     return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
-      !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+      !Number.isFinite(targetLevel) || targetLevel < 3 || targetLevel > 10) {
     return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
   }
   if (result.repigmentationStep !== undefined || !result.formula ||
       result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
       result.formula.some((part) => part.grams === null)) return result;
   const restrictedPorosity = values.porosity === "HIGH";
-  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" ||
-    hairCondition === "CLEARLY_DAMAGED";
+  const restrictedCondition = hairCondition === "CLEARLY_DAMAGED" || hairCondition === "ELASTIC_OR_BREAKING";
   if (reinforcement === "STRONG" && restrictedPorosity) {
-    return correctorReinforcementAssessment("المسامية عالية، تقوية الانعكاس حدها 20%؛ يلزم تقييم مصحح.");
+    return correctorReinforcementAssessment("المسامية عالية؛ التقوية القوية محجوبة وتحتاج تقييم مصحح.");
   }
   if (reinforcement === "STRONG" && restrictedCondition) {
-    return correctorReinforcementAssessment("حالة الشعر ما بتتحمل تقوية أكثر من 20%؛ يلزم تقييم مصحح.");
+    return correctorReinforcementAssessment("حالة الشعر لا تتحمل التقوية القوية؛ يلزم تقييم مصحح.");
   }
-  // INTERNAL_ENGINEERING_DECISION; ADOPTED_INTERNAL_RULE. The percentage uses entered colour mass, excluding oxidant.
-  const percentage = reinforcement === "STRONG" ? 25 : 20;
-  const roundedCorrectorGrams = Math.round(totalWeight * percentage / 100 * 10) / 10;
+  const dose = intensifyCorrectorDose({
+    targetLevel, strength: reinforcement, weight: totalWeight,
+    highPorosity: restrictedPorosity,
+    dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+  });
+  const roundedCorrectorGrams = Number((dose?.totalGrams ?? 0).toFixed(6));
+  if (roundedCorrectorGrams <= 0 || roundedCorrectorGrams > totalWeight * 0.1) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد جرعة تقوية صالحة؛ يلزم تقييم مصحح.");
+  }
   const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
   const originalFormula = result.formula.filter((part) =>
     part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
@@ -576,35 +581,6 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   return { ...result, formula: normalizedFormula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
 }
 
-function automaticCorrectorPlan(
-  targetLevel: number,
-  targetReflection: string,
-): { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string } | null {
-  const plans: Record<number, { codes: string[]; basePercentage: number; neutralizingReflections: number[]; note: string }> = {
-    5: { codes: ["BLUE", "ANTI-RED"], basePercentage: 10, neutralizingReflections: [1, 9],
-      note: "ضفنا مصحح أزرق ومضاد أحمر ضد الأحمر البرتقالي." },
-    6: { codes: ["BLUE"], basePercentage: 8, neutralizingReflections: [1],
-      note: "ضفنا مصحح أزرق ضد البرتقالي." },
-    7: { codes: ["BLUE"], basePercentage: 6, neutralizingReflections: [1],
-      note: "ضفنا مصحح أزرق ضد البرتقالي." },
-    8: { codes: ["BLUE", "VIOLET"], basePercentage: 4, neutralizingReflections: [1, 2, 7],
-      note: "ضفنا مصحح أزرق وبنفسجي ضد الأصفر الذهبي." },
-    9: { codes: ["VIOLET"], basePercentage: 2, neutralizingReflections: [2, 7],
-      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
-    10: { codes: ["VIOLET"], basePercentage: 1, neutralizingReflections: [2, 7],
-      note: "ضفنا مصحح بنفسجي ضد الأصفر." },
-  };
-  const plan = plans[targetLevel];
-  if (!plan) return null;
-  const digits = targetReflection === "NATURAL"
-    ? [0]
-    : targetReflection.startsWith("/")
-      ? Array.from(targetReflection.slice(1), (digit) => Number(digit))
-      : [];
-  if (digits.length === 0 || digits.some((digit) => !Number.isInteger(digit))) return null;
-  if (digits.every((digit) => [3, 4, 5, 6].includes(digit))) return null;
-  return plan;
-}
 
 function applyAutomaticCorrectors(
   result: EmployeeInputResult,
@@ -640,19 +616,15 @@ function applyAutomaticCorrectors(
     return result;
   }
 
-  const plan = automaticCorrectorPlan(targetLevel, values.targetReflection);
+  const plan = anticipatedCorrectorPlan(targetLevel, values.targetReflection);
   if (!plan || !plan.codes.every(catalogHasCorrector)) return result;
-  const neutralizingMatch = plan.neutralizingReflections.some((reflection) =>
-    values.targetReflection !== "NATURAL" &&
-    values.targetReflection.startsWith("/") &&
-    values.targetReflection.slice(1).includes(String(reflection)),
-  );
-  let finalPercentage = plan.basePercentage * (neutralizingMatch ? 0.5 : 1);
-  if (values.porosity === "HIGH" || hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
-    finalPercentage *= 0.5;
-  }
-
-  const correctorTotalGrams = Math.round(totalWeight * finalPercentage / 100 * 10) / 10;
+  const dose = anticipatedCorrectorDose({
+    targetLevel, targetReflection: values.targetReflection, weight: totalWeight,
+    highPorosity: values.porosity === "HIGH",
+    dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+  });
+  if (!dose) return result;
+  const correctorTotalGrams = Number(dose.totalGrams.toFixed(1));
   if (correctorTotalGrams <= 0) return result;
   const originalFormula = result.formula;
   const originalFormulaTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
@@ -676,12 +648,7 @@ function applyAutomaticCorrectors(
     };
   });
 
-  const firstCorrectorGrams = plan.codes.length === 1
-    ? correctorTotalGrams
-    : Math.ceil(correctorTotalGrams * 5) / 10;
-  const correctorWeights = plan.codes.length === 1
-    ? [correctorTotalGrams]
-    : [firstCorrectorGrams, Number((correctorTotalGrams - firstCorrectorGrams).toFixed(6))];
+  const correctorWeights = dose.components.map((component) => Number(component.finalGrams.toFixed(1)));
   const correctorComponents = plan.codes.flatMap((code, index) => {
     const grams = correctorWeights[index] ?? 0;
     return grams > 0 ? [{
@@ -701,7 +668,6 @@ function applyAutomaticCorrectors(
     explanation: [
       ...result.explanation,
       plan.note,
-      `نسبة المصحح النهائية: ${finalPercentage}% من وزن الصبغة.`,
     ],
     approvedForFormulaExecution: false,
   };
