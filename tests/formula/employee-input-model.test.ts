@@ -1063,6 +1063,12 @@ describe("employee level-12 Ultra Blondes high-lift path", () => {
     hairCondition: "HEALTHY",
   };
 
+  it("ignores a stale grey strategy and stubborn-grey flag on level 12", () => {
+    const baseline = deriveEmployeeInput(level12Base, 60);
+    const stale = deriveEmployeeInput({ ...level12Base, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true }, 60);
+    expect(stale).toEqual(baseline);
+  });
+
   it("exposes only the six catalog-backed level-12 reflections and no fractional or higher target", () => {
     expect(wholeTargetLevelOptions).toContain("12");
     expect(targetLevelOptions).toContain("12");
@@ -1232,6 +1238,12 @@ describe("employee toner service", () => {
     serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
     targetLevel: "10", targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
   };
+
+  it("ignores a stale grey strategy and stubborn-grey flag on toner", () => {
+    const baseline = deriveEmployeeInput(tonerBase, 60);
+    const stale = deriveEmployeeInput({ ...tonerBase, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true }, 60);
+    expect(stale).toEqual(baseline);
+  });
 
   it("defaults an omitted service to the unchanged dye acceptance result", () => {
     expect(deriveEmployeeInput(base, 60)).toEqual(deriveEmployeeInput({ ...base, serviceType: "DYE" }, 60));
@@ -1426,6 +1438,12 @@ describe("employee toner service", () => {
 describe("employee Chroma service", () => {
   const chromaBase: EmployeeInputValues = { serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "CHROMA", targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" };
   const unavailable = "هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.";
+  it("ignores a stale grey strategy and stubborn-grey flag on Chroma", () => {
+    const baseline = deriveEmployeeInput(chromaBase, 60);
+    const stale = deriveEmployeeInput({ ...chromaBase, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true }, 60);
+    expect(stale).toEqual(baseline);
+  });
+
   it("limits Chroma targets to catalog codes 901 and 977", async () => {
     const { chromaTargetOptions } = await import("../../src/app/employee-input-catalog.js");
     expect(chromaTargetOptions.map((option) => [option.value, option.label, option.depth])).toEqual([["901", "901", null], ["977", "977", null]]);
