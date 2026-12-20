@@ -459,7 +459,7 @@ function applySelectedCorrectorReinforcement(
       (index === largestComponentIndex ? roundingDifference : 0)).toFixed(6));
     return {
       ...part,
-      fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      fraction: { numerator: Math.round(grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
       grams,
     };
   });
@@ -467,7 +467,7 @@ function applySelectedCorrectorReinforcement(
     ...result,
     formula: [...targetFormula, {
       code,
-      fraction: { numerator: Math.round((roundedCorrectorGrams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
+      fraction: { numerator: Math.round(roundedCorrectorGrams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
       grams: roundedCorrectorGrams,
       explanation: "مكوّن تقوية الانعكاس.",
     }],
