@@ -477,13 +477,27 @@ function unwantedReflectionAssessment(message: string): EmployeeInputResult {
 }
 
 function catalogShadeFamily(code: string): string | null {
-  return modaStylingCatalog.entries.find((entry) => entry.code === code)?.family ?? null;
+  return modaStylingCatalog.entries.find((entry) => entry.entryType === "shade" && entry.code === code)?.family ?? null;
 }
 
-function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: Exclude<UnwantedReflection, "NONE" | "UNKNOWN">): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
-  const code = reflection === "NATURAL" ? targetLevel : `${targetLevel}${reflection}`;
-  const family = catalogShadeFamily(code);
-  if (!family) return "OTHER";
+function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: Exclude<UnwantedReflection, "NONE" | "UNKNOWN">): "NEUTRALIZES" | "REINFORCES" | "OTHER" | "UNVERIFIED" {
+  const numericLevel = Number(targetLevel);
+  if (!Number.isFinite(numericLevel) || numericLevel <= 0) return "UNVERIFIED";
+  const componentLevels = Number.isInteger(numericLevel)
+    ? [numericLevel]
+    : [Math.floor(numericLevel), Math.ceil(numericLevel)];
+  const componentFamilies = componentLevels.map((level) => {
+    if (reflection === "NATURAL") return catalogShadeFamily(String(level));
+    const exactCode = `${level}${reflection}`;
+    const exactFamily = catalogShadeFamily(exactCode);
+    if (exactFamily) return exactFamily;
+    const reflectionDigits = reflection.startsWith("/") ? reflection.slice(1) : "";
+    return reflectionDigits.length > 1
+      ? catalogShadeFamily(`${level}/${reflectionDigits[0]}`)
+      : null;
+  });
+  const family = componentFamilies[0];
+  if (!family || componentFamilies.some((componentFamily) => componentFamily !== family)) return "UNVERIFIED";
   const reinforcingFamilies: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, string[]> = {
     RED: ["Red", "Mahogany and Violet"],
     ORANGE: ["Copper"],
@@ -533,6 +547,7 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
     dryOrSlightlyDamaged: (values.hairCondition ?? "HEALTHY") === "DRY_OR_SLIGHTLY_DAMAGED",
   }, catalogHasCorrector, anticipated, false);
   if (decision.blockedReason === "TARGET_REINFORCES_UNWANTED") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+  if (decision.blockedReason === "UNVERIFIED_TARGET_FAMILY") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "MISSING_CATALOG_CORRECTOR") return unwantedReflectionAssessment("المصحح المطلوب غير متوفر بالكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "CONFLICTING_CORRECTORS") return unwantedReflectionAssessment("في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة.");
   if (!decision.code || decision.grams === null) return result;
@@ -1103,7 +1118,12 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
     if (selectedReflection && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
     if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
   }
-  return applyEmployeeZeroZero(applyDiagnosedNeutralization(base, values, totalWeight), values, totalWeight);
+  const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
+  if (!diagnosed.formula) return diagnosed;
+  const hasAnticipatedCorrector = base.formula.some((part) => catalogHasCorrector(part.code));
+  const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+  return applyEmployeeZeroZero(diagnosed, values, totalWeight, hasDiagnosedReflection && !hasAnticipatedCorrector);
 }
 
 
