@@ -953,6 +953,18 @@ function deriveEmployeeInputBase(
   const lowerLevel = Math.floor(targetNumber);
   const expectedCodes = [`${lowerLevel}${suffix}`, `${lowerLevel + 1}${suffix}`];
   if (!expectedCodes.every(catalogHasShade)) {
+    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+    if (selectedReflection && values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
+        !hasSelectedCorrectorReinforcement(values)) {
+      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, values.unwantedReflection);
+      if (family === "REINFORCES") {
+        return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+      }
+      if (family === "UNVERIFIED") {
+        return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
+      }
+    }
     return {
       status: "NOT IN CATALOG", formula: null,
       mixingRatio: null, oxidantGrams: null,
@@ -1061,8 +1073,11 @@ function applyEmployeeZeroZero(
   const originalTargetGrams = Number((totalWeight - zeroZeroGrams).toFixed(1));
   const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   if (originalTotal <= 0 || originalTargetGrams <= 0) return blocked("ما قدرنا نوزّع وزن اللون بشكل صحيح؛ يلزم تقييم.");
-  const gramPrecision = allowDiagnosedCorrector ? 100 : 10;
-  const decimalPlaces = allowDiagnosedCorrector ? 2 : 1;
+  const needsHundredths = allowDiagnosedCorrector &&
+    (use === "STRONG_DILUTION" || result.formula.some((part) =>
+      part.grams !== null && !Number.isInteger(part.grams * 10)));
+  const gramPrecision = needsHundredths ? 100 : 10;
+  const decimalPlaces = needsHundredths ? 2 : 1;
   const scaled = result.formula.map((part) => Math.round(((part.grams ?? 0) * originalTargetGrams / originalTotal) * gramPrecision) / gramPrecision);
   const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
   const roundingDifference = Number((originalTargetGrams - scaledTotal).toFixed(decimalPlaces));
