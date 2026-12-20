@@ -434,6 +434,7 @@ function applySelectedCorrectorReinforcement(
     targetLevel, strength: reinforcement, weight: totalWeight,
     highPorosity: restrictedPorosity,
     dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+    code,
   });
   const roundedCorrectorGrams = Number((dose?.totalGrams ?? 0).toFixed(6));
   if (roundedCorrectorGrams <= 0 || roundedCorrectorGrams > totalWeight * 0.1) {
