@@ -799,6 +799,40 @@ describe("employee input presentation adapter", () => {
 });
 
 
+
+describe("explicit grey coverage strategy", () => {
+  const greyBase: EmployeeInputValues = {
+    ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85",
+  };
+
+  it.each([
+    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
+    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 30], ["7/85", 30]] },
+    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
+    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6", 15], ["7/85", 15], ["7", 15]] },
+    { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
+    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
+    { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
+  ])("conserves 60g for $strategy at $greyPercentage% grey", ({ greyPercentage, strategy, stubbornGrey, expected }) => {
+    const result = deriveEmployeeInput({ ...greyBase, greyPercentage, greyCoverageStrategy: strategy, stubbornGrey }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual(expected);
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks positive grey without a strategy and withholds every execution field", () => {
+    const { greyCoverageStrategy: _strategy, ...withoutStrategy } = greyBase;
+    const result = deriveEmployeeInput({ ...withoutStrategy, greyPercentage: 30 }, 60);
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+  });
+});
+
 describe("employee roots and lengths mode", () => {
   const region = (overrides: Partial<{
     hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "";
