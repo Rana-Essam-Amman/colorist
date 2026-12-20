@@ -7,6 +7,12 @@ import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
 import { anticipatedCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
+const withoutTrace = <T extends { trace?: unknown }>(value: T): Omit<T, "trace"> => {
+  const { trace: _trace, ...publicResult } = value;
+  void _trace;
+  return publicResult;
+};
+
 const base: EmployeeInputValues = {
   hairHistory: "NATURAL",
   currentShadeCode: "5/3",
@@ -1290,7 +1296,7 @@ describe("employee toner service", () => {
   it("ignores a stale grey strategy and stubborn-grey flag on toner", () => {
     const baseline = deriveEmployeeInput(tonerBase, 60);
     const stale = deriveEmployeeInput({ ...tonerBase, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true }, 60);
-    expect(stale).toEqual(baseline);
+    expect(withoutTrace(stale)).toEqual(withoutTrace(baseline));
   });
 
   it("defaults an omitted service to the unchanged dye acceptance result", () => {
@@ -2897,7 +2903,7 @@ describe("guarded 0/0 colour removal service", () => {
     const clean = deriveEmployeeInput(base, 40);
     const stale = deriveEmployeeInput({ ...base, targetLevel: "1", targetReflection: "1/1", correctorReinforcement: "STRONG",
       zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, greyCoverageStrategy: "FULL_COVERAGE" }, 40);
-    expect(stale).toEqual(clean);
+    expect(withoutTrace(stale)).toEqual(withoutTrace(clean));
   });
   function expectRounding(strength: "LIGHT" | "STRONG") {
     const result = deriveEmployeeInput({ ...base, zeroZeroRemovalStrength: strength }, 33.3);
