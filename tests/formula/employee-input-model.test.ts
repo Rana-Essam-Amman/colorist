@@ -1836,12 +1836,12 @@ describe("catalog-bounded automatic correctors", () => {
     expectWeightConservation(selected, 60);
   });
 
-  it("keeps oxidant volume, grams and processing unchanged when only INTENSIFY strength changes", () => {
+  it("keeps oxygen, time and checkpoint fixed while only the INTENSIFY corrector deduction changes", () => {
     const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
     const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
     const strong = deriveEmployeeInput({ ...base, correctorReinforcement: "STRONG" }, 60);
-    expect(light.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(2);
-    expect(strong.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(4);
+    expect(light.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
+    expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
     expect([light.oxidantVolume, light.oxidantGrams, light.processingTimeMin, light.processingTimeMax, light.processingCheckpointMinutes])
       .toEqual([strong.oxidantVolume, strong.oxidantGrams, strong.processingTimeMin, strong.processingTimeMax, strong.processingCheckpointMinutes]);
   });
@@ -3127,8 +3127,10 @@ describe("diagnosed unwanted reflection neutralization", () => {
     ]);
   });
 
-  it("allows light 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+  it("scales diagnosed BLUE from the full 60g colour weight before light 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput(dyed, 60);
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(3.5);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 45.2], ["BLUE", 2.8], ["0/0", 12]]);
     expectWeightConservation(result, 60);
     const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
@@ -3137,14 +3139,18 @@ describe("diagnosed unwanted reflection neutralization", () => {
       baseline.processingTimeMax, baseline.processingCheckpointMinutes]);
   });
 
-  it("allows strong 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+  it("scales diagnosed BLUE from the full 60g colour weight before strong 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput(dyed, 60);
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "STRONG_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(3.5);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75], ["0/0", 30]]);
     expectWeightConservation(result, 60);
   });
 
-  it("applies target-family dose reduction before scaling a diagnosed formula with light 0/0 dilution", () => {
+  it("applies target-family reduction to the full 60g before scaling diagnosed BLUE with light 0/0 dilution", () => {
+    const undiluted = deriveEmployeeInput({ ...dyed, targetReflection: "/1" }, 60);
     const result = deriveEmployeeInput({ ...dyed, targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(undiluted.formula?.find(part => part.code === "BLUE")?.grams).toBe(1.75);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]]);
     expectWeightConservation(result, 60);
   });
