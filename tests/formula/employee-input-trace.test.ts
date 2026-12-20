@@ -336,7 +336,7 @@ describe("employee formula trace contract", () => {
          zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true }));
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected independent dye and removal zones.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 30]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 15], ["7/85", 15]]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["0/0", 40]]);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.lengths.oxidantVolume).toBe(20);
@@ -376,7 +376,9 @@ describe("employee formula trace contract", () => {
     ];
     for (const path of files) {
       const source = readFileSync(path, "utf8");
-      expect(source).not.toMatch(/\.trace\b|chemicalRules|schemaVersion|reasonCode/);
+      expect(source).not.toMatch(/\.trace\b|chemicalRules|schemaVersion|reasonCode|DYE_APPLIED/);
     }
+    const view = readFileSync("src/app/EmployeeInputView.tsx", "utf8");
+    expect(view).toContain("تم وضع الصبغة");
   });
 });
