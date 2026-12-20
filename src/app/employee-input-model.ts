@@ -46,6 +46,8 @@ export interface EmployeeInputValues {
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
 }
 
 
@@ -1154,6 +1156,8 @@ function buildEmployeeInputTrace(
       correctorReinforcement: values.correctorReinforcement ?? "NONE",
       zeroZeroUse: values.zeroZeroUse ?? "NONE",
       longHairDilution: values.longHairDilution === true,
+      zeroZeroRemovalStrength: values.zeroZeroRemovalStrength ?? null,
+      strandTestAccepted: values.strandTestAccepted === true,
     },
     decisions: [
       { key: "greyDistributionLevel", value: result.greyDistributionLevel ?? null },
@@ -1304,6 +1308,8 @@ export interface EmployeeInputZoneValues {
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -1320,10 +1326,6 @@ function deriveEmployeeZoneCore(
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
-  if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "FANTASY_PASTEL") return blockedZoneResult("فانتازيا باستيل 0/0 متاحة كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "TONE_ON_TONE_STRANDS") return blockedZoneResult("خصل tone-on-tone 0/0 متاحة كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return blockedZoneResult("إزالة لون 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);

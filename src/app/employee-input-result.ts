@@ -50,12 +50,17 @@ export interface EmployeeInputTrace {
     correctorReinforcement: string;
     zeroZeroUse: string;
     longHairDilution: boolean;
+    zeroZeroRemovalStrength: string | null;
+    strandTestAccepted: boolean;
   };
   decisions: Array<{ key: string; value: string | number | boolean | null }>;
   outcome: { status: EmployeeInputStatus; reasonCode: string | null };
   mix: {
     components: Array<{ code: string; grams: number }>;
     totalColourGrams: number | null;
+    vesselKey: string;
+    oxygenGroupKey: string | null;
+    repigmentation: { components: Array<{ code: string; grams: number }>; totalColourGrams: number; oxidantVolume: number; oxidantGrams: number; mixingRatio: string; processingTimeMin: number; processingTimeMax: number; checkpointMinutes: number } | null;
     oxidantVolume: number | null;
     oxidantGrams: number | null;
     mixingRatio: string | null;

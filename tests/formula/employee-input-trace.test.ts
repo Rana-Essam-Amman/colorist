@@ -144,12 +144,12 @@ describe("employee formula trace contract", () => {
       weight: 60, porosity: "NORMAL",
     });
     const lengths = zone({
-      hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
-      weight: 30, porosity: "NORMAL",
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      greyPercentage: 0, weight: 30, porosity: "NORMAL",
     });
     const result = deriveEmployeeInputZones({
       targetLevel: "6", targetReflection: "/7", correctorReinforcement: "STRONG",
-      lengthsTargetLevel: "6", lengthsTargetReflection: "NATURAL",
+      lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, roots, lengths);
     expect(result.executionReady).toBe(false);
     if (result.executionReady) throw new Error("Corrector ceiling must block the full job.");
@@ -167,7 +167,7 @@ describe("employee formula trace contract", () => {
       serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
       currentShadeCode: "5/3", weight: 60, strandTestAccepted: false,
       zeroZeroRemovalStrength: "LIGHT",
-    } as Partial<EmployeeInputZoneValues>));
+    }));
     expect(result.executionReady).toBe(false);
     if (result.executionReady) throw new Error("Removal must be blocked pending strand test.");
     expect(result.zoneTraces.find((item) => item.zone === "الجذور")?.trace.mix?.totalColourGrams).toBe(30);
