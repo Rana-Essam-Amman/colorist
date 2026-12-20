@@ -11,6 +11,8 @@ export type ChemicalBrainStatus =
 
 export type HairPorosity = "NORMAL" | "HIGH" | "LOW" | "UNKNOWN";
 
+export type GreyCoverageStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
+
 export interface ChemicalBrainInput {
   /** Exact Moda&Styling shade code, or a numeric current level such as "6.5". */
   currentHairColor: string;
@@ -18,6 +20,8 @@ export interface ChemicalBrainInput {
   targetColor: string;
   greyPercentage: number;
   porosity: HairPorosity;
+  greyCoverageStrategy?: GreyCoverageStrategy;
+  stubbornGrey?: boolean;
 }
 
 export interface Fraction {
@@ -261,6 +265,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   if (!Number.isFinite(input.greyPercentage) || input.greyPercentage < 0 || input.greyPercentage > 100) {
     return blocked("BLOCKED - NO VALID DERIVATION: Grey percentage must be between 0 and 100.", trace);
+  }
+
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy === undefined) {
+    trace.push({ rule: "GREY_STRATEGY_REQUIRED", detail: "Grey is present but no explicit FULL_COVERAGE or GREY_BLENDING strategy was selected; formula derivation is blocked." });
+    return blocked("BLOCKED - NO VALID DERIVATION: Choose an explicit grey coverage strategy before deriving a dye formula.", trace);
   }
 
   if (input.porosity === "UNKNOWN") {
