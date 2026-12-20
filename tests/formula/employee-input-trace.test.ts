@@ -615,14 +615,14 @@ describe("employee formula trace contract", () => {
     expect(pending.approvedForFormulaExecution).toBe(false);
 
     const reassessed = deriveEmployeeInput({
-      ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6",
-      targetLevel: "8", targetReflection: "/85", unwantedReflection: "NONE",
+      ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44",
+      targetLevel: "7", targetReflection: "NATURAL", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
       colourRemovalAssessmentPending: false,
     }, 60);
     expect(reassessed.formula).not.toBeNull();
-    expect(reassessed.trace?.inputs.currentShadeCode).toBe("6");
-    expect(reassessed.trace?.inputs.naturalLevel).toBe(6);
-    expect(reassessed.trace?.mix?.oxidantVolume).toBe(20);
+    expect(reassessed.trace?.inputs.currentShadeCode).toBe("7/44");
+    expect(reassessed.trace?.inputs.naturalLevel).toBe(7);
+    expect(reassessed.trace?.mix?.oxidantVolume).toBe(10);
     expect(reassessed.approvedForFormulaExecution).toBe(false);
   });
 });
