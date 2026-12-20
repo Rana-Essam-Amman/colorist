@@ -626,7 +626,7 @@ function applyAutomaticCorrectors(
     dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
   });
   if (!dose) return result;
-  const correctorTotalGrams = Number(dose.totalGrams.toFixed(1));
+  const correctorTotalGrams = Number(dose.totalGrams.toFixed(6));
   if (correctorTotalGrams <= 0) return result;
   const originalFormula = result.formula;
   const originalFormulaTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
