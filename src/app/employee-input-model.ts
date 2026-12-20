@@ -1115,6 +1115,88 @@ function applyEmployeeZeroZero(
 }
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
+function buildEmployeeInputTrace(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  result: EmployeeInputResult,
+  zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
+): import("./employee-input-result.js").EmployeeInputTrace {
+  const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  const components = result.formula?.flatMap((part) =>
+    typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
+  const hasMix = result.formula !== null && components.length === result.formula.length;
+  const ignoredInputs = serviceType === "TONER" || serviceType === "CHROMA"
+    ? ["correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity"]
+    : serviceType === "LEVEL_12"
+      ? ["correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity", "stubbornGrey"]
+      : serviceType === "FANTASY_PASTEL" || serviceType === "CLEAR_GLOSS" ||
+          serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL"
+        ? ["correctorReinforcement", "unwantedReflection", "unwantedReflectionSeverity", "greyCoverageStrategy", "stubbornGrey"]
+        : [];
+  const checkpoint = result.processingCheckpointMinutes;
+  const duration = result.totalProcessingMinutes ?? result.processingTimeMax;
+  return {
+    schemaVersion: 1,
+    zone,
+    serviceType,
+    inputs: {
+      hairHistory: values.hairHistory,
+      currentShadeCode: values.currentShadeCode,
+      naturalLevel: catalogShadeLevel(values.currentShadeCode),
+      greyPercentage: values.greyPercentage,
+      greyCoverageStrategy: values.greyCoverageStrategy ?? null,
+      targetLevel: values.targetLevel,
+      targetReflection: values.targetReflection,
+      hairCondition: values.hairCondition ?? "HEALTHY",
+      porosity: values.porosity,
+      colourWeight: totalWeight,
+      stubbornGrey: values.stubbornGrey === true,
+      correctorReinforcement: values.correctorReinforcement ?? "NONE",
+      zeroZeroUse: values.zeroZeroUse ?? "NONE",
+      longHairDilution: values.longHairDilution === true,
+    },
+    decisions: [
+      { key: "greyDistributionLevel", value: result.greyDistributionLevel ?? null },
+      { key: "repigmentation", value: result.repigmentationStep ? "REQUIRED" : result.status === "NEEDS REPIGMENTATION ASSESSMENT" ? "ASSESSMENT_REQUIRED" : "NOT_APPLIED" },
+      { key: "zeroZero", value: components.some((part) => part.code === "0/0") ? "APPLIED" : values.zeroZeroUse && values.zeroZeroUse !== "NONE" ? "NOT_APPLIED_OR_BLOCKED" : "NOT_SELECTED" },
+      { key: "correctorPurpose", value: components.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code)) ? values.unwantedReflection && values.unwantedReflection !== "NONE" ? "DIAGNOSED_NEUTRALIZATION" : values.correctorReinforcement && values.correctorReinforcement !== "NONE" ? "INTENSIFY" : "ANTICIPATED_UNDERTONE" : "NONE" },
+      { key: "correctorGrams", value: components.filter((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code)).reduce((sum, part) => sum + part.grams, 0) },
+      { key: "oxygenVolume", value: result.oxidantVolume },
+      { key: "oxygenGrams", value: result.oxidantGrams },
+      { key: "mixingRatio", value: result.mixingRatio },
+      { key: "processingTimeMin", value: result.processingTimeMin },
+      { key: "processingTimeMax", value: result.processingTimeMax },
+      { key: "checkpointMinutes", value: result.processingCheckpointMinutes },
+    ],
+    outcome: { status: result.status, reasonCode: result.blockingReason ?? (hasMix ? null : result.status) },
+    mix: hasMix ? {
+      components,
+      totalColourGrams: components.reduce((sum, part) => sum + part.grams, 0),
+      oxidantVolume: result.oxidantVolume,
+      oxidantGrams: result.oxidantGrams,
+      mixingRatio: result.mixingRatio,
+      processingTimeMin: result.processingTimeMin,
+      processingTimeMax: result.processingTimeMax,
+      checkpointMinutes: result.processingCheckpointMinutes,
+    } : null,
+    chemicalRules: result.chemicalTrace ?? [],
+    ignoredInputs,
+    timer: hasMix && duration !== null && checkpoint !== null
+      ? { durationMinutes: duration, checkpointMinutes: checkpoint, startEvent: "تم وضع الصبغة" }
+      : null,
+  };
+}
+
+function createEmployeeInputTrace(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  result: EmployeeInputResult,
+  zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
+): EmployeeInputResult {
+  const { chemicalTrace, ...publicResult } = result;
+  return { ...publicResult, trace: buildEmployeeInputTrace(values, totalWeight, result, zone) };
+}
+
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
@@ -1272,7 +1354,7 @@ function deriveEmployeeZone(
   targetReflection: string,
 ): EmployeeInputResult {
   const result = deriveEmployeeZoneCore(zoneName, values, targetLevel, targetReflection);
-  const trace = result.trace ?? createEmployeeInputTrace({
+  const trace = result.trace ?? buildEmployeeInputTrace({
     serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory,
     currentShadeCode: values.currentShadeCode,
@@ -1288,7 +1370,7 @@ function deriveEmployeeZone(
     correctorReinforcement: values.correctorReinforcement,
     zeroZeroUse: values.zeroZeroUse,
     longHairDilution: values.longHairDilution,
-  }, values.weight, result, zoneName).trace;
+  }, values.weight, result, zoneName);
   return { ...result, trace: { ...trace, zone: zoneName } };
 }
 
@@ -1336,8 +1418,8 @@ export function deriveEmployeeInputZones(
     const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
     return {
       roots: null, lengths: null,
-      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: rootsResult.trace }],
-      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }],
+      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: rootsResult.trace ?? buildEmployeeInputTrace({ ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, roots.weight, rootsResult, "الجذور") }],
+      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace ?? buildEmployeeInputTrace({ ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, roots.weight, rootsResult, "الجذور") }, { zone: "الأطوال", trace: lengthsResult.trace ?? buildEmployeeInputTrace({ ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, lengths.weight, lengthsResult, "الأطوال") }],
       executionReady: false, totalDyeGrams: null, totalOxidantGrams: null,
       productTotals: null, oxidantTotals: null, startOrder: null, staggerMinutes: null, applicationInstruction: null,
     };
@@ -1351,7 +1433,7 @@ export function deriveEmployeeInputZones(
     ];
     const blockedZones = blockedZoneInputs.filter(({ ready }) => !ready)
       .map(({ zone, result }) => ({
-        zone, status: result.status, explanation: result.explanation, trace: result.trace,
+        zone, status: result.status, explanation: result.explanation, trace: result.trace ?? buildEmployeeInputTrace({ ...(zone === "الجذور" ? roots : lengths), serviceType: zone === "الجذور" ? rootServiceType : lengthsServiceType, targetLevel: zone === "الجذور" ? target.targetLevel : target.lengthsTargetLevel ?? target.targetLevel, targetReflection: zone === "الجذور" ? target.targetReflection : target.lengthsTargetReflection ?? target.targetReflection }, zone === "الجذور" ? roots.weight : lengths.weight, result, zone),
       }));
     return {
       roots: null, lengths: null, blockedZones,

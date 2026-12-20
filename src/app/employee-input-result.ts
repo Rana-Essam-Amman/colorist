@@ -137,23 +137,23 @@ export function presentEmployeeInputResult(
   totalWeight: number | null,
 ): EmployeeInputResult {
   if (result.trace.some((item) => item.rule === "GREY_STRATEGY_REQUIRED")) {
-    return blocked("BLOCKED - NO VALID DERIVATION", ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]);
+    return { ...blocked("BLOCKED - NO VALID DERIVATION", ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]), chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })) };
   }
-  if (!result.formula) return blocked(result.status, result.explanation);
+  if (!result.formula) return { ...blocked(result.status, result.explanation), chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })) };
 
   if (result.formula.some((component) => {
     const suffix = reflectionSuffix(component.code);
     const neutralComponent = suffix === "" || suffix === "/00";
     return suffix !== requestedSuffix && !neutralComponent;
   })) {
-    return blocked("BLOCKED - NO VALID DERIVATION", [
+    return { ...blocked("BLOCKED - NO VALID DERIVATION", [
       "المحرك الحالي لم يشتق الانعكاس الذي اخترتِه. لا يمكن عرض مكونات بدرجة انعكاس مختلفة على أنها خلطة صحيحة.",
       "يلزم تطوير واعتماد دعم مزج الانعكاسات قبل عرض هذه التركيبة.",
-    ]);
+    ]), chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })) };
   }
 
   if (!result.formula.every((component) => catalogHasShade(component.code))) {
-    return blocked("NOT IN CATALOG", ["يوجد مكوّن ناتج غير موجود في كتالوج Moda&Styling."]);
+    return { ...blocked("NOT IN CATALOG", ["يوجد مكوّن ناتج غير موجود في كتالوج Moda&Styling."]), chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })) };
   }
 
   const fractionTotal = result.formula.reduce(
@@ -161,9 +161,9 @@ export function presentEmployeeInputResult(
     0,
   );
   if (Math.abs(fractionTotal - 1) > 0.000001) {
-    return blocked("BLOCKED - NO VALID DERIVATION", [
+    return { ...blocked("BLOCKED - NO VALID DERIVATION", [
       "مجموع كسور المكونات لا يساوي الوزن الكلي؛ لن يتم تحويلها إلى غرامات.",
-    ]);
+    ]), chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })) };
   }
 
   const hasOrdinaryModaOnly = result.formula.every(supportsOrdinaryModaOneToOne);
