@@ -1975,6 +1975,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(result.roots.formula.find((part) => part.code === "ORANGE")?.grams).toBe(0.5);
     expect(result.lengths.formula.find((part) => part.code === "BLUE")?.grams).toBe(0.75);
     expect(result.totalDyeGrams).toBe(90);
+    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 30 }, { volume: 20, grams: 60 }]);
     expect(result.totalOxidantGrams).toBe(result.roots.oxidantGrams + result.lengths.oxidantGrams);
   });
 
