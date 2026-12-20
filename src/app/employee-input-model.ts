@@ -523,8 +523,9 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   const expectedCode = codeByReflection[reflection];
   const anticipatedParts = result.formula.filter(part => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
   if (anticipatedParts.length > 1) return unwantedReflectionAssessment("في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة.");
-  const anticipated = anticipatedParts.length === 0 ? null
-    : { code: anticipatedParts[0]!.code, grams: anticipatedParts[0]!.grams ?? 0 };
+  const firstAnticipatedPart = anticipatedParts[0];
+  const anticipated = firstAnticipatedPart
+    ? { code: firstAnticipatedPart.code, grams: firstAnticipatedPart.grams ?? 0 } : null;
   const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
   const decision = diagnosedNeutralizationPolicy({
     reflection, severity: values.unwantedReflectionSeverity, weight: totalWeight, targetReflection: values.targetReflection,
