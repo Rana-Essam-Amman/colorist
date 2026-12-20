@@ -2819,4 +2819,29 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(result.explanation).toEqual(["في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة."]);
   });
 
+
+  it("maps RED, YELLOW and GREEN diagnoses to their dedicated correctors at medium or light severity", () => {
+    const red = deriveEmployeeInput({ ...dyed, currentShadeCode: "6", targetLevel: "6", targetReflection: "NATURAL", unwantedReflection: "RED" }, 60);
+    const yellow = deriveEmployeeInput({ ...dyed, currentShadeCode: "10", targetLevel: "9", targetReflection: "NATURAL", unwantedReflection: "YELLOW", unwantedReflectionSeverity: "LIGHT" }, 60);
+    const green = deriveEmployeeInput({ ...dyed, currentShadeCode: "7", targetLevel: "7", targetReflection: "NATURAL", unwantedReflection: "GREEN", unwantedReflectionSeverity: "STRONG" }, 60);
+    expect(red.formula?.map(part => [part.code, part.grams])).toEqual([["6", 56.5], ["ANTI-RED", 3.5]]);
+    expect(yellow.formula?.map(part => [part.code, part.grams])).toEqual([["9", 58.5], ["VIOLET", 1.5]]);
+    expect(green.formula?.map(part => [part.code, part.grams])).toEqual([["7", 55.5], ["RED", 4.5]]);
+    for (const result of [red, yellow, green]) expectWeightConservation(result, 60);
+  });
+
+  it.each([[30, 1.75, 28.25], [120, 7, 113]])("scales diagnosed orange dose proportionally at %ig total colour weight", (weight, blue, target) => {
+    const result = deriveEmployeeInput(dyed, weight);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", target], ["BLUE", blue]]);
+    expectWeightConservation(result, weight);
+  });
+
+  it("applies only one half-dose reduction when HIGH porosity and slight damage are both present", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+    }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 58.25], ["BLUE", 1.75]]);
+    expectWeightConservation(result, 60);
+  });
+
 });
