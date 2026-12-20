@@ -340,7 +340,7 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
   await expect(rootsResult.locator(".employee-formula-list")).toContainText("7/00");
   await expect(rootsResult.locator(".employee-formula-list")).toContainText("6/85");
   await expect(rootsResult.locator(".employee-formula-list")).toContainText("7/85");
-  await expect(rootsResult.locator(".employee-formula-list li strong")).toHaveText(["7.5 غ", "7.5 غ", "7.5 غ", "7.5 غ"]);
+  await expect(rootsResult.locator(".employee-formula-list li strong")).toHaveText(["11.25 غ", "3.75 غ", "11.25 غ", "3.75 غ"]);
   await expect(rootsResult).toContainText("20 Vol، 30 غرام");
   await expect(rootsResult).toContainText("35-40 دقيقة");
   await expect(rootsResult).toContainText("افحصي عند 35 دقيقة");
