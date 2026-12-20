@@ -92,6 +92,9 @@ export function presentEmployeeInputResult(
   requestedSuffix: string,
   totalWeight: number | null,
 ): EmployeeInputResult {
+  if (result.trace.some((item) => item.rule === "GREY_STRATEGY_REQUIRED")) {
+    return blocked("BLOCKED - NO VALID DERIVATION", ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]);
+  }
   if (!result.formula) return blocked(result.status, result.explanation);
 
   if (result.formula.some((component) => {
