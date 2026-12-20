@@ -448,9 +448,9 @@ function applySelectedCorrectorReinforcement(
     return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
   }
   const scaledGrams = originalFormula.map((part) =>
-    Math.round((part.grams ?? 0) * targetGrams / originalTotal * 10) / 10);
+    Number(((part.grams ?? 0) * targetGrams / originalTotal).toFixed(6)));
   const scaledTotal = scaledGrams.reduce((sum, grams) => sum + grams, 0);
-  const roundingDifference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const roundingDifference = Number((targetGrams - scaledTotal).toFixed(6));
   const largestComponentIndex = scaledGrams.reduce((largestIndex, grams, index, all) =>
     grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
   const targetFormula = originalFormula.map((part, index) => {
