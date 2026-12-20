@@ -40,7 +40,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DERIVED_FRACTIONAL_LEVEL")).toBeVisible();
+  await expect(result.getByText("درجة مشتقة بين مستويين")).toBeVisible();
   await expect(result.locator(".employee-formula-list li")).toHaveCount(2);
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
@@ -111,7 +111,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result).toContainText("DIRECT_MATCH");
+  await expect(result).toContainText("مطابقة مباشرة");
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/17");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
@@ -140,7 +140,7 @@ test("blocked employee result does not display oxidant weight", async ({ page })
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("BLOCKED - NO VALID DERIVATION", { exact: true })).toBeVisible();
+  await expect(result.getByText("الخلطة محجوبة — أكملي التشخيص", { exact: true })).toBeVisible();
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
 });
 
@@ -168,14 +168,14 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("BLOCKED - NO VALID DERIVATION")).toBeVisible();
+  await expect(result.getByText("الخلطة محجوبة — أكملي التشخيص")).toBeVisible();
   await expect(result.getByText("اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة.")).toBeVisible();
 
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   for (const strategy of await page.locator('select[aria-label^="استراتيجية تغطية الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
-  await expect(result.getByText("NEEDS LIGHTENING ASSESSMENT")).toBeVisible();
+  await expect(result.getByText("يلزم تقييم التفتيح")).toBeVisible();
   await expect(result.getByText("الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة.")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(result.locator(".employee-oxidant-weight")).toHaveCount(0);
@@ -235,7 +235,7 @@ test("Salon Trial: repigmentation assessment hides oxidant, processing time, and
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
-  await expect(page.locator(".employee-result").getByText("NEEDS REPIGMENTATION ASSESSMENT")).toBeVisible();
+  await expect(page.locator(".employee-result").getByText("يلزم تقييم إعادة التصبغ")).toBeVisible();
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-processing-time")).toHaveCount(0);
   await expect(page.getByTestId("processing-timer")).toHaveCount(0);
@@ -435,7 +435,7 @@ test("Salon Trial: a blocked lengths region hides every split execution detail",
 
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   const blocked = outcome.locator(".employee-zones-blocked");
-  await expect(blocked).toContainText("المشكلة بالأطوال: NEEDS LIGHTENING ASSESSMENT");
+  await expect(blocked).toContainText("المشكلة بالأطوال: يلزم تقييم التفتيح");
   await expect(blocked).toContainText("الصبغة ما بتفتح لون موجود");
   await expect(outcome.locator(".employee-zone-result-card")).toHaveCount(0);
   await expect(outcome.locator(".employee-result")).toHaveCount(0);
@@ -474,7 +474,7 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
 
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   const blocked = outcome.locator(".employee-zones-blocked");
-  await expect(blocked).toContainText("المشكلة بالجذور: NEEDS REPIGMENTATION ASSESSMENT");
+  await expect(blocked).toContainText("المشكلة بالجذور: يلزم تقييم إعادة التصبغ");
   await expect(outcome.locator(".employee-zone-result-card")).toHaveCount(0);
   await expect(outcome.locator(".employee-result")).toHaveCount(0);
   await expect(outcome.locator(".employee-oxidant-weight")).toHaveCount(0);
@@ -605,7 +605,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.getByText("مطابقة مباشرة")).toBeVisible();
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("1/1 · 12/17");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
@@ -679,7 +679,7 @@ test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMA
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.getByText("مطابقة مباشرة")).toBeVisible();
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/18");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
@@ -769,7 +769,7 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result).toContainText("DIRECT_MATCH");
+  await expect(result).toContainText("مطابقة مباشرة");
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("901");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
@@ -828,7 +828,7 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.getByText("مطابقة مباشرة")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["56.4 غ", "3.6 غ"]);
   await expect(result.locator(".employee-result-explanations")).toContainText("ضفنا مصحح أزرق ضد البرتقالي.");
@@ -865,7 +865,7 @@ test("Salon Trial: copper target with light reinforcement uses the unified level
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.getByText("مطابقة مباشرة")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("ORANGE");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["59 غ", "1 غ"]);
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
@@ -987,6 +987,7 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("9");
   await page.getByLabel("كود التونر للأطوال").selectOption("/18");
   await page.getByLabel("نسبة الشيب - الأطوال").press("ArrowUp");
+  await page.getByLabel("نسبة الشيب - الأطوال").press("ArrowUp");
   await page.getByLabel("نسبة الشيب - الأطوال").press("Home");
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن التونر للأطوال (غ)").fill("60");
@@ -1020,6 +1021,7 @@ test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas,
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("6");
   await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
   await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("NATURAL");
+  await page.getByLabel("نسبة الشيب - الجذور").press("ArrowUp");
   await page.getByLabel("نسبة الشيب - الجذور").press("ArrowUp");
   await page.getByLabel("نسبة الشيب - الجذور").press("Home");
   await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
@@ -1106,7 +1108,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
-  await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
+  await expect(result.getByText("مطابقة مباشرة")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("BLUE");
   await expect(result.locator(".employee-formula-list")).toContainText("47 غ");
   await expect(result.locator(".employee-formula-list")).toContainText("0/0");
@@ -1240,7 +1242,7 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
     const result = page.locator(".employee-result");
-    await expect(result, scenario.name).toContainText(scenario.repigmentation ? "NEEDS REPIGMENTATION ASSESSMENT" : "يلزم تقييم قبل استعمال 0/0");
+    await expect(result, scenario.name).toContainText(scenario.repigmentation ? "يلزم تقييم إعادة التصبغ" : "يلزم تقييم قبل استعمال 0/0");
     await expect(result, scenario.name).toContainText(scenario.message);
     await expect(result.locator(".employee-formula-list"), scenario.name).toHaveCount(0);
     await expect(result.locator(".employee-oxidant-weight"), scenario.name).toHaveCount(0);
@@ -1636,6 +1638,7 @@ test("Salon Trial: employee UI hides trace and governance internals for direct, 
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
@@ -1687,6 +1690,7 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
   const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
   await rootsGrey.press("Home");
   for (let i = 0; i < 100; i += 1) await rootsGrey.press("ArrowUp");
   await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("FULL_COVERAGE");
@@ -1697,6 +1701,7 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
   await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("NONE");
   const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp");
   await lengthsGrey.press("Home");
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
