@@ -1819,6 +1819,16 @@ describe("catalog-bounded automatic correctors", () => {
     }
   });
 
+  it("keeps oxidant volume, grams and processing unchanged when only INTENSIFY strength changes", () => {
+    const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
+    const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
+    const strong = deriveEmployeeInput({ ...base, correctorReinforcement: "STRONG" }, 60);
+    expect(light.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(2);
+    expect(strong.formula?.find((part) => part.code === "ANTI-RED")?.grams).toBe(4);
+    expect([light.oxidantVolume, light.oxidantGrams, light.processingTimeMin, light.processingTimeMax, light.processingCheckpointMinutes])
+      .toEqual([strong.oxidantVolume, strong.oxidantGrams, strong.processingTimeMin, strong.processingTimeMax, strong.processingCheckpointMinutes]);
+  });
+
   it("scales level-five strong INTENSIFY linearly at 30g and 120g colour weights", () => {
     const half = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 30);
     const double = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 120);
@@ -1945,6 +1955,27 @@ describe("catalog-bounded automatic correctors", () => {
       expect(result.formula?.some((part) => part.code !== item.expectedCorrector &&
         ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))).toBe(false);
     }
+  });
+
+  it("calculates different corrector doses independently for root and length target levels", () => {
+    const roots: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0,
+      porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
+    };
+    const lengths: EmployeeInputZoneValues = {
+      hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
+      porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZones({
+      targetLevel: "7", targetReflection: "/44", lengthsTargetLevel: "8", lengthsTargetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+    }, roots, lengths);
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independent per-zone intensify results.");
+    expect(result.roots.formula.find((part) => part.code === "ORANGE")?.grams).toBe(0.5);
+    expect(result.lengths.formula.find((part) => part.code === "BLUE")?.grams).toBe(0.75);
+    expect(result.totalDyeGrams).toBe(90);
+    expect(result.totalOxidantGrams).toBe(result.roots.oxidantGrams + result.lengths.oxidantGrams);
   });
 
   it("applies the level-based reinforcement independently to both zones and blocks both when one is elastic", () => {
