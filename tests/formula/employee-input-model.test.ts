@@ -3406,11 +3406,9 @@ describe("explicit corrector dosage closure acceptance", () => {
     expect(result.lengths.formula.find((part) => part.code === "BLUE")?.grams).toBe(0.75);
     expect(result.roots.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
     expect(result.lengths.formula.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
-    expect(result.oxidantTotals).toEqual([
-      { volume: result.roots.oxidantVolume, grams: 60 },
-      { volume: result.lengths.oxidantVolume, grams: 60 },
-    ]);
-    expect(result.roots.oxidantVolume).not.toBe(result.lengths.oxidantVolume);
+    expect(result.roots.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantVolume).toBe(20);
+    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 60 }, { volume: 20, grams: 60 }]);
     expect(result.totalDyeGrams).toBe(120);
   });
 
