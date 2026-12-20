@@ -1120,7 +1120,8 @@ function buildEmployeeInputTrace(
   result: EmployeeInputResult,
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
 ): import("./employee-input-result.js").EmployeeInputTrace {
-  const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  const serviceType = values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? values.serviceType
+    : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
   const components = result.formula?.flatMap((part) =>
     typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
   const hasMix = result.formula !== null && components.length === result.formula.length;
@@ -1389,6 +1390,8 @@ function deriveEmployeeZoneCore(
     longHairDilution: values.longHairDilution === true, hairCondition,
     ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
+    ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
+    ...(values.strandTestAccepted !== undefined ? { strandTestAccepted: values.strandTestAccepted } : {}),
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -1428,8 +1431,12 @@ function deriveEmployeeZone(
     correctorReinforcement: values.correctorReinforcement,
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
     longHairDilution: values.longHairDilution === true,
+    zeroZeroRemovalStrength: values.zeroZeroRemovalStrength,
+    strandTestAccepted: values.strandTestAccepted === true,
   }, values.weight, result, zoneName);
-  return { ...result, trace: { ...trace, zone: zoneName } };
+  return { ...result, trace: { ...trace, zone: zoneName,
+    ...(trace.mix ? { mix: { ...trace.mix, vesselKey: `${zoneName}:${trace.serviceType}` } } : {}),
+  } };
 }
 
 function isExecutableEmployeeInputResult(
