@@ -558,10 +558,11 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   if (decision.blockedReason === "UNVERIFIED_TARGET_FAMILY") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "MISSING_CATALOG_CORRECTOR") return unwantedReflectionAssessment("المصحح المطلوب غير متوفر بالكتالوج؛ يلزم تقييم قبل الخلطة.");
   if (decision.blockedReason === "CONFLICTING_CORRECTORS") return unwantedReflectionAssessment("في أكثر من انعكاس بده معالجة؛ وقفي وراجعي المسؤولة قبل الخلطة.");
-  if (!decision.code || decision.grams === null) return result;
+  if (!decision.code || !decision.doseTrace) return result;
+  const correctorGrams = decision.doseTrace.finalGrams;
   const formulaWithoutCorrectors = result.formula.filter(part => !["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
   const baseTotal = formulaWithoutCorrectors.reduce((sum, part) => sum + (part.grams ?? 0), 0);
-  const targetGrams = Number((totalWeight - decision.grams).toFixed(6));
+  const targetGrams = Number((totalWeight - correctorGrams).toFixed(6));
   if (baseTotal <= 0 || targetGrams <= 0) return unwantedReflectionAssessment("تعذر توزيع مكونات التحييد؛ يلزم تقييم قبل الخلطة.");
   const scaled = formulaWithoutCorrectors.map(part => (part.grams ?? 0) * targetGrams / baseTotal);
   const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
@@ -571,8 +572,8 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
     const grams = (scaled[index] ?? 0) + (index === largest ? difference : 0);
     return { ...part, grams, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 } };
   });
-  formula.push({ code: decision.code, fraction: { numerator: Math.round(decision.grams / totalWeight * 1_000_000), denominator: 1_000_000 },
-    grams: decision.grams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
+  formula.push({ code: decision.code, fraction: { numerator: Math.round(correctorGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
+    grams: correctorGrams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
   const fractionTotalNumerator = formula.reduce((sum, part) => sum + part.fraction.numerator, 0);
   const fractionDifference = 1_000_000 - fractionTotalNumerator;
   const largestFractionIndex = formula.reduce((best, part, index, all) =>
@@ -594,7 +595,7 @@ function applyAutomaticCorrectors(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
     if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null) return result;
-    if (!Number.isFinite(targetLevel) || targetLevel < 3 || targetLevel > 10) {
+    if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
       return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
     }
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
