@@ -111,6 +111,8 @@ export function employeeInputExplanationLabel(line: string): string {
 export function employeeInputAuditLabel(line: string): string {
   return line
     .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
+    .replace(/:\\s*؛\\s*/g, ": ")
+    .replace(/(?:؛\\s*)?المصدر\\s*\\.?/g, "")
     .replace(/\s+من\s*:/g, ":")
     .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\\.?/g, "")
     .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
