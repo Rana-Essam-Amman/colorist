@@ -147,8 +147,8 @@ function applyGreyCoverageWorkingRule(
     const naturalCode = stubbornGrey || greyPercentage > 70 ? `${level}/00` : level;
     const inventory = stubbornGrey || greyPercentage > 70 ? intenseNaturalCodes : naturalCodes;
     if (!catalogHas(naturalCode) || !inventory.has(naturalCode)) return { formula: [], missingCode: naturalCode };
-    adjusted.push({ ...component, fraction: multiplyFractions(component.fraction, targetShare), explanation: "The selected grey strategy allocates the target-shade share." });
-    adjusted.push({ code: naturalCode, fraction: multiplyFractions(component.fraction, naturalShare), explanation: stubbornGrey ? "The natural share uses the catalogued same-level /00 shade for stubborn grey." : "The natural share uses the catalogued same-level natural shade." });
+    adjusted.push({ ...component, fraction: multiplyFractions(component.fraction, targetShare), explanation: "حصة من اللون الهدف حسب استراتيجية تغطية الشيب المختارة." });
+    adjusted.push({ code: naturalCode, fraction: multiplyFractions(component.fraction, naturalShare), explanation: stubbornGrey ? "حصة طبيعية من نفس المستوى بكود /00 لمساعدة الشيب العنيد." : "حصة طبيعية من نفس المستوى حسب استراتيجية تغطية الشيب." });
   }
   return { formula: adjusted };
 }
