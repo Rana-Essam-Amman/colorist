@@ -46,7 +46,7 @@ export function diagnosedNeutralizationPolicy(input: DiagnosedNeutralizationInpu
     ...(input.dryOrSlightlyDamaged ? ["DRY_OR_SLIGHTLY_DAMAGED"] : []),
   ];
   const baseGrams = input.weight * gramsPer60[input.severity] / 60;
-  const grams = Math.round(baseGrams * (reduced ? 0.5 : 1) * 10) / 10;
+  const grams = Number((baseGrams * (reduced ? 0.5 : 1)).toFixed(6));
   if (anticipated && anticipated.code !== code) return { ...base, blockedReason: "CONFLICTING_CORRECTORS", stacking: "BLOCKED" };
   if (anticipated) return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code,
     grams: Math.max(grams, anticipated.grams), doseReduced: reduced, reductionReasons,
