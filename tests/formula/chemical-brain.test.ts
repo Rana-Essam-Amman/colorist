@@ -320,9 +320,9 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
   });
 
 
-  it("distributes a whole natural-reflection target 7/0 instead of replacing it with /00", () => {
-    const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "7/0", greyPercentage: 30, porosity: "NORMAL", greyCoverageStrategy: "FULL_COVERAGE" });
-    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7/0", 3, 4], ["7", 1, 4]]);
+  it("keeps a whole natural level as one merged /00 component under full coverage", () => {
+    const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "7", greyPercentage: 30, porosity: "NORMAL", greyCoverageStrategy: "FULL_COVERAGE" });
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7/00", 1, 1]]);
   });
 
   it("uses the larger porosity share once instead of stacking it on grey coverage", () => {
