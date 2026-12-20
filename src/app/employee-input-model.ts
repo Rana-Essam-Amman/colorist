@@ -549,7 +549,14 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   });
   formula.push({ code: decision.code, fraction: { numerator: Math.round(decision.grams / totalWeight * 1_000_000), denominator: 1_000_000 },
     grams: decision.grams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
-  return { ...result, formula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
+  const fractionTotalNumerator = formula.reduce((sum, part) => sum + part.fraction.numerator, 0);
+  const fractionDifference = 1_000_000 - fractionTotalNumerator;
+  const largestFractionIndex = formula.reduce((best, part, index, all) =>
+    (part.grams ?? 0) > (all[best]?.grams ?? 0) ? index : best, 0);
+  const normalizedFormula = formula.map((part, index) => index === largestFractionIndex
+    ? { ...part, fraction: { ...part.fraction, numerator: part.fraction.numerator + fractionDifference } }
+    : part);
+  return { ...result, formula: normalizedFormula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
 }
 
 function automaticCorrectorPlan(
