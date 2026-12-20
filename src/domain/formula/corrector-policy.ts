@@ -131,7 +131,7 @@ export function anticipatedCorrectorDose(input: {
 
 export function intensifyCorrectorDose(input: {
   targetLevel: number; strength: "LIGHT" | "STRONG"; weight: number;
-  highPorosity: boolean; dryOrSlightlyDamaged: boolean;
+  highPorosity: boolean; dryOrSlightlyDamaged: boolean; code?: string;
 }): CorrectorDoseResult | null {
   if (!Number.isFinite(input.targetLevel) || input.targetLevel < 3 || input.targetLevel > 10 ||
       !Number.isFinite(input.weight) || input.weight <= 0) return null;
@@ -143,7 +143,7 @@ export function intensifyCorrectorDose(input: {
   const baseGramsPer60 = input.strength === "LIGHT" ? strongBase / 2 : strongBase;
   const reduced = input.highPorosity || input.dryOrSlightlyDamaged;
   const finalGrams = Number((baseGramsPer60 * input.weight / 60 * (reduced ? 0.5 : 1)).toFixed(6));
-  return { totalGrams: finalGrams, components: [{ purpose: "INTENSIFY", code: "INTENSIFY",
+  return { totalGrams: finalGrams, components: [{ purpose: "INTENSIFY", code: input.code ?? "INTENSIFY",
     baseGramsPer60, targetLevel: input.targetLevel, severity: null,
     modifier: reduced ? "HALF" : "NONE",
     modifierReason: input.highPorosity ? "HIGH_POROSITY" : input.dryOrSlightlyDamaged ? "DRY_OR_SLIGHTLY_DAMAGED" : null,
