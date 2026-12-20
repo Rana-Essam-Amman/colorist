@@ -372,7 +372,7 @@ describe("employee formula trace contract", () => {
     const result = deriveEmployeeInputZones({
       targetLevel: "6.5", targetReflection: "/85",
       lengthsServiceType: "ZERO_ZERO_COLOUR_REMOVAL",
-      lengthsTargetLevel: "12", lengthsTargetReflection: "12/17",
+      lengthsTargetLevel: "12", lengthsTargetReflection: "/17",
     }, zone({ currentShadeCode: "5/3", greyPercentage: 0, weight: 30 }),
        zone({ serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
          currentShadeCode: "6", greyPercentage: 20, weight: 40,
