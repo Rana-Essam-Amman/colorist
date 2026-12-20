@@ -838,7 +838,7 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
 });
 
 
-test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and target 48g", async ({ page }) => {
+test("Salon Trial: copper target with light reinforcement uses the unified level-based ORANGE dose", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
@@ -855,8 +855,8 @@ test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and ta
   );
   expect(reinforcementOptions).toEqual([
     { value: "NONE", label: "لا" },
-    { value: "LIGHT", label: "خفيفة 20%" },
-    { value: "STRONG", label: "قوية 25%" },
+    { value: "LIGHT", label: "تقوية خفيفة" },
+    { value: "STRONG", label: "تقوية قوية" },
   ]);
   await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
@@ -867,7 +867,7 @@ test("Salon Trial: copper target with light reinforcement uses ORANGE 12g and ta
   const result = page.locator(".employee-result");
   await expect(result.getByText("DIRECT_MATCH")).toBeVisible();
   await expect(result.locator(".employee-formula-list")).toContainText("ORANGE");
-  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["48 غ", "12 غ"]);
+  await expect(result.locator(".employee-formula-list li strong")).toHaveText(["59 غ", "1 غ"]);
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 60 غرام");
   await expect(result.locator(".employee-result-explanations")).toContainText("قوّينا الانعكاس بـORANGE");
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
@@ -910,8 +910,8 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list")).toContainText("ORANGE");
   await expect(page.getByRole("region", { name: "خلطة الأطوال" }).locator(".employee-formula-list")).toContainText("ORANGE");
-  await expect(page.locator(".employee-zone-totals")).toContainText("7/44: 72 غ");
-  await expect(page.locator(".employee-zone-totals")).toContainText("ORANGE: 18 غ");
+  await expect(page.locator(".employee-zone-totals")).toContainText("7/44: 88.5 غ");
+  await expect(page.locator(".employee-zone-totals")).toContainText("ORANGE: 1.5 غ");
   await expect(page.locator(".employee-zone-totals")).toContainText("مجموع وزن الأكسجين: 90 غرام");
 
   await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
