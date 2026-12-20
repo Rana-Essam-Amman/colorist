@@ -365,7 +365,7 @@ describe("employee input presentation adapter", () => {
   });
 
     it("suppresses the entire two-zone plan when one region requires repigmentation assessment", () => {
-    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY" };
+    const roots: EmployeeInputZoneValues = { hairHistory: "NATURAL", currentShadeCode: "7/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 30, stubbornGrey: true, hairCondition: "HEALTHY" };
     const lengths: EmployeeInputZoneValues = { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY" };
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(false); expect(result.roots).toBeNull(); expect(result.lengths).toBeNull();
@@ -1022,7 +1022,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
 
 it("uses the stubborn-grey checkpoint for roots-first stagger while lengths remain ordinary", () => {
   const r = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" },
-    { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, porosity: "NORMAL", stubbornGrey: true, weight: 30 },
+    { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", stubbornGrey: true, weight: 30 },
     { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
   expect(r.executionReady).toBe(true);
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
@@ -1556,7 +1556,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(warm.formula?.some((part) => ["BLUE", "VIOLET", "ANTI-RED"].includes(part.code))).toBe(false);
     expect(grey.formula?.some((part) => ["BLUE", "VIOLET", "ANTI-RED"].includes(part.code))).toBe(false);
     const unchangedGreyFormula = deriveChemicalBrain({
-      currentHairColor: "5", targetColor: "7/1", greyPercentage: 30, porosity: "NORMAL",
+      currentHairColor: "5", targetColor: "7/1", greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
     });
     expect(grey.formula?.map((part) => part.code)).toEqual(unchangedGreyFormula.formula?.map((part) => part.code));
   });
@@ -2073,10 +2073,10 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   });
 
   const resistantGreyBlockCases: Array<[string, EmployeeInputValues, string]> = [
-    ["without stubborn-grey activation", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "RESISTANT_GREY" }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
+    ["without stubborn-grey activation", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "RESISTANT_GREY" }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
     ["without grey", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: true, zeroZeroUse: "RESISTANT_GREY" }, "مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل."],
-    ["with clearly damaged hair", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", stubbornGrey: true, zeroZeroUse: "RESISTANT_GREY" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
-    ["with reflection reinforcement", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: true, correctorReinforcement: "LIGHT", zeroZeroUse: "RESISTANT_GREY" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
+    ["with clearly damaged hair", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", hairCondition: "CLEARLY_DAMAGED", stubbornGrey: true, zeroZeroUse: "RESISTANT_GREY" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
+    ["with reflection reinforcement", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: true, correctorReinforcement: "LIGHT", zeroZeroUse: "RESISTANT_GREY" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
   ];
   it.each(resistantGreyBlockCases)("blocks resistant-grey assistance %s without execution details", (_label, values, message) => {
     const result = deriveEmployeeInput(values, 50);
@@ -2123,14 +2123,14 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
   it("keeps resistant-grey roots separate from toner lengths in a mixed service", () => {
     const result = deriveEmployeeInputZones(
       { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
-      { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50, porosity: "NORMAL", weight: 50, stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY" },
+      { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 50, stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY" },
       { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" },
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed roots and toner result.");
     const originalRoots = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
-      greyPercentage: 50, porosity: "NORMAL", stubbornGrey: true, hairCondition: "HEALTHY",
+      greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", stubbornGrey: true, hairCondition: "HEALTHY",
     }, 50);
     expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
@@ -2317,7 +2317,7 @@ describe("employee 0/0 lightening enhancement", () => {
   it("blocks resistant-grey assistance when its target shade requires an automatic corrector", () => {
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
-      targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
+      targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
