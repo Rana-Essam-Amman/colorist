@@ -546,7 +546,7 @@ describe("employee formula trace contract", () => {
     for (const scenario of cases) {
       const result = deriveEmployeeInput({
         hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
-        targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+        targetReflection: "NATURAL", porosity: "NORMAL",
         hairCondition: "HEALTHY", ...scenario.values,
       }, 60);
       expect(result.status, scenario.name).toBe("NEEDS REPIGMENTATION ASSESSMENT");
