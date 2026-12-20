@@ -142,6 +142,7 @@ export default function EmployeeInputView() {
   const [zeroZeroUse, setZeroZeroUse] = useState<EmployeeZeroZeroUse>("NONE");
   const [zeroZeroRemovalStrength, setZeroZeroRemovalStrength] = useState<"LIGHT" | "STRONG">("LIGHT");
   const [strandTestAccepted, setStrandTestAccepted] = useState(false);
+  const [colourRemovalAssessmentPending, setColourRemovalAssessmentPending] = useState(false);
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -167,6 +168,16 @@ export default function EmployeeInputView() {
     setMode(next); setResult(null); setZonesResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
+    const completedRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL" &&
+      next !== "ZERO_ZERO_COLOUR_REMOVAL" && result?.formula !== null && result?.formula !== undefined;
+    if (completedRemoval) {
+      setColourRemovalAssessmentPending(true);
+      setHairHistory("");
+      setCurrentShade("");
+      setGreyPercentage(null);
+      setPorosity("UNKNOWN");
+      setHairCondition("HEALTHY");
+    }
     setServiceType(next);
     setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
     setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
@@ -196,6 +207,20 @@ export default function EmployeeInputView() {
     const toneOnTone = serviceType === "TONE_ON_TONE_STRANDS";
     const zeroZeroRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL";
     const standaloneService = clearGloss || fantasyPastel || toneOnTone || zeroZeroRemoval;
+    const postRemovalDiagnosisComplete = strandTestAccepted && Boolean(hairHistory) &&
+      Boolean(currentShade) && greyPercentage !== null && porosity !== "UNKNOWN";
+    if (colourRemovalAssessmentPending && !postRemovalDiagnosisComplete && !zeroZeroRemoval) {
+      const pending = deriveEmployeeInput({
+        serviceType, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection,
+        greyPercentage, porosity, hairCondition, colourRemovalAssessmentPending: true,
+      }, null);
+      setResult(pending);
+      recordAudit("حجب بعد إزالة اللون", pending.explanation.join(" "));
+      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(pending));
+      recordAudit("الغرامات", "غير متاحة — يلزم فحص الخصلة وإعادة التشخيص.");
+      return;
+    }
+    if (colourRemovalAssessmentPending && postRemovalDiagnosisComplete) setColourRemovalAssessmentPending(false);
     if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
         ((fantasyPastel || toneOnTone) && (!targetLevel || !targetReflection)) || greyPercentage === null ||
         (!standaloneService && porosity === "UNKNOWN")) {
@@ -223,7 +248,7 @@ export default function EmployeeInputView() {
         `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
         `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
       ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted, colourRemovalAssessmentPending: colourRemovalAssessmentPending && !postRemovalDiagnosisComplete }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
