@@ -256,6 +256,8 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(lengths).toContainText("20 دقيقة");
   await expect(lengths.locator(".employee-formula-list")).toContainText("6/85");
   await expect(lengths.locator(".employee-formula-list")).toContainText("7/85");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("6");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("7");
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
   await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
@@ -1410,6 +1412,13 @@ test("Salon Trial: positive grey blocks execution until an explicit strategy is 
   await expect(blocked).toContainText("اختاري تغطية كاملة أو دمج الشيب قبل الخلطة.");
   for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(page.locator(selector)).toHaveCount(0);
   await page.getByLabel("استراتيجية تغطية الشيب").selectOption("FULL_COVERAGE");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-formula-list")).toBeVisible();
+  await page.getByLabel("استراتيجية تغطية الشيب").selectOption("GREY_BLENDING");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  await expect(page.locator(".employee-formula-list")).toBeVisible();
+  await grey.press("Home");
+  await expect(page.getByLabel("استراتيجية تغطية الشيب")).toHaveCount(0);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-formula-list")).toBeVisible();
 });

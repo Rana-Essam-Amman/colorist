@@ -818,11 +818,21 @@ describe("explicit grey coverage strategy", () => {
     { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
     { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
     { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
+    { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
+    { greyPercentage: 80, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
   ])("conserves 60g for $strategy at $greyPercentage% grey", ({ greyPercentage, strategy, stubbornGrey, expected }) => {
     const result = deriveEmployeeInput({ ...greyBase, greyPercentage, greyCoverageStrategy: strategy, stubbornGrey }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual(expected);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps oxidant, processing window and checkpoint identical across grey strategies", () => {
+    const full = deriveEmployeeInput({ ...greyBase, greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }, 60);
+    const blending = deriveEmployeeInput({ ...greyBase, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
+    expect([full.oxidantVolume, full.oxidantGrams, full.processingTimeMin, full.processingTimeMax, full.processingCheckpointMinutes])
+      .toEqual([blending.oxidantVolume, blending.oxidantGrams, blending.processingTimeMin, blending.processingTimeMax, blending.processingCheckpointMinutes]);
+    expect(full.formula).not.toEqual(blending.formula);
   });
 
   it("blocks positive grey without a strategy and withholds every execution field", () => {
