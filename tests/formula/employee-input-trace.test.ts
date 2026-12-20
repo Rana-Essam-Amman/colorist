@@ -230,6 +230,145 @@ describe("employee formula trace contract", () => {
     expect(explicitZero.lengths.trace?.timer?.startEvent).toBe("DYE_APPLIED");
   });
 
+
+  it("traces a valid Level 12 formula with exact components, 40 Vol, ratio and timing", () => {
+    const result = deriveEmployeeInput({
+      hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
+      targetReflection: "/17", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["12/17", 60]]);
+    expect([result.oxidantVolume, result.oxidantGrams, result.mixingRatio,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([40, 120, "1:2", 45, 60, 45]);
+    expect(result.trace?.mix?.totalColourGrams).toBe(60);
+    expect(result.trace?.mix?.oxidantGrams).toBe(120);
+    expect(result.trace?.timer).toEqual({ durationMinutes: 60, checkpointMinutes: 45, startEvent: "DYE_APPLIED" });
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("traces standalone 0/0 removal with strand-test acceptance and no dye mix", () => {
+    const result = deriveEmployeeInput({
+      serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+      currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17",
+      greyPercentage: 20, porosity: "NORMAL", hairCondition: "HEALTHY",
+      zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true,
+    }, 40);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["0/0", 40]]);
+    expect([result.oxidantVolume, result.oxidantGrams, result.mixingRatio,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([20, 80, "1:2", 15, 25, 15]);
+    expect(result.trace?.inputs.strandTestAccepted).toBe(true);
+    expect(result.trace?.inputs.zeroZeroRemovalStrength).toBe("LIGHT");
+    expect(result.trace?.mix?.totalColourGrams).toBe(40);
+    expect(result.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+  });
+
+  it("traces tone-on-tone strands numerically without treating the 0/0 component as a dye service", () => {
+    const result = deriveEmployeeInput({
+      serviceType: "TONE_ON_TONE_STRANDS", hairHistory: "NATURAL", currentShadeCode: "6",
+      targetLevel: "SOFT", targetReflection: "6/5", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 30], ["0/0", 30]]);
+    expect([result.oxidantVolume, result.oxidantGrams, result.mixingRatio,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([10, 60, "1:1", 20, 30, 20]);
+    expect(result.trace?.serviceType).toBe("TONE_ON_TONE_STRANDS");
+    expect(result.trace?.mix?.components).toEqual([{ code: "6/5", grams: 30 }, { code: "0/0", grams: 30 }]);
+    expect(result.trace?.mix?.totalColourGrams).toBe(60);
+  });
+
+  it("traces assessment and repigmentation barriers without executable mix, oxygen or timer", () => {
+    const assessment = deriveEmployeeInput({
+      serviceType: "TONER", hairHistory: "NATURAL", currentShadeCode: "9/3",
+      targetLevel: "10", targetReflection: "/18", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
+    expect(assessment.status).toBe("NEEDS_TONER_ASSESSMENT");
+    expect(assessment.trace?.outcome.reasonCode).toBe("NEEDS_TONER_ASSESSMENT");
+    expect(assessment.trace?.mix).toBeNull();
+    expect(assessment.trace?.timer).toBeNull();
+    expect(assessment.formula).toBeNull();
+    expect(assessment.oxidantGrams).toBeNull();
+
+    const repigmentation = deriveEmployeeInput({
+      hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
+      targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
+      unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
+    expect(repigmentation.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(repigmentation.trace?.outcome.reasonCode).toBe("NEEDS REPIGMENTATION ASSESSMENT");
+    expect(repigmentation.trace?.mix).toBeNull();
+    expect(repigmentation.trace?.timer).toBeNull();
+    expect(repigmentation.formula).toBeNull();
+  });
+
+  it("aggregates equal Vol for preparation while preserving independent vessels and mix ratios", () => {
+    const result = deriveEmployeeInputZones({
+      targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER",
+      lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
+    }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
+       zone({ serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+         greyPercentage: null, weight: 30, porosity: "NORMAL" }));
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected both equal-Vol zones to be eligible.");
+    expect(result.roots.oxidantVolume).toBe(10);
+    expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: 60 }]);
+    expect(result.roots.trace?.mix?.vesselKey).toBe("الجذور:DYE");
+    expect(result.lengths.trace?.mix?.vesselKey).toBe("الأطوال:TONER");
+    expect(result.roots.trace?.mix?.mixingRatio).toBe("1:1");
+    expect(result.lengths.trace?.mix?.mixingRatio).toBe("1:1");
+    expect(result.roots.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+    expect(result.lengths.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+  });
+
+  it("keeps removal and dye in separate zones with independent oxygen groups and timers", () => {
+    const result = deriveEmployeeInputZones({
+      targetLevel: "7", targetReflection: "NATURAL",
+      lengthsServiceType: "ZERO_ZERO_COLOUR_REMOVAL",
+      lengthsTargetLevel: "12", lengthsTargetReflection: "12/17",
+    }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
+       zone({ serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
+         currentShadeCode: "6", greyPercentage: 20, weight: 40,
+         zeroZeroRemovalStrength: "LIGHT", strandTestAccepted: true }));
+    expect(result.executionReady).toBe(true);
+    if (!result.executionReady) throw new Error("Expected independent dye and removal zones.");
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 30]]);
+    expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["0/0", 40]]);
+    expect(result.roots.oxidantVolume).toBe(20);
+    expect(result.lengths.oxidantVolume).toBe(20);
+    expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 110 }]);
+    expect(result.roots.trace?.mix?.vesselKey).toBe("الجذور:DYE");
+    expect(result.lengths.trace?.mix?.vesselKey).toBe("الأطوال:ZERO_ZERO_COLOUR_REMOVAL");
+    expect(result.roots.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+    expect(result.lengths.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+  });
+
+  it("is invariant to swapping two same-service zone inputs while preserving each weight-scaled mix", () => {
+    const first = deriveEmployeeInputZones(
+      { targetLevel: "6.5", targetReflection: "NATURAL" },
+      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 30 }),
+      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 60 }),
+    );
+    const reversed = deriveEmployeeInputZones(
+      { targetLevel: "6.5", targetReflection: "NATURAL" },
+      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 60 }),
+      zone({ currentShadeCode: "7/3", greyPercentage: 30, weight: 30 }),
+    );
+    expect(first.executionReady).toBe(true);
+    expect(reversed.executionReady).toBe(true);
+    if (!first.executionReady || !reversed.executionReady) throw new Error("Both orders must remain executable.");
+    expect(first.roots.formula.map((part) => part.grams)).toEqual(reversed.lengths.formula.map((part) => part.grams));
+    expect(first.lengths.formula.map((part) => part.grams)).toEqual(reversed.roots.formula.map((part) => part.grams));
+    expect(first.roots.oxidantVolume).toBe(reversed.lengths.oxidantVolume);
+    expect(first.lengths.oxidantVolume).toBe(reversed.roots.oxidantVolume);
+    expect(first.roots.processingTimeMax).toBe(reversed.lengths.processingTimeMax);
+    expect(first.lengths.processingTimeMax).toBe(reversed.roots.processingTimeMax);
+  });
+
   it("keeps trace out of the employee-facing view source", () => {
     const files = [
       "src/app/EmployeeInputFields.tsx",
