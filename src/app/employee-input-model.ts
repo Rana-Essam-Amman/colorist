@@ -40,6 +40,8 @@ export interface EmployeeInputValues {
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
+  unwantedReflection?: UnwantedReflection;
+  unwantedReflectionSeverity?: UnwantedReflectionSeverity;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
