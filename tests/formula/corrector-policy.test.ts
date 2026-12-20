@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diagnosedNeutralizationPolicy } from "../../src/domain/formula/corrector-policy.js";
+import { anticipatedCorrectorDose, diagnosedNeutralizationPolicy, intensifyCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
 describe("diagnosed neutralization policy", () => {
   const available = () => true;
@@ -37,5 +37,52 @@ describe("diagnosed neutralization policy", () => {
   });
   it("blocks intensification stacking", () => {
     expect(diagnosedNeutralizationPolicy(input(), available, null, true).blockedReason).toBe("INTENSIFY_CONFLICT");
+  });
+});
+
+
+describe("unified corrector dosage policy", () => {
+  it.each([[3,6],[4,5],[5,4],[6,3],[7,2],[8,1.5],[9,1],[10,0.5]])(
+    "returns strong INTENSIFY dose for target level %s", (level, grams) => {
+      const result = intensifyCorrectorDose({ targetLevel: level, strength: "STRONG", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
+      expect(result?.totalGrams).toBe(grams);
+      expect(result?.components[0]).toMatchObject({ purpose: "INTENSIFY", baseGramsPer60: grams, targetLevel: level, modifier: "NONE", finalGrams: grams });
+    },
+  );
+  it.each([[3,3],[4,2.5],[5,2],[6,1.5],[7,1],[8,0.75],[9,0.5],[10,0.25]])(
+    "returns half INTENSIFY dose for target level %s", (level, grams) => {
+      expect(intensifyCorrectorDose({ targetLevel: level, strength: "LIGHT", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(grams);
+    },
+  );
+  it("interpolates fractional levels and scales by entered colour weight", () => {
+    expect(intensifyCorrectorDose({ targetLevel: 6.5, strength: "STRONG", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(2.5);
+    expect(intensifyCorrectorDose({ targetLevel: 6.5, strength: "LIGHT", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(1.25);
+    expect(intensifyCorrectorDose({ targetLevel: 5, strength: "STRONG", weight: 30, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(2);
+    expect(intensifyCorrectorDose({ targetLevel: 5, strength: "STRONG", weight: 120, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(8);
+    expect(intensifyCorrectorDose({ targetLevel: 3, strength: "STRONG", weight: 120, highPorosity: false, dryOrSlightlyDamaged: false })?.totalGrams).toBe(12);
+  });
+  it("applies one half-dose modifier for either or both condition flags", () => {
+    const input = { targetLevel: 5, strength: "LIGHT" as const, weight: 60 };
+    const high = intensifyCorrectorDose({ ...input, highPorosity: true, dryOrSlightlyDamaged: false });
+    const dry = intensifyCorrectorDose({ ...input, highPorosity: false, dryOrSlightlyDamaged: true });
+    const both = intensifyCorrectorDose({ ...input, highPorosity: true, dryOrSlightlyDamaged: true });
+    expect([high?.totalGrams, dry?.totalGrams, both?.totalGrams]).toEqual([1,1,1]);
+    expect(both?.components[0]?.modifierReason).toBe("HIGH_POROSITY");
+  });
+  it("does not apply target-neutralization reductions to INTENSIFY", () => {
+    const result = intensifyCorrectorDose({ targetLevel: 7, strength: "STRONG", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
+    expect(result?.totalGrams).toBe(2);
+    expect(result?.components[0]?.modifier).toBe("NONE");
+  });
+  it("preserves anticipated-undertone percentages, target split and reductions", () => {
+    const level7 = anticipatedCorrectorDose({ targetLevel: 7, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
+    const level5 = anticipatedCorrectorDose({ targetLevel: 5, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
+    const level8 = anticipatedCorrectorDose({ targetLevel: 8, targetReflection: "NATURAL", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
+    expect(level7?.totalGrams).toBe(3.6);
+    expect(level7?.components.map((item) => item.finalGrams)).toEqual([3.6]);
+    expect(level5?.totalGrams).toBe(6);
+    expect(level5?.components.map((item) => item.finalGrams)).toEqual([3,3]);
+    expect(level8?.totalGrams).toBe(2.4);
+    expect(level8?.components.map((item) => item.finalGrams)).toEqual([1.2,1.2]);
   });
 });
