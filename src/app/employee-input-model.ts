@@ -526,12 +526,12 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   const baseTotal = formulaWithoutCorrectors.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   const targetGrams = Number((totalWeight - decision.grams).toFixed(6));
   if (baseTotal <= 0 || targetGrams <= 0) return unwantedReflectionAssessment("تعذر توزيع مكونات التحييد؛ يلزم تقييم قبل الخلطة.");
-  const scaled = formulaWithoutCorrectors.map(part => Math.round((part.grams ?? 0) * targetGrams / baseTotal * 10) / 10);
+  const scaled = formulaWithoutCorrectors.map(part => Number(((part.grams ?? 0) * targetGrams / baseTotal).toFixed(2)));
   const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
-  const difference = Math.round((targetGrams - scaledTotal) * 10) / 10;
+  const difference = Number((targetGrams - scaledTotal).toFixed(2));
   const largest = scaled.reduce((best, grams, index, all) => grams > (all[best] ?? 0) ? index : best, 0);
   const formula = formulaWithoutCorrectors.map((part, index) => {
-    const grams = Number(((scaled[index] ?? 0) + (index === largest ? difference : 0)).toFixed(1));
+    const grams = Number(((scaled[index] ?? 0) + (index === largest ? difference : 0)).toFixed(2));
     return { ...part, grams, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 } };
   });
   formula.push({ code: decision.code, fraction: { numerator: Math.round(decision.grams / totalWeight * 1_000_000), denominator: 1_000_000 },
