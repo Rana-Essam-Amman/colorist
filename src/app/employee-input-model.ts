@@ -895,9 +895,8 @@ function deriveEmployeeInputBase(
 
     if (targetNumber === 12) {
       const level12Result = deriveLevel12UltraBlonde(values, totalWeight, currentLevel, targetCode);
-      return hasSelectedCorrectorReinforcement(values) && level12Result.status === "DIRECT_MATCH"
-        ? correctorReinforcementAssessment("مستوى 12 ما بينضاف إله مصحح تقوية؛ يلزم تقييم مصحح.")
-        : level12Result;
+      // A stale reinforcement selector must not alter the independent Level 12 service path.
+      return level12Result;
     }
 
     if (values.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
