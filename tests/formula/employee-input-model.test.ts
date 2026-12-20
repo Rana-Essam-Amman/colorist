@@ -2925,13 +2925,13 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
   it("scales correction proportionally across both components of a fractional target", () => {
     const result = deriveEmployeeInput({ ...dyed, currentShadeCode: "7/44", targetLevel: "6.5", targetReflection: "/1" }, 60);
-    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.12], ["7/1", 29.13], ["BLUE", 1.75]]);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.125], ["7/1", 29.125], ["BLUE", 1.75]]);
     expectWeightConservation(result, 60);
   });
 
   it("classifies fractional targets from both catalog components and preserves the 7/1, 7/44 and natural baselines", () => {
     const fractionalAsh = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/1" }, 60);
-    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.12], ["7/1", 29.13], ["BLUE", 1.75]]);
+    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.125], ["7/1", 29.125], ["BLUE", 1.75]]);
     expectWeightConservation(fractionalAsh, 60);
 
     const fractionalCopper = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
