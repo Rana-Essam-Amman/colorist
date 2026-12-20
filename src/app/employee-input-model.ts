@@ -1091,8 +1091,8 @@ export interface EmployeeInputZoneValues {
   weight: number | null;
   stubbornGrey?: boolean;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
-  unwantedReflection?: UnwantedReflection;
-  unwantedReflectionSeverity?: UnwantedReflectionSeverity;
+  unwantedReflection?: UnwantedReflection | undefined;
+  unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
