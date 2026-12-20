@@ -812,8 +812,10 @@ describe("explicit grey coverage strategy", () => {
     { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
     { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 30], ["7/85", 30]] },
     { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
+    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
     { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6", 15], ["7/85", 15], ["7", 15]] },
     { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
+    { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
     { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
     { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
   ])("conserves 60g for $strategy at $greyPercentage% grey", ({ greyPercentage, strategy, stubbornGrey, expected }) => {
