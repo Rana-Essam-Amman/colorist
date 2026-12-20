@@ -455,7 +455,7 @@ function applySelectedCorrectorReinforcement(
     grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
   const targetFormula = originalFormula.map((part, index) => {
     const grams = Number(((scaledGrams[index] ?? 0) +
-      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(1));
+      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(6));
     return {
       ...part,
       fraction: { numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000, denominator: 1000 },
@@ -593,7 +593,7 @@ function applyAutomaticCorrectors(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
     if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null) return result;
-    if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+    if (!Number.isFinite(targetLevel) || targetLevel < 3 || targetLevel > 10) {
       return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
     }
     return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
@@ -649,7 +649,7 @@ function applyAutomaticCorrectors(
     };
   });
 
-  const correctorWeights = dose.components.map((component) => Number(component.finalGrams.toFixed(1)));
+  const correctorWeights = dose.components.map((component) => Number(component.finalGrams.toFixed(6)));
   const correctorComponents = plan.codes.flatMap((code, index) => {
     const grams = correctorWeights[index] ?? 0;
     return grams > 0 ? [{
