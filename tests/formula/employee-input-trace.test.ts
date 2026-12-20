@@ -77,8 +77,13 @@ describe("employee formula trace contract", () => {
     expect(result.lengths.trace?.inputs.correctorReinforcement).toBe("NONE");
     expect(result.lengths.formula.map((part) => part.code)).toEqual(["10/18"]);
     expect(result.lengths.oxidantVolume).toBe(10);
+    expect(result.roots.trace?.timer).toEqual({ durationMinutes: 40, checkpointMinutes: 35, startEvent: "DYE_APPLIED" });
+    expect(result.lengths.trace?.timer).toEqual({ durationMinutes: 20, checkpointMinutes: 10, startEvent: "DYE_APPLIED" });
     expect(result.zoneTraces).toHaveLength(2);
-    expect(result.oxidantTotals).toEqual([{ volume: 10, grams: result.roots.oxidantGrams + result.lengths.oxidantGrams }]);
+    expect(result.oxidantTotals).toEqual([
+      { volume: 20, grams: result.roots.oxidantGrams },
+      { volume: 10, grams: result.lengths.oxidantGrams },
+    ]);
     expect(result.roots.trace?.zone).toBe("الجذور");
     expect(result.lengths.trace?.zone).toBe("الأطوال");
   });
