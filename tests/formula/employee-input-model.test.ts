@@ -2028,7 +2028,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     }, 50);
     const result = deriveEmployeeInput({
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7",
-      targetReflection: "NATURAL", greyPercentage: 50, porosity: "NORMAL",
+      targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 50);
     expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
