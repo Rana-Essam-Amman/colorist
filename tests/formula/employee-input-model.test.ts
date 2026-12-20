@@ -2912,6 +2912,13 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect(fractionalNatural.formula?.map(part => [part.code, part.grams])).toEqual([["6", 28.25], ["7", 28.25], ["BLUE", 3.5]]);
     expectWeightConservation(fractionalNatural, 60);
 
+    const unverifiedFractional = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/4" }, 60);
+    expect(unverifiedFractional.formula).toBeNull();
+    expect(unverifiedFractional.explanation).toEqual(["تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة."]);
+    expect([unverifiedFractional.mixingRatio, unverifiedFractional.oxidantGrams, unverifiedFractional.oxidantVolume,
+      unverifiedFractional.processingTimeMin, unverifiedFractional.processingTimeMax, unverifiedFractional.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
     const integerAsh = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/1" }, 60);
     const integerCopper = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/44" }, 60);
     const integerNatural = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "NATURAL" }, 60);
