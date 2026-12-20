@@ -607,6 +607,7 @@ describe("employee formula trace contract", () => {
     }, 60);
     expect(pending.status).toBe("NEEDS_POST_REMOVAL_ASSESSMENT");
     expect(pending.blockingReason).toBe("COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
+    expect(pending.explanation.join(" ")).toContain("أعيدي تشخيص المستوى والحالة");
     expect(pending.trace?.outcome.reasonCode).toBe("COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
     expect(pending.trace?.mix).toBeNull();
     expect(pending.trace?.timer).toBeNull();
