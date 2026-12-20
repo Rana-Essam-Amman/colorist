@@ -103,7 +103,7 @@ describe("unified corrector dosage policy", () => {
     });
     expect(half?.totalGrams).toBe(1.8);
     expect(half?.components[0]?.modifier).toBe("HALF");
-    expect(half?.components[0]?.modifierReason).toBe("TARGET_REFLECTION_NEUTRALIZED");
+    expect(half?.components[0]?.modifierReason).toBe("TARGET_REFLECTION_NEUTRALIZED|HIGH_POROSITY|DRY_OR_SLIGHTLY_DAMAGED");
   });
   it.each([["LIGHT", 1.5], ["MEDIUM", 3.5], ["STRONG", 4.5]] as const)(
     "preserves diagnosed neutralization severity %s at %sg per 60g", (severity, grams) => {
