@@ -11,7 +11,6 @@ import {
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
-  employeeNaturalCodeForLevel,
   level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
@@ -39,6 +38,7 @@ export interface EmployeeInputValues {
   greyPercentage: number;
   porosity: HairPorosity;
   stubbornGrey?: boolean;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
@@ -52,9 +52,15 @@ function applyEmployeeOxidantSelection(
   targetLevel: number,
   greyPercentage: number,
   stubbornGrey: boolean,
+  greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING" | undefined,
   hairCondition: EmployeeHairCondition,
 ): EmployeeInputResult {
-  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) return result;
+  const greyDistributionLevel: 0 | 1 | 2 = greyPercentage <= 0 ? 0
+    : greyPercentage <= 40 ? greyCoverageStrategy === "FULL_COVERAGE" || stubbornGrey ? 1 : 0
+      : greyPercentage <= 70 ? greyCoverageStrategy === "FULL_COVERAGE" ? 2 : 1 : 2;
+  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) {
+    return { ...result, stubbornGrey, greyDistributionLevel };
+  }
 
   const levelDifference = targetLevel - currentLevel;
   let oxidantVolume: 10 | 20 | 30;
@@ -105,63 +111,10 @@ function applyEmployeeOxidantSelection(
   const originalCheckpoint = stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin;
   const processingCheckpointMinutes = hairCondition !== "HEALTHY" && originalCheckpoint === processingTimeMax
     ? processingTimeMin : originalCheckpoint;
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey };
+  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey, greyDistributionLevel };
 
 }
 
-// ADOPTED_INTERNAL_RULE; decision source: CROSS_BRAND_CONSENSUS.
-function effectiveGreyDistributionLevel(greyPercentage: number, stubbornGrey: boolean): 0 | 1 | 2 {
-  let ordinary: 0 | 1 | 2;
-  if (greyPercentage <= 40) ordinary = 0;
-  else if (greyPercentage <= 70) ordinary = 1;
-  else ordinary = 2;
-
-  if (!stubbornGrey || greyPercentage <= 0 || ordinary === 2) return ordinary;
-  if (ordinary === 0) return 1;
-  return 2;
-}
-
-function applyEmployeeStubbornGreyDistribution(
-  result: EmployeeInputResult, greyPercentage: number, stubbornGrey: boolean,
-  suffix: string, totalWeight: number | null,
-): EmployeeInputResult {
-  const effective = effectiveGreyDistributionLevel(greyPercentage, stubbornGrey);
-  if (!result.formula || !stubbornGrey || greyPercentage === 0 || !suffix || suffix === "/00") {
-    return { ...result, stubbornGrey, greyDistributionLevel: effective };
-  }
-  const targets = result.formula.filter((part) => part.code.endsWith(suffix));
-  if (targets.length === 0) return { ...result, stubbornGrey, greyDistributionLevel: effective };
-  const targetShare = effective === 1 ? 3 : 1;
-  const denominator = effective === 1 ? 4 : 2;
-  const originalTargetShare = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 3 : 1;
-  const originalDenominator = greyPercentage <= 40 ? 1 : greyPercentage <= 70 ? 4 : 2;
-  const adjusted: NonNullable<EmployeeInputResult["formula"]> = [];
-  for (const part of targets) {
-    const match = /^(\d{1,2})\//.exec(part.code);
-    const level = match ? Number(match[1]) : null;
-    const naturalCode = level === null ? null : employeeNaturalCodeForLevel(level, effective === 2);
-    if (!naturalCode) {
-      return { ...result, status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
-        oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
-        stubbornGrey, greyDistributionLevel: effective,
-        explanation: ["المكوّن الطبيعي المطلوب غير متوفر في الكتالوج."] };
-    }
-    adjusted.push({ ...part, fraction: { numerator: part.fraction.numerator * originalDenominator * targetShare,
-      denominator: part.fraction.denominator * originalTargetShare * denominator },
-      explanation: "target shade share." });
-    const naturalFraction = { numerator: part.fraction.numerator * originalDenominator,
-      denominator: part.fraction.denominator * originalTargetShare * denominator };
-    adjusted.push({ code: naturalCode, fraction: naturalFraction,
-      grams: totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0
-        ? totalWeight * naturalFraction.numerator / naturalFraction.denominator : null,
-      explanation: "natural shade share." });
-  }
-  const gramsAvailable = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
-  return { ...result, formula: adjusted.map((part) => ({ ...part, grams: gramsAvailable
-    ? totalWeight * part.fraction.numerator / part.fraction.denominator : null })),
-    stubbornGrey, greyDistributionLevel: effective,
-    explanation: result.explanation };
-}
 
 function tonerAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
@@ -878,9 +831,11 @@ function deriveEmployeeInputBase(
       targetColor: targetCode,
       greyPercentage: values.greyPercentage,
       porosity: values.porosity,
+      greyCoverageStrategy: values.greyCoverageStrategy,
+      stubbornGrey: values.stubbornGrey === true,
     });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
   }
@@ -909,9 +864,11 @@ function deriveEmployeeInputBase(
     targetColor: suffix ? `${values.targetLevel}${suffix}` : values.targetLevel,
     greyPercentage: values.greyPercentage,
     porosity: values.porosity,
+    greyCoverageStrategy: values.greyCoverageStrategy,
+    stubbornGrey: values.stubbornGrey === true,
   });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(applyEmployeeStubbornGreyDistribution(presentEmployeeInputResult(result, suffix, totalWeight), values.greyPercentage, values.stubbornGrey === true, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
 }
@@ -1039,6 +996,7 @@ export interface EmployeeInputZoneValues {
   porosity: HairPorosity;
   weight: number | null;
   stubbornGrey?: boolean;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement;
   zeroZeroUse?: EmployeeZeroZeroUse;
@@ -1102,6 +1060,7 @@ function deriveEmployeeZone(
     serviceType: values.serviceType ?? "DYE",
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
+    greyCoverageStrategy: values.greyCoverageStrategy,
     longHairDilution: values.longHairDilution === true, hairCondition,
     ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
     zeroZeroUse: values.zeroZeroUse ?? "NONE",

@@ -11,6 +11,8 @@ export type ChemicalBrainStatus =
 
 export type HairPorosity = "NORMAL" | "HIGH" | "LOW" | "UNKNOWN";
 
+export type GreyCoverageStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
+
 export interface ChemicalBrainInput {
   /** Exact Moda&Styling shade code, or a numeric current level such as "6.5". */
   currentHairColor: string;
@@ -18,6 +20,8 @@ export interface ChemicalBrainInput {
   targetColor: string;
   greyPercentage: number;
   porosity: HairPorosity;
+  greyCoverageStrategy?: GreyCoverageStrategy | undefined;
+  stubbornGrey?: boolean;
 }
 
 export interface Fraction {
@@ -119,51 +123,53 @@ function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boole
  * Applies the adopted grey allocation only to reflective target components.
  * This is not represented as an officially verified Elgon manufacturer rule.
  */
+function greyNaturalSharePercentage(greyPercentage: number, strategy: GreyCoverageStrategy | undefined, stubbornGrey: boolean): number {
+  if (greyPercentage <= 0 || strategy === undefined) return 0;
+  if (greyPercentage <= 40) return strategy === "FULL_COVERAGE" || stubbornGrey ? 25 : 0;
+  if (greyPercentage <= 70) return strategy === "FULL_COVERAGE" ? 50 : 25;
+  return 50;
+}
+
+function greyCoverageTraceDetail(input: ChemicalBrainInput, porosityDominatesGrey: boolean): string {
+  const strategy = input.greyCoverageStrategy;
+  if (strategy === undefined) return "No grey strategy was selected.";
+  const naturalShare = greyNaturalSharePercentage(input.greyPercentage, strategy, input.stubbornGrey === true);
+  if (porosityDominatesGrey) {
+    return `Strategy ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; the existing porosity adjustment superseded the grey allocation, so no additional grey natural share was added.`;
+  }
+  return `Strategy ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - naturalShare}%; natural share ${naturalShare}%.`;
+}
+
 function applyGreyCoverageWorkingRule(
   formula: ChemicalBrainComponent[],
   greyPercentage: number,
+  strategy: GreyCoverageStrategy | undefined,
+  stubbornGrey: boolean,
 ): { formula: ChemicalBrainComponent[]; missingCode?: string } {
-  if (greyPercentage <= 40) return { formula };
-
-  const targetShare: Fraction = greyPercentage <= 70
-    ? { numerator: 3, denominator: 4 }
-    : { numerator: 1, denominator: 2 };
-  const naturalShare: Fraction = greyPercentage <= 70
-    ? { numerator: 1, denominator: 4 }
-    : { numerator: 1, denominator: 2 };
-  const naturalInventory = greyPercentage <= 70 ? naturalCodes : intenseNaturalCodes;
+  if (greyPercentage <= 0) return { formula };
+  const naturalShareValue = greyNaturalSharePercentage(greyPercentage, strategy, stubbornGrey) / 100;
+  if (naturalShareValue === 0) return { formula };
+  const targetShare = fraction(Math.round((1 - naturalShareValue) * 100), 100);
+  const naturalShare = fraction(Math.round(naturalShareValue * 100), 100);
   const adjusted: ChemicalBrainComponent[] = [];
-
   for (const component of formula) {
-    const match = /^(\d{1,2})\/(\d{1,3})$/.exec(component.code);
-    if (!match || match[2] === "00") {
-      adjusted.push(component);
-      continue;
-    }
-
-    const naturalCode = greyPercentage <= 70 ? match[1]! : `${match[1]!}/00`;
-    if (!catalogHas(naturalCode) || !naturalInventory.has(naturalCode)) {
-      return { formula: [], missingCode: naturalCode };
-    }
-
-    adjusted.push({
-      ...component,
-      fraction: multiplyFractions(component.fraction, targetShare),
-      explanation: `ADOPTED_INTERNAL_RULE: ${targetShare.numerator}/${targetShare.denominator} target share for ${greyPercentage}% grey.`,
-    });
-    adjusted.push({
-      code: naturalCode,
-      fraction: multiplyFractions(component.fraction, naturalShare),
-      explanation: `ADOPTED_INTERNAL_RULE: ${naturalShare.numerator}/${naturalShare.denominator} ${greyPercentage <= 70 ? "same-level natural" : "same-level intense natural"} share for grey coverage.`,
-    });
+    const match = /^(\d{1,2})(?:\/(\d{1,3}))?$/.exec(component.code);
+    if (!match || match[2] === "00") { adjusted.push(component); continue; }
+    const level = match[1];
+    if (level === undefined) return { formula: [], missingCode: component.code };
+    const naturalCode = stubbornGrey || greyPercentage > 70 ? `${level}/00` : level;
+    const inventory = stubbornGrey || greyPercentage > 70 ? intenseNaturalCodes : naturalCodes;
+    if (!catalogHas(naturalCode) || !inventory.has(naturalCode)) return { formula: [], missingCode: naturalCode };
+    adjusted.push({ ...component, fraction: multiplyFractions(component.fraction, targetShare), explanation: "حصة من اللون الهدف حسب استراتيجية تغطية الشيب المختارة." });
+    adjusted.push({ code: naturalCode, fraction: multiplyFractions(component.fraction, naturalShare), explanation: stubbornGrey ? "حصة طبيعية من نفس المستوى بكود /00 لمساعدة الشيب العنيد." : "حصة طبيعية من نفس المستوى حسب استراتيجية تغطية الشيب." });
   }
-
   return { formula: adjusted };
 }
 
 function adjustIntensiveReflectionForPorosity(
   formula: ChemicalBrainComponent[],
   porosity: HairPorosity,
+  stubbornGrey = false,
 ): { formula: ChemicalBrainComponent[]; adjusted: boolean; missingNaturalCode?: string } {
   if (porosity === "NORMAL") return { formula, adjusted: false };
   const intensityFraction: Fraction = porosity === "HIGH"
@@ -182,8 +188,9 @@ function adjustIntensiveReflectionForPorosity(
       continue;
     }
     adjusted = true;
-    const naturalCode = String(Number(match[1]));
-    if (!catalogHas(naturalCode) || !naturalCodes.has(naturalCode)) {
+    const naturalCode = stubbornGrey ? `${String(Number(match[1]))}/00` : String(Number(match[1]));
+    const naturalInventory = stubbornGrey ? intenseNaturalCodes : naturalCodes;
+    if (!catalogHas(naturalCode) || !naturalInventory.has(naturalCode)) {
       return { formula: [], adjusted: true, missingNaturalCode: naturalCode };
     }
     adjustedFormula.push({
@@ -261,6 +268,17 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
 
   if (!Number.isFinite(input.greyPercentage) || input.greyPercentage < 0 || input.greyPercentage > 100) {
     return blocked("BLOCKED - NO VALID DERIVATION: Grey percentage must be between 0 and 100.", trace);
+  }
+
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy === undefined) {
+    trace.push({ rule: "GREY_STRATEGY_REQUIRED", detail: "Grey is present but no explicit FULL_COVERAGE or GREY_BLENDING strategy was selected; formula derivation is blocked." });
+    return blocked("BLOCKED - NO VALID DERIVATION: Choose an explicit grey coverage strategy before deriving a dye formula.", trace);
+  }
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy !== undefined) {
+    trace.push({
+      rule: "GREY_STRATEGY_SELECTED",
+      detail: `Strategy ${input.greyCoverageStrategy} selected for ${input.greyPercentage}% grey; stubborn grey ${input.stubbornGrey === true ? "enabled" : "disabled"}.`,
+    });
   }
 
   if (input.porosity === "UNKNOWN") {
@@ -411,7 +429,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
           [...trace, { rule: "POROSITY_GREY_INTERACTION", detail: "The existing porosity adjustment is not combined with the adopted grey-coverage allocation when both would add natural components." }],
         );
       }
-      const greyAdjusted = applyGreyCoverageWorkingRule(exactFormula, input.greyPercentage);
+      const porosityDominatesGrey = input.greyPercentage <= 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(exactFormula);
+      const greyAdjusted = porosityDominatesGrey
+        ? { formula: exactFormula, missingCode: undefined }
+        : applyGreyCoverageWorkingRule(exactFormula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
+      if (porosityDominatesGrey) trace.push({ rule: "GREY_POROSITY_MAX_SHARE", detail: "For grey at or below 40%, the existing porosity share is at least as large as the selected grey allocation; the larger share is used once, not stacked." });
       if (greyAdjusted.missingCode) {
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required grey-coverage natural code ${greyAdjusted.missingCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
@@ -420,10 +442,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
         sourceBasis: "CROSS_BRAND_CONSENSUS",
-        detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
+        detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
       });
     }
-    const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity);
+    const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity, input.stubbornGrey === true);
     if (adjusted.missingNaturalCode) {
       trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Natural shade code ${adjusted.missingNaturalCode}, required to balance the intense reflection, is not listed in the catalog.` });
       return blocked("NOT IN CATALOG", trace);
@@ -446,7 +468,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
             : "Low porosity can resist color penetration; the intense reflection remains the larger share to support a visible reflection."
           : "The requested shade matches a code listed in the Moda&Styling catalog.",
         ...(isReflectiveCode(targetRaw) && input.greyPercentage > 0
-          ? ["Grey allocation follows ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."]
+          ? ["Grey allocation follows the selected coverage strategy."]
           : []),
       ],
       trace: [...trace, { rule: "DIRECT_CATALOG_MATCH", detail: `Found ${targetRaw} as an exact code in the catalog.` }],
@@ -529,7 +551,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         [...trace, { rule: "POROSITY_GREY_INTERACTION", detail: "The existing porosity adjustment is not combined with the adopted grey-coverage allocation when both would add natural components." }],
       );
     }
-    const greyAdjusted = applyGreyCoverageWorkingRule(formula, input.greyPercentage);
+    const porosityDominatesGrey = input.greyPercentage <= 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(formula);
+    const greyAdjusted = porosityDominatesGrey
+      ? { formula, missingCode: undefined }
+      : applyGreyCoverageWorkingRule(formula, input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true);
+    if (porosityDominatesGrey) trace.push({ rule: "GREY_POROSITY_MAX_SHARE", detail: "For grey at or below 40%, the existing porosity share is at least as large as the selected grey allocation; the larger share is used once, not stacked." });
     if (greyAdjusted.missingCode) {
       trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required grey-coverage natural code ${greyAdjusted.missingCode} is missing from the catalog.` });
       return blocked("NOT IN CATALOG", trace);
@@ -538,11 +564,11 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
       sourceBasis: "CROSS_BRAND_CONSENSUS",
-      detail: `ADOPTED_INTERNAL_RULE: applied the adopted grey allocation for ${input.greyPercentage}% grey; this is a cross-brand consensus decision, not an official Elgon rule.`,
+      detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
     });
   }
 
-  const porosityAdjusted = adjustIntensiveReflectionForPorosity(formulaForPorosity, input.porosity);
+  const porosityAdjusted = adjustIntensiveReflectionForPorosity(formulaForPorosity, input.porosity, input.stubbornGrey === true);
   if (porosityAdjusted.missingNaturalCode) {
     trace.push({ rule: "POROSITY_CATALOG_CHECK", detail: `Natural shade code ${porosityAdjusted.missingNaturalCode}, required to balance an intense reflection, is not listed in the catalog.` });
     return blocked("NOT IN CATALOG", trace);
@@ -575,7 +601,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         : ["No porosity adjustment is applied to non-intense reflections or to normal porosity."]),
       ...(input.greyPercentage > 0
         ? [fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
-            ? "Grey allocation was applied under ADOPTED_INTERNAL_RULE; this is a cross-brand consensus decision, not an official Elgon rule."
+            ? "Grey allocation follows the selected coverage strategy."
             : "The existing natural-target path selected catalogued /00 shades because grey is present."]
         : []),
     ],
