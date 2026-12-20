@@ -1593,7 +1593,7 @@ test("Salon Trial: roots and lengths keep different unwanted-reflection diagnose
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
 
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
-  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/5");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/55");
   await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("RED");
   await page.getByLabel("قديش واضح؟ - الأطوال").selectOption("MEDIUM");
   const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
