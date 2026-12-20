@@ -4,7 +4,7 @@ import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
-import { employeeInputStatusLabel } from "./employee-input-result.js";
+import { employeeInputExplanationLabel, employeeInputStatusLabel } from "./employee-input-result.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
@@ -334,7 +334,7 @@ export default function EmployeeInputView() {
     {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
       {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
         <h3>الشغل كله واقف</h3>
-        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {employeeInputStatusLabel(block.status)} — {block.explanation.join(" ")}</p>)}
+        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {employeeInputStatusLabel(block.status)} — {block.explanation.map(employeeInputExplanationLabel).join(" ")}</p>)}
       </section>}
 
       {zonesResult.executionReady && <>
