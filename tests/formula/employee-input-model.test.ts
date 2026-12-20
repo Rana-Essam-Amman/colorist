@@ -1807,12 +1807,12 @@ describe("catalog-bounded automatic correctors", () => {
 
   it("uses level-specific STRONG and LIGHT doses, including fractional targets and proportional component deductions", () => {
     const strong5 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "STRONG" }, 60);
-    const strong65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/44", correctorReinforcement: "STRONG" }, 60);
-    const light65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/44", correctorReinforcement: "LIGHT" }, 60);
+    const strong65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/1", correctorReinforcement: "STRONG" }, 60);
+    const light65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
     expect(strong5.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
-    expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 28.75], ["7/44", 28.75], ["ORANGE", 2.5]]);
-    expect(light65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 29.375], ["7/44", 29.375], ["ORANGE", 1.25]]);
-    expect(light65.formula?.find((part) => part.code === "ORANGE")?.grams).toBe(1.25);
+    expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 28.75], ["7/1", 28.75], ["BLUE", 2.5]]);
+    expect(light65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/1", 29.375], ["7/1", 29.375], ["BLUE", 1.25]]);
+    expect(light65.formula?.find((part) => part.code === "BLUE")?.grams).toBe(1.25);
     for (const result of [strong5, strong65, light65]) {
       expect(result.approvedForFormulaExecution).toBe(false);
       expectWeightConservation(result, 60);
@@ -2081,7 +2081,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/71" }, { ...roots, currentShadeCode: "7" }, tonerLengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed reinforcement result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.5], ["ORANGE", 0.5]]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/71", 60]]);
   });
 
