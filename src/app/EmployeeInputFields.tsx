@@ -15,12 +15,12 @@ function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
 }
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; unwantedReflection?: UnwantedReflection; unwantedReflectionSeverity?: UnwantedReflectionSeverity; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
   longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
+  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, unwantedReflection, unwantedReflectionSeverity, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution, zeroZeroUse, onZeroZeroUse,
   correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
   zeroZeroRemovalStrength, onZeroZeroRemovalStrength, strandTestAccepted, onStrandTestAccepted,
@@ -31,7 +31,7 @@ export default function EmployeeInputFields({
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; unwantedReflection?: UnwantedReflection; unwantedReflectionSeverity?: UnwantedReflectionSeverity; onUnwantedReflection: (value: UnwantedReflection | undefined) => void; onUnwantedReflectionSeverity: (value: UnwantedReflectionSeverity | undefined) => void; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  greyPercentage: number | null; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   zeroZeroUse: EmployeeZeroZeroUse; onZeroZeroUse: (value: EmployeeZeroZeroUse) => void;
