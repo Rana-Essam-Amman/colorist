@@ -130,6 +130,16 @@ function greyNaturalSharePercentage(greyPercentage: number, strategy: GreyCovera
   return 50;
 }
 
+function greyCoverageTraceDetail(input: ChemicalBrainInput, porosityDominatesGrey: boolean): string {
+  const strategy = input.greyCoverageStrategy;
+  if (strategy === undefined) return "No grey strategy was selected.";
+  const naturalShare = greyNaturalSharePercentage(input.greyPercentage, strategy, input.stubbornGrey === true);
+  if (porosityDominatesGrey) {
+    return `Strategy ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; the existing porosity adjustment superseded the grey allocation, so no additional grey natural share was added.`;
+  }
+  return `Strategy ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - naturalShare}%; natural share ${naturalShare}%.`;
+}
+
 function applyGreyCoverageWorkingRule(
   formula: ChemicalBrainComponent[],
   greyPercentage: number,
@@ -432,7 +442,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
         sourceBasis: "CROSS_BRAND_CONSENSUS",
-        detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%.`,
+        detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
       });
     }
     const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity, input.stubbornGrey === true);
@@ -554,7 +564,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
       sourceBasis: "CROSS_BRAND_CONSENSUS",
-      detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%.`,
+      detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
     });
   }
 
