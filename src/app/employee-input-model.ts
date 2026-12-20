@@ -520,10 +520,16 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   if (service !== "DYE" || values.targetLevel === "12") return result;
   const reflection = values.unwantedReflection;
   const previouslyProcessed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
+  const validReflection = reflection === undefined || reflection === "NONE" || reflection === "RED" ||
+    reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN" || reflection === "UNKNOWN";
+  if (!validReflection) return unwantedReflectionAssessment("قيمة تشخيص الانعكاس غير صالحة؛ أعيدي تحديد التشخيص قبل الخلطة.");
   if (previouslyProcessed && reflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
   if (reflection === undefined || reflection === "NONE") return result;
   if (reflection === "UNKNOWN") return unwantedReflectionAssessment("الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة.");
-  if (!values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
+  const severity = values.unwantedReflectionSeverity;
+  if (severity !== "LIGHT" && severity !== "MEDIUM" && severity !== "STRONG") {
+    return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
+  }
   if (values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
   if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") {
     return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
@@ -542,7 +548,7 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
     ? { code: firstAnticipatedPart.code, grams: firstAnticipatedPart.grams ?? 0 } : null;
   const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
   const decision = diagnosedNeutralizationPolicy({
-    reflection, severity: values.unwantedReflectionSeverity, weight: totalWeight, targetReflection: values.targetReflection,
+    reflection, severity, weight: totalWeight, targetReflection: values.targetReflection,
     targetFamily: family, highPorosity: values.porosity === "HIGH",
     dryOrSlightlyDamaged: (values.hairCondition ?? "HEALTHY") === "DRY_OR_SLIGHTLY_DAMAGED",
   }, catalogHasCorrector, anticipated, false);
@@ -1025,6 +1031,11 @@ function applyEmployeeZeroZero(
   if (result.status === "NEEDS REPIGMENTATION ASSESSMENT") return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
   const lighteningEnhancement = use === "LIGHTENING_ENHANCEMENT";
+  const diagnosedReflectionSelected = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+  if (lighteningEnhancement && diagnosedReflectionSelected) {
+    return blocked("ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم.");
+  }
   if (lighteningEnhancement) {
     if (values.hairHistory !== "NATURAL") return blocked("تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.");
     if (grey !== 0) return blocked("تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0.");
