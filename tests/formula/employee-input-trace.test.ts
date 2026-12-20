@@ -71,7 +71,7 @@ describe("employee formula trace contract", () => {
     if (!result.executionReady) throw new Error("Expected mixed dye and toner zones.");
     expect(result.roots.trace?.inputs.greyPercentage).toBe(50);
     expect(result.roots.trace?.inputs.greyCoverageStrategy).toBe("FULL_COVERAGE");
-    expect(result.lengths.trace?.inputs.greyPercentage).toBe(0);
+    expect(result.lengths.trace?.inputs.greyPercentage).toBeNull();
     expect(result.lengths.trace?.ignoredInputs).toContain("greyPercentage");
     expect(result.lengths.trace?.ignoredInputs).toContain("correctorReinforcement");
     expect(result.lengths.trace?.inputs.correctorReinforcement).toBe("NONE");
@@ -99,6 +99,29 @@ describe("employee formula trace contract", () => {
     expect(stale).toEqual(clean);
     expect(stale.trace?.ignoredInputs).toContain("greyPercentage");
     expect(stale.trace?.mix?.components).toEqual([{ code: "901", grams: 60 }]);
+  });
+
+
+  it("makes Toner independent from stale grey, corrector, reinforcement and dilution values", () => {
+    const clean = deriveEmployeeInput({
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "10", targetReflection: "/18", greyPercentage: 0,
+      porosity: "NORMAL", hairCondition: "HEALTHY", longHairDilution: false,
+    }, 60);
+    const stale = deriveEmployeeInput({
+      serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
+      targetLevel: "10", targetReflection: "/18", greyPercentage: 90,
+      porosity: "NORMAL", hairCondition: "HEALTHY", longHairDilution: false,
+      greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true,
+      correctorReinforcement: "STRONG", unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "STRONG", zeroZeroUse: "STRONG_DILUTION",
+    }, 60);
+    expect(stale).toEqual(clean);
+    expect(stale.trace?.inputs.greyPercentage).toBeNull();
+    expect(stale.trace?.ignoredInputs).toContain("greyPercentage");
+    expect(stale.trace?.mix?.components).toEqual([{ code: "10/18", grams: 60 }]);
+    expect(stale.trace?.mix?.oxidantGrams).toBe(60);
+    expect(stale.trace?.timer?.startEvent).toBe("DYE_APPLIED");
   });
 
   it("keeps a valid ordinary zone trace when Level 12 is blocked and suppresses partial execution", () => {
