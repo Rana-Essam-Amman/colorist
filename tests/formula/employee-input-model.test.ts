@@ -858,7 +858,7 @@ describe("employee roots and lengths mode", () => {
     hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED" | "";
     currentShadeCode: string; greyPercentage: number | null;
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
-    stubbornGrey: boolean; greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING"; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
+    stubbornGrey: boolean; greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING"; unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined; unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}): EmployeeInputZoneValues => ({ hairHistory: "NATURAL", currentShadeCode: "5/3",
     greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING",
     hairCondition: "HEALTHY", ...overrides });
