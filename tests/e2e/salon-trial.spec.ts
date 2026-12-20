@@ -9,8 +9,8 @@ async function chooseNoUnwantedReflectionForLegacyScenario(page: import("@playwr
     { history: "تاريخ الشعر - الأطوال", diagnosis: "الانعكاس المزعج الموجود - الأطوال" },
   ];
   for (const item of cases) {
-    const history = page.getByLabel(item.history);
-    const diagnosis = page.getByLabel(item.diagnosis);
+    const history = page.getByLabel(item.history, { exact: true });
+    const diagnosis = page.getByLabel(item.diagnosis, { exact: true });
     if (await history.count() === 0 || await diagnosis.count() === 0 || !await diagnosis.isVisible()) continue;
     const historyValue = await history.inputValue();
     if ((historyValue === "PREVIOUSLY_COLORED" || historyValue === "PREVIOUSLY_LIGHTENED") &&
@@ -265,6 +265,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("NONE");
   const lg=page.getByLabel("نسبة الشيب - الأطوال"); await lg.press("ArrowUp"); await lg.press("Home");
   await page.getByRole("button",{name:"المسامية - الأطوال: عادية"}).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
@@ -1529,7 +1530,9 @@ test("Salon Trial: diagnoses and neutralizes an existing copper reflection per s
   await page.getByLabel("لون الشعر الحالي").selectOption("7/44");
   await page.getByLabel("المستوى الكسري").selectOption("7");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("الانعكاس المزعج الموجود").selectOption("ORANGE");
   await page.getByLabel("قديش واضح؟").selectOption("MEDIUM");
@@ -1554,7 +1557,9 @@ test("Salon Trial: previously coloured dye without reflection diagnosis exposes 
   await page.getByLabel("لون الشعر الحالي").selectOption("7/44");
   await page.getByLabel("المستوى الكسري").selectOption("7");
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
-  await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
+  const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await greySlider.press("ArrowUp");
+  await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await page.locator(".employee-calculate").click();
