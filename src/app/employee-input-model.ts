@@ -37,7 +37,7 @@ export interface EmployeeInputValues {
   currentShadeCode: string;
   targetLevel: string;
   targetReflection: string;
-  greyPercentage: number;
+  greyPercentage: number | null;
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
@@ -154,9 +154,6 @@ function deriveTonerResult(
   if (currentLevel !== 9 && currentLevel !== 10) {
     return tonerAssessmentResult("المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة.");
   }
-  if (values.greyPercentage !== 0) {
-    return tonerAssessmentResult("وجود شيب يحجب تقييم التونر؛ يلزم تقييم منفصل.");
-  }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ومساميتُه عالية ويحتاج تقييم حالة قبل التونر.");
@@ -230,9 +227,6 @@ function deriveChromaResult(
   }
   if (currentLevel !== 9 && currentLevel !== 10) {
     return chromaAssessmentResult("المستوى الحالي خارج نطاق أهلية الكروما؛ يلزم تقييم كروما قبل تحديد أي خلطة.");
-  }
-  if (values.greyPercentage !== 0) {
-    return chromaAssessmentResult("وجود شيب يحجب تقييم الكروما؛ يلزم تقييم منفصل.");
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
@@ -549,7 +543,7 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   if (severity !== "LIGHT" && severity !== "MEDIUM" && severity !== "STRONG") {
     return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
   }
-  if (values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+  if (values.greyPercentage !== null && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
   if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") {
     return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
   }
@@ -833,6 +827,9 @@ function deriveEmployeeInputBase(
   totalWeight: number | null,
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
+  if (values.serviceType !== "TONER" && values.serviceType !== "CHROMA" && values.greyPercentage === null) {
+    return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
+  }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
@@ -947,7 +944,7 @@ function deriveEmployeeInputBase(
     const result = deriveChemicalBrain({
       currentHairColor: values.currentShadeCode,
       targetColor: targetCode,
-      greyPercentage: values.greyPercentage,
+      greyPercentage: serviceType === "TONER" || serviceType === "CHROMA" ? null : values.greyPercentage,
       porosity: values.porosity,
       greyCoverageStrategy: values.greyCoverageStrategy,
       stubbornGrey: values.stubbornGrey === true,
@@ -1211,7 +1208,7 @@ function normalizeEmployeeServiceValues(
   const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
   if (serviceType === "TONER" || serviceType === "CHROMA") {
     return {
-      ...values, greyPercentage: 0, greyCoverageStrategy: undefined, stubbornGrey: false,
+      ...values, greyCoverageStrategy: undefined, stubbornGrey: false,
       unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
       correctorReinforcement: undefined, zeroZeroUse: "NONE",
     };
@@ -1253,6 +1250,9 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.greyPercentage === null && values.serviceType !== "TONER" && values.serviceType !== "CHROMA") {
+    return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
+  }
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
@@ -1373,8 +1373,9 @@ function deriveEmployeeZoneCore(
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
-  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode || values.greyPercentage === null ||
-      !Number.isFinite(values.greyPercentage) || values.porosity === "UNKNOWN" ||
+  const greyIsNotApplicable = values.serviceType === "TONER" || values.serviceType === "CHROMA";
+  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode ||
+      (!greyIsNotApplicable && (values.greyPercentage === null || !Number.isFinite(values.greyPercentage))) || values.porosity === "UNKNOWN" ||
       !targetLevel || !targetReflection) {
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
@@ -1417,7 +1418,7 @@ function deriveEmployeeZone(
     currentShadeCode: values.currentShadeCode,
     targetLevel,
     targetReflection,
-    greyPercentage: values.greyPercentage ?? 0,
+    greyPercentage: values.greyPercentage,
     porosity: values.porosity,
     stubbornGrey: values.stubbornGrey,
     greyCoverageStrategy: values.greyCoverageStrategy,
