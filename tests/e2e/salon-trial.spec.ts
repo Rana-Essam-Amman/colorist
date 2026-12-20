@@ -418,8 +418,8 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
-  await page.getByLabel("المستوى الكسري").selectOption("6");
-  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
 
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("9/3");
@@ -1391,8 +1391,8 @@ test("Salon Trial: positive grey blocks execution until an explicit strategy is 
   await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
-  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
-  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/85");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await grey.press("Home"); for (let i = 0; i < 30; i += 1) await grey.press("ArrowUp");
   await page.getByRole("button", { name: "عادية" }).click();
