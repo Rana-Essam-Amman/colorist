@@ -1728,3 +1728,55 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
   const visibleText = await page.locator("body").innerText();
   expect(visibleText).not.toContain("DYE_APPLIED");
 });
+
+
+
+test("Salon Trial: same-zone dye stays blocked after removal until accepted strand test and fresh diagnosis", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  const service = page.getByLabel("نوع الخدمة؟");
+  await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("المستوى الحالي").selectOption("6");
+  const removalGrey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await removalGrey.press("ArrowUp");
+  await removalGrey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("قوة الإزالة").selectOption("LIGHT");
+  await page.getByLabel("خصلة الاختبار").selectOption("ACCEPTED");
+  await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("40");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const removal = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
+  await expect(removal.locator(".employee-formula-list")).toBeVisible();
+  await expect(removal.getByRole("button", { name: "انحطت إزالة لون 0/0" })).toBeVisible();
+
+  await service.selectOption("DYE");
+  await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("");
+  await expect(page.getByLabel("لون الشعر الحالي")).toHaveValue("");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const pending = page.locator(".employee-result");
+  await expect(pending).toContainText("يلزم إعادة تشخيص الشعر بعد إزالة اللون");
+  await expect(pending).toContainText("افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) {
+    await expect(pending.locator(selector)).toHaveCount(0);
+  }
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toHaveCount(0);
+
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("7/44");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+  const dyeGrey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await dyeGrey.press("ArrowUp");
+  await dyeGrey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("الانعكاس المزعج الموجود").selectOption("ORANGE");
+  await page.getByLabel("قديش واضح؟").selectOption("MEDIUM");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+  const reassessed = page.locator(".employee-result");
+  await expect(reassessed.locator(".employee-formula-list li strong")).toHaveText(["56.5 غ", "3.5 غ"]);
+  await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toBeVisible();
+  await expect(reassessed).toContainText("غير معتمدة للتنفيذ الكيميائي");
+});
