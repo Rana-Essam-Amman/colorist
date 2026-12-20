@@ -31,6 +31,7 @@ export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_B
 export interface EmployeeInputValues {
   zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
   strandTestAccepted?: boolean;
+  colourRemovalAssessmentPending?: boolean;
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
@@ -1165,6 +1166,7 @@ function buildEmployeeInputTrace(
       longHairDilution: values.longHairDilution === true,
       zeroZeroRemovalStrength: values.zeroZeroRemovalStrength ?? null,
       strandTestAccepted: values.strandTestAccepted === true,
+      colourRemovalAssessmentPending: values.colourRemovalAssessmentPending === true,
     },
     decisions: [
       { key: "greyDistributionLevel", value: result.greyDistributionLevel ?? null },
@@ -1260,6 +1262,16 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.colourRemovalAssessmentPending === true) {
+    return {
+      status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
+      approvedForFormulaExecution: false,
+      blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+    };
+  }
   if (values.greyPercentage === null && values.serviceType !== "TONER" && values.serviceType !== "CHROMA") {
     return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
   }
@@ -1336,6 +1348,7 @@ export interface EmployeeInputZoneValues {
   zeroZeroUse?: EmployeeZeroZeroUse | undefined;
   zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
   strandTestAccepted?: boolean;
+  colourRemovalAssessmentPending?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -1401,6 +1414,7 @@ function deriveEmployeeZoneCore(
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
     ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
     ...(values.strandTestAccepted !== undefined ? { strandTestAccepted: values.strandTestAccepted } : {}),
+    ...(values.colourRemovalAssessmentPending !== undefined ? { colourRemovalAssessmentPending: values.colourRemovalAssessmentPending } : {}),
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -1442,6 +1456,7 @@ function deriveEmployeeZone(
     longHairDilution: values.longHairDilution === true,
     ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
     strandTestAccepted: values.strandTestAccepted === true,
+    colourRemovalAssessmentPending: values.colourRemovalAssessmentPending === true,
   }, values.weight, result, zoneName);
   return { ...result, trace: { ...trace, zone: zoneName,
     ...(trace.mix ? { mix: { ...trace.mix, vesselKey: `${zoneName}:${trace.serviceType}` } } : {}),
