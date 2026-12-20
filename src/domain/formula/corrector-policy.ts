@@ -27,6 +27,22 @@ const codeByReflection: Record<Exclude<UnwantedReflection, "NONE" | "UNKNOWN">, 
   RED: "ANTI-RED", ORANGE: "BLUE", YELLOW: "VIOLET", GREEN: "RED",
 };
 const gramsPer60: Record<UnwantedReflectionSeverity, number> = { LIGHT: 1.5, MEDIUM: 3.5, STRONG: 4.5 };
+
+export function diagnosedNeutralizationDose(input: DiagnosedNeutralizationInput, code: string): CorrectorDoseResult | null {
+  if (!input.severity || !Number.isFinite(input.weight) || input.weight <= 0) return null;
+  const reduced = input.targetFamily === "NEUTRALIZES" || input.highPorosity || input.dryOrSlightlyDamaged;
+  const reasons = [
+    ...(input.targetFamily === "NEUTRALIZES" ? ["TARGET_REFLECTION_NEUTRALIZES_DIAGNOSED"] : []),
+    ...(input.highPorosity ? ["HIGH_POROSITY"] : []),
+    ...(input.dryOrSlightlyDamaged ? ["DRY_OR_SLIGHTLY_DAMAGED"] : []),
+  ];
+  const baseGramsPer60 = gramsPer60[input.severity];
+  const finalGrams = Number((input.weight * baseGramsPer60 / 60 * (reduced ? 0.5 : 1)).toFixed(6));
+  return { totalGrams: finalGrams, components: [{ purpose: "DIAGNOSED_NEUTRALIZATION", code,
+    baseGramsPer60, targetLevel: null, severity: input.severity,
+    modifier: reduced ? "HALF" : "NONE", modifierReason: reasons.length ? reasons.join("|") : null, finalGrams }] };
+}
+
 export function diagnosedNeutralizationPolicy(input: DiagnosedNeutralizationInput, correctorAvailable: (code: string) => boolean,
   anticipated: { code: string; grams: number } | null, intensifySelected: boolean): CorrectorPolicyDecision {
   const base: CorrectorPolicyDecision = { purpose: null, diagnosedReflection: input.reflection === "NONE" ? null : input.reflection,
@@ -41,27 +57,21 @@ export function diagnosedNeutralizationPolicy(input: DiagnosedNeutralizationInpu
   const code = codeByReflection[input.reflection];
   if (!correctorAvailable(code)) return { ...base, blockedReason: "MISSING_CATALOG_CORRECTOR" };
   if (intensifySelected) return { ...base, blockedReason: "INTENSIFY_CONFLICT" };
-  const reduced = input.targetFamily === "NEUTRALIZES" || input.highPorosity || input.dryOrSlightlyDamaged;
+  const dose = diagnosedNeutralizationDose(input, code);
+  if (!dose) return { ...base, blockedReason: "MISSING_SEVERITY" };
   const reductionReasons = [
     ...(input.targetFamily === "NEUTRALIZES" ? ["TARGET_REFLECTION_NEUTRALIZES_DIAGNOSED"] : []),
     ...(input.highPorosity ? ["HIGH_POROSITY"] : []),
     ...(input.dryOrSlightlyDamaged ? ["DRY_OR_SLIGHTLY_DAMAGED"] : []),
   ];
-  const baseGrams = input.weight * gramsPer60[input.severity] / 60;
-  const grams = Number((baseGrams * (reduced ? 0.5 : 1)).toFixed(6));
+  const doseTrace = dose.components[0];
+  if (!doseTrace) return { ...base, blockedReason: "MISSING_SEVERITY" };
   if (anticipated && anticipated.code !== code) return { ...base, blockedReason: "CONFLICTING_CORRECTORS", stacking: "BLOCKED" };
-  if (anticipated) {
-    const finalGrams = Math.max(grams, anticipated.grams);
-    return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams: finalGrams, doseReduced: reduced, reductionReasons,
-      stacking: "LARGER_DOSE_SELECTED",
-      doseTrace: { purpose: "DIAGNOSED_NEUTRALIZATION", code, baseGramsPer60: gramsPer60[input.severity],
-        targetLevel: null, severity: input.severity, modifier: reduced ? "HALF" : "NONE",
-        modifierReason: reductionReasons[0] ?? null, finalGrams } };
-  }
-  return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams, doseReduced: reduced, reductionReasons,
-    doseTrace: { purpose: "DIAGNOSED_NEUTRALIZATION", code, baseGramsPer60: gramsPer60[input.severity],
-      targetLevel: null, severity: input.severity, modifier: reduced ? "HALF" : "NONE",
-      modifierReason: reductionReasons[0] ?? null, finalGrams: grams } };
+  const finalGrams = anticipated ? Math.max(dose.totalGrams, anticipated.grams) : dose.totalGrams;
+  return { ...base, purpose: "DIAGNOSED_NEUTRALIZATION", code, grams: finalGrams,
+    doseReduced: doseTrace.modifier === "HALF", reductionReasons,
+    stacking: anticipated ? "LARGER_DOSE_SELECTED" : "NONE",
+    doseTrace: { ...doseTrace, finalGrams } };
 }
 
 
