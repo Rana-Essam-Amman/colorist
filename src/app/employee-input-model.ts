@@ -357,8 +357,12 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
-function correctorReinforcementAssessment(message: string): EmployeeInputResult {
+function correctorReinforcementAssessment(
+  message: string,
+  chemicalTrace?: EmployeeInputResult["chemicalTrace"],
+): EmployeeInputResult {
   return {
+    ...(chemicalTrace ? { chemicalTrace } : {}),
     status: "NEEDS_CORRECTOR_ASSESSMENT",
     formula: null,
     mixingRatio: null,
@@ -445,7 +449,12 @@ function applySelectedCorrectorReinforcement(
   }
   const finalCorrectorTotal = Number(finalCorrectors.reduce((sum, component) => sum + component.grams, 0).toFixed(6));
   if (finalCorrectorTotal > totalWeight * 0.1) {
-    return correctorReinforcementAssessment("مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.");
+    const attemptedComponents = finalCorrectors.map((component) => `${component.code} ${component.grams}g`).join(" + ");
+    const ceilingGrams = Number((totalWeight * 0.1).toFixed(6));
+    return correctorReinforcementAssessment(
+      "مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.",
+      [{ rule: "CORRECTOR_TOTAL_CEILING", detail: `${attemptedComponents} = ${finalCorrectorTotal}g; ceiling ${ceilingGrams}g` }],
+    );
   }
   const targetGrams = Number((totalWeight - finalCorrectorTotal).toFixed(6));
   const originalFormula = result.formula.filter((part) =>
