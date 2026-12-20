@@ -4,7 +4,8 @@ import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
-import type { HairPorosity } from "../domain/formula/chemical-brain.js";\nimport type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
+import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 
@@ -128,7 +129,9 @@ export default function EmployeeInputView() {
   const [targetLevel, setTargetLevel] = useState("");
   const [targetReflection, setTargetReflection] = useState("");
   const [greyPercentage, setGreyPercentage] = useState<number | null>(null);
-  const [greyCoverageStrategy, setGreyCoverageStrategy] = useState<"FULL_COVERAGE" | "GREY_BLENDING" | undefined>(undefined);\n  const [unwantedReflection, setUnwantedReflection] = useState<UnwantedReflection | undefined>(undefined);\n  const [unwantedReflectionSeverity, setUnwantedReflectionSeverity] = useState<UnwantedReflectionSeverity | undefined>(undefined);
+  const [greyCoverageStrategy, setGreyCoverageStrategy] = useState<"FULL_COVERAGE" | "GREY_BLENDING" | undefined>(undefined);
+  const [unwantedReflection, setUnwantedReflection] = useState<UnwantedReflection | undefined>(undefined);
+  const [unwantedReflectionSeverity, setUnwantedReflectionSeverity] = useState<UnwantedReflectionSeverity | undefined>(undefined);
   const [porosity, setPorosity] = useState<HairPorosity>("UNKNOWN");
   const [weight, setWeight] = useState("");
   const [stubbornGrey, setStubbornGrey] = useState(false);
