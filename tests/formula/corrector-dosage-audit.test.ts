@@ -17,12 +17,15 @@ const sources = collectSourceFiles(sourceRoot).map((path) => {
   const content = readFileSync(path, "utf8");
   return { path: relative(process.cwd(), path), content, lines: content.split(/\r?\n/) };
 });
+const approvalOccurrences = sources.reduce((count, source) =>
+  count + (source.content.match(/approvedForFormulaExecution/g)?.length ?? 0), 0);
 
 describe("repository-wide corrector dosage safety audit", () => {
   it("scans every TypeScript and TSX production source file recursively", () => {
     expect(sources.length).toBeGreaterThan(0);
     expect(sources.every(({ path }) => /\.tsx?$/.test(path))).toBe(true);
     expect(sources.some(({ path }) => path.startsWith("tests/"))).toBe(false);
+    console.info("[corrector-dosage-audit] src files=" + sources.length + "; approvedForFormulaExecution occurrences=" + approvalOccurrences);
   });
 
   it("keeps approvedForFormulaExecution literal-false-only in every production source", () => {
@@ -30,20 +33,22 @@ describe("repository-wide corrector dosage safety audit", () => {
     const hasVerifiedFalseConstant = sources.some(({ content }) =>
       /export\s+const\s+APPROVED_FOR_FORMULA_EXECUTION\s*=\s*false\s+as\s+const/.test(content));
     for (const source of sources) {
-      source.lines.forEach((line, index) => {
-        if (!line.includes("approvedForFormulaExecution")) return;
-        const location = source.path + ":" + (index + 1);
-        if (/approvedForFormulaExecution\s*[:=]\s*true\b/.test(line)) violations.push(location + ": literal true assignment");
-        if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(line)) violations.push(location + ": boolean type permits true");
-        if (/approvedForFormulaExecution\s*=\s*(?!false\b)/.test(line)) violations.push(location + ": non-false assignment");
-        const alias = /approvedForFormulaExecution\s*:\s*([A-Z][A-Z0-9_]*)\b/.exec(line);
-        if (alias?.[1] && (alias[1] !== "APPROVED_FOR_FORMULA_EXECUTION" || !hasVerifiedFalseConstant)) {
-          violations.push(location + ": property value is not literal false or the verified false-as-const constant");
+      if (/approvedForFormulaExecution\s*[:=]\s*true\b/.test(source.content)) {
+        violations.push(source.path + ": literal true assignment");
+      }
+      if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(source.content)) {
+        violations.push(source.path + ": boolean type permits true");
+      }
+      for (const assignment of source.content.matchAll(/approvedForFormulaExecution\s*=\s*([^\s;,}]+)/g)) {
+        if (assignment[1] !== "false") violations.push(source.path + ": non-false assignment " + assignment[1]);
+      }
+      for (const property of source.content.matchAll(/approvedForFormulaExecution\s*:\s*([A-Za-z_$][\w$]*)/g)) {
+        const value = property[1];
+        if (value !== "false" &&
+            (value !== "APPROVED_FOR_FORMULA_EXECUTION" || !hasVerifiedFalseConstant)) {
+          violations.push(source.path + ": property value is not false or the verified false-as-const constant: " + value);
         }
-        if (/approvedForFormulaExecution\s*:\s*(?!false\b|[A-Z][A-Z0-9_]*\b)/.test(line)) {
-          violations.push(location + ": property value is not constrained to false");
-        }
-      });
+      }
     }
     expect(violations).toEqual([]);
   });
