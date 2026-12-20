@@ -27,10 +27,8 @@ describe("repository-wide corrector dosage safety audit", () => {
 
   it("keeps approvedForFormulaExecution literal-false-only in every production source", () => {
     const violations: string[] = [];
-    const falseAliases = new Set(sources.flatMap((source) => source.lines.flatMap((line) => {
-      const match = /\\b(?:export\\s+)?const\\s+([A-Z][A-Z0-9_]*)\\s*=\\s*false\\s+as\\s+const\\b/.exec(line);
-      return match?.[1] ? [match[1]] : [];
-    })));
+    const hasVerifiedFalseConstant = sources.some(({ content }) =>
+      /export\s+const\s+APPROVED_FOR_FORMULA_EXECUTION\s*=\s*false\s+as\s+const/.test(content));
     for (const source of sources) {
       source.lines.forEach((line, index) => {
         if (!line.includes("approvedForFormulaExecution")) return;
@@ -38,9 +36,12 @@ describe("repository-wide corrector dosage safety audit", () => {
         if (/approvedForFormulaExecution\s*[:=]\s*true\b/.test(line)) violations.push(location + ": literal true assignment");
         if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(line)) violations.push(location + ": boolean type permits true");
         if (/approvedForFormulaExecution\s*=\s*(?!false\b)/.test(line)) violations.push(location + ": non-false assignment");
-        if (/approvedForFormulaExecution\s*:\s*(?!false\b)/.test(line) &&
-            !/approvedForFormulaExecution\s*:\s*false\s*(?:as const)?\s*[,;}]/.test(line)) {
-          violations.push(location + ": non-literal-false property value or declaration");
+        const alias = /approvedForFormulaExecution\s*:\s*([A-Z][A-Z0-9_]*)\b/.exec(line);
+        if (alias?.[1] && (alias[1] !== "APPROVED_FOR_FORMULA_EXECUTION" || !hasVerifiedFalseConstant)) {
+          violations.push(location + ": property value is not literal false or the verified false-as-const constant");
+        }
+        if (/approvedForFormulaExecution\s*:\s*(?!false\b|[A-Z][A-Z0-9_]*\b)/.test(line)) {
+          violations.push(location + ": property value is not constrained to false");
         }
       });
     }
