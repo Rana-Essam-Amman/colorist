@@ -996,6 +996,7 @@ function applyEmployeeZeroZero(
   result: EmployeeInputResult,
   values: EmployeeInputValues,
   totalWeight: number | null,
+  allowDiagnosedCorrector = false,
 ): EmployeeInputResult {
   const use = values.zeroZeroUse ?? "NONE";
   if (use === "NONE" || (values.serviceType ?? "DYE") !== "DYE") return result;
@@ -1048,8 +1049,8 @@ function applyEmployeeZeroZero(
     targetLevel - currentLevel >= 2 && automaticPlan !== null &&
     automaticPlan.codes.every(catalogHasCorrector);
   const blocksAutomaticCorrectorCoexistence = use !== "LIGHTENING_ENHANCEMENT";
-  if (blocksAutomaticCorrectorCoexistence && (containsCorrector || automaticCorrectorRequired)) {
-    return blocked("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  if (blocksAutomaticCorrectorCoexistence && ((containsCorrector && !allowDiagnosedCorrector) || automaticCorrectorRequired)) {
+    return blocked("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   }
   if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
       result.processingTimeMin === null || result.processingTimeMax === null ||
