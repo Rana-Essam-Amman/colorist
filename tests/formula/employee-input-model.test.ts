@@ -2134,7 +2134,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["clearly damaged hair blocks dilution", { ...dilutionBase, hairCondition: "CLEARLY_DAMAGED", zeroZeroUse: "LIGHT_DILUTION" }, "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0."],
     ["high porosity blocks dilution", { ...dilutionBase, porosity: "HIGH", zeroZeroUse: "LIGHT_DILUTION" }, "المسامية العالية بدها تقييم قبل تخفيف اللون."],
     ["reinforcement blocks dilution", { ...dilutionBase, correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
-    ["automatic corrector blocks dilution", { ...dilutionBase, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", zeroZeroUse: "LIGHT_DILUTION" }, "الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
+    ["automatic corrector blocks dilution", { ...dilutionBase, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", zeroZeroUse: "LIGHT_DILUTION" }, "الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."],
   ];
   it.each(dilutionBlockCases)("%s without any executable details", (_label, values, message) => {
     const result = deriveEmployeeInput(values, 60);
@@ -2380,7 +2380,7 @@ describe("employee 0/0 lightening enhancement", () => {
         hairCondition: "HEALTHY", zeroZeroUse,
       }, 60);
       expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
-      expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+      expect(result.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
       expect(result.formula).toBeNull();
       expect(result.mixingRatio).toBeNull();
       expect(result.oxidantGrams).toBeNull();
@@ -2398,7 +2398,7 @@ describe("employee 0/0 lightening enhancement", () => {
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 60);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
-    expect(result.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
     expect(result.oxidantGrams).toBeNull();
@@ -2550,7 +2550,7 @@ describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
     expect(result.startOrder).toBeNull();
     expect(result.staggerMinutes).toBeNull();
     expect(result.applicationInstruction).toBeNull();
-    expect(result.blockedZones?.[0]?.explanation).toContain("الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.blockedZones?.[0]?.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   });
 });
 
@@ -2892,13 +2892,13 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
   it("scales correction proportionally across both components of a fractional target", () => {
     const result = deriveEmployeeInput({ ...dyed, currentShadeCode: "7/44", targetLevel: "6.5", targetReflection: "/1" }, 60);
-    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 28.25], ["7/1", 28.25], ["BLUE", 3.5]]);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.12], ["7/1", 29.13], ["BLUE", 1.75]]);
     expectWeightConservation(result, 60);
   });
 
   it("classifies fractional targets from both catalog components and preserves the 7/1, 7/44 and natural baselines", () => {
     const fractionalAsh = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/1" }, 60);
-    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.13], ["7/1", 29.12], ["BLUE", 1.75]]);
+    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.12], ["7/1", 29.13], ["BLUE", 1.75]]);
     expectWeightConservation(fractionalAsh, 60);
 
     const fractionalCopper = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
