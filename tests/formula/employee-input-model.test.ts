@@ -2896,6 +2896,53 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expectWeightConservation(result, 60);
   });
 
+  it("classifies fractional targets from both catalog components and preserves the 7/1, 7/44 and natural baselines", () => {
+    const fractionalAsh = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/1" }, 60);
+    expect(fractionalAsh.formula?.map(part => [part.code, part.grams])).toEqual([["6/1", 29.13], ["7/1", 29.12], ["BLUE", 1.75]]);
+    expectWeightConservation(fractionalAsh, 60);
+
+    const fractionalCopper = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "/44" }, 60);
+    expect(fractionalCopper.formula).toBeNull();
+    expect(fractionalCopper.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect([fractionalCopper.mixingRatio, fractionalCopper.oxidantGrams, fractionalCopper.oxidantVolume,
+      fractionalCopper.processingTimeMin, fractionalCopper.processingTimeMax, fractionalCopper.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
+
+    const fractionalNatural = deriveEmployeeInput({ ...dyed, targetLevel: "6.5", targetReflection: "NATURAL" }, 60);
+    expect(fractionalNatural.formula?.map(part => [part.code, part.grams])).toEqual([["6", 28.25], ["7", 28.25], ["BLUE", 3.5]]);
+    expectWeightConservation(fractionalNatural, 60);
+
+    const integerAsh = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/1" }, 60);
+    const integerCopper = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "/44" }, 60);
+    const integerNatural = deriveEmployeeInput({ ...dyed, targetLevel: "7", targetReflection: "NATURAL" }, 60);
+    expect(integerAsh.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 58.25], ["BLUE", 1.75]]);
+    expect(integerCopper.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+    expect(integerCopper.formula).toBeNull();
+    expect(integerNatural.formula?.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+  });
+
+  it("classifies fractional catalog families for RED, YELLOW and GREEN using verified component codes", () => {
+    const cases: Array<{ unwanted: "RED" | "YELLOW" | "GREEN"; level: string; target: string; expected: "NEUTRALIZES" | "REINFORCES" }> = [
+      { unwanted: "RED", level: "6.5", target: "/9", expected: "NEUTRALIZES" },
+      { unwanted: "RED", level: "5.5", target: "/5", expected: "REINFORCES" },
+      { unwanted: "YELLOW", level: "8.5", target: "/27", expected: "NEUTRALIZES" },
+      { unwanted: "YELLOW", level: "6.5", target: "/3", expected: "REINFORCES" },
+      { unwanted: "GREEN", level: "5.5", target: "/5", expected: "NEUTRALIZES" },
+      { unwanted: "GREEN", level: "6.5", target: "/9", expected: "REINFORCES" },
+    ];
+    for (const item of cases) {
+      const result = deriveEmployeeInput({ ...dyed, targetLevel: item.level, targetReflection: item.target,
+        unwantedReflection: item.unwanted, unwantedReflectionSeverity: "MEDIUM" }, 60);
+      if (item.expected === "REINFORCES") {
+        expect(result.formula).toBeNull();
+        expect(result.explanation).toEqual(["الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة."]);
+      } else {
+        expect(result.formula).not.toBeNull();
+        expect(result.formula?.some(part => part.code === "VIOLET" || part.code === "ANTI-RED" || part.code === "RED")).toBe(true);
+      }
+    }
+  });
+
   const halfDoseCases: Array<[Partial<Pick<EmployeeInputValues, "porosity" | "hairCondition">>, number]> = [
     [{ porosity: "HIGH" }, 1.75],
     [{ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 1.75],
@@ -2933,12 +2980,37 @@ describe("diagnosed unwanted reflection neutralization", () => {
     ]);
   });
 
-  it("keeps 0/0 dilution blocked when the diagnosed formula already contains a corrector", () => {
+  it("allows light 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 45.2], ["BLUE", 2.8], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
+    const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect([result.oxidantVolume, result.oxidantGrams, result.processingTimeMin, result.processingTimeMax,
+      result.processingCheckpointMinutes]).toEqual([baseline.oxidantVolume, baseline.oxidantGrams, baseline.processingTimeMin,
+      baseline.processingTimeMax, baseline.processingCheckpointMinutes]);
+  });
+
+  it("allows strong 0/0 dilution after diagnosed neutralization and scales the corrector with the colour share", () => {
+    const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "STRONG_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 28.25], ["BLUE", 1.75], ["0/0", 30]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("applies target-family dose reduction before scaling a diagnosed formula with light 0/0 dilution", () => {
+    const result = deriveEmployeeInput({ ...dyed, targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" }, 60);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7/1", 46.6], ["BLUE", 1.4], ["0/0", 12]]);
+    expectWeightConservation(result, 60);
+  });
+
+  it("keeps 0/0 dilution blocked when an anticipated undertone corrector is already required", () => {
+    const result = deriveEmployeeInput({
+      ...dyed, hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
+      targetReflection: "NATURAL", zeroZeroUse: "LIGHT_DILUTION",
+    }, 60);
     expect(result.formula).toBeNull();
     expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume, result.processingTimeMin,
       result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
-    expect(result.explanation).toEqual(["الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."]);
+    expect(result.explanation).toEqual(["الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."]);
   });
 
   it("does not let missing diagnosis or UNKNOWN hide existing repigmentation, grey-strategy, condition or level-12 barriers", () => {
