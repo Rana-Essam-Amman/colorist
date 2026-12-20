@@ -26,7 +26,7 @@ export type EmployeeZeroZeroRemovalStrength = "LIGHT" | "STRONG";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
-export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
 
 export interface EmployeeInputValues {
   zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
