@@ -1,3 +1,4 @@
+import { diagnosedNeutralizationPolicy, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
