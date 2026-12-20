@@ -31,6 +31,48 @@ export interface EmployeeRepigmentationStep {
   processingCheckpointMinutes: 20;
 }
 
+export interface EmployeeInputTrace {
+  schemaVersion: 1;
+  zone: "الجذور" | "الأطوال" | "مفردة";
+  serviceType: string;
+  inputs: {
+    hairHistory: string;
+    currentShadeCode: string;
+    naturalLevel: number | null;
+    greyPercentage: number | null;
+    greyCoverageStrategy: string | null;
+    targetLevel: string;
+    targetReflection: string;
+    hairCondition: string;
+    porosity: string;
+    colourWeight: number | null;
+    stubbornGrey: boolean;
+    correctorReinforcement: string;
+    zeroZeroUse: string;
+    longHairDilution: boolean;
+  };
+  decisions: Array<{ key: string; value: string | number | boolean | null }>;
+  outcome: { status: EmployeeInputStatus; reasonCode: string | null };
+  mix: {
+    components: Array<{ code: string; grams: number }>;
+    totalColourGrams: number | null;
+    oxidantVolume: number | null;
+    oxidantGrams: number | null;
+    mixingRatio: string | null;
+    processingTimeMin: number | null;
+    processingTimeMax: number | null;
+    checkpointMinutes: number | null;
+  } | null;
+  chemicalRules: Array<{ rule: string; detail: string }>;
+  ignoredInputs: string[];
+  timer: { durationMinutes: number; checkpointMinutes: number; startEvent: "DYE_APPLIED" } | null;
+}
+
+export interface EmployeeInputZoneTrace {
+  zone: "الجذور" | "الأطوال";
+  trace: EmployeeInputTrace;
+}
+
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
   repigmentationStep?: EmployeeRepigmentationStep;
@@ -49,6 +91,8 @@ export interface EmployeeInputResult {
   blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME";
   conditionWarning?: string;
   salonNote?: string;
+  trace?: EmployeeInputTrace;
+  chemicalTrace?: Array<{ rule: string; detail: string }>;
 }
 
 function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeInputResult {
@@ -149,6 +193,7 @@ export interface EmployeeInputZoneBlock {
   zone: "الجذور" | "الأطوال";
   status: EmployeeInputStatus;
   explanation: string[];
+  trace?: EmployeeInputTrace;
 }
 
 export type EmployeeInputExecutableResult = Omit<
@@ -170,6 +215,7 @@ export type EmployeeInputZonesResult =
       roots: EmployeeInputExecutableResult;
       lengths: EmployeeInputExecutableResult;
       blockedZones: [];
+      zoneTraces: EmployeeInputZoneTrace[];
       totalDyeGrams: number;
       totalOxidantGrams: number | null;
       productTotals: Array<{ code: string; grams: number }>;
@@ -183,6 +229,7 @@ export type EmployeeInputZonesResult =
       roots: null;
       lengths: null;
       blockedZones: EmployeeInputZoneBlock[];
+      zoneTraces: EmployeeInputZoneTrace[];
       totalDyeGrams: null;
       totalOxidantGrams: null;
       productTotals: null;

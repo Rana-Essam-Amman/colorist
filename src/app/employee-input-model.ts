@@ -1115,7 +1115,7 @@ function applyEmployeeZeroZero(
 }
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
-export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
@@ -1164,6 +1164,11 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
 }
 
 
+export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const result = deriveEmployeeInputCore(values, totalWeight);
+  return createEmployeeInputTrace(values, totalWeight, result);
+}
+
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
@@ -1189,7 +1194,7 @@ function blockedZoneResult(explanation: string): EmployeeInputResult {
   };
 }
 
-function deriveEmployeeZone(
+function deriveEmployeeZoneCore(
   zoneName: "الجذور" | "الأطوال",
   values: EmployeeInputZoneValues,
   targetLevel: string,
@@ -1260,6 +1265,33 @@ function deriveEmployeeZone(
   return addHairConditionWarning(result, hairCondition);
 }
 
+function deriveEmployeeZone(
+  zoneName: "الجذور" | "الأطوال",
+  values: EmployeeInputZoneValues,
+  targetLevel: string,
+  targetReflection: string,
+): EmployeeInputResult {
+  const result = deriveEmployeeZoneCore(zoneName, values, targetLevel, targetReflection);
+  const trace = result.trace ?? createEmployeeInputTrace({
+    serviceType: values.serviceType ?? "DYE",
+    hairHistory: values.hairHistory,
+    currentShadeCode: values.currentShadeCode,
+    targetLevel,
+    targetReflection,
+    greyPercentage: values.greyPercentage ?? 0,
+    porosity: values.porosity,
+    stubbornGrey: values.stubbornGrey,
+    greyCoverageStrategy: values.greyCoverageStrategy,
+    unwantedReflection: values.unwantedReflection,
+    unwantedReflectionSeverity: values.unwantedReflectionSeverity,
+    hairCondition: values.hairCondition,
+    correctorReinforcement: values.correctorReinforcement,
+    zeroZeroUse: values.zeroZeroUse,
+    longHairDilution: values.longHairDilution,
+  }, values.weight, result, zoneName).trace;
+  return { ...result, trace: { ...trace, zone: zoneName } };
+}
+
 function isExecutableEmployeeInputResult(
   result: EmployeeInputResult,
 ): result is EmployeeInputExecutableResult {
@@ -1304,7 +1336,8 @@ export function deriveEmployeeInputZones(
     const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
     return {
       roots: null, lengths: null,
-      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation] }],
+      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: rootsResult.trace }],
+      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }],
       executionReady: false, totalDyeGrams: null, totalOxidantGrams: null,
       productTotals: null, oxidantTotals: null, startOrder: null, staggerMinutes: null, applicationInstruction: null,
     };
@@ -1318,10 +1351,11 @@ export function deriveEmployeeInputZones(
     ];
     const blockedZones = blockedZoneInputs.filter(({ ready }) => !ready)
       .map(({ zone, result }) => ({
-        zone, status: result.status, explanation: result.explanation,
+        zone, status: result.status, explanation: result.explanation, trace: result.trace,
       }));
     return {
-      roots: null, lengths: null, blockedZones, executionReady: false,
+      roots: null, lengths: null, blockedZones,
+      zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }], executionReady: false,
       totalDyeGrams: null, totalOxidantGrams: null, productTotals: null, oxidantTotals: null, startOrder: null,
       staggerMinutes: null, applicationInstruction: null,
     };
@@ -1371,7 +1405,8 @@ export function deriveEmployeeInputZones(
     : rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
       lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0);
   return {
-    roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
+    roots: rootsResult, lengths: lengthsResult, blockedZones: [],
+    zoneTraces: [{ zone: "الجذور", trace: rootsResult.trace! }, { zone: "الأطوال", trace: lengthsResult.trace! }], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
     totalOxidantGrams,
     productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,
