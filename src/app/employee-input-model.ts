@@ -1079,17 +1079,15 @@ function applyEmployeeZeroZero(
   const originalTargetGrams = Number((totalWeight - zeroZeroGrams).toFixed(1));
   const originalTotal = result.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
   if (originalTotal <= 0 || originalTargetGrams <= 0) return blocked("ما قدرنا نوزّع وزن اللون بشكل صحيح؛ يلزم تقييم.");
-  const needsHundredths = allowDiagnosedCorrector &&
-    (use === "STRONG_DILUTION" || result.formula.some((part) =>
-      part.grams !== null && !Number.isInteger(part.grams * 10)));
-  const gramPrecision = needsHundredths ? 100 : 10;
-  const decimalPlaces = needsHundredths ? 2 : 1;
-  const scaled = result.formula.map((part) => Math.round(((part.grams ?? 0) * originalTargetGrams / originalTotal) * gramPrecision) / gramPrecision);
+  const scaled = result.formula.map((part) => {
+    const proportionalGrams = (part.grams ?? 0) * originalTargetGrams / originalTotal;
+    return allowDiagnosedCorrector ? proportionalGrams : Number(proportionalGrams.toFixed(1));
+  });
   const scaledTotal = scaled.reduce((sum, grams) => sum + grams, 0);
-  const roundingDifference = Number((originalTargetGrams - scaledTotal).toFixed(decimalPlaces));
+  const roundingDifference = originalTargetGrams - scaledTotal;
   const largestIndex = scaled.reduce((largest, grams, index, all) => grams > (all[largest] ?? 0) ? index : largest, 0);
   const formula = result.formula.map((part, index) => {
-    const grams = Number(((scaled[index] ?? 0) + (index === largestIndex ? roundingDifference : 0)).toFixed(decimalPlaces));
+    const grams = (scaled[index] ?? 0) + (index === largestIndex ? roundingDifference : 0);
     return { ...part, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 }, grams };
   });
   formula.push({
