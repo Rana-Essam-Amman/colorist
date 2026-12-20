@@ -13,6 +13,7 @@ const base = {
   currentHairColor: "5",
   greyPercentage: 0,
   porosity: "NORMAL" as const,
+  greyCoverageStrategy: "GREY_BLENDING" as const,
 };
 
 describe("Chemical Brain: catalog-bounded fractional derivation", () => {
@@ -228,6 +229,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       targetColor: "6.5/85",
       greyPercentage,
       porosity: "NORMAL",
+      greyCoverageStrategy: "GREY_BLENDING",
     });
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((item) => [
@@ -278,6 +280,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       targetColor: "6.5/55",
       greyPercentage: 41,
       porosity: "HIGH",
+      greyCoverageStrategy: "GREY_BLENDING",
     });
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
