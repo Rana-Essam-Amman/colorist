@@ -54,6 +54,12 @@ describe("diagnosed neutralization policy", () => {
 
 
 describe("unified corrector dosage policy", () => {
+  const available = () => true;
+  const input = (overrides: Partial<Parameters<typeof diagnosedNeutralizationPolicy>[0]> = {}): Parameters<typeof diagnosedNeutralizationPolicy>[0] => ({
+    reflection: "ORANGE", severity: "MEDIUM", weight: 60,
+    targetReflection: "NATURAL", targetFamily: "OTHER",
+    highPorosity: false, dryOrSlightlyDamaged: false, ...overrides,
+  });
   it.each([[3,6],[4,5],[5,4],[6,3],[7,2],[8,1.5],[9,1],[10,0.5]])(
     "returns strong INTENSIFY dose for target level %s", (level, grams) => {
       const result = intensifyCorrectorDose({ targetLevel: level, strength: "STRONG", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
@@ -79,7 +85,7 @@ describe("unified corrector dosage policy", () => {
     const dry = intensifyCorrectorDose({ ...input, highPorosity: false, dryOrSlightlyDamaged: true });
     const both = intensifyCorrectorDose({ ...input, highPorosity: true, dryOrSlightlyDamaged: true });
     expect([high?.totalGrams, dry?.totalGrams, both?.totalGrams]).toEqual([1,1,1]);
-    expect(both?.components[0]?.modifierReason).toBe("HIGH_POROSITY");
+    expect(both?.components[0]?.modifierReason).toBe("HIGH_POROSITY|DRY_OR_SLIGHTLY_DAMAGED");
   });
   it("does not apply target-neutralization reductions to INTENSIFY", () => {
     const result = intensifyCorrectorDose({ targetLevel: 7, strength: "STRONG", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false });
@@ -112,7 +118,7 @@ describe("unified corrector dosage policy", () => {
       expect(result.doseTrace?.baseGramsPer60).toBe(grams);
     },
   );
-  it("keeps levels above 10 and level 12 blocked by the existing INTENSIFY eligibility boundary", () => {
+  it("preserves the Base eligibility boundary: level 11 and level 12 are blocked", () => {
     for (const targetLevel of [11, 12]) {
       expect(intensifyCorrectorDose({
         targetLevel, strength: "LIGHT", weight: 60, highPorosity: false, dryOrSlightlyDamaged: false,
