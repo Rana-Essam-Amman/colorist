@@ -52,11 +52,12 @@ function applyEmployeeOxidantSelection(
   targetLevel: number,
   greyPercentage: number,
   stubbornGrey: boolean,
+  greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING" | undefined,
   hairCondition: EmployeeHairCondition,
 ): EmployeeInputResult {
   const greyDistributionLevel: 0 | 1 | 2 = greyPercentage <= 0 ? 0
-    : greyPercentage <= 40 ? stubbornGrey ? 1 : 0
-      : greyPercentage <= 70 ? stubbornGrey ? 2 : 1 : 2;
+    : greyPercentage <= 40 ? greyCoverageStrategy === "FULL_COVERAGE" || stubbornGrey ? 1 : 0
+      : greyPercentage <= 70 ? greyCoverageStrategy === "FULL_COVERAGE" ? 2 : 1 : 2;
   if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) {
     return { ...result, stubbornGrey, greyDistributionLevel };
   }
@@ -834,7 +835,7 @@ function deriveEmployeeInputBase(
       stubbornGrey: values.stubbornGrey === true,
     });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
   }
@@ -867,7 +868,7 @@ function deriveEmployeeInputBase(
     stubbornGrey: values.stubbornGrey === true,
   });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
 }
