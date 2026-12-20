@@ -254,6 +254,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       targetColor: "12/1",
       greyPercentage: 41,
       porosity: "NORMAL",
+      greyCoverageStrategy: "GREY_BLENDING",
     });
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
@@ -267,6 +268,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       targetColor: "4.5/85",
       greyPercentage: 71,
       porosity: "NORMAL",
+      greyCoverageStrategy: "GREY_BLENDING",
     });
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
