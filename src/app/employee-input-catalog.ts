@@ -197,8 +197,3 @@ export function employeeRepigmentationCodeForLevel(level: number, preferCopper: 
   }
   return null;
 }
-
-/** Returns the catalog family for an exact shade code; unknown codes stay unknown. */
-export function catalogShadeFamily(code: string): string | null {
-  return shades.find((entry) => entry.code === code)?.family ?? null;
-}
