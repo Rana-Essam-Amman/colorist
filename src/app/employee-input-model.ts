@@ -1067,9 +1067,17 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const base = deriveEmployeeInputBase(values, totalWeight);
   // Preserve every pre-existing domain barrier and its salon-facing reason.
-  // Include existing 0/0 eligibility guards before introducing the diagnosis gate.
-  if (!base.formula) return base;
+  // Evaluate 0/0 eligibility first, even when the base dye path is already blocked,
+  // because its own guard may be the controlling reason for the selected 0/0 use.
   const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight);
+  if (!base.formula) {
+    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+    if (selectedReflection && hasSelectedCorrectorReinforcement(values) && base.status === "NEEDS_CORRECTOR_ASSESSMENT") {
+      return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
+    }
+    return existingZeroZeroResult;
+  }
   if (!existingZeroZeroResult.formula) return existingZeroZeroResult;
   const dyeService = (values.serviceType ?? "DYE") === "DYE";
   if (dyeService && values.targetLevel !== "12") {
