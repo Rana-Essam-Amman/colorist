@@ -489,12 +489,7 @@ function targetReflectionFamily(targetLevel: string, reflection: string, unwante
   const componentFamilies = componentLevels.map((level) => {
     if (reflection === "NATURAL") return catalogShadeFamily(String(level));
     const exactCode = `${level}${reflection}`;
-    const exactFamily = catalogShadeFamily(exactCode);
-    if (exactFamily) return exactFamily;
-    const reflectionDigits = reflection.startsWith("/") ? reflection.slice(1) : "";
-    return reflectionDigits.length > 1
-      ? catalogShadeFamily(`${level}/${reflectionDigits[0]}`)
-      : null;
+    return catalogShadeFamily(exactCode);
   });
   const family = componentFamilies[0];
   if (!family || componentFamilies.some((componentFamily) => componentFamily !== family)) return "UNVERIFIED";
