@@ -959,7 +959,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   it("raises low stubborn grey to quarter natural using the catalog's actual natural codes", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
     expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
-      ["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5],
+      ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
     ]);
     expect(r.greyDistributionLevel).toBe(1);
     expect([r.oxidantVolume, r.oxidantGrams, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
