@@ -1176,6 +1176,20 @@ function buildEmployeeInputTrace(
     mix: hasMix ? {
       components,
       totalColourGrams: components.reduce((sum, part) => sum + part.grams, 0),
+      vesselKey: `${zone}:${serviceType}`,
+      oxygenGroupKey: result.oxidantVolume === null ? null : `VOL_${result.oxidantVolume}`,
+      repigmentation: result.repigmentationStep &&
+        result.repigmentationStep.formula.every((part) => typeof part.grams === "number")
+        ? {
+          components: result.repigmentationStep.formula.map((part) => ({ code: part.code, grams: part.grams ?? 0 })),
+          totalColourGrams: result.repigmentationStep.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0),
+          oxidantVolume: result.repigmentationStep.oxidantVolume,
+          oxidantGrams: result.repigmentationStep.oxidantGrams,
+          mixingRatio: result.repigmentationStep.mixingRatio,
+          processingTimeMin: result.repigmentationStep.processingTimeMin,
+          processingTimeMax: result.repigmentationStep.processingTimeMax,
+          checkpointMinutes: result.repigmentationStep.processingCheckpointMinutes,
+        } : null,
       oxidantVolume: result.oxidantVolume,
       oxidantGrams: result.oxidantGrams,
       mixingRatio: result.mixingRatio,
