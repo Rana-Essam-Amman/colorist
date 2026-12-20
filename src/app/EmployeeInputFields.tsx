@@ -369,6 +369,21 @@ export default function EmployeeInputFields({
           </select>
         </label>
       </div></fieldset>}
+      {serviceType === "DYE" && targetLevel !== "12" && <fieldset className="employee-input-field"><legend>الانعكاس المزعج الموجود</legend>
+        <select aria-label="الانعكاس المزعج الموجود" value={unwantedReflection ?? ""} onChange={(event) => {
+          const value = event.target.value;
+          const reflection = value === "NONE" || value === "RED" || value === "ORANGE" || value === "YELLOW" || value === "GREEN" || value === "UNKNOWN" ? value : undefined;
+          onUnwantedReflection(reflection);
+          if (reflection === "NONE" || reflection === "UNKNOWN") onUnwantedReflectionSeverity(undefined);
+        }}>
+          <option value="">اختاري التشخيص</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
+        </select>
+        {(unwantedReflection === "RED" || unwantedReflection === "ORANGE" || unwantedReflection === "YELLOW" || unwantedReflection === "GREEN") && <label>قديش واضح؟
+          <select aria-label="قديش واضح؟" value={unwantedReflectionSeverity ?? ""} onChange={(event) => onUnwantedReflectionSeverity(event.target.value === "LIGHT" || event.target.value === "MEDIUM" || event.target.value === "STRONG" ? event.target.value : undefined)}>
+            <option value="">اختاري الشدة</option><option value="LIGHT">خفيف</option><option value="MEDIUM">واضح</option><option value="STRONG">قوي</option>
+          </select>
+        </label>}
+      </fieldset>}
       {correctorReinforcementField()}
       {serviceType === "DYE" && targetLevel !== "12" && <label className="employee-input-field">استعمال 0/0
         <select aria-label="استعمال 0/0" value={zeroZeroUse}
