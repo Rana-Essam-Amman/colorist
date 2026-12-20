@@ -1308,7 +1308,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
 
-export type EmployeeInputTraceValues = EmployeeInputValues | (EmployeeInputZoneValues & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
+export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
 
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
