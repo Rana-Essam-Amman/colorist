@@ -1794,7 +1794,7 @@ describe("catalog-bounded automatic correctors", () => {
     const olive = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9", correctorReinforcement: "LIGHT" }, 60);
     expect(copper.formula?.map((part) => [part.code, part.grams])).toEqual([["7/44", 59], ["ORANGE", 1]]);
     expect(red.formula?.map((part) => [part.code, part.grams])).toEqual([["6/5", 57], ["RED", 3]]);
-    expect(ash.formula?.map((part) => [part.code, part.grams])).toEqual([["7/1", 59], ["BLUE", 1]]);
+    expect(ash.formula?.map((part) => [part.code, part.grams])).toEqual([["7/1", 58.2], ["BLUE", 1.8]]);
     expect(pearl.formula?.map((part) => [part.code, part.grams])).toEqual([["9/17", 59.5], ["VIOLET", 0.5]]);
     expect(olive.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
     for (const result of [copper, red, ash, pearl, olive]) {
@@ -1820,7 +1820,7 @@ describe("catalog-bounded automatic correctors", () => {
     }
   });
 
-  it("preserves Base eligibility at employee level 4–10 and preserves manual INTENSIFY precedence over ANTICIPATED_UNDERTONE", () => {
+  it("preserves Base eligibility at employee level 4–10 and keeps ANTICIPATED_UNDERTONE safety dose over a smaller manual INTENSIFY dose", () => {
     const levelThree = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "3", targetLevel: "3", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
     const levelEleven = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "10", targetLevel: "11", targetReflection: "/1", correctorReinforcement: "LIGHT" }, 60);
     expect(levelThree.status).not.toBe("DIRECT_MATCH");
@@ -1833,7 +1833,7 @@ describe("catalog-bounded automatic correctors", () => {
       correctorReinforcement: "LIGHT",
     }, 60);
     expect(selected.formula?.filter((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code))
-      .map((part) => [part.code, part.grams])).toEqual([["BLUE", 1]]);
+      .map((part) => [part.code, part.grams])).toEqual([["BLUE", 1.8]]);
     expectWeightConservation(selected, 60);
   });
 
@@ -1845,7 +1845,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
     expect([light.oxidantVolume, light.oxidantGrams, light.processingTimeMin, light.processingTimeMax, light.processingCheckpointMinutes])
       .toEqual([strong.oxidantVolume, strong.oxidantGrams, strong.processingTimeMin, strong.processingTimeMax, strong.processingCheckpointMinutes]);
-    expect(light.oxidantVolume).toBe(20);
+    expect(light.oxidantVolume).toBe(10);
     expect(light.oxidantGrams).toBe(60);
     expect(light.processingTimeMin).toBe(35);
     expect(light.processingTimeMax).toBe(40);
@@ -3427,9 +3427,9 @@ describe("explicit corrector dosage closure acceptance", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("blocks different-code INTENSIFY when target-5 ANTICIPATED_UNDERTONE is 6g and strong INTENSIFY requests 4g", () => {
+  it("blocks different-code INTENSIFY when valid target-5 ANTICIPATED_UNDERTONE is 6g and strong INTENSIFY requests 4g", () => {
     const targetFive: EmployeeInputValues = {
-      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/2",
+      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/5",
       greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
     const anticipated = anticipatedCorrectorDose({
