@@ -1812,8 +1812,8 @@ describe("catalog-bounded automatic correctors", () => {
     const light65 = deriveEmployeeInput({ ...correctorBase, currentShadeCode: "6", targetLevel: "6.5", targetReflection: "/44", correctorReinforcement: "LIGHT" }, 60);
     expect(strong5.formula?.map((part) => [part.code, part.grams])).toEqual([["5/44", 56], ["ORANGE", 4]]);
     expect(strong3.formula?.map((part) => [part.code, part.grams])).toEqual([["3/44", 108], ["ORANGE", 12]]);
-    expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 57.5], ["7/44", 0], ["ORANGE", 2.5]]);
-    expect(light65.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(strong65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 28.75], ["7/44", 28.75], ["ORANGE", 2.5]]);
+    expect(light65.formula?.map((part) => [part.code, part.grams])).toEqual([["6/44", 29.375], ["7/44", 29.375], ["ORANGE", 1.25]]);
     expect(light65.formula?.find((part) => part.code === "ORANGE")?.grams).toBe(1.25);
     for (const result of [strong5, strong3, strong65, light65]) {
       expect(result.approvedForFormulaExecution).toBe(false);
