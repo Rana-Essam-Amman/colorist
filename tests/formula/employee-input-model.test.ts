@@ -2260,7 +2260,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
 describe("employee 0/0 lightening enhancement", () => {
   const dyed: EmployeeInputValues = {
-    hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
+    hairHistory: "NATURAL", currentShadeCode: "7/44", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
     unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
   };
