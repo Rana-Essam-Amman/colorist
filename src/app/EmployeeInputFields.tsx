@@ -14,12 +14,12 @@ function isEmployeeMode(value: string): value is "SINGLE" | "ROOTS_LENGTHS" {
 }
 export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
-  porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING"; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
   longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, porosity, weight, stubbornGrey, onStubbornGrey,
+  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution, zeroZeroUse, onZeroZeroUse,
   correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
   zeroZeroRemovalStrength, onZeroZeroRemovalStrength, strandTestAccepted, onStrandTestAccepted,
@@ -30,7 +30,7 @@ export default function EmployeeInputFields({
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
-  greyPercentage: number | null; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
+  greyPercentage: number | null; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING"; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
   longHairDilution: boolean; onLongHairDilution: (value: boolean) => void;
   zeroZeroUse: EmployeeZeroZeroUse; onZeroZeroUse: (value: EmployeeZeroZeroUse) => void;
@@ -91,6 +91,7 @@ export default function EmployeeInputFields({
     <label className="employee-input-field">حالة الشعر؟<select aria-label="تقييم سلامة الشعر" value={hairCondition} onChange={(event) => { const value = event.target.value; if (value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") onHairCondition(value); }}><option value="HEALTHY">سليم</option><option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو متضرر شوي</option><option value="CLEARLY_DAMAGED">متضرر بوضوح</option><option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option></select></label>
     <label className="employee-input-field">المستوى الحالي<select aria-label="المستوى الحالي" value={currentShade} onChange={(event) => onCurrentShade(event.target.value)} required><option value="">اختاري المستوى الحالي</option>{currentShadeOptions.filter((option) => option.code === "9" || option.code === "10").map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}</select></label>
     <div className="employee-input-field employee-grey-field"><label htmlFor="employee-grey-percentage">نسبة الشيب</label><output htmlFor="employee-grey-percentage">{greyPercentage === null ? "غير محددة" : `نسبة الشيب: ${greyPercentage}%`}</output><input id="employee-grey-percentage" type="range" min="0" max="100" step="1" value={greyPercentage ?? 0} aria-label="نسبة الشيب من صفر إلى مئة بالمئة" onChange={(event) => onGreyPercentage(Number(event.target.value))} onPointerUp={(event) => onGreyPercentage(Number(event.currentTarget.value))} /></div>
+    {serviceType === "DYE" && (greyPercentage ?? 0) > 0 && <label className="employee-input-field">استراتيجية تغطية الشيب<select aria-label="استراتيجية تغطية الشيب" value={greyCoverageStrategy ?? ""} onChange={(event) => onGreyCoverageStrategy(event.target.value === "FULL_COVERAGE" || event.target.value === "GREY_BLENDING" ? event.target.value : undefined)} required><option value="">اختاري استراتيجية الشيب</option><option value="FULL_COVERAGE">تغطية كاملة — نغطي الشيب قد ما بنقدر.</option><option value="GREY_BLENDING">دمج الشيب — نخفف ظهور الشيب ونخلي الانعكاس أوضح.</option></select></label>}
     <fieldset className="employee-input-field employee-porosity"><legend>المسامية</legend><div className="employee-porosity-options">{porosityOptions.map((option) => <button type="button" key={option.value} aria-pressed={porosity === option.value} className={porosity === option.value ? "selected" : ""} onClick={() => onPorosity(option.value)}>{option.label}</button>)}</div></fieldset>
     <label className="employee-input-field">درجة الفانتازيا<select aria-label="درجة الفانتازيا" value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required><option value="">اختاري درجة فانتازيا</option>{fantasyPastelShadeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     <label className="employee-input-field">قوة الباستيل<select aria-label="قوة الباستيل" value={targetLevel} onChange={(event) => onTargetLevel(event.target.value)} required><option value="">اختاري قوة الباستيل</option><option value="LIGHT">باستيل خفيف</option><option value="CLEAR">باستيل واضح</option></select></label>
@@ -276,6 +277,7 @@ export default function EmployeeInputFields({
           aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
           onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
       </div>
+      {zoneServiceType === "DYE" && (values.greyPercentage ?? 0) > 0 && <label className="employee-input-field">استراتيجية تغطية الشيب - {title}<select aria-label={`استراتيجية تغطية الشيب - ${title}`} value={values.greyCoverageStrategy ?? ""} onChange={(event) => update({ ...values, greyCoverageStrategy: event.target.value === "FULL_COVERAGE" || event.target.value === "GREY_BLENDING" ? event.target.value : undefined })} required><option value="">اختاري استراتيجية الشيب</option><option value="FULL_COVERAGE">تغطية كاملة — نغطي الشيب قد ما بنقدر.</option><option value="GREY_BLENDING">دمج الشيب — نخفف ظهور الشيب ونخلي الانعكاس أوضح.</option></select></label>}
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label={`الشيب عنيد - ${title}`} checked={values.stubbornGrey} onChange={(event) => update({ ...values, stubbornGrey: event.target.checked })} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
       <fieldset className="employee-input-field employee-porosity"><legend>المسامية - {title}</legend>
         <div className="employee-porosity-options">
