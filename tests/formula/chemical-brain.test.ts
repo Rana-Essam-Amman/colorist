@@ -330,6 +330,22 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["6/55", 1, 2], ["6", 1, 2]]);
     expect(result.trace.some((item) => item.rule === "GREY_POROSITY_MAX_SHARE")).toBe(true);
   });
+  it.each([
+    { greyPercentage: 40, strategy: "FULL_COVERAGE" as const, expected: [["6/85", 3, 8], ["6", 1, 8], ["7/85", 3, 8], ["7", 1, 8]] },
+    { greyPercentage: 41, strategy: "FULL_COVERAGE" as const, expected: [["6/85", 1, 4], ["6", 1, 4], ["7/85", 1, 4], ["7", 1, 4]] },
+    { greyPercentage: 70, strategy: "FULL_COVERAGE" as const, expected: [["6/85", 1, 4], ["6", 1, 4], ["7/85", 1, 4], ["7", 1, 4]] },
+    { greyPercentage: 71, strategy: "FULL_COVERAGE" as const, expected: [["6/85", 1, 4], ["6/00", 1, 4], ["7/85", 1, 4], ["7/00", 1, 4]] },
+  ])("applies FULL_COVERAGE at the $greyPercentage% boundary", ({ greyPercentage, strategy, expected }) => {
+    const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6.5/85", greyPercentage, porosity: "NORMAL", greyCoverageStrategy: strategy });
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual(expected);
+  });
+
+  it("keeps blending ratios unchanged for stubborn grey at 50% and does not change them at 80%", () => {
+    const fifty = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/85", greyPercentage: 50, porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: true });
+    expect(fifty.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["6/85", 3, 4], ["6/00", 1, 4]]);
+    const eighty = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/85", greyPercentage: 80, porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: false });
+    expect(eighty.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["6/85", 1, 2], ["6/00", 1, 2]]);
+  });
   it("keeps formula execution disabled and never emits fixed gram quantities", () => {
     const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
