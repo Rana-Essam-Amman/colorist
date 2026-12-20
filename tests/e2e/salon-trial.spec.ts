@@ -239,9 +239,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 
   await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
-  const lg=page.getByLabel("نسبة الشيب - الأطوال"); await lg.press("Home");
-  for(let i=0;i<30;i++) await lg.press("ArrowUp");
-  await page.getByLabel("استراتيجية تغطية الشيب - الأطوال").selectOption("FULL_COVERAGE");
+  const lg=page.getByLabel("نسبة الشيب - الأطوال"); await lg.press("ArrowUp"); await lg.press("Home");
   await page.getByRole("button",{name:"المسامية - الأطوال: عادية"}).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
   await page.getByRole("button",{name:"عرض النتيجة"}).click();
@@ -256,8 +254,6 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(lengths).toContainText("20 دقيقة");
   await expect(lengths.locator(".employee-formula-list")).toContainText("6/85");
   await expect(lengths.locator(".employee-formula-list")).toContainText("7/85");
-  await expect(lengths.locator(".employee-formula-list")).toContainText("6");
-  await expect(lengths.locator(".employee-formula-list")).toContainText("7");
   await expect(page.getByText("مجموع وزن الصبغة: 90 غرام")).toBeVisible();
   await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
@@ -879,6 +875,44 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
   await expect(page.locator(".employee-zone-timers")).toHaveCount(0);
 });
 
+
+test("Salon Trial: roots and lengths keep independent explicit grey strategies", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("Home");
+  for (let i = 0; i < 30; i += 1) await rootsGrey.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("GREY_BLENDING");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("7/3");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("Home");
+  for (let i = 0; i < 30; i += 1) await lengthsGrey.press("ArrowUp");
+  await page.getByLabel("استراتيجية تغطية الشيب - الأطوال").selectOption("FULL_COVERAGE");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const roots = page.getByRole("region", { name: "خلطة الجذور" });
+  const lengths = page.getByRole("region", { name: "خلطة الأطوال" });
+  await expect(roots.locator(".employee-formula-list")).toContainText("6/85");
+  await expect(roots.locator(".employee-formula-list")).toContainText("7/85");
+  await expect(roots.locator(".employee-formula-list")).toContainText("15 غ");
+  await expect(roots.locator(".employee-formula-list")).not.toContainText("7.5 غ");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("6/85");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("7/85");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("22.5 غ");
+  await expect(lengths.locator(".employee-formula-list")).toContainText("7.5 غ");
+});
 
 test("Salon Trial: mixed dye roots and toner lengths use separate zone targets and oxygen strengths", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
