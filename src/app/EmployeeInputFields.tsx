@@ -274,8 +274,8 @@ export default function EmployeeInputFields({
         <output htmlFor={`employee-grey-${id}`} aria-live="polite">{values.greyPercentage === null ? "نسبة الشيب: غير محددة" : `نسبة الشيب: ${values.greyPercentage}%`}</output>
         {values.greyPercentage === null && <p>حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.</p>}
         <input id={`employee-grey-${id}`} type="range" min="0" max="100" step="1" value={values.greyPercentage ?? 0}
-          aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value) })}
-          onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value) })} />
+          aria-label={`نسبة الشيب - ${title}`} onChange={(event) => update({ ...values, greyPercentage: Number(event.target.value), greyCoverageStrategy: Number(event.target.value) === 0 ? undefined : values.greyCoverageStrategy })}
+          onPointerUp={(event) => update({ ...values, greyPercentage: Number(event.currentTarget.value), greyCoverageStrategy: Number(event.currentTarget.value) === 0 ? undefined : values.greyCoverageStrategy })} />
       </div>
       {zoneServiceType === "DYE" && (values.greyPercentage ?? 0) > 0 && <label className="employee-input-field">استراتيجية تغطية الشيب - {title}<select aria-label={`استراتيجية تغطية الشيب - ${title}`} value={values.greyCoverageStrategy ?? ""} onChange={(event) => update({ ...values, greyCoverageStrategy: event.target.value === "FULL_COVERAGE" || event.target.value === "GREY_BLENDING" ? event.target.value : undefined })} required><option value="">اختاري استراتيجية الشيب</option><option value="FULL_COVERAGE">تغطية كاملة — نغطي الشيب قد ما بنقدر.</option><option value="GREY_BLENDING">دمج الشيب — نخفف ظهور الشيب ونخلي الانعكاس أوضح.</option></select></label>}
       <label className="employee-input-field">الشيب عنيد؟ <input type="checkbox" aria-label={`الشيب عنيد - ${title}`} checked={values.stubbornGrey} onChange={(event) => update({ ...values, stubbornGrey: event.target.checked })} /><small>إذا الصبغة قبل ما غطّت الشيب، أو الشعرة قاسية وسميكة.</small></label>
