@@ -2828,13 +2828,16 @@ describe("diagnosed unwanted reflection neutralization", () => {
     for (const [values, message] of cases) {
       const result = deriveEmployeeInput(values, 60);
       expect(result.formula).toBeNull();
-      expect(result.oxidantGrams).toBeNull();
+      expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume, result.processingTimeMin,
+        result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
+      expect(result.approvedForFormulaExecution).toBe(false);
       expect(result.explanation).toEqual([message]);
     }
   });
   it("allows explicit NONE to preserve the prior dyed formula without a diagnosed corrector", () => {
     const result = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
-    expect(result.formula?.map(part => part.code)).toEqual(["7"]);
+    expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
+    expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("blocks a target that reinforces the diagnosed copper family", () => {
     const result = deriveEmployeeInput({ ...dyed, targetReflection: "/44" }, 60);
@@ -2907,7 +2910,13 @@ describe("diagnosed unwanted reflection neutralization", () => {
     const grey = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
     expect(grey.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     expect(grey.explanation).toEqual(["تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة."]);
-    expect(grey.formula).toBeNull(); expect(grey.oxidantGrams).toBeNull();
+    expect(grey.formula).toBeNull();
+    expect([grey.mixingRatio, grey.oxidantGrams, grey.oxidantVolume, grey.processingTimeMin,
+      grey.processingTimeMax, grey.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
+    const greyNone = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE" }, 60);
+    const greyBaseline = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: undefined }, 60);
+    expect(greyNone.formula).toEqual(greyBaseline.formula);
+    expect(greyNone.oxidantVolume).toBe(greyBaseline.oxidantVolume);
     const none = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
     const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", unwantedReflectionSeverity: undefined }, 60);
     expect(none.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
@@ -2927,7 +2936,8 @@ describe("diagnosed unwanted reflection neutralization", () => {
   it("keeps 0/0 dilution blocked when the diagnosed formula already contains a corrector", () => {
     const result = deriveEmployeeInput({ ...dyed, zeroZeroUse: "LIGHT_DILUTION" }, 60);
     expect(result.formula).toBeNull();
-    expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume, result.processingTimeMin,
+      result.processingTimeMax, result.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
     expect(result.explanation).toEqual(["الخلطة الأصلية بدها مصحح تلقائي؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة."]);
   });
 
