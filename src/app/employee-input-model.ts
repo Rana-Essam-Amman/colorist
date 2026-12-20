@@ -29,6 +29,8 @@ export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" 
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
 
 export interface EmployeeInputValues {
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
@@ -993,7 +995,7 @@ function deriveEmployeeInputBase(
     stubbornGrey: values.stubbornGrey === true,
   });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
 }
@@ -1320,10 +1322,10 @@ export interface EmployeeInputZoneValues {
   unwantedReflection?: UnwantedReflection | undefined;
   unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
-  correctorReinforcement?: EmployeeCorrectorReinforcement;
-  zeroZeroUse?: EmployeeZeroZeroUse;
-  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
-  strandTestAccepted?: boolean;
+  correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
+  zeroZeroUse?: EmployeeZeroZeroUse | undefined;
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength | undefined;
+  strandTestAccepted?: boolean | undefined;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
