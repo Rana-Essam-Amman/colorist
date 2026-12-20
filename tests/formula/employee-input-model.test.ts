@@ -2892,11 +2892,12 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expectWeightConservation(result, 60);
   });
 
-  it.each([
-    [{ porosity: "HIGH" as const }, 1.75],
-    [{ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" as const }, 1.75],
-    [{ porosity: "HIGH" as const, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" as const }, 1.75],
-  ])("applies one half-dose only for reduction factors %o", (overrides, expectedBlue) => {
+  const halfDoseCases: Array<[Partial<Pick<EmployeeInputValues, "porosity" | "hairCondition">>, number]> = [
+    [{ porosity: "HIGH" }, 1.75],
+    [{ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 1.75],
+    [{ porosity: "HIGH", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 1.75],
+  ];
+  it.each(halfDoseCases)("applies one half-dose only for reduction factors %o", (overrides, expectedBlue) => {
     const result = deriveEmployeeInput({ ...dyed, ...overrides }, 60);
     expect(result.formula?.find(part => part.code === "BLUE")?.grams).toBe(expectedBlue);
     expectWeightConservation(result, 60);
