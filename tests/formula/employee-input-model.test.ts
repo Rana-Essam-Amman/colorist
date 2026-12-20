@@ -5,6 +5,7 @@ import { deriveChemicalBrain, type HairPorosity } from "../../src/domain/formula
 import { currentShadeOptions, targetLevelOptions, wholeTargetLevelOptions, targetReflectionOptions, targetReflectionOptionsForLevel, tonerTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode } from "../../src/app/employee-input-catalog.js";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { createIdleProcessingTimer } from "../../src/domain/timer/processing-timer.js";
+import { anticipatedCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
 const base: EmployeeInputValues = {
   hairHistory: "NATURAL",
@@ -3380,23 +3381,53 @@ describe("explicit corrector dosage closure acceptance", () => {
       .toEqual([null, null, null, null, null, null]);
   });
 
-  it("keeps ANTICIPATED_UNDERTONE precedence over manual INTENSIFY at target 5 and never stacks 6g plus 4g", () => {
+  it("merges same-code ANTICIPATED_UNDERTONE and STRONG INTENSIFY by maximum dose within the 6g ceiling", () => {
     const targetFive: EmployeeInputValues = {
       hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
       greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
-    const anticipatedOnly = deriveEmployeeInput(targetFive, 60);
-    expect(anticipatedOnly.formula?.filter((part) =>
-      ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code)
-    ).map((part) => [part.code, part.grams])).toEqual([["BLUE", 3], ["ANTI-RED", 3]]);
+    const anticipated = anticipatedCorrectorDose({
+      targetLevel: 5, targetReflection: "/9", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false,
+    });
+    expect(anticipated?.components.map((part) => [part.code, part.finalGrams])).toEqual([
+      ["BLUE", 1.5], ["ANTI-RED", 1.5],
+    ]);
+    expect(anticipated?.totalGrams).toBe(3);
 
     const result = deriveEmployeeInput({ ...targetFive, correctorReinforcement: "STRONG" }, 60);
     const correctors = (result.formula ?? []).filter((part) =>
       ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code));
-    expect(correctors.map((part) => [part.code, part.grams])).toEqual([["ANTI-RED", 4]]);
-    expect(correctors.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(4);
-    expect(correctors.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeLessThanOrEqual(6);
+    expect(correctors.map((part) => [part.code, part.grams])).toEqual([["BLUE", 1.5], ["ANTI-RED", 4]]);
+    expect(correctors.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(5.5);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks different-code INTENSIFY when target-5 ANTICIPATED_UNDERTONE is 6g and strong INTENSIFY requests 4g", () => {
+    const targetFive: EmployeeInputValues = {
+      hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/2",
+      greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    };
+    const anticipated = anticipatedCorrectorDose({
+      targetLevel: 5, targetReflection: "/2", weight: 60,
+      highPorosity: false, dryOrSlightlyDamaged: false,
+    });
+    expect(anticipated?.components.map((part) => [part.code, part.finalGrams])).toEqual([
+      ["BLUE", 3], ["ANTI-RED", 3],
+    ]);
+    expect(anticipated?.totalGrams).toBe(6);
+
+    const result = deriveEmployeeInput({ ...targetFive, correctorReinforcement: "STRONG" }, 60);
+    expect(result.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.explanation).toEqual([
+      "مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.",
+    ]);
+    expect([result.mixingRatio, result.oxidantGrams, result.oxidantVolume,
+      result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
+      .toEqual([null, null, null, null, null, null]);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
