@@ -1,6 +1,7 @@
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions, fantasyPastelShadeOptions, toneOnToneShadeOptionsForCurrentCode, catalogShadeLevel } from "./employee-input-catalog.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
-import type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse }\nimport type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";\nimport type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse } from "./employee-input-model.js";
+import type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse } from "./employee-input-model.js";
+import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 const porosityOptions: Array<{ value: Exclude<HairPorosity, "UNKNOWN">; label: string }> = [
