@@ -1991,7 +1991,7 @@ describe("catalog-bounded automatic correctors", () => {
     expect(zones.executionReady).toBe(true);
     if (!zones.executionReady) throw new Error("Expected eligible two-zone reinforcement.");
     expect(zones.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 29.5], ["ORANGE", 0.5]]);
-    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 48], ["ORANGE", 12]]);
+    expect(zones.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/44", 59.25], ["ORANGE", 0.75]]);
     expect(zones.totalDyeGrams).toBe(90);
     expect(zones.totalOxidantGrams).toBe(90);
     const blocked = deriveEmployeeInputZones({ targetLevel: "7", targetReflection: "/44", correctorReinforcement: "LIGHT" },
