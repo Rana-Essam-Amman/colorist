@@ -400,6 +400,7 @@ function applySelectedCorrectorReinforcement(
   targetLevel: number,
   totalWeight: number | null,
   hairCondition: EmployeeHairCondition,
+  anticipatedComponents: Array<{ code: string; grams: number }> = [],
 ): EmployeeInputResult {
   const reinforcement = values.correctorReinforcement;
   if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
@@ -440,7 +441,19 @@ function applySelectedCorrectorReinforcement(
   if (roundedCorrectorGrams <= 0 || roundedCorrectorGrams > totalWeight * 0.1) {
     return correctorReinforcementAssessment("ما قدرنا نحدد جرعة تقوية صالحة؛ يلزم تقييم مصحح.");
   }
-  const targetGrams = Number((totalWeight - roundedCorrectorGrams).toFixed(6));
+  const finalCorrectors = anticipatedComponents.map((component) => ({ ...component }));
+  const sameCodeIndex = finalCorrectors.findIndex((component) => component.code === code);
+  if (sameCodeIndex >= 0) {
+    const existing = finalCorrectors[sameCodeIndex];
+    if (existing) finalCorrectors[sameCodeIndex] = { code, grams: Math.max(existing.grams, roundedCorrectorGrams) };
+  } else {
+    finalCorrectors.push({ code, grams: roundedCorrectorGrams });
+  }
+  const finalCorrectorTotal = Number(finalCorrectors.reduce((sum, component) => sum + component.grams, 0).toFixed(6));
+  if (finalCorrectorTotal > totalWeight * 0.1) {
+    return correctorReinforcementAssessment("مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.");
+  }
+  const targetGrams = Number((totalWeight - finalCorrectorTotal).toFixed(6));
   const originalFormula = result.formula.filter((part) =>
     part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
     part.code !== "ANTI-RED" && part.code !== "ORANGE" && part.code !== "0/0");
@@ -465,12 +478,14 @@ function applySelectedCorrectorReinforcement(
   });
   return {
     ...result,
-    formula: [...targetFormula, {
-      code,
-      fraction: { numerator: Math.round(roundedCorrectorGrams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
-      grams: roundedCorrectorGrams,
-      explanation: "مكوّن تقوية الانعكاس.",
-    }],
+    formula: [...targetFormula, ...finalCorrectors.map((component) => ({
+      code: component.code,
+      fraction: { numerator: Math.round(component.grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      grams: component.grams,
+      explanation: anticipatedComponents.some((anticipated) => anticipated.code === component.code)
+        ? "مصحح من خطة الرفع المتوقع؛ اختيرت الجرعة الأكبر دون جمع."
+        : "مكوّن تقوية الانعكاس.",
+    }))],
     explanation: [...result.explanation, `قوّينا الانعكاس بـ${code}`],
     approvedForFormulaExecution: false,
   };
@@ -598,7 +613,29 @@ function applyAutomaticCorrectors(
     if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
       return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
     }
-    return applySelectedCorrectorReinforcement(result, values, targetLevel, totalWeight, hairCondition);
+    const anticipatedEligible = values.hairHistory === "NATURAL" &&
+      values.greyPercentage === 0 && values.stubbornGrey !== true &&
+      values.porosity !== "UNKNOWN" && Number.isInteger(targetLevel) &&
+      targetLevel >= 5 && targetLevel <= 10 && currentLevel !== null &&
+      targetLevel - currentLevel >= 2 &&
+      hairCondition !== "CLEARLY_DAMAGED" && hairCondition !== "ELASTIC_OR_BREAKING" &&
+      result.status === "DIRECT_MATCH" && result.repigmentationStep === undefined &&
+      result.formula !== null && result.oxidantGrams !== null &&
+      result.formula.every((part) => part.grams !== null);
+    const plan = anticipatedEligible ? anticipatedCorrectorPlan(targetLevel, values.targetReflection) : null;
+    const anticipatedDose = plan && plan.codes.every(catalogHasCorrector)
+      ? anticipatedCorrectorDose({
+        targetLevel, targetReflection: values.targetReflection, weight: totalWeight,
+        highPorosity: values.porosity === "HIGH",
+        dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+      })
+      : null;
+    const anticipatedComponents = anticipatedDose?.components.map((component) => ({
+      code: component.code, grams: Number(component.finalGrams.toFixed(6)),
+    })) ?? [];
+    return applySelectedCorrectorReinforcement(
+      result, values, targetLevel, totalWeight, hairCondition, anticipatedComponents,
+    );
   }
   if ((values.serviceType ?? "DYE") !== "DYE" ||
       values.hairHistory !== "NATURAL" ||
