@@ -123,8 +123,8 @@ function isPorositySensitiveReflection(formula: ChemicalBrainComponent[]): boole
  * Applies the adopted grey allocation only to reflective target components.
  * This is not represented as an officially verified Elgon manufacturer rule.
  */
-function greyNaturalSharePercentage(greyPercentage: number, strategy: GreyCoverageStrategy, stubbornGrey: boolean): number {
-  if (greyPercentage <= 0) return 0;
+function greyNaturalSharePercentage(greyPercentage: number, strategy: GreyCoverageStrategy | undefined, stubbornGrey: boolean): number {
+  if (greyPercentage <= 0 || strategy === undefined) return 0;
   if (greyPercentage <= 40) return strategy === "FULL_COVERAGE" || stubbornGrey ? 25 : 0;
   if (greyPercentage <= 70) return strategy === "FULL_COVERAGE" ? 50 : 25;
   return 50;
@@ -426,7 +426,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
         sourceBasis: "CROSS_BRAND_CONSENSUS",
-        detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%.`,
+        detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%.`,
       });
     }
     const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity, input.stubbornGrey === true);
@@ -548,7 +548,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
       sourceBasis: "CROSS_BRAND_CONSENSUS",
-      detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy!, input.stubbornGrey === true)}%.`,
+      detail: `Strategy ${input.greyCoverageStrategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; target share ${100 - greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%; natural share ${greyNaturalSharePercentage(input.greyPercentage, input.greyCoverageStrategy, input.stubbornGrey === true)}%.`,
     });
   }
 

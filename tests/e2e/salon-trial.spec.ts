@@ -893,8 +893,8 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   await page.getByLabel("المستوى المطلوب للجذور").selectOption("7");
   await page.getByLabel("الانعكاس المطلوب للجذور").selectOption("/85");
   const rootGrey = page.getByLabel("نسبة الشيب - الجذور");
-  rootGrey.press("Home");
-  for (let i = 0; i < 30; i += 1) rootGrey.press("ArrowUp");
+  await rootGrey.press("Home");
+  for (let i = 0; i < 30; i += 1) await rootGrey.press("ArrowUp");
   await page.getByLabel("استراتيجية تغطية الشيب - الجذور").selectOption("FULL_COVERAGE");
   await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
@@ -910,6 +910,8 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7/85");
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).not.toContainText("7/00");
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("22.5");
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7.5");
   await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).toContainText("10/18");
   await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).not.toContainText("استراتيجية تغطية الشيب");
   await expect(outcome).toContainText("الأكسجين للجذور: 20 Vol، 30 غرام");
