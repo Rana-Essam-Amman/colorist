@@ -107,6 +107,32 @@ export function employeeInputExplanationLabel(line: string): string {
     .trim();
 }
 
+
+export function employeeInputAuditLabel(line: string): string {
+  return line
+    .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
+    .replace(/\\s+من\\s*:/g, ":")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\\s*\\.?/g, "")
+    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
+    .replace(/NEEDS_HIGH_LIFT_ASSESSMENT|NEEDS HIGH LIFT ASSESSMENT/g, "يلزم تقييم الهاي لفت")
+    .replace(/NEEDS_REPIGMENTATION_ASSESSMENT|NEEDS REPIGMENTATION ASSESSMENT/g, "يلزم تقييم إعادة التصبغ")
+    .replace(/NEEDS_LIGHTENING_ASSESSMENT|NEEDS LIGHTENING ASSESSMENT/g, "يلزم تقييم التفتيح")
+    .replace(/NEEDS_CONDITION_ASSESSMENT/g, "يلزم تقييم سلامة الشعر")
+    .replace(/UNAVAILABLE_OXIDANT_VOLUME/g, "الأكسجين غير متاح للخدمة")
+    .replace(/COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED|NEEDS_POST_REMOVAL_ASSESSMENT/g, "يلزم إعادة التشخيص بعد إزالة اللون")
+    .replace(/DYE_APPLIED/g, "تم وضع الصبغة")
+    .replace(/ANTICIPATED_UNDERTONE/g, "توقع الانعكاس")
+    .replace(/DIAGNOSED_NEUTRALIZATION/g, "تشخيص التعادل")
+    .replace(/INTENSIFY/g, "تقوية الانعكاس")
+    .replace(/oxygenGroupKey|reasonCode|schemaVersion|chemicalRules|ignoredInputs|vesselKey|mixingRatio|startEvent|approvedForFormulaExecution/g, "")
+    .replace(/VOL_10/g, "10 Vol")
+    .replace(/VOL_20/g, "20 Vol")
+    .replace(/\\b(?:AWR|CHEMICAL_RULE|CHEM_RULE)[-_][A-Z0-9_-]+\\b/g, "")
+    .replace(/EmployeeInputTrace|EmployeeInputZoneTrace/g, "")
+    .replace(/\\s{2,}/g, " ")
+    .trim();
+}
+
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
   repigmentationStep?: EmployeeRepigmentationStep;
