@@ -1,3 +1,4 @@
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { diagnosedNeutralizationPolicy, type UnwantedReflection, type UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import {
   deriveChemicalBrain,
@@ -9,7 +10,6 @@ import {
   catalogHasTonerShade,
   catalogHasChromaShade,
   catalogHasCorrector,
-  catalogShadeFamily,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
@@ -474,6 +474,10 @@ function unwantedReflectionAssessment(message: string): EmployeeInputResult {
   return { status: "NEEDS_CORRECTOR_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
     explanation: [message], approvedForFormulaExecution: false };
+}
+
+function catalogShadeFamily(code: string): string | null {
+  return modaStylingCatalog.entries.find((entry) => entry.code === code)?.family ?? null;
 }
 
 function targetReflectionFamily(targetLevel: string, reflection: string, unwanted: Exclude<UnwantedReflection, "NONE" | "UNKNOWN">): "NEUTRALIZES" | "REINFORCES" | "OTHER" {
