@@ -45,7 +45,7 @@ export interface EmployeeInputValues {
   unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
-  zeroZeroUse?: EmployeeZeroZeroUse;
+  zeroZeroUse?: EmployeeZeroZeroUse | undefined;
 }
 
 
