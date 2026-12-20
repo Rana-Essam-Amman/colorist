@@ -175,6 +175,33 @@ describe("employee formula trace contract", () => {
     expect(result.totalDyeGrams).toBeNull();
   });
 
+
+  it("distinguishes unknown grey percentage from an explicitly entered zero", () => {
+    const unknown = deriveEmployeeInputZones(
+      { targetLevel: "6", targetReflection: "NATURAL" },
+      zone({ greyPercentage: null, weight: 30 }),
+      zone({ greyPercentage: 0, weight: 30 }),
+    );
+    expect(unknown.executionReady).toBe(false);
+    if (unknown.executionReady) throw new Error("Unknown grey must block the full mixed job.");
+    expect(unknown.zoneTraces.find((item) => item.zone === "الجذور")?.trace.inputs.greyPercentage).toBeNull();
+    expect(unknown.zoneTraces.find((item) => item.zone === "الجذور")?.trace.mix).toBeNull();
+    expect(unknown.zoneTraces.find((item) => item.zone === "الأطوال")?.trace.inputs.greyPercentage).toBe(0);
+    expect(unknown.zoneTraces.find((item) => item.zone === "الأطوال")?.trace.mix?.totalColourGrams).toBe(30);
+    expect(unknown.totalDyeGrams).toBeNull();
+
+    const explicitZero = deriveEmployeeInputZones(
+      { targetLevel: "6", targetReflection: "NATURAL" },
+      zone({ greyPercentage: 0, weight: 30 }),
+      zone({ greyPercentage: 0, weight: 30 }),
+    );
+    expect(explicitZero.executionReady).toBe(true);
+    if (!explicitZero.executionReady) throw new Error("Explicit zero grey is a valid diagnosed value.");
+    expect(explicitZero.zoneTraces.every((item) => item.trace.inputs.greyPercentage === 0)).toBe(true);
+    expect(explicitZero.roots.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+    expect(explicitZero.lengths.trace?.timer?.startEvent).toBe("DYE_APPLIED");
+  });
+
   it("keeps trace out of the employee-facing view source", () => {
     const files = [
       "src/app/EmployeeInputFields.tsx",
