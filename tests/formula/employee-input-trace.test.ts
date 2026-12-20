@@ -104,7 +104,11 @@ describe("employee formula trace contract", () => {
     }, 60);
     expect(stale).toEqual(clean);
     expect(stale.trace?.ignoredInputs).toContain("greyPercentage");
-    const unknownGrey = deriveEmployeeInput({ ...chromaBase, greyPercentage: null }, 60);
+    const unknownGrey = deriveEmployeeInput({
+      serviceType: "CHROMA", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38",
+      targetLevel: "CHROMA", targetReflection: "901", greyPercentage: null,
+      porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, 60);
     expect(unknownGrey.status).toBe("DIRECT_MATCH");
     expect(unknownGrey.trace?.inputs.greyPercentage).toBeNull();
     expect(stale.trace?.mix?.components).toEqual([{ code: "901", grams: 60 }]);
