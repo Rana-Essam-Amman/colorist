@@ -2922,10 +2922,10 @@ describe("diagnosed unwanted reflection neutralization", () => {
   });
 
   it("classifies fractional catalog families for RED, YELLOW and GREEN using verified component codes", () => {
-    const cases: Array<{ unwanted: "RED" | "YELLOW" | "GREEN"; level: string; target: string; expected: "NEUTRALIZES" | "REINFORCES" }> = [
+    const cases: Array<{ unwanted: "RED" | "YELLOW" | "GREEN"; level: string; target: string; expected: "NEUTRALIZES" | "REINFORCES"; current?: string }> = [
       { unwanted: "RED", level: "6.5", target: "/9", expected: "NEUTRALIZES" },
       { unwanted: "RED", level: "5.5", target: "/5", expected: "REINFORCES" },
-      { unwanted: "YELLOW", level: "8.5", target: "/27", expected: "NEUTRALIZES" },
+      { unwanted: "YELLOW", level: "8.5", target: "/27", expected: "NEUTRALIZES", current: "9/42" },
       { unwanted: "YELLOW", level: "6.5", target: "/3", expected: "REINFORCES" },
       { unwanted: "GREEN", level: "5.5", target: "/5", expected: "NEUTRALIZES" },
       { unwanted: "GREEN", level: "6.5", target: "/9", expected: "REINFORCES" },
