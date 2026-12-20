@@ -117,7 +117,7 @@ describe("employee input presentation adapter", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected both zones to be executable.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 7.5], ["6/00", 7.5], ["7/85", 7.5], ["7/00", 7.5]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75]]);
     expect(result.roots.oxidantGrams).toBe(30);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.processingTimeMin).toBe(35);
@@ -966,10 +966,10 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
       .toEqual([20, 60, 35, 40, 40]);
   });
 
-  it("raises medium stubborn grey to half intense /00", () => {
+  it("keeps the blending ratio at 75/25 for medium stubborn grey", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 50 }, 60);
     expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
-      ["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15],
+      ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
     ]);
     expect(r.greyDistributionLevel).toBe(2);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
