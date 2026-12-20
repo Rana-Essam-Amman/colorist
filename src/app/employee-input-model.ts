@@ -499,7 +499,7 @@ function targetReflectionFamily(targetLevel: string, reflection: string, unwante
 
 function applyDiagnosedNeutralization(result: EmployeeInputResult, values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   const service = values.serviceType ?? "DYE";
-  if (service !== "DYE") return result;
+  if (service !== "DYE" || values.targetLevel === "12") return result;
   const reflection = values.unwantedReflection;
   const previouslyProcessed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
   if (previouslyProcessed && reflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
