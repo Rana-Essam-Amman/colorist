@@ -860,7 +860,7 @@ describe("employee roots and lengths mode", () => {
     porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN"; weight: number | null;
     stubbornGrey: boolean; greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING"; unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined; unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined; hairCondition: "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
   }> = {}): EmployeeInputZoneValues => ({ hairHistory: "NATURAL", currentShadeCode: "5/3",
-    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING",
+    greyPercentage: 0, porosity: "NORMAL", weight: 30, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE",
     hairCondition: "HEALTHY", ...overrides });
 
   it("derives the specified root and length formulas independently with a 15-minute stagger", () => {
@@ -2520,8 +2520,8 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "LIGHTENING_ENHANCEMENT",
   };
   const cases: Array<{ name: string; values: EmployeeInputValues; message: string }> = [
-    { name: "previous cosmetic colour", values: { ...valid, hairHistory: "PREVIOUSLY_COLORED" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
-    { name: "previous lightening", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
+    { name: "previous cosmetic colour", values: { ...valid, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
+    { name: "previous lightening", values: { ...valid, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE" }, message: "تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة." },
     { name: "10 percent grey", values: { ...valid, greyPercentage: 10 }, message: "تقوية التفتيح غير متاحة مع وجود شيب؛ يلزم اختيار مسار الصبغة المناسب دون 0/0." },
     { name: "one-level lift", values: { ...valid, currentShadeCode: "6" }, message: "تقوية التفتيح لا تُستخدم لرفع مستوى واحد؛ يلزم فرق مستويين على الأقل." },
     { name: "four-level lift", values: { ...valid, targetLevel: "8" }, message: "الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات." },
