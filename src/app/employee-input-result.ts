@@ -111,11 +111,11 @@ export function employeeInputExplanationLabel(line: string): string {
 export function employeeInputAuditLabel(line: string): string {
   return line
     .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
-    .replace(/:\\s*؛\\s*/g, ": ")
-    .replace(/(?:؛\\s*)?المصدر\\s*\\.?/g, "")
+    .replace(/:\s*؛\s*/g, ": ")
+    .replace(/(?:؛\s*)?المصدر\s*\.?/g, "")
     .replace(/\s+من\s*:/g, ":")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\\.?/g, "")
-    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\\./g, "مصحح تلقائي.")
+    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\.?/g, "")
+    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
     .replace(/NEEDS_HIGH_LIFT_ASSESSMENT|NEEDS HIGH LIFT ASSESSMENT/g, "يلزم تقييم الهاي لفت")
     .replace(/NEEDS_REPIGMENTATION_ASSESSMENT|NEEDS REPIGMENTATION ASSESSMENT/g, "يلزم تقييم إعادة التصبغ")
     .replace(/NEEDS_LIGHTENING_ASSESSMENT|NEEDS LIGHTENING ASSESSMENT/g, "يلزم تقييم التفتيح")
