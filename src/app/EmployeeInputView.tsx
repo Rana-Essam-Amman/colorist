@@ -4,7 +4,7 @@ import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
-import { employeeInputExplanationLabel, employeeInputStatusLabel } from "./employee-input-result.js";
+import { employeeInputAuditLabel, employeeInputStatusLabel } from "./employee-input-result.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
@@ -38,28 +38,7 @@ function employeeLighteningEnhancementOxidantBreakdown(
 }
 
 function employeeFacingExplanation(line: string): string {
-  return line
-    .replace(/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION|ELGON_CONFIRMATION_PENDING/g, "")
-    .replace(/\s+من\s*:/g, ":")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*\.?/g, "")
-    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
-    .replace(/NEEDS_HIGH_LIFT_ASSESSMENT|NEEDS HIGH LIFT ASSESSMENT/g, "يلزم تقييم الهاي لفت")
-    .replace(/NEEDS_REPIGMENTATION_ASSESSMENT|NEEDS REPIGMENTATION ASSESSMENT/g, "يلزم تقييم إعادة التصبغ")
-    .replace(/NEEDS_LIGHTENING_ASSESSMENT|NEEDS LIGHTENING ASSESSMENT/g, "يلزم تقييم التفتيح")
-    .replace(/NEEDS_CONDITION_ASSESSMENT/g, "يلزم تقييم سلامة الشعر")
-    .replace(/UNAVAILABLE_OXIDANT_VOLUME/g, "الأكسجين غير متاح للخدمة")
-    .replace(/COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED|NEEDS_POST_REMOVAL_ASSESSMENT/g, "يلزم إعادة التشخيص بعد إزالة اللون")
-    .replace(/DYE_APPLIED/g, "تم وضع الصبغة")
-    .replace(/ANTICIPATED_UNDERTONE/g, "توقع الانعكاس")
-    .replace(/DIAGNOSED_NEUTRALIZATION/g, "تشخيص التعادل")
-    .replace(/INTENSIFY/g, "تقوية الانعكاس")
-    .replace(/oxygenGroupKey|reasonCode|schemaVersion|chemicalRules|ignoredInputs|vesselKey|mixingRatio|startEvent|approvedForFormulaExecution/g, "")
-    .replace(/VOL_10/g, "10 Vol")
-    .replace(/VOL_20/g, "20 Vol")
-    .replace(/\b(?:AWR|CHEMICAL_RULE|CHEM_RULE)[-_][A-Z0-9_-]+\b/g, "")
-    .replace(/EmployeeInputTrace|EmployeeInputZoneTrace/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
+  return employeeInputAuditLabel(line);
 }
 
 function employeeFacingResult(result: EmployeeInputResult | null): EmployeeInputResult | null {
@@ -373,7 +352,7 @@ export default function EmployeeInputView() {
     {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
       {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
         <h3>الشغل كله واقف</h3>
-        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {employeeInputStatusLabel(block.status)} — {block.explanation.map(employeeInputExplanationLabel).join(" ")}</p>)}
+        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {employeeInputStatusLabel(block.status)} — {block.explanation.map(employeeInputAuditLabel).join(" ")}</p>)}
       </section>}
 
       {zonesResult.executionReady && <>
