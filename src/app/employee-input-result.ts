@@ -18,6 +18,7 @@ export type EmployeeInputStatus =
   | "NEEDS_CORRECTOR_ASSESSMENT"
   | "يلزم تقييم قبل استعمال 0/0"
   | "NEEDS_CONDITION_ASSESSMENT"
+  | "NEEDS_POST_REMOVAL_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
@@ -52,6 +53,7 @@ export interface EmployeeInputTrace {
     longHairDilution: boolean;
     zeroZeroRemovalStrength: string | null;
     strandTestAccepted: boolean;
+    colourRemovalAssessmentPending: boolean;
   };
   decisions: Array<{ key: string; value: string | number | boolean | null }>;
   outcome: { status: EmployeeInputStatus; reasonCode: string | null };
@@ -78,6 +80,33 @@ export interface EmployeeInputZoneTrace {
   trace: EmployeeInputTrace;
 }
 
+export function employeeInputStatusLabel(status: EmployeeInputStatus): string {
+  const labels: Record<EmployeeInputStatus, string> = {
+    DERIVED_FRACTIONAL_LEVEL: "درجة مشتقة بين مستويين",
+    DIRECT_MATCH: "مطابقة مباشرة",
+    READY_WITH_REPIGMENTATION_PLAN: "خطة إعادة تصبغ مطلوبة",
+    "NEEDS REPIGMENTATION ASSESSMENT": "يلزم تقييم إعادة التصبغ",
+    "NEEDS LIGHTENING ASSESSMENT": "يلزم تقييم التفتيح",
+    NEEDS_HIGH_LIFT_ASSESSMENT: "يلزم تقييم الهاي لفت",
+    NEEDS_TONER_ASSESSMENT: "يلزم تقييم التونر",
+    NEEDS_CHROMA_ASSESSMENT: "يلزم تقييم الكروما",
+    NEEDS_CORRECTOR_ASSESSMENT: "يلزم تقييم المصحح",
+    "يلزم تقييم قبل استعمال 0/0": "يلزم تقييم قبل استعمال 0/0",
+    NEEDS_CONDITION_ASSESSMENT: "يلزم تقييم سلامة الشعر",
+    NEEDS_POST_REMOVAL_ASSESSMENT: "يلزم إعادة تشخيص الشعر بعد إزالة اللون",
+    "NOT IN CATALOG": "الدرجة غير موجودة في الكتالوج",
+    "BLOCKED - NO VALID DERIVATION": "الخلطة محجوبة — أكملي التشخيص",
+  };
+  return labels[status];
+}
+
+export function employeeInputExplanationLabel(line: string): string {
+  return line
+    .replace(/OFFICIAL_ELGON_CATALOG|ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS|INTERNAL_ENGINEERING_DECISION|APPROVED_FOR_FORMULA_EXECUTION/g, "")
+    .replace(/\s*[·,:;]\s*$/g, "")
+    .trim();
+}
+
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
   repigmentationStep?: EmployeeRepigmentationStep;
@@ -93,7 +122,7 @@ export interface EmployeeInputResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME";
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
   conditionWarning?: string;
   salonNote?: string;
   trace?: EmployeeInputTrace;
