@@ -1641,7 +1641,7 @@ test("Salon Trial: employee UI hides trace and governance internals for direct, 
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   for (const strategy of await page.locator('select[aria-label^="استراتيجية تغطية الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
-  await expect(page.locator(".employee-result")).toContainText("مطابقة مباشرة");
+  await expect(page.locator(".employee-result")).toContainText("درجة مشتقة بين مستويين");
   await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toBeVisible();
   await assertNoInternals();
 
