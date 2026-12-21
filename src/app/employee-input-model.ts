@@ -26,26 +26,27 @@ export type EmployeeZeroZeroRemovalStrength = "LIGHT" | "STRONG";
 export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
 export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
-export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
 
 export interface EmployeeInputValues {
   zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
   strandTestAccepted?: boolean;
+  colourRemovalAssessmentPending?: boolean;
   serviceType?: EmployeeServiceType;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
   targetLevel: string;
   targetReflection: string;
-  greyPercentage: number;
+  greyPercentage: number | null;
   porosity: HairPorosity;
   stubbornGrey?: boolean;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   unwantedReflection?: UnwantedReflection | undefined;
   unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
-  correctorReinforcement?: EmployeeCorrectorReinforcement;
-  zeroZeroUse?: EmployeeZeroZeroUse;
+  correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
+  zeroZeroUse?: EmployeeZeroZeroUse | undefined;
 }
 
 
@@ -152,9 +153,6 @@ function deriveTonerResult(
   if (currentLevel !== 9 && currentLevel !== 10) {
     return tonerAssessmentResult("المستوى الحالي خارج نطاق أهلية التونر؛ يلزم تقييم تونر قبل تحديد أي خلطة.");
   }
-  if (values.greyPercentage !== 0) {
-    return tonerAssessmentResult("وجود شيب يحجب تقييم التونر؛ يلزم تقييم منفصل.");
-  }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ومساميتُه عالية ويحتاج تقييم حالة قبل التونر.");
@@ -228,9 +226,6 @@ function deriveChromaResult(
   }
   if (currentLevel !== 9 && currentLevel !== 10) {
     return chromaAssessmentResult("المستوى الحالي خارج نطاق أهلية الكروما؛ يلزم تقييم كروما قبل تحديد أي خلطة.");
-  }
-  if (values.greyPercentage !== 0) {
-    return chromaAssessmentResult("وجود شيب يحجب تقييم الكروما؛ يلزم تقييم منفصل.");
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hairCondition === "CLEARLY_DAMAGED" && values.porosity === "HIGH") {
@@ -363,8 +358,12 @@ function deriveLevel12UltraBlonde(
   }, hairCondition);
 }
 
-function correctorReinforcementAssessment(message: string): EmployeeInputResult {
+function correctorReinforcementAssessment(
+  message: string,
+  chemicalTrace?: EmployeeInputResult["chemicalTrace"],
+): EmployeeInputResult {
   return {
+    ...(chemicalTrace ? { chemicalTrace } : {}),
     status: "NEEDS_CORRECTOR_ASSESSMENT",
     formula: null,
     mixingRatio: null,
@@ -451,7 +450,12 @@ function applySelectedCorrectorReinforcement(
   }
   const finalCorrectorTotal = Number(finalCorrectors.reduce((sum, component) => sum + component.grams, 0).toFixed(6));
   if (finalCorrectorTotal > totalWeight * 0.1) {
-    return correctorReinforcementAssessment("مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.");
+    const attemptedComponents = finalCorrectors.map((component) => `${component.code} ${component.grams}g`).join(" + ");
+    const ceilingGrams = Number((totalWeight * 0.1).toFixed(6));
+    return correctorReinforcementAssessment(
+      "مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.",
+      [{ rule: "CORRECTOR_TOTAL_CEILING", detail: `${attemptedComponents} = ${finalCorrectorTotal}g; ceiling ${ceilingGrams}g` }],
+    );
   }
   const targetGrams = Number((totalWeight - finalCorrectorTotal).toFixed(6));
   const originalFormula = result.formula.filter((part) =>
@@ -547,7 +551,7 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: Emplo
   if (severity !== "LIGHT" && severity !== "MEDIUM" && severity !== "STRONG") {
     return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
   }
-  if (values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+  if (values.greyPercentage !== null && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
   if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") {
     return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
   }
@@ -765,7 +769,7 @@ function deriveToneOnToneStrandsResult(values: EmployeeInputValues, totalWeight:
   if (targetLevel > currentLevel) return blocked("هاي خصل تفتيح، مش tone-on-tone؛ اختاري درجة بنفس المستوى أو أغمق بدرجة وحدة.");
   if (targetLevel < currentLevel - 1) return blocked("الفرق أكبر من درجة وحدة بيطلع خصل غامقة قوية، مش tone-on-tone.");
   if (values.targetLevel !== "SOFT" && values.targetLevel !== "DEFINED") return blocked("اختاري قوة الخصل قبل عرض النتيجة.");
-  if (!values.hairHistory || !Number.isFinite(values.greyPercentage) || values.greyPercentage < 0 || values.greyPercentage > 100) {
+  if (!values.hairHistory || values.greyPercentage === null || !Number.isFinite(values.greyPercentage) || values.greyPercentage < 0 || values.greyPercentage > 100) {
     return blocked("أكملي تاريخ الشعر ونسبة الشيب قبل عرض خصل tone-on-tone.");
   }
   if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return blocked("أدخلي وزناً موجباً للون الكلي قبل الأكسجين.");
@@ -831,6 +835,10 @@ function deriveEmployeeInputBase(
   totalWeight: number | null,
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
+  if (values.serviceType !== "TONER" && values.serviceType !== "CHROMA" && values.greyPercentage === null) {
+    return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
+  }
+  const greyPercentage = values.greyPercentage;
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
@@ -846,6 +854,7 @@ function deriveEmployeeInputBase(
     const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
     return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
   }
+  if (greyPercentage === null) return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
   if (targetNumber !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(targetNumber) && targetNumber > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
@@ -945,13 +954,13 @@ function deriveEmployeeInputBase(
     const result = deriveChemicalBrain({
       currentHairColor: values.currentShadeCode,
       targetColor: targetCode,
-      greyPercentage: values.greyPercentage,
+      greyPercentage,
       porosity: values.porosity,
       greyCoverageStrategy: values.greyCoverageStrategy,
       stubbornGrey: values.stubbornGrey === true,
     });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
   }
@@ -990,13 +999,13 @@ function deriveEmployeeInputBase(
   const result = deriveChemicalBrain({
     currentHairColor: values.currentShadeCode,
     targetColor: suffix ? `${values.targetLevel}${suffix}` : values.targetLevel,
-    greyPercentage: values.greyPercentage,
+    greyPercentage,
     porosity: values.porosity,
     greyCoverageStrategy: values.greyCoverageStrategy,
     stubbornGrey: values.stubbornGrey === true,
   });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, values.greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
 }
@@ -1055,7 +1064,7 @@ function applyEmployeeZeroZero(
     ? "الشعر مطاطي أو بيقطع؛ يلزم تقييم وعلاج قبل استعمال 0/0."
     : "الشعر متضرر بوضوح؛ يلزم تقييم حالته قبل استعمال 0/0.");
   if (values.correctorReinforcement === "LIGHT" || values.correctorReinforcement === "STRONG") return blocked("ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة.");
-  if (resistantGrey && (grey <= 0 || values.stubbornGrey !== true)) return blocked("مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل.");
+  if (resistantGrey && (grey === null || grey <= 0 || values.stubbornGrey !== true)) return blocked("مساعدة الشيب العنيد بدها شيب موجود وخيار الشيب العنيد مفعّل.");
   if (dilution && grey !== 0) return blocked("تخفيف اللون متاح لما تكون نسبة الشيب 0% فقط.");
   if (dilution && values.porosity !== "LOW" && values.porosity !== "NORMAL") return blocked("المسامية العالية بدها تقييم قبل تخفيف اللون.");
   if (dilution && (currentLevel === null || !Number.isFinite(targetLevel) || targetLevel < currentLevel)) return blocked("تخفيف اللون ما بناسب هدف أغمق من اللون الحالي.");
@@ -1115,7 +1124,157 @@ function applyEmployeeZeroZero(
 }
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
-export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+function buildEmployeeInputTrace(
+  values: EmployeeInputTraceValues,
+  totalWeight: number | null,
+  result: EmployeeInputResult,
+  zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
+): import("./employee-input-result.js").EmployeeInputTrace {
+  const serviceType = values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? values.serviceType
+    : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  const components = result.formula?.flatMap((part) =>
+    typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
+  const hasMix = result.formula !== null && components.length === result.formula.length;
+  const ignoredInputs = serviceType === "TONER" || serviceType === "CHROMA"
+    ? ["greyPercentage", "greyCoverageStrategy", "stubbornGrey", "correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity"]
+    : serviceType === "LEVEL_12"
+      ? ["correctorReinforcement", "zeroZeroUse", "unwantedReflection", "unwantedReflectionSeverity", "stubbornGrey"]
+      : serviceType === "FANTASY_PASTEL" || serviceType === "CLEAR_GLOSS" ||
+          serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL"
+        ? ["correctorReinforcement", "unwantedReflection", "unwantedReflectionSeverity", "greyCoverageStrategy", "stubbornGrey"]
+        : [];
+  const checkpoint = result.processingCheckpointMinutes;
+  const duration = result.totalProcessingMinutes ?? result.processingTimeMax;
+  return {
+    schemaVersion: 1,
+    zone,
+    serviceType,
+    inputs: {
+      hairHistory: values.hairHistory,
+      currentShadeCode: values.currentShadeCode,
+      naturalLevel: catalogShadeLevel(values.currentShadeCode),
+      greyPercentage: serviceType === "TONER" || serviceType === "CHROMA" ? null : values.greyPercentage,
+      greyCoverageStrategy: values.greyCoverageStrategy ?? null,
+      targetLevel: values.targetLevel,
+      targetReflection: values.targetReflection,
+      hairCondition: values.hairCondition ?? "HEALTHY",
+      porosity: values.porosity,
+      colourWeight: totalWeight,
+      stubbornGrey: values.stubbornGrey === true,
+      correctorReinforcement: values.correctorReinforcement ?? "NONE",
+      zeroZeroUse: values.zeroZeroUse ?? "NONE",
+      longHairDilution: values.longHairDilution === true,
+      zeroZeroRemovalStrength: values.zeroZeroRemovalStrength ?? null,
+      strandTestAccepted: values.strandTestAccepted === true,
+      colourRemovalAssessmentPending: values.colourRemovalAssessmentPending === true,
+    },
+    decisions: [
+      { key: "greyDistributionLevel", value: result.greyDistributionLevel ?? null },
+      { key: "repigmentation", value: result.repigmentationStep ? "REQUIRED" : result.status === "NEEDS REPIGMENTATION ASSESSMENT" ? "ASSESSMENT_REQUIRED" : "NOT_APPLIED" },
+      { key: "zeroZero", value: components.some((part) => part.code === "0/0") ? "APPLIED" : values.zeroZeroUse && values.zeroZeroUse !== "NONE" ? "NOT_APPLIED_OR_BLOCKED" : "NOT_SELECTED" },
+      { key: "correctorPurpose", value: components.some((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code)) ? values.unwantedReflection && values.unwantedReflection !== "NONE" ? "DIAGNOSED_NEUTRALIZATION" : values.correctorReinforcement && values.correctorReinforcement !== "NONE" ? "INTENSIFY" : "ANTICIPATED_UNDERTONE" : "NONE" },
+      { key: "correctorGrams", value: components.filter((part) => ["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"].includes(part.code)).reduce((sum, part) => sum + part.grams, 0) },
+      { key: "oxygenVolume", value: result.oxidantVolume },
+      { key: "oxygenGrams", value: result.oxidantGrams },
+      { key: "mixingRatio", value: result.mixingRatio },
+      { key: "processingTimeMin", value: result.processingTimeMin },
+      { key: "processingTimeMax", value: result.processingTimeMax },
+      { key: "checkpointMinutes", value: result.processingCheckpointMinutes },
+    ],
+    outcome: { status: result.status, reasonCode: result.blockingReason ?? (hasMix ? null : result.status) },
+    mix: hasMix ? {
+      components,
+      totalColourGrams: components.reduce((sum, part) => sum + part.grams, 0),
+      vesselKey: `${zone}:${serviceType}`,
+      oxygenGroupKey: result.oxidantVolume === null ? null : `VOL_${result.oxidantVolume}`,
+      repigmentation: result.repigmentationStep &&
+        result.repigmentationStep.formula.every((part) => typeof part.grams === "number")
+        ? {
+          components: result.repigmentationStep.formula.map((part) => ({ code: part.code, grams: part.grams ?? 0 })),
+          totalColourGrams: result.repigmentationStep.formula.reduce((sum, part) => sum + (part.grams ?? 0), 0),
+          oxidantVolume: result.repigmentationStep.oxidantVolume,
+          oxidantGrams: result.repigmentationStep.oxidantGrams,
+          mixingRatio: result.repigmentationStep.mixingRatio,
+          processingTimeMin: result.repigmentationStep.processingTimeMin,
+          processingTimeMax: result.repigmentationStep.processingTimeMax,
+          checkpointMinutes: result.repigmentationStep.processingCheckpointMinutes,
+        } : null,
+      oxidantVolume: result.oxidantVolume,
+      oxidantGrams: result.oxidantGrams,
+      mixingRatio: result.mixingRatio,
+      processingTimeMin: result.processingTimeMin,
+      processingTimeMax: result.processingTimeMax,
+      checkpointMinutes: result.processingCheckpointMinutes,
+    } : null,
+    chemicalRules: result.chemicalTrace ?? [],
+    ignoredInputs,
+    timer: hasMix && duration !== null && checkpoint !== null
+      ? { durationMinutes: duration, checkpointMinutes: checkpoint, startEvent: "DYE_APPLIED" }
+      : null,
+  };
+}
+
+function normalizeEmployeeServiceValues(
+  values: EmployeeInputValues,
+): EmployeeInputValues {
+  const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  if (serviceType === "TONER" || serviceType === "CHROMA") {
+    return {
+      ...values, greyCoverageStrategy: undefined, stubbornGrey: false,
+      unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+      correctorReinforcement: undefined, zeroZeroUse: "NONE",
+    };
+  }
+  if (serviceType === "LEVEL_12") {
+    return {
+      ...values, stubbornGrey: false, unwantedReflection: undefined,
+      unwantedReflectionSeverity: undefined, correctorReinforcement: undefined, zeroZeroUse: "NONE",
+    };
+  }
+  if (serviceType === "FANTASY_PASTEL" || serviceType === "CLEAR_GLOSS" ||
+      serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") {
+    return {
+      ...values, unwantedReflection: undefined, unwantedReflectionSeverity: undefined,
+      correctorReinforcement: undefined, greyCoverageStrategy: undefined, stubbornGrey: false,
+      zeroZeroUse: "NONE",
+    };
+  }
+  return values;
+}
+
+function traceForZone(
+  result: EmployeeInputResult,
+  values: EmployeeInputZoneValues & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">,
+  zone: "الجذور" | "الأطوال",
+  weight: number | null,
+): NonNullable<EmployeeInputResult["trace"]> {
+  return result.trace ?? buildEmployeeInputTrace(values, weight, result, zone);
+}
+
+function createEmployeeInputTrace(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  result: EmployeeInputResult,
+  zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
+): EmployeeInputResult {
+  const { chemicalTrace, ...publicResult } = result;
+  return { ...publicResult, trace: buildEmployeeInputTrace(values, totalWeight, result, zone) };
+}
+
+function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
+    return {
+      status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
+      approvedForFormulaExecution: false,
+      blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+    };
+  }
+  if (values.greyPercentage === null && values.serviceType !== "TONER" && values.serviceType !== "CHROMA") {
+    return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
+  }
   if (values.serviceType === "FANTASY_PASTEL") return deriveFantasyPastelResult(values, totalWeight);
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
@@ -1155,7 +1314,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
     const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
       values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
     if (selectedReflection && !values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
-    if (selectedReflection && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+    if (selectedReflection && values.greyPercentage !== null && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
     if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
   }
   const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
@@ -1163,6 +1322,14 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
   return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero);
 }
 
+
+export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  const normalizedValues = normalizeEmployeeServiceValues(values);
+  const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
+  return createEmployeeInputTrace(normalizedValues, totalWeight, result);
+}
+
+export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
 
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType;
@@ -1177,8 +1344,11 @@ export interface EmployeeInputZoneValues {
   unwantedReflection?: UnwantedReflection | undefined;
   unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
   hairCondition?: EmployeeHairCondition;
-  correctorReinforcement?: EmployeeCorrectorReinforcement;
-  zeroZeroUse?: EmployeeZeroZeroUse;
+  correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
+  zeroZeroUse?: EmployeeZeroZeroUse | undefined;
+  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
+  strandTestAccepted?: boolean;
+  colourRemovalAssessmentPending?: boolean;
 }
 
 function blockedZoneResult(explanation: string): EmployeeInputResult {
@@ -1189,16 +1359,12 @@ function blockedZoneResult(explanation: string): EmployeeInputResult {
   };
 }
 
-function deriveEmployeeZone(
+function deriveEmployeeZoneCore(
   zoneName: "الجذور" | "الأطوال",
   values: EmployeeInputZoneValues,
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
-  if (values.serviceType === "CLEAR_GLOSS") return blockedZoneResult("الغلوس الشفاف متاح كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "FANTASY_PASTEL") return blockedZoneResult("فانتازيا باستيل 0/0 متاحة كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "TONE_ON_TONE_STRANDS") return blockedZoneResult("خصل tone-on-tone 0/0 متاحة كخدمة كاملة مستقلة فقط.");
-  if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return blockedZoneResult("إزالة لون 0/0 متاحة كخدمة كاملة مستقلة فقط.");
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
@@ -1230,8 +1396,9 @@ function deriveEmployeeZone(
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
-  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode || values.greyPercentage === null ||
-      !Number.isFinite(values.greyPercentage) || values.porosity === "UNKNOWN" ||
+  const greyIsNotApplicable = values.serviceType === "TONER" || values.serviceType === "CHROMA";
+  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode ||
+      (!greyIsNotApplicable && (values.greyPercentage === null || !Number.isFinite(values.greyPercentage))) || values.porosity === "UNKNOWN" ||
       !targetLevel || !targetReflection) {
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
@@ -1245,6 +1412,9 @@ function deriveEmployeeZone(
     longHairDilution: values.longHairDilution === true, hairCondition,
     ...(values.correctorReinforcement ? { correctorReinforcement: values.correctorReinforcement } : {}),
     zeroZeroUse: values.zeroZeroUse ?? "NONE",
+    ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
+    ...(values.strandTestAccepted !== undefined ? { strandTestAccepted: values.strandTestAccepted } : {}),
+    ...(values.colourRemovalAssessmentPending !== undefined ? { colourRemovalAssessmentPending: values.colourRemovalAssessmentPending } : {}),
   }, values.weight);
   if (!result.formula) return result;
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
@@ -1258,6 +1428,39 @@ function deriveEmployeeZone(
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
   return addHairConditionWarning(result, hairCondition);
+}
+
+function deriveEmployeeZone(
+  zoneName: "الجذور" | "الأطوال",
+  values: EmployeeInputZoneValues,
+  targetLevel: string,
+  targetReflection: string,
+): EmployeeInputResult {
+  const normalizedValues = normalizeEmployeeServiceValues({ ...values, targetLevel, targetReflection });
+  const result = deriveEmployeeZoneCore(zoneName, { ...values, ...normalizedValues }, targetLevel, targetReflection);
+  const trace = result.trace ?? buildEmployeeInputTrace({
+    serviceType: values.serviceType ?? "DYE",
+    hairHistory: values.hairHistory,
+    currentShadeCode: values.currentShadeCode,
+    targetLevel,
+    targetReflection,
+    greyPercentage: values.greyPercentage,
+    porosity: values.porosity,
+    stubbornGrey: values.stubbornGrey === true,
+    greyCoverageStrategy: values.greyCoverageStrategy,
+    unwantedReflection: values.unwantedReflection,
+    unwantedReflectionSeverity: values.unwantedReflectionSeverity,
+    hairCondition: values.hairCondition ?? "HEALTHY",
+    correctorReinforcement: values.correctorReinforcement,
+    zeroZeroUse: values.zeroZeroUse ?? "NONE",
+    longHairDilution: values.longHairDilution === true,
+    ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
+    strandTestAccepted: values.strandTestAccepted === true,
+    colourRemovalAssessmentPending: values.colourRemovalAssessmentPending === true,
+  }, values.weight, result, zoneName);
+  return { ...result, trace: { ...trace, zone: zoneName,
+    ...(trace.mix ? { mix: { ...trace.mix, vesselKey: `${zoneName}:${trace.serviceType}` } } : {}),
+  } };
 }
 
 function isExecutableEmployeeInputResult(
@@ -1304,7 +1507,8 @@ export function deriveEmployeeInputZones(
     const explanation = "مع إعادة تصبغ الجذور ما بنركّب تونر أو Chroma للأطوال بنفس الشغل؛ يلزم تقييم.";
     return {
       roots: null, lengths: null,
-      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation] }],
+      blockedZones: [{ zone: "الجذور", status: "NEEDS REPIGMENTATION ASSESSMENT", explanation: [explanation], trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }],
+      zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }],
       executionReady: false, totalDyeGrams: null, totalOxidantGrams: null,
       productTotals: null, oxidantTotals: null, startOrder: null, staggerMinutes: null, applicationInstruction: null,
     };
@@ -1318,10 +1522,11 @@ export function deriveEmployeeInputZones(
     ];
     const blockedZones = blockedZoneInputs.filter(({ ready }) => !ready)
       .map(({ zone, result }) => ({
-        zone, status: result.status, explanation: result.explanation,
+        zone, status: result.status, explanation: result.explanation, trace: traceForZone(result, { ...(zone === "الجذور" ? roots : lengths), serviceType: zone === "الجذور" ? rootServiceType : lengthsServiceType, targetLevel: zone === "الجذور" ? target.targetLevel : target.lengthsTargetLevel ?? target.targetLevel, targetReflection: zone === "الجذور" ? target.targetReflection : target.lengthsTargetReflection ?? target.targetReflection }, zone, zone === "الجذور" ? roots.weight : lengths.weight),
       }));
     return {
-      roots: null, lengths: null, blockedZones, executionReady: false,
+      roots: null, lengths: null, blockedZones,
+      zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }], executionReady: false,
       totalDyeGrams: null, totalOxidantGrams: null, productTotals: null, oxidantTotals: null, startOrder: null,
       staggerMinutes: null, applicationInstruction: null,
     };
@@ -1371,7 +1576,8 @@ export function deriveEmployeeInputZones(
     : rootsResult.oxidantGrams + (rootsResult.repigmentationStep?.oxidantGrams ?? 0) +
       lengthsResult.oxidantGrams + (lengthsResult.repigmentationStep?.oxidantGrams ?? 0);
   return {
-    roots: rootsResult, lengths: lengthsResult, blockedZones: [], executionReady: true,
+    roots: rootsResult, lengths: lengthsResult, blockedZones: [],
+    zoneTraces: [{ zone: "الجذور", trace: traceForZone(rootsResult, { ...roots, serviceType: rootServiceType, targetLevel: target.targetLevel, targetReflection: target.targetReflection }, "الجذور", roots.weight) }, { zone: "الأطوال", trace: traceForZone(lengthsResult, { ...lengths, serviceType: lengthsServiceType, targetLevel: target.lengthsTargetLevel ?? target.targetLevel, targetReflection: target.lengthsTargetReflection ?? target.targetReflection }, "الأطوال", lengths.weight) }], executionReady: true,
     totalDyeGrams: rootsDyeGrams + lengthsDyeGrams,
     totalOxidantGrams,
     productTotals, oxidantTotals, startOrder, staggerMinutes, applicationInstruction,

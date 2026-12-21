@@ -4,6 +4,7 @@ import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
+import { employeeInputAuditLabel, employeeInputStatusLabel } from "./employee-input-result.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { describeSalonTrialFormula, describeSalonTrialTimer, type SalonTrialAuditEntry } from "./salon-trial-audit.js";
@@ -37,14 +38,7 @@ function employeeLighteningEnhancementOxidantBreakdown(
 }
 
 function employeeFacingExplanation(line: string): string {
-  if (/ADOPTED_INTERNAL_RULE|CROSS_BRAND_CONSENSUS/.test(line)) return "";
-  return line
-    .replace(/\s+من\s+(?:OFFICIAL_ELGON_CATALOG|INTERNAL_ENGINEERING_DECISION):/g, ":")
-    .replace(/:\s*OFFICIAL_ELGON_CATALOG؛\s*/g, ": ")
-    .replace(/بروتوكول الخلط والأكسجين والوقت:\s*OFFICIAL_ELGON_CATALOG\.?/g, "")
-    .replace(/مصحح تلقائي ضمن قاعدة المصحح الداخلية المعتمدة\./g, "مصحح تلقائي.")
-    .replace(/\s{2,}/g, " ")
-    .trim();
+  return employeeInputAuditLabel(line);
 }
 
 function employeeFacingResult(result: EmployeeInputResult | null): EmployeeInputResult | null {
@@ -73,7 +67,7 @@ function EmployeePlanTimers({ result, region, serviceType, onStatusChange }: {
       <p>نقطة الفحص: {checkpointMinutes} دقيقة · الحد الأقصى: {maximumMinutes} دقيقة.</p>
       <ProcessingTimer durationMinutes={maximumMinutes}
         checkAfterMinutes={checkpointMinutes} checkMessage={region}
-        startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `انحطت صبغة ${region}`} autoResumeAfterCheck
+        startLabel={serviceType === "TONER" ? `انحط التونر ${region}` : serviceType === "CHROMA" ? `انحطت الكروما ${region}` : `تم وضع الصبغة - ${region}`} autoResumeAfterCheck
         {...(onStatusChange ? { onStatusChange } : {})} />
     </>;
   }
@@ -141,6 +135,7 @@ export default function EmployeeInputView() {
   const [zeroZeroUse, setZeroZeroUse] = useState<EmployeeZeroZeroUse>("NONE");
   const [zeroZeroRemovalStrength, setZeroZeroRemovalStrength] = useState<"LIGHT" | "STRONG">("LIGHT");
   const [strandTestAccepted, setStrandTestAccepted] = useState(false);
+  const [colourRemovalAssessmentPending, setColourRemovalAssessmentPending] = useState(false);
   const [result, setResult] = useState<EmployeeInputResult | null>(null);
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
@@ -166,6 +161,16 @@ export default function EmployeeInputView() {
     setMode(next); setResult(null); setZonesResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
+    const completedRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL" &&
+      next !== "ZERO_ZERO_COLOUR_REMOVAL" && result?.formula !== null && result?.formula !== undefined;
+    if (completedRemoval) {
+      setColourRemovalAssessmentPending(true);
+      setHairHistory("");
+      setCurrentShade("");
+      setGreyPercentage(null);
+      setPorosity("UNKNOWN");
+      setHairCondition("HEALTHY");
+    }
     setServiceType(next);
     setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
     setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
@@ -195,6 +200,20 @@ export default function EmployeeInputView() {
     const toneOnTone = serviceType === "TONE_ON_TONE_STRANDS";
     const zeroZeroRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL";
     const standaloneService = clearGloss || fantasyPastel || toneOnTone || zeroZeroRemoval;
+    const postRemovalDiagnosisComplete = strandTestAccepted && Boolean(hairHistory) &&
+      Boolean(currentShade) && greyPercentage !== null && porosity !== "UNKNOWN";
+    if (colourRemovalAssessmentPending && !postRemovalDiagnosisComplete && !zeroZeroRemoval) {
+      const pending = deriveEmployeeInput({
+        serviceType, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection,
+        greyPercentage, porosity, hairCondition, colourRemovalAssessmentPending: true,
+      }, null);
+      setResult(pending);
+      recordAudit("حجب بعد إزالة اللون", pending.explanation.join(" "));
+      recordAudit("الخلطة المشتقة", describeSalonTrialFormula(pending));
+      recordAudit("الغرامات", "غير متاحة — يلزم فحص الخصلة وإعادة التشخيص.");
+      return;
+    }
+    if (colourRemovalAssessmentPending && postRemovalDiagnosisComplete) setColourRemovalAssessmentPending(false);
     if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
         ((fantasyPastel || toneOnTone) && (!targetLevel || !targetReflection)) || greyPercentage === null ||
         (!standaloneService && porosity === "UNKNOWN")) {
@@ -222,7 +241,7 @@ export default function EmployeeInputView() {
         `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
         `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
       ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted, colourRemovalAssessmentPending: colourRemovalAssessmentPending && !postRemovalDiagnosisComplete }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
@@ -326,14 +345,14 @@ export default function EmployeeInputView() {
           ? <EmployeePlanTimers result={result} region="المنطقة" serviceType={serviceType} onStatusChange={recordTimerStatus} />
           : <><div><h3>{serviceType === "TONER" ? "مؤقت التونر" : serviceType === "CHROMA" ? "مؤقت الكروما" : "مؤقت الصبغة"}</h3><p>نقطة الفحص: {result.processingCheckpointMinutes} دقيقة · الحد الأقصى: {result.processingTimeMax} دقيقة.</p>{result.mixingRatio === "1:2" && <p>{serviceType === "TONER" ? "المؤقت يبدأ من الحد الأقصى، وبيظهر تنبيه الفحص عند النقطة المحددة حسب المسامية وحالة الشعر." : "المؤقت يبدأ من 60:00؛ افحصي عند 45 دقيقة، والحد الأقصى 60 دقيقة وفق تحمّل الشعر وفروة الرأس."}</p>}</div>
             <ProcessingTimer durationMinutes={result.processingTimeMax ?? result.processingCheckpointMinutes} checkAfterMinutes={result.processingCheckpointMinutes}
-              checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "داي انحط"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
+              checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "تم وضع الصبغة"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
 
     {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
       {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
         <h3>الشغل كله واقف</h3>
-        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {block.status} — {block.explanation.join(" ")}</p>)}
+        {zonesResult.blockedZones.map((block) => <p key={block.zone}>{block.zone === "الجذور" ? "المشكلة بالجذور" : "المشكلة بالأطوال"}: {employeeInputStatusLabel(block.status)} — {block.explanation.map(employeeInputAuditLabel).join(" ")}</p>)}
       </section>}
 
       {zonesResult.executionReady && <>
@@ -382,7 +401,7 @@ export default function EmployeeInputView() {
       <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
       <p>يسجل المدخلات والاشتقاق والغرامات وحالات المؤقت داخل هذه الجلسة فقط؛ لا يُرسل إلى الخادم ولا يُحفظ بعد إغلاق الصفحة.</p>
       {auditEntries.length === 0 ? <p className="employee-result-empty">ستظهر خطوات التجربة هنا بعد عرض النتيجة وتشغيل المؤقت.</p>
-        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{entry.detail}</span></li>)}</ol>}
+        : <ol>{auditEntries.map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{entry.at}</time><strong>{entry.event}</strong><span>{employeeFacingExplanation(entry.detail)}</span></li>)}</ol>}
     </section>
   </section>;
 }
