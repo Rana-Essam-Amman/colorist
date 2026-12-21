@@ -29,6 +29,7 @@ describe("mixing calibration benchmark — layer 1: direct solver reversal", () 
     expect(result.truthCandidateRank).not.toBeNull();
     expect(result.candidate).not.toBeNull();
     expect(result.equivalentCandidateFound).toBe(true);
+    expect(result.selectedCandidateWorseThanTruth).toBe(false);
     expect(result.constraintViolations).toBe(0);
     expect(result.target.totalGrams).toBe(20);
     expect(result.truth.every((component) => Number.isInteger(component.grams * 2))).toBe(true);
@@ -134,6 +135,9 @@ describe("mixing calibration benchmark — measured run artifact", () => {
         runtimeMs: summarizeMetrics(sensitivityResults.map((item) => item.runtimeMs)),
         representationGap: summarizeMetrics(sensitivityResults.map((item) => item.representationGap)),
       },
+      coldTargetWarmAxisLeakage: summarizeMetrics(reverseResults.flatMap((item) =>
+        item.coldTarget && item.warmAxisLeakage !== null ? [item.warmAxisLeakage] : [])),
+      coldTargetCount: reverseResults.filter((item) => item.coldTarget).length,
       reverseSuccess: reverseResults.filter((item) => item.equivalentCandidateFound).length,
       reverseConstraintViolations: reverseResults.reduce((total, item) => total + item.constraintViolations, 0),
       worst10: worstReverseScenarios(reverseResults).map((item) => ({
