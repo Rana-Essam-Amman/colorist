@@ -240,7 +240,7 @@ describe("mix deviation root cause — shadow only", () => {
   });
 
   it("proves the Ash-only grey L1 floor under a 50% dedicated-natural constraint", () => {
-    const report = runMixDeviationRootCauseShadow(cards);
+    const report = makeReport().report;
     expect(report.pureAshCurve.map((item) => item.selected?.reflectionL1))
       .toEqual([0, 0.2, 0.5, 0.8, 1, 1.2]);
     expect(report.pureAshCurve[4]?.selected?.candidate.components).toEqual([
@@ -253,7 +253,7 @@ describe("mix deviation root cause — shadow only", () => {
   });
 
   it("reproduces both Violet leakage cases and the best Violet-free alternatives", () => {
-    const report = runMixDeviationRootCauseShadow(cards);
+    const report = makeReport().report;
     const plusOne = report.violetCases.find((item) => item.targetLevel === 6);
     const plusThree = report.violetCases.find((item) => item.targetLevel === 8);
     expect(plusOne?.selected?.violet).toBeCloseTo(0.108333, 6);
