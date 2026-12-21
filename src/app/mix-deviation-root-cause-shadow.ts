@@ -9,10 +9,6 @@ import {
   type NumericShadeCard,
   type ReflectionVector,
 } from "../domain/formula/numeric-mix-solver.js";
-import {
-  planDiagnosisMixShadow,
-  type DiagnosisMixZoneInput,
-} from "./diagnosis-mix-planner-shadow.js";
 
 export interface MixDeviationCandidate {
   candidate: NumericMixCandidate;
@@ -130,18 +126,6 @@ function makeTarget(intensity: number): NumericMixTarget {
   };
 }
 
-function makeZone(greyPercentage: number, currentShadeCode = "6/00"): DiagnosisMixZoneInput {
-  return {
-    zoneId: "roots",
-    currentShadeCode,
-    hairHistory: "NATURAL",
-    greyPercentage,
-    greyCoverageStrategy: "FULL_COVERAGE",
-    porosity: "NORMAL",
-    hairCondition: "HEALTHY",
-  };
-}
-
 function ranked(
   candidates: readonly NumericMixCandidate[],
   target: NumericMixTarget,
@@ -153,13 +137,13 @@ function ranked(
 }
 
 export function runMixDeviationRootCauseShadow(
+  minimumNaturalShare: number,
   cardsInput: readonly NumericShadeCard[] = buildNumericShadeCards(),
 ) {
   const cards = new Map(cardsInput.map((card) => [card.code, card]));
   const target = makeTarget(1.5);
-  const zone = makeZone(30);
-  const plan = planDiagnosisMixShadow(zone, target, cardsInput);
-  const minimumNaturalShare = plan.solverConstraints.naturalComponentMinimumShare;
+  const currentShadeCode = "6/00";
+  const currentLevel = cards.get(currentShadeCode)?.level ?? null;
   const solved = solveNumericMix(cardsInput, target);
   const feasible = filterNaturalShare(solved.candidates, cards, minimumNaturalShare);
   const scoreRanked = ranked(feasible, target, cards, minimumNaturalShare);
@@ -182,7 +166,7 @@ export function runMixDeviationRootCauseShadow(
       knowledge: card.knowledge,
       reason: card.reason ?? null,
       distanceFromTarget: Math.abs((card.level ?? 6) - target.targetLevel),
-      distanceFromCurrent: Math.abs((card.level ?? 6) - (plan.currentLevel ?? 6)),
+      distanceFromCurrent: Math.abs((card.level ?? 6) - (currentLevel ?? 6)),
     }));
   const ashCardsAtSix = cardsInput
     .filter((card) => card.level === 6 && card.reflection !== null && card.reflection.ash > 0)
@@ -235,14 +219,13 @@ export function runMixDeviationRootCauseShadow(
       maxComponents: 2,
       maxComponentLevelDistance: 2,
     };
-    const violetZone = makeZone(0, "5/00");
-    const violetPlan = planDiagnosisMixShadow(violetZone, violetTarget, cardsInput);
+    const violetCurrentLevel = cards.get("5/00")?.level ?? null;
     const result = solveNumericMix(cardsInput, violetTarget);
     const measurements = ranked(result.candidates, violetTarget, cards, 0);
     return {
       targetLevel: level,
-      currentLevel: violetPlan.currentLevel,
-      movement: violetPlan.movement,
+      currentLevel: violetCurrentLevel,
+      movement: violetCurrentLevel === null ? null : level > violetCurrentLevel ? "lift" : level < violetCurrentLevel ? "deposit" : "same-level tone shift",
       selected: measurements[0] ?? null,
       bestWithoutViolet: measurements.filter((item) => item.violet === 0)
         .sort((left, right) => left.candidate.score - right.candidate.score)[0] ?? null,
@@ -255,13 +238,13 @@ export function runMixDeviationRootCauseShadow(
   return {
     approvedForFormulaExecution: false,
     scenario: {
-      currentShadeCode: zone.currentShadeCode,
-      currentLevel: plan.currentLevel,
-      hairHistory: zone.hairHistory,
-      greyPercentage: zone.greyPercentage,
-      greyCoverageStrategy: zone.greyCoverageStrategy,
-      porosity: zone.porosity,
-      hairCondition: zone.hairCondition,
+      currentShadeCode,
+      currentLevel,
+      hairHistory: "NATURAL",
+      greyPercentage: 30,
+      greyCoverageStrategy: "FULL_COVERAGE",
+      porosity: "NORMAL",
+      hairCondition: "HEALTHY",
       targetLevel: target.targetLevel,
       reflection: target.reflection,
       reflectionIntensity: target.reflectionIntensity,
@@ -271,8 +254,6 @@ export function runMixDeviationRootCauseShadow(
       gramStep: 0.5,
       minimumNaturalShare,
     },
-    plannerStatus: plan.status,
-    plannerReason: plan.reasonCode,
     solverCandidateCount: solved.candidates.length,
     naturalShareFeasibleCandidateCount: feasible.length,
     top20ByScore: scoreRanked.slice(0, 20),
