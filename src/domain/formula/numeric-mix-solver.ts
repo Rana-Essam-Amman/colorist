@@ -85,6 +85,9 @@ export function buildNumericShadeCards(): NumericShadeCard[] {
     .filter((entry) => entry.entryType === "shade")
     .map((entry) => {
       const code = entry.code;
+      if (entry.family === "Ultra Blondes" || entry.family === "Chroma" || entry.family === "Toners") {
+        return makeUnknown(code, "SPECIAL_FAMILY", typeof entry.depth === "number" ? entry.depth : null);
+      }
       const match = /^(\d{1,2})(?:\/(\d+))?$/.exec(code);
       if (match === null) return makeUnknown(code, "SPECIAL_FAMILY", null);
 
