@@ -395,10 +395,27 @@ export const SENSITIVITY_SCENARIOS: readonly SensitivityScenario[] = [
   { id: "current-level-minus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "5/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 5 },
   { id: "current-level-plus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "7/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 7 },
   { id: "grey-minus-10-points", zone: { ...sensitivityBaseZone, greyPercentage: 20 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 20 },
-  { id: "grey-plus-10-points", zone: { ...sensitivityBaseZone, greyPercentage: 40 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 40 },
+  { id: "grey-plus-20-points-crosses-natural-share-threshold", zone: { ...sensitivityBaseZone, greyPercentage: 50 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 50 },
   { id: "reflection-intensity-minus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 1 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 1 },
   { id: "reflection-intensity-plus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 2 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 2 },
 ];
+
+export interface RepresentationGapMeasurement {
+  representationLevelGap: number;
+  representationReflectionGap: number;
+}
+
+export function measureRepresentationGap(
+  intendedTargetLevel: number,
+  intendedReflectionVector: ReflectionVector,
+  encodedTargetLevel: number,
+  encodedReflectionVector: ReflectionVector,
+): RepresentationGapMeasurement {
+  return {
+    representationLevelGap: round(Math.abs(intendedTargetLevel - encodedTargetLevel)),
+    representationReflectionGap: vectorL1(intendedReflectionVector, encodedReflectionVector),
+  };
+}
 
 export interface SensitivityScenarioResult {
   approvedForFormulaExecution: false;
@@ -409,14 +426,40 @@ export interface SensitivityScenarioResult {
   changedValue: number;
   baselineStatus: string;
   changedStatus: string;
-  statusChanged: boolean;
+  baselineReason: string | null;
+  changedReason: string | null;
+  baselineMovement: string | null;
+  changedMovement: string | null;
+  baselineLiftDelta: number | null;
+  changedLiftDelta: number | null;
+  baselineIntendedTargetLevel: number;
+  changedIntendedTargetLevel: number;
+  baselineIntendedReflectionVector: ReflectionVector;
+  changedIntendedReflectionVector: ReflectionVector;
+  baselineEncodedTargetLevel: number;
+  changedEncodedTargetLevel: number;
+  baselineEncodedReflectionVector: ReflectionVector;
+  changedEncodedReflectionVector: ReflectionVector;
+  baselineRepresentationLevelGap: number;
+  changedRepresentationLevelGap: number;
+  baselineRepresentationReflectionGap: number;
+  changedRepresentationReflectionGap: number;
   baselineCodes: string[];
   changedCodes: string[];
+  baselineComponents: TruthComponent[];
+  changedComponents: TruthComponent[];
   codesChanged: boolean;
   gramsL1ByCode: number;
+  baselineLevelErrorVsEncoded: number | null;
+  changedLevelErrorVsEncoded: number | null;
+  baselineReflectionL1VsEncoded: number | null;
+  changedReflectionL1VsEncoded: number | null;
+  baselineLevelErrorVsIntended: number | null;
+  changedLevelErrorVsIntended: number | null;
+  baselineReflectionL1VsIntended: number | null;
+  changedReflectionL1VsIntended: number | null;
   levelErrorChange: number | null;
   reflectionL1Change: number | null;
-  representationGap: number;
   runtimeMs: number;
 }
 
@@ -445,30 +488,77 @@ export function runSensitivityScenario(
   const changedFirst = changed.candidates[0];
   const baselineCodes = baselineFirst?.components.map((component) => component.shadeCode).sort() ?? [];
   const changedCodes = changedFirst?.components.map((component) => component.shadeCode).sort() ?? [];
-  const baselineLevelError = baselineFirst?.levelError ?? null;
-  const changedLevelError = changedFirst?.levelError ?? null;
+  const baselineIntendedTargetLevel = sensitivityBaseTarget.targetLevel;
+  const changedIntendedTargetLevel = scenario.target.targetLevel;
+  const baselineIntendedReflectionVector = normalizeTargetReflection(sensitivityBaseTarget.reflection);
+  const changedIntendedReflectionVector = normalizeTargetReflection(scenario.target.reflection);
+  // The planner does not expose its internal solver target. It passes targetLevel and
+  // reflection through unchanged to solveNumericMix; the benchmark mirrors that
+  // documented input encoding and normalization rather than claiming planner observation.
+  const baselineEncodedTargetLevel = sensitivityBaseTarget.targetLevel;
+  const changedEncodedTargetLevel = scenario.target.targetLevel;
+  const baselineEncodedReflectionVector = normalizeTargetReflection(sensitivityBaseTarget.reflection);
+  const changedEncodedReflectionVector = normalizeTargetReflection(scenario.target.reflection);
+  const baselineGap = measureRepresentationGap(
+    baselineIntendedTargetLevel, baselineIntendedReflectionVector,
+    baselineEncodedTargetLevel, baselineEncodedReflectionVector,
+  );
+  const changedGap = measureRepresentationGap(
+    changedIntendedTargetLevel, changedIntendedReflectionVector,
+    changedEncodedTargetLevel, changedEncodedReflectionVector,
+  );
+  const baselineLevelError = baselineFirst === undefined ? null :
+    round(Math.abs(baselineFirst.predictedLevel - baselineEncodedTargetLevel));
+  const changedLevelError = changedFirst === undefined ? null :
+    round(Math.abs(changedFirst.predictedLevel - changedEncodedTargetLevel));
   const baselineReflectionError = baselineFirst === undefined ? null :
-    vectorL1(baselineFirst.predictedReflection, normalizeTargetReflection(sensitivityBaseTarget.reflection));
+    vectorL1(baselineFirst.predictedReflection, baselineEncodedReflectionVector);
   const changedReflectionError = changedFirst === undefined ? null :
-    vectorL1(changedFirst.predictedReflection, normalizeTargetReflection(scenario.target.reflection));
-  const representationGap = 0;
+    vectorL1(changedFirst.predictedReflection, changedEncodedReflectionVector);
+  const baselineLevelErrorIntended = baselineFirst === undefined ? null :
+    round(Math.abs(baselineFirst.predictedLevel - baselineIntendedTargetLevel));
+  const changedLevelErrorIntended = changedFirst === undefined ? null :
+    round(Math.abs(changedFirst.predictedLevel - changedIntendedTargetLevel));
+  const baselineReflectionErrorIntended = baselineFirst === undefined ? null :
+    vectorL1(baselineFirst.predictedReflection, baselineIntendedReflectionVector);
+  const changedReflectionErrorIntended = changedFirst === undefined ? null :
+    vectorL1(changedFirst.predictedReflection, changedIntendedReflectionVector);
+  const baselineComponents = baselineFirst?.components.map((component) => ({
+    shadeCode: component.shadeCode, grams: component.grams,
+  })) ?? [];
+  const changedComponents = changedFirst?.components.map((component) => ({
+    shadeCode: component.shadeCode, grams: component.grams,
+  })) ?? [];
   return {
     layer: "sensitivity", approvedForFormulaExecution: false, id: scenario.id, variable: scenario.variable,
     baselineValue: scenario.baselineValue, changedValue: scenario.changedValue,
     baselineStatus: baseline.status, changedStatus: changed.status,
-    statusChanged: baseline.status !== changed.status,
-    baselineCodes, changedCodes,
+    baselineReason: baseline.reasonCode, changedReason: changed.reasonCode,
+    baselineMovement: baseline.movement, changedMovement: changed.movement,
+    baselineLiftDelta: baseline.liftDelta, changedLiftDelta: changed.liftDelta,
+    baselineIntendedTargetLevel, changedIntendedTargetLevel,
+    baselineIntendedReflectionVector, changedIntendedReflectionVector,
+    baselineEncodedTargetLevel, changedEncodedTargetLevel,
+    baselineEncodedReflectionVector, changedEncodedReflectionVector,
+    baselineRepresentationLevelGap: baselineGap.representationLevelGap,
+    changedRepresentationLevelGap: changedGap.representationLevelGap,
+    baselineRepresentationReflectionGap: baselineGap.representationReflectionGap,
+    changedRepresentationReflectionGap: changedGap.representationReflectionGap,
+    baselineCodes, changedCodes, baselineComponents, changedComponents,
     codesChanged: baselineCodes.join("|") !== changedCodes.join("|"),
-    gramsL1ByCode: gramL1(baselineFirst?.components.map((component) => ({
-      shadeCode: component.shadeCode, grams: component.grams,
-    })) ?? [], changedFirst?.components.map((component) => ({
-      shadeCode: component.shadeCode, grams: component.grams,
-    })) ?? []),
+    gramsL1ByCode: gramL1(baselineComponents, changedComponents),
+    baselineLevelErrorVsEncoded: baselineLevelError,
+    changedLevelErrorVsEncoded: changedLevelError,
+    baselineReflectionL1VsEncoded: baselineReflectionError,
+    changedReflectionL1VsEncoded: changedReflectionError,
+    baselineLevelErrorVsIntended: baselineLevelErrorIntended,
+    changedLevelErrorVsIntended: changedLevelErrorIntended,
+    baselineReflectionL1VsIntended: baselineReflectionErrorIntended,
+    changedReflectionL1VsIntended: changedReflectionErrorIntended,
     levelErrorChange: baselineLevelError === null || changedLevelError === null ? null :
       round(Math.abs(changedLevelError - baselineLevelError)),
     reflectionL1Change: baselineReflectionError === null || changedReflectionError === null ? null :
       round(Math.abs(changedReflectionError - baselineReflectionError)),
-    representationGap,
     runtimeMs: round(baselineMs + changedMs),
   };
 }
