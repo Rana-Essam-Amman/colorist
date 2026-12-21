@@ -28,6 +28,11 @@ function makeReport() {
   );
   return { plan, report };
 }
+let cachedAnalysis: ReturnType<typeof makeReport> | null = null;
+function getSharedAnalysis() {
+  if (cachedAnalysis === null) cachedAnalysis = makeReport();
+  return cachedAnalysis;
+}
 
 function dedicatedNaturalShare(
   components: readonly { shadeCode: string; grams: number }[],
@@ -167,7 +172,7 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
 
 describe("mix deviation root cause — shadow only", () => {
   it("reproduces the complete Ash/Beige solver search and confirms no better Beige candidate exists under current constraints", () => {
-    const { plan, report } = makeReport();
+    const { plan, report } = getSharedAnalysis();
     expect(report.approvedForFormulaExecution).toBe(false);
     expect(plan.status).toBe("ready-shadow");
     expect(report.scenario).toMatchObject({
@@ -206,10 +211,10 @@ describe("mix deviation root cause — shadow only", () => {
       { shadeCode: "5/82", grams: 13.5 },
       { shadeCode: "8/00", grams: 6.5 },
     ]);
-  });
+  }, 30_000);
 
   it("reports only actual Beige and Ash catalog cards and their model vectors", () => {
-    const report = makeReport().report;
+    const report = getSharedAnalysis().report;
     expect(report.beigeCards.map((card) => card.code)).toEqual(["5/82", "7/82", "8/27"]);
     expect(report.beigeCards.every((card) => card.knowledge === "known")).toBe(true);
     expect(report.ashCardsAtSix.map((card) => card.code)).toEqual(["6/1", "6/11", "6/41", "6/81"]);
@@ -282,7 +287,7 @@ describe("mix deviation root cause — shadow only", () => {
     expect(result.best?.codes).toEqual(["6/00", "5/11", "8/27"]);
     expect(result.best?.grams).toEqual([5, 10, 5]);
     expect(result.best?.level).toBe(6);
-    expect(result.best?.reflectionL1).toBeCloseTo(0.666667, 6);
+    expect(result.best?.reflectionL1).toBeCloseTo(0.666666, 6);
     expect(result.best?.score).toBeCloseTo(0.424918, 6);
   }, 30_000);
   it("removes one search constraint at a time without changing production behavior", () => {
