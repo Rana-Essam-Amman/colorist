@@ -85,6 +85,15 @@ describe("diagnosis mix planner shadow", () => {
     ]);
     expect(plan.candidates[0]?.score).toBe(0.707107);
   });
+  it("assesses the existing grey and porosity stacking gap for sensitive reflections", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE", porosity: "HIGH" }),
+      target({ targetLevel: 6, reflection: { gold: 1 }, reflectionIntensity: 1.5 }),
+    );
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("GREY_POROSITY_INTERACTION_UNDEFINED");
+    expect(plan.candidates).toHaveLength(0);
+  });
   it("assesses grey when no explicit coverage strategy is selected", () => {
     const plan = planDiagnosisMixShadow(zone({ greyPercentage: 60 }), target());
     expect(plan.status).toBe("assessment");
