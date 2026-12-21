@@ -11,6 +11,13 @@ export const REFLECTION_AXES: readonly ReflectionAxis[] = [
 export type ReflectionVector = Record<ReflectionAxis, number>;
 export type ShadeKnowledge = "known" | "unknown";
 
+export const NUMERIC_MIX_SCORE_WEIGHTS = Object.freeze({
+  levelError: 1,
+  reflectionVectorError: 1,
+  reflectionIntensityError: 1,
+  additionalComponentPenalty: 0,
+});
+
 export interface NumericShadeCard {
   code: string;
   level: number | null;
@@ -163,7 +170,7 @@ export interface ValidatedNumericMixTarget {
 
 export type NumericTargetValidation =
   | { valid: true; target: ValidatedNumericMixTarget }
-  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "INVALID_TOTAL_GRAMS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" };
+  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "UNSUPPORTED_TARGET_LEVEL" | "INVALID_TOTAL_GRAMS" | "INVALID_MAX_COMPONENTS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" };
 
 export function normalizeReflectionVector(
   input: Partial<ReflectionVector>,
@@ -200,7 +207,7 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
   if (!Number.isFinite(input.reflectionIntensity) || input.reflectionIntensity < 0) {
     return { valid: false, reason: "INVALID_REFLECTION_INTENSITY" };
   }
-  const normalized = normalizeReflectionVector(input.reflection);
+  if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2) {\n    return { valid: false, reason: "INVALID_MAX_COMPONENTS" };\n  }\n  const normalized = normalizeReflectionVector(input.reflection);
   if (!normalized.valid) return normalized;
 
   return {
@@ -275,7 +282,7 @@ function makeCandidate(
     return sum + delta * delta;
   }, 0));
   const intensityError = Math.abs(predictedReflectionIntensity - target.reflectionIntensity);
-  const reflectionError = rounded(vectorDistance + intensityError);
+  const reflectionError = rounded(\n    NUMERIC_MIX_SCORE_WEIGHTS.reflectionVectorError * vectorDistance +\n    NUMERIC_MIX_SCORE_WEIGHTS.reflectionIntensityError * intensityError,\n  );\n  const componentPenalty = NUMERIC_MIX_SCORE_WEIGHTS.additionalComponentPenalty *\n    Math.max(0, components.length - 1);
 
   return {
     components: components.map((component) => ({ ...component, grams: rounded(component.grams) })),
@@ -284,7 +291,7 @@ function makeCandidate(
     predictedReflectionIntensity,
     levelError,
     reflectionError,
-    score: rounded(levelError + reflectionError),
+    score: rounded(NUMERIC_MIX_SCORE_WEIGHTS.levelError * levelError + reflectionError + componentPenalty),
     warnings: [],
   };
 }

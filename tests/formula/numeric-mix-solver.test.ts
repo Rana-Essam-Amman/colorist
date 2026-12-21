@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";\nimport catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   buildNumericShadeCards,
   solveNumericMix,
@@ -21,6 +21,27 @@ function target(overrides: Partial<NumericMixTarget> = {}): NumericMixTarget {
 }
 
 describe("numeric shade card from the repository catalog", () => {
+  it("reconciles every shade catalog symbol and reports every exclusion", () => {
+    const sourceShades = catalog.entries.filter((entry) => entry.entryType === "shade");
+    expect(sourceShades).toHaveLength(95);
+    expect(cards).toHaveLength(95);
+    expect(known).toHaveLength(80);
+    expect(unknown).toHaveLength(15);
+    expect(unknown.map((card) => [card.code, card.reason])).toEqual([
+      ["10/011", "SPECIAL_FAMILY"], ["10/105", "SPECIAL_FAMILY"],
+      ["10/107", "SPECIAL_FAMILY"], ["10/112", "SPECIAL_FAMILY"],
+      ["10/18", "SPECIAL_FAMILY"], ["10/71", "SPECIAL_FAMILY"],
+      ["12/0", "SPECIAL_FAMILY"], ["12/1", "SPECIAL_FAMILY"],
+      ["12/11", "SPECIAL_FAMILY"], ["12/13", "SPECIAL_FAMILY"],
+      ["12/17", "SPECIAL_FAMILY"], ["12/72", "SPECIAL_FAMILY"],
+      ["5/555", "AMBIGUOUS_REFLECTION_CODE"], ["901", "SPECIAL_FAMILY"],
+      ["977", "SPECIAL_FAMILY"],
+    ]);
+    expect(cards.map((card) => card.code).sort()).toEqual(sourceShades.map((entry) => entry.code).sort());
+    expect(catalog.entries.filter((entry) => entry.entryType !== "shade").map((entry) => entry.code))
+      .toEqual(["0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
+  });
+
   it("parses a normal shade into its level and primary/secondary reflections", () => {
     const card = cards.find((item) => item.code === "8/17");
     expect(card).toMatchObject({
@@ -42,6 +63,29 @@ describe("numeric shade card from the repository catalog", () => {
       candidate.components.every((component) => !unknown.some((card) => card.code === component.shadeCode))
     )).toBe(true);
     expect(cards.some((card) => card.code === "0/0")).toBe(false);
+  });
+
+  it("documents score weights and rejects an unsupported level and invalid component limit", () => {
+    expect(NUMERIC_MIX_SCORE_WEIGHTS).toEqual({
+      levelError: 1, reflectionVectorError: 1, reflectionIntensityError: 1,
+      additionalComponentPenalty: 0,
+    });
+    expect(validateNumericMixTarget(target({ targetLevel: 2 })))
+      .toMatchObject({ valid: false, reason: "UNSUPPORTED_TARGET_LEVEL" });
+    expect(validateNumericMixTarget({ ...target(), maxComponents: 3 }))
+      .toMatchObject({ valid: false, reason: "INVALID_MAX_COMPONENTS" });
+  });
+
+  it("uses the named intensity weight in candidate ranking", () => {
+    const result = solveNumericMix(cards, target({
+      targetLevel: 5, reflection: { natural: 1 }, reflectionIntensity: 1,
+      totalGrams: 10, allowedShadeCodes: ["5", "5/00"], maxComponents: 1,
+    }));
+    expect(result.candidates[0]?.components).toEqual([{ shadeCode: "5", grams: 10 }]);
+    expect(result.candidates[0]?.score).toBe(0);
+    expect(result.candidates[1]?.components).toEqual([{ shadeCode: "5/00", grams: 10 }]);
+    expect(result.candidates[1]?.reflectionError).toBe(0.5);
+    expect(result.candidates[1]?.score).toBe(0.5);
   });
 
   it("returns an exact single shade first for an exact one-shade target", () => {
@@ -71,6 +115,27 @@ describe("numeric shade card from the repository catalog", () => {
       expect(candidate.components.reduce((sum, item) => sum + item.grams, 0)).toBe(totalGrams);
       expect(candidate.components.every((item) => item.grams > 0 && Number.isInteger(item.grams * 2))).toBe(true);
     }
+  });
+
+  it("enumerates every valid half-gram split and validates every emitted candidate", () => {
+    const totalGrams = 1.5;
+    const result = solveNumericMix(cards, target({ totalGrams }));
+    const expectedPairs = (known.length * (known.length - 1) / 2) * 2;
+    expect(result.candidates).toHaveLength(known.length + expectedPairs);
+    for (const candidate of result.candidates) {
+      expect(candidate.components.length).toBeGreaterThanOrEqual(1);
+      expect(candidate.components.length).toBeLessThanOrEqual(2);
+      expect(candidate.components.every((item) => item.grams > 0 && Number.isInteger(item.grams * 2))).toBe(true);
+      expect(new Set(candidate.components.map((item) => item.shadeCode)).size).toBe(candidate.components.length);
+      expect(candidate.components.reduce((sum, item) => sum + item.grams, 0)).toBe(totalGrams);
+    }
+  });
+
+  it("rejects totals that cannot be represented in half-gram increments", () => {
+    expect(validateNumericMixTarget(target({ totalGrams: 30.25 })))
+      .toMatchObject({ valid: false, reason: "INVALID_TOTAL_GRAMS" });
+    expect(solveNumericMix(cards, target({ totalGrams: 30.25 })))
+      .toMatchObject({ candidates: [], invalidReason: "INVALID_TOTAL_GRAMS" });
   });
 
   it("is invariant to reversed card input order", () => {
@@ -115,6 +180,42 @@ describe("numeric shade card from the repository catalog", () => {
       expect(new Set(candidate.components.map((component) => component.shadeCode)).size)
         .toBe(candidate.components.length);
     }
+  });
+
+  it("produces the required five numeric golden cases", () => {
+    const exact = solveNumericMix(cards, target({ targetLevel: 6, totalGrams: 30 })).candidates[0];
+    expect(exact).toMatchObject({
+      components: [{ shadeCode: "6", grams: 30 }], predictedLevel: 6,
+      predictedReflection: { natural: 1 }, predictedReflectionIntensity: 1,
+      levelError: 0, reflectionError: 0, score: 0,
+    });
+
+    const midpoint = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 20, allowedShadeCodes: ["5", "7"],
+    })).candidates[0];
+    expect(midpoint).toMatchObject({
+      components: [{ shadeCode: "5", grams: 10 }, { shadeCode: "7", grams: 10 }],
+      predictedLevel: 6, predictedReflection: { natural: 1 },
+      predictedReflectionIntensity: 1, levelError: 0, reflectionError: 0, score: 0,
+    });
+
+    const halfGram = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 1.5, allowedShadeCodes: ["5", "7"],
+    })).candidates[0];
+    expect(halfGram).toMatchObject({
+      components: [{ shadeCode: "5", grams: 0.5 }, { shadeCode: "7", grams: 1 }],
+      predictedLevel: 6.333333, predictedReflection: { natural: 1 },
+      predictedReflectionIntensity: 1, levelError: 0.333333, reflectionError: 0, score: 0.333333,
+    });
+
+    const forbidden = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
+    })).candidates[0];
+    expect(forbidden?.components.some((item) => item.shadeCode === "6")).toBe(false);
+    expect(forbidden?.score).toBe(0);
+
+    expect(validateNumericMixTarget(target({ totalGrams: 30.25 })))
+      .toMatchObject({ valid: false, reason: "INVALID_TOTAL_GRAMS" });
   });
 
   it("keeps the existing execution approval constant false without importing employee flow", () => {
