@@ -139,6 +139,18 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.correctorSignal.status).toBe("POTENTIAL_CONFLICT");
     expect(plan.correctorSignal.doseGrams).toBeNull();
   });
+  it("keeps unmapped pigment and target pairs unknown instead of asserting no corrector conflict", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({
+        currentShadeCode: "6/00",
+        pigmentObservation: { dominantFamily: "red", intensity: "moderate" },
+      }),
+      target({ targetLevel: 6, reflection: { violet: 1 }, reflectionIntensity: 1 }),
+    );
+    expect(plan.correctorSignal.status).toBe("UNKNOWN");
+    expect(plan.correctorSignal.reason).toBe("NO_SUPPORTED_MAPPING_FOR_THIS_OBSERVED_PIGMENT_AND_TARGET_PAIR");
+    expect(plan.correctorSignal.doseGrams).toBeNull();
+  });
   it("surfaces high-porosity and damaged-end signals without changing solver intensity", () => {
     const plan = planDiagnosisMixShadow(
       zone({ zoneId: "ends", currentShadeCode: "8/00",
