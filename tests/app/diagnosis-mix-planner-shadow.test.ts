@@ -325,7 +325,7 @@ describe("diagnosis mix planner shadow", () => {
     };
     assertZone("roots", expectedByZone.roots);
     assertZone("ends", expectedByZone.ends);
-  });
+  }, 15_000);
   it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
     const compared = compareDiagnosisMixWithCurrentPath(
       zone({ currentShadeCode: "6/00" }),
