@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import {
+  DIAGNOSIS_SCENARIOS,
+  MIXING_BENCHMARK_THRESHOLDS,
+  REVERSE_SCENARIOS,
+  SENSITIVITY_SCENARIOS,
+  isMixingCalibrationBenchmarkExecutionApproved,
+  runDiagnosisScenario,
+  runReverseScenario,
+  runSensitivityScenario,
+  summarizeMetrics,
+  worstReverseScenarios,
+} from "../../src/app/mixing-calibration-benchmark-shadow.js";
+import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
+
+const cards = buildNumericShadeCards();
+const reverseResults = REVERSE_SCENARIOS.map((scenario) => runReverseScenario(scenario, cards));
+const diagnosisResults = DIAGNOSIS_SCENARIOS.map((scenario) => runDiagnosisScenario(scenario, cards));
+const sensitivityResults = SENSITIVITY_SCENARIOS.map((scenario) => runSensitivityScenario(scenario, cards));
+
+describe("mixing calibration benchmark — layer 1: direct solver reversal", () => {
+  it.each(REVERSE_SCENARIOS)("$id has a feasible truth mixture and measurable solver reversal", (scenario) => {
+    const result = reverseResults.find((item) => item.id === scenario.id);
+    expect(result).toBeDefined();
+    if (result === undefined) throw new Error(`Missing reverse benchmark result: ${scenario.id}`);
+    expect(result.truthFeasible).toBe(true);
+    expect(result.truthConstraints).toEqual({ totalGrams: true, componentDistance: true, gramStep: true });
+    expect(result.truthCandidateRank).not.toBeNull();
+    expect(result.candidate).not.toBeNull();
+    expect(result.equivalentCandidateFound).toBe(true);
+    expect(result.constraintViolations).toBe(0);
+    expect(result.target.totalGrams).toBe(20);
+    expect(result.truth.every((component) => Number.isInteger(component.grams * 2))).toBe(true);
+  });
+
+  it("locks the 18-scenario matrix, coverage axes and mathematical acceptance thresholds", () => {
+    expect(REVERSE_SCENARIOS).toHaveLength(18);
+    expect(REVERSE_SCENARIOS.filter((item) => item.category === "single")).toHaveLength(6);
+    expect(REVERSE_SCENARIOS.filter((item) => item.category === "same-level")).toHaveLength(4);
+    expect(REVERSE_SCENARIOS.filter((item) => item.category === "cross-level-1")).toHaveLength(4);
+    expect(REVERSE_SCENARIOS.filter((item) => item.category === "cross-level-2")).toHaveLength(4);
+    expect(MIXING_BENCHMARK_THRESHOLDS).toEqual({ levelError: 0.1, reflectionL1: 0.05, gramStep: 0.5 });
+    const usedCodes = new Set(REVERSE_SCENARIOS.flatMap((item) => item.truth.map((part) => part.shadeCode)));
+    for (const code of usedCodes) {
+      expect(cards.some((card) => card.code === code && card.knowledge === "known")).toBe(true);
+    }
+    const axes = new Set(REVERSE_SCENARIOS.map((item) => item.truth[0]?.shadeCode));
+    expect(axes.size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("mixing calibration benchmark — layer 2: diagnosis planner baseline", () => {
+  it.each(DIAGNOSIS_SCENARIOS)("$id records planner status, constraints and candidate state", (scenario) => {
+    const result = diagnosisResults.find((item) => item.id === scenario.id);
+    expect(result).toBeDefined();
+    if (result === undefined) throw new Error(`Missing diagnosis benchmark result: ${scenario.id}`);
+    expect(result.status).toBe(scenario.expectedStatus);
+    expect(result.reasonCode).toBe(scenario.expectedReason);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    if (scenario.expectedStatus === "assessment") {
+      expect(result.candidate).toBeNull();
+      expect(result.constraintViolations).toBe(0);
+    }
+    if (scenario.expectedNaturalShare > 0) {
+      expect(result.naturalComponentRequired).toBe(true);
+      expect(result.naturalComponentMinimumShare).toBe(scenario.expectedNaturalShare);
+      expect(result.candidate).not.toBeNull();
+      expect(result.candidate?.naturalShareViolation).toBe(false);
+    }
+  });
+
+  it("records every enumerated requirement (13 listed cases, despite the request label saying 12)", () => {
+    expect(DIAGNOSIS_SCENARIOS).toHaveLength(13);
+    expect(diagnosisResults.filter((result) => result.status === "assessment").every((result) => result.candidate === null)).toBe(true);
+    expect(diagnosisResults.filter((result) => result.naturalComponentRequired)).toHaveLength(3);
+    expect(diagnosisResults.filter((result) => result.id.startsWith("grey-") && result.id !== "grey-without-strategy")
+      .every((result) => result.candidate?.naturalShareViolation === false)).toBe(true);
+  });
+});
+
+describe("mixing calibration benchmark — layer 3: one-variable sensitivity", () => {
+  it.each(SENSITIVITY_SCENARIOS)("$id changes exactly one declared input", (scenario) => {
+    const result = sensitivityResults.find((item) => item.id === scenario.id);
+    expect(result).toBeDefined();
+    if (result === undefined) throw new Error(`Missing sensitivity result: ${scenario.id}`);
+    expect(result.baselineStatus).toBe("ready-shadow");
+    expect(result.changedStatus).toBe("ready-shadow");
+    expect(result.representationGap).toBe(0);
+  });
+
+  it("locks the six perturbations and reports reflection intensity as a supported scalar input", () => {
+    expect(SENSITIVITY_SCENARIOS).toHaveLength(6);
+    expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "currentLevel")).toHaveLength(2);
+    expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "greyPercentage")).toHaveLength(2);
+    expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "reflectionIntensity")).toHaveLength(2);
+    expect(sensitivityResults.filter((item) => item.variable === "reflectionIntensity")
+      .every((item) => item.representationGap === 0)).toBe(true);
+  });
+});
+
+describe("mixing calibration benchmark — measured run artifact", () => {
+  it("emits the actual benchmark records and aggregate distribution for documentation", () => {
+    const aggregate = (records: Array<{ candidate?: { levelError: number; reflectionL1: number }; runtimeMs: number; constraintViolations: number }>) => ({
+      count: records.length,
+      levelError: summarizeMetrics(records.flatMap((record) => record.candidate ? [record.candidate.levelError] : [])),
+      reflectionL1: summarizeMetrics(records.flatMap((record) => record.candidate ? [record.candidate.reflectionL1] : [])),
+      runtimeMs: summarizeMetrics(records.map((record) => record.runtimeMs)),
+      constraintViolations: records.reduce((total, record) => total + record.constraintViolations, 0),
+    });
+    const payload = {
+      executionApproved: isMixingCalibrationBenchmarkExecutionApproved(),
+      counts: { reverse: reverseResults.length, diagnosis: diagnosisResults.length, sensitivity: sensitivityResults.length },
+      reverse: aggregate(reverseResults),
+      reverseByCategory: Object.fromEntries(["single", "same-level", "cross-level-1", "cross-level-2"].map((category) => [
+        category, aggregate(reverseResults.filter((item) => item.category === category)),
+      ])),
+      diagnosis: aggregate(diagnosisResults),
+      diagnosisByStatus: Object.fromEntries(["ready-shadow", "assessment", "blocked"].map((status) => [
+        status, aggregate(diagnosisResults.filter((item) => item.status === status)),
+      ])),
+      sensitivity: {
+        count: sensitivityResults.length,
+        runtimeMs: summarizeMetrics(sensitivityResults.map((item) => item.runtimeMs)),
+        representationGap: summarizeMetrics(sensitivityResults.map((item) => item.representationGap)),
+      },
+      reverseSuccess: reverseResults.filter((item) => item.equivalentCandidateFound).length,
+      reverseConstraintViolations: reverseResults.reduce((total, item) => total + item.constraintViolations, 0),
+      worst10: worstReverseScenarios(reverseResults).map((item) => ({
+        id: item.id, levelError: item.candidate?.levelError ?? null,
+        reflectionL1: item.candidate?.reflectionL1 ?? null,
+        candidate: item.candidate?.components ?? null, truth: item.truth,
+        truthScore: item.truthScore, candidateScore: item.candidate?.score ?? null,
+        reason: item.reasonCode,
+      })),
+      reverseRecords: reverseResults,
+      diagnosisRecords: diagnosisResults,
+      sensitivityRecords: sensitivityResults,
+    };
+    console.log(`MIXING_BENCHMARK_JSON=${JSON.stringify(payload)}`);
+    expect(payload.executionApproved).toBe(false);
+    expect(payload.reverseSuccess).toBe(18);
+    expect(payload.reverseConstraintViolations).toBe(0);
+  });
+});
