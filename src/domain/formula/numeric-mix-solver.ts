@@ -476,7 +476,7 @@ export function solveNumericMix(
 
               if (secondPlaceScore !== undefined) {
                 const weightedLevel =
-                  (first.level * firstUnits + second.level * secondUnits + third.level * thirdUnits) /
+                  ((first.level ?? target.targetLevel) * firstUnits + (second.level ?? target.targetLevel) * secondUnits + (third.level ?? target.targetLevel) * thirdUnits) /
                   stepUnits;
                 const lowerBound = rounded(Math.abs(rounded(weightedLevel) - target.targetLevel));
                 if (lowerBound >= secondPlaceScore - 0.000000001) continue;
