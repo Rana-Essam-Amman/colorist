@@ -84,7 +84,7 @@ function porositySignals(zone: DiagnosisMixZoneInput): string[] {
 }
 
 function emptyPlan(zone: DiagnosisMixZoneInput, currentLevel: number | null, movement: DiagnosisMixMovement | null, liftDelta: number | null,
-  reasonCode: DiagnosisMixReason, naturalComponentRequired: boolean, target: DiagnosisMixTarget): DiagnosisMixPlan {
+  reasonCode: DiagnosisMixReason, naturalComponentRequired: boolean, minimumNaturalShare: number, target: DiagnosisMixTarget): DiagnosisMixPlan {
   return {
     zoneId: zone.zoneId, currentLevel, movement, liftDelta, status: "assessment", reasonCode,
     underlyingPigment: underlyingPigment(zone.pigmentObservation),
@@ -109,7 +109,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   const minimumNaturalShare = naturalComponentMinimumShare(zone);
   const naturalComponentRequired = minimumNaturalShare > 0;
   const assessment = (reason: DiagnosisMixReason): DiagnosisMixPlan =>
-    emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, target);
+    emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, minimumNaturalShare, target);
 
   if (currentLevel === null || !Number.isFinite(currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
   if (!Number.isInteger(currentLevel) || currentLevel < 1 || currentLevel > 12) return assessment("CURRENT_LEVEL_INVALID");
@@ -164,6 +164,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
       allowedShadeCodes: target.allowedShadeCodes ?? null,
       forbiddenShadeCodes: target.forbiddenShadeCodes ?? [],
       naturalComponentRequired,
+      naturalComponentMinimumShare: minimumNaturalShare,
     },
     candidates: candidates.slice(0, 5), approvedForFormulaExecution: false,
   };
