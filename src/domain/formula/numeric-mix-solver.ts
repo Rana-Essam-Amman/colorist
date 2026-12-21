@@ -456,7 +456,8 @@ export function solveNumericMix(
         if (second === undefined) continue;
         for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
           const third = eligible[thirdIndex];
-          if (third === undefined) continue;
+          if (third === undefined || first.code === second.code ||
+              first.code === third.code || second.code === third.code) continue;
           const firstNatural = naturalFlags[firstIndex] === true;
           const secondNatural = naturalFlags[secondIndex] === true;
           const thirdNatural = naturalFlags[thirdIndex] === true;
