@@ -156,7 +156,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
 }
 
 export interface DiagnosisMixComparison {
-  zoneId: string;
+  zoneId: HairZone;
   planner: DiagnosisMixPlan;
   currentFormulaPath: {
     status: "COMPARED" | "NOT_RUN";

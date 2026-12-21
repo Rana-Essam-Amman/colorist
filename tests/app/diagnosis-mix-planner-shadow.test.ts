@@ -24,6 +24,7 @@ function target(overrides: Partial<DiagnosisMixTarget> = {}): DiagnosisMixTarget
 describe("diagnosis mix planner shadow", () => {
   it("plans a natural level-5 to level-7 ash-beige lift as shadow only", () => {
     const plan = planDiagnosisMixShadow(zone(), target());
+    expect(plan.currentLevel).toBe(5);
     expect(plan.movement).toBe("lift");
     expect(plan.liftDelta).toBe(2);
     expect(plan.status).toBe("ready-shadow");
@@ -42,6 +43,7 @@ describe("diagnosis mix planner shadow", () => {
       zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
       target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
     );
+    expect(plan.currentLevel).toBe(9);
     expect(plan.movement).toBe("deposit");
     expect(plan.liftDelta).toBe(-1);
     expect(plan.status).toBe("ready-shadow");
@@ -68,7 +70,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("signals a potential corrector conflict for observed orange pigment and an ash target without a dose", () => {
     const plan = planDiagnosisMixShadow(
-      zone({ currentLevel: 6, currentShadeCode: "6/00",
+      zone({ currentShadeCode: "6/00",
         pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }),
       target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 }),
     );
@@ -113,7 +115,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("is invariant to reversed shade-card order and zone input order by zone ID", () => {
     const roots = zone({ zoneId: "roots" });
-    const ends = zone({ zoneId: "ends", currentLevel: 8, currentShadeCode: "8/00",
+    const ends = zone({ zoneId: "ends", currentShadeCode: "8/00",
       hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" });
     const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, target(), cards));
     const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, target(), [...cards].reverse()));
@@ -126,7 +128,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
     const compared = compareDiagnosisMixWithCurrentPath(
-      zone({ currentLevel: 6, currentShadeCode: "6/00" }),
+      zone({ currentShadeCode: "6/00" }),
       target({
         targetLevel: 6,
         reflection: { ash: 1 },
