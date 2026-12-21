@@ -135,7 +135,11 @@ function emptyReflection(): ReflectionVector {
 }
 
 function dominantAxis(vector: ReflectionVector): ReflectionAxis {
-  return REFLECTION_AXES.reduce((best, axis) => vector[axis] > vector[best] ? axis : best, REFLECTION_AXES[0] ?? "natural");
+  let best: ReflectionAxis = "natural";
+  for (const axis of REFLECTION_AXES) {
+    if (vector[axis] > vector[best]) best = axis;
+  }
+  return best;
 }
 
 function vectorL1(left: ReflectionVector, right: ReflectionVector): number {
@@ -154,7 +158,7 @@ function mixVector(components: readonly TruthComponent[], cards: ReadonlyMap<str
   let intensity = 0;
   for (const component of components) {
     const card = cards.get(component.shadeCode);
-    if (card?.reflection === null || card?.reflection === undefined || card.level === null || card.reflectionIntensity === null) {
+    if (card === undefined || card.reflection === null || card.level === null || card.reflectionIntensity === null) {
       throw new Error(`Truth fixture references an unavailable numeric card: ${component.shadeCode}`);
     }
     level += card.level * component.grams;
