@@ -57,7 +57,7 @@ All totals are 20g. The truth candidate was feasible in all 18 fixtures. The fir
 
 ### Measured layer and category metrics
 
-Source: benchmark JSON emitted by CI Run **#50825026457** (run number 2002), job `verify`, on exact Head `abce670e14439986abfb9fd52e19296059f6c069`. Percentiles use nearest-rank. Runtime fields are milliseconds.
+Source: benchmark JSON emitted by CI Run **#50826390327** (run number 2003, Attempt 2), job `verify`, on exact Head `abce670e14439986abfb9fd52e19296059f6c069`. Percentiles use nearest-rank. Runtime fields are milliseconds.
 
 | Layer / category | n | Level error median / p90 / max | Reflection L1 median / p90 / max | Constraint violations | Runtime median / p95 / max (ms) |
 |---|---:|---:|---:|---:|---:|
@@ -156,9 +156,9 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 
 | Layer | Runtime median | p95 | Maximum |
 |---|---:|---:|---:|
-| Layer 1 — 18 solver reversals | 226.631949ms | 330.512794ms | 330.512794ms |
-| Layer 2 — 13 diagnosis plans | 232.421167ms | 358.074760ms | 358.074760ms |
-| Layer 3 — 6 baseline/variant pairs | 494.723949ms | 522.206978ms | 522.206978ms |
+| Layer 1 — 18 solver reversals | 215.796508ms | 335.201264ms | 335.201264ms |
+| Layer 2 — 13 diagnosis plans | 199.006088ms | 324.721251ms | 324.721251ms |
+| Layer 3 — 6 baseline/variant pairs | 480.622203ms | 522.206978ms | 522.206978ms |
 
 No extended timeout was added. CI completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **522.206978ms**.
 
@@ -175,7 +175,7 @@ No extended timeout was added. CI completed under the existing timeout configura
 
 ## CI and changed-file scope
 
-The measured benchmark dataset is CI Run **#50825026457** (run number 2002), `completed/success`, job `verify`, on exact Head `b3002288ca8caebb0b3caed8d510aaec7bdbc38b`. That run emitted the 37-scenario JSON used above. This documentation was reconciled against the emitted JSON from Attempt 2 on this exact Head; the documentation-only correction is validated by the subsequent CI run.
+The measured benchmark dataset is CI Run **#50826390327** (run number 2003, Attempt 2), `completed/success`, job `verify`, on exact Head `abce670e14439986abfb9fd52e19296059f6c069`. That run emitted the 37-scenario JSON used above. This documentation-only reconciliation was committed afterward and is being validated by its own CI run.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
