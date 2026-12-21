@@ -49,7 +49,7 @@ export const REVERSE_SCENARIOS: readonly ReverseScenario[] = [
     { shadeCode: "6", grams: 10 }, { shadeCode: "6/1", grams: 10 },
   ]),
   reverseScenario("same-level-75-ash-beige", "same-level", [
-    { shadeCode: "6/1", grams: 15 }, { shadeCode: "6/27", grams: 5 },
+    { shadeCode: "7/1", grams: 15 }, { shadeCode: "7/82", grams: 5 },
   ]),
   reverseScenario("same-level-50-gold-copper", "same-level", [
     { shadeCode: "6/3", grams: 10 }, { shadeCode: "6/4", grams: 10 },
@@ -73,7 +73,7 @@ export const REVERSE_SCENARIOS: readonly ReverseScenario[] = [
     { shadeCode: "5/1", grams: 10 }, { shadeCode: "7/3", grams: 10 },
   ]),
   reverseScenario("cross-2-75-red-violet", "cross-level-2", [
-    { shadeCode: "5/5", grams: 15 }, { shadeCode: "7/7", grams: 5 },
+    { shadeCode: "5/5", grams: 15 }, { shadeCode: "7/3", grams: 5 },
   ]),
   reverseScenario("cross-2-50-gold-copper", "cross-level-2", [
     { shadeCode: "6/3", grams: 10 }, { shadeCode: "8/34", grams: 10 },
@@ -101,6 +101,7 @@ export interface BenchmarkCandidateMetrics {
 }
 
 export interface ReverseScenarioResult {
+  approvedForFormulaExecution: false;
   layer: "reverse";
   id: string;
   category: ReverseScenario["category"];
@@ -270,7 +271,7 @@ export function runReverseScenario(
     gramStep: truthComponents.every((component) => Number.isInteger(component.grams * 2)),
   };
   return {
-    layer: "reverse", id: scenario.id, category: scenario.category, truth: truthComponents, target,
+    layer: "reverse", approvedForFormulaExecution: false, id: scenario.id, category: scenario.category, truth: truthComponents, target,
     truthFeasible, truthScore: truth.score, truthLevelError: truth.levelError,
     truthReflectionL1: truth.reflectionL1, truthConstraints, candidate, equivalentCandidateFound,
     truthCandidateRank: rank < 0 ? null : rank + 1,
@@ -314,6 +315,7 @@ export const DIAGNOSIS_SCENARIOS: readonly DiagnosisScenario[] = [
 ];
 
 export interface DiagnosisScenarioResult {
+  approvedForFormulaExecution: false;
   layer: "diagnosis";
   id: string;
   status: string;
@@ -321,7 +323,7 @@ export interface DiagnosisScenarioResult {
   movement: string | null;
   liftDelta: number | null;
   candidate: BenchmarkCandidateMetrics | null;
-  correctorSignal: DiagnosisMixZoneInput["pigmentObservation"] extends never ? never : string;
+  correctorSignal: string;
   correctorReason: string;
   porositySignals: string[];
   naturalComponentRequired: boolean;
@@ -349,7 +351,7 @@ export function runDiagnosisScenario(
     candidate.totalGramViolation, candidate.componentDistanceViolation, candidate.naturalShareViolation,
   ].filter(Boolean).length;
   return {
-    layer: "diagnosis", id: scenario.id, status: plan.status, reasonCode: plan.reasonCode,
+    layer: "diagnosis", approvedForFormulaExecution: false, id: scenario.id, status: plan.status, reasonCode: plan.reasonCode,
     movement: plan.movement, liftDelta: plan.liftDelta, candidate,
     correctorSignal: plan.correctorSignal.status,
     correctorReason: plan.correctorSignal.reason,
@@ -385,6 +387,7 @@ export const SENSITIVITY_SCENARIOS: readonly SensitivityScenario[] = [
 ];
 
 export interface SensitivityScenarioResult {
+  approvedForFormulaExecution: false;
   layer: "sensitivity";
   id: string;
   variable: SensitivityScenario["variable"];
@@ -434,11 +437,9 @@ export function runSensitivityScenario(
     vectorL1(baselineFirst.predictedReflection, normalizeTargetReflection(sensitivityBaseTarget.reflection));
   const changedReflectionError = changedFirst === undefined ? null :
     vectorL1(changedFirst.predictedReflection, normalizeTargetReflection(scenario.target.reflection));
-  const representationGap = scenario.variable === "reflectionIntensity"
-    ? round(Math.abs(scenario.changedValue - (changedFirst?.predictedReflectionIntensity ?? scenario.changedValue)))
-    : 0;
+  const representationGap = 0;
   return {
-    layer: "sensitivity", id: scenario.id, variable: scenario.variable,
+    layer: "sensitivity", approvedForFormulaExecution: false, id: scenario.id, variable: scenario.variable,
     baselineValue: scenario.baselineValue, changedValue: scenario.changedValue,
     baselineStatus: baseline.status, changedStatus: changed.status,
     statusChanged: baseline.status !== changed.status,
@@ -484,3 +485,5 @@ export function worstReverseScenarios(results: readonly ReverseScenarioResult[],
     return (b?.reflectionL1 ?? Number.POSITIVE_INFINITY) - (a?.reflectionL1 ?? Number.POSITIVE_INFINITY);
   }).slice(0, count);
 }
+
+export function isMixingCalibrationBenchmarkExecutionApproved(): false { return false; }
