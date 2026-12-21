@@ -57,20 +57,20 @@ All totals are 20g. The truth candidate was feasible in all 18 fixtures. The fir
 
 ### Measured layer and category metrics
 
-Source: benchmark JSON emitted by final-code CI Run **#50821017757** (run number 1997), job `verify`, on code Head `87b7a93413486f096d0e4775bc8adfce8c7d9e42`. Percentiles use nearest-rank. Runtime fields are milliseconds. Each row shows level-error median / p90 / max; Reflection L1 median / p90 / max; runtime median / p95 / max.
+Source: benchmark JSON emitted by final-code CI Run ****#50822173639** (run number 1999), job `verify`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Percentiles use nearest-rank. Runtime fields are milliseconds. Each row shows level-error median / p90 / max; Reflection L1 median / p90 / max; runtime median / p95 / max.
 
 | Layer / category | n | Level error med / p90 / max | Reflection L1 med / p90 / max | Constraint violations | Runtime med / p95 / max (ms) |
 |---|---:|---:|---:|---:|---:|
-| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 305.506597 / 432.279668 / 432.279668 |
-| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 275.924912 / 337.230941 / 337.230941 |
-| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 192.995789 / 257.799181 / 257.799181 |
-| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 0 | 190.033965 / 300.091884 / 300.091884 |
-| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **0** | **255.632915 / 432.279668 / 432.279668** |
-| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 0 | 271.689562 / 397.929086 / 397.929086 |
-| Diagnosis — assessment | 4 | N/A (no candidate) | N/A (no candidate) | 0 | .034852 / .117073 / .117073 |
+| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 315.849209 / 368.492258 / 368.492258 |
+| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 238.944610 / 247.045846 / 247.045846 |
+| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 167.048075 / 209.685512 / 209.685512 |
+| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 0 | 161.271228 / 261.248399 / 261.248399 |
+| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **0** | **224.072908 / 368.492258 / 368.492258** |
+| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 0 | 236.149777 / 291.796837 / 291.796837 |
+| Diagnosis — assessment | 4 | N/A (no candidate) | N/A (no candidate) | 0 | .034006 / .181575 / .181575 |
 | Diagnosis — blocked | 0 | N/A | N/A | 0 | N/A |
-| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **0** | **253.755326 / 397.929086 / 397.929086** |
-| **Sensitivity — paired runs** | **6 pairs / 12 observations** | **0 / 0 / 0 vs intended** | **1 / 1 / 1 vs intended** | **0** | **568.904598 / 650.026070 / 650.026070** |
+| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **0** | **209.987614 / 291.796837 / 291.796837** |
+| **Sensitivity — paired runs** | **6 pairs / 12 observations** | **0 / 0 / 0 vs intended** | **1 / 1 / 1 vs intended** | **0** | **519.380675 / 613.696756 / 613.696756** |
 
 Sensitivity representation gaps are separately measured: level gap median/p90/max **0/0/0**; reflection-vector gap median/p90/max **0/0/0**. Scalar intensity gaps are **0** for all six before/after observations. The 12 sensitivity candidates have level error vs intended **0/0/0** and Reflection L1 vs intended **1/1/1**.
 
@@ -159,9 +159,9 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 
 | Layer | Runtime median | p95 | Maximum |
 |---|---:|---:|---:|
-| Layer 1 — 18 solver reversals | 255.632915ms | 432.279668ms | 432.279668ms |
-| Layer 2 — 13 diagnosis plans | 253.755326ms | 397.929086ms | 397.929086ms |
-| Layer 3 — 6 baseline/variant pairs | 568.904598ms | 650.026070ms | 650.026070ms |
+| Layer 1 — 18 solver reversals | 224.072908ms | 368.492258ms | 368.492258ms |
+| Layer 2 — 13 diagnosis plans | 209.987614ms | 291.796837ms | 291.796837ms |
+| Layer 3 — 6 baseline/variant pairs | 519.380675ms | 613.696756ms | 613.696756ms |
 
 No extended timeout was added. The final-code CI test completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **650.026070ms**.
 
@@ -178,7 +178,7 @@ No extended timeout was added. The final-code CI test completed under the existi
 
 ## CI and changed-file scope
 
-The final code-and-test benchmark run is **#50821017757** (run number 1997), `completed/success`, on exact code Head `87b7a93413486f096d0e4775bc8adfce8c7d9e42`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. The documentation synchronization commit receives its own final CI run; that exact Head/run is the acceptance evidence reported with the final PR state.
+The final code-and-test benchmark run is ****#50822173639** (run number 1999), `completed/success`, on exact code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. The documentation synchronization commit receives its own final CI run; that exact Head/run is the acceptance evidence reported with the final PR state.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
