@@ -49,7 +49,6 @@ The following numbers were emitted by the completed GitHub Actions test run **#5
 
 ### Layer 1 — direct numeric solver reversal
 
-<text/>
 
 | Category | Scenarios | Reverse success | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
 |---|---:|---:|---:|---:|---:|---:|
