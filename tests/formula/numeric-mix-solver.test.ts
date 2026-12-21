@@ -355,4 +355,89 @@ describe("numeric shade card from the repository catalog", () => {
     expect(sourceCards.length).toBe(95);
     expect(solveNumericMix(sourceCards, target()).candidates.length).toBeGreaterThan(0);
   });
+
+describe("numeric mix solver — three-component support", () => {
+  const ashBeige = target({
+    targetLevel: 6,
+    reflection: { ash: 0.5, beige: 0.5 },
+    reflectionIntensity: 1.5,
+    totalGrams: 20,
+    maxComponentLevelDistance: 2,
+    minNaturalComponentShare: 0.25,
+  });
+
+  it("accepts maxComponents=3 and rejects unsupported values", () => {
+    expect(validateNumericMixTarget({ ...ashBeige, maxComponents: 3 }).valid).toBe(true);
+    for (const maxComponents of [0, 4, 2.5]) {
+      expect(validateNumericMixTarget({ ...ashBeige, maxComponents }).valid).toBe(false);
+      expect(validateNumericMixTarget({ ...ashBeige, maxComponents })).toMatchObject({
+        valid: false, reason: "INVALID_MAX_COMPONENTS",
+      });
+    }
+  });
+
+  it("keeps the default at two and preserves the explicit two-component result", () => {
+    const implicit = solveNumericMix(cards, ashBeige);
+    const explicit = solveNumericMix(cards, { ...ashBeige, maxComponents: 2 });
+    expect(validateNumericMixTarget(ashBeige)).toMatchObject({
+      valid: true, target: { maxComponents: 2 },
+    });
+    expect(implicit.candidates[0]).toEqual(explicit.candidates[0]);
+    expect(explicit.candidates[0]?.components).toEqual([
+      { shadeCode: "6/00", grams: 5 },
+      { shadeCode: "6/11", grams: 15 },
+    ]);
+    expect(explicit.candidates[0]?.score).toBeCloseTo(0.612372, 6);
+  });
+
+  it("finds the exact Ash-Beige three-component candidate under the 25% natural-share limit", () => {
+    const result = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
+    const best = result.candidates[0];
+    expect(best?.components).toEqual([
+      { shadeCode: "6/00", grams: 5 },
+      { shadeCode: "5/11", grams: 10 },
+      { shadeCode: "8/27", grams: 5 },
+    ]);
+    expect(best?.predictedLevel).toBe(6);
+    expect(best?.predictedReflection).toMatchObject({
+      natural: expect.closeTo(0.25, 6),
+      ash: expect.closeTo(0.5, 6),
+      beige: expect.closeTo(0.166667, 6),
+      violet: expect.closeTo(0.083333, 6),
+    });
+    const l1 = best === undefined ? Number.NaN :
+      Object.keys(best.predictedReflection).reduce((sum, axis) => {
+        const expected = axis === "ash" ? 0.5 : axis === "beige" ? 0.5 : 0;
+        return sum + Math.abs(best.predictedReflection[axis as keyof typeof best.predictedReflection] - expected);
+      }, 0);
+    expect(l1).toBeCloseTo(0.666666, 6);
+    expect(best?.score).toBeCloseTo(0.424918, 6);
+    expect(best?.components.filter((part) => part.shadeCode === "6/00")
+      .reduce((sum, part) => sum + part.grams, 0)).toBeGreaterThanOrEqual(5);
+    expect(result.invalidReason).toBeUndefined();
+  }, 30_000);
+
+  it("does not add an unnecessary third component when a one-component exact match exists", () => {
+    const exact = target({
+      targetLevel: 6,
+      reflection: { natural: 1 },
+      reflectionIntensity: 1,
+      totalGrams: 10,
+      maxComponents: 3,
+      allowedShadeCodes: ["6"],
+    });
+    const result = solveNumericMix(cards, exact);
+    expect(result.candidates[0]?.components).toEqual([{ shadeCode: "6", grams: 10 }]);
+    expect(result.candidates[0]?.score).toBe(0);
+  });
+
+  it("never scores worse with three components than with two and is deterministic", () => {
+    const two = solveNumericMix(cards, { ...ashBeige, maxComponents: 2 });
+    const three = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
+    const repeated = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
+    expect(three.candidates[0]?.score).toBeLessThanOrEqual((two.candidates[0]?.score ?? Infinity) + 1e-9);
+    expect(repeated.candidates[0]).toEqual(three.candidates[0]);
+  }, 30_000);
+});
+
 });
