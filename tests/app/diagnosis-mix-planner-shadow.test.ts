@@ -72,6 +72,35 @@ describe("diagnosis mix planner shadow", () => {
       candidate.components.some((component) =>
         (cards.find((card) => card.code === component.shadeCode)?.reflection?.natural ?? 0) > 0))).toBe(true);
   });
+  it("does not count a reflective shade with a secondary natural axis as a dedicated natural component", () => {
+    const baseCard = cards.find((card) => card.code === "6/1");
+    expect(baseCard).toBeDefined();
+    if (baseCard === undefined) throw new Error("Expected catalog ash card 6/1 for the synthetic mixed-axis fixture.");
+    const mixedNaturalReflectionCard = {
+      ...baseCard,
+      code: "6/01",
+      primaryReflection: "natural" as const,
+      secondaryReflection: "ash" as const,
+      reflection: {
+        natural: 2 / 3, ash: 1 / 3, beige: 0, gold: 0, copper: 0,
+        red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+      },
+    };
+    const plan = planDiagnosisMixShadow(
+      zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
+      target({
+        targetLevel: 6,
+        reflection: { ash: 1 },
+        reflectionIntensity: 1,
+        allowedShadeCodes: ["6/01"],
+      }),
+      [...cards.filter((card) => card.code !== "6/01"), mixedNaturalReflectionCard],
+    );
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("NO_NUMERIC_CANDIDATES");
+    expect(plan.solverConstraints.naturalComponentMinimumShare).toBe(0.5);
+    expect(plan.candidates).toHaveLength(0);
+  });
   it("enforces the existing 50 percent natural share for reflective full coverage at 60 percent grey", () => {
     const plan = planDiagnosisMixShadow(
       zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
