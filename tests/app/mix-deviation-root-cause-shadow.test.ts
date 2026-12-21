@@ -50,7 +50,7 @@ function fineStepSearchShadow(cardsInput: readonly NumericShadeCard[]) {
     card.reflectionIntensity !== null && Math.abs(card.level - 6) <= 2);
   const target: ReflectionVector = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
     red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
-  let best: { codes: string[]; grams: number[]; score: number } | null = null;
+  const state: { best: { codes: string[]; grams: number[]; score: number } | null } = { best: null };
   const consider = (parts: readonly { card: NumericShadeCard; grams: number }[]) => {
     if (dedicatedNaturalShare(parts.map((part) => ({
       shadeCode: part.card.code, grams: part.grams,
@@ -72,8 +72,8 @@ function fineStepSearchShadow(cardsInput: readonly NumericShadeCard[]) {
       sum + Math.pow(predicted[axis] - target[axis], 2), 0));
     const intensityError = Math.abs(intensity - 1.5);
     const score = Math.round((levelError + vectorError + intensityError) * 1_000_000) / 1_000_000;
-    if (best === null || score < best.score) {
-      best = { codes: parts.map((part) => part.card.code), grams: parts.map((part) => part.grams), score };
+    if (state.best === null || score < state.best.score) {
+      state.best = { codes: parts.map((part) => part.card.code), grams: parts.map((part) => part.grams), score };
     }
   };
   for (let leftIndex = 0; leftIndex < eligible.length; leftIndex += 1) {
@@ -92,7 +92,7 @@ function fineStepSearchShadow(cardsInput: readonly NumericShadeCard[]) {
       }
     }
   }
-  return best;
+  return state.best;
 }
 
 function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
