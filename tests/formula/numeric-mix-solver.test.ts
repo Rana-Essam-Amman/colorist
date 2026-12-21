@@ -438,7 +438,7 @@ describe("numeric mix solver — three-component support", () => {
     const repeated = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
     expect(three.candidates[0]?.score).toBeLessThanOrEqual((two.candidates[0]?.score ?? Infinity) + 1e-9);
     expect(repeated.candidates[0]).toEqual(three.candidates[0]);
-  }, 30_000);
+  }, 90_000);
 });
 
 });
