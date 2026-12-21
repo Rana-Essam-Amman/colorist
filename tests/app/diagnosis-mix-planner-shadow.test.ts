@@ -10,7 +10,7 @@ import {
 const cards = buildNumericShadeCards();
 function zone(overrides: Partial<DiagnosisMixZoneInput> = {}): DiagnosisMixZoneInput {
   return {
-    zoneId: "roots", currentLevel: 5, currentShadeCode: "5/00",
+    zoneId: "roots", currentShadeCode: "5/00",
     hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", ...overrides,
   };
 }
@@ -39,7 +39,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("plans deposit from previously lightened level 9 to level 8 beige", () => {
     const plan = planDiagnosisMixShadow(
-      zone({ currentLevel: 9, currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
+      zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
       target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
     );
     expect(plan.movement).toBe("deposit");
@@ -50,7 +50,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
     const plan = planDiagnosisMixShadow(
-      zone({ currentLevel: 6, currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
+      zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
       target({ targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1 }),
     );
     expect(plan.status).toBe("ready-shadow");
@@ -69,7 +69,7 @@ describe("diagnosis mix planner shadow", () => {
   it("signals a potential corrector conflict for observed orange pigment and an ash target without a dose", () => {
     const plan = planDiagnosisMixShadow(
       zone({ currentLevel: 6, currentShadeCode: "6/00",
-        underlyingPigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }),
+        pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }),
       target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 }),
     );
     expect(plan.movement).toBe("same-level tone shift");
@@ -78,7 +78,7 @@ describe("diagnosis mix planner shadow", () => {
   });
   it("surfaces high-porosity and damaged-end signals without changing solver intensity", () => {
     const plan = planDiagnosisMixShadow(
-      zone({ zoneId: "ends", currentLevel: 8, currentShadeCode: "8/00",
+      zone({ zoneId: "ends", currentShadeCode: "8/00",
         hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }),
       target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 }),
     );
@@ -96,9 +96,9 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.candidates).toHaveLength(0);
   });
   it("rejects a current level outside the diagnosis scale", () => {
-    const plan = planDiagnosisMixShadow(zone({ currentLevel: 13 }), target());
+    const plan = planDiagnosisMixShadow(zone({ currentShadeCode: "UNKNOWN-SHADE" }), target());
     expect(plan.status).toBe("assessment");
-    expect(plan.reasonCode).toBe("CURRENT_LEVEL_INVALID");
+    expect(plan.reasonCode).toBe("CURRENT_LEVEL_UNKNOWN");
   });
   it("keeps target level 12 in assessment", () => {
     const plan = planDiagnosisMixShadow(zone(), target({ targetLevel: 12 }));

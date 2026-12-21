@@ -1,5 +1,7 @@
 import type { PigmentObservation } from "../domain/color-theory/color-theory.js";
-import type { EmployeeInputZoneValues, EmployeeServiceType } from "./employee-input-model.js";
+import type { HairZone } from "../domain/diagnosis/client-diagnosis-types.js";
+import { catalogShadeLevel } from "./employee-input-catalog.js";
+import type { EmployeeInputZoneValues } from "./employee-input-model.js";
 import { deriveEmployeeInput, type EmployeeInputValues } from "./employee-input-model.js";
 import { buildNumericShadeCards, solveNumericMix, type NumericMixCandidate, type NumericMixTarget, type NumericShadeCard } from "../domain/formula/numeric-mix-solver.js";
 
@@ -16,13 +18,12 @@ export interface DiagnosisMixTarget extends NumericMixTarget {
   legacyTargetReflection?: string;
 }
 export interface DiagnosisMixZoneInput extends Omit<EmployeeInputZoneValues, "weight"> {
-  zoneId: string;
-  currentLevel: number | null;
-  underlyingPigmentObservation?: PigmentObservation;
-  serviceType?: EmployeeServiceType;
+  zoneId: HairZone;
+  pigmentObservation?: PigmentObservation;
 }
 export interface DiagnosisMixPlan {
-  zoneId: string;
+  zoneId: HairZone;
+  currentLevel: number | null;
   movement: DiagnosisMixMovement | null;
   liftDelta: number | null;
   status: DiagnosisMixPlanStatus;
@@ -72,12 +73,12 @@ function porositySignals(zone: DiagnosisMixZoneInput): string[] {
   return signals;
 }
 
-function emptyPlan(zone: DiagnosisMixZoneInput, movement: DiagnosisMixMovement | null, liftDelta: number | null,
+function emptyPlan(zone: DiagnosisMixZoneInput, currentLevel: number | null, movement: DiagnosisMixMovement | null, liftDelta: number | null,
   reasonCode: DiagnosisMixReason, naturalComponentRequired: boolean, target: DiagnosisMixTarget): DiagnosisMixPlan {
   return {
-    zoneId: zone.zoneId, movement, liftDelta, status: "assessment", reasonCode,
-    underlyingPigment: underlyingPigment(zone.underlyingPigmentObservation),
-    correctorSignal: correctorSignal(target, zone.underlyingPigmentObservation),
+    zoneId: zone.zoneId, currentLevel, movement, liftDelta, status: "assessment", reasonCode,
+    underlyingPigment: underlyingPigment(zone.pigmentObservation),
+    correctorSignal: correctorSignal(target, zone.pigmentObservation),
     porositySignals: porositySignals(zone),
     solverConstraints: {
       maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
@@ -91,25 +92,26 @@ function emptyPlan(zone: DiagnosisMixZoneInput, movement: DiagnosisMixMovement |
 
 export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: DiagnosisMixTarget,
   cards: readonly NumericShadeCard[] = buildNumericShadeCards()): DiagnosisMixPlan {
-  const delta = zone.currentLevel === null ? null : target.targetLevel - zone.currentLevel;
+  const currentLevel = catalogShadeLevel(zone.currentShadeCode);
+  const delta = currentLevel === null ? null : target.targetLevel - currentLevel;
   const movement = delta === null ? null : movementFor(delta);
   const naturalComponentRequired = zone.greyPercentage !== null && zone.greyPercentage > 0 &&
     zone.greyCoverageStrategy === "FULL_COVERAGE";
   const assessment = (reason: DiagnosisMixReason): DiagnosisMixPlan =>
-    emptyPlan(zone, movement, delta, reason, naturalComponentRequired, target);
+    emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, target);
 
-  if (!zone.zoneId.trim() || zone.currentLevel === null || !Number.isFinite(zone.currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
-  if (!Number.isInteger(zone.currentLevel) || zone.currentLevel < 1 || zone.currentLevel > 12) return assessment("CURRENT_LEVEL_INVALID");
+  if (currentLevel === null || !Number.isFinite(currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
+  if (!Number.isInteger(currentLevel) || currentLevel < 1 || currentLevel > 12) return assessment("CURRENT_LEVEL_INVALID");
   if (!zone.hairHistory) return assessment("HAIR_HISTORY_REQUIRED");
   if (target.targetLevel === 12) return assessment("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
   if (zone.serviceType !== undefined && zone.serviceType !== "DYE") return assessment("UNSUPPORTED_SERVICE");
-  if (target.targetLevel > zone.currentLevel &&
+  if (target.targetLevel > currentLevel &&
       (zone.hairHistory === "PREVIOUSLY_COLORED" || zone.hairHistory === "PREVIOUSLY_LIGHTENED")) {
     return assessment("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
   }
-  if (target.targetLevel > zone.currentLevel && zone.hairHistory === "NATURAL" &&
-      target.targetLevel - zone.currentLevel > 3) return assessment("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
-  if (zone.hairHistory === "PREVIOUSLY_LIGHTENED" && zone.currentLevel - target.targetLevel > 2) {
+  if (target.targetLevel > currentLevel && zone.hairHistory === "NATURAL" &&
+      target.targetLevel - currentLevel > 3) return assessment("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+  if (zone.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel - target.targetLevel > 2) {
     return assessment("PREVIOUSLY_LIGHTENED_DROP_EXCEEDS_TWO_LEVELS");
   }
   if (zone.greyPercentage === null || !Number.isFinite(zone.greyPercentage) ||
@@ -139,9 +141,9 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   if (candidates.length === 0) return assessment("NO_NUMERIC_CANDIDATES");
 
   return {
-    zoneId: zone.zoneId, movement, liftDelta: delta, status: "ready-shadow", reasonCode: null,
-    underlyingPigment: underlyingPigment(zone.underlyingPigmentObservation),
-    correctorSignal: correctorSignal(target, zone.underlyingPigmentObservation),
+    zoneId: zone.zoneId, currentLevel, movement, liftDelta: delta, status: "ready-shadow", reasonCode: null,
+    underlyingPigment: underlyingPigment(zone.pigmentObservation),
+    correctorSignal: correctorSignal(target, zone.pigmentObservation),
     porositySignals: porositySignals(zone),
     solverConstraints: {
       maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,

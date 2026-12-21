@@ -16,7 +16,7 @@ The planner accepts `EmployeeInputZoneValues` and reuses:
 - `unwantedReflection` and `unwantedReflectionSeverity`;
 - existing `EmployeeServiceType`.
 
-The planner-only fields are `zoneId`, numeric `currentLevel`, optional `underlyingPigmentObservation` using the existing `PigmentObservation` type, the numeric target vector / intensity / total grams, and optional `legacyTargetReflection` for comparison. These fields are kept in the shadow contract; no employee-input model or UI field is added.
+The planner uses the existing `HairZone` identifier and derives numeric `currentLevel` from the existing `currentShadeCode` via `catalogShadeLevel`; it surfaces the derived level in each plan. It also accepts the existing `ZoneDiagnosis.pigmentObservation` field using the existing `PigmentObservation` type. Shadow-only additions are the numeric target vector / intensity / total grams and optional `legacyTargetReflection` for comparison. No parallel current-level or pigment-diagnosis field is introduced in employee input.
 
 ## Gates and their sources
 
