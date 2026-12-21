@@ -157,6 +157,7 @@ export interface NumericMixTarget {
   forbiddenShadeCodes?: readonly string[];
   maxComponents?: number;
   maxComponentLevelDistance?: number;
+  minNaturalComponentShare?: number;
 }
 
 export interface ValidatedNumericMixTarget {
@@ -166,8 +167,9 @@ export interface ValidatedNumericMixTarget {
   totalGrams: number;
   allowedShadeCodes?: readonly string[];
   forbiddenShadeCodes?: readonly string[];
-  maxComponents: 1 | 2;
+  maxComponents: 1 | 2 | 3;
   maxComponentLevelDistance: number;
+  minNaturalComponentShare?: number;
 }
 
 export type NumericTargetValidation =
@@ -216,7 +218,7 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
       (!Number.isFinite(input.maxComponentLevelDistance) || input.maxComponentLevelDistance < 0)) {
     return { valid: false, reason: "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" };
   }
-  if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2) {
+  if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2 && input.maxComponents !== 3) {
     return { valid: false, reason: "INVALID_MAX_COMPONENTS" };
   }
   const normalized = normalizeReflectionVector(input.reflection);
@@ -234,6 +236,7 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
       maxComponents: input.maxComponents ?? 2,
       // Internal planning constraint only; not an Elgon manufacturer instruction.
       maxComponentLevelDistance: input.maxComponentLevelDistance ?? 2,
+      ...(input.minNaturalComponentShare === undefined ? {} : { minNaturalComponentShare: input.minNaturalComponentShare }),
     },
   };
 }
@@ -280,7 +283,7 @@ function compareCandidates(
   right: NumericMixCandidate,
   cards: ReadonlyMap<string, NumericShadeCard>,
 ): number {
-  if (left.score !== right.score) return left.score - right.score;
+  if (Math.abs(left.score - right.score) > 0.000000001) return left.score - right.score;
   if (left.components.length !== right.components.length) return left.components.length - right.components.length;
   if (left.maxComponentLevelDistance !== right.maxComponentLevelDistance) {
     return left.maxComponentLevelDistance - right.maxComponentLevelDistance;
@@ -361,7 +364,7 @@ function makeCandidate(
   };
 }
 
-/** Deterministic one/two-shade search. The ±2 default component-level window is an internal planning coefficient, not Elgon guidance; no oxidant/corrector logic. */
+/** Deterministic one/two/three-shade search. The ±2 default component-level window is an internal planning coefficient, not Elgon guidance; no oxidant/corrector logic. */
 export function solveNumericMix(
   cards: readonly NumericShadeCard[],
   input: NumericMixTarget,
@@ -391,7 +394,7 @@ export function solveNumericMix(
     ));
   }
 
-  if (target.maxComponents === 2) {
+  if (target.maxComponents >= 2) {
     const totalHalfGrams = Math.round(target.totalGrams * 2);
     for (let leftIndex = 0; leftIndex < eligible.length; leftIndex += 1) {
       const left = eligible[leftIndex];
@@ -410,6 +413,52 @@ export function solveNumericMix(
         }
       }
     }
+  }
+
+  if (target.maxComponents === 3) {
+    const stepUnits = Math.round(target.totalGrams * 2);
+    const naturalShareMinimum = target.minNaturalComponentShare ?? 0;
+    const isDedicatedNatural = (card: NumericShadeCard): boolean =>
+      card.reflection?.natural === 1 &&
+      REFLECTION_AXES.every((axis) => axis === "natural" || card.reflection?.[axis] === 0);
+    const tripleBest: NumericMixCandidate[] = [];
+    for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
+      const first = eligible[firstIndex];
+      if (first === undefined) continue;
+      for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
+        const second = eligible[secondIndex];
+        if (second === undefined) continue;
+        for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
+          const third = eligible[thirdIndex];
+          if (third === undefined) continue;
+          for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
+            for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
+              const thirdUnits = stepUnits - firstUnits - secondUnits;
+              if (thirdUnits <= 0) continue;
+              const firstGrams = firstUnits / 2;
+              const secondGrams = secondUnits / 2;
+              const thirdGrams = thirdUnits / 2;
+              if (naturalShareMinimum > 0) {
+                const naturalGrams =
+                  (isDedicatedNatural(first) ? firstGrams : 0) +
+                  (isDedicatedNatural(second) ? secondGrams : 0) +
+                  (isDedicatedNatural(third) ? thirdGrams : 0);
+                if (naturalGrams / target.totalGrams + 1e-12 < naturalShareMinimum) continue;
+              }
+              const candidate = makeCandidate([
+                { shadeCode: first.code, grams: firstGrams },
+                { shadeCode: second.code, grams: secondGrams },
+                { shadeCode: third.code, grams: thirdGrams },
+              ], byCode, target);
+              tripleBest.push(candidate);
+              tripleBest.sort((left, right) => compareCandidates(left, right, byCode));
+              if (tripleBest.length > 2) tripleBest.pop();
+            }
+          }
+        }
+      }
+    }
+    candidates.push(...tripleBest);
   }
 
   candidates.sort((left, right) => compareCandidates(left, right, byCode));
