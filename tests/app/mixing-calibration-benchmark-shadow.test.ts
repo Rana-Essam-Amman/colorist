@@ -14,13 +14,14 @@ import {
 import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
 
 const cards = buildNumericShadeCards();
-const reverseResults = REVERSE_SCENARIOS.map((scenario) => runReverseScenario(scenario, cards));
-const diagnosisResults = DIAGNOSIS_SCENARIOS.map((scenario) => runDiagnosisScenario(scenario, cards));
-const sensitivityResults = SENSITIVITY_SCENARIOS.map((scenario) => runSensitivityScenario(scenario, cards));
+const reverseResults: ReturnType<typeof runReverseScenario>[] = [];
+const diagnosisResults: ReturnType<typeof runDiagnosisScenario>[] = [];
+const sensitivityResults: ReturnType<typeof runSensitivityScenario>[] = [];
 
 describe("mixing calibration benchmark — layer 1: direct solver reversal", () => {
   it.each(REVERSE_SCENARIOS)("$id has a feasible truth mixture and measurable solver reversal", (scenario) => {
-    const result = reverseResults.find((item) => item.id === scenario.id);
+    const result = runReverseScenario(scenario, cards);
+    reverseResults.push(result);
     expect(result).toBeDefined();
     if (result === undefined) throw new Error(`Missing reverse benchmark result: ${scenario.id}`);
     expect(result.truthFeasible).toBe(true);
@@ -51,7 +52,8 @@ describe("mixing calibration benchmark — layer 1: direct solver reversal", () 
 
 describe("mixing calibration benchmark — layer 2: diagnosis planner baseline", () => {
   it.each(DIAGNOSIS_SCENARIOS)("$id records planner status, constraints and candidate state", (scenario) => {
-    const result = diagnosisResults.find((item) => item.id === scenario.id);
+    const result = runDiagnosisScenario(scenario, cards);
+    diagnosisResults.push(result);
     expect(result).toBeDefined();
     if (result === undefined) throw new Error(`Missing diagnosis benchmark result: ${scenario.id}`);
     expect(result.status).toBe(scenario.expectedStatus);
@@ -80,7 +82,8 @@ describe("mixing calibration benchmark — layer 2: diagnosis planner baseline",
 
 describe("mixing calibration benchmark — layer 3: one-variable sensitivity", () => {
   it.each(SENSITIVITY_SCENARIOS)("$id changes exactly one declared input", (scenario) => {
-    const result = sensitivityResults.find((item) => item.id === scenario.id);
+    const result = runSensitivityScenario(scenario, cards);
+    sensitivityResults.push(result);
     expect(result).toBeDefined();
     if (result === undefined) throw new Error(`Missing sensitivity result: ${scenario.id}`);
     expect(result.baselineStatus).toBe("ready-shadow");
@@ -107,6 +110,9 @@ describe("mixing calibration benchmark — measured run artifact", () => {
       runtimeMs: summarizeMetrics(records.map((record) => record.runtimeMs)),
       constraintViolations: records.reduce((total, record) => total + record.constraintViolations, 0),
     });
+    expect(reverseResults).toHaveLength(18);
+    expect(diagnosisResults).toHaveLength(13);
+    expect(sensitivityResults).toHaveLength(6);
     const payload = {
       executionApproved: isMixingCalibrationBenchmarkExecutionApproved(),
       counts: { reverse: reverseResults.length, diagnosis: diagnosisResults.length, sensitivity: sensitivityResults.length },
