@@ -268,11 +268,20 @@ describe("numeric shade card from the repository catalog", () => {
     const forbidden = solveNumericMix(cards, target({
       targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
     })).candidates[0];
-    expect(forbidden?.components.some((item) => item.shadeCode === "6")).toBe(false);
-    expect(forbidden?.score).toBe(0);
+    expect(forbidden).toMatchObject({
+      components: [{ shadeCode: "3", grams: 10 }, { shadeCode: "9", grams: 10 }],
+      predictedLevel: 6,
+      predictedReflection: { natural: 1 },
+      predictedReflectionIntensity: 1,
+      levelError: 0,
+      reflectionError: 0,
+      score: 0,
+    });
 
     expect(validateNumericMixTarget(target({ totalGrams: 30.25 })))
       .toMatchObject({ valid: false, reason: "INVALID_TOTAL_GRAMS" });
+    expect(solveNumericMix(cards, target({ totalGrams: 30.25 })))
+      .toEqual({ candidates: [], invalidReason: "INVALID_TOTAL_GRAMS" });
   });
 
   it("keeps formula execution disabled while this solver remains shadow-only", () => {
