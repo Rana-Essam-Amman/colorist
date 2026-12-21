@@ -189,9 +189,9 @@ describe("numeric shade card from the repository catalog", () => {
       .toMatchObject({ candidates: [], invalidReason: "INVALID_TOTAL_GRAMS" });
   });
 
-  it("is invariant to reversed card input order", () => {
-    const forward = solveNumericMix(cards, target({ totalGrams: 20 })).candidates.slice(0, 30);
-    const reversed = solveNumericMix([...cards].reverse(), target({ totalGrams: 20 })).candidates.slice(0, 30);
+  it("is invariant to reversed card input order for the complete candidate ranking", () => {
+    const forward = solveNumericMix(cards, target({ totalGrams: 1.5 })).candidates;
+    const reversed = solveNumericMix([...cards].reverse(), target({ totalGrams: 1.5 })).candidates;
     expect(reversed).toEqual(forward);
   });
 
