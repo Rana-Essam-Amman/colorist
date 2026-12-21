@@ -161,8 +161,8 @@ describe("diagnosis mix planner shadow", () => {
     const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
     expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
     expect(notCompared.currentFormulaPath.reason).toBe("LEGACY_TARGET_REFLECTION_NOT_SUPPLIED");
-    const compared = compareDiagnosisMixWithCurrentPath(zone(), target({ legacyTargetReflection: "12" }), cards);
+    const compared = compareDiagnosisMixWithCurrentPath(zone(), target({ legacyTargetReflection: "/12" }), cards);
     expect(compared.currentFormulaPath.status).toBe("COMPARED");
-    expect(compared.currentFormulaPath.resultStatus).not.toBeNull();
+    expect(compared.currentFormulaPath.resultStatus).toBe("NOT IN CATALOG");
   });
 });
