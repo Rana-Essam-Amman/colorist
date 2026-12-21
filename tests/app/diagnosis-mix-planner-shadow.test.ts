@@ -124,6 +124,23 @@ describe("diagnosis mix planner shadow", () => {
       expect(reverseById.get(id)?.status).toBe(forwardById.get(id)?.status);
     }
   });
+  it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
+    const compared = compareDiagnosisMixWithCurrentPath(
+      zone({ currentLevel: 6, currentShadeCode: "6/00" }),
+      target({
+        targetLevel: 6,
+        reflection: { ash: 1 },
+        reflectionIntensity: 1,
+        legacyTargetReflection: "/1",
+      }),
+      cards,
+    );
+    expect(compared.currentFormulaPath.status).toBe("COMPARED");
+    expect(compared.currentFormulaPath.components).toEqual([{ code: "6/1", grams: 30 }]);
+    expect(compared.planner.candidates[0]?.components).toEqual([{ shadeCode: "6/1", grams: 30 }]);
+    expect(compared.differences.differingShadeCodes).toEqual([]);
+    expect(compared.differences.totalGramDifference).toBe(0);
+  });
   it("compares against the current formula path only when its legacy reflection selector is explicit", () => {
     const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
     expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
