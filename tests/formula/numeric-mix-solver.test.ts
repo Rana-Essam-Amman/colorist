@@ -58,10 +58,10 @@ describe("numeric shade card from the repository catalog", () => {
     expect(suffixLengths.get(1)).toBe(24);
     expect(suffixLengths.get(2)).toBe(55);
     expect(suffixLengths.get(3)).toBe(5);
-    expect(sourceShades.filter((entry) => /^\\d{1,2}(?:\\/\\d+)?$/.test(entry.code))).toHaveLength(93);
-    expect(plain.filter((entry) => /^\\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
+    expect(sourceShades.filter((entry) => /^\d{1,2}(?:\/\d+)?$/.test(entry.code))).toHaveLength(93);
+    expect(plain.filter((entry) => /^\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
       .toEqual(["1", "3", "4", "5", "6", "7", "8", "9", "10"]);
-    expect(plain.filter((entry) => !/^\\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
+    expect(plain.filter((entry) => !/^\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
       .toEqual(["901", "977"]);
   });
 
