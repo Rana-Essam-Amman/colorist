@@ -69,9 +69,9 @@ Source: benchmark JSON emitted by CI Run **#50816696480** (run number 1992), job
 | Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 206.005213 / 302.339198 / 302.339198 | 0 |
 | **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **228.889946 / 326.795693 / 326.795693** | **0** |
 | Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 228.789330 / 326.351223 / 326.351223 | 0 |
-| Diagnosis — assessment | 4 | N/A / N/A / N/A (no candidate) | N/A / N/A / N/A |  .039096 / .176041 / .176041 | 0 |
+| Diagnosis — assessment | 4 | N/A / N/A / N/A (no candidate) | N/A / N/A / N/A | .039096 / .176041 / .176041 | 0 |
 | Diagnosis — blocked | 0 | N/A | N/A | N/A | 0 |
-| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **286.914851 / 478.678439 / 478.678439** | **0** |
+| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **196.314230 / 326.351223 / 326.351223** | **0** |
 | Sensitivity — paired runs | 6 pairs | **0 / 0 / 0** vs intended (12 observations) | **1 / 1 / 1** vs intended (12 observations) | **464.117979 / 494.387451 / 494.387451** | **0** |
 
 Sensitivity representation gaps were separately measured: level gap median/p90/max **0/0/0**; reflection gap median/p90/max **0/0/0**. Sensitivity level error vs intended was **0/0/0**; reflection L1 vs intended was **1/1/1**.
@@ -164,7 +164,7 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 | Layer 2 — 13 diagnosis plans | 196.314230ms | 326.351223ms | 326.351223ms |
 | Layer 3 — 6 baseline/variant pairs | 464.117979ms | 494.387451ms | 494.387451ms |
 
-No extended test timeout was added. The CI test completed successfully using the existing timeout configuration; the maximum measured pair runtime was 626.118566ms.
+No extended test timeout was added. The CI test completed successfully using the existing timeout configuration; the maximum measured pair runtime was 494.387451ms.
 
 ## Residual measurement and behavior limits
 
@@ -177,7 +177,7 @@ No extended test timeout was added. The CI test completed successfully using the
 
 ## CI and changed-file scope
 
-The final measured benchmark and acceptance CI is **#50816696480** (run number 1992), `completed/success`, on the exact final Head `a4f697e3996921027d5adefe6979db583f4607bf`. The `verify` job emitted the benchmark JSON from this same Head.
+Benchmark measurements in this report are from CI **#50816696480** (run number 1992), `verify`, on code Head `a4f697e3996921027d5adefe6979db583f4607bf`. The final documentation commit is independently validated by its own CI run; the final PR report records that exact Head and run.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
