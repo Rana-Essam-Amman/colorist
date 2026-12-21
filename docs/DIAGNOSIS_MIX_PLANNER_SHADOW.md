@@ -38,7 +38,7 @@ If a zone supplies the existing `PigmentObservation`, it is surfaced as an obser
 
 ## Porosity / grey interaction
 
-The planner mirrors the existing `isPorositySensitiveReflection` / `POROSITY_GREY_INTERACTION` guard conservatively: if grey is present, porosity is not NORMAL, and an exact-score candidate uses a sensitive `/55`, `/555`, or `/44` reflection code, the plan returns assessment rather than stacking the two adjustments. The corresponding internal source is `src/domain/formula/chemical-brain.ts`.
+The planner mirrors the existing `isPorositySensitiveReflection` / `POROSITY_GREY_INTERACTION` guard conservatively: if grey is present, porosity is not NORMAL, and the numeric target includes a red or copper axis (the current formula path treats `/55`, `/555`, and `/44` as porosity-sensitive; the catalog has no normalized reflection vectors for those codes), the plan returns assessment rather than stacking the two adjustments. The corresponding internal source is `src/domain/formula/chemical-brain.ts`.
 
 ## Comparison semantics
 

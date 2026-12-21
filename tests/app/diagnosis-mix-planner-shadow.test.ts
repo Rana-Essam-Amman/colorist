@@ -88,7 +88,7 @@ describe("diagnosis mix planner shadow", () => {
   it("assesses the existing grey and porosity stacking gap for sensitive reflections", () => {
     const plan = planDiagnosisMixShadow(
       zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE", porosity: "HIGH" }),
-      target({ targetLevel: 6, reflection: { gold: 1 }, reflectionIntensity: 1.5 }),
+      target({ targetLevel: 6, reflection: { red: 1 }, reflectionIntensity: 1.5 }),
     );
     expect(plan.status).toBe("assessment");
     expect(plan.reasonCode).toBe("GREY_POROSITY_INTERACTION_UNDEFINED");

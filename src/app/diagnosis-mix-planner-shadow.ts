@@ -146,10 +146,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   if (solved.invalidReason) return assessment("INVALID_NUMERIC_TARGET");
   const cardByCode = new Map(cards.map((card) => [card.code, card]));
   const hasPorositySensitiveGreyInteraction = zone.greyPercentage > 0 && zone.porosity !== "NORMAL" &&
-    solved.candidates.some((candidate) => candidate.score === 0 && candidate.components.some((component) => {
-      const suffix = component.shadeCode.split("/")[1];
-      return suffix === "55" || suffix === "555" || suffix === "44";
-    }));
+    ((target.reflection.red ?? 0) > 0 || (target.reflection.copper ?? 0) > 0);
   if (hasPorositySensitiveGreyInteraction) return assessment("GREY_POROSITY_INTERACTION_UNDEFINED");
   const candidates = naturalComponentRequired
     ? solved.candidates.filter((candidate) => {
