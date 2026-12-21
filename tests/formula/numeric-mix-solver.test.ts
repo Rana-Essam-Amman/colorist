@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";\nimport catalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { describe, expect, it } from "vitest";
+import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   buildNumericShadeCards,
   solveNumericMix,
@@ -40,6 +41,17 @@ describe("numeric shade card from the repository catalog", () => {
     expect(cards.map((card) => card.code).sort()).toEqual(sourceShades.map((entry) => entry.code).sort());
     expect(catalog.entries.filter((entry) => entry.entryType !== "shade").map((entry) => entry.code))
       .toEqual(["0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
+  });
+
+  it("maps every in-catalog reflection digit to the repository-defined axis", () => {
+    const expected = [
+      ["5", "natural"], ["5/1", "ash"], ["5/82", "brown"],
+      ["5/3", "gold"], ["6/4", "copper"], ["5/5", "red"],
+      ["5/6", "mahogany"], ["4/7", "violet"], ["4/85", "brown"], ["5/9", "olive"],
+    ] as const;
+    for (const [code, axis] of expected) {
+      expect(cards.find((card) => card.code === code)?.primaryReflection).toBe(axis);
+    }
   });
 
   it("parses a normal shade into its level and primary/secondary reflections", () => {
@@ -139,8 +151,8 @@ describe("numeric shade card from the repository catalog", () => {
   });
 
   it("is invariant to reversed card input order", () => {
-    const forward = solveNumericMix(cards, target({ totalGrams: 20 })).candidates.slice(0, 30);
-    const reversed = solveNumericMix([...cards].reverse(), target({ totalGrams: 20 })).candidates.slice(0, 30);
+    const forward = solveNumericMix(cards, target({ totalGrams: 1.5 })).candidates;
+    const reversed = solveNumericMix([...cards].reverse(), target({ totalGrams: 1.5 })).candidates;
     expect(reversed).toEqual(forward);
   });
 

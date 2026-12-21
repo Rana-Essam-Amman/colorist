@@ -155,7 +155,7 @@ export interface NumericMixTarget {
   totalGrams: number;
   allowedShadeCodes?: readonly string[];
   forbiddenShadeCodes?: readonly string[];
-  maxComponents?: 1 | 2;
+  maxComponents?: number;
 }
 
 export interface ValidatedNumericMixTarget {
@@ -207,7 +207,10 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
   if (!Number.isFinite(input.reflectionIntensity) || input.reflectionIntensity < 0) {
     return { valid: false, reason: "INVALID_REFLECTION_INTENSITY" };
   }
-  if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2) {\n    return { valid: false, reason: "INVALID_MAX_COMPONENTS" };\n  }\n  const normalized = normalizeReflectionVector(input.reflection);
+  if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2) {
+    return { valid: false, reason: "INVALID_MAX_COMPONENTS" };
+  }
+  const normalized = normalizeReflectionVector(input.reflection);
   if (!normalized.valid) return normalized;
 
   return {
@@ -282,7 +285,12 @@ function makeCandidate(
     return sum + delta * delta;
   }, 0));
   const intensityError = Math.abs(predictedReflectionIntensity - target.reflectionIntensity);
-  const reflectionError = rounded(\n    NUMERIC_MIX_SCORE_WEIGHTS.reflectionVectorError * vectorDistance +\n    NUMERIC_MIX_SCORE_WEIGHTS.reflectionIntensityError * intensityError,\n  );\n  const componentPenalty = NUMERIC_MIX_SCORE_WEIGHTS.additionalComponentPenalty *\n    Math.max(0, components.length - 1);
+  const reflectionError = rounded(
+    NUMERIC_MIX_SCORE_WEIGHTS.reflectionVectorError * vectorDistance +
+    NUMERIC_MIX_SCORE_WEIGHTS.reflectionIntensityError * intensityError,
+  );
+  const componentPenalty = NUMERIC_MIX_SCORE_WEIGHTS.additionalComponentPenalty *
+    Math.max(0, components.length - 1);
 
   return {
     components: components.map((component) => ({ ...component, grams: rounded(component.grams) })),
