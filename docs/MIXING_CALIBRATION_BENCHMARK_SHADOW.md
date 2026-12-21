@@ -57,7 +57,7 @@ All totals are 20g. The truth candidate was feasible in all 18 fixtures. The fir
 
 ### Measured layer and category metrics
 
-Source: benchmark JSON emitted by final-code CI Run ****#50822173639** (run number 1999), job `verify`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Percentiles use nearest-rank. Runtime fields are milliseconds. Each row shows level-error median / p90 / max; Reflection L1 median / p90 / max; runtime median / p95 / max.
+Source: benchmark JSON emitted by final-code CI Run **#50822173639** (run number 1999), job `verify`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Percentiles use nearest-rank. Runtime fields are milliseconds. Each row shows level-error median / p90 / max; Reflection L1 median / p90 / max; runtime median / p95 / max.
 
 | Layer / category | n | Level error med / p90 / max | Reflection L1 med / p90 / max | Constraint violations | Runtime med / p95 / max (ms) |
 |---|---:|---:|---:|---:|---:|
@@ -163,7 +163,7 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 | Layer 2 — 13 diagnosis plans | 209.987614ms | 291.796837ms | 291.796837ms |
 | Layer 3 — 6 baseline/variant pairs | 519.380675ms | 613.696756ms | 613.696756ms |
 
-No extended timeout was added. The final-code CI test completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **650.026070ms**.
+No extended timeout was added. The final-code CI test completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **613.696756ms**.
 
 ## Residual measurement and behavior limits
 
@@ -178,7 +178,7 @@ No extended timeout was added. The final-code CI test completed under the existi
 
 ## CI and changed-file scope
 
-The final code-and-test benchmark run is ****#50822173639** (run number 1999), `completed/success`, on exact code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. The documentation synchronization commit receives its own final CI run; that exact Head/run is the acceptance evidence reported with the final PR state.
+The final measured benchmark run is **#50822173639** (run number 1999), `completed/success`, on exact code-and-document Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. Final acceptance CI **#50823125211** (run number 2000) is `completed/success` on the final PR Head `f0e1c487fb46fb5df0efd8665e08edab5834c59b`; the only difference from the measured benchmark Head is this documentation-only timing/metadata synchronization.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
