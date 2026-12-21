@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
+import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
 import {
   compareDiagnosisMixWithCurrentPath,
   planDiagnosisMixShadow,
@@ -76,11 +76,11 @@ describe("diagnosis mix planner shadow", () => {
     const baseCard = cards.find((card) => card.code === "6/1");
     expect(baseCard).toBeDefined();
     if (baseCard === undefined) throw new Error("Expected catalog ash card 6/1 for the synthetic mixed-axis fixture.");
-    const mixedNaturalReflectionCard = {
+    const mixedNaturalReflectionCard: NumericShadeCard = {
       ...baseCard,
       code: "6/01",
-      primaryReflection: "natural" as const,
-      secondaryReflection: "ash" as const,
+      primaryReflection: "natural",
+      secondaryReflection: "ash",
       reflection: {
         natural: 2 / 3, ash: 1 / 3, beige: 0, gold: 0, copper: 0,
         red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
