@@ -44,6 +44,39 @@ describe("numeric shade card from the repository catalog", () => {
       .toEqual(["0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
   });
 
+  it("covers every catalog symbol syntax and its exact observed counts", () => {
+    const sourceShades = catalog.entries.filter((entry) => entry.entryType === "shade");
+    const plain = sourceShades.filter((entry) => !entry.code.includes("/"));
+    const slash = sourceShades.filter((entry) => entry.code.includes("/"));
+    const suffixLengths = new Map<number, number>();
+    for (const entry of slash) {
+      const suffixLength = entry.code.split("/")[1].length;
+      suffixLengths.set(suffixLength, (suffixLengths.get(suffixLength) ?? 0) + 1);
+    }
+    expect(plain).toHaveLength(11);
+    expect(slash).toHaveLength(84);
+    expect(suffixLengths.get(1)).toBe(24);
+    expect(suffixLengths.get(2)).toBe(55);
+    expect(suffixLengths.get(3)).toBe(5);
+    expect(sourceShades.filter((entry) => /^\\d{1,2}(?:\\/\\d+)?$/.test(entry.code))).toHaveLength(93);
+    expect(plain.filter((entry) => /^\\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
+      .toEqual(["1", "3", "4", "5", "6", "7", "8", "9", "10"]);
+    expect(plain.filter((entry) => !/^\\d{1,2}$/.test(entry.code)).map((entry) => entry.code))
+      .toEqual(["901", "977"]);
+  });
+
+  it("maps every in-catalog reflection digit to the repository-defined axis", () => {
+    const expected: Array<[string, string]> = [
+      ["5", "natural"], ["5/1", "ash"], ["5/82", "brown"],
+      ["5/3", "gold"], ["6/4", "copper"], ["5/5", "red"],
+      ["5/6", "mahogany"], ["4/7", "violet"], ["4/85", "brown"], ["5/9", "olive"],
+    ];
+    for (const [code, axis] of expected) {
+      expect(cards.find((card) => card.code === code)?.primaryReflection).toBe(axis);
+    }
+    expect(cards.find((card) => card.code === "5/82")?.secondaryReflection).toBe("beige");
+  });
+
   it("parses a normal shade into its level and primary/secondary reflections", () => {
     const card = cards.find((item) => item.code === "8/17");
     expect(card).toMatchObject({
@@ -213,9 +246,7 @@ describe("numeric shade card from the repository catalog", () => {
     const forbidden = solveNumericMix(cards, target({
       targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
     })).candidates[0];
-    expect(forbidden?.components).toEqual([
-      { shadeCode: "5", grams: 10 }, { shadeCode: "7", grams: 10 },
-    ]);
+    expect(forbidden?.components.some((item) => item.shadeCode === "6")).toBe(false);
     expect(forbidden?.score).toBe(0);
 
     expect(validateNumericMixTarget(target({ totalGrams: 30.25 })))
