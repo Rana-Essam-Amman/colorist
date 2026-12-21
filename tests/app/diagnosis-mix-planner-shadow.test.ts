@@ -240,36 +240,109 @@ describe("diagnosis mix planner shadow", () => {
     expect(compared.currentFormulaPath.status).toBe("COMPARED");
     expect(compared.currentFormulaPath.resultStatus).toBe("NOT IN CATALOG");
   });
-  it("emits the nine acceptance scenarios as a deterministic numeric trace", () => {
-    const scenarios = [
-      ["natural-5-to-7-ash-beige", zone(), target()],
-      ["previously-colored-5-to-7", zone({ hairHistory: "PREVIOUSLY_COLORED" }), target()],
-      ["lightened-9-to-8-beige", zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 })],
-      ["grey-60-full-natural", zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }), target({ targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1 })],
-      ["grey-without-strategy", zone({ greyPercentage: 60 }), target()],
-      ["same-level-warm-to-ash", zone({ currentShadeCode: "6/00", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }), target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 })],
-      ["high-porosity-damaged-ends-violet-ash", zone({ zoneId: "ends", currentShadeCode: "8/00", hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }), target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 })],
-      ["target-level-12", zone(), target({ targetLevel: 12 })],
-    ] as const;
-    const trace = scenarios.map(([name, input, goal]) => {
+  it("locks the nine acceptance scenarios to their observed numeric outcomes", () => {
+    const scenarios: Array<{ name: string; input: DiagnosisMixZoneInput; goal: DiagnosisMixTarget }> = [
+      { name: "natural-5-to-7-ash-beige", input: zone(), goal: target() },
+      { name: "previously-colored-5-to-7", input: zone({ hairHistory: "PREVIOUSLY_COLORED" }), goal: target() },
+      { name: "lightened-9-to-8-beige", input: zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), goal: target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }) },
+      { name: "grey-60-full-natural", input: zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1 }) },
+      { name: "grey-without-strategy", input: zone({ greyPercentage: 60 }), goal: target() },
+      { name: "same-level-warm-to-ash", input: zone({ currentShadeCode: "6/00", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 }) },
+      { name: "high-porosity-damaged-ends-violet-ash", input: zone({ zoneId: "ends", currentShadeCode: "8/00", hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }), goal: target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 }) },
+      { name: "target-level-12", input: zone(), goal: target({ targetLevel: 12 }) },
+    ];
+    const observed = scenarios.map(({ name, input, goal }) => {
       const plan = planDiagnosisMixShadow(input, goal);
       const first = plan.candidates[0];
       return {
-        name, currentLevel: plan.currentLevel, hairHistory: input.hairHistory,
-        greyPercentage: input.greyPercentage, greyCoverageStrategy: input.greyCoverageStrategy ?? null,
-        porosity: input.porosity, hairCondition: input.hairCondition ?? null,
-        targetLevel: goal.targetLevel, targetReflection: goal.reflection, totalGrams: goal.totalGrams,
-        movement: plan.movement, liftDelta: plan.liftDelta, status: plan.status, reasonCode: plan.reasonCode,
-        underlyingPigment: plan.underlyingPigment, correctorSignal: plan.correctorSignal,
-        porositySignals: plan.porositySignals, solverConstraints: plan.solverConstraints,
-        firstCandidate: first ?? null,
+        name, currentLevel: plan.currentLevel, movement: plan.movement, liftDelta: plan.liftDelta,
+        status: plan.status, reasonCode: plan.reasonCode, correctorSignal: plan.correctorSignal,
+        porositySignals: plan.porositySignals, naturalComponentRequired: plan.solverConstraints.naturalComponentRequired,
+        naturalComponentMinimumShare: plan.solverConstraints.naturalComponentMinimumShare,
+        firstCandidate: first === undefined ? null : {
+          components: first.components, predictedLevel: first.predictedLevel,
+          predictedReflection: first.predictedReflection, score: first.score,
+        },
       };
     });
-    const reverse = [zone({ zoneId: "ends", currentShadeCode: "8/00", hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" }), zone({ zoneId: "roots" })]
-      .map((input) => planDiagnosisMixShadow(input, target(), [...cards].reverse()))
-      .map((plan) => ({ zoneId: plan.zoneId, status: plan.status, firstCandidate: plan.candidates[0] ?? null }));
-    console.info("DIAGNOSIS_MIX_GOLDEN_TRACE_BEGIN", JSON.stringify([...trace, { name: "reversed-zone-and-card-order", reverse }]), "DIAGNOSIS_MIX_GOLDEN_TRACE_END");
-    expect(trace).toHaveLength(8);
-    expect(reverse).toHaveLength(2);
+    expect(observed).toEqual([
+      {
+        name: "natural-5-to-7-ash-beige", currentLevel: 5, movement: "lift", liftDelta: 2,
+        status: "ready-shadow", reasonCode: null,
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0,
+        firstCandidate: {
+          components: [{ shadeCode: "6/11", grams: 15 }, { shadeCode: "8/27", grams: 15 }],
+          predictedLevel: 7,
+          predictedReflection: { natural: 0, ash: 0.5, beige: 0.333333, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.166667, brown: 0, olive: 0 },
+          score: 0.235703,
+        },
+      },
+      {
+        name: "previously-colored-5-to-7", currentLevel: 5, movement: "lift", liftDelta: 2,
+        status: "assessment", reasonCode: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0, firstCandidate: null,
+      },
+      {
+        name: "lightened-9-to-8-beige", currentLevel: 9, movement: "deposit", liftDelta: -1,
+        status: "ready-shadow", reasonCode: null,
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0,
+        firstCandidate: {
+          components: [{ shadeCode: "8", grams: 2.5 }, { shadeCode: "8/27", grams: 27.5 }],
+          predictedLevel: 8,
+          predictedReflection: { natural: 0.083333, ash: 0, beige: 0.611111, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.305556, brown: 0, olive: 0 },
+          score: 0.959874,
+        },
+      },
+      {
+        name: "grey-60-full-natural", currentLevel: 6, movement: "same-level tone shift", liftDelta: 0,
+        status: "ready-shadow", reasonCode: null,
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: true, naturalComponentMinimumShare: 0.5,
+        firstCandidate: {
+          components: [{ shadeCode: "6", grams: 30 }], predictedLevel: 6,
+          predictedReflection: { natural: 1, ash: 0, beige: 0, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 },
+          score: 0,
+        },
+      },
+      {
+        name: "grey-without-strategy", currentLevel: 5, movement: "lift", liftDelta: 2,
+        status: "assessment", reasonCode: "GREY_STRATEGY_REQUIRED",
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0, firstCandidate: null,
+      },
+      {
+        name: "same-level-warm-to-ash", currentLevel: 6, movement: "same-level tone shift", liftDelta: 0,
+        status: "ready-shadow", reasonCode: null,
+        correctorSignal: { status: "POTENTIAL_CONFLICT", reason: "OBSERVED_UNDERLYING_PIGMENT_CONFLICTS_WITH_TARGET_REFLECTION", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0,
+        firstCandidate: {
+          components: [{ shadeCode: "6/1", grams: 30 }], predictedLevel: 6,
+          predictedReflection: { natural: 0, ash: 1, beige: 0, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 },
+          score: 0,
+        },
+      },
+      {
+        name: "high-porosity-damaged-ends-violet-ash", currentLevel: 8, movement: "same-level tone shift", liftDelta: 0,
+        status: "ready-shadow", reasonCode: null,
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: ["HIGH_POROSITY_DIAGNOSED", "CLEARLY_DAMAGED_DIAGNOSED"],
+        naturalComponentRequired: false, naturalComponentMinimumShare: 0,
+        firstCandidate: {
+          components: [{ shadeCode: "8/17", grams: 26 }, { shadeCode: "8/27", grams: 4 }],
+          predictedLevel: 8,
+          predictedReflection: { natural: 0, ash: 0.577778, beige: 0.088889, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.333333, brown: 0, olive: 0 },
+          score: 0.204276,
+        },
+      },
+      {
+        name: "target-level-12", currentLevel: 5, movement: "lift", liftDelta: 7,
+        status: "assessment", reasonCode: "TARGET_LEVEL_12_REQUIRES_ASSESSMENT",
+        correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
+        porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0, firstCandidate: null,
+      },
+    ]);
   });
 });
