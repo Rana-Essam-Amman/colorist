@@ -221,6 +221,11 @@ describe("mix deviation root cause — shadow only", () => {
       { shadeCode: "5/82", grams: 13.5 },
       { shadeCode: "8/00", grams: 6.5 },
     ]);
+    expect(report.bestBeigeByReflectionL1?.reflectionL1).toBe(1);
+    expect(report.bestBeigeByReflectionL1?.candidate.components).toEqual([
+      { shadeCode: "4", grams: 5 },
+      { shadeCode: "8/27", grams: 15 },
+    ]);
   }, 30_000);
 
   it("reports only actual Beige and Ash catalog cards and their model vectors", () => {
