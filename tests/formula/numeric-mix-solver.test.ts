@@ -121,6 +121,22 @@ describe("numeric shade card from the repository catalog", () => {
     expect(result.candidates[1]?.components).toEqual([{ shadeCode: "5/00", grams: 10 }]);
     expect(result.candidates[1]?.reflectionError).toBe(0.5);
     expect(result.candidates[1]?.score).toBe(0.5);
+
+    const levelWeighted = solveNumericMix(cards, target({
+      targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1,
+      totalGrams: 10, allowedShadeCodes: ["5"], maxComponents: 1,
+    })).candidates[0];
+    expect(levelWeighted?.levelError).toBe(1);
+    expect(levelWeighted?.reflectionError).toBe(0);
+    expect(levelWeighted?.score).toBe(NUMERIC_MIX_SCORE_WEIGHTS.levelError);
+
+    const vectorWeighted = solveNumericMix(cards, target({
+      targetLevel: 5, reflection: { natural: 1 }, reflectionIntensity: 1,
+      totalGrams: 10, allowedShadeCodes: ["5/1"], maxComponents: 1,
+    })).candidates[0];
+    expect(vectorWeighted?.levelError).toBe(0);
+    expect(vectorWeighted?.reflectionError).toBeCloseTo(Math.sqrt(2));
+    expect(vectorWeighted?.score).toBeCloseTo(NUMERIC_MIX_SCORE_WEIGHTS.reflectionVectorError * Math.sqrt(2));
   });
 
   it("returns an exact single shade first for an exact one-shade target", () => {
@@ -242,6 +258,11 @@ describe("numeric shade card from the repository catalog", () => {
       predictedLevel: 6.333333, predictedReflection: { natural: 1 },
       predictedReflectionIntensity: 1, levelError: 0.333333, reflectionError: 0, score: 0.333333,
     });
+
+    const unconstrained = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 20,
+    })).candidates[0];
+    expect(unconstrained?.components).toEqual([{ shadeCode: "6", grams: 20 }]);
 
     const forbidden = solveNumericMix(cards, target({
       targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
