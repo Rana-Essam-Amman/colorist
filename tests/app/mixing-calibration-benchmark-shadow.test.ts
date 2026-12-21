@@ -8,6 +8,7 @@ import {
   runDiagnosisScenario,
   runReverseScenario,
   runSensitivityScenario,
+  measureRepresentationGap,
   summarizeMetrics,
 } from "../../src/app/mixing-calibration-benchmark-shadow.js";
 import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
@@ -85,6 +86,23 @@ describe("mixing calibration benchmark — layer 2: diagnosis planner baseline",
   });
 });
 
+describe("mixing calibration benchmark — representation gap metric", () => {
+  it("returns zero for identical intended and encoded targets", () => {
+    const vector = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
+    expect(measureRepresentationGap(6, vector, 6, vector)).toEqual({
+      representationLevelGap: 0, representationReflectionGap: 0,
+    });
+  });
+
+  it("measures a manually calculable non-zero level and L1 vector gap", () => {
+    const intended = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
+    const encoded = { natural: 0, ash: 0.25, beige: 0.75, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
+    expect(measureRepresentationGap(6, intended, 6.25, encoded)).toEqual({
+      representationLevelGap: 0.25, representationReflectionGap: 0.5,
+    });
+  });
+});
+
 describe("mixing calibration benchmark — layer 3: one-variable sensitivity", () => {
   it.each(SENSITIVITY_SCENARIOS)("$id changes exactly one declared input", (scenario) => {
     const result = runSensitivityScenario(scenario, cards);
@@ -93,7 +111,11 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     if (result === undefined) throw new Error(`Missing sensitivity result: ${scenario.id}`);
     expect(result.baselineStatus).toBe("ready-shadow");
     expect(result.changedStatus).toBe("ready-shadow");
-    expect(result.representationGap).toBe(0);
+    expect(result.baselineValue).not.toBe(result.changedValue);
+    expect(result.baselineRepresentationLevelGap).toBe(0);
+    expect(result.changedRepresentationLevelGap).toBe(0);
+    expect(result.baselineRepresentationReflectionGap).toBe(0);
+    expect(result.changedRepresentationReflectionGap).toBe(0);
   });
 
   it("locks the six perturbations and reports reflection intensity as a supported scalar input", () => {
@@ -101,8 +123,15 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "currentLevel")).toHaveLength(2);
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "greyPercentage")).toHaveLength(2);
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "reflectionIntensity")).toHaveLength(2);
+    const greyThresholdCase = sensitivityResults.find((item) => item.id.includes("crosses-natural-share-threshold"));
+    expect(greyThresholdCase?.baselineValue).toBe(30);
+    expect(greyThresholdCase?.changedValue).toBe(50);
+    expect(diagnosisResults.find((item) => item.id === "grey-30-full-coverage")?.naturalComponentMinimumShare).toBe(0.25);
+    expect(diagnosisResults.find((item) => item.id === "grey-60-full-coverage")?.naturalComponentMinimumShare).toBe(0.5);
+    expect(greyThresholdCase?.baselineComponents).not.toEqual(greyThresholdCase?.changedComponents);
     expect(sensitivityResults.filter((item) => item.variable === "reflectionIntensity")
-      .every((item) => item.representationGap === 0)).toBe(true);
+      .every((item) => item.baselineEncodedReflectionVector.ash === item.changedEncodedReflectionVector.ash &&
+        item.baselineEncodedReflectionVector.beige === item.changedEncodedReflectionVector.beige)).toBe(true);
   });
 });
 
@@ -154,7 +183,8 @@ describe("mixing calibration benchmark — measured run artifact", () => {
       sensitivity: {
         count: sensitivityResults.length,
         runtimeMs: summarizeMetrics(sensitivityResults.map((item) => item.runtimeMs)),
-        representationGap: summarizeMetrics(sensitivityResults.map((item) => item.representationGap)),
+        representationLevelGap: summarizeMetrics(sensitivityResults.map((item) => item.changedRepresentationLevelGap)),
+        representationReflectionGap: summarizeMetrics(sensitivityResults.map((item) => item.changedRepresentationReflectionGap)),
       },
       coldTargetWarmAxisLeakage: summarizeMetrics(reverseResults.flatMap((item) =>
         item.coldTarget && item.warmAxisLeakage !== null ? [item.warmAxisLeakage] : [])),
@@ -165,6 +195,7 @@ describe("mixing calibration benchmark — measured run artifact", () => {
       reverseRecords: reverseResults,
       diagnosisRecords: diagnosisResults,
       sensitivityRecords: sensitivityResults,
+      totalScenarioCount: reverseResults.length + diagnosisResults.length + sensitivityResults.length,
     };
     console.log(`MIXING_BENCHMARK_JSON=${JSON.stringify(payload)}`);
     expect(payload.executionApproved).toBe(false);
