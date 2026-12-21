@@ -174,7 +174,7 @@ export interface ValidatedNumericMixTarget {
 
 export type NumericTargetValidation =
   | { valid: true; target: ValidatedNumericMixTarget }
-  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "UNSUPPORTED_TARGET_LEVEL" | "INVALID_TOTAL_GRAMS" | "INVALID_MAX_COMPONENTS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" | "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" };
+  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "UNSUPPORTED_TARGET_LEVEL" | "INVALID_TOTAL_GRAMS" | "INVALID_MAX_COMPONENTS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" | "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" | "INVALID_MIN_NATURAL_COMPONENT_SHARE" };
 
 export function normalizeReflectionVector(
   input: Partial<ReflectionVector>,
@@ -217,6 +217,11 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
   if (input.maxComponentLevelDistance !== undefined &&
       (!Number.isFinite(input.maxComponentLevelDistance) || input.maxComponentLevelDistance < 0)) {
     return { valid: false, reason: "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" };
+  }
+  if (input.minNaturalComponentShare !== undefined &&
+      (!Number.isFinite(input.minNaturalComponentShare) ||
+       input.minNaturalComponentShare < 0 || input.minNaturalComponentShare > 1)) {
+    return { valid: false, reason: "INVALID_MIN_NATURAL_COMPONENT_SHARE" };
   }
   if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2 && input.maxComponents !== 3) {
     return { valid: false, reason: "INVALID_MAX_COMPONENTS" };
