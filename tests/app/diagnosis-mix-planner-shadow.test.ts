@@ -290,9 +290,10 @@ describe("diagnosis mix planner shadow", () => {
         naturalComponentMinimumShare: 0.5,
       },
     };
-    const zoneIds: readonly DiagnosisMixZoneInput["zoneId"][] = ["roots", "ends"];
-    for (const zoneId of zoneIds) {
-      const expected = expectedByZone[zoneId];
+    const assertZone = (
+      zoneId: DiagnosisMixZoneInput["zoneId"],
+      expected: typeof expectedByZone.roots | typeof expectedByZone.ends,
+    ) => {
       for (const variant of byVariant) {
         const plan = getPlan(variant.plans, zoneId);
         expect(plan.status).toBe(expected.status);
@@ -321,7 +322,9 @@ describe("diagnosis mix planner shadow", () => {
         expect(plan.correctorSignal.doseGrams).toBeNull();
         expect(plan.porositySignals).toEqual(expected.porositySignals);
       }
-    }
+    };
+    assertZone("roots", expectedByZone.roots);
+    assertZone("ends", expectedByZone.ends);
   });
   it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
     const compared = compareDiagnosisMixWithCurrentPath(
