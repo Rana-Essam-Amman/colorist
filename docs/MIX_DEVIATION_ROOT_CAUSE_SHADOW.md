@@ -197,7 +197,7 @@
 - Target level 6، Ash .5 / Beige .5، intensity 1.5، total 20g؛ lift +1.
 - المختار: \`5/11 13.5g + 8/27 6.5g\`.
 - Predicted level 5.975، vector N 0 / Ash .675 / Beige .216667 / Violet .108333.
-- Level error .025، Vector L2 .350198، intensity error 0، score .375198، Reflection L1 .566667.
+- Level error .025، Vector L2 .350198، intensity error 0، score .375198، Reflection L1 .566666.
 - تسرّب Violet يساوي \(6.5/20 × 1/3 = .108333\).
 
 | البديل | الأكواد والغرامات | المستوى | Predicted reflection (Ash/Beige/Violet/Brown) | Violet | L1 | Score | سبب الخسارة |
@@ -237,11 +237,15 @@
 
 ## 8. أثر Benchmark PR #349
 
-لم يتغير أي ملف إنتاجي يشارك في طبقات Benchmark الثلاث، ولم يتغير أي مدخل أو وزن أو ترتيب في solver/planner. لذلك لا يوجد تغيير سلوكي متوقع في:
-- Reverse: 18/18؛ أقصى level error 0 وأقصى Reflection L1 = 0.000001.
-- Diagnosis: 13 سيناريو؛ تظل نتائج التشخيص والقيود كما هي.
-- Sensitivity: 6 أزواج؛ تبقى قياسات المستوى والانعكاس والقيود كما هي.
-- لا مخالفات قيود متوقعة في أي طبقة؛ سيُثبت ذلك من CI الكامل على Head هذا الفرع.
+لم يتغير أي ملف إنتاجي يشارك في طبقات Benchmark الثلاث، ولم يتغير أي مدخل أو وزن أو ترتيب في solver/planner. أعاد CI الكامل على Head التحقيق JSON فعلياً في Run `50839523676`:
+
+| الطبقة | عدد القياسات | Level error الأقصى | Reflection L1 الأقصى | مخالفات القيود | Runtime median / p95 ms |
+|---|---:|---:|---:|---:|---:|
+| Reverse | 18 | 0 | 0.000001 | 0 | 235.217364 / 372.320699 |
+| Diagnosis | 13 (9 ready, 4 assessment) | 0.025 | 1 | 0 | 233.520586 / 339.165273 |
+| Sensitivity | 6 أزواج / 12 ملاحظة | 0 | 1 | 0 | 518.063423 / 545.066217 |
+
+Representation level/reflection gaps في Sensitivity = 0، وWarm-axis leakage في الحالات الباردة الست = 0. بقيت المقاييس الوظيفية مطابقة لخط أساس PR #349: reverse 18/18 ضمن L1 ≤0.000001، diagnosis max L1=1، sensitivity max L1=1، وصفر مخالفات قيود. أزمنة التنفيذ الحالية أعلى من JSON السابق (Reverse median 215.796508ms، Diagnosis 199.006088ms، Sensitivity 480.622203ms)؛ هذا فرق قياس runtime في بيئة CI وليس تغيراً في نتائج أو ترتيب المرشحين.
 
 لم نعدّل Benchmark نفسه ولم نغيّر عتباته أو سيناريوهاته.
 
