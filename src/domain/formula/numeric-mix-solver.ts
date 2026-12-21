@@ -485,11 +485,17 @@ export function solveNumericMix(
                       { shadeCode: first.code, grams: firstGrams },
                       { shadeCode: third.code, grams: thirdGrams },
                     ]
-                  : [
-                      { shadeCode: third.code, grams: thirdGrams },
-                      { shadeCode: first.code, grams: firstGrams },
-                      { shadeCode: second.code, grams: secondGrams },
-                    ];
+                  : thirdNatural
+                    ? [
+                        { shadeCode: third.code, grams: thirdGrams },
+                        { shadeCode: first.code, grams: firstGrams },
+                        { shadeCode: second.code, grams: secondGrams },
+                      ]
+                    : [
+                        { shadeCode: first.code, grams: firstGrams },
+                        { shadeCode: second.code, grams: secondGrams },
+                        { shadeCode: third.code, grams: thirdGrams },
+                      ];
               const candidate = makeCandidate(components, byCode, target);
               if (bestTriple === undefined || compareCandidates(candidate, bestTriple, byCode) < 0) {
                 secondTriple = bestTriple;
