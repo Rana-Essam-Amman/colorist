@@ -1,0 +1,337 @@
+import catalog from "../../../data/elgon/italy/moda-styling.catalog.json";
+import shadeClassification from "../../../data/elgon/italy/moda-styling-shade-classification.json";
+
+export type ReflectionAxis =
+  | "natural" | "ash" | "beige" | "gold" | "copper"
+  | "red" | "mahogany" | "violet" | "brown" | "olive";
+
+export const REFLECTION_AXES: readonly ReflectionAxis[] = [
+  "natural", "ash", "beige", "gold", "copper", "red", "mahogany", "violet", "brown", "olive",
+];
+export type ReflectionVector = Record<ReflectionAxis, number>;
+export type ShadeKnowledge = "known" | "unknown";
+
+export interface NumericShadeCard {
+  code: string;
+  level: number | null;
+  primaryReflection: ReflectionAxis | null;
+  secondaryReflection: ReflectionAxis | null;
+  reflection: ReflectionVector | null;
+  reflectionIntensity: number | null;
+  knowledge: ShadeKnowledge;
+  reason?: "SPECIAL_FAMILY" | "UNSUPPORTED_LEVEL" | "AMBIGUOUS_REFLECTION_CODE" | "UNSUPPORTED_REFLECTION";
+}
+
+const reflectionNameToAxis: Readonly<Record<string, ReflectionAxis>> = {
+  Natural: "natural",
+  Ash: "ash",
+  Beige: "beige",
+  Golden: "gold",
+  Copper: "copper",
+  Red: "red",
+  Mahogany: "mahogany",
+  Violet: "violet",
+  Brown: "brown",
+  Olive: "olive",
+};
+
+const reflectionDigitToAxis = new Map<string, ReflectionAxis>();
+for (const item of shadeClassification.reflectionScale) {
+  const axis = reflectionNameToAxis[item.name];
+  if (axis !== undefined) reflectionDigitToAxis.set(item.digit, axis);
+}
+
+function isReflectionAxis(value: string): value is ReflectionAxis {
+  return REFLECTION_AXES.some((axis) => axis === value);
+}
+
+const supportedLevels = new Set(
+  shadeClassification.levelScale
+    .filter((item) => item.status === "supported")
+    .map((item) => item.level),
+);
+
+function emptyVector(): ReflectionVector {
+  return {
+    natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
+    red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+  };
+}
+
+function makeUnknown(
+  code: string,
+  reason: NonNullable<NumericShadeCard["reason"]>,
+  level: number | null,
+): NumericShadeCard {
+  return {
+    code,
+    level,
+    primaryReflection: null,
+    secondaryReflection: null,
+    reflection: null,
+    reflectionIntensity: null,
+    knowledge: "unknown",
+    reason,
+  };
+}
+
+/**
+ * Builds a shadow-only numeric card from the repository's transcribed catalog
+ * and its in-repository reflection digit dictionary. The intensity values are
+ * internal model coefficients, not manufacturer specifications.
+ */
+export function buildNumericShadeCards(): NumericShadeCard[] {
+  return catalog.entries
+    .filter((entry) => entry.entryType === "shade")
+    .map((entry) => {
+      const code = entry.code;
+      const match = /^(\d{1,2})(?:\/(\d+))?$/.exec(code);
+      if (match === null) return makeUnknown(code, "SPECIAL_FAMILY", null);
+
+      const level = Number(match[1]);
+      if (!supportedLevels.has(level)) {
+        return makeUnknown(code, level === 12 ? "SPECIAL_FAMILY" : "UNSUPPORTED_LEVEL", level);
+      }
+
+      const digits = match[2] ?? "";
+      if (digits.length > 2) {
+        return makeUnknown(code, "AMBIGUOUS_REFLECTION_CODE", level);
+      }
+
+      const primaryDigit = digits.length > 0 ? digits[0] : "0";
+      const secondaryDigit = digits.length > 1 ? digits[1] : undefined;
+      const primaryReflection = reflectionDigitToAxis.get(primaryDigit);
+      const secondaryReflection = secondaryDigit === undefined
+        ? null
+        : reflectionDigitToAxis.get(secondaryDigit);
+
+      if (primaryReflection === undefined ||
+          (secondaryDigit !== undefined && secondaryReflection === undefined)) {
+        return makeUnknown(code, "UNSUPPORTED_REFLECTION", level);
+      }
+
+      const reflection = emptyVector();
+      if (secondaryReflection === null) {
+        reflection[primaryReflection] = 1;
+      } else {
+        // Primary and secondary are model weights 2:1, normalized to unit sum.
+        reflection[primaryReflection] += 2 / 3;
+        reflection[secondaryReflection] += 1 / 3;
+      }
+
+      // Internal model coefficient: plain/one-digit = 1; two-digit = 1.5.
+      const reflectionIntensity = digits.length === 2 ? 1.5 : 1;
+
+      return {
+        code,
+        level,
+        primaryReflection,
+        secondaryReflection,
+        reflection,
+        reflectionIntensity,
+        knowledge: "known",
+      };
+    })
+    .sort((left, right) => left.code < right.code ? -1 : left.code > right.code ? 1 : 0);
+}
+
+export interface NumericMixTarget {
+  targetLevel: number;
+  reflection: Partial<ReflectionVector>;
+  reflectionIntensity: number;
+  totalGrams: number;
+  allowedShadeCodes?: readonly string[];
+  forbiddenShadeCodes?: readonly string[];
+  maxComponents?: 1 | 2;
+}
+
+export interface ValidatedNumericMixTarget {
+  targetLevel: number;
+  reflection: ReflectionVector;
+  reflectionIntensity: number;
+  totalGrams: number;
+  allowedShadeCodes?: readonly string[];
+  forbiddenShadeCodes?: readonly string[];
+  maxComponents: 1 | 2;
+}
+
+export type NumericTargetValidation =
+  | { valid: true; target: ValidatedNumericMixTarget }
+  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "INVALID_TOTAL_GRAMS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" };
+
+export function normalizeReflectionVector(
+  input: Partial<ReflectionVector>,
+): { valid: true; reflection: ReflectionVector } | { valid: false; reason: "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" } {
+  const output = emptyVector();
+  const keys = Object.keys(input);
+  if (keys.length === 0) return { valid: false, reason: "EMPTY_REFLECTION_VECTOR" };
+
+  for (const key of keys) {
+    if (!isReflectionAxis(key)) {
+      return { valid: false, reason: "UNKNOWN_REFLECTION_AXIS" };
+    }
+    const value = input[key];
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+      return { valid: false, reason: "INVALID_REFLECTION_VALUE" };
+    }
+    output[key] = value;
+  }
+
+  const sum = REFLECTION_AXES.reduce((total, axis) => total + output[axis], 0);
+  if (sum <= 0) return { valid: false, reason: "EMPTY_REFLECTION_VECTOR" };
+  for (const axis of REFLECTION_AXES) output[axis] = output[axis] / sum;
+  return { valid: true, reflection: output };
+}
+
+export function validateNumericMixTarget(input: NumericMixTarget): NumericTargetValidation {
+  if (!Number.isFinite(input.targetLevel) || input.targetLevel < 1 || input.targetLevel > 10) {
+    return { valid: false, reason: "LEVEL_OUT_OF_RANGE" };
+  }
+  if (!Number.isFinite(input.totalGrams) || input.totalGrams <= 0 ||
+      !Number.isInteger(input.totalGrams * 2)) {
+    return { valid: false, reason: "INVALID_TOTAL_GRAMS" };
+  }
+  if (!Number.isFinite(input.reflectionIntensity) || input.reflectionIntensity < 0) {
+    return { valid: false, reason: "INVALID_REFLECTION_INTENSITY" };
+  }
+  const normalized = normalizeReflectionVector(input.reflection);
+  if (!normalized.valid) return normalized;
+
+  return {
+    valid: true,
+    target: {
+      targetLevel: input.targetLevel,
+      reflection: normalized.reflection,
+      reflectionIntensity: input.reflectionIntensity,
+      totalGrams: input.totalGrams,
+      ...(input.allowedShadeCodes === undefined ? {} : { allowedShadeCodes: input.allowedShadeCodes }),
+      ...(input.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: input.forbiddenShadeCodes }),
+      maxComponents: input.maxComponents ?? 2,
+    },
+  };
+}
+
+export interface NumericMixComponent {
+  shadeCode: string;
+  grams: number;
+}
+
+export interface NumericMixCandidate {
+  components: NumericMixComponent[];
+  predictedLevel: number;
+  predictedReflection: ReflectionVector;
+  predictedReflectionIntensity: number;
+  levelError: number;
+  reflectionError: number;
+  score: number;
+  warnings: string[];
+}
+
+function rounded(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
+function compareCandidates(left: NumericMixCandidate, right: NumericMixCandidate): number {
+  if (left.score !== right.score) return left.score - right.score;
+  if (left.components.length !== right.components.length) {
+    return left.components.length - right.components.length;
+  }
+  const leftCode = left.components.map((component) => component.shadeCode).join("|");
+  const rightCode = right.components.map((component) => component.shadeCode).join("|");
+  return leftCode < rightCode ? -1 : leftCode > rightCode ? 1 : 0;
+}
+
+function makeCandidate(
+  components: NumericMixComponent[],
+  cards: ReadonlyMap<string, NumericShadeCard>,
+  target: ValidatedNumericMixTarget,
+): NumericMixCandidate {
+  const total = components.reduce((sum, component) => sum + component.grams, 0);
+  const predictedLevel = rounded(components.reduce((sum, component) => {
+    return sum + (cards.get(component.shadeCode)?.level ?? 0) * component.grams;
+  }, 0) / total);
+  const predictedReflection = emptyVector();
+  const predictedReflectionIntensity = rounded(components.reduce((sum, component) => {
+    const card = cards.get(component.shadeCode);
+    return sum + (card?.reflectionIntensity ?? 0) * component.grams;
+  }, 0) / total);
+
+  for (const axis of REFLECTION_AXES) {
+    predictedReflection[axis] = rounded(components.reduce((sum, component) => {
+      const card = cards.get(component.shadeCode);
+      return sum + (card?.reflection?.[axis] ?? 0) * component.grams;
+    }, 0) / total);
+  }
+
+  const levelError = rounded(Math.abs(predictedLevel - target.targetLevel));
+  const vectorDistance = Math.sqrt(REFLECTION_AXES.reduce((sum, axis) => {
+    const delta = predictedReflection[axis] - target.reflection[axis];
+    return sum + delta * delta;
+  }, 0));
+  const intensityError = Math.abs(predictedReflectionIntensity - target.reflectionIntensity);
+  const reflectionError = rounded(vectorDistance + intensityError);
+
+  return {
+    components: components.map((component) => ({ ...component, grams: rounded(component.grams) })),
+    predictedLevel,
+    predictedReflection,
+    predictedReflectionIntensity,
+    levelError,
+    reflectionError,
+    score: rounded(levelError + reflectionError),
+    warnings: [],
+  };
+}
+
+/** Deterministic one- and two-shade exhaustive search; no oxidant or corrector logic. */
+export function solveNumericMix(
+  cards: readonly NumericShadeCard[],
+  input: NumericMixTarget,
+): { candidates: NumericMixCandidate[]; invalidReason?: string } {
+  const validation = validateNumericMixTarget(input);
+  if (!validation.valid) return { candidates: [], invalidReason: validation.reason };
+
+  const target = validation.target;
+  const forbidden = new Set(target.forbiddenShadeCodes ?? []);
+  const allowed = target.allowedShadeCodes === undefined ? null : new Set(target.allowedShadeCodes);
+  const eligible = cards
+    .filter((card) => card.knowledge === "known" && card.level !== null && card.reflection !== null &&
+      card.reflectionIntensity !== null && !forbidden.has(card.code) &&
+      (allowed === null || allowed.has(card.code)))
+    .slice()
+    .sort((left, right) => left.code.localeCompare(right.code, "en"));
+  const byCode = new Map(eligible.map((card) => [card.code, card]));
+  const candidates: NumericMixCandidate[] = [];
+
+  for (const card of eligible) {
+    candidates.push(makeCandidate(
+      [{ shadeCode: card.code, grams: target.totalGrams }],
+      byCode,
+      target,
+    ));
+  }
+
+  if (target.maxComponents === 2) {
+    const totalHalfGrams = Math.round(target.totalGrams * 2);
+    for (let leftIndex = 0; leftIndex < eligible.length; leftIndex += 1) {
+      const left = eligible[leftIndex];
+      if (left === undefined) continue;
+      for (let rightIndex = leftIndex + 1; rightIndex < eligible.length; rightIndex += 1) {
+        const right = eligible[rightIndex];
+        if (right === undefined) continue;
+        for (let leftHalfGrams = 1; leftHalfGrams < totalHalfGrams; leftHalfGrams += 1) {
+          const leftGrams = leftHalfGrams / 2;
+          const rightGrams = target.totalGrams - leftGrams;
+          if (rightGrams <= 0 || !Number.isInteger(rightGrams * 2)) continue;
+          candidates.push(makeCandidate([
+            { shadeCode: left.code, grams: leftGrams },
+            { shadeCode: right.code, grams: rightGrams },
+          ], byCode, target));
+        }
+      }
+    }
+  }
+
+  candidates.sort(compareCandidates);
+  return { candidates };
+}
