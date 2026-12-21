@@ -428,39 +428,59 @@ export function solveNumericMix(
   if (target.maxComponents === 3) {
     const stepUnits = Math.round(target.totalGrams * 2);
     const tripleBest: NumericMixCandidate[] = [];
-    for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
-      const first = eligible[firstIndex];
-      if (first === undefined) continue;
-      for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
-        const second = eligible[secondIndex];
-        if (second === undefined) continue;
-        for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
-          const third = eligible[thirdIndex];
-          if (third === undefined) continue;
-          for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
-            for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
-              const thirdUnits = stepUnits - firstUnits - secondUnits;
-              if (thirdUnits <= 0) continue;
-              const firstGrams = firstUnits / 2;
-              const secondGrams = secondUnits / 2;
-              const thirdGrams = thirdUnits / 2;
-              if (naturalShareMinimum > 0) {
-                if (!meetsNaturalShare([
-                  { shadeCode: first.code, grams: firstGrams },
-                  { shadeCode: second.code, grams: secondGrams },
-                  { shadeCode: third.code, grams: thirdGrams },
-                ])) continue;
-              }
-              const candidate = makeCandidate([
-                { shadeCode: first.code, grams: firstGrams },
-                { shadeCode: second.code, grams: secondGrams },
-                { shadeCode: third.code, grams: thirdGrams },
-              ], byCode, target);
-              tripleBest.push(candidate);
-              tripleBest.sort((left, right) => compareCandidates(left, right, byCode));
-              if (tripleBest.length > 2) tripleBest.pop();
+    const naturalIndices = eligible
+      .map((card, index) => isDedicatedNatural(card) ? index : -1)
+      .filter((index) => index >= 0);
+    const tripleIndexSets: Array<readonly [number, number, number]> = [];
+    if (naturalShareMinimum > 0) {
+      for (const naturalIndex of naturalIndices) {
+        for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
+          if (firstIndex === naturalIndex) continue;
+          for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
+            if (secondIndex === naturalIndex) continue;
+            const indices = [naturalIndex, firstIndex, secondIndex].sort((left, right) => left - right);
+            const firstNatural = indices.find((index) => naturalIndices.includes(index));
+            if (firstNatural !== naturalIndex) continue;
+            const a = indices[0];
+            const b = indices[1];
+            const c = indices[2];
+            if (a !== undefined && b !== undefined && c !== undefined) {
+              tripleIndexSets.push([a, b, c]);
             }
           }
+        }
+      }
+    } else {
+      for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
+          for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
+            tripleIndexSets.push([firstIndex, secondIndex, thirdIndex]);
+          }
+        }
+      }
+    }
+    for (const [firstIndex, secondIndex, thirdIndex] of tripleIndexSets) {
+      const first = eligible[firstIndex];
+      const second = eligible[secondIndex];
+      const third = eligible[thirdIndex];
+      if (first === undefined || second === undefined || third === undefined) continue;
+      for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
+        for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
+          const thirdUnits = stepUnits - firstUnits - secondUnits;
+          if (thirdUnits <= 0) continue;
+          const firstGrams = firstUnits / 2;
+          const secondGrams = secondUnits / 2;
+          const thirdGrams = thirdUnits / 2;
+          const components = [
+            { shadeCode: first.code, grams: firstGrams },
+            { shadeCode: second.code, grams: secondGrams },
+            { shadeCode: third.code, grams: thirdGrams },
+          ];
+          if (!meetsNaturalShare(components)) continue;
+          const candidate = makeCandidate(components, byCode, target);
+          tripleBest.push(candidate);
+          tripleBest.sort((left, right) => compareCandidates(left, right, byCode));
+          if (tripleBest.length > 2) tripleBest.pop();
         }
       }
     }
