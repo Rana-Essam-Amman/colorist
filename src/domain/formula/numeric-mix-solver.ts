@@ -435,6 +435,7 @@ export function solveNumericMix(
   }
 
   if (target.maxComponents === 3) {
+    const naturalShareMinimum = target.minNaturalComponentShare ?? 0;
     const stepUnits = Math.round(target.totalGrams * 2);
     const tripleBest: NumericMixCandidate[] = [];
     const naturalIndices = eligible
@@ -486,14 +487,17 @@ export function solveNumericMix(
             { card: third, grams: thirdGrams },
           ];
           const naturalPart = parts.find((part) => isDedicatedNatural(part.card));
-          if (naturalPart === undefined) continue;
-          const otherParts = parts
-            .filter((part) => part !== naturalPart)
-            .sort((left, right) => compareShadeCards(left.card, right.card));
-          const components = [
-            { shadeCode: naturalPart.card.code, grams: naturalPart.grams },
-            ...otherParts.map((part) => ({ shadeCode: part.card.code, grams: part.grams })),
-          ];
+          const orderedParts = naturalPart === undefined
+            ? parts.slice().sort((left, right) => compareShadeCards(left.card, right.card))
+            : [
+                naturalPart,
+                ...parts.filter((part) => part !== naturalPart)
+                  .sort((left, right) => compareShadeCards(left.card, right.card)),
+              ];
+          const components = orderedParts.map((part) => ({
+            shadeCode: part.card.code,
+            grams: part.grams,
+          }));
           if (!meetsNaturalShare(components)) continue;
           const candidate = makeCandidate(components, byCode, target);
           tripleBest.push(candidate);
