@@ -108,7 +108,7 @@ For all six pairs, intended target level is 6 before and after; intended vector 
 
 | Pair / changed input | Intended vector before → after | Encoded vector before → after | Representation gap level / L1 before → after | Status / reason before → after | Movement / liftDelta before → after | First candidate before → after | Gram L1 | Level error vs encoded (also intended) before → after | Reflection L1 vs encoded (also intended) before → after | Runtime ms |
 |---|---|---|---|---|---|---|---:|---|---|---:|
-| Current level −1: `6/00` level 6 → `5/00` level 5 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 853.016556 |
+| Current level −1: `6/00` level 6 → `5/00` level 5 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 693.401167 |
 | Current level +1: `6/00` level 6 → `7/00` level 7 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 813.589954 |
 | Grey −10 points: 30% → 20% | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 699.992916 |
 | Grey +20 points: 30% → 50%, crosses natural-share threshold | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0 → 0 | 1 → 1 | 651.048807 |
@@ -123,7 +123,7 @@ Interpretation of unchanged results:
 - **Reflection intensity 1.5→1.0:** the intended and encoded reflection vectors do not change because intensity is a separate scalar, not a vector encoding. The score's intensity term changes the selected card codes; vector error remains 1.0. This is existing solver scoring behavior, not a hidden vector gap.
 - **Reflection intensity 1.5→2.0:** the scalar input changes, but the first candidate remains the same. The measured candidate and vector errors are unchanged; this is a genuine observed non-effect on the selected result for this perturbation, not a zeroed metric.
 
-The six-pair aggregate representation level gap and reflection gap are each median/p90/max **0 / 0 / 0**. The aggregate sensitivity pair runtime was median **708.388410ms**, p90/p95/max **853.016556ms**.
+The six-pair aggregate representation level gap and reflection gap are each median/p90/max **0 / 0 / 0**. Across the 12 baseline/changed candidate observations, level error vs intended target was median/p90/max **0 / 0 / 0**; reflection L1 vs intended target was **1 / 1 / 1**. Sensitivity constraint violations were **0** across all 12 observations. Aggregate sensitivity pair runtime was median **696.697042ms**, p90/p95/max **853.016556ms**.
 
 ## Worst 10 measured deviations
 
@@ -171,11 +171,11 @@ All three truth mixtures and selected first candidates had exact level error 0, 
 
 | Layer | Runtime median | p90 | p95 | Maximum |
 |---|---:|---:|---:|---:|
-| Layer 1 — 18 direct solver calls | 290.297185ms | 450.586088ms | 502.338359ms | 502.338359ms |
-| Layer 2 — 13 diagnosis planner calls | 308.151366ms | 385.482965ms | 403.216730ms | 403.216730ms |
-| Layer 3 — 6 baseline+variant pairs | 708.388410ms | 853.016556ms | 853.016556ms | 853.016556ms |
+| Layer 1 — 18 direct solver calls | 334.133614ms | 451.480440ms | 497.513717ms | 497.513717ms |
+| Layer 2 — 13 diagnosis planner calls | 286.914851ms | 401.818011ms | 478.678439ms | 478.678439ms |
+| Layer 3 — 6 baseline+variant pairs | 696.697042ms | 853.016556ms | 853.016556ms | 853.016556ms |
 
-No extended per-test timeout was added. Tests execute individual scenarios and the measured maximum pair time was under 0.8 seconds.
+No extended per-test timeout was added. Tests execute individual scenarios and the measured maximum pair time was 853.016556ms.
 
 ## Regression and decision boundary
 
