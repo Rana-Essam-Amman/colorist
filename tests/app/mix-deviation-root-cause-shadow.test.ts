@@ -3,6 +3,7 @@ import {
   buildNumericShadeCards,
   REFLECTION_AXES,
   type NumericShadeCard,
+  type ReflectionVector,
 } from "../../src/domain/formula/numeric-mix-solver.js";
 import { runMixDeviationRootCauseShadow } from "../../src/app/mix-deviation-root-cause-shadow.js";
 
@@ -17,7 +18,7 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
     REFLECTION_AXES.every((axis) => axis === "natural" || card.reflection?.[axis] === 0));
   const otherCards = eligible.filter((card) => !naturalCards.some((natural) =>
     natural.code === card.code));
-  const target = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
+  const target: ReflectionVector = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
     red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
   let best: { codes: string[]; grams: number[]; level: number; vector: Record<string, number>; reflectionL1: number; score: number } | null = null;
   let examined = 0;
@@ -33,18 +34,22 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
             const grams = [naturalHalfGrams / 2, leftHalfGrams / 2,
               20 - naturalHalfGrams / 2 - leftHalfGrams / 2];
             const parts = [natural, left, right];
-            const vector = Object.fromEntries(REFLECTION_AXES.map((axis) => [
-              axis,
-              parts.reduce((sum, card, index) =>
-                sum + (card.reflection?.[axis] ?? 0) * (grams[index] ?? 0), 0) / 20,
-            ]));
+            const vector: ReflectionVector = {
+              natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
+              red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+            };
+            for (const axis of REFLECTION_AXES) {
+              vector[axis] = parts.reduce((sum, card, index) =>
+                sum + (card.reflection?.[axis] ?? 0) * (grams[index] ?? 0), 0) / 20;
+            }
             const level = parts.reduce((sum, card, index) =>
               sum + (card.level ?? 0) * (grams[index] ?? 0), 0) / 20;
             const intensity = parts.reduce((sum, card, index) =>
               sum + (card.reflectionIntensity ?? 0) * (grams[index] ?? 0), 0) / 20;
-            const roundedVector = Object.fromEntries(REFLECTION_AXES.map((axis) => [
-              axis, Math.round((vector[axis] ?? 0) * 1_000_000) / 1_000_000,
-            ]));
+            const roundedVector: ReflectionVector = { ...vector };
+            for (const axis of REFLECTION_AXES) {
+              roundedVector[axis] = Math.round(roundedVector[axis] * 1_000_000) / 1_000_000;
+            }
             const roundedLevel = Math.round(level * 1_000_000) / 1_000_000;
             const levelError = Math.abs(roundedLevel - 6);
             const reflectionL1 = REFLECTION_AXES.reduce((sum, axis) =>
