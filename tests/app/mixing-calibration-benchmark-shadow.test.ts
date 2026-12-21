@@ -9,7 +9,6 @@ import {
   runReverseScenario,
   runSensitivityScenario,
   summarizeMetrics,
-  worstReverseScenarios,
 } from "../../src/app/mixing-calibration-benchmark-shadow.js";
 import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
 
@@ -119,6 +118,28 @@ describe("mixing calibration benchmark — measured run artifact", () => {
     expect(reverseResults).toHaveLength(18);
     expect(diagnosisResults).toHaveLength(13);
     expect(sensitivityResults).toHaveLength(6);
+    const worst10 = [
+      ...reverseResults.flatMap((item) => item.candidate === null ? [] : [{
+        layer: item.layer, id: item.id, levelError: item.candidate.levelError,
+        reflectionL1: item.candidate.reflectionL1, candidate: item.candidate.components,
+        truth: item.truth, candidateScore: item.candidate.score, truthScore: item.truthScore,
+        scoreMarginToSecond: item.candidate.scoreMarginToSecond,
+        deviationCause: item.candidate.reflectionL1 > 0
+          ? `Six-decimal card-vector rounding; observed L1=${item.candidate.reflectionL1}, level error=${item.candidate.levelError}, selected score=${item.candidate.score}, truth score=${item.truthScore}.`
+          : "No measurable deviation from the synthetic truth.",
+      }]),
+      ...diagnosisResults.flatMap((item) => item.candidate === null ? [] : [{
+        layer: item.layer, id: item.id, levelError: item.candidate.levelError,
+        reflectionL1: item.candidate.reflectionL1, candidate: item.candidate.components,
+        targetReflection: item.targetReflection, candidateReflection: item.candidate.predictedReflection,
+        candidateScore: item.candidate.score, scoreMarginToSecond: item.candidate.scoreMarginToSecond,
+        naturalComponentMinimumShare: item.naturalComponentMinimumShare,
+        naturalComponentShare: item.candidate.naturalComponentShare,
+        deviationCause: item.naturalComponentMinimumShare > 0
+          ? `Natural-share constraint: required=${item.naturalComponentMinimumShare}, actual=${item.candidate.naturalComponentShare}; target natural axis=${item.targetReflection.natural ?? 0}; L1=${item.candidate.reflectionL1}; score=${item.candidate.score}.`
+          : `Catalog-vector representation / score objective: target=${JSON.stringify(item.targetReflection)}, actual=${JSON.stringify(item.candidate.predictedReflection)}, L1=${item.candidate.reflectionL1}, level error=${item.candidate.levelError}, score=${item.candidate.score}, margin=${item.candidate.scoreMarginToSecond}.`,
+      }]),
+    ].sort((left, right) => right.levelError - left.levelError || right.reflectionL1 - left.reflectionL1).slice(0, 10);
     const payload = {
       executionApproved: isMixingCalibrationBenchmarkExecutionApproved(),
       counts: { reverse: reverseResults.length, diagnosis: diagnosisResults.length, sensitivity: sensitivityResults.length },
@@ -140,13 +161,7 @@ describe("mixing calibration benchmark — measured run artifact", () => {
       coldTargetCount: reverseResults.filter((item) => item.coldTarget).length,
       reverseSuccess: reverseResults.filter((item) => item.equivalentCandidateFound).length,
       reverseConstraintViolations: reverseResults.reduce((total, item) => total + item.constraintViolations, 0),
-      worst10: worstReverseScenarios(reverseResults).map((item) => ({
-        id: item.id, levelError: item.candidate?.levelError ?? null,
-        reflectionL1: item.candidate?.reflectionL1 ?? null,
-        candidate: item.candidate?.components ?? null, truth: item.truth,
-        truthScore: item.truthScore, candidateScore: item.candidate?.score ?? null,
-        reason: item.reasonCode,
-      })),
+      worst10,
       reverseRecords: reverseResults,
       diagnosisRecords: diagnosisResults,
       sensitivityRecords: sensitivityResults,
