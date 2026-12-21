@@ -123,12 +123,30 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "currentLevel")).toHaveLength(2);
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "greyPercentage")).toHaveLength(2);
     expect(SENSITIVITY_SCENARIOS.filter((item) => item.variable === "reflectionIntensity")).toHaveLength(2);
+    for (const scenario of SENSITIVITY_SCENARIOS) {
+      expect(scenario.intendedTarget.reflectionVector).not.toBe(scenario.target.reflection);
+      expect(scenario.intendedTarget.reflectionVector).toEqual({
+        natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
+        red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+      });
+      expect(scenario.intendedTarget.targetLevel).toBe(6);
+    }
     const greyThresholdCase = sensitivityResults.find((item) => item.id.includes("crosses-natural-share-threshold"));
     expect(greyThresholdCase?.baselineValue).toBe(30);
     expect(greyThresholdCase?.changedValue).toBe(50);
     expect(diagnosisResults.find((item) => item.id === "grey-30-full-coverage")?.naturalComponentMinimumShare).toBe(0.25);
     expect(diagnosisResults.find((item) => item.id === "grey-60-full-coverage")?.naturalComponentMinimumShare).toBe(0.5);
     expect(greyThresholdCase?.baselineComponents).not.toEqual(greyThresholdCase?.changedComponents);
+    const intensityIncrease = sensitivityResults.find((item) => item.id === "reflection-intensity-plus-0-5");
+    expect(intensityIncrease?.baselineIntendedReflectionIntensity).toBe(1.5);
+    expect(intensityIncrease?.changedIntendedReflectionIntensity).toBe(2);
+    expect(intensityIncrease?.baselineEncodedReflectionIntensity).toBe(1.5);
+    expect(intensityIncrease?.changedEncodedReflectionIntensity).toBe(2);
+    expect(intensityIncrease?.baselineReflectionIntensityGap).toBe(0);
+    expect(intensityIncrease?.changedReflectionIntensityGap).toBe(0);
+    expect(intensityIncrease?.baselineComponents).toEqual(intensityIncrease?.changedComponents);
+    expect(intensityIncrease?.baselineScore).not.toBeNull();
+    expect(intensityIncrease?.changedScore).not.toBeNull();
     expect(sensitivityResults.filter((item) => item.variable === "reflectionIntensity")
       .every((item) => item.baselineEncodedReflectionVector.ash === item.changedEncodedReflectionVector.ash &&
         item.baselineEncodedReflectionVector.beige === item.changedEncodedReflectionVector.beige)).toBe(true);
