@@ -45,8 +45,13 @@ describe("mixing calibration benchmark — layer 1: direct solver reversal", () 
     for (const code of usedCodes) {
       expect(cards.some((card) => card.code === code && card.knowledge === "known")).toBe(true);
     }
-    const axes = new Set(REVERSE_SCENARIOS.map((item) => item.truth[0]?.shadeCode));
-    expect(axes.size).toBeGreaterThanOrEqual(6);
+    const axes = new Set(REVERSE_SCENARIOS.flatMap((item) => item.truth.flatMap((part) => {
+      const axis = cards.find((card) => card.code === part.shadeCode)?.primaryReflection;
+      return axis === null || axis === undefined ? [] : [axis];
+    })));
+    for (const axis of ["natural", "ash", "beige", "gold", "copper", "violet"] as const) {
+      expect(axes.has(axis)).toBe(true);
+    }
   });
 });
 
