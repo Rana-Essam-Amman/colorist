@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";\nimport catalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { describe, expect, it } from "vitest";
+import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import {
   buildNumericShadeCards,
   NUMERIC_MIX_SCORE_WEIGHTS,
