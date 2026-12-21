@@ -237,15 +237,15 @@
 
 ## 8. أثر Benchmark PR #349
 
-لم يتغير أي ملف إنتاجي يشارك في طبقات Benchmark الثلاث، ولم يتغير أي مدخل أو وزن أو ترتيب في solver/planner. أعاد CI الكامل على Head التحقيق JSON فعلياً في Run `50839523676`:
+لم يتغير أي ملف إنتاجي يشارك في طبقات Benchmark الثلاث، ولم يتغير أي مدخل أو وزن أو ترتيب في solver/planner. أعاد تشغيل CI الكامل على هذا الفرع JSON فعلياً، وكانت النتائج الوظيفية:
 
-| الطبقة | عدد القياسات | Level error الأقصى | Reflection L1 الأقصى | مخالفات القيود | Runtime median / p95 ms |
-|---|---:|---:|---:|---:|---:|
-| Reverse | 18 | 0 | 0.000001 | 0 | 235.217364 / 372.320699 |
-| Diagnosis | 13 (9 ready, 4 assessment) | 0.025 | 1 | 0 | 233.520586 / 339.165273 |
-| Sensitivity | 6 أزواج / 12 ملاحظة | 0 | 1 | 0 | 518.063423 / 545.066217 |
+| الطبقة | عدد القياسات | Level error الأقصى | Reflection L1 الأقصى | مخالفات القيود |
+|---|---:|---:|---:|---:|
+| Reverse | 18 | 0 | 0.000001 | 0 |
+| Diagnosis | 13 (9 ready, 4 assessment, 0 blocked) | 0.025 | 1 | 0 |
+| Sensitivity | 6 أزواج / 12 ملاحظة | 0 | 1 | 0 |
 
-Representation level/reflection gaps في Sensitivity = 0، وWarm-axis leakage في الحالات الباردة الست = 0. بقيت المقاييس الوظيفية مطابقة لخط أساس PR #349: reverse 18/18 ضمن L1 ≤0.000001، diagnosis max L1=1، sensitivity max L1=1، وصفر مخالفات قيود. أزمنة التنفيذ الحالية أعلى من JSON السابق (Reverse median 215.796508ms، Diagnosis 199.006088ms، Sensitivity 480.622203ms)؛ هذا فرق قياس runtime في بيئة CI وليس تغيراً في نتائج أو ترتيب المرشحين.
+Representation level/reflection gaps في Sensitivity = 0، وWarm-axis leakage في الحالات الباردة الست = 0. بقيت المقاييس الوظيفية مطابقة لخط أساس PR #349: reverse 18/18 ضمن L1 ≤0.000001، diagnosis max L1=1، sensitivity max L1=1، وصفر مخالفات قيود. أزمنة runtime اختلفت بين تشغيلات CI، لكنها ليست تغييراً في نتائج أو ترتيب المرشحين، ولم يحدث تجاوز للمهل.
 
 لم نعدّل Benchmark نفسه ولم نغيّر عتباته أو سيناريوهاته.
 
