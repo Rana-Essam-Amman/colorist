@@ -214,8 +214,10 @@ describe("diagnosis mix planner shadow", () => {
     });
     const ends = zone({
       zoneId: "ends",
-      currentShadeCode: "8/00",
-      hairHistory: "PREVIOUSLY_LIGHTENED",
+      currentShadeCode: "6/00",
+      hairHistory: "NATURAL",
+      greyPercentage: 60,
+      greyCoverageStrategy: "FULL_COVERAGE",
       porosity: "HIGH",
       hairCondition: "HEALTHY",
     });
@@ -252,10 +254,15 @@ describe("diagnosis mix planner shadow", () => {
         porositySignals: plan.porositySignals,
       };
     };
+    const getPlan = (plans: Map<string, ReturnType<typeof planDiagnosisMixShadow>>, zoneId: string) => {
+      const plan = plans.get(zoneId);
+      if (plan === undefined) throw new Error(`Missing plan for zone ${zoneId}.`);
+      return capture(plan);
+    };
     const observed = byVariant.map(({ name, plans }) => ({
       name,
-      roots: capture(plans.get("roots")!),
-      ends: capture(plans.get("ends")!),
+      roots: getPlan(plans, "roots"),
+      ends: getPlan(plans, "ends"),
     }));
     expect(JSON.stringify(observed)).toBe("CAPTURE_SCENARIO_NINE_BASELINE");
   });
