@@ -1,0 +1,234 @@
+import type { PigmentObservation } from "../domain/color-theory/color-theory.js";
+import type { EmployeeInputZoneValues, EmployeeServiceType } from "./employee-input-model.js";
+import { deriveEmployeeInput, type EmployeeInputValues } from "./employee-input-model.js";
+import { buildNumericShadeCards, solveNumericMix, type NumericMixCandidate, type NumericMixTarget, type NumericShadeCard } from "../domain/formula/numeric-mix-solver.js";
+
+export type DiagnosisMixMovement = "deposit" | "same-level tone shift" | "lift";
+export type DiagnosisMixPlanStatus = "ready-shadow" | "assessment" | "blocked";
+export type DiagnosisMixReason =
+  | "CURRENT_LEVEL_UNKNOWN" | "HAIR_HISTORY_REQUIRED" | "TARGET_LEVEL_12_REQUIRES_ASSESSMENT"
+  | "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+  | "PREVIOUSLY_LIGHTENED_DROP_EXCEEDS_TWO_LEVELS" | "GREY_STRATEGY_REQUIRED"
+  | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "POROSITY_UNKNOWN" | "UNSUPPORTED_SERVICE"
+  | "INVALID_NUMERIC_TARGET" | "NO_NUMERIC_CANDIDATES";
+
+export interface DiagnosisMixTarget extends NumericMixTarget {
+  legacyTargetReflection?: string;
+}
+export interface DiagnosisMixZoneInput extends Omit<EmployeeInputZoneValues, "weight"> {
+  zoneId: string;
+  currentLevel: number | null;
+  underlyingPigmentObservation?: PigmentObservation;
+  serviceType?: EmployeeServiceType;
+}
+export interface DiagnosisMixPlan {
+  zoneId: string;
+  movement: DiagnosisMixMovement | null;
+  liftDelta: number | null;
+  status: DiagnosisMixPlanStatus;
+  reasonCode: DiagnosisMixReason | null;
+  underlyingPigment: { status: "OBSERVED" | "UNKNOWN"; observation: PigmentObservation | null; note: string };
+  correctorSignal: { status: "POTENTIAL_CONFLICT" | "NONE" | "UNKNOWN"; reason: string; doseGrams: null };
+  porositySignals: string[];
+  solverConstraints: {
+    maxComponentLevelDistance: number;
+    allowedShadeCodes: readonly string[] | null;
+    forbiddenShadeCodes: readonly string[];
+    naturalComponentRequired: boolean;
+  };
+  candidates: NumericMixCandidate[];
+  approvedForFormulaExecution: false;
+}
+
+const isObservedPigment = (value: PigmentObservation | undefined): value is PigmentObservation =>
+  value !== undefined && value.dominantFamily !== "unclear" && value.intensity !== "unclear";
+
+function movementFor(delta: number): DiagnosisMixMovement {
+  return delta > 0 ? "lift" : delta < 0 ? "deposit" : "same-level tone shift";
+}
+
+function correctorSignal(target: DiagnosisMixTarget, observation: PigmentObservation | undefined): DiagnosisMixPlan["correctorSignal"] {
+  if (!isObservedPigment(observation)) return { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null };
+  const conflict =
+    ((target.reflection.ash ?? 0) > 0 && observation.dominantFamily === "orange") ||
+    ((target.reflection.violet ?? 0) > 0 && observation.dominantFamily === "yellow");
+  return conflict
+    ? { status: "POTENTIAL_CONFLICT", reason: "OBSERVED_UNDERLYING_PIGMENT_CONFLICTS_WITH_TARGET_REFLECTION", doseGrams: null }
+    : { status: "NONE", reason: "NO_MAPPED_TARGET_AXIS_CONFLICT", doseGrams: null };
+}
+
+function underlyingPigment(observation: PigmentObservation | undefined): DiagnosisMixPlan["underlyingPigment"] {
+  return isObservedPigment(observation)
+    ? { status: "OBSERVED", observation, note: "Observed diagnosis only; not a modeled lift-stage prediction." }
+    : { status: "UNKNOWN", observation: null, note: "No supported zone-specific underlying-pigment estimate is available; no Elgon rule or invented prediction is applied." };
+}
+
+function porositySignals(zone: DiagnosisMixZoneInput): string[] {
+  const signals: string[] = [];
+  if (zone.porosity === "HIGH") signals.push("HIGH_POROSITY_DIAGNOSED");
+  if (zone.hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") signals.push("DRY_OR_SLIGHTLY_DAMAGED_DIAGNOSED");
+  if (zone.hairCondition === "CLEARLY_DAMAGED") signals.push("CLEARLY_DAMAGED_DIAGNOSED");
+  if (zone.hairCondition === "ELASTIC_OR_BREAKING") signals.push("ELASTIC_OR_BREAKING_DIAGNOSED");
+  return signals;
+}
+
+function emptyPlan(zone: DiagnosisMixZoneInput, movement: DiagnosisMixMovement | null, liftDelta: number | null,
+  reasonCode: DiagnosisMixReason, naturalComponentRequired: boolean, target: DiagnosisMixTarget): DiagnosisMixPlan {
+  return {
+    zoneId: zone.zoneId, movement, liftDelta, status: "assessment", reasonCode,
+    underlyingPigment: underlyingPigment(zone.underlyingPigmentObservation),
+    correctorSignal: correctorSignal(target, zone.underlyingPigmentObservation),
+    porositySignals: porositySignals(zone),
+    solverConstraints: {
+      maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+      allowedShadeCodes: target.allowedShadeCodes ?? null,
+      forbiddenShadeCodes: target.forbiddenShadeCodes ?? [],
+      naturalComponentRequired,
+    },
+    candidates: [], approvedForFormulaExecution: false,
+  };
+}
+
+export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: DiagnosisMixTarget,
+  cards: readonly NumericShadeCard[] = buildNumericShadeCards()): DiagnosisMixPlan {
+  const delta = zone.currentLevel === null ? null : target.targetLevel - zone.currentLevel;
+  const movement = delta === null ? null : movementFor(delta);
+  const naturalComponentRequired = zone.greyPercentage !== null && zone.greyPercentage > 0 &&
+    zone.greyCoverageStrategy === "FULL_COVERAGE";
+  const assessment = (reason: DiagnosisMixReason): DiagnosisMixPlan =>
+    emptyPlan(zone, movement, delta, reason, naturalComponentRequired, target);
+
+  if (!zone.zoneId.trim() || zone.currentLevel === null || !Number.isFinite(zone.currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
+  if (!zone.hairHistory) return assessment("HAIR_HISTORY_REQUIRED");
+  if (target.targetLevel === 12) return assessment("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
+  if (zone.serviceType !== undefined && zone.serviceType !== "DYE") return assessment("UNSUPPORTED_SERVICE");
+  if (target.targetLevel > zone.currentLevel &&
+      (zone.hairHistory === "PREVIOUSLY_COLORED" || zone.hairHistory === "PREVIOUSLY_LIGHTENED")) {
+    return assessment("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+  }
+  if (target.targetLevel > zone.currentLevel && zone.hairHistory === "NATURAL" &&
+      target.targetLevel - zone.currentLevel > 3) return assessment("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+  if (zone.hairHistory === "PREVIOUSLY_LIGHTENED" && zone.currentLevel - target.targetLevel > 2) {
+    return assessment("PREVIOUSLY_LIGHTENED_DROP_EXCEEDS_TWO_LEVELS");
+  }
+  if (zone.greyPercentage === null || !Number.isFinite(zone.greyPercentage) ||
+      zone.greyPercentage < 0 || zone.greyPercentage > 100) return assessment("GREY_STRATEGY_REQUIRED");
+  if (zone.greyPercentage > 0 && zone.greyCoverageStrategy === undefined) return assessment("GREY_STRATEGY_REQUIRED");
+  if (zone.hairCondition === "ELASTIC_OR_BREAKING" ||
+      (movement === "lift" && zone.hairCondition === "CLEARLY_DAMAGED")) {
+    return assessment("HAIR_CONDITION_REQUIRES_ASSESSMENT");
+  }
+  if (zone.porosity === "UNKNOWN") return assessment("POROSITY_UNKNOWN");
+
+  const solverTarget: NumericMixTarget = {
+    targetLevel: target.targetLevel, reflection: target.reflection,
+    reflectionIntensity: target.reflectionIntensity, totalGrams: target.totalGrams,
+    ...(target.allowedShadeCodes === undefined ? {} : { allowedShadeCodes: target.allowedShadeCodes }),
+    ...(target.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: target.forbiddenShadeCodes }),
+    ...(target.maxComponents === undefined ? {} : { maxComponents: target.maxComponents }),
+    maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+  };
+  const solved = solveNumericMix(cards, solverTarget);
+  if (solved.invalidReason) return assessment("INVALID_NUMERIC_TARGET");
+  const cardByCode = new Map(cards.map((card) => [card.code, card]));
+  const candidates = naturalComponentRequired
+    ? solved.candidates.filter((candidate) => candidate.components.some((component) =>
+        (cardByCode.get(component.shadeCode)?.reflection?.natural ?? 0) > 0))
+    : solved.candidates;
+  if (candidates.length === 0) return assessment("NO_NUMERIC_CANDIDATES");
+
+  return {
+    zoneId: zone.zoneId, movement, liftDelta: delta, status: "ready-shadow", reasonCode: null,
+    underlyingPigment: underlyingPigment(zone.underlyingPigmentObservation),
+    correctorSignal: correctorSignal(target, zone.underlyingPigmentObservation),
+    porositySignals: porositySignals(zone),
+    solverConstraints: {
+      maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+      allowedShadeCodes: target.allowedShadeCodes ?? null,
+      forbiddenShadeCodes: target.forbiddenShadeCodes ?? [],
+      naturalComponentRequired,
+    },
+    candidates: candidates.slice(0, 5), approvedForFormulaExecution: false,
+  };
+}
+
+export interface DiagnosisMixComparison {
+  zoneId: string;
+  planner: DiagnosisMixPlan;
+  currentFormulaPath: {
+    status: "COMPARED" | "NOT_RUN";
+    reason: string | null;
+    resultStatus: string | null;
+    components: Array<{ code: string; grams: number }>;
+  };
+  differences: {
+    differingShadeCodes: string[];
+    sharedCodeGramDifferences: Array<{ code: string; plannerGrams: number; currentPathGrams: number; deltaGrams: number }>;
+    totalGramDifference: number | null;
+  };
+}
+
+export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, target: DiagnosisMixTarget,
+  cards: readonly NumericShadeCard[] = buildNumericShadeCards()): DiagnosisMixComparison {
+  const planner = planDiagnosisMixShadow(zone, target, cards);
+  const first = planner.candidates[0];
+  const noCompare = (reason: string): DiagnosisMixComparison => ({
+    zoneId: zone.zoneId, planner,
+    currentFormulaPath: { status: "NOT_RUN", reason, resultStatus: null, components: [] },
+    differences: { differingShadeCodes: [], sharedCodeGramDifferences: [], totalGramDifference: null },
+  });
+  if (!target.legacyTargetReflection) return noCompare("LEGACY_TARGET_REFLECTION_NOT_SUPPLIED");
+  if (!zone.currentShadeCode.trim()) return noCompare("CURRENT_SHADE_CODE_MISSING");
+  if (zone.greyPercentage === null) return noCompare("GREY_PERCENTAGE_MISSING");
+  const legacyValues: EmployeeInputValues = {
+    serviceType: zone.serviceType ?? "DYE", hairHistory: zone.hairHistory,
+    currentShadeCode: zone.currentShadeCode, targetLevel: String(target.targetLevel),
+    targetReflection: target.legacyTargetReflection, greyPercentage: zone.greyPercentage,
+    porosity: zone.porosity,
+    ...(zone.greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy: zone.greyCoverageStrategy }),
+    ...(zone.stubbornGrey === undefined ? {} : { stubbornGrey: zone.stubbornGrey }),
+    ...(zone.hairCondition === undefined ? {} : { hairCondition: zone.hairCondition }),
+    ...(zone.unwantedReflection === undefined ? {} : { unwantedReflection: zone.unwantedReflection }),
+    ...(zone.unwantedReflectionSeverity === undefined ? {} : { unwantedReflectionSeverity: zone.unwantedReflectionSeverity }),
+  };
+  const legacy = deriveEmployeeInput(legacyValues, target.totalGrams);
+  const legacyComponents = (legacy.formula ?? []).flatMap((component) =>
+    component.grams === null ? [] : [{ code: component.code, grams: component.grams }]);
+  if (!first || legacy.formula === null) {
+    return {
+      zoneId: zone.zoneId, planner,
+      currentFormulaPath: {
+        status: "COMPARED",
+        reason: legacy.formula === null ? "CURRENT_PATH_RETURNED_NO_FORMULA" : null,
+        resultStatus: legacy.status, components: legacyComponents,
+      },
+      differences: { differingShadeCodes: [], sharedCodeGramDifferences: [], totalGramDifference: null },
+    };
+  }
+  const plannerComponents = first.components.map((component) => ({ code: component.shadeCode, grams: component.grams }));
+  const plannerCodes = new Set(plannerComponents.map((component) => component.code));
+  const legacyCodes = new Set(legacyComponents.map((component) => component.code));
+  const differingShadeCodes = [...new Set([...plannerCodes, ...legacyCodes])]
+    .filter((code) => !plannerCodes.has(code) || !legacyCodes.has(code)).sort();
+  const sharedCodeGramDifferences = plannerComponents.flatMap((component) => {
+    const current = legacyComponents.find((item) => item.code === component.code);
+    return current === undefined ? [] : [{
+      code: component.code, plannerGrams: component.grams, currentPathGrams: current.grams,
+      deltaGrams: Number((component.grams - current.grams).toFixed(6)),
+    }];
+  });
+  const plannerTotal = plannerComponents.reduce((sum, component) => sum + component.grams, 0);
+  const currentTotal = legacyComponents.reduce((sum, component) => sum + component.grams, 0);
+  return {
+    zoneId: zone.zoneId, planner,
+    currentFormulaPath: { status: "COMPARED", reason: null, resultStatus: legacy.status, components: legacyComponents },
+    differences: {
+      differingShadeCodes, sharedCodeGramDifferences,
+      totalGramDifference: Number((plannerTotal - currentTotal).toFixed(6)),
+    },
+  };
+}
+
+export function isDiagnosisMixExecutionApproved(): false {
+  return false;
+}

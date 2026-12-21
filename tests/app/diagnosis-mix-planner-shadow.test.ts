@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
+import {
+  compareDiagnosisMixWithCurrentPath,
+  planDiagnosisMixShadow,
+  type DiagnosisMixTarget,
+  type DiagnosisMixZoneInput,
+} from "../../src/app/diagnosis-mix-planner-shadow.js";
+
+const cards = buildNumericShadeCards();
+function zone(overrides: Partial<DiagnosisMixZoneInput> = {}): DiagnosisMixZoneInput {
+  return {
+    zoneId: "roots", currentLevel: 5, currentShadeCode: "5/00",
+    hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", ...overrides,
+  };
+}
+function target(overrides: Partial<DiagnosisMixTarget> = {}): DiagnosisMixTarget {
+  return {
+    targetLevel: 7, reflection: { ash: 0.5, beige: 0.5 },
+    reflectionIntensity: 1.5, totalGrams: 30, ...overrides,
+  };
+}
+
+describe("diagnosis mix planner shadow", () => {
+  it("plans a natural level-5 to level-7 ash-beige lift as shadow only", () => {
+    const plan = planDiagnosisMixShadow(zone(), target());
+    expect(plan.movement).toBe("lift");
+    expect(plan.liftDelta).toBe(2);
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.candidates.length).toBeGreaterThan(0);
+    expect(plan.candidates[0]?.components.reduce((sum, item) => sum + item.grams, 0)).toBe(30);
+    expect(plan.approvedForFormulaExecution).toBe(false);
+  });
+  it("requires assessment instead of claiming dye can lift previously colored level 5 hair", () => {
+    const plan = planDiagnosisMixShadow(zone({ hairHistory: "PREVIOUSLY_COLORED" }), target());
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(plan.candidates).toHaveLength(0);
+  });
+  it("plans deposit from previously lightened level 9 to level 8 beige", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentLevel: 9, currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
+      target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
+    );
+    expect(plan.movement).toBe("deposit");
+    expect(plan.liftDelta).toBe(-1);
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.candidates.length).toBeGreaterThan(0);
+    expect(plan.candidates[0]?.components.every((item) => item.grams > 0)).toBe(true);
+  });
+  it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentLevel: 6, currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
+      target({ targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1 }),
+    );
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.solverConstraints.naturalComponentRequired).toBe(true);
+    expect(plan.candidates.length).toBeGreaterThan(0);
+    expect(plan.candidates.every((candidate) =>
+      candidate.components.some((component) =>
+        (cards.find((card) => card.code === component.shadeCode)?.reflection?.natural ?? 0) > 0))).toBe(true);
+  });
+  it("assesses grey when no explicit coverage strategy is selected", () => {
+    const plan = planDiagnosisMixShadow(zone({ greyPercentage: 60 }), target());
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("GREY_STRATEGY_REQUIRED");
+    expect(plan.candidates).toHaveLength(0);
+  });
+  it("signals a potential corrector conflict for observed orange pigment and an ash target without a dose", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentLevel: 6, currentShadeCode: "6/00",
+        underlyingPigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }),
+      target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 }),
+    );
+    expect(plan.movement).toBe("same-level tone shift");
+    expect(plan.correctorSignal.status).toBe("POTENTIAL_CONFLICT");
+    expect(plan.correctorSignal.doseGrams).toBeNull();
+  });
+  it("surfaces high-porosity and damaged-end signals without changing solver intensity", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ zoneId: "ends", currentLevel: 8, currentShadeCode: "8/00",
+        hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }),
+      target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 }),
+    );
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
+    expect(plan.porositySignals).toContain("CLEARLY_DAMAGED_DIAGNOSED");
+    expect(plan.candidates[0]?.predictedReflectionIntensity).toBeDefined();
+  });
+  it("keeps target level 12 in assessment", () => {
+    const plan = planDiagnosisMixShadow(zone(), target({ targetLevel: 12 }));
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
+    expect(plan.candidates).toHaveLength(0);
+  });
+  it("enforces the existing three-level natural-lift limit", () => {
+    const plan = planDiagnosisMixShadow(zone(), target({ targetLevel: 9 }));
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+  });
+  it("is invariant to reversed shade-card order and zone input order by zone ID", () => {
+    const roots = zone({ zoneId: "roots" });
+    const ends = zone({ zoneId: "ends", currentLevel: 8, currentShadeCode: "8/00",
+      hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" });
+    const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, target(), cards));
+    const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, target(), [...cards].reverse()));
+    const forwardById = new Map(forward.map((item) => [item.zoneId, item]));
+    const reverseById = new Map(reverse.map((item) => [item.zoneId, item]));
+    for (const id of ["roots", "ends"]) {
+      expect(reverseById.get(id)?.candidates).toEqual(forwardById.get(id)?.candidates);
+      expect(reverseById.get(id)?.status).toBe(forwardById.get(id)?.status);
+    }
+  });
+  it("compares against the current formula path only when its legacy reflection selector is explicit", () => {
+    const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
+    expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
+    expect(notCompared.currentFormulaPath.reason).toBe("LEGACY_TARGET_REFLECTION_NOT_SUPPLIED");
+    const compared = compareDiagnosisMixWithCurrentPath(zone(), target({ legacyTargetReflection: "12" }), cards);
+    expect(compared.currentFormulaPath.status).toBe("COMPARED");
+    expect(compared.currentFormulaPath.resultStatus).not.toBeNull();
+  });
+});
