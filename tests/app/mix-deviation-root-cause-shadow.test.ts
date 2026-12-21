@@ -1,13 +1,82 @@
 import { describe, expect, it } from "vitest";
 import {
   buildNumericShadeCards,
+  NUMERIC_MIX_SCORE_WEIGHTS,
   REFLECTION_AXES,
+  solveNumericMix,
+  type NumericMixTarget,
   type NumericShadeCard,
   type ReflectionVector,
 } from "../../src/domain/formula/numeric-mix-solver.js";
 import { runMixDeviationRootCauseShadow } from "../../src/app/mix-deviation-root-cause-shadow.js";
 
 const cards = buildNumericShadeCards();
+
+function dedicatedNaturalShare(
+  components: readonly { shadeCode: string; grams: number }[],
+  cardsInput: readonly NumericShadeCard[],
+): number {
+  const cardMap = new Map(cardsInput.map((card) => [card.code, card]));
+  const total = components.reduce((sum, part) => sum + part.grams, 0);
+  const natural = components.reduce((sum, part) => {
+    const vector = cardMap.get(part.shadeCode)?.reflection;
+    return sum + (vector?.natural === 1 &&
+      REFLECTION_AXES.every((axis) => axis === "natural" || vector[axis] === 0)
+      ? part.grams : 0);
+  }, 0);
+  return natural / total;
+}
+
+function fineStepSearchShadow(cardsInput: readonly NumericShadeCard[]) {
+  const eligible = cardsInput.filter((card) =>
+    card.knowledge === "known" && card.level !== null && card.reflection !== null &&
+    card.reflectionIntensity !== null && Math.abs(card.level - 6) <= 2);
+  const target: ReflectionVector = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
+    red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
+  let best: { codes: string[]; grams: number[]; score: number } | null = null;
+  const consider = (parts: readonly { card: NumericShadeCard; grams: number }[]) => {
+    if (dedicatedNaturalShare(parts.map((part) => ({
+      shadeCode: part.card.code, grams: part.grams,
+    })), cardsInput) < 0.25) return;
+    const predicted: ReflectionVector = {
+      natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
+      red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+    };
+    for (const axis of REFLECTION_AXES) {
+      predicted[axis] = parts.reduce((sum, part) =>
+        sum + (part.card.reflection?.[axis] ?? 0) * part.grams, 0) / 20;
+    }
+    const level = parts.reduce((sum, part) =>
+      sum + (part.card.level ?? 0) * part.grams, 0) / 20;
+    const intensity = parts.reduce((sum, part) =>
+      sum + (part.card.reflectionIntensity ?? 0) * part.grams, 0) / 20;
+    const levelError = Math.round(Math.abs(level - 6) * 1_000_000) / 1_000_000;
+    const vectorError = Math.sqrt(REFLECTION_AXES.reduce((sum, axis) =>
+      sum + Math.pow(predicted[axis] - target[axis], 2), 0));
+    const intensityError = Math.abs(intensity - 1.5);
+    const score = Math.round((levelError + vectorError + intensityError) * 1_000_000) / 1_000_000;
+    if (best === null || score < best.score) {
+      best = { codes: parts.map((part) => part.card.code), grams: parts.map((part) => part.grams), score };
+    }
+  };
+  for (let leftIndex = 0; leftIndex < eligible.length; leftIndex += 1) {
+    const left = eligible[leftIndex];
+    if (left === undefined) continue;
+    consider([{ card: left, grams: 20 }]);
+    for (let rightIndex = leftIndex + 1; rightIndex < eligible.length; rightIndex += 1) {
+      const right = eligible[rightIndex];
+      if (right === undefined) continue;
+      for (let leftQuarterGrams = 1; leftQuarterGrams < 80; leftQuarterGrams += 1) {
+        const leftGrams = leftQuarterGrams / 4;
+        consider([
+          { card: left, grams: leftGrams },
+          { card: right, grams: 20 - leftGrams },
+        ]);
+      }
+    }
+  }
+  return best;
+}
 
 function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
   const eligible = cardsInput.filter((card) =>
@@ -30,42 +99,44 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
         const right = otherCards[rightIndex];
         if (right === undefined) continue;
         for (let naturalHalfGrams = 10; naturalHalfGrams < 39; naturalHalfGrams += 1) {
+          const naturalGrams = naturalHalfGrams / 2;
           for (let leftHalfGrams = 1; leftHalfGrams < 40 - naturalHalfGrams; leftHalfGrams += 1) {
-            const grams = [naturalHalfGrams / 2, leftHalfGrams / 2,
-              20 - naturalHalfGrams / 2 - leftHalfGrams / 2];
-            const parts = [natural, left, right];
-            const vector: ReflectionVector = {
+            const leftGrams = leftHalfGrams / 2;
+            const rightGrams = 20 - naturalGrams - leftGrams;
+            const predicted: ReflectionVector = {
               natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
               red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
             };
+            const parts = [
+              { card: natural, grams: naturalGrams },
+              { card: left, grams: leftGrams },
+              { card: right, grams: rightGrams },
+            ];
             for (const axis of REFLECTION_AXES) {
-              vector[axis] = parts.reduce((sum, card, index) =>
-                sum + (card.reflection?.[axis] ?? 0) * (grams[index] ?? 0), 0) / 20;
+              predicted[axis] = Math.round(parts.reduce((sum, part) =>
+                sum + (part.card.reflection?.[axis] ?? 0) * part.grams, 0) / 20 * 1_000_000) / 1_000_000;
             }
-            const level = parts.reduce((sum, card, index) =>
-              sum + (card.level ?? 0) * (grams[index] ?? 0), 0) / 20;
-            const intensity = parts.reduce((sum, card, index) =>
-              sum + (card.reflectionIntensity ?? 0) * (grams[index] ?? 0), 0) / 20;
-            const roundedVector: ReflectionVector = { ...vector };
+            const level = Math.round(parts.reduce((sum, part) =>
+              sum + (part.card.level ?? 0) * part.grams, 0) / 20 * 1_000_000) / 1_000_000;
+            const intensity = parts.reduce((sum, part) =>
+              sum + (part.card.reflectionIntensity ?? 0) * part.grams, 0) / 20;
+            const levelError = Math.abs(level - 6);
+            let l1 = 0;
+            let l2Squared = 0;
             for (const axis of REFLECTION_AXES) {
-              roundedVector[axis] = Math.round(roundedVector[axis] * 1_000_000) / 1_000_000;
+              const delta = predicted[axis] - target[axis];
+              l1 += Math.abs(delta);
+              l2Squared += delta * delta;
             }
-            const roundedLevel = Math.round(level * 1_000_000) / 1_000_000;
-            const levelError = Math.abs(roundedLevel - 6);
-            const reflectionL1 = REFLECTION_AXES.reduce((sum, axis) =>
-              sum + Math.abs((roundedVector[axis] ?? 0) - target[axis]), 0);
-            const reflectionL2 = Math.sqrt(REFLECTION_AXES.reduce((sum, axis) =>
-              sum + Math.pow((roundedVector[axis] ?? 0) - target[axis], 2), 0));
-            const intensityError = Math.abs(intensity - 1.5);
-            const score = Math.round((levelError + reflectionL2 + intensityError) * 1_000_000) / 1_000_000;
+            const score = Math.round((levelError + Math.sqrt(l2Squared) + Math.abs(intensity - 1.5)) * 1_000_000) / 1_000_000;
             examined += 1;
             if (best === null || score < best.score) {
               best = {
-                codes: parts.map((card) => card.code),
-                grams,
-                level: roundedLevel,
-                vector: roundedVector,
-                reflectionL1: Math.round(reflectionL1 * 1_000_000) / 1_000_000,
+                codes: parts.map((part) => part.card.code),
+                grams: parts.map((part) => part.grams),
+                level,
+                vector: predicted,
+                reflectionL1: Math.round(l1 * 1_000_000) / 1_000_000,
                 score,
               };
             }
@@ -196,5 +267,37 @@ describe("mix deviation root cause — shadow only", () => {
     expect(result.best?.level).toBe(6);
     expect(result.best?.reflectionL1).toBeCloseTo(0.666667, 6);
     expect(result.best?.score).toBeCloseTo(0.424918, 6);
+  }, 30_000);
+  it("removes one search constraint at a time without changing production behavior", () => {
+    const target: NumericMixTarget = {
+      targetLevel: 6,
+      reflection: { ash: 0.5, beige: 0.5 },
+      reflectionIntensity: 1.5,
+      totalGrams: 20,
+      maxComponents: 2,
+      maxComponentLevelDistance: 2,
+    };
+    const noNatural = solveNumericMix(cards, target);
+    expect(noNatural.candidates[0]?.components).toEqual([
+      { shadeCode: "5/11", grams: 13.5 },
+      { shadeCode: "8/27", grams: 6.5 },
+    ]);
+    expect(noNatural.candidates[0]?.score).toBeCloseTo(0.375198, 6);
+
+    const wider = solveNumericMix(cards, { ...target, maxComponentLevelDistance: 3 });
+    const widerFirstFeasible = wider.candidates.find((candidate) =>
+      dedicatedNaturalShare(candidate.components, cards) >= 0.25);
+    expect(widerFirstFeasible?.components).toEqual([
+      { shadeCode: "6/00", grams: 5 },
+      { shadeCode: "6/11", grams: 15 },
+    ]);
+
+    const fineStep = fineStepSearchShadow(cards);
+    expect(fineStep?.codes).toEqual(["6/00", "6/11"]);
+    expect(fineStep?.grams).toEqual([5, 15]);
+    expect(fineStep?.score).toBeCloseTo(0.612372, 6);
+
+    expect(NUMERIC_MIX_SCORE_WEIGHTS.additionalComponentPenalty).toBe(0);
   });
+
 });
