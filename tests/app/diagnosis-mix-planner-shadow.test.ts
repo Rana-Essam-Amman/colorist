@@ -222,13 +222,13 @@ describe("diagnosis mix planner shadow", () => {
       hairCondition: "HEALTHY",
     });
     const goal = target();
-    const inputs = [roots, ends] as const;
+    const inputs = [roots, ends];
     const variants = [
       { name: "base", zones: [...inputs], shadeCards: [...cards] },
       { name: "zones-reversed", zones: [...inputs].reverse(), shadeCards: [...cards] },
       { name: "cards-reversed", zones: [...inputs], shadeCards: [...cards].reverse() },
       { name: "zones-and-cards-reversed", zones: [...inputs].reverse(), shadeCards: [...cards].reverse() },
-    ] as const;
+    ];
     const byVariant = variants.map(({ name, zones, shadeCards }) => ({
       name,
       plans: new Map(zones.map((item) => [
@@ -236,35 +236,92 @@ describe("diagnosis mix planner shadow", () => {
         planDiagnosisMixShadow(item, goal, shadeCards),
       ])),
     }));
-    const capture = (plan: ReturnType<typeof planDiagnosisMixShadow>) => {
-      const first = plan.candidates[0];
-      return {
-        status: plan.status,
-        reasonCode: plan.reasonCode,
-        movement: plan.movement,
-        liftDelta: plan.liftDelta,
-        firstCandidate: first === undefined ? null : {
-          components: first.components,
-          totalGrams: first.components.reduce((sum, component) => sum + component.grams, 0),
-          predictedLevel: first.predictedLevel,
-          predictedReflection: first.predictedReflection,
-          score: first.score,
-        },
-        correctorSignal: plan.correctorSignal,
-        porositySignals: plan.porositySignals,
-      };
-    };
-    const getPlan = (plans: Map<string, ReturnType<typeof planDiagnosisMixShadow>>, zoneId: string) => {
+    const getPlan = (
+      plans: ReadonlyMap<DiagnosisMixZoneInput["zoneId"], ReturnType<typeof planDiagnosisMixShadow>>,
+      zoneId: DiagnosisMixZoneInput["zoneId"],
+    ) => {
       const plan = plans.get(zoneId);
       if (plan === undefined) throw new Error(`Missing plan for zone ${zoneId}.`);
-      return capture(plan);
+      return plan;
     };
-    const observed = byVariant.map(({ name, plans }) => ({
-      name,
-      roots: getPlan(plans, "roots"),
-      ends: getPlan(plans, "ends"),
-    }));
-    expect(JSON.stringify(observed)).toBe("CAPTURE_SCENARIO_NINE_BASELINE");
+    const expectedByZone = {
+      roots: {
+        status: "ready-shadow",
+        reasonCode: null,
+        movement: "lift",
+        liftDelta: 2,
+        components: [{ shadeCode: "6/11", grams: 15 }, { shadeCode: "8/27", grams: 15 }],
+        totalGrams: 30,
+        predictedLevel: 7,
+        predictedReflection: {
+          natural: 0, ash: 0.5, beige: 0.333333, gold: 0, copper: 0,
+          red: 0, mahogany: 0, violet: 0.166667, brown: 0, olive: 0,
+        },
+        score: 0.235703,
+        correctorSignal: {
+          status: "UNKNOWN",
+          reason: "UNDERLYING_PIGMENT_NOT_OBSERVED",
+          doseGrams: null,
+        },
+        porositySignals: [],
+        naturalComponentRequired: false,
+        naturalComponentMinimumShare: 0,
+      },
+      ends: {
+        status: "ready-shadow",
+        reasonCode: null,
+        movement: "lift",
+        liftDelta: 1,
+        components: [{ shadeCode: "7/00", grams: 15 }, { shadeCode: "7/11", grams: 15 }],
+        totalGrams: 30,
+        predictedLevel: 7,
+        predictedReflection: {
+          natural: 0.5, ash: 0.5, beige: 0, gold: 0, copper: 0,
+          red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+        },
+        score: 0.707107,
+        correctorSignal: {
+          status: "UNKNOWN",
+          reason: "UNDERLYING_PIGMENT_NOT_OBSERVED",
+          doseGrams: null,
+        },
+        porositySignals: ["HIGH_POROSITY_DIAGNOSED"],
+        naturalComponentRequired: true,
+        naturalComponentMinimumShare: 0.5,
+      },
+    };
+    const zoneIds: readonly DiagnosisMixZoneInput["zoneId"][] = ["roots", "ends"];
+    for (const zoneId of zoneIds) {
+      const expected = expectedByZone[zoneId];
+      for (const variant of byVariant) {
+        const plan = getPlan(variant.plans, zoneId);
+        expect(plan.status).toBe(expected.status);
+        expect(plan.reasonCode).toBe(expected.reasonCode);
+        expect(plan.movement).toBe(expected.movement);
+        expect(plan.liftDelta).toBe(expected.liftDelta);
+        expect(plan.solverConstraints.naturalComponentRequired).toBe(expected.naturalComponentRequired);
+        expect(plan.solverConstraints.naturalComponentMinimumShare).toBe(expected.naturalComponentMinimumShare);
+        const first = plan.candidates[0];
+        if (first === undefined) throw new Error(`Expected a first candidate for ${zoneId} in ${variant.name}.`);
+        expect(first.components).toEqual(expected.components);
+        expect(first.components.reduce((sum, component) => sum + component.grams, 0)).toBe(expected.totalGrams);
+        expect(first.predictedLevel).toBe(expected.predictedLevel);
+        expect(first.predictedReflection.natural).toBeCloseTo(expected.predictedReflection.natural, 6);
+        expect(first.predictedReflection.ash).toBeCloseTo(expected.predictedReflection.ash, 6);
+        expect(first.predictedReflection.beige).toBeCloseTo(expected.predictedReflection.beige, 6);
+        expect(first.predictedReflection.gold).toBeCloseTo(expected.predictedReflection.gold, 6);
+        expect(first.predictedReflection.copper).toBeCloseTo(expected.predictedReflection.copper, 6);
+        expect(first.predictedReflection.red).toBeCloseTo(expected.predictedReflection.red, 6);
+        expect(first.predictedReflection.mahogany).toBeCloseTo(expected.predictedReflection.mahogany, 6);
+        expect(first.predictedReflection.violet).toBeCloseTo(expected.predictedReflection.violet, 6);
+        expect(first.predictedReflection.brown).toBeCloseTo(expected.predictedReflection.brown, 6);
+        expect(first.predictedReflection.olive).toBeCloseTo(expected.predictedReflection.olive, 6);
+        expect(first.score).toBeCloseTo(expected.score, 6);
+        expect(plan.correctorSignal).toEqual(expected.correctorSignal);
+        expect(plan.correctorSignal.doseGrams).toBeNull();
+        expect(plan.porositySignals).toEqual(expected.porositySignals);
+      }
+    }
   });
   it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
     const compared = compareDiagnosisMixWithCurrentPath(
