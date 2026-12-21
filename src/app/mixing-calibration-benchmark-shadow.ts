@@ -98,6 +98,7 @@ export interface BenchmarkCandidateMetrics {
   totalGramViolation: boolean;
   componentDistanceViolation: boolean;
   naturalShareViolation: boolean;
+  naturalComponentShare: number;
 }
 
 export interface ReverseScenarioResult {
@@ -208,6 +209,7 @@ function candidateMetrics(
         Math.abs(level - target.targetLevel) > (target.maxComponentLevelDistance ?? 2);
     }),
     naturalShareViolation: naturalGrams / totalGrams + 0.000001 < naturalMinimumShare,
+    naturalComponentShare: round(naturalGrams / totalGrams),
   };
 }
 
