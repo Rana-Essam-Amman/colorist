@@ -125,7 +125,7 @@ export function buildNumericShadeCards(): NumericShadeCard[] {
       // Internal model coefficient: plain/one-digit = 1; two-digit = 1.5.
       const reflectionIntensity = digits.length === 2 ? 1.5 : 1;
 
-      return {
+      const card: NumericShadeCard = {
         code,
         level,
         primaryReflection,
@@ -134,6 +134,7 @@ export function buildNumericShadeCards(): NumericShadeCard[] {
         reflectionIntensity,
         knowledge: "known",
       };
+      return card;
     })
     .sort((left, right) => left.code < right.code ? -1 : left.code > right.code ? 1 : 0);
 }
@@ -302,7 +303,7 @@ export function solveNumericMix(
       card.reflectionIntensity !== null && !forbidden.has(card.code) &&
       (allowed === null || allowed.has(card.code)))
     .slice()
-    .sort((left, right) => left.code.localeCompare(right.code, "en"));
+    .sort((left, right) => left.code < right.code ? -1 : left.code > right.code ? 1 : 0);
   const byCode = new Map(eligible.map((card) => [card.code, card]));
   const candidates: NumericMixCandidate[] = [];
 
