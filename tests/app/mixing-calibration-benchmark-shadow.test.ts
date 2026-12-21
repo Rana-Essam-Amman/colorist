@@ -108,7 +108,7 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
 
 describe("mixing calibration benchmark — measured run artifact", () => {
   it("emits the actual benchmark records and aggregate distribution for documentation", () => {
-    const aggregate = (records: Array<{ candidate?: { levelError: number; reflectionL1: number }; runtimeMs: number; constraintViolations: number }>) => ({
+    const aggregate = (records: Array<{ candidate: { levelError: number; reflectionL1: number } | null; runtimeMs: number; constraintViolations: number }>) => ({
       count: records.length,
       levelError: summarizeMetrics(records.flatMap((record) => record.candidate ? [record.candidate.levelError] : [])),
       reflectionL1: summarizeMetrics(records.flatMap((record) => record.candidate ? [record.candidate.reflectionL1] : [])),
