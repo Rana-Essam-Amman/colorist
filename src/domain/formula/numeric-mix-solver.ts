@@ -435,78 +435,75 @@ export function solveNumericMix(
   }
 
   if (target.maxComponents === 3) {
-    const naturalShareMinimum = target.minNaturalComponentShare ?? 0;
     const stepUnits = Math.round(target.totalGrams * 2);
-    const tripleBest: NumericMixCandidate[] = [];
-    const naturalIndices = eligible
-      .map((card, index) => isDedicatedNatural(card) ? index : -1)
-      .filter((index) => index >= 0);
-    const tripleIndexSets: Array<readonly [number, number, number]> = [];
-    if (naturalShareMinimum > 0) {
-      for (const naturalIndex of naturalIndices) {
-        for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
-          if (firstIndex === naturalIndex) continue;
-          for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
-            if (secondIndex === naturalIndex) continue;
-            const indices = [naturalIndex, firstIndex, secondIndex].sort((left, right) => left - right);
-            const firstNatural = indices.find((index) => naturalIndices.includes(index));
-            if (firstNatural !== naturalIndex) continue;
-            const a = indices[0];
-            const b = indices[1];
-            const c = indices[2];
-            if (a !== undefined && b !== undefined && c !== undefined) {
-              tripleIndexSets.push([a, b, c]);
+    const minimumNaturalUnits = Math.ceil((target.minNaturalComponentShare ?? 0) * stepUnits - 1e-12);
+    const naturalFlags = eligible.map(isDedicatedNatural);
+    let bestTriple: NumericMixCandidate | undefined;
+    let secondTriple: NumericMixCandidate | undefined;
+
+    // Enumerate index triples directly: avoid materializing the O(n^3) index-set
+    // array. Check natural-share feasibility in integer half-gram units before
+    // allocating component arrays or candidate objects.
+    for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
+      const first = eligible[firstIndex];
+      if (first === undefined) continue;
+      for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
+        const second = eligible[secondIndex];
+        if (second === undefined) continue;
+        for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
+          const third = eligible[thirdIndex];
+          if (third === undefined) continue;
+          const firstNatural = naturalFlags[firstIndex] === true;
+          const secondNatural = naturalFlags[secondIndex] === true;
+          const thirdNatural = naturalFlags[thirdIndex] === true;
+          if (minimumNaturalUnits > 0 && !firstNatural && !secondNatural && !thirdNatural) continue;
+
+          for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
+            for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
+              const thirdUnits = stepUnits - firstUnits - secondUnits;
+              if (thirdUnits <= 0) continue;
+              if (minimumNaturalUnits > 0) {
+                const naturalUnits =
+                  (firstNatural ? firstUnits : 0) +
+                  (secondNatural ? secondUnits : 0) +
+                  (thirdNatural ? thirdUnits : 0);
+                if (naturalUnits < minimumNaturalUnits) continue;
+              }
+
+              const firstGrams = firstUnits / 2;
+              const secondGrams = secondUnits / 2;
+              const thirdGrams = thirdUnits / 2;
+              const components: NumericMixComponent[] = firstNatural
+                ? [
+                    { shadeCode: first.code, grams: firstGrams },
+                    { shadeCode: second.code, grams: secondGrams },
+                    { shadeCode: third.code, grams: thirdGrams },
+                  ]
+                : secondNatural
+                  ? [
+                      { shadeCode: second.code, grams: secondGrams },
+                      { shadeCode: first.code, grams: firstGrams },
+                      { shadeCode: third.code, grams: thirdGrams },
+                    ]
+                  : [
+                      { shadeCode: third.code, grams: thirdGrams },
+                      { shadeCode: first.code, grams: firstGrams },
+                      { shadeCode: second.code, grams: secondGrams },
+                    ];
+              const candidate = makeCandidate(components, byCode, target);
+              if (bestTriple === undefined || compareCandidates(candidate, bestTriple, byCode) < 0) {
+                secondTriple = bestTriple;
+                bestTriple = candidate;
+              } else if (secondTriple === undefined || compareCandidates(candidate, secondTriple, byCode) < 0) {
+                secondTriple = candidate;
+              }
             }
           }
         }
       }
-    } else {
-      for (let firstIndex = 0; firstIndex < eligible.length; firstIndex += 1) {
-        for (let secondIndex = firstIndex + 1; secondIndex < eligible.length; secondIndex += 1) {
-          for (let thirdIndex = secondIndex + 1; thirdIndex < eligible.length; thirdIndex += 1) {
-            tripleIndexSets.push([firstIndex, secondIndex, thirdIndex]);
-          }
-        }
-      }
     }
-    for (const [firstIndex, secondIndex, thirdIndex] of tripleIndexSets) {
-      const first = eligible[firstIndex];
-      const second = eligible[secondIndex];
-      const third = eligible[thirdIndex];
-      if (first === undefined || second === undefined || third === undefined) continue;
-      for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
-        for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
-          const thirdUnits = stepUnits - firstUnits - secondUnits;
-          if (thirdUnits <= 0) continue;
-          const firstGrams = firstUnits / 2;
-          const secondGrams = secondUnits / 2;
-          const thirdGrams = thirdUnits / 2;
-          const parts = [
-            { card: first, grams: firstGrams },
-            { card: second, grams: secondGrams },
-            { card: third, grams: thirdGrams },
-          ];
-          const naturalPart = parts.find((part) => isDedicatedNatural(part.card));
-          const orderedParts = naturalPart === undefined
-            ? parts.slice().sort((left, right) => compareShadeCards(left.card, right.card))
-            : [
-                naturalPart,
-                ...parts.filter((part) => part !== naturalPart)
-                  .sort((left, right) => compareShadeCards(left.card, right.card)),
-              ];
-          const components = orderedParts.map((part) => ({
-            shadeCode: part.card.code,
-            grams: part.grams,
-          }));
-          if (!meetsNaturalShare(components)) continue;
-          const candidate = makeCandidate(components, byCode, target);
-          tripleBest.push(candidate);
-          tripleBest.sort((left, right) => compareCandidates(left, right, byCode));
-          if (tripleBest.length > 2) tripleBest.pop();
-        }
-      }
-    }
-    candidates.push(...tripleBest);
+    if (bestTriple !== undefined) candidates.push(bestTriple);
+    if (secondTriple !== undefined) candidates.push(secondTriple);
   }
 
   candidates.sort((left, right) => compareCandidates(left, right, byCode));
