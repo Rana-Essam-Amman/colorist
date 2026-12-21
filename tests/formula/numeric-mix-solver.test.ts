@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { APPROVED_FOR_FORMULA_EXECUTION } from "../../src/domain/formula/chemical-brain";
 import {
   buildNumericShadeCards,
   NUMERIC_MIX_SCORE_WEIGHTS,
@@ -274,7 +275,8 @@ describe("numeric shade card from the repository catalog", () => {
       .toMatchObject({ valid: false, reason: "INVALID_TOTAL_GRAMS" });
   });
 
-  it("keeps the existing execution approval constant false without importing employee flow", () => {
+  it("keeps formula execution disabled while this solver remains shadow-only", () => {
+    expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
     const sourceCards = buildNumericShadeCards();
     expect(sourceCards.length).toBe(95);
     expect(solveNumericMix(sourceCards, target()).candidates.length).toBeGreaterThan(0);
