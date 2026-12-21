@@ -115,7 +115,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   if (zone.greyPercentage === null || !Number.isFinite(zone.greyPercentage) ||
       zone.greyPercentage < 0 || zone.greyPercentage > 100) return assessment("GREY_STRATEGY_REQUIRED");
   if (zone.greyPercentage > 0 && zone.greyCoverageStrategy === undefined) return assessment("GREY_STRATEGY_REQUIRED");
-  if (zone.hairCondition === "ELASTIC_OR_BREAKING" ||
+  if (zone.hairCondition === undefined || zone.hairCondition === "ELASTIC_OR_BREAKING" ||
       (movement === "lift" && zone.hairCondition === "CLEARLY_DAMAGED")) {
     return assessment("HAIR_CONDITION_REQUIRES_ASSESSMENT");
   }
