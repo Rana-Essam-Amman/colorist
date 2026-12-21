@@ -235,7 +235,7 @@ export function runReverseScenario(
   cardsInput: readonly NumericShadeCard[] = buildNumericShadeCards(),
 ): ReverseScenarioResult {
   const cards = new Map(cardsInput.map((card) => [card.code, card]));
-  const target = { ...mixVector(scenario.truth, cards), maxComponents: 2 as const, maxComponentLevelDistance: 2 };
+  const target: NumericMixTarget = { ...mixVector(scenario.truth, cards), maxComponents: 2, maxComponentLevelDistance: 2 };
   const start = performance.now();
   const solved = solveNumericMix(cardsInput, target);
   const runtimeMs = round(performance.now() - start);
