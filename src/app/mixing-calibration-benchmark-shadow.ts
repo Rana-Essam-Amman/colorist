@@ -482,6 +482,8 @@ export interface SensitivityScenarioResult {
   changedReflectionL1VsIntended: number | null;
   baselineScore: number | null;
   changedScore: number | null;
+  baselineScoreMarginToSecond: number | null;
+  changedScoreMarginToSecond: number | null;
   baselinePredictedReflection: ReflectionVector | null;
   changedPredictedReflection: ReflectionVector | null;
   levelErrorChange: number | null;
@@ -605,6 +607,8 @@ export function runSensitivityScenario(
     changedReflectionL1VsIntended: changedReflectionErrorIntended,
     baselineScore: baselineCandidateMetrics?.score ?? null,
     changedScore: changedCandidateMetrics?.score ?? null,
+    baselineScoreMarginToSecond: baselineCandidateMetrics?.scoreMarginToSecond ?? null,
+    changedScoreMarginToSecond: changedCandidateMetrics?.scoreMarginToSecond ?? null,
     baselinePredictedReflection: baselineFirst?.predictedReflection ?? null,
     changedPredictedReflection: changedFirst?.predictedReflection ?? null,
     levelErrorChange: baselineLevelError === null || changedLevelError === null ? null :
