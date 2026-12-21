@@ -435,6 +435,10 @@ export function solveNumericMix(
   }
 
   if (target.maxComponents === 3) {
+    // Existing one/two-component candidates provide a safe top-two score bound.
+    // A triple's total score cannot be below its rounded level error.
+    candidates.sort((left, right) => compareCandidates(left, right, byCode));
+    const secondPlaceScore = candidates[1]?.score;
     const stepUnits = Math.round(target.totalGrams * 2);
     const minimumNaturalUnits = Math.ceil((target.minNaturalComponentShare ?? 0) * stepUnits - 1e-12);
     const naturalFlags = eligible.map(isDedicatedNatural);
@@ -468,6 +472,14 @@ export function solveNumericMix(
                   (secondNatural ? secondUnits : 0) +
                   (thirdNatural ? thirdUnits : 0);
                 if (naturalUnits < minimumNaturalUnits) continue;
+              }
+
+              if (secondPlaceScore !== undefined) {
+                const weightedLevel =
+                  (first.level * firstUnits + second.level * secondUnits + third.level * thirdUnits) /
+                  stepUnits;
+                const lowerBound = rounded(Math.abs(rounded(weightedLevel) - target.targetLevel));
+                if (lowerBound >= secondPlaceScore - 0.000000001) continue;
               }
 
               const firstGrams = firstUnits / 2;
