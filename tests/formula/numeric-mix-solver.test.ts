@@ -110,7 +110,7 @@ describe("numeric shade card from the repository catalog", () => {
     expect(validateNumericMixTarget(target({ targetLevel: 2 })))
       .toMatchObject({ valid: false, reason: "UNSUPPORTED_TARGET_LEVEL" });
     expect(validateNumericMixTarget({ ...target(), maxComponents: 3 }))
-      .toMatchObject({ valid: false, reason: "INVALID_MAX_COMPONENTS" });
+      .toMatchObject({ valid: true, target: { maxComponents: 3 } });
     expect(validateNumericMixTarget(target({ maxComponentLevelDistance: -0.1 })))
       .toMatchObject({ valid: false, reason: "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" });
     expect(validateNumericMixTarget(target({ maxComponentLevelDistance: Number.NaN })))
