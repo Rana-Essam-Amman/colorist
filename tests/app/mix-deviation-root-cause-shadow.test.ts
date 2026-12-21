@@ -6,7 +6,6 @@ import {
   solveNumericMix,
   type NumericMixTarget,
   type NumericShadeCard,
-  type NumericMixTarget,
   type ReflectionVector,
 } from "../../src/domain/formula/numeric-mix-solver.js";
 import { runMixDeviationRootCauseShadow } from "../../src/app/mix-deviation-root-cause-shadow.js";
@@ -223,7 +222,7 @@ describe("mix deviation root cause — shadow only", () => {
   });
 
   it("decomposes score at intensity 1, 1.5 and 2 without hidden distance or component penalties", () => {
-    const report = runMixDeviationRootCauseShadow(cards);
+    const report = makeReport().report;
     expect(report.intensitySweep.map((item) => item.selected?.candidate.components)).toEqual([
       [{ shadeCode: "6", grams: 5 }, { shadeCode: "6/1", grams: 15 }],
       [{ shadeCode: "6/00", grams: 5 }, { shadeCode: "6/11", grams: 15 }],
