@@ -204,6 +204,61 @@ describe("diagnosis mix planner shadow", () => {
       expect(reverseById.get(id)?.status).toBe(forwardById.get(id)?.status);
     }
   });
+  it("locks numeric per-zone outputs across all four zone and shade-card orderings", () => {
+    const roots = zone({
+      zoneId: "roots",
+      currentShadeCode: "5/00",
+      hairHistory: "NATURAL",
+      porosity: "NORMAL",
+      hairCondition: "HEALTHY",
+    });
+    const ends = zone({
+      zoneId: "ends",
+      currentShadeCode: "8/00",
+      hairHistory: "PREVIOUSLY_LIGHTENED",
+      porosity: "HIGH",
+      hairCondition: "HEALTHY",
+    });
+    const goal = target();
+    const inputs = [roots, ends] as const;
+    const variants = [
+      { name: "base", zones: [...inputs], shadeCards: [...cards] },
+      { name: "zones-reversed", zones: [...inputs].reverse(), shadeCards: [...cards] },
+      { name: "cards-reversed", zones: [...inputs], shadeCards: [...cards].reverse() },
+      { name: "zones-and-cards-reversed", zones: [...inputs].reverse(), shadeCards: [...cards].reverse() },
+    ] as const;
+    const byVariant = variants.map(({ name, zones, shadeCards }) => ({
+      name,
+      plans: new Map(zones.map((item) => [
+        item.zoneId,
+        planDiagnosisMixShadow(item, goal, shadeCards),
+      ])),
+    }));
+    const capture = (plan: ReturnType<typeof planDiagnosisMixShadow>) => {
+      const first = plan.candidates[0];
+      return {
+        status: plan.status,
+        reasonCode: plan.reasonCode,
+        movement: plan.movement,
+        liftDelta: plan.liftDelta,
+        firstCandidate: first === undefined ? null : {
+          components: first.components,
+          totalGrams: first.components.reduce((sum, component) => sum + component.grams, 0),
+          predictedLevel: first.predictedLevel,
+          predictedReflection: first.predictedReflection,
+          score: first.score,
+        },
+        correctorSignal: plan.correctorSignal,
+        porositySignals: plan.porositySignals,
+      };
+    };
+    const observed = byVariant.map(({ name, plans }) => ({
+      name,
+      roots: capture(plans.get("roots")!),
+      ends: capture(plans.get("ends")!),
+    }));
+    expect(JSON.stringify(observed)).toBe("CAPTURE_SCENARIO_NINE_BASELINE");
+  });
   it("compares an exact same-level ash catalog target with the current formula path and reports gram deltas", () => {
     const compared = compareDiagnosisMixWithCurrentPath(
       zone({ currentShadeCode: "6/00" }),
