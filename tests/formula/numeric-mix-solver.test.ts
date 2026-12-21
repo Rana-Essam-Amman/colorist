@@ -445,7 +445,7 @@ describe("numeric mix solver — three-component support", () => {
     const cold = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
     const coldMs = performance.now() - coldStarted;
     const warmMs: number[] = [];
-    const warmResults = [];
+    const warmResults: ReturnType<typeof solveNumericMix>[] = [];
     for (let index = 0; index < 5; index += 1) {
       const started = performance.now();
       warmResults.push(solveNumericMix(cards, { ...ashBeige, maxComponents: 3 }));
