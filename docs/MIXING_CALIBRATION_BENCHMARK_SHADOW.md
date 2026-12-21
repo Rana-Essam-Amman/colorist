@@ -187,13 +187,3 @@ Changed paths from the PR base are restricted to:
 
 This is a mathematical shadow benchmark, not evidence of real-hair outcomes, salon validation, or manufacturer approval.
 
-## CI and changed-file scope
-
-Benchmark measurements in this report are from CI **#50816696480** (run number 1992), `verify`, on code Head `a4f697e3996921027d5adefe6979db583f4607bf`. The final documentation commit is independently validated by its own CI run; the final PR report records that exact Head and run.
-
-Changed paths from the PR base are restricted to:
-- `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
-- `src/app/mixing-calibration-benchmark-shadow.ts`
-- `tests/app/mixing-calibration-benchmark-shadow.test.ts`
-
-This is a mathematical shadow benchmark, not evidence of real-hair outcomes, salon validation, or manufacturer approval.
