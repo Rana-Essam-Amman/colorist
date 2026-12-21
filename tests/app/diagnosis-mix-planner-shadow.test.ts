@@ -240,4 +240,36 @@ describe("diagnosis mix planner shadow", () => {
     expect(compared.currentFormulaPath.status).toBe("COMPARED");
     expect(compared.currentFormulaPath.resultStatus).toBe("NOT IN CATALOG");
   });
+  it("emits the nine acceptance scenarios as a deterministic numeric trace", () => {
+    const scenarios = [
+      ["natural-5-to-7-ash-beige", zone(), target()],
+      ["previously-colored-5-to-7", zone({ hairHistory: "PREVIOUSLY_COLORED" }), target()],
+      ["lightened-9-to-8-beige", zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 })],
+      ["grey-60-full-natural", zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }), target({ targetLevel: 6, reflection: { natural: 1 }, reflectionIntensity: 1 })],
+      ["grey-without-strategy", zone({ greyPercentage: 60 }), target()],
+      ["same-level-warm-to-ash", zone({ currentShadeCode: "6/00", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }), target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 })],
+      ["high-porosity-damaged-ends-violet-ash", zone({ zoneId: "ends", currentShadeCode: "8/00", hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }), target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 })],
+      ["target-level-12", zone(), target({ targetLevel: 12 })],
+    ] as const;
+    const trace = scenarios.map(([name, input, goal]) => {
+      const plan = planDiagnosisMixShadow(input, goal);
+      const first = plan.candidates[0];
+      return {
+        name, currentLevel: plan.currentLevel, hairHistory: input.hairHistory,
+        greyPercentage: input.greyPercentage, greyCoverageStrategy: input.greyCoverageStrategy ?? null,
+        porosity: input.porosity, hairCondition: input.hairCondition ?? null,
+        targetLevel: goal.targetLevel, targetReflection: goal.reflection, totalGrams: goal.totalGrams,
+        movement: plan.movement, liftDelta: plan.liftDelta, status: plan.status, reasonCode: plan.reasonCode,
+        underlyingPigment: plan.underlyingPigment, correctorSignal: plan.correctorSignal,
+        porositySignals: plan.porositySignals, solverConstraints: plan.solverConstraints,
+        firstCandidate: first ?? null,
+      };
+    });
+    const reverse = [zone({ zoneId: "ends", currentShadeCode: "8/00", hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" }), zone({ zoneId: "roots" })]
+      .map((input) => planDiagnosisMixShadow(input, target(), [...cards].reverse()))
+      .map((plan) => ({ zoneId: plan.zoneId, status: plan.status, firstCandidate: plan.candidates[0] ?? null }));
+    console.info("DIAGNOSIS_MIX_GOLDEN_TRACE_BEGIN", JSON.stringify([...trace, { name: "reversed-zone-and-card-order", reverse }]), "DIAGNOSIS_MIX_GOLDEN_TRACE_END");
+    expect(trace).toHaveLength(8);
+    expect(reverse).toHaveLength(2);
+  });
 });
