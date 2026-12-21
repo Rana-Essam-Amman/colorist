@@ -24,6 +24,53 @@ function target(overrides: Partial<NumericMixTarget> = {}): NumericMixTarget {
   };
 }
 
+describe("numeric mix solver CI timing", () => {
+  it("emits CI timing for the first cold and five repeated Ash-Beige triple searches", () => {
+    const timingTarget = target({
+      targetLevel: 6,
+      reflection: { ash: 0.5, beige: 0.5 },
+      reflectionIntensity: 1.5,
+      totalGrams: 20,
+      maxComponentLevelDistance: 2,
+      minNaturalComponentShare: 0.25,
+    });
+    const coldStarted = performance.now();
+    const cold = solveNumericMix(cards, { ...timingTarget, maxComponents: 3 });
+    const coldMs = performance.now() - coldStarted;
+    const warmMs: number[] = [];
+    const warmResults: ReturnType<typeof solveNumericMix>[] = [];
+    for (let index = 0; index < 5; index += 1) {
+      const started = performance.now();
+      warmResults.push(solveNumericMix(cards, { ...timingTarget, maxComponents: 3 }));
+      warmMs.push(performance.now() - started);
+    }
+    const twoStarted = performance.now();
+    const two = solveNumericMix(cards, { ...timingTarget, maxComponents: 2 });
+    const twoMs = performance.now() - twoStarted;
+    const coldBest = cold.candidates[0];
+    expect(coldBest).toBeDefined();
+    for (const result of warmResults) {
+      expect(result.candidates[0]).toEqual(coldBest);
+      expect(result.candidates[0]?.score).toBe(coldBest?.score);
+    }
+    const sortedWarm = [...warmMs].sort((left, right) => left - right);
+    const medianWarmMs = sortedWarm[2] ?? 0;
+    const maximumWarmMs = Math.max(...warmMs);
+    console.log("MAX_COMPONENTS_THREE_TIMING_JSON=" + JSON.stringify({
+      scenario: "Ash-Beige",
+      maxComponents: 3,
+      coldMs: Number(coldMs.toFixed(3)),
+      warmMs: warmMs.map((value) => Number(value.toFixed(3))),
+      warmMedianMs: Number(medianWarmMs.toFixed(3)),
+      warmMaximumMs: Number(maximumWarmMs.toFixed(3)),
+      maxComponentsTwoMs: Number(twoMs.toFixed(3)),
+      deterministic: true,
+      candidate: coldBest?.components,
+      score: coldBest?.score,
+    }));
+  }, 10_000);
+});
+
 describe("numeric shade card from the repository catalog", () => {
   it("reconciles every shade catalog symbol and reports every exclusion", () => {
     const sourceShades = catalog.entries.filter((entry) => entry.entryType === "shade");
@@ -440,42 +487,7 @@ describe("numeric mix solver — three-component support", () => {
     expect(repeated.candidates[0]).toEqual(three.candidates[0]);
   }, 10_000);
 
-  it("emits CI timing for one cold and five repeated Ash-Beige triple searches", () => {
-    const coldStarted = performance.now();
-    const cold = solveNumericMix(cards, { ...ashBeige, maxComponents: 3 });
-    const coldMs = performance.now() - coldStarted;
-    const warmMs: number[] = [];
-    const warmResults: ReturnType<typeof solveNumericMix>[] = [];
-    for (let index = 0; index < 5; index += 1) {
-      const started = performance.now();
-      warmResults.push(solveNumericMix(cards, { ...ashBeige, maxComponents: 3 }));
-      warmMs.push(performance.now() - started);
-    }
-    const twoStarted = performance.now();
-    const two = solveNumericMix(cards, { ...ashBeige, maxComponents: 2 });
-    const twoMs = performance.now() - twoStarted;
-    const coldBest = cold.candidates[0];
-    expect(coldBest).toBeDefined();
-    for (const result of warmResults) {
-      expect(result.candidates[0]).toEqual(coldBest);
-      expect(result.candidates[0]?.score).toBe(coldBest?.score);
-    }
-    const sortedWarm = [...warmMs].sort((left, right) => left - right);
-    const medianWarmMs = sortedWarm[2] ?? 0;
-    const maximumWarmMs = Math.max(...warmMs);
-    console.log("MAX_COMPONENTS_THREE_TIMING_JSON=" + JSON.stringify({
-      scenario: "Ash-Beige",
-      maxComponents: 3,
-      coldMs: Number(coldMs.toFixed(3)),
-      warmMs: warmMs.map((value) => Number(value.toFixed(3))),
-      warmMedianMs: Number(medianWarmMs.toFixed(3)),
-      warmMaximumMs: Number(maximumWarmMs.toFixed(3)),
-      maxComponentsTwoMs: Number(twoMs.toFixed(3)),
-      deterministic: true,
-      candidate: coldBest?.components,
-      score: coldBest?.score,
-    }));
-  }, 10_000);
+
 });
 
 });
