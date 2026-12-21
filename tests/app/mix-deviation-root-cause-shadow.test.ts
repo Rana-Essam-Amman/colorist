@@ -114,48 +114,52 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
   let best: { codes: string[]; grams: number[]; level: number; vector: ReflectionVector; reflectionL1: number; score: number } | null = null;
   let examined = 0;
   for (const natural of naturalCards) {
+    const naturalVector = natural.reflection;
+    if (naturalVector === null || natural.level === null || natural.reflectionIntensity === null) continue;
     for (let leftIndex = 0; leftIndex < otherCards.length; leftIndex += 1) {
       const left = otherCards[leftIndex];
-      if (left === undefined) continue;
+      if (left === undefined || left.reflection === null || left.level === null || left.reflectionIntensity === null) continue;
       for (let rightIndex = leftIndex + 1; rightIndex < otherCards.length; rightIndex += 1) {
         const right = otherCards[rightIndex];
-        if (right === undefined) continue;
+        if (right === undefined || right.reflection === null || right.level === null || right.reflectionIntensity === null) continue;
         for (let naturalHalfGrams = 10; naturalHalfGrams < 39; naturalHalfGrams += 1) {
           const naturalGrams = naturalHalfGrams / 2;
           for (let leftHalfGrams = 1; leftHalfGrams < 40 - naturalHalfGrams; leftHalfGrams += 1) {
             const leftGrams = leftHalfGrams / 2;
             const rightGrams = 20 - naturalGrams - leftGrams;
+            const level = Math.round((
+              natural.level * naturalGrams + left.level * leftGrams + right.level * rightGrams
+            ) / 20 * 1_000_000) / 1_000_000;
+            const levelError = Math.abs(level - 6);
+            const intensity = Math.round((
+              natural.reflectionIntensity * naturalGrams +
+              left.reflectionIntensity * leftGrams +
+              right.reflectionIntensity * rightGrams
+            ) / 20 * 1_000_000) / 1_000_000;
+            const intensityError = Math.abs(intensity - 1.5);
+            let l1 = 0;
+            let l2Squared = 0;
             const predicted: ReflectionVector = {
               natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
               red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
             };
-            const parts = [
-              { card: natural, grams: naturalGrams },
-              { card: left, grams: leftGrams },
-              { card: right, grams: rightGrams },
-            ];
             for (const axis of REFLECTION_AXES) {
-              predicted[axis] = Math.round(parts.reduce((sum, part) =>
-                sum + (part.card.reflection?.[axis] ?? 0) * part.grams, 0) / 20 * 1_000_000) / 1_000_000;
-            }
-            const level = Math.round(parts.reduce((sum, part) =>
-              sum + (part.card.level ?? 0) * part.grams, 0) / 20 * 1_000_000) / 1_000_000;
-            const intensity = parts.reduce((sum, part) =>
-              sum + (part.card.reflectionIntensity ?? 0) * part.grams, 0) / 20;
-            const levelError = Math.abs(level - 6);
-            let l1 = 0;
-            let l2Squared = 0;
-            for (const axis of REFLECTION_AXES) {
-              const delta = predicted[axis] - target[axis];
+              const value = Math.round((
+                naturalVector[axis] * naturalGrams +
+                left.reflection[axis] * leftGrams +
+                right.reflection[axis] * rightGrams
+              ) / 20 * 1_000_000) / 1_000_000;
+              const delta = value - target[axis];
+              predicted[axis] = value;
               l1 += Math.abs(delta);
               l2Squared += delta * delta;
             }
-            const score = Math.round((levelError + Math.sqrt(l2Squared) + Math.abs(intensity - 1.5)) * 1_000_000) / 1_000_000;
+            const score = Math.round((levelError + Math.sqrt(l2Squared) + intensityError) * 1_000_000) / 1_000_000;
             examined += 1;
             if (best === null || score < best.score) {
               best = {
-                codes: parts.map((part) => part.card.code),
-                grams: parts.map((part) => part.grams),
+                codes: [natural.code, left.code, right.code],
+                grams: [naturalGrams, leftGrams, rightGrams],
                 level,
                 vector: predicted,
                 reflectionL1: Math.round(l1 * 1_000_000) / 1_000_000,
