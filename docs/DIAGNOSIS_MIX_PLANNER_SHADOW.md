@@ -36,6 +36,10 @@ The repository skill `.agents/skills/underlying-pigment-mapping/SKILL.md` explic
 
 If a zone supplies the existing `PigmentObservation`, it is surfaced as an observation only. Otherwise the result remains UNKNOWN. The complementary-colour comparison is a signal only; it never emits a corrector code or dose and does not call or modify `corrector-policy.ts`.
 
+## Porosity / grey interaction
+
+The planner mirrors the existing `isPorositySensitiveReflection` / `POROSITY_GREY_INTERACTION` guard conservatively: if grey is present, porosity is not NORMAL, and an exact-score candidate uses a sensitive `/55`, `/555`, or `/44` reflection code, the plan returns assessment rather than stacking the two adjustments. The corresponding internal source is `src/domain/formula/chemical-brain.ts`.
+
 ## Comparison semantics
 
 `compareDiagnosisMixWithCurrentPath` runs `deriveEmployeeInput` only when the exact legacy reflection selector is supplied. Otherwise it returns `NOT_RUN / LEGACY_TARGET_REFLECTION_NOT_SUPPLIED`. A legacy result without a formula is reported with its returned status and no invented grams. When both sides have components, the comparison reports differing shade codes, shared-code gram deltas, and total gram delta.
