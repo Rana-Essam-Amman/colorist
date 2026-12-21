@@ -168,7 +168,8 @@ export function runMixDeviationRootCauseShadow(
     .sort((left, right) => left.reflectionL1 - right.reflectionL1 ||
       left.candidate.score - right.candidate.score);
   const beigeRanked = scoreRanked.filter((item) => item.beige > 0);
-  const catalogFamilies = new Map(catalog.entries.map((entry) => [entry.code, entry.family]));
+  const catalogFamilies = new Map<string, string>();
+  for (const entry of catalog.entries) catalogFamilies.set(entry.code, entry.family);
   const beigeCards = cardsInput
     .filter((card) => card.level !== null && card.level >= 4 && card.level <= 8 &&
       card.reflection !== null && card.reflection.beige > 0)
