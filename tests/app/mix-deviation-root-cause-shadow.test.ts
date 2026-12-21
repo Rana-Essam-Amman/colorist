@@ -20,7 +20,7 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
     natural.code === card.code));
   const target: ReflectionVector = { natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
     red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0 };
-  let best: { codes: string[]; grams: number[]; level: number; vector: Record<string, number>; reflectionL1: number; score: number } | null = null;
+  let best: { codes: string[]; grams: number[]; level: number; vector: ReflectionVector; reflectionL1: number; score: number } | null = null;
   let examined = 0;
   for (const natural of naturalCards) {
     for (let leftIndex = 0; leftIndex < otherCards.length; leftIndex += 1) {
