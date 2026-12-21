@@ -11,7 +11,7 @@ const cards = buildNumericShadeCards();
 function zone(overrides: Partial<DiagnosisMixZoneInput> = {}): DiagnosisMixZoneInput {
   return {
     zoneId: "roots", currentLevel: 5, currentShadeCode: "5/00",
-    hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", ...overrides,
+    hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", ...overrides,
   };
 }
 function target(overrides: Partial<DiagnosisMixTarget> = {}): DiagnosisMixTarget {
@@ -86,6 +86,17 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
     expect(plan.porositySignals).toContain("CLEARLY_DAMAGED_DIAGNOSED");
     expect(plan.candidates[0]?.predictedReflectionIntensity).toBeDefined();
+  });
+  it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
+    const plan = planDiagnosisMixShadow(zone({ hairCondition: undefined }), target());
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    expect(plan.candidates).toHaveLength(0);
+  });
+  it("rejects a current level outside the diagnosis scale", () => {
+    const plan = planDiagnosisMixShadow(zone({ currentLevel: 13 }), target());
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("CURRENT_LEVEL_INVALID");
   });
   it("keeps target level 12 in assessment", () => {
     const plan = planDiagnosisMixShadow(zone(), target({ targetLevel: 12 }));

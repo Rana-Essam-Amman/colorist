@@ -26,7 +26,7 @@ The planner-only fields are `zoneId`, numeric `currentLevel`, optional `underlyi
 - Grey above zero requires explicit strategy: mirrored from `deriveChemicalBrain` in `src/domain/formula/chemical-brain.ts`.
 - Level 12 remains assessment-only in this planner; the current formula path has a separate, constrained `deriveLevel12UltraBlonde` branch in `src/app/employee-input-model.ts`. The shadow planner does not bypass that branch or the numeric solver's supported level range.
 - Elastic/breaking hair and clearly damaged hair under lift require assessment, consistent with the existing employee-input condition gate.
-- Unknown porosity remains assessment-only, consistent with the existing chemical-brain porosity gate.
+- Unknown porosity remains assessment-only, consistent with the existing chemical-brain porosity gate. Hair condition must be explicit; the planner does not inherit the employee-input path’s healthy fallback for a missing condition.
 - Solver component distance defaults to ±2, from `src/domain/formula/numeric-mix-solver.ts`; it is an internal planning constraint, not Elgon manufacturer guidance.
 - Full coverage with grey present requires at least one candidate component whose normalized reflection vector contains the `natural` axis. The current chemical-brain has an internal grey natural-share allocation function, but this planner does not invent or enforce a new percentage; the solver contract only supports shade-code constraints, not a manufacturer-validated minimum gram share.
 

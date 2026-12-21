@@ -6,7 +6,7 @@ import { buildNumericShadeCards, solveNumericMix, type NumericMixCandidate, type
 export type DiagnosisMixMovement = "deposit" | "same-level tone shift" | "lift";
 export type DiagnosisMixPlanStatus = "ready-shadow" | "assessment" | "blocked";
 export type DiagnosisMixReason =
-  | "CURRENT_LEVEL_UNKNOWN" | "HAIR_HISTORY_REQUIRED" | "TARGET_LEVEL_12_REQUIRES_ASSESSMENT"
+  | "CURRENT_LEVEL_UNKNOWN" | "CURRENT_LEVEL_INVALID" | "HAIR_HISTORY_REQUIRED" | "TARGET_LEVEL_12_REQUIRES_ASSESSMENT"
   | "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
   | "PREVIOUSLY_LIGHTENED_DROP_EXCEEDS_TWO_LEVELS" | "GREY_STRATEGY_REQUIRED"
   | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "POROSITY_UNKNOWN" | "UNSUPPORTED_SERVICE"
@@ -99,6 +99,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     emptyPlan(zone, movement, delta, reason, naturalComponentRequired, target);
 
   if (!zone.zoneId.trim() || zone.currentLevel === null || !Number.isFinite(zone.currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
+  if (!Number.isInteger(zone.currentLevel) || zone.currentLevel < 1 || zone.currentLevel > 12) return assessment("CURRENT_LEVEL_INVALID");
   if (!zone.hairHistory) return assessment("HAIR_HISTORY_REQUIRED");
   if (target.targetLevel === 12) return assessment("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
   if (zone.serviceType !== undefined && zone.serviceType !== "DYE") return assessment("UNSUPPORTED_SERVICE");
