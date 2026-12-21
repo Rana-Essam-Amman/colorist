@@ -7,6 +7,7 @@ import {
   type NumericMixCandidate,
   type NumericMixTarget,
   type NumericShadeCard,
+  type ReflectionVector,
 } from "../domain/formula/numeric-mix-solver.js";
 import {
   planDiagnosisMixShadow,
@@ -51,10 +52,18 @@ function measureCandidate(
   cards: ReadonlyMap<string, NumericShadeCard>,
   minimumNaturalShare: number,
 ): MixDeviationCandidate {
-  const normalizedTarget = Object.fromEntries(REFLECTION_AXES.map((axis) => [
-    axis,
-    target.reflection[axis] ?? 0,
-  ])) as Record<(typeof REFLECTION_AXES)[number], number>;
+  const normalizedTarget: ReflectionVector = {
+    natural: target.reflection.natural ?? 0,
+    ash: target.reflection.ash ?? 0,
+    beige: target.reflection.beige ?? 0,
+    gold: target.reflection.gold ?? 0,
+    copper: target.reflection.copper ?? 0,
+    red: target.reflection.red ?? 0,
+    mahogany: target.reflection.mahogany ?? 0,
+    violet: target.reflection.violet ?? 0,
+    brown: target.reflection.brown ?? 0,
+    olive: target.reflection.olive ?? 0,
+  };
   const reflectionL1 = round(REFLECTION_AXES.reduce((sum, axis) =>
     sum + Math.abs(candidate.predictedReflection[axis] - normalizedTarget[axis]), 0));
   const reflectionVectorL2 = Math.sqrt(REFLECTION_AXES.reduce((sum, axis) => {
@@ -243,7 +252,7 @@ export function runMixDeviationRootCauseShadow(
     };
   });
   return {
-    approvedForFormulaExecution: false as const,
+    approvedForFormulaExecution: false,
     scenario: {
       currentShadeCode: zone.currentShadeCode,
       currentLevel: plan.currentLevel,
