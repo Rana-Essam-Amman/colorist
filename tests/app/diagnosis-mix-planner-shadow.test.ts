@@ -29,7 +29,11 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.liftDelta).toBe(2);
     expect(plan.status).toBe("ready-shadow");
     expect(plan.candidates.length).toBeGreaterThan(0);
-    expect(plan.candidates[0]?.components.reduce((sum, item) => sum + item.grams, 0)).toBe(30);
+    expect(plan.candidates[0]?.components).toEqual([
+      { shadeCode: "6/11", grams: 15 },
+      { shadeCode: "8/27", grams: 15 },
+    ]);
+    expect(plan.candidates[0]?.score).toBe(0.235703);
     expect(plan.approvedForFormulaExecution).toBe(false);
   });
   it("requires assessment instead of claiming dye can lift previously colored level 5 hair", () => {
@@ -48,7 +52,11 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.liftDelta).toBe(-1);
     expect(plan.status).toBe("ready-shadow");
     expect(plan.candidates.length).toBeGreaterThan(0);
-    expect(plan.candidates[0]?.components.every((item) => item.grams > 0)).toBe(true);
+    expect(plan.candidates[0]?.components).toEqual([
+      { shadeCode: "8", grams: 2.5 },
+      { shadeCode: "8/27", grams: 27.5 },
+    ]);
+    expect(plan.candidates[0]?.score).toBe(0.959874);
   });
   it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
     const plan = planDiagnosisMixShadow(
@@ -57,7 +65,8 @@ describe("diagnosis mix planner shadow", () => {
     );
     expect(plan.status).toBe("ready-shadow");
     expect(plan.solverConstraints.naturalComponentRequired).toBe(true);
-    expect(plan.candidates.length).toBeGreaterThan(0);
+    expect(plan.candidates[0]?.components).toEqual([{ shadeCode: "6", grams: 30 }]);
+    expect(plan.candidates[0]?.score).toBe(0);
     expect(plan.candidates.every((candidate) =>
       candidate.components.some((component) =>
         (cards.find((card) => card.code === component.shadeCode)?.reflection?.natural ?? 0) > 0))).toBe(true);
@@ -87,7 +96,11 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.status).toBe("ready-shadow");
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
     expect(plan.porositySignals).toContain("CLEARLY_DAMAGED_DIAGNOSED");
-    expect(plan.candidates[0]?.predictedReflectionIntensity).toBeDefined();
+    expect(plan.candidates[0]?.components).toEqual([
+      { shadeCode: "8/17", grams: 26 },
+      { shadeCode: "8/27", grams: 4 },
+    ]);
+    expect(plan.candidates[0]?.score).toBe(0.204276);
   });
   it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
     const incompleteZone = zone();
