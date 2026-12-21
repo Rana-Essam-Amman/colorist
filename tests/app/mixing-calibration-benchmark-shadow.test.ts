@@ -185,6 +185,14 @@ describe("mixing calibration benchmark — measured run artifact", () => {
         runtimeMs: summarizeMetrics(sensitivityResults.map((item) => item.runtimeMs)),
         representationLevelGap: summarizeMetrics(sensitivityResults.map((item) => item.changedRepresentationLevelGap)),
         representationReflectionGap: summarizeMetrics(sensitivityResults.map((item) => item.changedRepresentationReflectionGap)),
+        levelErrorVsIntended: summarizeMetrics(sensitivityResults.flatMap((item) =>
+          [item.baselineLevelErrorVsIntended, item.changedLevelErrorVsIntended]
+            .filter((value): value is number => value !== null))),
+        reflectionL1VsIntended: summarizeMetrics(sensitivityResults.flatMap((item) =>
+          [item.baselineReflectionL1VsIntended, item.changedReflectionL1VsIntended]
+            .filter((value): value is number => value !== null))),
+        constraintViolations: sensitivityResults.reduce((total, item) =>
+          total + item.baselineConstraintViolations + item.changedConstraintViolations, 0),
       },
       coldTargetWarmAxisLeakage: summarizeMetrics(reverseResults.flatMap((item) =>
         item.coldTarget && item.warmAxisLeakage !== null ? [item.warmAxisLeakage] : [])),
@@ -201,5 +209,6 @@ describe("mixing calibration benchmark — measured run artifact", () => {
     expect(payload.executionApproved).toBe(false);
     expect(payload.reverseSuccess).toBe(18);
     expect(payload.reverseConstraintViolations).toBe(0);
+    expect(payload.sensitivity.constraintViolations).toBe(0);
   });
 });
