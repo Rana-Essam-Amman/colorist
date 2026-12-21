@@ -178,7 +178,7 @@ No extended timeout was added. The final-code CI test completed under the existi
 
 ## CI and changed-file scope
 
-The final measured benchmark run is **#50822173639** (run number 1999), `completed/success`, on exact code-and-document Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. Final acceptance CI **#50823125211** (run number 2000) is `completed/success` on the final PR Head `f0e1c487fb46fb5df0efd8665e08edab5834c59b`; the only difference from the measured benchmark Head is this documentation-only timing/metadata synchronization.
+The measured benchmark run is **#50822173639** (run number 1999), `completed/success`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. The source and test files are unchanged from that measured code Head in the subsequent documentation-only commits. Final PR acceptance CI is tracked separately against the exact latest PR Head.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
