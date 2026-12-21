@@ -4,6 +4,7 @@ import { APPROVED_FOR_FORMULA_EXECUTION } from "../../src/domain/formula/chemica
 import {
   buildNumericShadeCards,
   NUMERIC_MIX_SCORE_WEIGHTS,
+  REFLECTION_AXES,
   solveNumericMix,
   validateNumericMixTarget,
   type NumericMixTarget,
@@ -406,9 +407,9 @@ describe("numeric mix solver — three-component support", () => {
       violet: expect.closeTo(0.083333, 6),
     });
     const l1 = best === undefined ? Number.NaN :
-      Object.keys(best.predictedReflection).reduce((sum, axis) => {
+      REFLECTION_AXES.reduce((sum, axis) => {
         const expected = axis === "ash" ? 0.5 : axis === "beige" ? 0.5 : 0;
-        return sum + Math.abs(best.predictedReflection[axis as keyof typeof best.predictedReflection] - expected);
+        return sum + Math.abs(best.predictedReflection[axis] - expected);
       }, 0);
     expect(l1).toBeCloseTo(0.666666, 6);
     expect(best?.score).toBeCloseTo(0.424918, 6);
