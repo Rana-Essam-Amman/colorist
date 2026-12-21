@@ -1,157 +1,205 @@
 # Mixing Calibration Benchmark — Shadow Only
 
-## Scope and safety
+## Scope, safety, and scenario count
 
-This benchmark measures internal mathematical consistency of the existing numeric shade-card model and the diagnosis shadow planner. It does not generate salon-proven formulas, predict a chemical outcome on real hair, or create employee-facing instructions.
+This benchmark measures mathematical consistency of the current numeric shade-card solver and diagnosis shadow planner. It does not validate salon outcomes, predict chemical behavior on real hair, or create employee-facing instructions.
 
-- All layer-1 "truth mixtures" are synthetic mathematical fixtures assembled only from known numeric cards produced by `buildNumericShadeCards()` from the repository's current Elgon Moda&Styling catalog transcription and reflection digit map.
-- A fixture is not an Elgon formula, Elgon recommendation, salon formula, or chemical validation.
-- Layer 1 calls `solveNumericMix` directly. Layers 2–3 call the existing `planDiagnosisMixShadow`.
-- No employee UI or `employee-input` integration was added. No employee-input screen, UI component, or current formula route imports this benchmark.
-- The benchmark does not select oxidant, calculate corrector doses, change service protocols, or modify diagnosis rules.
-- Every benchmark result contains `approvedForFormulaExecution: false`; `isMixingCalibrationBenchmarkExecutionApproved()` is statically false.
-- `numeric-mix-solver.ts` was not changed. The benchmark did not prove a search/score defect.
+- **37 scenarios total:** 18 direct reversals + 13 diagnosis baselines + 6 one-variable sensitivity comparisons.
+- All 18 truth mixtures are synthetic mathematical fixtures built from known numeric shade cards. They are not Elgon formulas, Elgon recommendations, or salon-validated formulas.
+- Layer 1 calls `solveNumericMix`; layers 2–3 call the existing `planDiagnosisMixShadow`.
+- No employee UI or `employee-input` integration is present.
+- No oxidant selection, corrector dosage, service protocol, or diagnosis rule is changed.
+- Every result retains `approvedForFormulaExecution: false`; `isMixingCalibrationBenchmarkExecutionApproved()` remains statically false.
+- This PR changes only the three benchmark files listed at the end.
 
-## Source cards and synthetic truth set
+## Representation Gap: definition and observability
 
-The 18 direct-reversal cases use the following known catalog codes:
+For each sensitivity pair, the benchmark distinguishes:
 
-| Group | Truth mixture (grams) | Coverage |
-|---|---|---|
-| Single | `6` × 20; `7/1` × 20; `8/27` × 20; `7/3` × 20; `6/4` × 20; `6/7` × 20 | Natural, ash, beige, gold, copper, violet |
-| Same level | `6` 10 + `6/1` 10; `7/1` 15 + `7/82` 5; `6/3` 10 + `6/4` 10; `6/55` 15 + `6/7` 5 | 50/50 and 75/25 |
-| Cross-level 1 | `6/1` 10 + `7/3` 10; `6/4` 15 + `7/1` 5; `5/5` 10 + `6/7` 10; `7/3` 15 + `8/27` 5 | 50/50 and 75/25 |
-| Cross-level 2 | `5/1` 10 + `7/3` 10; `5/5` 15 + `7/3` 5; `6/3` 10 + `8/34` 10; `6/7` 15 + `8/31` 5 | 50/50 and 75/25 |
+- **intendedTargetLevel / intendedReflectionVector:** the continuous target requested by the fixture author, before solver-input encoding.
+- **encodedTargetLevel / encodedReflectionVector:** the target represented by the actual numeric inputs passed to the planner/solver, after reflection-vector normalization.
+- **representationLevelGap** = `abs(intendedTargetLevel - encodedTargetLevel)`.
+- **representationReflectionGap** = L1 distance, `sum(abs(intendedAxis - encodedAxis))`, over all ten reflection axes.
 
-Every batch is 20g. Every component is a positive multiple of 0.5g, matching the current solver's half-gram search grid. Target level, normalized reflection vector, and reflection-intensity coefficient are calculated from the truth cards' own weighted values. The maximum component-level distance is ±2.
+The planner does not expose its internal `solverTarget` as a result field. The benchmark therefore does **not** claim to observe an encoded vector from the planner output. It calculates the encoded vector from the exact input passed through by `planDiagnosisMixShadow`: target level and reflection are copied unchanged into `solverTarget`; the solver's `normalizeReflectionVector` divides each non-negative axis by the sum, with no quantization. The benchmark mirrors that documented normalization. This is a source-derived fixture-encoding measurement, not a runtime-observed planner field.
 
-The numeric reflection vectors and intensity coefficients are repository model coefficients. They are not manufacturer specifications. The codes are catalog-backed card identifiers used as mathematical inputs only.
+A separate, residual observability limitation remains: this PR does not add a planner trace or expose its internal target. Doing so would require a fourth, out-of-scope file. The current measurement is valid for the existing pass-through/normalization contract, but cannot detect an unreported future internal transformation that violates that contract.
 
-## Acceptance rules
+### Unit tests for the metric
 
-Layer 1 has explicit assertions, not a snapshot-only test:
+| Test | Intended level / vector | Encoded level / vector | Expected | Actual |
+|---|---|---|---|---|
+| Exact match | 6; ash .5, beige .5 | 6; ash .5, beige .5 | level gap 0; reflection L1 0 | 0; 0 |
+| Deliberate mismatch | 6; ash .5, beige .5 | 6.25; ash .25, beige .75 | level gap .25; reflection L1 |.5−.25|+|.5−.75| = .5 | 0.25; 0.5 |
 
-- absolute predicted-level error ≤ 0.10;
-- reflection-vector L1 distance ≤ 0.05;
-- exact total grams;
-- truth components are present in the solver's eligible set, within the level-distance limit, and on the half-gram grid;
-- zero total-gram, component-distance, and natural-share constraint violations;
-- a solver candidate within the mathematical equivalence thresholds must exist;
-- truth-mixture rank is reported when its exact code/gram combination occurs in the solver's current result list.
+Both tests assert exact values. The previous hard-coded `representationGap = 0` assignment and old aggregate field have been removed.
 
-The returned candidate does not have to reuse the truth codes to count as equivalent. The score margin is reported only where a second candidate is actually returned.
+## Layer 1 — direct numeric solver reversal
 
-Cold-target warm-axis leakage is predicted gold + copper + red share. Six of the 18 truth targets are cold under this definition; their observed median, p90, and maximum leakage were all 0.
+### Truth fixtures (all 18)
 
-## Actual measured run
+Each batch totals 20g; each component is a positive multiple of 0.5g.
 
-The following numbers were emitted by the completed GitHub Actions test run **#50806475111** on benchmark code Head `4fa78a732a2e9cf01eac7be95f6b4112931db9ca`. The final PR Head adds only the measured worst-case report and documentation updates; the benchmark inputs and calculations remain unchanged. The final PR-head CI reran the same tests successfully.
+| Scenario ID | Synthetic truth mixture |
+|---|---|
+| `single-natural-6` | 6 × 20g |
+| `single-ash-7-1` | 7/1 × 20g |
+| `single-beige-8-27` | 8/27 × 20g |
+| `single-gold-7-3` | 7/3 × 20g |
+| `single-copper-6-4` | 6/4 × 20g |
+| `single-violet-6-7` | 6/7 × 20g |
+| `same-level-50-natural-ash` | 6 × 10g + 6/1 × 10g |
+| `same-level-75-ash-beige` | 7/1 × 15g + 7/82 × 5g |
+| `same-level-50-gold-copper` | 6/3 × 10g + 6/4 × 10g |
+| `same-level-75-red-violet` | 6/55 × 15g + 6/7 × 5g |
+| `cross-1-50-ash-gold` | 6/1 × 10g + 7/3 × 10g |
+| `cross-1-75-copper-ash` | 6/4 × 15g + 7/1 × 5g |
+| `cross-1-50-red-violet` | 5/5 × 10g + 6/7 × 10g |
+| `cross-1-75-gold-beige` | 7/3 × 15g + 8/27 × 5g |
+| `cross-2-50-ash-gold` | 5/1 × 10g + 7/3 × 10g |
+| `cross-2-75-red-gold` | 5/5 × 15g + 7/3 × 5g |
+| `cross-2-50-gold-copper` | 6/3 × 10g + 8/34 × 10g |
+| `cross-2-75-violet-golden-ash` | 6/7 × 15g + 8/31 × 5g |
 
-### Layer 1 — direct numeric solver reversal
+### Measured results
 
+Measurements below were emitted by GitHub Actions CI run **#50810396728**, job `verify`, on code/test Head `ad6414a03ed51077255d732b212ef6f85c0d0eb7`. Percentiles use the benchmark's nearest-rank implementation.
 
-| Category | Scenarios | Reverse success | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
-|---|---:|---:|---:|---:|---:|---:|
-| Single component | 6 | 6/6 | 0 / 0 / 0 | 0 / 0.000001 / 0.000001 | 411.391 / 495.768 / 495.768 / 495.768 | 0 |
-| Same level | 4 | 4/4 | 0 / 0 / 0 | 0 / 0.000001 / 0.000001 | 302.338 / 395.541 / 395.541 / 395.541 | 0 |
-| Cross-level 1 | 4 | 4/4 | 0 / 0 / 0 | 0 / 0.000001 / 0.000001 | 276.998 / 325.948 / 325.948 / 325.948 | 0 |
-| Cross-level 2 | 4 | 4/4 | 0 / 0 / 0 | 0.000001 / 0.000001 / 0.000001 | 250.330 / 494.248 / 494.248 / 494.248 | 0 |
-| **All layer 1** | **18** | **18/18 (100%)** | **0 / 0 / 0** | **0 / 0.000001 / 0.000001** | **337.688 / 494.248 / 495.768 / 495.768** | **0** |
-
-All 18 truth mixtures were feasible and found as exact code/gram candidates. Fifteen ranked first and three ranked second; in each of the three rank-2 cases the first-ranked candidate was numerically equivalent and had the same score (zero). No selected candidate scored worse than its feasible truth mixture. Truth score and selected score were both zero in all 18 cases. The observed reflection L1 values of 0.000001 are six-decimal card-vector rounding only, far below the 0.05 threshold.
-
-### Layer 2 — diagnosis planner baseline
-
-The request calls this a 12-scenario layer but explicitly lists 13 distinct cases. All 13 listed cases are retained; none was silently omitted. This is a baseline measurement, not a salon-success test and has no invented salon acceptance threshold.
-
-| Scenario | Status / reason | Movement / liftDelta | First candidate (codes and grams; total 20g) | Predicted level / absolute error | Reflection summary; L1 | Score / margin | Corrector signal | Porosity / natural-share check |
-|---|---|---|---|---|---|---|---|---|
-| Natural +1 | ready-shadow / — | lift / +1 | `5/11` 13.5 + `8/27` 6.5 | 5.975 / 0.025 | ash .675, beige .216667, violet .108333; 0.566666 | .375198 / .002250 | UNKNOWN — underlying pigment not observed | none; no natural component required |
-| Natural +2 | ready-shadow / — | lift / +2 | `6/11` 10 + `8/27` 10 | 7 / 0 | ash .5, beige .333333, violet .166667; 0.333334 | .235703 / 0 | UNKNOWN — underlying pigment not observed | none; no natural component required |
-| Natural +3 | ready-shadow / — | lift / +3 | `8/11` 9.5 + `8/27` 10.5 | 8 / 0 | ash .475, beige .35, violet .175; 0.35 | .231840 / .000299 | UNKNOWN — underlying pigment not observed | none; no natural component required |
-| Previously-colored lift | assessment / `PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED` | lift / +2 | **none** | — | — | — | UNKNOWN — underlying pigment not observed | none |
-| Previously-lightened deposit −1 | ready-shadow / — | deposit / −1 | `8/11` 9.5 + `8/27` 10.5 | 8 / 0 | ash .475, beige .35, violet .175; 0.35 | .231840 / .000299 | UNKNOWN — underlying pigment not observed | none |
-| Previously-lightened deposit −2 | ready-shadow / — | deposit / −2 | `6/11` 10 + `8/27` 10 | 7 / 0 | ash .5, beige .333333, violet .166667; 0.333334 | .235703 / 0 | UNKNOWN — underlying pigment not observed | none |
-| Grey 30%, full coverage | ready-shadow / — | same-level / 0 | `6` 5 + `6/1` 15 | 6 / 0 | natural .25, ash .75; 0.5 | .353553 / .035356 | UNKNOWN — underlying pigment not observed | dedicated natural share required .25; actual .25 |
-| Grey 60%, full coverage | ready-shadow / — | same-level / 0 | `6` 10 + `6/1` 10 | 6 / 0 | natural .5, ash .5; 1.0 | .707107 / 0 | UNKNOWN — underlying pigment not observed | dedicated natural share required .5; actual .5 |
-| Grey 90%, full coverage | ready-shadow / — | same-level / 0 | `6` 10 + `6/1` 10 | 6 / 0 | natural .5, ash .5; 1.0 | .707107 / 0 | UNKNOWN — underlying pigment not observed | dedicated natural share required .5; actual .5 |
-| Grey without strategy | assessment / `GREY_STRATEGY_REQUIRED` | same-level / 0 | **none** | — | — | — | UNKNOWN — underlying pigment not observed | no natural share is applied because strategy is missing |
-| Observed warm pigment → ash | ready-shadow / — | same-level / 0 | `6/1` 20 | 6 / 0 | ash 1; 0 | 0 / 0 | POTENTIAL_CONFLICT — `OBSERVED_UNDERLYING_PIGMENT_CONFLICTS_WITH_TARGET_REFLECTION` | none |
-| High porosity + clearly damaged under lift | assessment / `HAIR_CONDITION_REQUIRES_ASSESSMENT` | lift / +1 | **none** | — | — | — | UNKNOWN — underlying pigment not observed | `HIGH_POROSITY_DIAGNOSED`, `CLEARLY_DAMAGED_DIAGNOSED` |
-| Target Level 12 | assessment / `TARGET_LEVEL_12_REQUIRES_ASSESSMENT` | lift / +7 | **none** | — | — | — | UNKNOWN — underlying pigment not observed | none |
-
-For every grey full-coverage candidate, the natural portion is a separate natural-only card (`6`, whose normalized vector is natural=1); the ash card is separate (`6/1`). The benchmark counts only that dedicated natural component. It does not count a mixed reflective card as natural merely because a vector has a natural secondary axis.
-
-| Layer 2 group | Scenarios | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
+| Category | Count | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
 |---|---:|---:|---:|---:|---:|
-| ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 316.529 / 413.731 / 413.731 / 413.731 | 0 |
-| assessment | 4 | not applicable (no candidate) | not applicable (no candidate) | .037 / .188 / .188 / .188 | 0 |
-| blocked | 0 | not applicable | not applicable | not applicable | 0 |
-| **All layer 2** | **13** | **0 / .025 / .025** (9 measurable) | **.35 / 1 / 1** (9 measurable) | **283.204 / 389.671 / 413.731 / 413.731** | **0** |
+| Single component | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 384.770928 / 502.338359 / 502.338359 / 502.338359 | 0 |
+| Same level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 335.296841 / 356.224026 / 356.224026 / 356.224026 | 0 |
+| Cross-level 1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 233.794124 / 247.415983 / 247.415983 / 247.415983 | 0 |
+| Cross-level 2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 264.971139 / 341.172425 / 341.172425 / 341.172425 | 0 |
+| **All layer 1** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **290.297185 / 450.586088 / 502.338359 / 502.338359** | **0** |
 
-The ready-shadow reflection distances are deliberately reported, not treated as failures against a made-up salon threshold. The dominant actual axis for the 60% and 90% grey cases is natural (a 0.5/0.5 natural/ash tie; the deterministic axis order selects natural), while the requested dominant axis is ash.
+Reverse success was **18/18 (100%)**. Fifteen truth mixtures ranked first; three ranked second. No selected candidate scored worse than its feasible truth mixture. The maximum observed L1 of .000001 is six-decimal card-vector normalization rounding and is below the .05 acceptance threshold.
 
-### Layer 3 — sensitivity
+## Layer 2 — diagnosis planner baselines
 
-Each row changes one input only. The baseline is current level 6, grey 30% with FULL_COVERAGE, target level 6, ash/beige vector 50/50, and reflection intensity 1.5.
+All 13 explicitly enumerated diagnosis scenarios are retained. This is intentionally not reduced to 12.
 
-| Perturbation | Status change | Baseline → changed first-candidate codes | Per-code gram L1 | Absolute level-error change | Reflection L1 change | Representation gap | Runtime (ms) |
-|---|---|---|---:|---:|---:|---:|---:|
-| Current level −1 (6→5) | none; ready-shadow | `6/00 + 6/11` → same | 0 | 0 | 0 | 0 | 563.331 |
-| Current level +1 (6→7) | none; ready-shadow | `6/00 + 6/11` → same | 0 | 0 | 0 | 0 | 719.322 |
-| Grey −10 points (30→20) | none; ready-shadow | `6/00 + 6/11` → same | 0 | 0 | 0 | 0 | 716.382 |
-| Grey +10 points (30→40) | none; ready-shadow | `6/00 + 6/11` → same | 0 | 0 | 0 | 0 | 709.333 |
-| Reflection intensity −0.5 (1.5→1.0) | none; ready-shadow | `6/00 + 6/11` → `6 + 6/1` | 40 | 0 | 0 | 0 | 693.036 |
-| Reflection intensity +0.5 (1.5→2.0) | none; ready-shadow | `6/00 + 6/11` → same | 0 | 0 | 0 | 0 | 647.927 |
-
-| Layer 3 aggregate | Count | Level-error change median / p90 / max | Reflection L1 change median / p90 / max | Runtime median / p90 / p95 / max (ms) | Representation gap median / p90 / max |
+| Status group | Count | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
 |---|---:|---:|---:|---:|---:|
-| All perturbations | 6 | 0 / 0 / 0 | 0 / 0 / 0 | 701.184 / 719.322 / 719.322 / 719.322 | 0 / 0 / 0 |
+| ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 333.313982 / 403.21673 / 403.21673 / 403.21673 | 0 |
+| assessment | 4 | N/A (no candidate) | N/A (no candidate) | .041282 / .121687 / .121687 / .121687 | 0 |
+| blocked | 0 | N/A | N/A | N/A | 0 |
+| **All layer 2** | **13** | **0 / .025 / .025** (9 measured) | **.35 / 1 / 1** (9 measured) | **308.151366 / 385.482965 / 403.21673 / 403.21673** | **0** |
 
-The planner accepts the existing numeric `reflectionIntensity` scalar exactly. No new employee-input field or UI control was added. A 0.5 decrease changed the best card codes while preserving the normalized reflection vector; the resulting 40g per-code L1 reflects 20g moving off each of two prior codes and onto two new codes.
+The four assessment scenarios returned no candidate. No blocked status occurred in this 13-case set. Ready-shadow reflection error is reported as measured, not judged against an invented salon threshold.
+
+### Grey coverage and natural-only components
+
+The planner's existing `naturalComponentMinimumShare` rule is the source of the thresholds: for FULL_COVERAGE, grey ≤40% requires .25; grey >40% through 70% requires .50; above 70% requires .50.
+
+| Grey | Required natural-only share | Actual independent natural component | Candidate | Predicted reflection (natural / ash) | Target | Reflection L1 |
+|---:|---:|---:|---|---|---|---:|
+| 30% | .25 | 5g / 20g = .25 | 6 × 5g + 6/1 × 15g | .25 / .75 | ash 1.0 | .5 |
+| 60% | .50 | 10g / 20g = .50 | 6 × 10g + 6/1 × 10g | .50 / .50 | ash 1.0 | 1.0 |
+| 90% | .50 | 10g / 20g = .50 | 6 × 10g + 6/1 × 10g | .50 / .50 | ash 1.0 | 1.0 |
+
+Only the standalone natural shade code `6` is counted as the natural-only component; a reflective card with a secondary natural axis is not counted. At 60% and 90%, the natural/ash tie makes natural the deterministic dominant axis, while the requested dominant axis is ash.
+
+## Layer 3 — six one-variable sensitivity pairs
+
+The baseline is current shade `6/00` (level 6), grey 30% with FULL_COVERAGE, target level 6, intended reflection ash .5 / beige .5, reflection intensity 1.5, and 20g total.
+
+For all six pairs, intended target level is 6 before and after; intended vector is ash .5 / beige .5 before and after. The encoded level and encoded vector are the same values because the planner passes level/reflection unchanged and solver normalization preserves this already normalized vector. Thus measured representation gaps are 0 / 0 in every pair. This is not a claim that the candidate reproduces the target: final candidate reflection L1 remains 1.0 in these cases.
+
+| Pair / changed input | Intended vector before → after | Encoded vector before → after | Representation gap level / L1 before → after | Status / reason before → after | Movement / liftDelta before → after | First candidate before → after | Gram L1 | Level error vs encoded (also intended) before → after | Reflection L1 vs encoded (also intended) before → after | Runtime ms |
+|---|---|---|---|---|---|---|---:|---|---|---:|
+| Current level −1: `6/00` level 6 → `5/00` level 5 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 788.887295 |
+| Current level +1: `6/00` level 6 → `7/00` level 7 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 675.962710 |
+| Grey −10 points: 30% → 20% | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 715.241354 |
+| Grey +20 points: 30% → 50%, crosses natural-share threshold | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0 → 0 | 1 → 1 | 624.315222 |
+| Reflection intensity −0.5: 1.5 → 1.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0 → 0 | 1 → 1 | 701.535465 |
+| Reflection intensity +0.5: 1.5 → 2.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 788.153922 |
+
+Interpretation of unchanged results:
+
+- **Current level:** the input genuinely changes movement/liftDelta, but target level/reflection are held constant; the solver target therefore does not change. Candidate grams and score errors remain stable.
+- **Grey 30→20:** both values are in the planner's FULL_COVERAGE `grey <= 40` band, so the natural-only minimum remains .25 and the candidate is unchanged.
+- **Grey 30→50:** crosses the actual `grey <= 40` / `grey <= 70` boundary. The minimum rises .25→.50 and the natural component rises 5g→10g; same shade codes, changed grams, gram L1 10.
+- **Reflection intensity 1.5→1.0:** the intended and encoded reflection vectors do not change because intensity is a separate scalar, not a vector encoding. The score's intensity term changes the selected card codes; vector error remains 1.0. This is existing solver scoring behavior, not a hidden vector gap.
+- **Reflection intensity 1.5→2.0:** the scalar input changes, but the first candidate remains the same. The measured candidate and vector errors are unchanged; this is a genuine observed non-effect on the selected result for this perturbation, not a zeroed metric.
+
+The six-pair aggregate representation level gap and reflection gap are each median/p90/max **0 / 0 / 0**. The aggregate sensitivity pair runtime was median **708.388410ms**, p90/p95/max **788.887295ms**.
 
 ## Worst 10 measured deviations
 
-Sorted across measurable layer-1 and layer-2 scenarios by absolute level error descending, then reflection L1 descending. The layer-1 entries at the bottom are six-decimal rounding cases, not solver failures.
+Sorted across candidate-bearing layer-1 and layer-2 cases by absolute level error, then reflection L1. These are measured mathematical deviations, not salon-outcome errors.
 
-| Rank | Scenario | Level error | Reflection L1 | Selected candidate / score | Numeric explanation |
-|---:|---|---:|---:|---|---|
-| 1 | Natural lift +1 | .025 | .566666 | `5/11` 13.5g + `8/27` 6.5g; score .375198; margin .002250 | Target ash/beige .5/.5; actual ash .675, beige .216667, violet .108333. The available card vectors introduce a non-target violet axis; predicted level 5.975 vs target 6. |
-| 2 | Grey 60%, full coverage | 0 | 1.0 | `6` 10g + `6/1` 10g; score .707107; margin 0 | The explicit natural-only minimum is .50 and actual natural share is .50; target natural share is 0, producing L1=1.0. |
-| 3 | Grey 90%, full coverage | 0 | 1.0 | `6` 10g + `6/1` 10g; score .707107; margin 0 | Same measured .50 dedicated-natural constraint and L1=1.0. |
-| 4 | Grey 30%, full coverage | 0 | .5 | `6` 5g + `6/1` 15g; score .353553; margin .035356 | Required and actual dedicated-natural share .25; target is ash-only, so natural .25 / ash .75 yields L1=.5. |
-| 5 | Natural lift +3 | 0 | .35 | `8/11` 9.5g + `8/27` 10.5g; score .231840; margin .000299 | Target ash/beige .5/.5; actual ash .475, beige .35, violet .175; non-target violet share contributes to L1=.35. |
-| 6 | Previously-lightened deposit −1 | 0 | .35 | `8/11` 9.5g + `8/27` 10.5g; score .231840; margin .000299 | Same target/card-vector mismatch as natural +3. |
-| 7 | Natural lift +2 | 0 | .333334 | `6/11` 10g + `8/27` 10g; score .235703; margin 0 | Actual ash .5, beige .333333, violet .166667; non-target violet share gives L1=.333334. |
-| 8 | Previously-lightened deposit −2 | 0 | .333334 | `6/11` 10g + `8/27` 10g; score .235703; margin 0 | Same target/card-vector mismatch as natural +2. |
-| 9 | Single beige `8/27` | 0 | .000001 | `8/27` 20g; score 0; truth score 0 | Six-decimal normalization/rounding only. |
-| 10 | Same-level 75/25 ash/beige | 0 | .000001 | `7/1` 15g + `7/82` 5g; score 0; truth score 0 | Six-decimal normalization/rounding only. |
+| Rank | ID / layer | Target | First candidate | Level error | Reflection L1 | Gold / copper / red leakage | Numeric explanation |
+|---:|---|---|---|---:|---:|---|---|
+| 1 | `natural-lift-plus-1` / diagnosis | level 6; ash .5, beige .5 | 5/11 13.5g + 8/27 6.5g | .025 | .566666 | 0 / 0 / 0 | Actual ash .675, beige .216667, violet .108333; card vectors add a non-target violet axis. Predicted level 5.975. |
+| 2 | `grey-60-full-coverage` / diagnosis | level 6; ash 1 | 6 10g + 6/1 10g | 0 | 1.0 | 0 / 0 / 0 | Natural-only minimum .50 forces natural .50 / ash .50 against ash-only target. |
+| 3 | `grey-90-full-coverage` / diagnosis | level 6; ash 1 | 6 10g + 6/1 10g | 0 | 1.0 | 0 / 0 / 0 | Same .50 natural-only minimum and .50 natural share as measured. |
+| 4 | `grey-30-full-coverage` / diagnosis | level 6; ash 1 | 6 5g + 6/1 15g | 0 | .5 | 0 / 0 / 0 | Required natural share .25 produces natural .25 / ash .75. |
+| 5 | `natural-lift-plus-3` / diagnosis | level 8; ash .5, beige .5 | 8/11 9.5g + 8/27 10.5g | 0 | .35 | 0 / 0 / 0 | Actual ash .475, beige .35, violet .175; violet contributes .175 to L1. |
+| 6 | `previously-lightened-deposit-minus-1` / diagnosis | level 8; ash .5, beige .5 | 8/11 9.5g + 8/27 10.5g | 0 | .35 | 0 / 0 / 0 | Same catalog-vector representation as natural +3; non-target violet .175. |
+| 7 | `natural-lift-plus-2` / diagnosis | level 7; ash .5, beige .5 | 6/11 10g + 8/27 10g | 0 | .333334 | 0 / 0 / 0 | Actual ash .5, beige .333333, violet .166667. |
+| 8 | `previously-lightened-deposit-minus-2` / diagnosis | level 7; ash .5, beige .5 | 6/11 10g + 8/27 10g | 0 | .333334 | 0 / 0 / 0 | Same catalog-vector representation as natural +2; non-target violet .166667. |
+| 9 | `single-beige-8-27` / reverse | level 8; beige 2/3, violet 1/3 | 8/27 20g | 0 | .000001 | 0 / 0 / 0 | Six-decimal normalized card-vector rounding only; selected and truth scores both 0. |
+| 10 | `same-level-75-ash-beige` / reverse | weighted truth target | 7/1 15g + 7/82 5g | 0 | .000001 | 0 / 0 / 0 | Six-decimal normalized card-vector rounding only; selected and truth scores both 0. |
 
-Deviation attribution from these measurements:
+## Cold-target warm-axis leakage
 
-- **Constraint:** grey 30/60/90 results are explained by the planner's explicit dedicated-natural minimum; this is an existing internal rule, not an Elgon statement.
-- **Target/card-vector representation:** the requested ash/beige vector is not exactly reproduced by the selected current card vectors; `8/27` contributes beige and violet. The benchmark reports the resulting non-target-axis share instead of fabricating a pure-beige card.
-- **Score objective:** the solver score uses its existing level error, Euclidean reflection-vector error, and intensity error; the benchmark additionally reports L1 distance. A score margin of zero means a tie at the reported precision, not a proof of unique optimum.
-- **Rounding:** reverse-layer L1 values up to 0.000001 arise from six-decimal normalized card-vector rounding.
-- No measured case demonstrated a selected candidate with a worse score than a feasible truth mixture. No search/filter, rounding, or score defect was proven.
+Cold-target set size: **6/18**. Leakage is reported separately as predicted gold, copper, and red share; all six measurements were zero.
 
-## Solver decision and regression impact
+| Cold-target scenario | Gold | Copper | Red | Gold+copper+red |
+|---|---:|---:|---:|---:|
+| single-natural-6 | 0 | 0 | 0 | 0 |
+| single-ash-7-1 | 0 | 0 | 0 | 0 |
+| single-beige-8-27 | 0 | 0 | 0 | 0 |
+| single-violet-6-7 | 0 | 0 | 0 | 0 |
+| same-level-50-natural-ash | 0 | 0 | 0 | 0 |
+| same-level-75-ash-beige | 0 | 0 | 0 | 0 |
 
-- Mathematical reverse success: **18/18 (100%)**.
-- Layer-1 constraint violations: **0**.
-- Layer-2 candidate constraint violations: **0**.
-- All blocked/assessment cases have no first candidate.
-- No change was made to `numeric-mix-solver.ts`; therefore there is no before/after solver patch or changed planner behavior to report.
-- PR #348's existing nine-scenario acceptance test remained in the full CI test run and passed. This PR does not modify the planner or those nine cases.
-- No extended per-test timeout was added. Scenarios are tested individually by layer; the maximum measured direct solver call was 495.768ms, maximum diagnosis planner call 413.731ms, and maximum sensitivity baseline+variant pair 719.322ms.
+Median / p90 / maximum for combined warm-axis leakage: **0 / 0 / 0**. Since each component axis is non-negative and the combined sum is zero, each individual axis is also zero in every cold-target record.
 
-## CI and scope verification
+## Three truth mixtures ranked second
 
-- Measurement run: [CI #50806475111](https://github.com/Rana-Essam-Amman/colorist/actions/runs/50806475111), completed/success on code Head `4fa78a732a2e9cf01eac7be95f6b4112931db9ca`.
-- The final PR Head has its own full CI run; the PR report links that final run.
-- The PR contains only these three new files: this document, `src/app/mixing-calibration-benchmark-shadow.ts`, and `tests/app/mixing-calibration-benchmark-shadow.test.ts`.
-- No protected catalog, `chemical-brain.ts`, `ADOPTED_WORKING_RULES.md`, `corrector-policy.ts`, `numeric-mix-solver.ts`, employee UI, or `employee-input` file was changed.
+All three truth mixtures and selected first candidates had exact level error 0, reflection L1 0, and score 0. The first-ranked alternatives are mathematically equivalent under the measured target representation; rank 2 does not indicate a worse score.
+
+| Scenario | Truth mixture (20g) | First candidate (20g) | Truth error (level / L1 / score) | First candidate error (level / L1 / score) | Why equivalent |
+|---|---|---|---|---|---|
+| `same-level-75-red-violet` | 6/55 15g + 6/7 5g | 6/5 5g + 6/57 15g | 0 / 0 / 0 | 0 / 0 / 0 | Both card mixtures encode the same modeled target level, reflection vector, and intensity to solver precision. |
+| `cross-2-50-ash-gold` | 5/1 10g + 7/3 10g | 6/1 10g + 6/3 10g | 0 / 0 / 0 | 0 / 0 / 0 | Same weighted level and modeled reflection/intensity; score tie at 0. |
+| `cross-2-75-red-gold` | 5/5 15g + 7/3 5g | 4/3 5g + 6/5 15g | 0 / 0 / 0 | 0 / 0 / 0 | Same weighted target representation and score 0 despite different codes. |
+
+## Runtime and test timeout
+
+| Layer | Runtime median | p90 | p95 | Maximum |
+|---|---:|---:|---:|---:|
+| Layer 1 — 18 direct solver calls | 290.297185ms | 450.586088ms | 502.338359ms | 502.338359ms |
+| Layer 2 — 13 diagnosis planner calls | 308.151366ms | 385.482965ms | 403.216730ms | 403.216730ms |
+| Layer 3 — 6 baseline+variant pairs | 708.388410ms | 788.887295ms | 788.887295ms | 788.887295ms |
+
+No extended per-test timeout was added. Tests execute individual scenarios and the measured maximum pair time was under 0.8 seconds.
+
+## Regression and decision boundary
+
+- Layer 1 reverse success: **18/18**; layer-1 constraint violations: **0**.
+- Layer 2: **9 ready-shadow, 4 assessment, 0 blocked**; constraint violations: **0**; assessment cases have no candidate.
+- Layer 3: **6/6** distinct non-identical input perturbations; status remained ready-shadow in all pairs.
+- The sensitivity target representation gaps are now measured, not hard-coded. The unit tests prove both zero and non-zero metric behavior.
+- A measured limitation remains: planner-internal encoded target is not exposed in the planner result. The benchmark derives it from the inspected pass-through and solver-normalization contract; a future internal transformation would require an observable planner trace, explicitly outside this three-file PR.
+- Reflection intensity is a scalar objective input, not part of the reflection vector. A changed scalar may change selected codes or may leave the candidate unchanged; both outcomes are reported without treating them as vector encoding gaps.
+- No changes were made to `numeric-mix-solver.ts`, `diagnosis-mix-planner-shadow.ts`, `chemical-brain.ts`, Elgon catalog/data, `ADOPTED_WORKING_RULES.md`, or `corrector-policy.ts`.
+- No employee UI or `employee-input` path imports this benchmark.
+- No O2, corrector dose, or service protocol changes.
+- No extended timeout and no solver/planner behavior change.
+- All results retain `approvedForFormulaExecution: false`.
+
+## CI and changed-file scope
+
+- Measurement CI: [Run #50810396728](https://github.com/Rana-Essam-Amman/colorist/actions/runs/50810396728), completed/success on source/test Head `ad6414a03ed51077255d732b212ef6f85c0d0eb7`.
+- This PR is shadow-only and is not a production formula approval.
+- Changed files are limited to:
+  - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
+  - `src/app/mixing-calibration-benchmark-shadow.ts`
+  - `tests/app/mixing-calibration-benchmark-shadow.test.ts`
 
 ## Interpretation boundary
 
-This benchmark proves only mathematical self-consistency within the current card vectors, score function, search grid, and existing planner gates. It is not evidence of what a dye mixture will do on real hair. Salon validation requires later controlled samples, documented starting conditions, measured application records, and observed outcomes under a defined protocol.
+This benchmark establishes mathematical self-consistency only within the current shade-card vectors, score function, search grid, and planner gates. It is not evidence of real-hair results or manufacturer approval. Salon validation requires separately controlled, documented sample testing.
