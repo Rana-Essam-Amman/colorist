@@ -121,7 +121,8 @@ describe("diagnosis mix planner shadow", () => {
     const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, target(), [...cards].reverse()));
     const forwardById = new Map(forward.map((item) => [item.zoneId, item]));
     const reverseById = new Map(reverse.map((item) => [item.zoneId, item]));
-    for (const id of ["roots", "ends"]) {
+    const zoneIds: readonly DiagnosisMixZoneInput["zoneId"][] = ["roots", "ends"];
+    for (const id of zoneIds) {
       expect(reverseById.get(id)?.candidates).toEqual(forwardById.get(id)?.candidates);
       expect(reverseById.get(id)?.status).toBe(forwardById.get(id)?.status);
     }
