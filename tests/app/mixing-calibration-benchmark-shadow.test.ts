@@ -145,8 +145,10 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     expect(intensityIncrease?.baselineReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.changedReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.baselineComponents).toEqual(intensityIncrease?.changedComponents);
-    expect(intensityIncrease?.baselineScore).not.toBeNull();
-    expect(intensityIncrease?.changedScore).not.toBeNull();
+    expect(intensityIncrease?.baselineScore).toBeCloseTo(0.612372, 6);
+    expect(intensityIncrease?.changedScore).toBeCloseTo(1.112372, 6);
+    expect(intensityIncrease?.baselineScoreMarginToSecond).not.toBeNull();
+    expect(intensityIncrease?.changedScoreMarginToSecond).not.toBeNull();
     expect(sensitivityResults.filter((item) => item.variable === "reflectionIntensity")
       .every((item) => item.baselineEncodedReflectionVector.ash === item.changedEncodedReflectionVector.ash &&
         item.baselineEncodedReflectionVector.beige === item.changedEncodedReflectionVector.beige)).toBe(true);
