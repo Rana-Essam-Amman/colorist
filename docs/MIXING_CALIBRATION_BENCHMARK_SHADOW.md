@@ -63,15 +63,15 @@ Each batch totals 20g; each component is a positive multiple of 0.5g.
 
 ### Measured results
 
-Measurements below were emitted by GitHub Actions CI run **#50810396728**, job `verify`, on code/test Head `ad6414a03ed51077255d732b212ef6f85c0d0eb7`. Percentiles use the benchmark's nearest-rank implementation.
+Measurements below were emitted by GitHub Actions CI run **#50812549473**, job `verify`, on code/test Head `2664659e448e9ca20bffca3020e5d63af79bed8f`. Percentiles use the benchmark's nearest-rank implementation.
 
 | Category | Count | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
 |---|---:|---:|---:|---:|---:|
-| Single component | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 384.770928 / 502.338359 / 502.338359 / 502.338359 | 0 |
-| Same level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 335.296841 / 356.224026 / 356.224026 / 356.224026 | 0 |
-| Cross-level 1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 233.794124 / 247.415983 / 247.415983 / 247.415983 | 0 |
-| Cross-level 2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 264.971139 / 341.172425 / 341.172425 / 341.172425 | 0 |
-| **All layer 1** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **290.297185 / 450.586088 / 502.338359 / 502.338359** | **0** |
+| Single component | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 417.919849 / 497.513717 / 497.513717 / 497.513717 | 0 |
+| Same level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 366.951352 / 433.998866 / 433.998866 / 433.998866 | 0 |
+| Cross-level 1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 179.923605 / 342.467061 / 342.467061 / 342.467061 | 0 |
+| Cross-level 2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 252.582847 / 387.423501 / 387.423501 / 387.423501 | 0 |
+| **All layer 1** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **334.133614 / 451.480440 / 497.513717 / 497.513717** | **0** |
 
 Reverse success was **18/18 (100%)**. Fifteen truth mixtures ranked first; three ranked second. No selected candidate scored worse than its feasible truth mixture. The maximum observed L1 of .000001 is six-decimal card-vector normalization rounding and is below the .05 acceptance threshold.
 
@@ -81,10 +81,10 @@ All 13 explicitly enumerated diagnosis scenarios are retained. This is intention
 
 | Status group | Count | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p90 / p95 / max (ms) | Constraint violations |
 |---|---:|---:|---:|---:|---:|
-| ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 333.313982 / 403.21673 / 403.21673 / 403.21673 | 0 |
-| assessment | 4 | N/A (no candidate) | N/A (no candidate) | .041282 / .121687 / .121687 / .121687 | 0 |
+| ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 318.993223 / 478.678439 / 478.678439 / 478.678439 | 0 |
+| assessment | 4 | N/A (no candidate) | N/A (no candidate) | .045210 / .130184 / .130184 / .130184 | 0 |
 | blocked | 0 | N/A | N/A | N/A | 0 |
-| **All layer 2** | **13** | **0 / .025 / .025** (9 measured) | **.35 / 1 / 1** (9 measured) | **308.151366 / 385.482965 / 403.21673 / 403.21673** | **0** |
+| **All layer 2** | **13** | **0 / .025 / .025** (9 measured) | **.35 / 1 / 1** (9 measured) | **286.914851 / 401.818011 / 478.678439 / 478.678439** | **0** |
 
 The four assessment scenarios returned no candidate. No blocked status occurred in this 13-case set. Ready-shadow reflection error is reported as measured, not judged against an invented salon threshold.
 
@@ -108,12 +108,12 @@ For all six pairs, intended target level is 6 before and after; intended vector 
 
 | Pair / changed input | Intended vector before → after | Encoded vector before → after | Representation gap level / L1 before → after | Status / reason before → after | Movement / liftDelta before → after | First candidate before → after | Gram L1 | Level error vs encoded (also intended) before → after | Reflection L1 vs encoded (also intended) before → after | Runtime ms |
 |---|---|---|---|---|---|---|---:|---|---|---:|
-| Current level −1: `6/00` level 6 → `5/00` level 5 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 788.887295 |
-| Current level +1: `6/00` level 6 → `7/00` level 7 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 675.962710 |
-| Grey −10 points: 30% → 20% | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 715.241354 |
-| Grey +20 points: 30% → 50%, crosses natural-share threshold | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0 → 0 | 1 → 1 | 624.315222 |
-| Reflection intensity −0.5: 1.5 → 1.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0 → 0 | 1 → 1 | 701.535465 |
-| Reflection intensity +0.5: 1.5 → 2.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 788.153922 |
+| Current level −1: `6/00` level 6 → `5/00` level 5 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 853.016556 |
+| Current level +1: `6/00` level 6 → `7/00` level 7 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 813.589954 |
+| Grey −10 points: 30% → 20% | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 699.992916 |
+| Grey +20 points: 30% → 50%, crosses natural-share threshold | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0 → 0 | 1 → 1 | 651.048807 |
+| Reflection intensity −0.5: 1.5 → 1.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0 → 0 | 1 → 1 | 853.016556 |
+| Reflection intensity +0.5: 1.5 → 2.0 | ash .5, beige .5 → same | ash .5, beige .5 → same | 0/0 → 0/0 | ready-shadow/— → ready-shadow/— | same-level/0 → same-level/0 | 6/00 5g + 6/11 15g → same | 0 | 0 → 0 | 1 → 1 | 680.487350 |
 
 Interpretation of unchanged results:
 
@@ -123,7 +123,7 @@ Interpretation of unchanged results:
 - **Reflection intensity 1.5→1.0:** the intended and encoded reflection vectors do not change because intensity is a separate scalar, not a vector encoding. The score's intensity term changes the selected card codes; vector error remains 1.0. This is existing solver scoring behavior, not a hidden vector gap.
 - **Reflection intensity 1.5→2.0:** the scalar input changes, but the first candidate remains the same. The measured candidate and vector errors are unchanged; this is a genuine observed non-effect on the selected result for this perturbation, not a zeroed metric.
 
-The six-pair aggregate representation level gap and reflection gap are each median/p90/max **0 / 0 / 0**. The aggregate sensitivity pair runtime was median **708.388410ms**, p90/p95/max **788.887295ms**.
+The six-pair aggregate representation level gap and reflection gap are each median/p90/max **0 / 0 / 0**. The aggregate sensitivity pair runtime was median **708.388410ms**, p90/p95/max **853.016556ms**.
 
 ## Worst 10 measured deviations
 
@@ -173,7 +173,7 @@ All three truth mixtures and selected first candidates had exact level error 0, 
 |---|---:|---:|---:|---:|
 | Layer 1 — 18 direct solver calls | 290.297185ms | 450.586088ms | 502.338359ms | 502.338359ms |
 | Layer 2 — 13 diagnosis planner calls | 308.151366ms | 385.482965ms | 403.216730ms | 403.216730ms |
-| Layer 3 — 6 baseline+variant pairs | 708.388410ms | 788.887295ms | 788.887295ms | 788.887295ms |
+| Layer 3 — 6 baseline+variant pairs | 708.388410ms | 853.016556ms | 853.016556ms | 853.016556ms |
 
 No extended per-test timeout was added. Tests execute individual scenarios and the measured maximum pair time was under 0.8 seconds.
 
@@ -193,7 +193,7 @@ No extended per-test timeout was added. Tests execute individual scenarios and t
 
 ## CI and changed-file scope
 
-- Measurement CI: [Run #50810396728](https://github.com/Rana-Essam-Amman/colorist/actions/runs/50810396728), completed/success on source/test Head `ad6414a03ed51077255d732b212ef6f85c0d0eb7`.
+- Measurement CI: [Run #50812549473](https://github.com/Rana-Essam-Amman/colorist/actions/runs/50812549473), completed/success on source/test Head `2664659e448e9ca20bffca3020e5d63af79bed8f`.
 - This PR is shadow-only and is not a production formula approval.
 - Changed files are limited to:
   - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
