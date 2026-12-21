@@ -72,6 +72,19 @@ describe("diagnosis mix planner shadow", () => {
       candidate.components.some((component) =>
         (cards.find((card) => card.code === component.shadeCode)?.reflection?.natural ?? 0) > 0))).toBe(true);
   });
+  it("enforces the existing 50 percent natural share for reflective full coverage at 60 percent grey", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }),
+      target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1 }),
+    );
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.solverConstraints.naturalComponentMinimumShare).toBe(0.5);
+    expect(plan.candidates[0]?.components).toEqual([
+      { shadeCode: "6", grams: 15 },
+      { shadeCode: "6/1", grams: 15 },
+    ]);
+    expect(plan.candidates[0]?.score).toBe(0.707107);
+  });
   it("assesses grey when no explicit coverage strategy is selected", () => {
     const plan = planDiagnosisMixShadow(zone({ greyPercentage: 60 }), target());
     expect(plan.status).toBe("assessment");
