@@ -475,10 +475,19 @@ export function solveNumericMix(
           const firstGrams = firstUnits / 2;
           const secondGrams = secondUnits / 2;
           const thirdGrams = thirdUnits / 2;
+          const parts = [
+            { card: first, grams: firstGrams },
+            { card: second, grams: secondGrams },
+            { card: third, grams: thirdGrams },
+          ];
+          const naturalPart = parts.find((part) => isDedicatedNatural(part.card));
+          if (naturalPart === undefined) continue;
+          const otherParts = parts
+            .filter((part) => part !== naturalPart)
+            .sort((left, right) => compareShadeCards(left.card, right.card));
           const components = [
-            { shadeCode: first.code, grams: firstGrams },
-            { shadeCode: second.code, grams: secondGrams },
-            { shadeCode: third.code, grams: thirdGrams },
+            { shadeCode: naturalPart.card.code, grams: naturalPart.grams },
+            ...otherParts.map((part) => ({ shadeCode: part.card.code, grams: part.grams })),
           ];
           if (!meetsNaturalShare(components)) continue;
           const candidate = makeCandidate(components, byCode, target);
