@@ -455,7 +455,7 @@ export function solveNumericMix(
       for (let axisIndex = 0; axisIndex < REFLECTION_AXES.length; axisIndex += 1) {
         const leftValue = left[axisIndex] ?? 0;
         const delta = (right[axisIndex] ?? 0) - leftValue;
-        projectionNumerator += (reflectionTargets[axisIndex] ?? 0 - leftValue) * delta;
+        projectionNumerator += ((reflectionTargets[axisIndex] ?? 0) - leftValue) * delta;
         segmentLengthSquared += delta * delta;
       }
       const fraction = segmentLengthSquared === 0
