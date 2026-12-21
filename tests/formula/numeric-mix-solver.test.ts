@@ -50,7 +50,7 @@ describe("numeric shade card from the repository catalog", () => {
     const slash = sourceShades.filter((entry) => entry.code.includes("/"));
     const suffixLengths = new Map<number, number>();
     for (const entry of slash) {
-      const suffixLength = entry.code.split("/")[1].length;
+      const suffixLength = (entry.code.split("/")[1] ?? "").length;
       suffixLengths.set(suffixLength, (suffixLengths.get(suffixLength) ?? 0) + 1);
     }
     expect(plain).toHaveLength(11);
