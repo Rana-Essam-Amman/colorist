@@ -442,6 +442,79 @@ export function solveNumericMix(
     const stepUnits = Math.round(target.totalGrams * 2);
     const minimumNaturalUnits = Math.ceil((target.minNaturalComponentShare ?? 0) * stepUnits - 1e-12);
     const naturalFlags = eligible.map(isDedicatedNatural);
+    const reflectionTargets = REFLECTION_AXES.map((axis) => target.reflection[axis]);
+    const reflectionVectors = eligible.map((card) =>
+      REFLECTION_AXES.map((axis) => card.reflection?.[axis] ?? 0));
+    const intensityValues = eligible.map((card) => card.reflectionIntensity ?? 0);
+    const segmentDistanceSquared = (
+      left: readonly number[],
+      right: readonly number[],
+    ): number => {
+      let projectionNumerator = 0;
+      let segmentLengthSquared = 0;
+      for (let axisIndex = 0; axisIndex < REFLECTION_AXES.length; axisIndex += 1) {
+        const leftValue = left[axisIndex] ?? 0;
+        const delta = (right[axisIndex] ?? 0) - leftValue;
+        projectionNumerator += (reflectionTargets[axisIndex] ?? 0 - leftValue) * delta;
+        segmentLengthSquared += delta * delta;
+      }
+      const fraction = segmentLengthSquared === 0
+        ? 0
+        : Math.min(1, Math.max(0, projectionNumerator / segmentLengthSquared));
+      let distanceSquared = 0;
+      for (let axisIndex = 0; axisIndex < REFLECTION_AXES.length; axisIndex += 1) {
+        const projected = (left[axisIndex] ?? 0) +
+          ((right[axisIndex] ?? 0) - (left[axisIndex] ?? 0)) * fraction;
+        const delta = (reflectionTargets[axisIndex] ?? 0) - projected;
+        distanceSquared += delta * delta;
+      }
+      return distanceSquared;
+    };
+    const triangleDistanceSquared = (
+      firstVector: readonly number[],
+      secondVector: readonly number[],
+      thirdVector: readonly number[],
+    ): number => {
+      let uu = 0;
+      let uv = 0;
+      let vv = 0;
+      let du = 0;
+      let dv = 0;
+      for (let axisIndex = 0; axisIndex < REFLECTION_AXES.length; axisIndex += 1) {
+        const firstValue = firstVector[axisIndex] ?? 0;
+        const u = (secondVector[axisIndex] ?? 0) - firstValue;
+        const v = (thirdVector[axisIndex] ?? 0) - firstValue;
+        const d = (reflectionTargets[axisIndex] ?? 0) - firstValue;
+        uu += u * u;
+        uv += u * v;
+        vv += v * v;
+        du += d * u;
+        dv += d * v;
+      }
+      let minimum = Math.min(
+        segmentDistanceSquared(firstVector, secondVector),
+        segmentDistanceSquared(firstVector, thirdVector),
+        segmentDistanceSquared(secondVector, thirdVector),
+      );
+      const determinant = uu * vv - uv * uv;
+      if (determinant > 1e-15) {
+        const firstWeight = (du * vv - dv * uv) / determinant;
+        const secondWeight = (dv * uu - du * uv) / determinant;
+        if (firstWeight >= 0 && secondWeight >= 0 && firstWeight + secondWeight <= 1) {
+          let planeDistanceSquared = 0;
+          for (let axisIndex = 0; axisIndex < REFLECTION_AXES.length; axisIndex += 1) {
+            const firstValue = firstVector[axisIndex] ?? 0;
+            const u = (secondVector[axisIndex] ?? 0) - firstValue;
+            const v = (thirdVector[axisIndex] ?? 0) - firstValue;
+            const d = (reflectionTargets[axisIndex] ?? 0) - firstValue;
+            const residual = d - firstWeight * u - secondWeight * v;
+            planeDistanceSquared += residual * residual;
+          }
+          minimum = Math.min(minimum, planeDistanceSquared);
+        }
+      }
+      return minimum;
+    };
     let bestTriple: NumericMixCandidate | undefined;
     let secondTriple: NumericMixCandidate | undefined;
 
@@ -462,6 +535,36 @@ export function solveNumericMix(
           const secondNatural = naturalFlags[secondIndex] === true;
           const thirdNatural = naturalFlags[thirdIndex] === true;
           if (minimumNaturalUnits > 0 && !firstNatural && !secondNatural && !thirdNatural) continue;
+
+          const firstVector = reflectionVectors[firstIndex] ?? [];
+          const secondVector = reflectionVectors[secondIndex] ?? [];
+          const thirdVector = reflectionVectors[thirdIndex] ?? [];
+          const vectorLowerBound = Math.max(
+            0,
+            Math.sqrt(triangleDistanceSquared(firstVector, secondVector, thirdVector)) -
+              Math.sqrt(REFLECTION_AXES.length) * 0.0000005,
+          );
+          const minimumIntensity = Math.min(
+            intensityValues[firstIndex] ?? 0,
+            intensityValues[secondIndex] ?? 0,
+            intensityValues[thirdIndex] ?? 0,
+          );
+          const maximumIntensity = Math.max(
+            intensityValues[firstIndex] ?? 0,
+            intensityValues[secondIndex] ?? 0,
+            intensityValues[thirdIndex] ?? 0,
+          );
+          const intensityLowerBound = Math.max(0,
+            target.reflectionIntensity < minimumIntensity
+              ? minimumIntensity - target.reflectionIntensity - 0.0000005
+              : target.reflectionIntensity > maximumIntensity
+                ? target.reflectionIntensity - maximumIntensity - 0.0000005
+                : 0,
+          );
+          const reflectionLowerBound = Math.max(0,
+            vectorLowerBound + intensityLowerBound - 0.000002);
+          if (secondPlaceScore !== undefined &&
+              reflectionLowerBound > secondPlaceScore + 0.000000001) continue;
 
           for (let firstUnits = 1; firstUnits < stepUnits - 1; firstUnits += 1) {
             for (let secondUnits = 1; secondUnits < stepUnits - firstUnits; secondUnits += 1) {
@@ -487,7 +590,7 @@ export function solveNumericMix(
                       ? thirdLevel * (thirdUnits / 2) + firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2)
                       : firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2) + thirdLevel * (thirdUnits / 2);
                 const lowerBound = rounded(Math.abs(rounded(weightedLevelSum / target.totalGrams) - target.targetLevel));
-                if (lowerBound >= secondPlaceScore - 0.000000001) continue;
+                if (lowerBound + reflectionLowerBound > secondPlaceScore + 0.000000001) continue;
               }
 
               const firstGrams = firstUnits / 2;
