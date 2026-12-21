@@ -213,7 +213,9 @@ describe("numeric shade card from the repository catalog", () => {
     const forbidden = solveNumericMix(cards, target({
       targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
     })).candidates[0];
-    expect(forbidden?.components.some((item) => item.shadeCode === "6")).toBe(false);
+    expect(forbidden?.components).toEqual([
+      { shadeCode: "5", grams: 10 }, { shadeCode: "7", grams: 10 },
+    ]);
     expect(forbidden?.score).toBe(0);
 
     expect(validateNumericMixTarget(target({ totalGrams: 30.25 })))
