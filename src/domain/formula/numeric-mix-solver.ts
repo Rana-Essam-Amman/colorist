@@ -475,10 +475,17 @@ export function solveNumericMix(
               }
 
               if (secondPlaceScore !== undefined) {
-                const weightedLevel =
-                  ((first.level ?? target.targetLevel) * firstUnits + (second.level ?? target.targetLevel) * secondUnits + (third.level ?? target.targetLevel) * thirdUnits) /
-                  stepUnits;
-                const lowerBound = rounded(Math.abs(rounded(weightedLevel) - target.targetLevel));
+                const firstLevel = first.level ?? target.targetLevel;
+                const secondLevel = second.level ?? target.targetLevel;
+                const thirdLevel = third.level ?? target.targetLevel;
+                const weightedLevelSum = firstNatural
+                  ? firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2) + thirdLevel * (thirdUnits / 2)
+                  : secondNatural
+                    ? secondLevel * (secondUnits / 2) + firstLevel * (firstUnits / 2) + thirdLevel * (thirdUnits / 2)
+                    : thirdNatural
+                      ? thirdLevel * (thirdUnits / 2) + firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2)
+                      : firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2) + thirdLevel * (thirdUnits / 2);
+                const lowerBound = rounded(Math.abs(rounded(weightedLevelSum / target.totalGrams) - target.targetLevel));
                 if (lowerBound >= secondPlaceScore - 0.000000001) continue;
               }
 
