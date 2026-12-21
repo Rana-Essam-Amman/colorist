@@ -6,11 +6,29 @@ import {
   solveNumericMix,
   type NumericMixTarget,
   type NumericShadeCard,
+  type NumericMixTarget,
   type ReflectionVector,
 } from "../../src/domain/formula/numeric-mix-solver.js";
 import { runMixDeviationRootCauseShadow } from "../../src/app/mix-deviation-root-cause-shadow.js";
+import { planDiagnosisMixShadow, type DiagnosisMixZoneInput } from "../../src/app/diagnosis-mix-planner-shadow.js";
 
 const cards = buildNumericShadeCards();
+const rootZone: DiagnosisMixZoneInput = {
+  zoneId: "roots", currentShadeCode: "6/00", hairHistory: "NATURAL",
+  greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE",
+  porosity: "NORMAL", hairCondition: "HEALTHY",
+};
+const rootTarget: NumericMixTarget = {
+  targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 },
+  reflectionIntensity: 1.5, totalGrams: 20,
+};
+function makeReport() {
+  const plan = planDiagnosisMixShadow(rootZone, rootTarget, cards);
+  const report = runMixDeviationRootCauseShadow(
+    plan.solverConstraints.naturalComponentMinimumShare, cards,
+  );
+  return { plan, report };
+}
 
 function dedicatedNaturalShare(
   components: readonly { shadeCode: string; grams: number }[],
@@ -150,9 +168,9 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
 
 describe("mix deviation root cause — shadow only", () => {
   it("reproduces the complete Ash/Beige solver search and confirms no better Beige candidate exists under current constraints", () => {
-    const report = runMixDeviationRootCauseShadow(cards);
+    const { plan, report } = makeReport();
     expect(report.approvedForFormulaExecution).toBe(false);
-    expect(report.plannerStatus).toBe("ready-shadow");
+    expect(plan.status).toBe("ready-shadow");
     expect(report.scenario).toMatchObject({
       currentShadeCode: "6/00",
       currentLevel: 6,
@@ -192,7 +210,7 @@ describe("mix deviation root cause — shadow only", () => {
   });
 
   it("reports only actual Beige and Ash catalog cards and their model vectors", () => {
-    const report = runMixDeviationRootCauseShadow(cards);
+    const report = makeReport().report;
     expect(report.beigeCards.map((card) => card.code)).toEqual(["5/82", "7/82", "8/27"]);
     expect(report.beigeCards.every((card) => card.knowledge === "known")).toBe(true);
     expect(report.ashCardsAtSix.map((card) => card.code)).toEqual(["6/1", "6/11", "6/41", "6/81"]);
