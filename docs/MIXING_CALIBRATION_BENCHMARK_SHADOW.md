@@ -59,20 +59,20 @@ All totals are 20g. The truth candidate was feasible in all 18 fixtures. The fir
 
 ### Measured layer and category metrics
 
-Source: benchmark JSON emitted by CI Run **#50813700211** (run number 1991), job `verify`, on final Head `7da12e7a9a193370c1cff91aab648c0a5f5a4442`. Percentiles use the benchmark's nearest-rank implementation. Runtime fields are milliseconds.
+Source: benchmark JSON emitted by CI Run **#50816696480** (run number 1992), job `verify`, on final Head `a4f697e3996921027d5adefe6979db583f4607bf`. Percentiles use the benchmark's nearest-rank implementation. Runtime fields are milliseconds.
 
 | Layer / category | n | Level error median / p90 / max | Reflection L1 median / p90 / max | Runtime median / p95 / max | Constraint violations |
 |---|---:|---:|---:|---:|---:|
-| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 299.367663 / 387.766600 / 387.766600 | 0 |
-| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 243.607179 / 311.594690 / 311.594690 | 0 |
-| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 232.410155 / 271.650369 / 271.650369 | 0 |
-| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 261.873478 / 361.556445 / 361.556445 | 0 |
-| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **254.388683 / 387.766600 / 387.766600** | **0** |
-| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 295.907671 / 357.172556 / 357.172556 | 0 |
-| Diagnosis — assessment | 4 | N/A / N/A / N/A (no candidate) | N/A / N/A / N/A |  .034672 / .148991 / .148991 | 0 |
+| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 292.295022 / 326.795693 / 326.795693 | 0 |
+| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 223.243525 / 290.606562 / 290.606562 | 0 |
+| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 154.877445 / 215.787442 / 215.787442 | 0 |
+| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 206.005213 / 302.339198 / 302.339198 | 0 |
+| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **228.889946 / 326.795693 / 326.795693** | **0** |
+| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 228.789330 / 326.351223 / 326.351223 | 0 |
+| Diagnosis — assessment | 4 | N/A / N/A / N/A (no candidate) | N/A / N/A / N/A |  .039096 / .176041 / .176041 | 0 |
 | Diagnosis — blocked | 0 | N/A | N/A | N/A | 0 |
 | **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **286.914851 / 478.678439 / 478.678439** | **0** |
-| Sensitivity — paired runs | 6 pairs | **0 / 0 / 0** vs intended (12 observations) | **1 / 1 / 1** vs intended (12 observations) | **584.986140 / 682.520208 / 682.520208** | **0** |
+| Sensitivity — paired runs | 6 pairs | **0 / 0 / 0** vs intended (12 observations) | **1 / 1 / 1** vs intended (12 observations) | **464.117979 / 494.387451 / 494.387451** | **0** |
 
 Sensitivity representation gaps were separately measured: level gap median/p90/max **0/0/0**; reflection gap median/p90/max **0/0/0**. Sensitivity level error vs intended was **0/0/0**; reflection L1 vs intended was **1/1/1**.
 
@@ -99,12 +99,12 @@ Vector shorthand below is `N/Ash/Beige/Gold/Copper/Red/Mahogany/Violet/Brown/Oli
 
 | Pair: actual input before → after | Intended vector before → after | Encoded vector before → after | Representation level / reflection gap before → after | Status / reason before → after | Movement / liftDelta before → after | First candidate before → after | Gram L1 by code | Level error encoded / intended before → after | Reflection L1 encoded / intended before → after | Runtime ms |
 |---|---|---|---|---|---|---|---:|---|---|---:|
-| Current level 6 → 5 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 682.520208 |
-| Current level 6 → 7 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 532.301714 |
-| Grey 30% → 20% | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 571.530006 |
-| Grey 30% → 50% (crosses 40% threshold) | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0/0 → 0/0 | 1/1 → 1/1 | 519.218980 |
-| Reflection intensity 1.5 → 1.0 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0/0 → 0/0 | 1/1 → 1/1 | 626.118566 |
-| Reflection intensity 1.5 → 2.0 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 598.442273 |
+| Current level 6 → 5 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 494.387451 |
+| Current level 6 → 7 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 444.767471 |
+| Grey 30% → 20% | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 490.664038 |
+| Grey 30% → 50% (crosses 40% threshold) | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0/0 → 0/0 | 1/1 → 1/1 | 431.363840 |
+| Reflection intensity 1.5 → 1.0 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0/0 → 0/0 | 1/1 → 1/1 | 479.981124 |
+| Reflection intensity 1.5 → 2.0 | 0/.5/.5 → same | 0/.5/.5 → same | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | 448.254833 |
 
 Interpretation:
 
@@ -160,9 +160,9 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 
 | Layer | Runtime median | p95 | Maximum |
 |---|---:|---:|---:|
-| Layer 1 — 18 solver reversals | 334.133614ms | 497.513717ms | 497.513717ms |
-| Layer 2 — 13 diagnosis plans | 286.914851ms | 478.678439ms | 478.678439ms |
-| Layer 3 — 6 baseline/variant pairs | 696.697042ms | 626.118566ms | 626.118566ms |
+| Layer 1 — 18 solver reversals | 228.889946ms | 326.795693ms | 326.795693ms |
+| Layer 2 — 13 diagnosis plans | 196.314230ms | 326.351223ms | 326.351223ms |
+| Layer 3 — 6 baseline/variant pairs | 464.117979ms | 494.387451ms | 494.387451ms |
 
 No extended test timeout was added. The CI test completed successfully using the existing timeout configuration; the maximum measured pair runtime was 626.118566ms.
 
@@ -177,7 +177,7 @@ No extended test timeout was added. The CI test completed successfully using the
 
 ## CI and changed-file scope
 
-The final measured benchmark and acceptance CI is **#50813700211** (run number 1991), `completed/success`, on the exact final Head `7da12e7a9a193370c1cff91aab648c0a5f5a4442`. The job `verify` emitted the benchmark JSON from this same Head.
+The final measured benchmark and acceptance CI is **#50816696480** (run number 1992), `completed/success`, on the exact final Head `a4f697e3996921027d5adefe6979db583f4607bf`. The `verify` job emitted the benchmark JSON from this same Head.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
