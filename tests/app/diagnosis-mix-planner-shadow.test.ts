@@ -221,6 +221,17 @@ describe("diagnosis mix planner shadow", () => {
     expect(compared.differences.differingShadeCodes).toEqual([]);
     expect(compared.differences.totalGramDifference).toBe(0);
   });
+  it("explains why a legacy result is not numerically comparable when the planner has no candidate", () => {
+    const compared = compareDiagnosisMixWithCurrentPath(
+      zone({ hairHistory: "PREVIOUSLY_COLORED" }),
+      target({ legacyTargetReflection: "/1" }),
+      cards,
+    );
+    expect(compared.planner.candidates).toHaveLength(0);
+    expect(compared.currentFormulaPath.status).toBe("COMPARED");
+    expect(compared.currentFormulaPath.reason).toBe("PLANNER_HAS_NO_CANDIDATE");
+    expect(compared.differences.totalGramDifference).toBeNull();
+  });
   it("compares against the current formula path only when its legacy reflection selector is explicit", () => {
     const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
     expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
