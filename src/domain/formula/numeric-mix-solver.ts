@@ -156,6 +156,7 @@ export interface NumericMixTarget {
   allowedShadeCodes?: readonly string[];
   forbiddenShadeCodes?: readonly string[];
   maxComponents?: number;
+  maxComponentLevelDistance?: number;
 }
 
 export interface ValidatedNumericMixTarget {
@@ -166,11 +167,12 @@ export interface ValidatedNumericMixTarget {
   allowedShadeCodes?: readonly string[];
   forbiddenShadeCodes?: readonly string[];
   maxComponents: 1 | 2;
+  maxComponentLevelDistance: number;
 }
 
 export type NumericTargetValidation =
   | { valid: true; target: ValidatedNumericMixTarget }
-  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "UNSUPPORTED_TARGET_LEVEL" | "INVALID_TOTAL_GRAMS" | "INVALID_MAX_COMPONENTS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" };
+  | { valid: false; reason: "LEVEL_OUT_OF_RANGE" | "UNSUPPORTED_TARGET_LEVEL" | "INVALID_TOTAL_GRAMS" | "INVALID_MAX_COMPONENTS" | "EMPTY_REFLECTION_VECTOR" | "UNKNOWN_REFLECTION_AXIS" | "INVALID_REFLECTION_VALUE" | "INVALID_REFLECTION_INTENSITY" | "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" };
 
 export function normalizeReflectionVector(
   input: Partial<ReflectionVector>,
@@ -210,6 +212,10 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
   if (!Number.isFinite(input.reflectionIntensity) || input.reflectionIntensity < 0) {
     return { valid: false, reason: "INVALID_REFLECTION_INTENSITY" };
   }
+  if (input.maxComponentLevelDistance !== undefined &&
+      (!Number.isFinite(input.maxComponentLevelDistance) || input.maxComponentLevelDistance < 0)) {
+    return { valid: false, reason: "INVALID_MAX_COMPONENT_LEVEL_DISTANCE" };
+  }
   if (input.maxComponents !== undefined && input.maxComponents !== 1 && input.maxComponents !== 2) {
     return { valid: false, reason: "INVALID_MAX_COMPONENTS" };
   }
@@ -226,6 +232,8 @@ export function validateNumericMixTarget(input: NumericMixTarget): NumericTarget
       ...(input.allowedShadeCodes === undefined ? {} : { allowedShadeCodes: input.allowedShadeCodes }),
       ...(input.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: input.forbiddenShadeCodes }),
       maxComponents: input.maxComponents ?? 2,
+      // Internal planning constraint only; not an Elgon manufacturer instruction.
+      maxComponentLevelDistance: input.maxComponentLevelDistance ?? 2,
     },
   };
 }
@@ -243,6 +251,8 @@ export interface NumericMixCandidate {
   levelError: number;
   reflectionError: number;
   score: number;
+  maxComponentLevelDistance: number;
+  gramWeightedComponentLevelDistance: number;
   warnings: string[];
 }
 
@@ -250,14 +260,51 @@ function rounded(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function compareCandidates(left: NumericMixCandidate, right: NumericMixCandidate): number {
+function compareShadeCards(left: NumericShadeCard, right: NumericShadeCard): number {
+  const levelDelta = (left.level ?? Number.MAX_SAFE_INTEGER) - (right.level ?? Number.MAX_SAFE_INTEGER);
+  if (levelDelta !== 0) return levelDelta;
+  const axisIndex = (axis: ReflectionAxis | null): number =>
+    axis === null ? -1 : REFLECTION_AXES.indexOf(axis);
+  const primaryDelta = axisIndex(left.primaryReflection) - axisIndex(right.primaryReflection);
+  if (primaryDelta !== 0) return primaryDelta;
+  const secondaryDelta = axisIndex(left.secondaryReflection) - axisIndex(right.secondaryReflection);
+  if (secondaryDelta !== 0) return secondaryDelta;
+  const leftSuffix = Number(left.code.split("/")[1] ?? "0");
+  const rightSuffix = Number(right.code.split("/")[1] ?? "0");
+  if (leftSuffix !== rightSuffix) return leftSuffix - rightSuffix;
+  return left.code < right.code ? -1 : left.code > right.code ? 1 : 0;
+}
+
+function compareCandidates(
+  left: NumericMixCandidate,
+  right: NumericMixCandidate,
+  cards: ReadonlyMap<string, NumericShadeCard>,
+): number {
   if (left.score !== right.score) return left.score - right.score;
-  if (left.components.length !== right.components.length) {
-    return left.components.length - right.components.length;
+  if (left.components.length !== right.components.length) return left.components.length - right.components.length;
+  if (left.maxComponentLevelDistance !== right.maxComponentLevelDistance) {
+    return left.maxComponentLevelDistance - right.maxComponentLevelDistance;
   }
-  const leftCode = left.components.map((component) => component.shadeCode).join("|");
-  const rightCode = right.components.map((component) => component.shadeCode).join("|");
-  return leftCode < rightCode ? -1 : leftCode > rightCode ? 1 : 0;
+  if (left.gramWeightedComponentLevelDistance !== right.gramWeightedComponentLevelDistance) {
+    return left.gramWeightedComponentLevelDistance - right.gramWeightedComponentLevelDistance;
+  }
+  for (let index = 0; index < left.components.length; index += 1) {
+    const a = left.components[index];
+    const b = right.components[index];
+    if (a === undefined || b === undefined) continue;
+    const aCard = cards.get(a.shadeCode);
+    const bCard = cards.get(b.shadeCode);
+    if (aCard !== undefined && bCard !== undefined) {
+      const order = compareShadeCards(aCard, bCard);
+      if (order !== 0) return order;
+    }
+  }
+  // Final tie-break: gram amounts ascending in numeric shade order.
+  for (let index = 0; index < left.components.length; index += 1) {
+    const delta = (left.components[index]?.grams ?? 0) - (right.components[index]?.grams ?? 0);
+    if (delta !== 0) return delta;
+  }
+  return 0;
 }
 
 function makeCandidate(
@@ -283,6 +330,11 @@ function makeCandidate(
   }
 
   const levelError = rounded(Math.abs(predictedLevel - target.targetLevel));
+  const componentDistances = components.map((component) =>
+    Math.abs((cards.get(component.shadeCode)?.level ?? target.targetLevel) - target.targetLevel));
+  const maxComponentLevelDistance = rounded(Math.max(0, ...componentDistances));
+  const gramWeightedComponentLevelDistance = rounded(components.reduce((sum, component, index) =>
+    sum + (componentDistances[index] ?? 0) * component.grams, 0) / total);
   const vectorDistance = Math.sqrt(REFLECTION_AXES.reduce((sum, axis) => {
     const delta = predictedReflection[axis] - target.reflection[axis];
     return sum + delta * delta;
@@ -303,11 +355,13 @@ function makeCandidate(
     levelError,
     reflectionError,
     score: rounded(NUMERIC_MIX_SCORE_WEIGHTS.levelError * levelError + reflectionError + componentPenalty),
+    maxComponentLevelDistance,
+    gramWeightedComponentLevelDistance,
     warnings: [],
   };
 }
 
-/** Deterministic one- and two-shade exhaustive search; no oxidant or corrector logic. */
+/** Deterministic one/two-shade search. The ±2 default component-level window is an internal planning coefficient, not Elgon guidance; no oxidant/corrector logic. */
 export function solveNumericMix(
   cards: readonly NumericShadeCard[],
   input: NumericMixTarget,
@@ -320,10 +374,12 @@ export function solveNumericMix(
   const allowed = target.allowedShadeCodes === undefined ? null : new Set(target.allowedShadeCodes);
   const eligible = cards
     .filter((card) => card.knowledge === "known" && card.level !== null && card.reflection !== null &&
-      card.reflectionIntensity !== null && !forbidden.has(card.code) &&
+      card.reflectionIntensity !== null &&
+      Math.abs(card.level - target.targetLevel) <= target.maxComponentLevelDistance &&
+      !forbidden.has(card.code) &&
       (allowed === null || allowed.has(card.code)))
     .slice()
-    .sort((left, right) => left.code < right.code ? -1 : left.code > right.code ? 1 : 0);
+    .sort(compareShadeCards);
   const byCode = new Map(eligible.map((card) => [card.code, card]));
   const candidates: NumericMixCandidate[] = [];
 
@@ -356,6 +412,6 @@ export function solveNumericMix(
     }
   }
 
-  candidates.sort(compareCandidates);
+  candidates.sort((left, right) => compareCandidates(left, right, byCode));
   return { candidates };
 }
