@@ -36,6 +36,7 @@ export interface DiagnosisMixPlan {
     allowedShadeCodes: readonly string[] | null;
     forbiddenShadeCodes: readonly string[];
     naturalComponentRequired: boolean;
+    naturalComponentMinimumShare: number;
   };
   candidates: NumericMixCandidate[];
   approvedForFormulaExecution: false;
@@ -64,6 +65,15 @@ function underlyingPigment(observation: PigmentObservation | undefined): Diagnos
     : { status: "UNKNOWN", observation: null, note: "No supported zone-specific underlying-pigment estimate is available; no Elgon rule or invented prediction is applied." };
 }
 
+function naturalComponentMinimumShare(zone: DiagnosisMixZoneInput): number {
+  const grey = zone.greyPercentage ?? 0;
+  const strategy = zone.greyCoverageStrategy;
+  if (grey <= 0 || strategy === undefined) return 0;
+  if (grey <= 40) return strategy === "FULL_COVERAGE" || zone.stubbornGrey === true ? 0.25 : 0;
+  if (grey <= 70) return strategy === "FULL_COVERAGE" ? 0.5 : 0.25;
+  return 0.5;
+}
+
 function porositySignals(zone: DiagnosisMixZoneInput): string[] {
   const signals: string[] = [];
   if (zone.porosity === "HIGH") signals.push("HIGH_POROSITY_DIAGNOSED");
@@ -85,6 +95,7 @@ function emptyPlan(zone: DiagnosisMixZoneInput, currentLevel: number | null, mov
       allowedShadeCodes: target.allowedShadeCodes ?? null,
       forbiddenShadeCodes: target.forbiddenShadeCodes ?? [],
       naturalComponentRequired,
+      naturalComponentMinimumShare: minimumNaturalShare,
     },
     candidates: [], approvedForFormulaExecution: false,
   };
@@ -95,8 +106,8 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   const currentLevel = catalogShadeLevel(zone.currentShadeCode);
   const delta = currentLevel === null ? null : target.targetLevel - currentLevel;
   const movement = delta === null ? null : movementFor(delta);
-  const naturalComponentRequired = zone.greyPercentage !== null && zone.greyPercentage > 0 &&
-    zone.greyCoverageStrategy === "FULL_COVERAGE";
+  const minimumNaturalShare = naturalComponentMinimumShare(zone);
+  const naturalComponentRequired = minimumNaturalShare > 0;
   const assessment = (reason: DiagnosisMixReason): DiagnosisMixPlan =>
     emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, target);
 
@@ -135,8 +146,11 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   if (solved.invalidReason) return assessment("INVALID_NUMERIC_TARGET");
   const cardByCode = new Map(cards.map((card) => [card.code, card]));
   const candidates = naturalComponentRequired
-    ? solved.candidates.filter((candidate) => candidate.components.some((component) =>
-        (cardByCode.get(component.shadeCode)?.reflection?.natural ?? 0) > 0))
+    ? solved.candidates.filter((candidate) => {
+        const naturalGrams = candidate.components.reduce((sum, component) =>
+          sum + ((cardByCode.get(component.shadeCode)?.reflection?.natural ?? 0) > 0 ? component.grams : 0), 0);
+        return naturalGrams / target.totalGrams >= minimumNaturalShare;
+      })
     : solved.candidates;
   if (candidates.length === 0) return assessment("NO_NUMERIC_CANDIDATES");
 

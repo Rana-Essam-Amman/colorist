@@ -65,6 +65,7 @@ describe("diagnosis mix planner shadow", () => {
     );
     expect(plan.status).toBe("ready-shadow");
     expect(plan.solverConstraints.naturalComponentRequired).toBe(true);
+    expect(plan.solverConstraints.naturalComponentMinimumShare).toBe(0.5);
     expect(plan.candidates[0]?.components).toEqual([{ shadeCode: "6", grams: 30 }]);
     expect(plan.candidates[0]?.score).toBe(0);
     expect(plan.candidates.every((candidate) =>

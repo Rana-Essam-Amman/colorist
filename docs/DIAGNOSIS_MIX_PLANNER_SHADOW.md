@@ -28,7 +28,7 @@ The planner uses the existing `HairZone` identifier and derives numeric `current
 - Elastic/breaking hair and clearly damaged hair under lift require assessment, consistent with the existing employee-input condition gate.
 - Unknown porosity remains assessment-only, consistent with the existing chemical-brain porosity gate. Hair condition must be explicit; the planner does not inherit the employee-input path’s healthy fallback for a missing condition.
 - Solver component distance defaults to ±2, from `src/domain/formula/numeric-mix-solver.ts`; it is an internal planning constraint, not Elgon manufacturer guidance.
-- Full coverage with grey present requires at least one candidate component whose normalized reflection vector contains the `natural` axis. The current chemical-brain has an internal grey natural-share allocation function, but this planner does not invent or enforce a new percentage; the solver contract only supports shade-code constraints, not a manufacturer-validated minimum gram share.
+- Full coverage with grey present requires at least one candidate component whose normalized reflection vector contains the `natural` axis. The planner mirrors the existing internal `greyNaturalSharePercentage` allocation from `src/domain/formula/chemical-brain.ts` (25% or 50%, depending on grey band, strategy, and stubborn-grey flag) and filters candidates to meet that natural-axis gram share. This is an adopted internal rule, not an Elgon manufacturer specification. The planner does not create a new percentage.
 
 ## Underlying pigment and corrector signals
 
