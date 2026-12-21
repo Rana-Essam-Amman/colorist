@@ -28,17 +28,17 @@ The planner uses the existing `HairZone` identifier and derives numeric `current
 - Elastic/breaking hair and clearly damaged hair under lift require assessment, consistent with the existing employee-input condition gate.
 - Unknown porosity remains assessment-only, consistent with the existing chemical-brain porosity gate. Hair condition must be explicit; the planner does not inherit the employee-input path’s healthy fallback for a missing condition.
 - Solver component distance defaults to ±2, from `src/domain/formula/numeric-mix-solver.ts`; it is an internal planning constraint, not Elgon manufacturer guidance.
-- Full coverage with grey present requires at least one candidate component whose normalized reflection vector contains the `natural` axis. The planner mirrors the existing internal `greyNaturalSharePercentage` allocation from `src/domain/formula/chemical-brain.ts` (25% or 50%, depending on grey band, strategy, and stubborn-grey flag) and filters candidates to meet that natural-axis gram share. This is an adopted internal rule, not an Elgon manufacturer specification. The planner does not create a new percentage.
+- Grey allocation uses the existing internal `greyNaturalSharePercentage` bands from `src/domain/formula/chemical-brain.ts` (25% or 50%, depending on grey band, strategy, and stubborn-grey flag). The planner counts only dedicated natural shade components (natural-only normalized vector), not a reflective shade that merely contains a secondary natural axis. This is an adopted internal rule, not an Elgon manufacturer specification.
 
 ## Underlying pigment and corrector signals
 
 The repository skill `.agents/skills/underlying-pigment-mapping/SKILL.md` explicitly marks depths 1–10 UNKNOWN / BLOCKED until exact Elgon product/process evidence, independent scientific evidence, and controlled observations exist. It forbids populating a conventional universal level-to-undertone chart from memory. Therefore this planner does not add a generic level-to-pigment table and does not infer pigment from level.
 
-If a zone supplies the existing `PigmentObservation`, it is surfaced as an observation only. Otherwise the result remains UNKNOWN. The complementary-colour comparison is a signal only; it never emits a corrector code or dose and does not call or modify `corrector-policy.ts`.
+If a zone supplies the existing `PigmentObservation`, it is surfaced as an observation only. Otherwise the result remains UNKNOWN. Only the two explicitly modeled pairs (observed orange with an ash target; observed yellow with a violet target) can produce `POTENTIAL_CONFLICT`. Other observed-pigment / target pairs remain `UNKNOWN`, not `NONE`, because no complete supported mapping is available. The signal never emits a corrector code or dose and does not call or modify `corrector-policy.ts`.
 
 ## Porosity / grey interaction
 
-The planner mirrors the existing `isPorositySensitiveReflection` / `POROSITY_GREY_INTERACTION` guard conservatively: if grey is present, porosity is not NORMAL, and the numeric target includes a red or copper axis (the current formula path treats `/55`, `/555`, and `/44` as porosity-sensitive; the catalog has no normalized reflection vectors for those codes), the plan returns assessment rather than stacking the two adjustments. The corresponding internal source is `src/domain/formula/chemical-brain.ts`.
+The planner applies a conservative internal assessment gate when grey is present, porosity is not NORMAL, and the numeric target includes a red or copper axis. This is a broader numeric-axis approximation of the existing grey / porosity stacking concern in `src/domain/formula/chemical-brain.ts`, not an exact reproduction of its shade-code predicate and not an Elgon rule. The planner does not modify reflection intensity for porosity.
 
 ## Comparison semantics
 
@@ -47,7 +47,7 @@ The planner mirrors the existing `isPorositySensitiveReflection` / `POROSITY_GRE
 ## Known evidence gaps
 
 - No supported universal or Elgon-specific underlying-pigment-by-level table is available; absent a measured zone observation, underlying pigment stays UNKNOWN.
-- The grey natural-share allocation in the existing chemical-brain is an adopted internal rule. The shadow planner enforces presence of a natural-axis component only and does not apply a new gram percentage.
+- The grey natural-share allocation in the existing chemical-brain is an adopted internal rule. The planner applies its existing 25% / 50% share as a filter over dedicated natural-only components; this is not an Elgon manufacturer specification.
 - Numeric target vectors are model inputs. A mapping from a salon's target words to a numeric reflection vector must be supplied by a caller; this module does not invent the mapping.
 - Legacy comparison requires an explicit `legacyTargetReflection` because the current formula path uses its own shade-code selector, not the numeric vector.
 
