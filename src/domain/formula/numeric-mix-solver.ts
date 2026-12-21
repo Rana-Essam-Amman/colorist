@@ -155,7 +155,7 @@ export interface NumericMixTarget {
   totalGrams: number;
   allowedShadeCodes?: readonly string[];
   forbiddenShadeCodes?: readonly string[];
-  maxComponents?: 1 | 2;
+  maxComponents?: number;
 }
 
 export interface ValidatedNumericMixTarget {
@@ -199,6 +199,9 @@ export function normalizeReflectionVector(
 export function validateNumericMixTarget(input: NumericMixTarget): NumericTargetValidation {
   if (!Number.isFinite(input.targetLevel) || input.targetLevel < 1 || input.targetLevel > 10) {
     return { valid: false, reason: "LEVEL_OUT_OF_RANGE" };
+  }
+  if (input.targetLevel === 2) {
+    return { valid: false, reason: "UNSUPPORTED_TARGET_LEVEL" };
   }
   if (!Number.isFinite(input.totalGrams) || input.totalGrams <= 0 ||
       !Number.isInteger(input.totalGrams * 2)) {
