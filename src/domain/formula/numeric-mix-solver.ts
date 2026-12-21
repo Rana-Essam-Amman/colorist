@@ -101,20 +101,22 @@ export function buildNumericShadeCards(): NumericShadeCard[] {
         return makeUnknown(code, "AMBIGUOUS_REFLECTION_CODE", level);
       }
 
-      const primaryDigit = digits.length > 0 ? digits[0] : "0";
-      const secondaryDigit = digits.length > 1 ? digits[1] : undefined;
+      const primaryDigit = digits.length > 0 ? digits.charAt(0) : "0";
+      const secondaryDigit = digits.length > 1 ? digits.charAt(1) : undefined;
       const primaryReflection = reflectionDigitToAxis.get(primaryDigit);
       const secondaryReflection = secondaryDigit === undefined
         ? null
         : reflectionDigitToAxis.get(secondaryDigit);
 
-      if (primaryReflection === undefined ||
-          (secondaryDigit !== undefined && secondaryReflection === undefined)) {
+      if (primaryReflection === undefined) {
+        return makeUnknown(code, "UNSUPPORTED_REFLECTION", level);
+      }
+      if (secondaryDigit !== undefined && secondaryReflection === undefined) {
         return makeUnknown(code, "UNSUPPORTED_REFLECTION", level);
       }
 
       const reflection = emptyVector();
-      if (secondaryReflection === null) {
+      if (secondaryReflection === null || secondaryReflection === undefined) {
         reflection[primaryReflection] = 1;
       } else {
         // Primary and secondary are model weights 2:1, normalized to unit sum.
@@ -129,7 +131,7 @@ export function buildNumericShadeCards(): NumericShadeCard[] {
         code,
         level,
         primaryReflection,
-        secondaryReflection,
+        secondaryReflection: secondaryReflection ?? null,
         reflection,
         reflectionIntensity,
         knowledge: "known",
