@@ -57,20 +57,20 @@ All totals are 20g. The truth candidate was feasible in all 18 fixtures. The fir
 
 ### Measured layer and category metrics
 
-Source: benchmark JSON emitted by final-code CI Run **#50822173639** (run number 1999), job `verify`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Percentiles use nearest-rank. Runtime fields are milliseconds. Each row shows level-error median / p90 / max; Reflection L1 median / p90 / max; runtime median / p95 / max.
+Source: benchmark JSON emitted by CI Run **#50825026457** (run number 2002), job `verify`, on exact code-and-documentation Head `b3002288ca8caebb0b3caed8d510aaec7bdbc38b`. Percentiles use nearest-rank. Runtime fields are milliseconds.
 
-| Layer / category | n | Level error med / p90 / max | Reflection L1 med / p90 / max | Constraint violations | Runtime med / p95 / max (ms) |
+| Layer / category | n | Level error median / p90 / max | Reflection L1 median / p90 / max | Constraint violations | Runtime median / p95 / max (ms) |
 |---|---:|---:|---:|---:|---:|
-| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 315.849209 / 368.492258 / 368.492258 |
-| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 238.944610 / 247.045846 / 247.045846 |
-| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 167.048075 / 209.685512 / 209.685512 |
-| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 0 | 161.271228 / 261.248399 / 261.248399 |
-| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **0** | **224.072908 / 368.492258 / 368.492258** |
-| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 0 | 236.149777 / 291.796837 / 291.796837 |
-| Diagnosis — assessment | 4 | N/A (no candidate) | N/A (no candidate) | 0 | .034006 / .181575 / .181575 |
+| Reverse — single | 6 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 274.615495 / 330.512794 / 330.512794 |
+| Reverse — same-level | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 235.898950 / 294.623814 / 294.623814 |
+| Reverse — cross-level-1 | 4 | 0 / 0 / 0 | 0 / .000001 / .000001 | 0 | 213.485973 / 237.424661 / 237.424661 |
+| Reverse — cross-level-2 | 4 | 0 / 0 / 0 | .000001 / .000001 / .000001 | 0 | 217.791990 / 306.632103 / 306.632103 |
+| **Reverse total** | **18** | **0 / 0 / 0** | **0 / .000001 / .000001** | **0** | **226.631949 / 330.512794 / 330.512794** |
+| Diagnosis — ready-shadow | 9 | 0 / .025 / .025 | .35 / 1 / 1 | 0 | 257.894742 / 358.074760 / 358.074760 |
+| Diagnosis — assessment | 4 | N/A (no candidate) | N/A (no candidate) | 0 | .036710 / .169567 / .169567 |
 | Diagnosis — blocked | 0 | N/A | N/A | 0 | N/A |
-| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **0** | **209.987614 / 291.796837 / 291.796837** |
-| **Sensitivity — paired runs** | **6 pairs / 12 observations** | **0 / 0 / 0 vs intended** | **1 / 1 / 1 vs intended** | **0** | **519.380675 / 613.696756 / 613.696756** |
+| **Diagnosis total** | **13** | **0 / .025 / .025 (9 candidates)** | **.35 / 1 / 1 (9 candidates)** | **0** | **232.421167 / 358.074760 / 358.074760** |
+| **Sensitivity — paired runs** | **6 pairs / 12 observations** | **0 / 0 / 0 vs intended** | **1 / 1 / 1 vs intended** | **0** | **494.723949 / 552.810791 / 552.810791** |
 
 Sensitivity representation gaps are separately measured: level gap median/p90/max **0/0/0**; reflection-vector gap median/p90/max **0/0/0**. Scalar intensity gaps are **0** for all six before/after observations. The 12 sensitivity candidates have level error vs intended **0/0/0** and Reflection L1 vs intended **1/1/1**.
 
@@ -91,29 +91,26 @@ Only the independent natural shade code `6` counts as natural-only grams; the re
 | 60% | .50 | 10g / 20g = .50 | 6 × 10g + 6/1 × 10g | .50 / .50 | ash 1.0 | 1.0 |
 | 90% | .50 | 10g / 20g = .50 | 6 × 10g + 6/1 × 10g | .50 / .50 | ash 1.0 | 1.0 |
 
-## Layer 3 — six sensitivity pairs, actual final-code CI records
+## Layer 3 — six sensitivity pairs, actual CI records
 
-Vector shorthand is `N/Ash/Beige/Gold/Copper/Red/Mahogany/Violet/Brown/Olive`; all omitted axes are zero. Every pair is `ready-shadow` `null` reason before and after. Intended and encoded levels are 6→6 and vectors are `0/.5/.5/0/0/0/0/0/0/0`→same for every pair. Both representation gaps are 0→0 for every pair. Intensity is shown as intended / encoded scalar.
+Vector shorthand is `N/Ash/Beige/Gold/Copper/Red/Mahogany/Violet/Brown/Olive`; all omitted axes are zero. Every pair is `ready-shadow` with null reason before and after. Intended and encoded levels are 6→6 and vectors are `0/.5/.5/0/0/0/0/0/0/0`→same for every pair. Both representation gaps are 0→0. Intensity is shown as intended / encoded scalar. The predicted reflection column is `N/Ash/Beige/Violet`.
 
-| Sensitivity input before → after | Intended level / vector before → after | Encoded level / vector before → after | Representation level / vector gap before → after | Intended / encoded intensity before → after | Status / reason before → after | Movement / liftDelta before → after | Candidate components before → after | Gram L1 | Level error encoded / intended before → after | Reflection L1 encoded / intended before → after | Score / margin before → after |
-|---|---|---|---|---:|---|---|---|---:|---|---|---|
-| Current level 6 → 5 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 1.5/1.5 | ready-shadow/null → same | same-level tone shift/0 → lift/+1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → .612372/.001020 |
-| Current level 6 → 7 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 1.5/1.5 | ready-shadow/null → same | same-level tone shift/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → .612372/.001020 |
-| Grey 30% → 20% | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 1.5/1.5 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → .612372/.001020 |
-| Grey 30% → 50% | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 1.5/1.5 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | 10 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → .707107/0 |
-| Reflection intensity 1.5 → 1.0 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 1.0/1.0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | 40 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → .612372/.001020 |
-| Reflection intensity 1.5 → 2.0 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 0/0 → 0/0 | 1.5/1.5 → 2.0/2.0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → same | 0 | 0/0 → 0/0 | 1/1 → 1/1 | .612372/.001020 → 1.112372/.001020 |
+| Sensitivity input before → after | Intended level / vector before → after | Encoded level / vector before → after | Intended / encoded intensity before → after | Representation level / vector gap before → after | Status / reason before → after | Movement / liftDelta before → after | Candidate components before → after | Predicted reflection before → after | Gram L1 | Score / margin before → after | Level error encoded / intended before → after | Reflection L1 encoded / intended before → after | Runtime ms |
+|---|---|---|---|---|---|---|---|---|---:|---|---|---|---:|
+| Current level 6 → 5 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 1.5/1.5 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → lift/+1 | 6/00 5g + 6/11 15g → same | .25/.75/0/0 → same | 0 | .612372/.001020 → .612372/.001020 | 0/0 → 0/0 | 1/1 → 1/1 | 552.810791 |
+| Current level 6 → 7 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 1.5/1.5 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → deposit/−1 | 6/00 5g + 6/11 15g → same | .25/.75/0/0 → same | 0 | .612372/.001020 → .612372/.001020 | 0/0 → 0/0 | 1/1 → 1/1 | 447.331946 |
+| Grey 30% → 20% | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 1.5/1.5 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → same | .25/.75/0/0 → same | 0 | .612372/.001020 → .612372/.001020 | 0/0 → 0/0 | 1/1 → 1/1 | 544.438891 |
+| Grey 30% → 50% (crosses 40%) | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 1.5/1.5 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → 6/00 10g + 6/11 10g | .25/.75/0/0 → .50/.50/0/0 | 10 | .612372/.001020 → .707107/0 | 0/0 → 0/0 | 1/1 → 1/1 | 498.402992 |
+| Reflection intensity 1.5 → 1.0 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 1.0/1.0 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → 6 5g + 6/1 15g | .25/.75/0/0 → same | 40 | .612372/.001020 → .612372/.001020 | 0/0 → 0/0 | 1/1 → 1/1 | 428.770904 |
+| Reflection intensity 1.5 → 2.0 | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 6; 0/.5/.5/0/0/0/0/0/0/0 → same | 1.5/1.5 → 2.0/2.0 | 0/0 → 0/0 | ready-shadow/null → same | same-level tone shift/0 → same-level tone shift/0 | 6/00 5g + 6/11 15g → same | .25/.75/0/0 → same | 0 | .612372/.001020 → 1.112372/.001020 | 0/0 → 0/0 | 1/1 → 1/1 | 491.044906 |
 
-### Numeric resolution of the 1.5 → 2.0 case
+### Independent intended fixture and scalar-intensity resolution
 
-The intended and encoded reflection vectors both remain `0/.5/.5/0/0/0/0/0/0/0`; the scalar intensity changes independently from 1.5 to 2.0 in both fixture and planner input, so the vector gap remains zero and scalar intensity gap is also zero. The selected mix remains `6/00 5g + 6/11 15g`. Level error remains 0 and Reflection L1 remains 1.0. The candidate score increases from **0.612372** to **1.112372**, while its margin to the second candidate remains **0.001020**. Thus the scalar is not ignored by scoring; this perturbation changes the score but does not change the top-ranked mixture. This is a measured ranking non-change, not a missing vector representation.
+The intended target is separately authored by `sensitivityIntendedTargetFixture()`; the tests assert the intended vector object is not the encoded input object and assert all ten intended axis values. The encoded vector is independently normalized from the planner input. All six pairs happen to have equal intended and encoded level/vector values, so zero gap is a measured equality, not a copied value.
 
-### Other pair interpretations
+For **intensity 1.5→2.0**, the vector remains `0/.5/.5/0/0/0/0/0/0/0`, but the scalar changes from 1.5 to 2.0 in both intended and encoded inputs; scalar gap remains zero. The first candidate remains `6/00 5g + 6/11 15g`; predicted reflection remains N .25 / Ash .75; level error remains 0 and Reflection L1 remains 1.0. Candidate score changes **.612372→1.112372**, while the margin to second stays **.001020**. The intensity-error term is additive in the solver score, so the same +.5 offset is applied without changing candidate ranking in this fixture. This is a measured non-change in the selected candidate, not an unmeasured or ignored intensity input.
 
-- Current-level changes affect movement only: `same-level tone shift / 0` becomes `lift / +1` or `deposit / −1`; target level and vector are unchanged, so the candidate remains unchanged.
-- Grey 30→20 remains within the `<=40%` band and retains .25 natural minimum. Grey 30→50 crosses the `40%` boundary; minimum share moves .25→.50 and natural-only grams move 5g→10g.
-- Intensity 1.5→1.0 changes candidate shade codes but not grams per slot; the code-keyed Gram L1 is 40g. Its scalar score remains .612372 in this measured fixture.
-- All 12 paired observations have zero constraint violations. The Reflection L1 of 1.0 is solver deviation against both intended and encoded target, not representation gap.
+Current-level changes alter movement only: same-level/0 becomes lift/+1 or deposit/−1 while the target and candidate remain unchanged. Grey 30→20 remains within the `<=40%` band; grey 30→50 crosses the 40% boundary, moves the minimum natural share .25→.50 and independent natural grams 5g→10g. All 12 paired observations have zero constraint violations. Reflection L1 of 1.0 remains solver output error against both intended and encoded target, not representation loss.
 
 ## Worst 10 scenarios by measured deviation
 
@@ -159,11 +156,11 @@ All three truth mixtures and first-ranked candidates have level error 0, reflect
 
 | Layer | Runtime median | p95 | Maximum |
 |---|---:|---:|---:|
-| Layer 1 — 18 solver reversals | 224.072908ms | 368.492258ms | 368.492258ms |
-| Layer 2 — 13 diagnosis plans | 209.987614ms | 291.796837ms | 291.796837ms |
-| Layer 3 — 6 baseline/variant pairs | 519.380675ms | 613.696756ms | 613.696756ms |
+| Layer 1 — 18 solver reversals | 226.631949ms | 330.512794ms | 330.512794ms |
+| Layer 2 — 13 diagnosis plans | 232.421167ms | 358.074760ms | 358.074760ms |
+| Layer 3 — 6 baseline/variant pairs | 494.723949ms | 552.810791ms | 552.810791ms |
 
-No extended timeout was added. The final-code CI test completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **613.696756ms**.
+No extended timeout was added. CI completed under the existing timeout configuration; maximum measured sensitivity-pair runtime was **552.810791ms**.
 
 ## Residual measurement and behavior limits
 
@@ -178,7 +175,7 @@ No extended timeout was added. The final-code CI test completed under the existi
 
 ## CI and changed-file scope
 
-The measured benchmark run is **#50822173639** (run number 1999), `completed/success`, on code Head `ec1ca96b9ff5963795c0a7b545d2821a0293f81e`. Its `verify` job emitted the 37-scenario benchmark JSON used for the tables above. The source and test files are unchanged from that measured code Head in the subsequent documentation-only commits. Final PR acceptance CI is tracked separately against the exact latest PR Head.
+The measured benchmark dataset is CI Run **#50825026457** (run number 2002), `completed/success`, job `verify`, on exact Head `b3002288ca8caebb0b3caed8d510aaec7bdbc38b`. That run emitted the 37-scenario JSON used above. This commit updates only this document to reflect that run; the new documentation Head is subject to its own final acceptance CI.
 
 Changed paths from the PR base are restricted to:
 - `docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md`
@@ -186,4 +183,3 @@ Changed paths from the PR base are restricted to:
 - `tests/app/mixing-calibration-benchmark-shadow.test.ts`
 
 This is a mathematical shadow benchmark, not evidence of real-hair outcomes, salon validation, or manufacturer approval.
-
