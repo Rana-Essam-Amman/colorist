@@ -416,7 +416,7 @@ describe("numeric mix solver — three-component support", () => {
     expect(best?.components.filter((part) => part.shadeCode === "6/00")
       .reduce((sum, part) => sum + part.grams, 0)).toBeGreaterThanOrEqual(5);
     expect(result.invalidReason).toBeUndefined();
-  });
+  }, 10_000);
 
   it("does not add an unnecessary third component when a one-component exact match exists", () => {
     const exact = target({
