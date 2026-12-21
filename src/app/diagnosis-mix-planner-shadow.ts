@@ -150,8 +150,15 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   if (hasPorositySensitiveGreyInteraction) return assessment("GREY_POROSITY_INTERACTION_UNDEFINED");
   const candidates = naturalComponentRequired
     ? solved.candidates.filter((candidate) => {
-        const naturalGrams = candidate.components.reduce((sum, component) =>
-          sum + ((cardByCode.get(component.shadeCode)?.reflection?.natural ?? 0) > 0 ? component.grams : 0), 0);
+        // Count only a dedicated natural shade, not a reflective shade whose
+        // normalized vector merely contains a secondary natural axis.
+        const naturalGrams = candidate.components.reduce((sum, component) => {
+          const card = cardByCode.get(component.shadeCode);
+          const isDedicatedNatural = card?.reflection !== null && card?.reflection !== undefined &&
+            card.reflection.natural === 1 &&
+            Object.entries(card.reflection).every(([axis, value]) => axis === "natural" || value === 0);
+          return sum + (isDedicatedNatural ? component.grams : 0);
+        }, 0);
         return naturalGrams / target.totalGrams >= minimumNaturalShare;
       })
     : solved.candidates;
