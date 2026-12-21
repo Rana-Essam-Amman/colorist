@@ -54,9 +54,14 @@ function correctorSignal(target: DiagnosisMixTarget, observation: PigmentObserva
   const conflict =
     ((target.reflection.ash ?? 0) > 0 && observation.dominantFamily === "orange") ||
     ((target.reflection.violet ?? 0) > 0 && observation.dominantFamily === "yellow");
-  return conflict
-    ? { status: "POTENTIAL_CONFLICT", reason: "OBSERVED_UNDERLYING_PIGMENT_CONFLICTS_WITH_TARGET_REFLECTION", doseGrams: null }
-    : { status: "NONE", reason: "NO_MAPPED_TARGET_AXIS_CONFLICT", doseGrams: null };
+  if (conflict) {
+    return { status: "POTENTIAL_CONFLICT", reason: "OBSERVED_UNDERLYING_PIGMENT_CONFLICTS_WITH_TARGET_REFLECTION", doseGrams: null };
+  }
+  return {
+    status: "UNKNOWN",
+    reason: "NO_SUPPORTED_MAPPING_FOR_THIS_OBSERVED_PIGMENT_AND_TARGET_PAIR",
+    doseGrams: null,
+  };
 }
 
 function underlyingPigment(observation: PigmentObservation | undefined): DiagnosisMixPlan["underlyingPigment"] {
