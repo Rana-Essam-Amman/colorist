@@ -269,7 +269,7 @@ describe("numeric shade card from the repository catalog", () => {
       targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
     })).candidates[0];
     expect(forbidden).toMatchObject({
-      components: [{ shadeCode: "3", grams: 10 }, { shadeCode: "9", grams: 10 }],
+      components: [{ shadeCode: "10", grams: 4 }, { shadeCode: "5", grams: 16 }],
       predictedLevel: 6,
       predictedReflection: { natural: 1 },
       predictedReflectionIntensity: 1,
