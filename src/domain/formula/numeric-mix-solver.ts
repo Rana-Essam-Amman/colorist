@@ -283,7 +283,11 @@ function compareCandidates(
   right: NumericMixCandidate,
   cards: ReadonlyMap<string, NumericShadeCard>,
 ): number {
-  if (Math.abs(left.score - right.score) > 0.000000001) return left.score - right.score;
+  if (left.components.length !== right.components.length &&
+      Math.abs(left.score - right.score) <= 0.000000001) {
+    return left.components.length - right.components.length;
+  }
+  if (left.score !== right.score) return left.score - right.score;
   if (left.components.length !== right.components.length) return left.components.length - right.components.length;
   if (left.maxComponentLevelDistance !== right.maxComponentLevelDistance) {
     return left.maxComponentLevelDistance - right.maxComponentLevelDistance;
