@@ -139,10 +139,6 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
             const intensityError = Math.abs(intensity - 1.5);
             let l1 = 0;
             let l2Squared = 0;
-            const predicted: ReflectionVector = {
-              natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
-              red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
-            };
             for (const axis of REFLECTION_AXES) {
               const value = Math.round((
                 naturalVector[axis] * naturalGrams +
@@ -150,13 +146,23 @@ function tripleSearchShadow(cardsInput: readonly NumericShadeCard[]) {
                 right.reflection[axis] * rightGrams
               ) / 20 * 1_000_000) / 1_000_000;
               const delta = value - target[axis];
-              predicted[axis] = value;
               l1 += Math.abs(delta);
               l2Squared += delta * delta;
             }
             const score = Math.round((levelError + Math.sqrt(l2Squared) + intensityError) * 1_000_000) / 1_000_000;
             examined += 1;
             if (best === null || score < best.score) {
+              const predicted: ReflectionVector = {
+                natural: 0, ash: 0, beige: 0, gold: 0, copper: 0,
+                red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+              };
+              for (const axis of REFLECTION_AXES) {
+                predicted[axis] = Math.round((
+                  naturalVector[axis] * naturalGrams +
+                  left.reflection[axis] * leftGrams +
+                  right.reflection[axis] * rightGrams
+                ) / 20 * 1_000_000) / 1_000_000;
+              }
               best = {
                 codes: [natural.code, left.code, right.code],
                 grams: [naturalGrams, leftGrams, rightGrams],
