@@ -88,7 +88,9 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.candidates[0]?.predictedReflectionIntensity).toBeDefined();
   });
   it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
-    const plan = planDiagnosisMixShadow(zone({ hairCondition: undefined }), target());
+    const incompleteZone = zone();
+    delete incompleteZone.hairCondition;
+    const plan = planDiagnosisMixShadow(incompleteZone, target());
     expect(plan.status).toBe("assessment");
     expect(plan.reasonCode).toBe("HAIR_CONDITION_REQUIRES_ASSESSMENT");
     expect(plan.candidates).toHaveLength(0);
