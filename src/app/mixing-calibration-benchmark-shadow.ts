@@ -72,7 +72,7 @@ export const REVERSE_SCENARIOS: readonly ReverseScenario[] = [
   reverseScenario("cross-2-50-ash-gold", "cross-level-2", [
     { shadeCode: "5/1", grams: 10 }, { shadeCode: "7/3", grams: 10 },
   ]),
-  reverseScenario("cross-2-75-red-violet", "cross-level-2", [
+  reverseScenario("cross-2-75-red-gold", "cross-level-2", [
     { shadeCode: "5/5", grams: 15 }, { shadeCode: "7/3", grams: 5 },
   ]),
   reverseScenario("cross-2-50-gold-copper", "cross-level-2", [
@@ -115,7 +115,9 @@ export interface ReverseScenarioResult {
   candidate: BenchmarkCandidateMetrics | null;
   equivalentCandidateFound: boolean;
   truthCandidateRank: number | null;
+  coldTarget: boolean;
   warmAxisLeakage: number | null;
+  selectedCandidateWorseThanTruth: boolean;
   status: "measured" | "truth-not-feasible" | "no-candidate";
   reasonCode: string | null;
   constraintViolations: number;
@@ -251,6 +253,7 @@ export function runReverseScenario(
   const first = solved.candidates[0];
   const second = solved.candidates[1];
   const candidate = first === undefined ? null : candidateMetrics(first, target, cards, second?.score ?? null);
+  const coldTarget = (target.reflection.gold ?? 0) + (target.reflection.copper ?? 0) + (target.reflection.red ?? 0) <= 0.000001;
   const equivalentCandidateFound = solved.candidates.some((item) => {
     const metrics = candidateMetrics(item, target, cards, null);
     return metrics.levelError <= MIXING_BENCHMARK_THRESHOLDS.levelError &&
@@ -275,7 +278,9 @@ export function runReverseScenario(
     truthFeasible, truthScore: truth.score, truthLevelError: truth.levelError,
     truthReflectionL1: truth.reflectionL1, truthConstraints, candidate, equivalentCandidateFound,
     truthCandidateRank: rank < 0 ? null : rank + 1,
-    warmAxisLeakage: candidate?.warmAxisLeakage ?? null,
+    coldTarget,
+    warmAxisLeakage: coldTarget ? candidate?.warmAxisLeakage ?? null : null,
+    selectedCandidateWorseThanTruth: candidate !== null && candidate.score > truth.score + 0.000001,
     status: !truthFeasible ? "truth-not-feasible" : candidate === null ? "no-candidate" : "measured",
     reasonCode: solved.invalidReason ?? null, constraintViolations: violations, runtimeMs,
   };
@@ -320,6 +325,8 @@ export interface DiagnosisScenarioResult {
   id: string;
   status: string;
   reasonCode: string | null;
+  targetLevel: number;
+  targetReflection: DiagnosisMixTarget["reflection"];
   movement: string | null;
   liftDelta: number | null;
   candidate: BenchmarkCandidateMetrics | null;
@@ -352,6 +359,7 @@ export function runDiagnosisScenario(
   ].filter(Boolean).length;
   return {
     layer: "diagnosis", approvedForFormulaExecution: false, id: scenario.id, status: plan.status, reasonCode: plan.reasonCode,
+    targetLevel: scenario.target.targetLevel, targetReflection: scenario.target.reflection,
     movement: plan.movement, liftDelta: plan.liftDelta, candidate,
     correctorSignal: plan.correctorSignal.status,
     correctorReason: plan.correctorSignal.reason,
