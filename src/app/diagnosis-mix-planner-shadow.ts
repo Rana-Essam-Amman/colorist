@@ -232,7 +232,7 @@ export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, 
       zoneId: zone.zoneId, planner,
       currentFormulaPath: {
         status: "COMPARED",
-        reason: legacy.formula === null ? "CURRENT_PATH_RETURNED_NO_FORMULA" : null,
+        reason: !first ? "PLANNER_HAS_NO_CANDIDATE" : "CURRENT_PATH_RETURNED_NO_FORMULA",
         resultStatus: legacy.status, components: legacyComponents,
       },
       differences: { differingShadeCodes: [], sharedCodeGramDifferences: [], totalGramDifference: null },
