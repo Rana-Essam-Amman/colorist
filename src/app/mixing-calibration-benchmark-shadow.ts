@@ -383,7 +383,23 @@ export interface SensitivityScenario {
   variable: "currentLevel" | "greyPercentage" | "reflectionIntensity";
   baselineValue: number;
   changedValue: number;
+  intendedTarget: {
+    targetLevel: number;
+    reflectionVector: ReflectionVector;
+    reflectionIntensity: number;
+  };
 }
+
+const sensitivityIntendedTargetFixture = (): SensitivityScenario["intendedTarget"] => ({
+  targetLevel: 6,
+  reflectionVector: {
+    natural: 0, ash: 0.5, beige: 0.5, gold: 0, copper: 0,
+    red: 0, mahogany: 0, violet: 0, brown: 0, olive: 0,
+  },
+  reflectionIntensity: 1.5,
+});
+
+const sensitivityBaseIntendedTarget = sensitivityIntendedTargetFixture();
 
 const sensitivityBaseZone = diagnosisZone({
   currentShadeCode: "6/00", greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE",
@@ -392,12 +408,12 @@ const sensitivityBaseTarget = diagnosisTarget({
   targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 }, reflectionIntensity: 1.5,
 });
 export const SENSITIVITY_SCENARIOS: readonly SensitivityScenario[] = [
-  { id: "current-level-minus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "5/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 5 },
-  { id: "current-level-plus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "7/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 7 },
-  { id: "grey-minus-10-points", zone: { ...sensitivityBaseZone, greyPercentage: 20 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 20 },
-  { id: "grey-plus-20-points-crosses-natural-share-threshold", zone: { ...sensitivityBaseZone, greyPercentage: 50 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 50 },
-  { id: "reflection-intensity-minus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 1 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 1 },
-  { id: "reflection-intensity-plus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 2 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 2 },
+  { id: "current-level-minus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "5/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 5, intendedTarget: sensitivityIntendedTargetFixture() },
+  { id: "current-level-plus-1", zone: { ...sensitivityBaseZone, currentShadeCode: "7/00" }, target: sensitivityBaseTarget, variable: "currentLevel", baselineValue: 6, changedValue: 7, intendedTarget: sensitivityIntendedTargetFixture() },
+  { id: "grey-minus-10-points", zone: { ...sensitivityBaseZone, greyPercentage: 20 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 20, intendedTarget: sensitivityIntendedTargetFixture() },
+  { id: "grey-plus-20-points-crosses-natural-share-threshold", zone: { ...sensitivityBaseZone, greyPercentage: 50 }, target: sensitivityBaseTarget, variable: "greyPercentage", baselineValue: 30, changedValue: 50, intendedTarget: sensitivityIntendedTargetFixture() },
+  { id: "reflection-intensity-minus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 1 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 1, intendedTarget: { ...sensitivityIntendedTargetFixture(), reflectionIntensity: 1 } },
+  { id: "reflection-intensity-plus-0-5", zone: sensitivityBaseZone, target: { ...sensitivityBaseTarget, reflectionIntensity: 2 }, variable: "reflectionIntensity", baselineValue: 1.5, changedValue: 2, intendedTarget: { ...sensitivityIntendedTargetFixture(), reflectionIntensity: 2 } },
 ];
 
 export interface RepresentationGapMeasurement {
@@ -436,6 +452,12 @@ export interface SensitivityScenarioResult {
   changedIntendedTargetLevel: number;
   baselineIntendedReflectionVector: ReflectionVector;
   changedIntendedReflectionVector: ReflectionVector;
+  baselineIntendedReflectionIntensity: number;
+  changedIntendedReflectionIntensity: number;
+  baselineEncodedReflectionIntensity: number;
+  changedEncodedReflectionIntensity: number;
+  baselineReflectionIntensityGap: number;
+  changedReflectionIntensityGap: number;
   baselineEncodedTargetLevel: number;
   changedEncodedTargetLevel: number;
   baselineEncodedReflectionVector: ReflectionVector;
@@ -458,6 +480,10 @@ export interface SensitivityScenarioResult {
   changedLevelErrorVsIntended: number | null;
   baselineReflectionL1VsIntended: number | null;
   changedReflectionL1VsIntended: number | null;
+  baselineScore: number | null;
+  changedScore: number | null;
+  baselinePredictedReflection: ReflectionVector | null;
+  changedPredictedReflection: ReflectionVector | null;
   levelErrorChange: number | null;
   reflectionL1Change: number | null;
   baselineConstraintViolations: number;
@@ -490,10 +516,12 @@ export function runSensitivityScenario(
   const changedFirst = changed.candidates[0];
   const baselineCodes = baselineFirst?.components.map((component) => component.shadeCode).sort() ?? [];
   const changedCodes = changedFirst?.components.map((component) => component.shadeCode).sort() ?? [];
-  const baselineIntendedTargetLevel = sensitivityBaseTarget.targetLevel;
-  const changedIntendedTargetLevel = scenario.target.targetLevel;
-  const baselineIntendedReflectionVector = normalizeTargetReflection(sensitivityBaseTarget.reflection);
-  const changedIntendedReflectionVector = normalizeTargetReflection(scenario.target.reflection);
+  const baselineIntendedTargetLevel = sensitivityBaseIntendedTarget.targetLevel;
+  const changedIntendedTargetLevel = scenario.intendedTarget.targetLevel;
+  const baselineIntendedReflectionVector = { ...sensitivityBaseIntendedTarget.reflectionVector };
+  const changedIntendedReflectionVector = { ...scenario.intendedTarget.reflectionVector };
+  const baselineIntendedReflectionIntensity = sensitivityBaseIntendedTarget.reflectionIntensity;
+  const changedIntendedReflectionIntensity = scenario.intendedTarget.reflectionIntensity;
   // The planner does not expose its internal solver target. It passes targetLevel and
   // reflection through unchanged to solveNumericMix; the benchmark mirrors that
   // documented input encoding and normalization rather than claiming planner observation.
@@ -501,6 +529,8 @@ export function runSensitivityScenario(
   const changedEncodedTargetLevel = scenario.target.targetLevel;
   const baselineEncodedReflectionVector = normalizeTargetReflection(sensitivityBaseTarget.reflection);
   const changedEncodedReflectionVector = normalizeTargetReflection(scenario.target.reflection);
+  const baselineEncodedReflectionIntensity = sensitivityBaseTarget.reflectionIntensity;
+  const changedEncodedReflectionIntensity = scenario.target.reflectionIntensity;
   const baselineGap = measureRepresentationGap(
     baselineIntendedTargetLevel, baselineIntendedReflectionVector,
     baselineEncodedTargetLevel, baselineEncodedReflectionVector,
@@ -552,6 +582,10 @@ export function runSensitivityScenario(
     baselineLiftDelta: baseline.liftDelta, changedLiftDelta: changed.liftDelta,
     baselineIntendedTargetLevel, changedIntendedTargetLevel,
     baselineIntendedReflectionVector, changedIntendedReflectionVector,
+    baselineIntendedReflectionIntensity, changedIntendedReflectionIntensity,
+    baselineEncodedReflectionIntensity, changedEncodedReflectionIntensity,
+    baselineReflectionIntensityGap: round(Math.abs(baselineIntendedReflectionIntensity - baselineEncodedReflectionIntensity)),
+    changedReflectionIntensityGap: round(Math.abs(changedIntendedReflectionIntensity - changedEncodedReflectionIntensity)),
     baselineEncodedTargetLevel, changedEncodedTargetLevel,
     baselineEncodedReflectionVector, changedEncodedReflectionVector,
     baselineRepresentationLevelGap: baselineGap.representationLevelGap,
@@ -569,6 +603,10 @@ export function runSensitivityScenario(
     changedLevelErrorVsIntended: changedLevelErrorIntended,
     baselineReflectionL1VsIntended: baselineReflectionErrorIntended,
     changedReflectionL1VsIntended: changedReflectionErrorIntended,
+    baselineScore: baselineCandidateMetrics?.score ?? null,
+    changedScore: changedCandidateMetrics?.score ?? null,
+    baselinePredictedReflection: baselineFirst?.predictedReflection ?? null,
+    changedPredictedReflection: changedFirst?.predictedReflection ?? null,
     levelErrorChange: baselineLevelError === null || changedLevelError === null ? null :
       round(Math.abs(changedLevelError - baselineLevelError)),
     reflectionL1Change: baselineReflectionError === null || changedReflectionError === null ? null :
