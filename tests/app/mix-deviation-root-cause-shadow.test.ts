@@ -119,7 +119,7 @@ describe("mix deviation root cause — shadow only", () => {
     const report = runMixDeviationRootCauseShadow(cards);
     expect(report.beigeCards.map((card) => card.code)).toEqual(["5/82", "7/82", "8/27"]);
     expect(report.beigeCards.every((card) => card.knowledge === "known")).toBe(true);
-    expect(report.ashCardsAtSix.map((card) => card.code)).toEqual(["6/1", "6/11", "6/81", "6/41"]);
+    expect(report.ashCardsAtSix.map((card) => card.code)).toEqual(["6/1", "6/11", "6/41", "6/81"]);
     expect(report.beigeCards.find((card) => card.code === "8/27")?.reflection).toMatchObject({
       beige: 2 / 3, violet: 1 / 3,
     });
