@@ -187,6 +187,10 @@ describe("numeric shade card from the repository catalog", () => {
       expect(candidate.components.every((item) => item.grams > 0 && Number.isInteger(item.grams * 2))).toBe(true);
       expect(new Set(candidate.components.map((item) => item.shadeCode)).size).toBe(candidate.components.length);
       expect(candidate.components.reduce((sum, item) => sum + item.grams, 0)).toBe(totalGrams);
+      expect(candidate.components.every((item) => {
+        const card = known.find((knownCard) => knownCard.code === item.shadeCode);
+        return card?.level !== null && card?.level !== undefined && Math.abs(card.level - 6) <= 2;
+      })).toBe(true);
     }
   });
 
