@@ -315,6 +315,36 @@ describe("numeric shade card from the repository catalog", () => {
       .toEqual({ candidates: [], invalidReason: "INVALID_TOTAL_GRAMS" });
   });
 
+  it("excludes components beyond the default two-level target window", () => {
+    const result = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"],
+    }));
+    expect(result.candidates.every((candidate) =>
+      candidate.components.every((component) => component.shadeCode !== "10" && component.shadeCode !== "3" && component.shadeCode !== "9")
+    )).toBe(true);
+    expect(result.candidates[0]).toMatchObject({
+      components: [{ shadeCode: "5", grams: 10 }, { shadeCode: "7", grams: 10 }],
+      predictedLevel: 6, levelError: 0, reflectionError: 0, score: 0,
+    });
+  });
+
+  it("allows an explicitly widened component window without lexicographic promotion", () => {
+    const result = solveNumericMix(cards, target({
+      targetLevel: 6, totalGrams: 20, forbiddenShadeCodes: ["6"], maxComponentLevelDistance: 4,
+    }));
+    expect(result.candidates.some((candidate) =>
+      candidate.components.some((component) => component.shadeCode === "10") &&
+      candidate.components.some((component) => component.shadeCode === "5")
+    )).toBe(true);
+    expect(result.candidates.some((candidate) =>
+      candidate.components.some((component) => component.shadeCode === "3") &&
+      candidate.components.some((component) => component.shadeCode === "9")
+    )).toBe(true);
+    expect(result.candidates[0]?.components).toEqual([
+      { shadeCode: "5", grams: 10 }, { shadeCode: "7", grams: 10 },
+    ]);
+  });
+
   it("keeps formula execution disabled while this solver remains shadow-only", () => {
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
     const sourceCards = buildNumericShadeCards();
