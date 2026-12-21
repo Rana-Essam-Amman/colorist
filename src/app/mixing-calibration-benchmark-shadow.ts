@@ -460,6 +460,8 @@ export interface SensitivityScenarioResult {
   changedReflectionL1VsIntended: number | null;
   levelErrorChange: number | null;
   reflectionL1Change: number | null;
+  baselineConstraintViolations: number;
+  changedConstraintViolations: number;
   runtimeMs: number;
 }
 
@@ -529,6 +531,18 @@ export function runSensitivityScenario(
   const changedComponents = changedFirst?.components.map((component) => ({
     shadeCode: component.shadeCode, grams: component.grams,
   })) ?? [];
+  const cardMap = new Map(cardsInput.map((card) => [card.code, card]));
+  const baselineCandidateMetrics = baselineFirst === undefined ? null : candidateMetrics(
+    baselineFirst, sensitivityBaseTarget, cardMap, baseline.candidates[1]?.score ?? null,
+    baseline.solverConstraints.naturalComponentMinimumShare,
+  );
+  const changedCandidateMetrics = changedFirst === undefined ? null : candidateMetrics(
+    changedFirst, scenario.target, cardMap, changed.candidates[1]?.score ?? null,
+    changed.solverConstraints.naturalComponentMinimumShare,
+  );
+  const constraintViolations = (metrics: BenchmarkCandidateMetrics | null): number => metrics === null ? 0 : [
+    metrics.totalGramViolation, metrics.componentDistanceViolation, metrics.naturalShareViolation,
+  ].filter(Boolean).length;
   return {
     layer: "sensitivity", approvedForFormulaExecution: false, id: scenario.id, variable: scenario.variable,
     baselineValue: scenario.baselineValue, changedValue: scenario.changedValue,
@@ -559,6 +573,8 @@ export function runSensitivityScenario(
       round(Math.abs(changedLevelError - baselineLevelError)),
     reflectionL1Change: baselineReflectionError === null || changedReflectionError === null ? null :
       round(Math.abs(changedReflectionError - baselineReflectionError)),
+    baselineConstraintViolations: constraintViolations(baselineCandidateMetrics),
+    changedConstraintViolations: constraintViolations(changedCandidateMetrics),
     runtimeMs: round(baselineMs + changedMs),
   };
 }
