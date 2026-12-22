@@ -73,15 +73,16 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("uses the mutually compatible 20 Vol value for natural lift plus two without grey", () => {
+  it("surfaces the exact two-level AWR-017 overlap without AWR-018 grey-and-ash priority", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBe("10 or 20");
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 2-level overlap");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -203,7 +204,7 @@ describe("Zone Service Plan Shadow", () => {
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
       comparisons: [
         { case: "natural lift +1", awr017: "10 or 20", awr018: "10 for one-level lift", legacy: "20", result: "No explicit priority over the legacy conflict; CONFLICT, no volume" },
-        { case: "natural lift +2 without grey", awr017: "10 or 20", awr018: "not triggered", legacy: "20", result: "compatible; 20 provisional" },
+        { case: "natural lift +2 without grey", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", result: "AWR-017 exact-boundary conflict; no volume" },
         { case: "exact +2 with grey and ash", awr017: "10 or 20", awr018: "20 only", legacy: "20 when grey present", result: "AWR-018 documented priority; 20 provisional" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", result: "compatible; 10 provisional" },
         { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "no exact overlap", legacy: "20", result: "LEGACY_INTERNAL only" },
