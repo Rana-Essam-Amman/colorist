@@ -74,6 +74,9 @@ export type DiagnosisMixReason =
 export interface DiagnosisMixTarget extends NumericMixTarget {
   legacyTargetReflection?: string;
 }
+export interface DiagnosisMixPlannerOptions {
+  enableThreeComponentGate?: boolean;
+}
 export interface DiagnosisMixZoneInput extends Omit<EmployeeInputZoneValues, "weight"> {
   zoneId: HairZone;
   pigmentObservation?: PigmentObservation;
@@ -96,7 +99,7 @@ export interface DiagnosisMixPlan {
     naturalComponentMinimumShare: number;
   };
   candidates: NumericMixCandidate[];
-  threeComponentGate: DiagnosisMixThreeComponentGate;
+  threeComponentGate?: DiagnosisMixThreeComponentGate;
   approvedForFormulaExecution: false;
 }
 
@@ -186,7 +189,8 @@ function emptyPlan(zone: DiagnosisMixZoneInput, currentLevel: number | null, mov
 }
 
 export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: DiagnosisMixTarget,
-  cards: readonly NumericShadeCard[] = buildNumericShadeCards()): DiagnosisMixPlan {
+  cards: readonly NumericShadeCard[] = buildNumericShadeCards(),
+  options: DiagnosisMixPlannerOptions = {}): DiagnosisMixPlan {
   const currentLevel = catalogShadeLevel(zone.currentShadeCode);
   const delta = currentLevel === null ? null : target.targetLevel - currentLevel;
   const movement = delta === null ? null : movementFor(delta);
@@ -226,37 +230,53 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     reflectionIntensity: target.reflectionIntensity, totalGrams: target.totalGrams,
     ...(target.allowedShadeCodes === undefined ? {} : { allowedShadeCodes: target.allowedShadeCodes }),
     ...(target.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: target.forbiddenShadeCodes }),
+    ...(target.maxComponents === undefined ? {} : { maxComponents: target.maxComponents }),
     maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
   };
   const hasPorositySensitiveGreyInteraction = zone.greyPercentage > 0 && zone.porosity !== "NORMAL" &&
     ((target.reflection.red ?? 0) > 0 || (target.reflection.copper ?? 0) > 0);
   if (hasPorositySensitiveGreyInteraction) return assessment("GREY_POROSITY_INTERACTION_UNDEFINED");
 
-  // Both searches receive identical target constraints; only the component cap differs.
-  const solverTarget2: NumericMixTarget = { ...solverTarget, maxComponents: 2 };
-  const solverTarget3: NumericMixTarget = { ...solverTarget, maxComponents: 3 };
-  const solved2 = solveNumericMix(cards, solverTarget2);
-  const solved3 = solveNumericMix(cards, solverTarget3);
-  if (solved2.invalidReason || solved3.invalidReason) {
-    const invalidGate = decideDiagnosisMixComponentLimit(null, null, null, null);
-    return assessment("INVALID_NUMERIC_TARGET", invalidGate);
+  let candidates: NumericMixCandidate[];
+  let threeComponentGate: DiagnosisMixThreeComponentGate | undefined;
+  if (options.enableThreeComponentGate === true) {
+    // Opt-in shadow gate: both searches use identical constraints except maxComponents.
+    const solverTarget2: NumericMixTarget = { ...solverTarget, maxComponents: 2 };
+    const solverTarget3: NumericMixTarget = { ...solverTarget, maxComponents: 3 };
+    const solved2 = solveNumericMix(cards, solverTarget2);
+    const solved3 = solveNumericMix(cards, solverTarget3);
+    if (solved2.invalidReason || solved3.invalidReason) {
+      threeComponentGate = decideDiagnosisMixComponentLimit(null, null, null, null);
+      return assessment("INVALID_NUMERIC_TARGET", threeComponentGate);
+    }
+    const candidates2 = filterNaturalShareCandidates(
+      solved2.candidates, cards, target.totalGrams, minimumNaturalShare,
+    );
+    const candidates3 = filterNaturalShareCandidates(
+      solved3.candidates, cards, target.totalGrams, minimumNaturalShare,
+    );
+    const best2 = candidates2[0];
+    const best3 = candidates3[0];
+    threeComponentGate = decideDiagnosisMixComponentLimit(
+      best2?.score ?? null,
+      best2?.components.length ?? null,
+      best3?.score ?? null,
+      best3?.components.length ?? null,
+    );
+    candidates = threeComponentGate.selectedLimit === 3 ? candidates3 : candidates2;
+  } else {
+    // Preserve the established planner contract for existing callers and benchmark parity.
+    const solved = solveNumericMix(cards, solverTarget);
+    if (solved.invalidReason) return assessment("INVALID_NUMERIC_TARGET");
+    candidates = filterNaturalShareCandidates(
+      solved.candidates, cards, target.totalGrams, minimumNaturalShare,
+    );
   }
-  const candidates2 = filterNaturalShareCandidates(
-    solved2.candidates, cards, target.totalGrams, minimumNaturalShare,
-  );
-  const candidates3 = filterNaturalShareCandidates(
-    solved3.candidates, cards, target.totalGrams, minimumNaturalShare,
-  );
-  const best2 = candidates2[0];
-  const best3 = candidates3[0];
-  const threeComponentGate = decideDiagnosisMixComponentLimit(
-    best2?.score ?? null,
-    best2?.components.length ?? null,
-    best3?.score ?? null,
-    best3?.components.length ?? null,
-  );
-  const candidates = threeComponentGate.selectedLimit === 3 ? candidates3 : candidates2;
-  if (candidates.length === 0) return assessment("NO_NUMERIC_CANDIDATES", threeComponentGate);
+  if (candidates.length === 0) {
+    return threeComponentGate === undefined
+      ? assessment("NO_NUMERIC_CANDIDATES")
+      : assessment("NO_NUMERIC_CANDIDATES", threeComponentGate);
+  }
 
   return {
     zoneId: zone.zoneId, currentLevel, movement, liftDelta: delta, status: "ready-shadow", reasonCode: null,
@@ -270,7 +290,9 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
       naturalComponentRequired,
       naturalComponentMinimumShare: minimumNaturalShare,
     },
-    candidates: candidates.slice(0, 5), threeComponentGate, approvedForFormulaExecution: false,
+    candidates: candidates.slice(0, 5),
+    ...(threeComponentGate === undefined ? {} : { threeComponentGate }),
+    approvedForFormulaExecution: false,
   };
 }
 
