@@ -84,6 +84,8 @@ export interface PlannerGateCoverageSummary {
     blocked: number;
   };
   classifications: Record<PlannerGateAuditClassification, number>;
+  maxRejectedGain: number | null;
+  minAcceptedGain: number | null;
   additionalSolverCalls: number;
   duplicateKeys: string[];
   intentionalRepeatedZoneIds: Array<{
@@ -98,11 +100,19 @@ export interface PlannerGateAshBeigeAudit {
   zoneId: string;
   source: "synthetic";
   title: string;
+  currentShadeCode: string;
   currentLevel: number | null;
+  hairHistory: string;
+  porosity: string;
+  hairCondition: string | null;
   targetLevel: number;
   targetReflectionWeights: DiagnosisMixTarget["reflection"];
   targetReflectionIntensity: number;
+  totalGrams: number;
   serviceType: string | null;
+  allowedShadeCodes: readonly string[] | null;
+  forbiddenShadeCodes: readonly string[];
+  maxComponentLevelDistance: number;
   greyPercentage: number | null;
   greyCoverageStrategy: string | null;
   targetMinimumNaturalComponentShare: number | null;
@@ -169,6 +179,7 @@ function classifyReadyItem(
   limit2Score: number | null,
   limit3Score: number | null,
   scoreAvailable: boolean,
+  limit3ComponentCount: number | null,
 ): { classification: PlannerGateAuditClassification; scoreGain: number | null; auditGapReason: string | null } {
   if (!scoreAvailable || limit2Score === null || limit3Score === null || selectedLimit === null) {
     return {
@@ -179,7 +190,7 @@ function classifyReadyItem(
   }
   const scoreGain = limit2Score - limit3Score;
   if (selectedLimit === 3) {
-    if (scoreGain + SCORE_TOLERANCE >= PLANNER_GATE_COVERAGE_THRESHOLD) {
+    if (limit3ComponentCount === 3 && scoreGain + SCORE_TOLERANCE >= PLANNER_GATE_COVERAGE_THRESHOLD) {
       return { classification: "adopted_gain_ok", scoreGain, auditGapReason: null };
     }
     return {
@@ -223,6 +234,7 @@ function makeItem(
     args.limit2Score,
     args.limit3Score,
     args.scoreAvailable,
+    args.limit3Candidate?.componentCount ?? null,
   );
   return { ...args, ...result };
 }
@@ -305,7 +317,7 @@ function measureBenchmarkScenario(
     limit2Candidate: candidate2,
     limit3Candidate: candidate3,
     selectedCandidate: candidateSnapshot(selected),
-    additionalSolverCalls: Number(measured2.solverInvoked) + Number(measured3.solverInvoked),
+    additionalSolverCalls: 2 * (Number(measured2.solverInvoked) + Number(measured3.solverInvoked)),
     scoreAvailable: limit2Score !== null && limit3Score !== null && mismatch === null,
   });
   return mismatch === null ? base : {
@@ -393,10 +405,8 @@ function measureGoldenZone(
     limit3Score,
     limit2Candidate: candidate2,
     limit3Candidate: candidate3,
-    selectedCandidate: candidateSnapshot(planned.zoneCandidate?.components === undefined
-      ? undefined
-      : planned.planner.candidates[0]),
-    additionalSolverCalls: Number(measured2.solverInvoked) + Number(measured3.solverInvoked),
+    selectedCandidate: candidateSnapshot(planned.zoneCandidate ?? undefined),
+    additionalSolverCalls: 2 * (Number(measured2.solverInvoked) + Number(measured3.solverInvoked)),
     scoreAvailable: limit2Score !== null && limit3Score !== null && mismatch === null,
   });
   return mismatch === null ? base : {
@@ -446,11 +456,19 @@ function ashBeigeDetails(
     zoneId: audit.zoneId,
     source: "synthetic",
     title: item.title,
+    currentShadeCode: input.diagnosis.zone.currentShadeCode,
     currentLevel: planned.planner.currentLevel,
+    hairHistory: input.diagnosis.zone.hairHistory,
+    porosity: input.diagnosis.zone.porosity,
+    hairCondition: input.diagnosis.zone.hairCondition ?? null,
     targetLevel: input.diagnosis.target.targetLevel,
     targetReflectionWeights: input.diagnosis.target.reflection,
     targetReflectionIntensity: input.diagnosis.target.reflectionIntensity,
+    totalGrams: input.totalGrams,
     serviceType: input.diagnosis.zone.serviceType ?? null,
+    allowedShadeCodes: input.diagnosis.target.allowedShadeCodes ?? null,
+    forbiddenShadeCodes: input.diagnosis.target.forbiddenShadeCodes ?? [],
+    maxComponentLevelDistance: input.diagnosis.target.maxComponentLevelDistance ?? 2,
     greyPercentage: input.diagnosis.zone.greyPercentage,
     greyCoverageStrategy: input.diagnosis.zone.greyCoverageStrategy ?? null,
     targetMinimumNaturalComponentShare: input.diagnosis.target.minNaturalComponentShare ?? null,
@@ -520,6 +538,8 @@ export function evaluatePlannerGateCoverageAudit(): PlannerGateCoverageAudit {
   const solverReady = items.filter((item) => item.plannerStatus === "solver-ready").length;
   const assessment = items.filter((item) => item.plannerStatus === "assessment").length;
   const blocked = items.filter((item) => item.plannerStatus === "blocked").length;
+  const rejectedGains = items.flatMap((item) => item.classification === "rejected_gain_below_threshold" && item.scoreGain !== null ? [item.scoreGain] : []);
+  const acceptedGains = items.flatMap((item) => item.classification === "adopted_gain_ok" && item.scoreGain !== null ? [item.scoreGain] : []);
   const summary: PlannerGateCoverageSummary = {
     total: items.length,
     bySource: {
@@ -528,6 +548,8 @@ export function evaluatePlannerGateCoverageAudit(): PlannerGateCoverageAudit {
     },
     plannerStatus: { solverReady, assessment, blocked },
     classifications: countsByClassification(items),
+    maxRejectedGain: rejectedGains.length === 0 ? null : Math.max(...rejectedGains),
+    minAcceptedGain: acceptedGains.length === 0 ? null : Math.min(...acceptedGains),
     additionalSolverCalls: items.reduce((total, item) => total + item.additionalSolverCalls, 0),
     duplicateKeys,
     intentionalRepeatedZoneIds,
