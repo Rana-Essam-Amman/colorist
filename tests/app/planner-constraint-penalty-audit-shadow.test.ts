@@ -96,6 +96,8 @@ describe("planner constraint penalty audit shadow", () => {
 
   it("includes the seeded Ash-Beige mix, its exact solver score and separate eligibility checks for 5/11 and 8/27", () => {
     const ash = result().ashBeige;
+    expect(ash.classification).toBe("solver_search_gap");
+    expect(ash.rootCauseClassification).toBe("audit_gap");
     expect(ash.caseId).toBe("synthetic-ash-beige-natural-share");
     expect(ash.zoneId).toBe("roots");
     expect(ash.currentShadeCode).toBe("5/00");
@@ -117,6 +119,10 @@ describe("planner constraint penalty audit shadow", () => {
     expect(ash.seededMixScore).toBeCloseTo(0.424918, 6);
     expect(ash.solverReturnedCandidateScore).toBeCloseTo(0.612372, 6);
     expect(ash.seededMixOutperformsSolverReturnedCandidate).toBe(true);
+    expect(ash.seededMixEligibleUnderPlanner).toBe(true);
+    expect(ash.seededMixScore).toBeLessThan(ash.solverReturnedCandidateScore ?? Number.POSITIVE_INFINITY);
+    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
+    expect(result().summary.solverSearchGapCount).toBe(1);
     expect(ash.scoreAdvantageOverSolverCandidate).toBeCloseTo(0.187454, 6);
     expect(ash.seededMixIsBestUnconstrainedCandidate).toBe(false);
     expect(ash.betterUnconstrainedCandidateExists).toBe(false);
