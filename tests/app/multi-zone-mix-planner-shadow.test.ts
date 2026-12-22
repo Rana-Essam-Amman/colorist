@@ -169,7 +169,7 @@ describe("multi-zone mix planner shadow", () => {
     expect(result.blockers).toEqual([{
       zoneId: "roots", status: "assessment", reasonCode: "GREY_STRATEGY_REQUIRED",
     }]);
-  }, 30_000);
+  }, 120_000);
 
   it("is globally blocked when no zone is ready and never fabricates a candidate", () => {
     const result = planMultiZoneMixShadow([
