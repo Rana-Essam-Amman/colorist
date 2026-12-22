@@ -12,7 +12,7 @@ export interface ZoneServicePlanInput {
 export interface ZoneServiceRuleTrace {
   ruleId: string;
   sourceFile: string;
-  evidence: "OFFICIAL_ELGON_CATALOG" | "ADOPTED_WORKING_RULE" | "INTERNAL_ENGINEERING_DECISION" | "UNCLASSIFIED_LEGACY_IMPLEMENTATION" | "GENERIC_INFRASTRUCTURE";
+  evidence: "OFFICIAL_ELGON_CATALOG" | "ADOPTED_INTERNAL_RULE" | "INTERNAL_ENGINEERING_DECISION" | "UNCLASSIFIED_LEGACY_IMPLEMENTATION" | "GENERIC_INFRASTRUCTURE";
   applied: boolean;
   note: string;
 }
@@ -58,8 +58,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-017",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
-    evidence: "ADOPTED_WORKING_RULE",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Cross-brand oxygen selection and 1:1 ratio",
     values: "1-2 levels: 10 or 20 Vol; 2-3: 30 Vol; 3-4: 40 Vol for virgin healthy hair; 1:1.",
     status: "NOT_APPLIED",
@@ -67,8 +67,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-018",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
-    evidence: "ADOPTED_WORKING_RULE",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Cross-brand tie-breaker for 2-level lift + grey + ash",
     values: "20 Vol; 10 Vol for deposit/darken or one-level lift.",
     status: "NOT_APPLIED",
@@ -76,8 +76,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-154",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
-    evidence: "ADOPTED_WORKING_RULE",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Grey blending only",
     values: "41-70% grey Retouch Blending references Oxi-Cream 10 Vol; separate Full Coverage references ratios/grams by grey band.",
     status: "NOT_APPLIED",
@@ -85,7 +85,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-155",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
     evidence: "INTERNAL_ENGINEERING_DECISION",
     scope: "Educational Root Melt after lightening",
     values: "10 Vol, 1:1, 5-10 min, check every 3-5 min.",
@@ -94,8 +94,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-156",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
-    evidence: "ADOPTED_WORKING_RULE",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Band correction / double toning",
     values: "30 seconds-5 minutes (unconfirmed).",
     status: "PROHIBITED_FROM_PLAN",
@@ -103,8 +103,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-011",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
-    evidence: "ADOPTED_WORKING_RULE",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Dry strand-test safety procedure",
     values: "Check test strand every 10 minutes.",
     status: "NOT_A_SERVICE_TIMER",
@@ -112,7 +112,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
   {
     ruleId: "AWR-157",
-    sourceFile: "ADOPTED_WORKING_RULES.md",
+    sourceFile: "ADOPTED_INTERNAL_RULES.md",
     evidence: "INTERNAL_ENGINEERING_DECISION",
     scope: "Educational ordering / maintenance",
     values: "Toner refresh every 6 weeks and other maintenance intervals.",
@@ -176,7 +176,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   {
     ruleId: "GREY-STRATEGY-DESCRIPTION",
     sourceFile: "src/domain/grey-service-strategy.ts",
-    evidence: "ADOPTED_WORKING_RULE",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Grey strategy description",
     values: "Requires explicit FULL_COVERAGE or GREY_BLENDING choice and grey percentage; descriptions only, no executable quantities.",
     status: "NO_OXYGEN_OR_TIME_RULE",
@@ -194,7 +194,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   {
     ruleId: "AWR-220_TO_AWR-223",
     sourceFile: "src/domain/formula/reel7-materials-ambre-balayage.ts",
-    evidence: "ADOPTED_WORKING_RULE",
+    evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Ambre / Balayage educational materials",
     values: "6% = 20 Vol and 9% = 30 Vol are recorded as reel inputs only; no selected oxidant, grams, formula, or processing time.",
     status: "NOT_APPLIED",
