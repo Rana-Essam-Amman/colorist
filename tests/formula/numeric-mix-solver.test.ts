@@ -554,6 +554,7 @@ describe("numeric solver constrained exhaustive parity", () => {
         choose(0, []);
       }
       const solved = solveNumericMix(cards, { ...goal, allowedShadeCodes });
+      console.log("SOLVER_BRUTE_FORCE_CASE=" + JSON.stringify({ targetLevel: goal.targetLevel, reflection: goal.reflection, reflectionIntensity: goal.reflectionIntensity, totalGrams: goal.totalGrams, minNaturalComponentShare: goal.minNaturalComponentShare, exhaustiveBest, solverScore: solved.candidates[0]?.score ?? null }));
       expect(solved.candidates[0]).toBeDefined();
       expect(solved.candidates[0]?.score ?? Infinity).toBeLessThanOrEqual(exhaustiveBest + 0.000001);
     }
