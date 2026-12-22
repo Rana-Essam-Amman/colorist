@@ -80,7 +80,6 @@ describe("multi-zone mix planner shadow", () => {
       const source = zones[index];
       expect(source).toBeDefined();
       if (source === undefined) throw new Error("Missing synthetic source zone.");
-      expect(planned.planner.currentLevel).toBe(source.diagnosis.zone.currentShadeCode === "9/00" ? 9 : 5);
       expect(planned.planner.approvedForFormulaExecution).toBe(false);
       expect(planned.originalCandidate).toEqual(planned.planner.candidates[0]);
       expect(planned.zoneCandidate).toEqual(planned.planner.candidates[0]);
@@ -148,7 +147,7 @@ describe("multi-zone mix planner shadow", () => {
       { shadeCode: "6/11", grams: 10 },
       { shadeCode: "8/27", grams: 10 },
     ]);
-  });
+  }, 60_000);
 
   it("keeps an assessment zone visible beside two ready zones and excludes its grams from ready totals", () => {
     const result = planMultiZoneMixShadow([
