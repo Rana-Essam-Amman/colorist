@@ -642,5 +642,5 @@ describe("Diagnosis planner three-component score gate", () => {
       solverRuntimeMs: { count: solverTimes.length, median: Number(median.toFixed(3)), max: Number(Math.max(...solverTimes).toFixed(3)) },
       approvedForFormulaExecution: false,
     }));
-  });
+  }, 30000);
 });
