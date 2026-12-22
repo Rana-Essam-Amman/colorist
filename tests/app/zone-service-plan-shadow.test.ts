@@ -161,6 +161,20 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("does not apply the AWR-018 one-level 10 Vol clause to Full Coverage grey", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note)
+      .toContain("one-level clause for FULL_COVERAGE grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
   it("excludes generic AWR-018 deposit 10 Vol for 30 percent Full Coverage grey and uses legacy grey selector", () => {
     const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
@@ -177,7 +191,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("does not explicitly authorize FULL_COVERAGE grey service");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("does not explicitly authorize its generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("used only because no single applicable AWR volume resolves this case");
@@ -256,6 +270,7 @@ describe("Zone Service Plan Shadow", () => {
     const multiZoneAggregation = threeZoneResult;
     const scenarioInputs = [
       { id: "natural-lift-plus-1", inputs: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-1-full-coverage-grey", inputs: [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")] },
       { id: "natural-lift-plus-2", inputs: [zone("roots", "5/00", 7, "NATURAL")] },
       { id: "exact-plus-3-virgin-healthy", inputs: [zone("roots", "5/00", 8, "NATURAL")] },
       { id: "previously-lightened-deposit-minus-1", inputs: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
