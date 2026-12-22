@@ -60,7 +60,7 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 20]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS"]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["LEGACY_INTERNAL", "CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS"]);
     expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.counts).toEqual({
