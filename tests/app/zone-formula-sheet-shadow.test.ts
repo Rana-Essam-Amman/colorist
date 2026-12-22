@@ -108,6 +108,13 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(item?.diagnosis.greyPercentage).toBe(30);
     expect(item?.diagnosis.greyCoverageStrategy).toBe("FULL_COVERAGE");
+    expect(item?.diagnosis.currentShadeCode).toBe("5/00");
+    expect(item?.diagnosis.currentLevel).toBe(5);
+    expect(item?.diagnosis.targetLevel).toBe(5);
+    expect(item?.diagnosis.liftDelta).toBe(0);
+    expect(item?.diagnosis.movement).toBe("deposit");
+    expect(item?.diagnosis.porosity).toBe("NORMAL");
+    expect(item?.diagnosis.hairCondition).toBe("HEALTHY");
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
@@ -213,6 +220,7 @@ describe("Zone Formula Sheet Shadow", () => {
     const scenarios = [
       { id: "three-zone-roots-mids-ends", zones: golden.zones },
       { id: "natural-lift-plus-1", zones: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-1-full-coverage-grey", zones: [zone("roots", "5/00", 6, "NATURAL", 20, 30, "FULL_COVERAGE")] },
       { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-colored-deposit-grey-full-coverage", zones: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-lightened-deposit", zones: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
@@ -244,7 +252,7 @@ describe("Zone Formula Sheet Shadow", () => {
     };
     console.info("FORMULA_SHEET_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
-    expect(audit.scenarios).toHaveLength(8);
+    expect(audit.scenarios).toHaveLength(9);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
 });
