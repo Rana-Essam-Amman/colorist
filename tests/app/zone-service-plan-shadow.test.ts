@@ -173,6 +173,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
@@ -266,13 +267,13 @@ describe("Zone Service Plan Shadow", () => {
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
       comparisons: [
-        { case: "natural lift +1", awr017: "10 or 20", awr018: "10 for one-level lift", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 one-level 10 Vol overrides legacy 20; processing/check remain LEGACY_INTERNAL" },
+        { case: "natural lift +1", diagnosis: "current 5, target 6, delta +1, lift, NATURAL, grey 0%, NORMAL porosity, HEALTHY", awr017: "10 or 20 Vol (1-2 lift)", awr018: "10 Vol one-level lift clause (not deposit)", legacy: "20", selected: "10 Vol CROSS_BRAND_CONSENSUS", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "one-level lift clause applies; deposit/darken clause is not used" },
         { case: "natural lift +2 without grey", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-017 exact-boundary conflict; no volume; time is LEGACY_INTERNAL only" },
         { case: "exact +2 with grey and ash", awr017: "10 or 20 / 30 overlap", awr018: "20 only", legacy: "20 when grey present", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 documented priority; 20 provisional; time is LEGACY_INTERNAL only" },
         { case: "exact +3 virgin healthy lift", awr017: "30 (2-3) / 40 (3-4 virgin healthy)", awr018: "not triggered", legacy: "30", timeAwr: null, timeLegacy: "40-45 min / check 40", result: "AWR-017 exact-boundary conflict; no volume" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", timeAwr: null, timeLegacy: "20 min / check 20", result: "compatible; 10 provisional; time is LEGACY_INTERNAL only" },
-        { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 10 Vol overrides legacy 20; processing/check remain LEGACY_INTERNAL" },
-        { case: "previously-colored deposit with grey", awr017: "no direct deposit range", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 10 Vol overrides legacy 20; processing/check remain LEGACY_INTERNAL" },
+        { case: "30% Full Coverage grey at same level", diagnosis: "current 5, target 5, delta 0, deposit, NATURAL, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken clause excluded: no explicit FULL_COVERAGE grey authorization", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic deposit rule excluded because of grey Full Coverage; legacy shown, not AWR-overridden" },
+        { case: "previously-colored deposit with grey", diagnosis: "current 8, target 7, delta -1, deposit, PREVIOUSLY_COLORED, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken clause excluded: no explicit FULL_COVERAGE grey authorization", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic deposit rule excluded because of grey Full Coverage; legacy shown, not AWR-overridden" },
       ],
       scenarios,
       singleZoneAggregation: first,
