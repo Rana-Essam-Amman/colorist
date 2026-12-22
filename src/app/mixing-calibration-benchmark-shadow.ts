@@ -938,7 +938,8 @@ function goldenAshBeige(cardsInput: readonly NumericShadeCard[]) {
  return {id:"golden-ash-beige-three-component",target,eligibility:"all known numeric shade cards; component level distance <=2; dedicated natural share >=0.25",totalGrams:20,gramStep:0.5,naturalMinimumShare:0.25,limit2:run(2),limit3:run(3)};
 }
 function simulateParsimony(records: readonly MaxComponentsObservation[], golden: ReturnType<typeof goldenAshBeige>) {
- const rows=[...records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked),{id:golden.id,group:"Golden" as const,limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0} as MaxComponentsObservation & {group:"Golden"}];
+ type ParsimonyRow = Omit<MaxComponentsObservation, "group"> & { group: MaxComponentsObservation["group"] | "Golden" };
+ const rows: ParsimonyRow[] = [...records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked),{id:golden.id,group:"Golden",limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0}];
  const base=sum(rows.filter(x=>x.group!=="Golden").map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
  const goldBase=Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
  return PARSIMONY_THRESHOLDS.map(threshold=>{
