@@ -344,6 +344,10 @@ function provisionalSelection(
   }
   if (condition !== "HEALTHY" && checkpoint === legacyMax) checkpoint = legacyMin;
 
+  if (delta !== null && delta > 0 && delta <= 2) {
+    awr17.applied = true;
+    awr17.value = "10 or 20";
+  }
   const exactAwr18 = delta === 2 && grey > 0 && ash > 0;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly number[] = [];
