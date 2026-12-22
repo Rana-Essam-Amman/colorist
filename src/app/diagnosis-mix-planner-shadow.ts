@@ -232,6 +232,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     ...(target.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: target.forbiddenShadeCodes }),
     ...(target.maxComponents === undefined ? {} : { maxComponents: target.maxComponents }),
     maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+    minNaturalComponentShare: minimumNaturalShare,
   };
   const hasPorositySensitiveGreyInteraction = zone.greyPercentage > 0 && zone.porosity !== "NORMAL" &&
     ((target.reflection.red ?? 0) > 0 || (target.reflection.copper ?? 0) > 0);
