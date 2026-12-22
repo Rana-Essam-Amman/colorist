@@ -287,6 +287,7 @@ describe("Zone Service Plan Shadow", () => {
     const multiZoneAggregation = threeZoneResult;
     const scenarioInputs = [
       { id: "natural-lift-plus-1", inputs: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-0.5", inputs: [zone("roots", "5/00", 5.5, "NATURAL")] },
       { id: "natural-lift-plus-1-full-coverage-grey", inputs: [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")] },
       { id: "natural-lift-plus-2", inputs: [zone("roots", "5/00", 7, "NATURAL")] },
       { id: "exact-plus-3-virgin-healthy", inputs: [zone("roots", "5/00", 8, "NATURAL")] },
@@ -322,6 +323,7 @@ describe("Zone Service Plan Shadow", () => {
       };
     });
     const audit = {
+      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when provisional processing or checkpoint is legacy; separate per-value statuses remain authoritative.",
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
