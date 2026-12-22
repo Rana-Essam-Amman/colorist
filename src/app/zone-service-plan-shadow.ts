@@ -380,6 +380,7 @@ function provisionalSelection(
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
+  const reasons: string[] = [];
   if (exactAwr18Priority) {
     awrVolume = 20;
     if (awr18 !== undefined) {
@@ -417,7 +418,6 @@ function provisionalSelection(
 
   let selected: ZoneServiceDeveloperVolume | null = null;
   let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
-  const reasons: string[] = [];
   if (exactAwr18Priority) {
     selected = 20;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
