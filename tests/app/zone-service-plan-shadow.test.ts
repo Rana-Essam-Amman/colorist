@@ -107,7 +107,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toBe(20);
     expect(item?.provisionalCheckAtMinutes).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
 
