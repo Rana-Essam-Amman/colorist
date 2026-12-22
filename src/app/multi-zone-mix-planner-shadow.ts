@@ -109,7 +109,7 @@ export function planMultiZoneMixShadow(zones: readonly MultiZoneMixInput[]): Mul
     // the caller's ID at this aggregation boundary.
     const requestedZoneId = input.zoneId === "roots" || input.zoneId === "midLengths" || input.zoneId === "ends"
       ? input.zoneId
-      : internalZoneIds[index % internalZoneIds.length];
+      : internalZoneIds[index % internalZoneIds.length] ?? "roots";
     const plannerZone: DiagnosisMixZoneInput = {
       ...input.diagnosis.zone,
       zoneId: requestedZoneId,
