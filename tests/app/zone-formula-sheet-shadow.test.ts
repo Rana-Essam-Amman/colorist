@@ -112,7 +112,7 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.diagnosis.currentLevel).toBe(5);
     expect(item?.diagnosis.targetLevel).toBe(5);
     expect(item?.diagnosis.liftDelta).toBe(0);
-    expect(item?.diagnosis.movement).toBe("deposit");
+    expect(item?.diagnosis.movement).toBe("same-level tone shift");
     expect(item?.diagnosis.porosity).toBe("NORMAL");
     expect(item?.diagnosis.hairCondition).toBe("HEALTHY");
     expect(item?.provisionalDeveloperVolume).toBe(20);
