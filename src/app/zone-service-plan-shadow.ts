@@ -291,8 +291,9 @@ function provisionalSelection(
       sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
       evidence: "CROSS_BRAND_CONSENSUS",
       applied: false,
-      value: delta !== null && delta > 0 && delta <= 2 ? "10 or 20 Vol"
-        : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
+      value: delta === 2 ? "10 or 20 Vol (1-2 levels) / 30 Vol (2-3 levels): exact 2-level overlap"
+        : delta !== null && delta > 0 && delta < 2 ? "10 or 20 Vol"
+          : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
           : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
             ? "40 Vol (virgin healthy hair only)" : null,
       note: "Schwarzkopf IGORA ROYAL cross-brand rule: 1-2 lift 10 or 20 Vol; 2-3 lift 30 Vol; 3-4 lift 40 Vol only on virgin healthy hair; 1:1. No processing time or checkpoint.",
@@ -365,6 +366,7 @@ function provisionalSelection(
   const awr17Value = awr17?.value ?? null;
   const awr18Value = awr18?.value ?? null;
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
+  const awr17ExactTwoLevelConflict = delta === 2 && !exactAwr18Priority;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
   if (exactAwr18Priority) {
@@ -391,6 +393,9 @@ function provisionalSelection(
     selected = 20;
     status = "CROSS_BRAND_CONSENSUS";
     if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
+  } else if (awr17ExactTwoLevelConflict) {
+    status = "CONFLICT";
+    reasons.push("oxygen_rule_conflict");
   } else if (awrVolume !== null) {
     if (awrVolume === legacyVolume) {
       selected = awrVolume;
