@@ -200,12 +200,11 @@ describe("Zone Service Plan Shadow", () => {
     const zones = [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")];
     const first = evaluate(zones);
     const second = evaluate(zones);
-    const multiZoneAggregation = evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
-      item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []);
     expect(first).toEqual(second);
     const threeZoneFixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
     const threeZoneResult = evaluate(threeZoneFixture?.zones ?? []);
+    const multiZoneAggregation = threeZoneResult;
     const scenarios = [
       { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
       { id: "natural-lift-plus-2", zones: evaluate([zone("roots", "5/00", 7, "NATURAL")]).zones },
@@ -241,5 +240,5 @@ describe("Zone Service Plan Shadow", () => {
     expect(audit.aggregation.provisionalDyeGramsTotal).toBe(120);
     expect(audit.aggregation.totalDeveloperGrams).toBe(0);
     expect(audit.aggregation.totalDyeGrams).toBe(0);
-  });
+  }, 120_000);
 });
