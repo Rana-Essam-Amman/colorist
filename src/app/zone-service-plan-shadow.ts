@@ -300,7 +300,7 @@ function provisionalSelection(
       value: delta === 2 ? "10 or 20 Vol (1-2 levels) / 30 Vol (2-3 levels): exact 2-level overlap"
         : delta === 3 && history === "NATURAL" && condition === "HEALTHY"
           ? "30 Vol (2-3 levels) / 40 Vol (3-4 virgin healthy): exact 3-level overlap"
-          : delta !== null && delta > 0 && delta < 2 ? "10 or 20 Vol"
+          : delta !== null && delta >= 1 && delta < 2 ? "10 or 20 Vol"
             : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
               : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
                 ? "40 Vol (virgin healthy hair only)" : null,
@@ -313,9 +313,10 @@ function provisionalSelection(
       applied: false,
       value: delta === 2 && grey > 0 && ash > 0 ? "20 Vol (6%) — exact 2-level + grey + ash priority"
         : delta === 1 || (delta !== null && delta <= 0) ||
-          (delta === null && zone.planner.movement === "deposit") ||
-          (grey > 0 && source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE")
-          ? "10 Vol — deposit/darken or one-level lift (Full Coverage grey requires separate explicit authorization)" : null,
+          (delta === null && zone.planner.movement === "deposit")
+          ? "10 Vol — deposit/darken or one-level lift" :
+          (grey > 0 && delta !== null && delta <= 2)
+            ? "20 Vol — supports 1–2 level lift and grey coverage" : null,
       note: "Wella + Schwarzkopf + Keune: exact 2-level lift with grey and ash requires 20 Vol, not 10; 10 Vol is for deposit/darken or one-level lift; 20 Vol supports 1-2 lift, grey coverage and ash reflection. Only the exact 2-level + grey + ash case is an explicit tie-break priority in this plan.",
     },
     {
@@ -376,7 +377,7 @@ function provisionalSelection(
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
   const fullCoverageGrey = grey > 0 &&
     source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
-  const oneLevelLift = delta === 1 && !fullCoverageGrey;
+  const oneLevelLift = delta === 1 && grey === 0;
   const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
@@ -388,11 +389,18 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
     }
+  } else if (fullCoverageGrey && delta !== null && delta <= 2) {
+    awrVolume = 20;
+    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied the explicit AWR-018 20 Vol grey-coverage clause (and 1–2 level support where applicable); excluded the generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey.";
+    }
   } else if (fullCoverageGrey) {
     reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
       awr18.applied = false;
-      awr18.note += " Excluded: AWR-018 does not explicitly authorize its generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey; legacy grey selector is shown separately.";
+      awr18.note += " The generic 10 Vol deposit/darken clause is excluded for FULL_COVERAGE grey; the 20 Vol grey-coverage clause does not resolve this lift range.";
     }
   } else if (oneLevelLift) {
     awrVolume = 10;
@@ -406,7 +414,7 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Applied specifically as deposit/darken; positive lift deltas are excluded from this branch.";
     }
-  } else if (delta !== null && delta > 0 && delta < 2) {
+  } else if (delta !== null && delta >= 1 && delta < 2) {
     awrRange = [10, 20];
     if (awr17 !== undefined) awr17.applied = true;
   } else if (delta !== null && delta > 2 && delta < 3) {
