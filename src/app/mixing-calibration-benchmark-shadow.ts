@@ -939,25 +939,53 @@ function goldenAshBeige(cardsInput: readonly NumericShadeCard[]) {
 }
 function simulateParsimony(records: readonly MaxComponentsObservation[], golden: ReturnType<typeof goldenAshBeige>) {
  type ParsimonyRow = Omit<MaxComponentsObservation, "group"> & { group: MaxComponentsObservation["group"] | "Golden" };
- const rows: ParsimonyRow[] = [...records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked),{id:golden.id,group:"Golden",limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0}];
- const base=sum(rows.filter(x=>x.group!=="Golden").map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
- const goldBase=Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
- return PARSIMONY_THRESHOLDS.map(threshold=>{
-  const chosen=rows.map(item=>{const gain=(item.limit2.score??0)-(item.limit3.score??0);const use3=gain+1e-12>=threshold;const selected=use3?item.limit3:item.limit2;
-   return {item,gain,use3,selected,l1:(selected.reflectionL1??0)-(item.limit2.reflectionL1??0),leak:(selected.totalLeakage??0)-(item.limit2.totalLeakage??0),violet:(selected.violetLeakage??0)-(item.limit2.violetLeakage??0)};});
-  const orig=chosen.filter(x=>x.item.group!=="Golden"),g=chosen.filter(x=>x.item.group==="Golden");
-  const kept=sum(orig.filter(x=>x.use3).map(x=>Math.max(0,x.gain))),kg=sum(g.filter(x=>x.use3).map(x=>Math.max(0,x.gain)));
-  const reverse=orig.filter(x=>x.item.group==="Reverse");
-  return {threshold,adoptedThreeComponentCount:{Reverse:orig.filter(x=>x.item.group==="Reverse"&&x.use3&&x.selected.componentCount===3).length,Diagnosis:orig.filter(x=>x.item.group==="Diagnosis"&&x.use3&&x.selected.componentCount===3).length,Sensitivity:orig.filter(x=>x.item.group==="Sensitivity"&&x.use3&&x.selected.componentCount===3).length,Golden:g.filter(x=>x.use3&&x.selected.componentCount===3).length},
-   retainedScoreGain:{original:round(kept),originalPercent:base?round(100*kept/base):100,golden:round(kg),goldenPercent:goldBase?round(100*kg/goldBase):100,combined:round(kept+kg),combinedPercent:base+goldBase?round(100*(kept+kg)/(base+goldBase)):100},
-   reflectionL1:{totalDelta:round(sum(chosen.map(x=>x.l1))),meanDelta:round(sum(chosen.map(x=>x.l1))/chosen.length),maxIncrease:round(Math.max(0,...chosen.map(x=>x.l1))),worsenedCount:chosen.filter(x=>x.l1>1e-9).length},
-   maxTotalLeakageIncrease:round(Math.max(0,...chosen.map(x=>x.leak))),maxVioletLeakageIncrease:round(Math.max(0,...chosen.map(x=>x.violet))),
-   reverseRecovery:{exact:reverse.filter(x=>x.selected.exactTruthRecovery).length,codeSet:reverse.filter(x=>x.selected.codeSetTruthRecovery).length},
-   sensitivityStable:orig.filter(x=>x.item.group==="Sensitivity").every(x=>x.item.sensitivity?.conclusion2===x.item.sensitivity?.conclusion3&&x.item.sensitivity?.direction2===x.item.sensitivity?.direction3),
-   smallestAcceptedThreeComponentGain:(()=>{const a=chosen.filter(x=>x.use3&&x.selected.componentCount===3).map(x=>x.gain);return a.length?round(Math.min(...a)):null})(),
-   largestRejectedThreeComponentGain:(()=>{const a=chosen.filter(x=>!x.use3&&x.item.limit3.componentCount===3).map(x=>x.gain);return a.length?round(Math.max(...a)):null})(),
-   goldenSelectedLimit:g[0]?.use3?3:2,goldenCandidate:g[0]?.selected.candidate};
+ const originalRows: ParsimonyRow[] = records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked);
+ const goldenRow: ParsimonyRow = {id:golden.id,group:"Golden",limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0};
+ const allRows = [...originalRows,goldenRow];
+ const base = sum(originalRows.map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
+ const goldBase = Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
+ const simulations = PARSIMONY_THRESHOLDS.map(threshold=>{
+  const choose=(item:ParsimonyRow)=>{const gain=(item.limit2.score??0)-(item.limit3.score??0);const use3=gain+1e-12>=threshold;const selected=use3?item.limit3:item.limit2;
+   return {item,gain,use3,selected,l1:(selected.reflectionL1??0)-(item.limit2.reflectionL1??0),leak:(selected.totalLeakage??0)-(item.limit2.totalLeakage??0),violet:(selected.violetLeakage??0)-(item.limit2.violetLeakage??0)};};
+  const original=originalRows.map(choose), goldenChoice=choose(goldenRow), combined=[...original,goldenChoice];
+  const kept=sum(original.filter(x=>x.use3).map(x=>Math.max(0,x.gain)));
+  const goldenKept=goldenChoice.use3?Math.max(0,goldenChoice.gain):0;
+  const reverse=original.filter(x=>x.item.group==="Reverse");
+  const sensitivity=original.filter(x=>x.item.group==="Sensitivity");
+  const accepted=original.filter(x=>x.use3&&x.selected.componentCount===3);
+  const rejected=original.filter(x=>!x.use3&&x.item.limit3.componentCount===3);
+  const max=(values:number[])=>round(Math.max(0,...values));
+  const l1=(items:typeof combined)=>({totalDelta:round(sum(items.map(x=>x.l1))),meanDelta:round(sum(items.map(x=>x.l1))/items.length),maxIncrease:max(items.map(x=>x.l1)),worsenedCount:items.filter(x=>x.l1>1e-9).length});
+  const maxLeak=(items:typeof combined)=>({total:max(items.map(x=>x.leak)),violet:max(items.map(x=>x.violet))});
+  const exact=reverse.filter(x=>x.selected.exactTruthRecovery).length;
+  const codeSet=reverse.filter(x=>x.selected.codeSetTruthRecovery).length;
+  const goldenL1=round(goldenChoice.l1), goldenLeak=round(goldenChoice.leak), goldenViolet=round(goldenChoice.violet);
+  const combinedL1=l1(combined), combinedLeak=maxLeak(combined);
+  const criteria={
+   goldenSelectsThreeComponent:goldenChoice.use3&&goldenChoice.selected.componentCount===3,
+   reflectionL1IncreaseAtMost001:combinedL1.maxIncrease<=0.01,
+   totalLeakageIncreaseAtMost001:combinedLeak.total<=0.01,
+   violetLeakageIncreaseAtMost001:combinedLeak.violet<=0.01,
+   retainsAtLeast80PercentOfOriginalScoreGain:base===0||kept/base>=0.8,
+   reverseRecoveryNotBelowLimit2:exact>=originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.exactTruthRecovery).length&&codeSet>=originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length,
+   sensitivityConclusionAndDirectionStable:sensitivity.every(x=>x.item.sensitivity?.conclusion2===x.item.sensitivity?.conclusion3&&x.item.sensitivity?.direction2===x.item.sensitivity?.direction3),
+  };
+  const acceptedByGroup={Reverse:accepted.filter(x=>x.item.group==="Reverse").length,Diagnosis:accepted.filter(x=>x.item.group==="Diagnosis").length,Sensitivity:accepted.filter(x=>x.item.group==="Sensitivity").length};
+  return {threshold,adoptedThreeComponentCount:{...acceptedByGroup,Golden:goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0,total:accepted.length+(goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0)},
+   retainedScoreGain:{original:round(kept),originalPercent:base?round(100*kept/base):100,golden:round(goldenKept),goldenPercent:goldBase?round(100*goldenKept/goldBase):100,combined:round(kept+goldenKept),combinedPercent:base+goldBase?round(100*(kept+goldenKept)/(base+goldBase)):100},
+   reflectionL1:{...l1(original),maxIncrease:l1(original).maxIncrease},maxTotalLeakageIncrease:maxLeak(original).total,maxVioletLeakageIncrease:maxLeak(original).violet,
+   reverseRecovery:{exact,codeSet,limit2Exact:originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.exactTruthRecovery).length,limit2CodeSet:originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length},
+   sensitivityStable:criteria.sensitivityConclusionAndDirectionStable,
+   smallestAcceptedThreeComponentGain:accepted.length?round(Math.min(...accepted.map(x=>x.gain))):null,
+   largestRejectedThreeComponentGain:rejected.length?round(Math.max(...rejected.map(x=>x.gain))):null,
+   golden:{selectedLimit:goldenChoice.use3?3:2,selectedThreeComponent:goldenChoice.use3&&goldenChoice.selected.componentCount===3,scoreGain:round(goldenChoice.gain),reflectionL1Delta:goldenL1,totalLeakageDelta:goldenLeak,violetLeakageDelta:goldenViolet},
+   combined40:{reflectionL1:combinedL1,maxTotalLeakageIncrease:combinedLeak.total,maxVioletLeakageIncrease:combinedLeak.violet,retainedScoreGain:round(kept+goldenKept)},
+   criteria,qualifies:Object.values(criteria).every(Boolean)};
  });
+ const qualified=simulations.filter(x=>x.qualifies).sort((a,b)=>a.adoptedThreeComponentCount.total-b.adoptedThreeComponentCount.total||b.threshold-a.threshold);
+ const selectedThreshold=qualified[0]?.threshold??null;
+ const recommendation=selectedThreshold===null?"DO_NOT_ADOPT_YET":selectedThreshold===0?"ADOPT_LIMIT_3_WITHOUT_GATE":"ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW";
+ return {thresholds:simulations,selectedThreshold,recommendation,qualificationCount:qualified.length};
 }
 
 export function runMaxComponentsComparison(
