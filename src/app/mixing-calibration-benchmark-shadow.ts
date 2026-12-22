@@ -751,7 +751,7 @@ function candidateListsMatch(
   });
 }
 
-function runMeasuredDiagnosisSolver(
+export function runMeasuredDiagnosisSolver(
   zone: DiagnosisMixZoneInput,
   target: DiagnosisMixTarget,
   cards: readonly NumericShadeCard[],
