@@ -177,7 +177,7 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("uses explicit AWR-018 20 Vol grey coverage and excludes generic deposit 10 Vol", () => {
+  it("excludes generic deposit AWR-018 for Full Coverage grey and uses legacy grey selector", () => {
     const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
@@ -185,17 +185,17 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("Applied the explicit AWR-018 20 Vol grey-coverage clause");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("does not expressly specify FULL_COVERAGE");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.assessmentReasons).toContain("processing_time_rule_unconfirmed");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -207,12 +207,12 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     assertConfirmedValuesRemainClosed(result);
