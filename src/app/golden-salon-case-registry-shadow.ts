@@ -542,12 +542,12 @@ export const GOLDEN_SALON_SYNTHETIC_CASES: readonly GoldenSalonCase[] = [
     source: "synthetic",
     title: "Ash-beige with 25 percent natural share",
     zones: [
-      zoneInput("roots", 20, "5/00", 6, { ash: 0.5, beige: 0.5 }, 25, "FULL_COVERAGE"),
+      zoneInput("roots", 20, "5/00", 6, { natural: 0.25, ash: 0.375, beige: 0.375 }, 25, "FULL_COVERAGE"),
     ],
     actualZones: [
       actualZone("roots", [
         { code: "6/00", grams: 5 }, { code: "5/11", grams: 10 }, { code: "8/27", grams: 5 },
-      ], 6.2, { natural: 0.25, ash: 0.375, beige: 0.375 }, 25, "acceptable", "Synthetic Ash-Beige example; Reflection L1 intentionally remains above target."),
+      ], 6.2, { natural: 0.25, ash: 0.625, beige: 0.125 }, 25, "acceptable", "Synthetic Ash-Beige example; Reflection L1 intentionally remains above target."),
     ],
   },
 ];
