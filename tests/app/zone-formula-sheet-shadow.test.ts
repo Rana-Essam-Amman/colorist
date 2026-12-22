@@ -118,19 +118,19 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
-      .toContain("20 Vol");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(true);
+      .toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
-      .toContain("Applied the explicit AWR-018 20 Vol grey-coverage clause");
+      .toContain("does not expressly specify FULL_COVERAGE");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
       .toEqual(mixPlan.zones[0]?.zoneCandidate?.components.map((component) => ({ code: component.shadeCode, grams: component.grams })));
     expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
