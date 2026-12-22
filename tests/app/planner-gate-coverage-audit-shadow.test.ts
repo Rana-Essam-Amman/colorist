@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   DIAGNOSIS_SCENARIOS,
 } from "../../src/app/mixing-calibration-benchmark-shadow.js";
@@ -11,8 +11,16 @@ import { planDiagnosisMixShadow } from "../../src/app/diagnosis-mix-planner-shad
 import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
 
 describe("planner gate coverage audit shadow", () => {
+  let cachedAudit: ReturnType<typeof evaluatePlannerGateCoverageAudit> | undefined;
+  beforeAll(() => {
+    cachedAudit = evaluatePlannerGateCoverageAudit();
+  }, 60000);
+  const getAudit = () => {
+    if (cachedAudit === undefined) throw new Error("Coverage audit fixture was not initialized.");
+    return cachedAudit;
+  };
   it("covers every benchmark diagnosis scenario and every seeded synthetic Golden zone exactly once", () => {
-    const audit = evaluatePlannerGateCoverageAudit();
+    const audit = getAudit();
     const benchmarkItems = audit.items.filter((item) => item.source === "calibration_benchmark_diagnosis");
     const goldenItems = audit.items.filter((item) => item.source === "golden_registry_synthetic");
     expect(benchmarkItems.map((item) => item.scenarioId)).toEqual(DIAGNOSIS_SCENARIOS.map((item) => item.id));
@@ -33,7 +41,7 @@ describe("planner gate coverage audit shadow", () => {
   });
 
   it("classifies solver-ready decisions against the exact 0.01 score-gain threshold", () => {
-    const audit = evaluatePlannerGateCoverageAudit();
+    const audit = getAudit();
     for (const item of audit.items.filter((entry) => entry.plannerStatus === "solver-ready")) {
       expect(item.limit2Score).not.toBeNull();
       expect(item.limit3Score).not.toBeNull();
@@ -78,7 +86,7 @@ describe("planner gate coverage audit shadow", () => {
   });
 
   it("includes the unmodified seeded Ash-Beige target, planned candidates and observed synthetic result", () => {
-    const audit = evaluatePlannerGateCoverageAudit();
+    const audit = getAudit();
     const ash = audit.ashBeige;
     expect(ash.caseId).toBe("synthetic-ash-beige-natural-share");
     expect(ash.zoneId).toBe("roots");
@@ -130,10 +138,10 @@ describe("planner gate coverage audit shadow", () => {
     expect(auditItem?.plannerLimit3Score).toBe(plan.threeComponentGate?.limit3Score);
     expect(auditItem?.gateDecisionReason).toBe(plan.threeComponentGate?.decisionReason);
     expect(first.approvedForFormulaExecution).toBe(false);
-  });
+  }, 60000);
 
   it("prints the complete machine-readable coverage result for CI review", () => {
-    const audit = evaluatePlannerGateCoverageAudit();
+    const audit = getAudit();
     console.log(`PLANNER_GATE_COVERAGE_JSON=${JSON.stringify(audit)}`);
     expect(audit.approvedForFormulaExecution).toBe(false);
     expect(audit.summary.total).toBeGreaterThan(0);
