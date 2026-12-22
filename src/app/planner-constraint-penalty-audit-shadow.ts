@@ -155,6 +155,9 @@ export interface PlannerAshBeigeAudit {
   unconstrainedLimit3Candidate: PlannerPenaltyCandidate | null;
   seededMix: readonly { code: string; grams: number }[];
   seededMixScore: number | null;
+  solverReturnedCandidateScore: number | null;
+  seededMixOutperformsSolverReturnedCandidate: boolean;
+  scoreAdvantageOverSolverCandidate: number | null;
   seededMixEligibleUnderPlanner: boolean;
   seededMixIsBestUnconstrainedCandidate: boolean;
   betterUnconstrainedCandidateExists: boolean;
@@ -561,8 +564,8 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
         const gain = plannerScore === null || relaxed.score === null ? null : round(plannerScore - relaxed.score);
         const invalidGain = gain !== null && gain < -PENALTY_TOLERANCE;
         const validGain = gain === null || invalidGain ? null : Math.max(0, gain);
-        const explainsAllPenalty = penalty !== null && validGain !== null &&
-          validGain + PENALTY_TOLERANCE >= penalty;
+        const explainsAllPenalty = penalty !== null && penalty > PENALTY_TOLERANCE &&
+          validGain !== null && validGain + PENALTY_TOLERANCE >= penalty;
         const explainsMostPenalty = penalty !== null && penalty > PENALTY_TOLERANCE &&
           validGain !== null && validGain + PENALTY_TOLERANCE >= penalty * EXPLANATION_SHARE;
         relaxations.push({
@@ -654,6 +657,9 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
   let seededMixEligibleUnderPlanner = true;
   let seededCandidateIsBest = false;
   let betterCandidateExists = false;
+  let solverReturnedCandidateScore: number | null = null;
+  let seededMixOutperformsSolverReturnedCandidate = false;
+  let scoreAdvantageOverSolverCandidate: number | null = null;
   let seededAuditGap: string | null = null;
   if (validated.valid) {
     const evaluated = evaluateNumericMixCandidate(
@@ -677,11 +683,18 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     if (seededNaturalShare + 1e-12 < minimumNaturalShare) seededMixEligibleUnderPlanner = false;
     const best = ashItem.unconstrainedLimit3Candidate;
     if (best !== null) {
+      solverReturnedCandidateScore = best.score;
       seededCandidateIsBest = Math.abs(best.score - evaluated.score) <= PENALTY_TOLERANCE &&
         best.components.length === seededMix.length &&
         best.components.every((part) => seededMix.some((seed) =>
           seed.code === part.code && Math.abs(seed.grams - part.grams) <= PENALTY_TOLERANCE));
       betterCandidateExists = best.score + PENALTY_TOLERANCE < evaluated.score;
+      seededMixOutperformsSolverReturnedCandidate = evaluated.score + PENALTY_TOLERANCE < best.score;
+      scoreAdvantageOverSolverCandidate = round(best.score - evaluated.score);
+      if (seededMixOutperformsSolverReturnedCandidate) {
+        seededAuditGap = "المرشح البذري مؤهل تحت قيود planner ودرجته " + evaluated.score.toFixed(6) +
+          " أقل من score أفضل مرشح أعاده solver (" + best.score.toFixed(6) + ")؛ لم يُرجع solver هذا المرشح الأفضل حسابياً، لذلك لا يمكن اعتماد المرشح المعاد بوصفه optimum غير مقيد أو الجزم بالأمثلية دون تغيير solver.";
+      }
     } else {
       seededAuditGap = "لم يُرجع solver مرشحاً غير مقيد قابلاً للمقارنة.";
     }
@@ -730,6 +743,9 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     unconstrainedLimit3Candidate: ashItem.unconstrainedLimit3Candidate,
     seededMix,
     seededMixScore,
+    solverReturnedCandidateScore,
+    seededMixOutperformsSolverReturnedCandidate,
+    scoreAdvantageOverSolverCandidate,
     seededMixEligibleUnderPlanner,
     seededMixIsBestUnconstrainedCandidate: seededCandidateIsBest,
     betterUnconstrainedCandidateExists: betterCandidateExists,
