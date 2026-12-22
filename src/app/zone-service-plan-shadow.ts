@@ -372,10 +372,9 @@ function provisionalSelection(
   const awr18 = trace[1];
   const legacy = trace[2];
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
-  const fullCoverageGreyDeposit = grey > 0 &&
-    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE" &&
-    zone.planner.movement === "deposit" && (delta === null || delta <= 0);
-  const oneLevelLift = zone.planner.movement === "lift" && delta === 1;
+  const fullCoverageGrey = grey > 0 &&
+    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
+  const oneLevelLift = delta === 1 && !fullCoverageGrey;
   const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
@@ -387,23 +386,23 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
     }
+  } else if (fullCoverageGrey) {
+    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
+    if (awr18 !== undefined) {
+      awr18.applied = false;
+      awr18.note += " Excluded: AWR-018 does not explicitly authorize its generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey; legacy grey selector is shown separately.";
+    }
   } else if (oneLevelLift) {
     awrVolume = 10;
     if (awr18 !== undefined) {
       awr18.applied = true;
       awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
     }
-  } else if (fullCoverageGreyDeposit) {
-    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
-    if (awr18 !== undefined) {
-      awr18.applied = false;
-      awr18.note += " Excluded: the 10 Vol deposit/darken clause does not explicitly authorize FULL_COVERAGE grey service; legacy grey selector is shown separately.";
-    }
-  } else if (zone.planner.movement === "deposit" || (delta !== null && delta <= 0)) {
+  } else if ((delta !== null && delta <= 0) || (delta === null && zone.planner.movement === "deposit")) {
     awrVolume = 10;
     if (awr18 !== undefined) {
       awr18.applied = true;
-      awr18.note += " Applied specifically as deposit/darken with no FULL_COVERAGE grey exclusion.";
+      awr18.note += " Applied specifically as deposit/darken; positive lift deltas are excluded from this branch.";
     }
   } else if (delta !== null && delta > 0 && delta < 2) {
     awrRange = [10, 20];
