@@ -1,7 +1,9 @@
+import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
 import {
   compareDiagnosisMixWithCurrentPath,
+  decideDiagnosisMixComponentLimit,
   planDiagnosisMixShadow,
   type DiagnosisMixTarget,
   type DiagnosisMixZoneInput,
@@ -466,5 +468,188 @@ describe("diagnosis mix planner shadow", () => {
         porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0, firstCandidate: null,
       },
     ]);
+  });
+});
+
+
+describe("Diagnosis planner three-component score gate", () => {
+  const scenarios: Array<{ id: string; input: DiagnosisMixZoneInput; goal: DiagnosisMixTarget }> = [
+    { id: "natural-lift-plus-1", input: zone(), goal: target({ targetLevel: 6, totalGrams: 20 }) },
+    { id: "natural-lift-plus-2", input: zone(), goal: target({ targetLevel: 7, totalGrams: 20 }) },
+    { id: "natural-lift-plus-3", input: zone(), goal: target({ targetLevel: 8, totalGrams: 20 }) },
+    { id: "previously-colored-lift-blocked", input: zone({ hairHistory: "PREVIOUSLY_COLORED" }), goal: target({ totalGrams: 20 }) },
+    { id: "previously-lightened-deposit-minus-1", input: zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), goal: target({ targetLevel: 8, totalGrams: 20 }) },
+    { id: "previously-lightened-deposit-minus-2", input: zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), goal: target({ targetLevel: 7, totalGrams: 20 }) },
+    { id: "grey-30-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
+    { id: "grey-60-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
+    { id: "grey-90-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 90, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
+    { id: "grey-without-strategy", input: zone({ currentShadeCode: "6/00", greyPercentage: 60 }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
+    { id: "same-level-warm-observation-to-ash", input: zone({ currentShadeCode: "6/00", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
+    { id: "high-porosity-damaged-lift-assessment", input: zone({ currentShadeCode: "8/00", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }), goal: target({ targetLevel: 9, totalGrams: 20 }) },
+    { id: "target-level-12-assessment", input: zone(), goal: target({ targetLevel: 12, totalGrams: 20 }) },
+  ];
+
+  const expected: Record<string, {
+    status: "ready-shadow" | "assessment";
+    score2: number | null;
+    count2: number | null;
+    score3: number | null;
+    count3: number | null;
+    gain: number | null;
+    reason: string;
+    selectedLimit: 2 | 3 | null;
+    selected: Array<{ shadeCode: string; grams: number }>;
+  }> = {
+    "natural-lift-plus-1": {
+      status: "ready-shadow", score2: 0.375198, count2: 2, score3: 0.294628, count3: 3, gain: 0.080570,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "4/81", grams: 2.5 }, { shadeCode: "5/11", grams: 10 }, { shadeCode: "8/27", grams: 7.5 }],
+    },
+    "natural-lift-plus-2": {
+      status: "ready-shadow", score2: 0.235703, count2: 2, score3: 0.231840, count3: 3, gain: 0.003863,
+      reason: "below_score_gain_threshold", selectedLimit: 2,
+      selected: [{ shadeCode: "6/11", grams: 10 }, { shadeCode: "8/27", grams: 10 }],
+    },
+    "natural-lift-plus-3": {
+      status: "ready-shadow", score2: 0.231840, count2: 2, score3: 0.194007, count3: 3, gain: 0.037833,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "7/11", grams: 9 }, { shadeCode: "8/27", grams: 6.5 }, { shadeCode: "10/23", grams: 4.5 }],
+    },
+    "previously-colored-lift-blocked": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "previously-lightened-deposit-minus-1": {
+      status: "ready-shadow", score2: 0.231840, count2: 2, score3: 0.194007, count3: 3, gain: 0.037833,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "7/11", grams: 9 }, { shadeCode: "8/27", grams: 6.5 }, { shadeCode: "10/23", grams: 4.5 }],
+    },
+    "previously-lightened-deposit-minus-2": {
+      status: "ready-shadow", score2: 0.235703, count2: 2, score3: 0.231840, count3: 3, gain: 0.003863,
+      reason: "below_score_gain_threshold", selectedLimit: 2,
+      selected: [{ shadeCode: "6/11", grams: 10 }, { shadeCode: "8/27", grams: 10 }],
+    },
+    "grey-30-full-coverage": {
+      status: "ready-shadow", score2: 0.353553, count2: 2, score3: 0.353553, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 5 }, { shadeCode: "6/1", grams: 15 }],
+    },
+    "grey-60-full-coverage": {
+      status: "ready-shadow", score2: 0.707107, count2: 2, score3: 0.707107, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 10 }, { shadeCode: "6/1", grams: 10 }],
+    },
+    "grey-90-full-coverage": {
+      status: "ready-shadow", score2: 0.707107, count2: 2, score3: 0.707107, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 10 }, { shadeCode: "6/1", grams: 10 }],
+    },
+    "grey-without-strategy": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "same-level-warm-observation-to-ash": {
+      status: "ready-shadow", score2: 0, count2: 1, score3: 0, count3: 1, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6/1", grams: 20 }],
+    },
+    "high-porosity-damaged-lift-assessment": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "target-level-12-assessment": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+  };
+
+  it("uses the 0.01 threshold, tolerance, and an actual three-component candidate", () => {
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.010001, 3).decisionReason)
+      .toBe("below_score_gain_threshold");
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.01, 3).decisionReason)
+      .toBe("adopted_three_component");
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.01, 2).decisionReason)
+      .toBe("three_component_not_needed");
+  });
+
+  it("matches all 13 benchmark Diagnosis cases, emits the trace JSON, and remains deterministic", () => {
+    const rows = scenarios.map(({ id, input, goal }) => {
+      const start = performance.now();
+      const plan = planDiagnosisMixShadow(input, goal, cards);
+      const runtimeMs = Number((performance.now() - start).toFixed(3));
+      const repeated = planDiagnosisMixShadow(input, goal, cards);
+      expect(repeated).toEqual(plan);
+      expect(plan.approvedForFormulaExecution).toBe(false);
+      const expectedCase = expected[id];
+      if (expectedCase === undefined) throw new Error(`Missing expected benchmark result for ${id}.`);
+      expect(plan.status).toBe(expectedCase.status);
+      expect(plan.threeComponentGate.threshold).toBe(0.01);
+      expect(plan.threeComponentGate.limit2Score).toBe(expectedCase.score2);
+      expect(plan.threeComponentGate.limit2ComponentCount).toBe(expectedCase.count2);
+      expect(plan.threeComponentGate.limit3Score).toBe(expectedCase.score3);
+      expect(plan.threeComponentGate.limit3ComponentCount).toBe(expectedCase.count3);
+      if (expectedCase.gain === null) {
+        expect(plan.threeComponentGate.scoreGain).toBeNull();
+      } else {
+        expect(plan.threeComponentGate.scoreGain).toBeCloseTo(expectedCase.gain, 6);
+      }
+      expect(plan.threeComponentGate.decisionReason).toBe(expectedCase.reason);
+      expect(plan.threeComponentGate.selectedLimit).toBe(expectedCase.selectedLimit);
+      const first = plan.candidates[0];
+      expect(first?.components ?? []).toEqual(expectedCase.selected);
+      if (plan.status === "assessment") {
+        expect(plan.candidates).toHaveLength(0);
+        expect(plan.threeComponentGate.decisionReason).toBe("solver_not_called");
+        expect(plan.threeComponentGate.limit2Score).toBeNull();
+        expect(plan.threeComponentGate.limit3Score).toBeNull();
+        expect(plan.threeComponentGate.scoreGain).toBeNull();
+      } else {
+        const total = first?.components.reduce((sum, component) => sum + component.grams, 0) ?? 0;
+        expect(total).toBe(goal.totalGrams);
+        expect(first?.components).toHaveLength(expectedCase.selectedLimit);
+        const naturalGrams = first?.components.reduce((sum, component) => {
+          const card = cards.find((item) => item.code === component.shadeCode);
+          const dedicatedNatural = card?.reflection?.natural === 1 &&
+            Object.entries(card.reflection).every(([axis, value]) => axis === "natural" || value === 0);
+          return sum + (dedicatedNatural ? component.grams : 0);
+        }, 0) ?? 0;
+        expect(naturalGrams / goal.totalGrams + 0.000000001)
+          .toBeGreaterThanOrEqual(plan.solverConstraints.naturalComponentMinimumShare);
+      }
+      return {
+        id, status: plan.status === "assessment" ? "assessment" : "solver",
+        score2: plan.threeComponentGate.limit2Score,
+        count2: plan.threeComponentGate.limit2ComponentCount,
+        score3: plan.threeComponentGate.limit3Score,
+        count3: plan.threeComponentGate.limit3ComponentCount,
+        gain: plan.threeComponentGate.scoreGain,
+        reason: plan.threeComponentGate.decisionReason,
+        selectedLimit: plan.threeComponentGate.selectedLimit,
+        selectedCandidate: first?.components ?? [],
+        runtimeMs,
+      };
+    });
+    const assessmentCount = rows.filter((row) => row.status === "assessment").length;
+    const solverCount = rows.filter((row) => row.status === "solver").length;
+    const acceptedCount = rows.filter((row) => row.reason === "adopted_three_component").length;
+    const rejectedCount = rows.filter((row) => row.reason === "below_score_gain_threshold").length;
+    const otherLimit2Count = rows.filter((row) => row.status === "solver" &&
+      row.selectedLimit === 2 && row.reason === "three_component_not_needed").length;
+    const solverTimes = rows.filter((row) => row.status === "solver").map((row) => row.runtimeMs).sort((a, b) => a - b);
+    const median = solverTimes.length % 2 === 0
+      ? (solverTimes[solverTimes.length / 2 - 1]! + solverTimes[solverTimes.length / 2]!) / 2
+      : solverTimes[Math.floor(solverTimes.length / 2)]!;
+    const summary = {
+      assessment: assessmentCount, solver: solverCount, acceptedThreeComponent: acceptedCount,
+      gateRejected: rejectedCount, limit2ForOtherReasons: otherLimit2Count,
+    };
+    expect(summary).toEqual({
+      assessment: 4, solver: 9, acceptedThreeComponent: 3, gateRejected: 2, limit2ForOtherReasons: 4,
+    });
+    console.log("PLANNER_THREE_COMPONENT_GATE_JSON=" + JSON.stringify({
+      threshold: 0.01, cases: rows, summary,
+      solverRuntimeMs: { count: solverTimes.length, median: Number(median.toFixed(3)), max: Number(Math.max(...solverTimes).toFixed(3)) },
+      approvedForFormulaExecution: false,
+    }));
   });
 });
