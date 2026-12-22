@@ -118,7 +118,7 @@ describe("Zone Formula Sheet Shadow", () => {
       .toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
-      .toContain("does not explicitly authorize FULL_COVERAGE grey service");
+      .toContain("does not explicitly authorize its generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
     expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
