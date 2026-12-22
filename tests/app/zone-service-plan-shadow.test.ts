@@ -185,8 +185,9 @@ describe("Zone Service Plan Shadow", () => {
         item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []).zones },
     ];
     const audit = {
-      sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule) =>
-        rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION"),
+      sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
+        (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
+        inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
       comparisons: [
         { case: "natural lift +1", awr017: "10 or 20", awr018: "10 (documented one-level tie-break)", legacy: "20", result: "AWR-018 priority; trace retains legacy 20" },
         { case: "natural lift +2 without grey", awr017: "10 or 20", awr018: "not triggered", legacy: "20", result: "compatible; 20 provisional" },
