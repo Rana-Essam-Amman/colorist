@@ -289,10 +289,10 @@ function buildInputs(): AuditInput[] {
 function makeSolverTarget(
   target: DiagnosisMixTarget,
   maxComponents: 2 | 3,
+  minimumNaturalShare: number,
   relaxedConstraint?: PlannerConstraintId | "all",
 ): NumericMixTarget {
-  const copy = { ...target, maxComponents };
-  delete copy.minNaturalComponentShare;
+  const copy = { ...target, maxComponents, minNaturalComponentShare: minimumNaturalShare };
   delete copy.legacyTargetReflection;
   if (relaxedConstraint === "maxComponentLevelDistance" || relaxedConstraint === "all") {
     copy.maxComponentLevelDistance = 12;
@@ -307,7 +307,7 @@ function makeSolverTarget(
 }
 
 function solverInputKey(target: DiagnosisMixTarget, maxComponents: 2 | 3, minimumNaturalShare: number): string {
-  const solverTarget = makeSolverTarget(target, maxComponents);
+  const solverTarget = makeSolverTarget(target, maxComponents, minimumNaturalShare);
   return JSON.stringify({
     targetLevel: solverTarget.targetLevel,
     reflection: Object.entries(solverTarget.reflection).sort(([left], [right]) => left.localeCompare(right)),
@@ -482,7 +482,7 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     minimumNaturalShare: number,
     relaxation?: PlannerConstraintId | "all",
   ): SolverRun => {
-    const solverTarget = makeSolverTarget(input.target, maxComponents, relaxation);
+    const solverTarget = makeSolverTarget(input.target, maxComponents, minimumNaturalShare, relaxation);
     const keyTarget: DiagnosisMixTarget = { ...input.target };
     if (solverTarget.allowedShadeCodes === undefined) delete keyTarget.allowedShadeCodes;
     else keyTarget.allowedShadeCodes = solverTarget.allowedShadeCodes;
@@ -654,7 +654,7 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     shadeCode: component.code,
     grams: component.grams,
   }));
-  const ashSolverTarget = makeSolverTarget(ashInput.target, 3);
+  const ashSolverTarget = makeSolverTarget(ashInput.target, 3, ashIntermediate.minimumNaturalShare);
   const validated = validateNumericMixTarget(ashSolverTarget);
   let seededMixScore: number | null = null;
   let seededMixEligibleUnderPlanner = true;
