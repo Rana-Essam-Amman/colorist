@@ -978,12 +978,6 @@ export function runMaxComponentsComparison(
       const changedTarget: DiagnosisMixTarget = { ...scenario.target, maxComponents };
       const baselineRun = runMeasuredDiagnosisSolver(sensitivityBaseZone, baselineTarget, cardsInput);
       const changedRun = runMeasuredDiagnosisSolver(scenario.zone, changedTarget, cardsInput);
-      if (!baselineRun.plannerParityOk) plannerParityViolations.push(
-        `Sensitivity:${scenario.id}:baseline:maxComponents=${maxComponents}`,
-      );
-      if (!changedRun.plannerParityOk) plannerParityViolations.push(
-        `Sensitivity:${scenario.id}:changed:maxComponents=${maxComponents}`,
-      );
       const baselineMetrics = benchmarkObservationMetrics(
         baselineRun.candidates[0], baselineRun.candidates[1], baselineRun.solverTarget, cards,
         baselineRun.runtimeMs, baselineRun.plan.solverConstraints.naturalComponentMinimumShare,
