@@ -29,6 +29,7 @@ describe("numeric solver search-gap trace", () => {
     ];
     const seededScore = evaluateNumericMixCandidate(seeded, byCode, validated.target);
     const result = solveNumericMix(cards, input);
+    const restricted = solveNumericMix(cards, { ...input, allowedShadeCodes: ["6/00", "5/11", "8/27"] });
     const naturalShare = (components: readonly { shadeCode: string; grams: number }[]) =>
       components.reduce((sum, part) => {
         const reflection = byCode.get(part.shadeCode)?.reflection;
@@ -51,6 +52,8 @@ describe("numeric solver search-gap trace", () => {
         .map((candidate) => ({ score: candidate.score, components: candidate.components,
           naturalShare: naturalShare(candidate.components) })),
       rawReturnedCount: result.candidates.length,
+      restrictedTripleResult: restricted.candidates.filter((candidate) => candidate.components.length === 3)
+        .map((candidate) => ({ score: candidate.score, components: candidate.components })),
       postNaturalShareFilterCount: postFilter.length,
       postNaturalShareBest: postFilter[0] === undefined ? null :
         { score: postFilter[0].score, components: postFilter[0].components },
