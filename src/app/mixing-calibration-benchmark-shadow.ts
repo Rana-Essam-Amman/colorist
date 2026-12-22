@@ -966,7 +966,7 @@ function simulateParsimony(records: readonly MaxComponentsObservation[], golden:
    totalLeakageIncreaseAtMost001:combinedLeak.total<=0.01,
    violetLeakageIncreaseAtMost001:combinedLeak.violet<=0.01,
    retainsAtLeast80PercentOfOriginalScoreGain:base===0||kept/base>=0.8,
-   reverseRecoveryNotBelowLimit2:exact>=originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.exactTruthRecovery).length&&codeSet>=originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length,
+   reverseRecoveryNotBelowLimit2:exact>=originalRows.filter(x=>x.group==="Reverse"&&x.limit2.exactTruthRecovery).length&&codeSet>=originalRows.filter(x=>x.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length,
    sensitivityConclusionAndDirectionStable:sensitivity.every(x=>x.item.sensitivity?.conclusion2===x.item.sensitivity?.conclusion3&&x.item.sensitivity?.direction2===x.item.sensitivity?.direction3),
   };
   const acceptedByGroup={Reverse:accepted.filter(x=>x.item.group==="Reverse").length,Diagnosis:accepted.filter(x=>x.item.group==="Diagnosis").length,Sensitivity:accepted.filter(x=>x.item.group==="Sensitivity").length};
