@@ -144,7 +144,7 @@ function sourceFor(
   const totalDyeGrams = candidate === null
     ? null
     : candidate.components.reduce((sum, component) => sum + component.grams, 0);
-  const components: ZoneFormulaSheetComponent[] = totalDyeGrams === null || totalDyeGrams <= 0
+  const components: ZoneFormulaSheetComponent[] = candidate === null || totalDyeGrams === null || totalDyeGrams <= 0
     ? []
     : candidate.components.map((component) => ({
       code: component.shadeCode,
