@@ -110,11 +110,11 @@ describe("Zone Service Plan Shadow", () => {
   it("surfaces the exact three-level AWR-017 overlap for virgin healthy hair", () => {
     const result = evaluate([zone("roots", "5/00", 8, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBe(10);
-    expect(item?.provisionalDeveloperGrams).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
-    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 3-level overlap");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("30");
     assertConfirmedValuesRemainClosed(result);
@@ -172,10 +172,11 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.mixStatus).toBe("ready");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
