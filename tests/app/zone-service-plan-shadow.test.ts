@@ -58,17 +58,17 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
 }
 
 describe("Zone Service Plan Shadow", () => {
-  it("uses AWR-018 provisional priority for natural lift plus one and retains the legacy conflict", () => {
+  it("preserves the unresolved AWR-018 versus legacy conflict for natural lift plus one", () => {
     const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBe(10);
-    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
-    expect(item?.assessmentReasons).toContain("awr_018_priority_resolves_legacy_volume_difference");
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBe("10 or 20");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -82,6 +82,19 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBe("10 or 20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("applies the documented AWR-018 priority only to exact two-level lift with grey and ash", () => {
+    const input = zone("roots", "5/00", 7, "NATURAL", 30, "FULL_COVERAGE");
+    input.diagnosis.target.reflection.ash = 0.5;
+    const result = evaluate([input]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -119,7 +132,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalRuleStatus).toBe("CONFLICT");
     expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(40);
