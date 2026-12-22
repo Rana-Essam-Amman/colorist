@@ -291,6 +291,8 @@ function provisionalSelection(
   const ash = source.diagnosis.target.reflection.ash ?? 0;
   const condition = source.diagnosis.zone.hairCondition;
   const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+  const fullCoverageGrey = grey > 0 &&
+    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
   const trace: ZoneServiceRuleTrace[] = [
     {
       ruleId: "AWR-017",
@@ -379,8 +381,6 @@ function provisionalSelection(
   const awr18 = trace[1];
   const legacy = trace[2];
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
-  const fullCoverageGrey = grey > 0 &&
-    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
   const oneLevelLift = delta === 1 && grey === 0;
   const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
