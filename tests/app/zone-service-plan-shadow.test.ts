@@ -203,14 +203,16 @@ describe("Zone Service Plan Shadow", () => {
     const multiZoneAggregation = evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []);
     expect(first).toEqual(second);
+    const threeZoneFixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
+      item.caseId === "synthetic-multizone-perfect-match");
+    const threeZoneResult = evaluate(threeZoneFixture?.zones ?? []);
     const scenarios = [
       { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
       { id: "natural-lift-plus-2", zones: evaluate([zone("roots", "5/00", 7, "NATURAL")]).zones },
       { id: "previously-lightened-deposit-minus-1", zones: evaluate([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
       { id: "grey-30-full-coverage", zones: evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
       { id: "previously-colored-lift-blocked", zones: evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
-      { id: "three-zone-roots-mids-ends", zones: evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
-        item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []).zones },
+      { id: "three-zone-roots-mids-ends", zones: threeZoneResult.zones },
     ];
     const audit = {
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
@@ -234,6 +236,11 @@ describe("Zone Service Plan Shadow", () => {
     console.info("ZONE_SERVICE_PLAN_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
     expect(audit.sourceTables).toHaveLength(3);
+    expect(audit.multiZoneAggregation.counts).toEqual({ total: 3, ready: 0, assessment: 3, blocked: 0 });
+    expect(audit.multiZoneAggregation.provisionalReadyZoneCount).toBe(3);
+    expect(audit.multiZoneAggregation.provisionalDeveloperGramsTotal).toBe(120);
+    expect(audit.multiZoneAggregation.provisionalDyeGramsTotal).toBe(120);
+    expect(audit.multiZoneAggregation.provisionalTotalsEqual).toBe(true);
     expect(audit.aggregation.provisionalReadyZoneCount).toBe(3);
     expect(audit.aggregation.provisionalDeveloperGramsTotal).toBe(120);
     expect(audit.aggregation.provisionalDyeGramsTotal).toBe(120);
