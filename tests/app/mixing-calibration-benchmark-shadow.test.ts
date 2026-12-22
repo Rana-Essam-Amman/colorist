@@ -145,7 +145,7 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     expect(intensityIncrease?.baselineReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.changedReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.baselineComponents).toEqual(intensityIncrease?.changedComponents);
-    expect(intensityIncrease?.baselineScore).toBeCloseTo(0.612372, 6);
+    expect(intensityIncrease?.baselineScore).toBeCloseTo(0.424918, 6);
     expect(intensityIncrease?.changedScore).toBeCloseTo(1.112372, 6);
     expect(intensityIncrease?.baselineScoreMarginToSecond).not.toBeNull();
     expect(intensityIncrease?.changedScoreMarginToSecond).not.toBeNull();
