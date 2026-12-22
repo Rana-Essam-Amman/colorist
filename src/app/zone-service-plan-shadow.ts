@@ -1,7 +1,7 @@
 import type { MultiZoneMixInput, MultiZoneMixPlan, MultiZoneZoneResult } from "./multi-zone-mix-planner-shadow.js";
 
 export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
-export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "blocked";
+export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
 export type ZoneServiceDeveloperVolume = 10 | 20 | 30 | 40;
 
 export interface ZoneServicePlanInput {
@@ -544,8 +544,11 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
   const assessment = zones.filter((zone) => zone.serviceStatus === "assessment");
   const blocked = zones.filter((zone) => zone.serviceStatus === "blocked");
   const allReady = ready.length === zones.length;
+  const allBlocked = zones.length > 0 && blocked.length === zones.length;
+  const requiresAssessment = ready.length === 0 && assessment.length > 0;
   const status: ZoneServicePlanStatus = allReady ? "all_ready"
-    : ready.length === 0 && blocked.length === zones.length ? "blocked" : "partial_ready";
+    : allBlocked ? "blocked"
+      : requiresAssessment ? "assessment_required" : "partial_ready";
 
   return {
     status,
