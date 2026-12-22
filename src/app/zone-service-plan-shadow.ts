@@ -315,7 +315,7 @@ function provisionalSelection(
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
   const grey = source.diagnosis.zone.greyPercentage ?? 0;
-  const ash = source.diagnosis.target.reflection.ash;
+  const ash = source.diagnosis.target.reflection.ash ?? 0;
   const condition = source.diagnosis.zone.hairCondition;
   let legacyVolume: ZoneServiceDeveloperVolume | null = null;
   let legacyMin: number | null = null;
