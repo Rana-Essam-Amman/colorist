@@ -387,14 +387,14 @@ function provisionalSelection(
     legacy.applied = true;
     legacy.value = String(legacyVolume);
     if (awrRange.length > 0) {
-      const rule = exactAwr18 || delta === 1 || (awrVolume !== null && awrVolume !== legacyVolume) ? awr18 : awr17;
+      const rule = exactAwr18 || delta === 1 || zone.planner.movement === "deposit" || (awrVolume !== null && awrVolume !== legacyVolume) ? awr18 : awr17;
       rule.value = awrVolume === null ? awrRange.join(" or ") : String(awrVolume);
       if (legacyVolume !== selected) rule.note += " Documented AWR-018 narrower rule takes provisional priority over legacy value; both values retained in trace.";
     }
   } else {
     legacy.value = legacyVolume === null ? null : String(legacyVolume);
     awr17.value = awrRange.length > 0 ? awrRange.join(" or ") : null;
-    awr18.value = exactAwr18 ? "20" : null;
+    awr18.value = awr18.applied && awrVolume !== null ? String(awrVolume) : null;
   }
 
   const timeTrace: ZoneServiceRuleTrace = {
