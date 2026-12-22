@@ -172,17 +172,18 @@ describe("Zone Formula Sheet Shadow", () => {
       zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED", 20),
     ]);
     const item = sheet.zones[0];
-    expect(item?.totalDyeGrams).toBe(20);
-    expect(item?.components.reduce((sum, component) => sum + component.grams, 0)).toBe(20);
-    expect(Math.abs(item?.components.reduce((sum, component) => sum + component.share, 0) - 1))
+    if (item === undefined) throw new Error("Missing formula sheet zone.");
+    expect(item.totalDyeGrams).toBe(20);
+    expect(item.components.reduce((sum, component) => sum + component.grams, 0)).toBe(20);
+    expect(Math.abs(item.components.reduce((sum, component) => sum + component.share, 0) - 1))
       .toBeLessThanOrEqual(0.000001);
-    expect(item?.provisionalDeveloperVolume).toBe(10);
-    expect(item?.provisionalDeveloperGrams).toBe(20);
-    expect(item?.timerPlan.durationMinutes).toBe(20);
-    expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
-    expect(item?.timerPlan.checkAtMinutes).toBe(20);
-    expect(item?.timerPlan.checkAtSource).toBe("PROVISIONAL");
-    expect(item?.timerPlan.armed).toBe(false);
+    expect(item.provisionalDeveloperVolume).toBe(10);
+    expect(item.provisionalDeveloperGrams).toBe(20);
+    expect(item.timerPlan.durationMinutes).toBe(20);
+    expect(item.timerPlan.durationSource).toBe("PROVISIONAL");
+    expect(item.timerPlan.checkAtMinutes).toBe(20);
+    expect(item.timerPlan.checkAtSource).toBe("PROVISIONAL");
+    expect(item.timerPlan.armed).toBe(false);
     expect(sheet.totals.provisionalDyeGramsTotal).toBe(sheet.totals.provisionalDeveloperGramsTotal);
   }, 120_000);
 
