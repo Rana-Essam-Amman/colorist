@@ -312,13 +312,15 @@ function provisionalSelection(
       evidence: "CROSS_BRAND_CONSENSUS",
       applied: false,
       value: delta === 2 && grey > 0 && ash > 0 ? "20 Vol (6%) — exact 2-level + grey + ash priority"
-        : fullCoverageGrey && delta !== null && delta <= 2
+        : fullCoverageGrey && delta !== null && delta > 0 && delta < 2
           ? "20 Vol — supports 1–2 level lift and grey coverage; generic 10 Vol clause excluded"
-          : delta === 1 || (delta !== null && delta <= 0) ||
-            (delta === null && zone.planner.movement === "deposit")
-            ? "10 Vol — deposit/darken or one-level lift" :
-            (grey > 0 && delta !== null && delta <= 2)
-              ? "20 Vol — supports 1–2 level lift and grey coverage" : null,
+          : fullCoverageGrey && delta !== null && delta <= 0
+            ? "10 Vol — deposit/darken; 20 Vol supports grey coverage but does not explicitly authorize FULL_COVERAGE"
+            : delta === 1 || (delta !== null && delta <= 0) ||
+              (delta === null && zone.planner.movement === "deposit")
+              ? "10 Vol — deposit/darken or one-level lift" :
+              (grey > 0 && delta !== null && delta > 0 && delta <= 2)
+                ? "20 Vol — supports 1–2 level lift and grey coverage" : null,
       note: "Wella + Schwarzkopf + Keune: exact 2-level lift with grey and ash requires 20 Vol, not 10; 10 Vol is for deposit/darken or one-level lift; 20 Vol supports 1-2 lift, grey coverage and ash reflection. Only the exact 2-level + grey + ash case is an explicit tie-break priority in this plan.",
     },
     {
@@ -391,18 +393,17 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
     }
-  } else if (fullCoverageGrey && delta !== null && delta <= 2 && delta !== 2) {
+  } else if (fullCoverageGrey && delta !== null && delta > 0 && delta < 2) {
     awrVolume = 20;
-    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
       awr18.applied = true;
-      awr18.note += " Applied the explicit AWR-018 20 Vol grey-coverage clause (and 1–2 level support where applicable); excluded the generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey.";
+      awr18.note += " Applied the AWR-018 20 Vol clause because this is an actual 1-level lift with grey; this selection is based on the stated lift/grey coverage rule, not on treating generic deposit/darken as FULL_COVERAGE authorization.";
     }
   } else if (fullCoverageGrey) {
     reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
       awr18.applied = false;
-      awr18.note += " The generic 10 Vol deposit/darken clause is excluded for FULL_COVERAGE grey; the 20 Vol grey-coverage clause does not resolve this lift range.";
+      awr18.note += " Excluded: AWR-018's generic 10 Vol deposit/darken clause is not explicit authorization for FULL_COVERAGE grey; its general 20 Vol grey-coverage wording does not expressly specify FULL_COVERAGE. Legacy may be shown provisionally.";
     }
   } else if (oneLevelLift) {
     awrVolume = 10;
