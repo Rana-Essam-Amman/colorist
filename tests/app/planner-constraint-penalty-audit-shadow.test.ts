@@ -114,7 +114,13 @@ describe("planner constraint penalty audit shadow", () => {
       { code: "5/11", grams: 10 },
       { code: "8/27", grams: 5 },
     ]);
-    expect(ash.seededMixScore).not.toBeNull();
+    expect(ash.seededMixScore).toBeCloseTo(0.424918, 6);
+    expect(ash.solverReturnedCandidateScore).toBeCloseTo(0.612372, 6);
+    expect(ash.seededMixOutperformsSolverReturnedCandidate).toBe(true);
+    expect(ash.scoreAdvantageOverSolverCandidate).toBeCloseTo(0.187454, 6);
+    expect(ash.seededMixIsBestUnconstrainedCandidate).toBe(false);
+    expect(ash.betterUnconstrainedCandidateExists).toBe(false);
+    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
     expect(ash.seededMixEligibleUnderPlanner).toBe(true);
     expect(ash.naturalShareForSeededMix).toBeCloseTo(0.25, 9);
     expect(ash.minimumNaturalShareSatisfied).toBe(true);
@@ -152,6 +158,9 @@ describe("planner constraint penalty audit shadow", () => {
     }
     expect(current.ashBeige.constraintRelaxations.map((entry) => entry.constraintId))
       .toContain("maxComponentLevelDistance");
+    expect(current.ashBeige.constraintRelaxations[0]?.explainsAllPenalty).toBe(false);
+    expect(current.summary.constraintRelaxationTotals.maxComponentLevelDistance.explainsAllPenaltyAlone)
+      .toBe(current.materialPenalties.length + current.largePenalties.length);
   });
 
   it("uses deterministic solver-input caching and leaves planner decisions unchanged", () => {
