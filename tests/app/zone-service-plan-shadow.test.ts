@@ -236,11 +236,6 @@ describe("Zone Service Plan Shadow", () => {
     console.info("ZONE_SERVICE_PLAN_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
     expect(audit.sourceTables).toHaveLength(3);
-    expect(audit.multiZoneAggregation.counts).toEqual({ total: 3, ready: 0, assessment: 3, blocked: 0 });
-    expect(audit.multiZoneAggregation.provisionalReadyZoneCount).toBe(3);
-    expect(audit.multiZoneAggregation.provisionalDeveloperGramsTotal).toBe(120);
-    expect(audit.multiZoneAggregation.provisionalDyeGramsTotal).toBe(120);
-    expect(audit.multiZoneAggregation.provisionalTotalsEqual).toBe(true);
     expect(audit.aggregation.provisionalReadyZoneCount).toBe(3);
     expect(audit.aggregation.provisionalDeveloperGramsTotal).toBe(120);
     expect(audit.aggregation.provisionalDyeGramsTotal).toBe(120);
