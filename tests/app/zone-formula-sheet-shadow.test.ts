@@ -227,6 +227,7 @@ describe("Zone Formula Sheet Shadow", () => {
     });
 
     const audit = {
+      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when any provisional time/checkpoint is legacy; per-value developer, processing and checkpoint statuses remain authoritative.",
       scenarios,
       zoneIdentityMismatch: buildZoneFormulaSheetShadow({
         mixPlan: planMultiZoneMixShadow(golden.zones),
@@ -243,7 +244,7 @@ describe("Zone Formula Sheet Shadow", () => {
     };
     console.info("FORMULA_SHEET_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
-    expect(audit.scenarios).toHaveLength(7);
+    expect(audit.scenarios).toHaveLength(8);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
 });
