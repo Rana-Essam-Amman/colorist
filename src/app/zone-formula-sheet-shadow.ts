@@ -144,13 +144,15 @@ function sourceFor(
   const totalDyeGrams = candidate === null
     ? null
     : candidate.components.reduce((sum, component) => sum + component.grams, 0);
-  const components: ZoneFormulaSheetComponent[] = candidate === null || totalDyeGrams === null || totalDyeGrams <= 0
-    ? []
-    : candidate.components.map((component) => ({
-      code: component.shadeCode,
-      grams: component.grams,
-      share: component.grams / totalDyeGrams,
-    }));
+  const components: ZoneFormulaSheetComponent[] = candidate?.components.flatMap((component) =>
+    totalDyeGrams !== null && totalDyeGrams > 0
+      ? [{
+        code: component.shadeCode,
+        grams: component.grams,
+        share: component.grams / totalDyeGrams,
+      }]
+      : [],
+  ) ?? [];
 
   const durationMinutes = service.processingMinutes ?? service.provisionalProcessingMinutes;
   const durationSource: ZoneFormulaTimerSource = service.processingMinutes !== null
