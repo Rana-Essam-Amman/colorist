@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vitest";
+import { GOLDEN_SALON_SYNTHETIC_CASES } from "../../src/app/golden-salon-case-registry-shadow.js";
+import {
+  planMultiZoneMixShadow,
+  type MultiZoneMixInput,
+} from "../../src/app/multi-zone-mix-planner-shadow.js";
+import { planZoneServicesShadow } from "../../src/app/zone-service-plan-shadow.js";
+import { buildZoneFormulaSheetShadow } from "../../src/app/zone-formula-sheet-shadow.js";
+
+function zone(
+  zoneId: string,
+  currentShadeCode: string,
+  targetLevel: number,
+  hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED",
+  totalGrams = 20,
+  greyPercentage = 0,
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING",
+): MultiZoneMixInput {
+  return {
+    zoneId,
+    totalGrams,
+    diagnosis: {
+      zone: {
+        serviceType: "DYE",
+        hairHistory,
+        currentShadeCode,
+        greyPercentage,
+        ...(greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy }),
+        porosity: "NORMAL",
+        hairCondition: "HEALTHY",
+      },
+      target: {
+        targetLevel,
+        reflection: { ash: 0.5, beige: 0.5 },
+        reflectionIntensity: 1.5,
+      },
+    },
+  };
+}
+
+function build(zones: readonly MultiZoneMixInput[]) {
+  const mixPlan = planMultiZoneMixShadow(zones);
+  const servicePlan = planZoneServicesShadow({ mixPlan, zones });
+  return { mixPlan, servicePlan, sheet: buildZoneFormulaSheetShadow({ mixPlan, servicePlan, zones }) };
+}
+
+describe("Zone Formula Sheet Shadow", () => {
+  it("builds ordered roots/mids/ends sheets from the existing Golden multi-zone fixture", () => {
+    const fixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
+      item.caseId === "synthetic-multizone-perfect-match");
+    expect(fixture).toBeDefined();
+    if (fixture === undefined) return;
+
+    const { mixPlan, servicePlan, sheet } = build(fixture.zones);
+    expect(sheet.sheetStatus).toBe("assessment_required");
+    expect(sheet.zoneIdentityValid).toBe(true);
+    expect(sheet.zones.map((item) => item.zoneId)).toEqual(["roots", "mids", "ends"]);
+    expect(sheet.zones.map((item) => item.mixStatus)).toEqual(["ready", "ready", "ready"]);
+    expect(sheet.zones.map((item) => item.serviceStatus)).toEqual(["assessment", "assessment", "assessment"]);
+    expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 20]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
+    expect(sheet.counts).toEqual({
+      total: 3,
+      mix: { ready: 3, assessment: 0, blocked: 0 },
+      service: { ready: 0, assessment: 3, blocked: 0 },
+      provisionalOxygenZones: 3,
+    });
+    expect(sheet.totals).toEqual({
+      totalDyeGrams: 120,
+      confirmedReadyDyeGrams: 0,
+      provisionalDyeGramsTotal: 120,
+      confirmedDeveloperGramsTotal: 0,
+      provisionalDeveloperGramsTotal: 120,
+    });
+    expect(mixPlan.approvedForFormulaExecution).toBe(false);
+    expect(servicePlan.approvedForFormulaExecution).toBe(false);
+    expect(sheet.approvedForFormulaExecution).toBe(false);
+    for (const item of sheet.zones) {
+      expect(item.timerPlan).toEqual({
+        startTrigger: "dye_applied",
+        durationMinutes: { min: 35, max: 40 },
+        durationSource: "PROVISIONAL",
+        checkAtMinutes: 35,
+        checkAtSource: "PROVISIONAL",
+        armed: false,
+      });
+      expect(item.components.reduce((sum, component) => sum + component.grams, 0))
+        .toBe(item.totalDyeGrams);
+      expect(Math.abs(item.components.reduce((sum, component) => sum + component.share, 0) - 1))
+        .toBeLessThanOrEqual(0.000001);
+      expect(item.components.map((component) => component.code)).toEqual(
+        mixPlan.zones.find((mix) => mix.zoneId === item.zoneId)?.zoneCandidate?.components
+          .map((component) => component.shadeCode),
+      );
+    }
+  }, 120_000);
+
+  it("retains the grey-30 Full Coverage conflict and its source warnings", () => {
+    const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
+    const { sheet } = build(zones);
+    const item = sheet.zones[0];
+    expect(sheet.sheetStatus).toBe("assessment_required");
+    expect(item?.diagnosis.greyPercentage).toBe(30);
+    expect(item?.diagnosis.greyCoverageStrategy).toBe("FULL_COVERAGE");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
+      .toContain("10 Vol");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
+      .toBe("20");
+    expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
+    expect(item?.timerPlan.armed).toBe(false);
+  }, 120_000);
+
+  it("preserves previously-colored lift assessment without applying provisional oxygen", () => {
+    const { sheet } = build([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]);
+    const item = sheet.zones[0];
+    expect(sheet.sheetStatus).toBe("assessment_required");
+    expect(item?.mixStatus).toBe("assessment");
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.bleachAssessmentRequired).toBe(true);
+    expect(item?.blockers).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("MISSING");
+    expect(item?.timerPlan.durationMinutes).toBeNull();
+    expect(item?.timerPlan.durationSource).toBe("MISSING");
+    expect(item?.timerPlan.checkAtSource).toBe("MISSING");
+    expect(item?.timerPlan.armed).toBe(false);
+  }, 120_000);
+
+  it("blocks zone identity, order, missing and duplicate mismatches without cross-joining", () => {
+    const zones = [zone("roots", "5/00", 6, "NATURAL"), zone("ends", "8/00", 8, "NATURAL")];
+    const mixPlan = planMultiZoneMixShadow(zones);
+    const servicePlan = planZoneServicesShadow({ mixPlan, zones });
+
+    const reordered = buildZoneFormulaSheetShadow({
+      mixPlan,
+      servicePlan: { ...servicePlan, zones: [...servicePlan.zones].reverse() },
+      zones,
+    });
+    expect(reordered.sheetStatus).toBe("blocked");
+    expect(reordered.zoneIdentityValid).toBe(false);
+    expect(reordered.zones).toEqual([]);
+    expect(reordered.blockers).toContainEqual({ zoneId: "*", reason: "zone_order_mismatch" });
+    expect(reordered.totals.totalDyeGrams).toBeNull();
+
+    const missing = buildZoneFormulaSheetShadow({
+      mixPlan,
+      servicePlan: { ...servicePlan, zones: servicePlan.zones.slice(0, 1) },
+      zones,
+    });
+    expect(missing.sheetStatus).toBe("blocked");
+    expect(missing.blockers).toContainEqual({ zoneId: "*", reason: "zone_count_mismatch_or_missing_zone" });
+
+    const duplicate = buildZoneFormulaSheetShadow({
+      mixPlan,
+      servicePlan: { ...servicePlan, zones: [servicePlan.zones[0]!, servicePlan.zones[0]!] },
+      zones,
+    });
+    expect(duplicate.sheetStatus).toBe("blocked");
+    expect(duplicate.blockers).toContainEqual({ zoneId: "*", reason: "duplicate_zone_id_in_service_plan" });
+  }, 120_000);
+
+  it("preserves exact component grams and shares and derives timer sources without arming", () => {
+    const { sheet } = build([
+      zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED", 20),
+    ]);
+    const item = sheet.zones[0];
+    expect(item?.totalDyeGrams).toBe(20);
+    expect(item?.components.reduce((sum, component) => sum + component.grams, 0)).toBe(20);
+    expect(Math.abs(item?.components.reduce((sum, component) => sum + component.share, 0) - 1))
+      .toBeLessThanOrEqual(0.000001);
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.timerPlan.durationMinutes).toBe(20);
+    expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
+    expect(item?.timerPlan.checkAtMinutes).toBe(20);
+    expect(item?.timerPlan.checkAtSource).toBe("PROVISIONAL");
+    expect(item?.timerPlan.armed).toBe(false);
+    expect(sheet.totals.provisionalDyeGramsTotal).toBe(sheet.totals.provisionalDeveloperGramsTotal);
+  }, 120_000);
+
+  it("is deterministic and prints the complete scenario audit JSON", () => {
+    const golden = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
+      item.caseId === "synthetic-multizone-perfect-match");
+    expect(golden).toBeDefined();
+    if (golden === undefined) return;
+
+    const scenarios = [
+      { id: "three-zone-roots-mids-ends", zones: golden.zones },
+      { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-lift-blocked", zones: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
+    ].map((scenario) => {
+      const first = build(scenario.zones).sheet;
+      const second = build(scenario.zones).sheet;
+      expect(first).toEqual(second);
+      return { id: scenario.id, ...first };
+    });
+
+    const audit = {
+      scenarios,
+      zoneIdentityMismatch: buildZoneFormulaSheetShadow({
+        mixPlan: planMultiZoneMixShadow(golden.zones),
+        servicePlan: {
+          ...planZoneServicesShadow({
+            mixPlan: planMultiZoneMixShadow(golden.zones),
+            zones: golden.zones,
+          }),
+          zones: [],
+        },
+        zones: golden.zones,
+      }),
+      approvedForFormulaExecution: false,
+    };
+    console.info("FORMULA_SHEET_JSON=" + JSON.stringify(audit));
+    expect(audit.approvedForFormulaExecution).toBe(false);
+    expect(audit.scenarios).toHaveLength(3);
+    expect(audit.scenarios[0]?.zones).toHaveLength(3);
+  }, 120_000);
+});
