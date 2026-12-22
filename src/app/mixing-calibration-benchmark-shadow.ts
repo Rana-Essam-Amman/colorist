@@ -714,6 +714,7 @@ function solverTargetFromDiagnosisTarget(target: DiagnosisMixTarget): NumericMix
     ...(target.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: target.forbiddenShadeCodes }),
     ...(target.maxComponents === undefined ? {} : { maxComponents: target.maxComponents }),
     maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+    minNaturalComponentShare: 0,
   };
 }
 
@@ -758,6 +759,7 @@ export function runMeasuredDiagnosisSolver(
 ) {
   const plan = planDiagnosisMixShadow(zone, target, cards);
   const solverTarget = solverTargetFromDiagnosisTarget(target);
+  solverTarget.minNaturalComponentShare = plan.solverConstraints.naturalComponentMinimumShare;
   if (plan.status !== "ready-shadow") {
     return {
       plan, solverTarget, candidates: [] as NumericMixCandidate[], runtimeMs: 0,
