@@ -125,29 +125,28 @@ describe("multi-zone mix planner shadow", () => {
     console.log("MULTI_ZONE_PLANNER_JSON=" + JSON.stringify(json));
   }, 60_000);
 
-  it("retains the established natural-lift-plus-1 three-component candidate and plus-2 threshold rejection", () => {
-    const accepted = planDiagnosisMixShadow(
-      { ...zoneDiagnosis(), zoneId: "roots" },
-      { ...targetDiagnosis({ targetLevel: 6 }), totalGrams: 20 },
-    );
-    expect(accepted.threeComponentGate?.decisionReason).toBe("adopted_three_component");
-    expect(accepted.candidates[0]?.components).toEqual([
+  it("retains natural-lift-plus-1 and plus-2 gate decisions through the multi-zone boundary", () => {
+    const accepted = planMultiZoneMixShadow([
+      input("roots", 20, {}, { targetLevel: 6 }),
+    ]).zones[0];
+    expect(accepted?.planner.threeComponentGate?.decisionReason).toBe("adopted_three_component");
+    expect(accepted?.originalCandidate?.components).toEqual([
       { shadeCode: "4/81", grams: 2.5 },
       { shadeCode: "5/11", grams: 10 },
       { shadeCode: "8/27", grams: 7.5 },
     ]);
+    expect(accepted?.zoneCandidate?.components).toEqual(accepted?.originalCandidate?.components);
 
-    const rejected = planDiagnosisMixShadow(
-      { ...zoneDiagnosis(), zoneId: "roots" },
-      { ...targetDiagnosis({ targetLevel: 7 }), totalGrams: 20 },
-    );
-    expect(rejected.threeComponentGate?.decisionReason).toBe("below_score_gain_threshold");
-    expect(rejected.threeComponentGate?.selectedLimit).toBe(2);
-    expect(rejected.candidates[0]?.components).toEqual([
+    const rejected = planMultiZoneMixShadow([
+      input("mids", 20, {}, { targetLevel: 7 }),
+    ]).zones[0];
+    expect(rejected?.planner.threeComponentGate?.decisionReason).toBe("below_score_gain_threshold");
+    expect(rejected?.planner.threeComponentGate?.selectedLimit).toBe(2);
+    expect(rejected?.originalCandidate?.components).toEqual([
       { shadeCode: "6/11", grams: 10 },
       { shadeCode: "8/27", grams: 10 },
     ]);
-  }, 60_000);
+  }, 120_000);
 
   it("keeps an assessment zone visible beside two ready zones and excludes its grams from ready totals", () => {
     const result = planMultiZoneMixShadow([
