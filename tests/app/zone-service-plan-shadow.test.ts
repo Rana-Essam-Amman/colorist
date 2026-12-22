@@ -60,7 +60,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("preserves blocked previously-colored lift and flags bleach assessment without a recipe", () => {
+  it("preserves the previously-colored lift assessment and flags bleach assessment without a recipe", () => {
     const zones = [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")];
     const result = evaluate(zones);
     expect(result.zones[0]?.mixStatus).toBe("assessment");
@@ -111,7 +111,8 @@ describe("Zone Service Plan Shadow", () => {
   it("rejects reordered or mismatched zone inputs rather than joining by position silently", () => {
     const zones = [zone("roots", "5/00", 6, "NATURAL"), zone("ends", "8/00", 8, "NATURAL")];
     const mixPlan = planMultiZoneMixShadow(zones);
-    expect(() => planZoneServicesShadow({ mixPlan, zones: [zones[1] as MultiZoneMixInput, zones[0] as MultiZoneMixInput] }))
+    const reversed = zones.slice().reverse();
+    expect(() => planZoneServicesShadow({ mixPlan, zones: reversed }))
       .toThrow(/identical order/);
   });
 
