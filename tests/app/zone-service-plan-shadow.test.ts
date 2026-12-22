@@ -216,7 +216,7 @@ describe("Zone Service Plan Shadow", () => {
     const threeZoneFixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
     const threeZoneResult = evaluateWithCandidates(threeZoneFixture?.zones ?? []);
-    const multiZoneAggregation = evaluate(threeZoneFixture?.zones ?? []);
+    const multiZoneAggregation = threeZoneResult;
     const scenarios = [
       { id: "natural-lift-plus-1", zones: evaluateWithCandidates([zone("roots", "5/00", 6, "NATURAL")]).zones },
       { id: "natural-lift-plus-2", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "NATURAL")]).zones },
