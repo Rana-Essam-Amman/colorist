@@ -737,7 +737,11 @@ function benchmarkObservationMetrics(
     maxAxisLeakage: round(Math.max(...REFLECTION_AXES.map((axis) => axisLeakage[axis]))),
     violetLeakage: axisLeakage.violet,
     runtimeMs: round(runtimeMs),
-    ...(truth === undefined ? {} : { exactTruthRecovery, codeSetTruthRecovery }),
+    ...(truth === undefined ? {} : {
+      exactTruthRecovery: exactComponentsMatch(candidate, truth),
+      codeSetTruthRecovery: truthCodes.length === candidateCodes.length &&
+        truthCodes.every((code, index) => code === candidateCodes[index]),
+    }),
   };
 }
 
