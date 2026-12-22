@@ -606,7 +606,7 @@ describe("Diagnosis planner three-component score gate", () => {
       } else {
         const total = first?.components.reduce((sum, component) => sum + component.grams, 0) ?? 0;
         expect(total).toBe(goal.totalGrams);
-        expect(first?.components).toHaveLength(expectedCase.selectedLimit);
+        expect(first?.components).toHaveLength(expectedCase.selectedLimit ?? 0);
         const naturalGrams = first?.components.reduce((sum, component) => {
           const reflection = cards.find((item) => item.code === component.shadeCode)?.reflection;
           const dedicatedNatural = reflection !== null && reflection !== undefined &&
