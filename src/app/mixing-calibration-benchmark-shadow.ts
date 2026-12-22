@@ -973,7 +973,7 @@ function simulateParsimony(records: readonly MaxComponentsObservation[], golden:
   return {threshold,adoptedThreeComponentCount:{...acceptedByGroup,Golden:goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0,total:accepted.length+(goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0)},
    retainedScoreGain:{original:round(kept),originalPercent:base?round(100*kept/base):100,golden:round(goldenKept),goldenPercent:goldBase?round(100*goldenKept/goldBase):100,combined:round(kept+goldenKept),combinedPercent:base+goldBase?round(100*(kept+goldenKept)/(base+goldBase)):100},
    reflectionL1:{...l1(original),maxIncrease:l1(original).maxIncrease},maxTotalLeakageIncrease:maxLeak(original).total,maxVioletLeakageIncrease:maxLeak(original).violet,
-   reverseRecovery:{exact,codeSet,limit2Exact:originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.exactTruthRecovery).length,limit2CodeSet:originalRows.filter(x=>x.item.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length},
+   reverseRecovery:{exact,codeSet,limit2Exact:originalRows.filter(x=>x.group==="Reverse"&&x.limit2.exactTruthRecovery).length,limit2CodeSet:originalRows.filter(x=>x.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length},
    sensitivityStable:criteria.sensitivityConclusionAndDirectionStable,
    smallestAcceptedThreeComponentGain:accepted.length?round(Math.min(...accepted.map(x=>x.gain))):null,
    largestRejectedThreeComponentGain:rejected.length?round(Math.max(...rejected.map(x=>x.gain))):null,
