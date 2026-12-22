@@ -372,16 +372,37 @@ function provisionalSelection(
   const awr18 = trace[1];
   const legacy = trace[2];
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
+  const fullCoverageGreyDeposit = grey > 0 &&
+    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE" &&
+    zone.planner.movement === "deposit" && (delta === null || delta <= 0);
+  const oneLevelLift = zone.planner.movement === "lift" && delta === 1;
   const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
   if (exactAwr18Priority) {
     awrVolume = 20;
-    if (awr18 !== undefined) awr18.applied = true;
-  } else if (zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1) {
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
+    }
+  } else if (oneLevelLift) {
     awrVolume = 10;
-    if (awr18 !== undefined) awr18.applied = true;
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
+    }
+  } else if (fullCoverageGreyDeposit) {
+    if (awr18 !== undefined) {
+      awr18.applied = false;
+      awr18.note += " Excluded: the 10 Vol deposit/darken clause does not explicitly authorize FULL_COVERAGE grey service; legacy grey selector is shown separately.";
+    }
+  } else if (zone.planner.movement === "deposit" || (delta !== null && delta <= 0)) {
+    awrVolume = 10;
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied specifically as deposit/darken with no FULL_COVERAGE grey exclusion.";
+    }
   } else if (delta !== null && delta > 0 && delta < 2) {
     awrRange = [10, 20];
     if (awr17 !== undefined) awr17.applied = true;
