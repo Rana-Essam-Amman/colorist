@@ -181,7 +181,7 @@ function emptyPlan(zone: DiagnosisMixZoneInput, currentLevel: number | null, mov
       naturalComponentRequired,
       naturalComponentMinimumShare: minimumNaturalShare,
     },
-    candidates: [], threeComponentGate: solverNotCalledGate(), approvedForFormulaExecution: false,
+    candidates: [], threeComponentGate, approvedForFormulaExecution: false,
   };
 }
 
