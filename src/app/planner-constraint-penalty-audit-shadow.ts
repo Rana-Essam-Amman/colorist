@@ -1,7 +1,6 @@
 import { performance } from "node:perf_hooks";
 import {
   DIAGNOSIS_SCENARIOS,
-  type DiagnosisScenario,
 } from "./mixing-calibration-benchmark-shadow.js";
 import {
   planDiagnosisMixShadow,
@@ -21,7 +20,6 @@ import {
   type NumericMixCandidate,
   type NumericMixTarget,
   type NumericShadeCard,
-  type ValidatedNumericMixTarget,
 } from "../domain/formula/numeric-mix-solver.js";
 
 const PENALTY_TOLERANCE = 0.000001;
@@ -318,8 +316,7 @@ function solverInputKey(target: DiagnosisMixTarget, maxComponents: 2 | 3, minimu
 }
 
 function planInputKey(zone: DiagnosisMixZoneInput, target: DiagnosisMixTarget): string {
-  const { zoneId: ignoredZoneId, ...zoneWithoutId } = zone;
-  return JSON.stringify({ zone: zoneWithoutId, target });
+  return JSON.stringify({ zone: { ...zone, zoneId: "" }, target });
 }
 
 function makeConstraintInventory(): PlannerConstraintInventoryEntry[] {
@@ -664,7 +661,7 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     const evaluated = evaluateNumericMixCandidate(
       seededComponents,
       cardMap,
-      validated.target as ValidatedNumericMixTarget,
+      validated.target,
     );
     seededMixScore = evaluated.score;
     const reasons = seededMix.flatMap((component) =>
