@@ -101,7 +101,7 @@ describe("Zone Formula Sheet Shadow", () => {
 
   it("reflects AWR-over-legacy precedence for grey-30 Full Coverage without changing mix components", () => {
     const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
-    const { sheet } = build(zones);
+    const { sheet, mixPlan } = build(zones);
     const item = sheet.zones[0];
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(item?.diagnosis.greyPercentage).toBe(30);
@@ -117,6 +117,8 @@ describe("Zone Formula Sheet Shadow", () => {
       .toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
+    expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
+      .toEqual(mixPlan.zones[0]?.zoneCandidate?.components.map((component) => ({ code: component.shadeCode, grams: component.grams })));
     expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.timerPlan.checkAtMinutes).toBe(35);
     expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
