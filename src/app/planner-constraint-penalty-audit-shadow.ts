@@ -135,6 +135,8 @@ export interface PlannerConstraintPenaltySummary {
 }
 
 export interface PlannerAshBeigeAudit {
+  classification: "no_gap" | "solver_search_gap" | "audit_gap";
+  rootCauseClassification: "not_applicable" | "audit_gap";
   caseId: string;
   zoneId: string;
   source: "synthetic";
@@ -723,6 +725,12 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     return sum + (dedicatedNatural ? component.grams : 0);
   }, 0);
   const ashBeige: PlannerAshBeigeAudit = {
+    classification: seededMixOutperformsSolverReturnedCandidate && seededMixEligibleUnderPlanner
+      ? "solver_search_gap"
+      : seededAuditGap === null ? "no_gap" : "audit_gap",
+    rootCauseClassification: seededMixOutperformsSolverReturnedCandidate && seededMixEligibleUnderPlanner
+      ? "audit_gap"
+      : seededAuditGap === null ? "not_applicable" : "audit_gap",
     caseId: ashItem.caseId ?? "synthetic-ash-beige-natural-share",
     zoneId: ashItem.zoneId,
     source: "synthetic",
