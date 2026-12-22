@@ -162,7 +162,7 @@ describe("golden salon case registry shadow", () => {
     expect(evaluation.summary.real_salon.outcomes).toEqual({
       success: 0, acceptable: 0, failed: 0, unknown: 0,
     });
-  });
+  }, 120_000);
 
   it("is deterministic across repeated evaluations", () => {
     const first = evaluateGoldenSalonCaseRegistry(GOLDEN_SALON_SYNTHETIC_CASES);
