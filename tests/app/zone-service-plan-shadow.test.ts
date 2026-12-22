@@ -87,6 +87,18 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("surfaces the exact three-level AWR-017 overlap for virgin healthy hair", () => {
+    const result = evaluate([zone("roots", "5/00", 8, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 3-level overlap");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("30");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
   it("applies the documented AWR-018 priority only to exact two-level lift with grey and ash", () => {
     const input = zone("roots", "5/00", 7, "NATURAL", 30, "FULL_COVERAGE");
     input.diagnosis.target.reflection.ash = 0.5;
@@ -206,6 +218,7 @@ describe("Zone Service Plan Shadow", () => {
         { case: "natural lift +1", awr017: "10 or 20", awr018: "10 for one-level lift", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "No explicit priority over the legacy conflict; CONFLICT, no volume; time is LEGACY_INTERNAL only" },
         { case: "natural lift +2 without grey", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-017 exact-boundary conflict; no volume; time is LEGACY_INTERNAL only" },
         { case: "exact +2 with grey and ash", awr017: "10 or 20 / 30 overlap", awr018: "20 only", legacy: "20 when grey present", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 documented priority; 20 provisional; time is LEGACY_INTERNAL only" },
+        { case: "exact +3 virgin healthy lift", awr017: "30 (2-3) / 40 (3-4 virgin healthy)", awr018: "not triggered", legacy: "30", timeAwr: null, timeLegacy: "40-45 min / check 40", result: "AWR-017 exact-boundary conflict; no volume" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", timeAwr: null, timeLegacy: "20 min / check 20", result: "compatible; 10 provisional; time is LEGACY_INTERNAL only" },
         { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "no exact overlap", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "LEGACY_INTERNAL only for volume and time" },
         { case: "previously-colored deposit with grey", awr017: "no direct deposit range", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "CONFLICT; no volume selected; time is LEGACY_INTERNAL only" },
