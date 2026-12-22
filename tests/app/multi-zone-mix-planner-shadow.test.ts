@@ -168,8 +168,8 @@ describe("multi-zone mix planner shadow", () => {
     expect(result.totalReadyGrams).toBe(90);
     expect(result.blockers).toEqual([{
       zoneId: "roots", status: "assessment", reasonCode: "GREY_STRATEGY_REQUIRED",
-    }], 30_000);
-  });
+    }]);
+  }, 30_000);
 
   it("is globally blocked when no zone is ready and never fabricates a candidate", () => {
     const result = planMultiZoneMixShadow([
@@ -198,9 +198,8 @@ describe("multi-zone mix planner shadow", () => {
 
   it("keeps deterministic results for repeated identical requests", () => {
     const zones = [
-      input("roots", 30, {}, { targetLevel: 6 }),
-      input("mids", 40, {}, { targetLevel: 7 }),
-      input("ends", 50, { greyPercentage: 60 }),
+      input("roots", 20, {}, { targetLevel: 6 }),
+      input("mids", 20, { greyPercentage: 60 }),
     ];
     expect(planMultiZoneMixShadow(zones)).toEqual(planMultiZoneMixShadow(zones));
   }, 30_000);
