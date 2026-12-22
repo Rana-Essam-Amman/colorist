@@ -224,7 +224,8 @@ describe("diagnosis mix planner shadow", () => {
       porosity: "HIGH",
       hairCondition: "HEALTHY",
     });
-    const goal = target();
+    // This legacy exact-output ordering check is the explicit two-component baseline.
+    const goal = target({ maxComponents: 2 });
     const inputs = [roots, ends];
     const variants = [
       { name: "base", zones: [...inputs], shadeCards: [...cards] },
