@@ -391,7 +391,7 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
     }
-  } else if (fullCoverageGrey && delta !== null && delta <= 2) {
+  } else if (fullCoverageGrey && delta !== null && delta <= 2 && delta !== 2) {
     awrVolume = 20;
     reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
