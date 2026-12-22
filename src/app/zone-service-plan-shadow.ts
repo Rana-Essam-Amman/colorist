@@ -63,7 +63,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand oxygen selection",
-    values: { lift1to2: [10, 20], lift2to3: [30], lift3to4VirginHealthyOnly: [40], mixRatio: "1:1", example: "60g dye + 60g developer = 120g mixture", processingMinutes: null, checkAtMinutes: null, source: "Schwarzkopf IGORA ROYAL" },
+    values: { lift1to2: [10, 20], lift2to3: [30], lift3to4VirginHealthyOnly: [40], condition: "3-4 level lift applies only to virgin healthy hair", mixRatio: "1:1", example: "60g dye + 60g developer = 120g mixture", processingMinutes: null, checkAtMinutes: null, source: "Schwarzkopf IGORA ROYAL" },
     status: "PROVISIONAL_ONLY",
     gap: "No Elgon Moda & Styling DYE authority; 1-2 level range is ambiguous between 10 and 20 Vol."
   },
@@ -81,7 +81,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     sourceFile: "src/app/employee-input-model.ts:53-119",
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     scope: "DYE only; requires formula, 1:1 mix ratio and known current level",
-    values: { previouslyLightened: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredNoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredWithGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMax (40)" }, naturalLift1to2: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLiftAbove2To3: { volume: 30, minutes: [40, 45], checkpoint: "processingTimeMin (40)" }, naturalDepositLessThan1NoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, partialLiftBelow1OrAnyGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, otherOrDepositDefault: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, stubbornGreyOverride: { when: "stubbornGrey && greyPercentage > 0 && volume < 20", volume: 20, minutes: [35, 40], checkpoint: "processingTimeMax (40)" }, nonHealthyCheckpointAdjustment: "when hairCondition !== HEALTHY and original checkpoint equals max, use min" },
+    values: { previouslyLightened: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredNoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredWithGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLift1to2: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLiftAbove2To3: { volume: 30, minutes: [40, 45], checkpoint: "processingTimeMin (40)" }, naturalLiftAbove3To4VirginHealthyOnly: { volume: null, minutes: null, checkpoint: null, note: "No legacy branch; AWR-017 only" }, naturalDepositLessThan1NoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, partialLiftBelow1OrAnyGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, otherOrDepositDefault: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, stubbornGreyOverride: { when: "stubbornGrey && greyPercentage > 0 && volume < 20", volume: 20, minutes: [35, 40], checkpoint: "processingTimeMax (40)" }, nonHealthyCheckpointAdjustment: "when hairCondition !== HEALTHY and original checkpoint equals max, use min" },
     status: "LEGACY_INTERNAL_PROVISIONAL_ONLY",
     gap: "Legacy branch is not source-linked to Elgon manufacturer instructions or a formal AWR; never treated as confirmed."
   },
@@ -279,144 +279,166 @@ function provisionalSelection(
   zone: MultiZoneZoneResult,
   source: MultiZoneMixInput,
 ): ProvisionalSelection {
-  const legacy: ZoneServiceRuleTrace = {
-    ruleId: "LEGACY-DYE-OXIDANT-SELECTION",
-    sourceFile: "src/app/employee-input-model.ts:53-119",
-    evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
-    applied: false,
-    note: "DYE legacy selection is shown as provisional only; it is not Elgon manufacturer evidence.",
-  };
-  const awr17: ZoneServiceRuleTrace = {
-    ruleId: "AWR-017",
-    sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
-    evidence: "CROSS_BRAND_CONSENSUS",
-    applied: false,
-    note: "Cross-brand range: lift 1-2 = 10 or 20; 2-3 = 30; 3-4 = 40 only virgin healthy hair; 1:1. No time/checkpoint.",
-  };
-  const awr18: ZoneServiceRuleTrace = {
-    ruleId: "AWR-018",
-    sourceFile: "ADOPTED_WORKING_RULES.md:146-150",
-    evidence: "CROSS_BRAND_CONSENSUS",
-    applied: false,
-    note: "Exact 2-level lift + grey + ash resolves to 20 Vol; 10 Vol is prohibited only for that overlap. Deposit/darken or one-level lift = 10 Vol.",
-  };
-  const reasons: string[] = [];
-  if (zone.status !== "ready") {
-    return { volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      trace: [{ ...legacy, note: "Not applied: mix zone is not ready; no provisional developer plan may bypass diagnosis/bleach assessment." }],
-      reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"] };
-  }
-  if ((source.diagnosis.zone.serviceType ?? "DYE") !== "DYE") {
-    return { volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      trace: [{ ...legacy, note: "Not applicable: source zone is not DYE." }],
-      reasons: ["provisional_rule_not_applicable_to_service_type"] };
-  }
-
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
   const grey = source.diagnosis.zone.greyPercentage ?? 0;
   const ash = source.diagnosis.target.reflection.ash ?? 0;
   const condition = source.diagnosis.zone.hairCondition;
-  let legacyVolume: ZoneServiceDeveloperVolume | null = null;
-  let legacyMin: number | null = null;
-  let legacyMax: number | null = null;
-  let checkpoint: number | null = null;
+  const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+  const trace: ZoneServiceRuleTrace[] = [
+    {
+      ruleId: "AWR-017",
+      sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
+      evidence: "CROSS_BRAND_CONSENSUS",
+      applied: false,
+      value: delta !== null && delta > 0 && delta <= 2 ? "10 or 20 Vol"
+        : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
+          : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
+            ? "40 Vol (virgin healthy hair only)" : null,
+      note: "Schwarzkopf IGORA ROYAL cross-brand rule: 1-2 lift 10 or 20 Vol; 2-3 lift 30 Vol; 3-4 lift 40 Vol only on virgin healthy hair; 1:1. No processing time or checkpoint.",
+    },
+    {
+      ruleId: "AWR-018",
+      sourceFile: "ADOPTED_WORKING_RULES.md:146-150",
+      evidence: "CROSS_BRAND_CONSENSUS",
+      applied: false,
+      value: delta === 2 && grey > 0 && ash > 0 ? "20 Vol (6%) — exact 2-level + grey + ash priority"
+        : zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1
+          ? "10 Vol — deposit/darken or one-level lift" : null,
+      note: "Wella + Schwarzkopf + Keune: exact 2-level lift with grey and ash requires 20 Vol, not 10; 10 Vol is for deposit/darken or one-level lift; 20 Vol supports 1-2 lift, grey coverage and ash reflection. Only the exact 2-level + grey + ash case is an explicit tie-break priority in this plan.",
+    },
+    {
+      ruleId: "LEGACY-DYE-OXIDANT-SELECTION",
+      sourceFile: "src/app/employee-input-model.ts:53-119",
+      evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
+      applied: false,
+      value: null,
+      note: "Legacy DYE selector value, retained for comparison only; not Elgon manufacturer evidence.",
+    },
+  ];
 
+  if (zone.status !== "ready") {
+    return {
+      volume: null, minutes: null, checkpoint: null, status: "MISSING",
+      trace: trace.map((item) => ({ ...item, note: "Not applied because the mix zone is not ready; a provisional rule cannot bypass diagnosis or bleach assessment." })),
+      reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"],
+    };
+  }
+  if (serviceType !== "DYE") {
+    return {
+      volume: null, minutes: null, checkpoint: null, status: "MISSING",
+      trace: trace.map((item) => ({ ...item, note: "Not applicable: source zone is not a DYE service." })),
+      reasons: ["provisional_rule_not_applicable_to_service_type"],
+    };
+  }
+
+  let legacyVolume: ZoneServiceDeveloperVolume;
+  let legacyMin: number;
+  let legacyMax: number;
   if (history === "PREVIOUSLY_LIGHTENED") {
-    legacyVolume = 10; legacyMin = 20; legacyMax = 20; checkpoint = 20;
+    legacyVolume = 10; legacyMin = 20; legacyMax = 20;
   } else if (history === "PREVIOUSLY_COLORED") {
-    if (grey > 0) { legacyVolume = 20; legacyMin = 35; legacyMax = 40; checkpoint = 40; }
-    else { legacyVolume = 10; legacyMin = 20; legacyMax = 20; checkpoint = 20; }
+    if (grey > 0) { legacyVolume = 20; legacyMin = 35; legacyMax = 40; }
+    else { legacyVolume = 10; legacyMin = 20; legacyMax = 20; }
   } else if (delta !== null && delta > 2 && delta <= 3) {
-    legacyVolume = 30; legacyMin = 40; legacyMax = 45; checkpoint = 40;
-  } else if (delta !== null && delta >= 1 && delta <= 2) {
-    legacyVolume = 20; legacyMin = 35; legacyMax = 40; checkpoint = 35;
+    legacyVolume = 30; legacyMin = 40; legacyMax = 45;
+  } else if (delta !== null && delta > 0 && delta <= 2) {
+    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else if (delta !== null && delta > 0 && delta < 1 && grey === 0) {
-    legacyVolume = 10; legacyMin = 20; legacyMax = 20; checkpoint = 20;
+    legacyVolume = 10; legacyMin = 20; legacyMax = 20;
   } else if ((delta !== null && delta > 0 && delta < 1) || grey > 0) {
-    legacyVolume = 20; legacyMin = 35; legacyMax = 40; checkpoint = 35;
+    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else {
-    legacyVolume = 10; legacyMin = 20; legacyMax = 20; checkpoint = 20;
+    legacyVolume = 10; legacyMin = 20; legacyMax = 20;
   }
   const stubbornGrey = source.diagnosis.zone.stubbornGrey === true;
   if (stubbornGrey && grey > 0 && legacyVolume < 20) {
-    legacyVolume = 20; legacyMin = 35; legacyMax = 40; checkpoint = 40;
+    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   }
-  if (condition !== "HEALTHY" && checkpoint === legacyMax) checkpoint = legacyMin;
+  const legacyCheckpoint = stubbornGrey && grey > 0 ? legacyMax : legacyMin;
+  const checkpoint = condition !== "HEALTHY" && legacyCheckpoint === legacyMax
+    ? legacyMin : legacyCheckpoint;
 
-  if (delta !== null && delta > 0 && delta <= 2) {
-    awr17.applied = true;
-    awr17.value = "10 or 20";
-  }
-  const exactAwr18 = delta === 2 && grey > 0 && ash !== undefined && ash > 0;
+  const awr17 = trace[0];
+  const awr18 = trace[1];
+  const legacy = trace[2];
+  const awr17Value = awr17?.value ?? null;
+  const awr18Value = awr18?.value ?? null;
+  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
-  let awrRange: readonly number[] = [];
-  if (exactAwr18) {
-    awrVolume = 20; awrRange = [20]; awr18.applied = true;
-  } else if (zone.planner.movement === "deposit" || delta === 1) {
-    awrVolume = 10; awrRange = [10]; awr18.applied = true;
-  } else if (delta !== null && delta > 1 && delta <= 2) {
-    awrRange = [10, 20]; awr17.applied = true;
+  let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
+  if (exactAwr18Priority) {
+    awrVolume = 20;
+    if (awr18 !== undefined) awr18.applied = true;
+  } else if (zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1) {
+    awrVolume = 10;
+    if (awr18 !== undefined) awr18.applied = true;
+  } else if (delta !== null && delta > 0 && delta <= 2) {
+    awrRange = [10, 20];
+    if (awr17 !== undefined) awr17.applied = true;
   } else if (delta !== null && delta > 2 && delta <= 3) {
-    awrVolume = 30; awrRange = [30]; awr17.applied = true;
+    awrVolume = 30;
+    if (awr17 !== undefined) awr17.applied = true;
+  } else if (delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY") {
+    awrVolume = 40;
+    if (awr17 !== undefined) awr17.applied = true;
   }
 
   let selected: ZoneServiceDeveloperVolume | null = null;
   let status: ProvisionalSelection["status"] = "MISSING";
-  if (exactAwr18 && awrVolume === 20) {
-    selected = 20; status = "CROSS_BRAND_CONSENSUS";
+  const reasons: string[] = [];
+  if (exactAwr18Priority) {
+    selected = 20;
+    status = "CROSS_BRAND_CONSENSUS";
     if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
-  } else if (delta === 1 && awrVolume === 10) {
-    selected = 10; status = "CROSS_BRAND_CONSENSUS";
-    if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
-  } else if (awrVolume !== null && awrVolume === legacyVolume) {
-    selected = awrVolume; status = "CROSS_BRAND_CONSENSUS";
-  } else if (awrRange.includes(legacyVolume)) {
-    selected = legacyVolume; status = "CROSS_BRAND_CONSENSUS";
-  } else if (awrRange.length > 0 && legacyVolume !== null) {
-    status = "CONFLICT";
-    reasons.push("oxygen_rule_conflict");
-  } else if (legacyVolume !== null) {
-    selected = legacyVolume; status = "LEGACY_INTERNAL";
-    reasons.push("oxygen_rule_unconfirmed");
-  } else {
-    reasons.push("oxygen_rule_missing");
-  }
-
-  if (selected !== null && status !== "CONFLICT") {
-    legacy.applied = true;
-    legacy.value = String(legacyVolume);
-    if (awrRange.length > 0) {
-      const rule = exactAwr18 || delta === 1 || zone.planner.movement === "deposit" || (awrVolume !== null && awrVolume !== legacyVolume) ? awr18 : awr17;
-      rule.value = awrVolume === null ? awrRange.join(" or ") : String(awrVolume);
-      if (legacyVolume !== selected) rule.note += " Documented AWR-018 narrower rule takes provisional priority over legacy value; both values retained in trace.";
+  } else if (awrVolume !== null) {
+    if (awrVolume === legacyVolume) {
+      selected = awrVolume;
+      status = "CROSS_BRAND_CONSENSUS";
+    } else {
+      status = "CONFLICT";
+      reasons.push("oxygen_rule_conflict");
+    }
+  } else if (awrRange.length > 0) {
+    if (awrRange.includes(legacyVolume)) {
+      selected = legacyVolume;
+      status = "CROSS_BRAND_CONSENSUS";
+    } else {
+      status = "CONFLICT";
+      reasons.push("oxygen_rule_conflict");
     }
   } else {
-    legacy.value = legacyVolume === null ? null : String(legacyVolume);
-    awr17.value = awrRange.length > 0 ? awrRange.join(" or ") : null;
-    awr18.value = awr18.applied && awrVolume !== null ? String(awrVolume) : null;
+    selected = legacyVolume;
+    status = "LEGACY_INTERNAL";
+    reasons.push("oxygen_rule_unconfirmed");
+  }
+
+  if (legacy !== undefined) {
+    legacy.value = String(legacyVolume);
+    legacy.applied = status === "CROSS_BRAND_CONSENSUS" || status === "LEGACY_INTERNAL";
+    legacy.note = `Legacy DYE selection: ${legacyVolume} Vol; not Elgon evidence. Processing ${legacyMin}-${legacyMax} min; checkpoint ${checkpoint} min (checkpoint is max only for stubborn grey, otherwise min; non-healthy hair changes a max checkpoint to min).`;
+  }
+  if (awr17 !== undefined && awr17Value !== null) awr17.note += " Applicable AWR-017 value retained for source comparison.";
+  if (awr18 !== undefined && awr18Value !== null) awr18.note += " Applicable AWR-018 value retained for source comparison.";
+  if (selected !== null && status === "CROSS_BRAND_CONSENSUS") {
+    reasons.push("oxygen_rule_unconfirmed");
   }
 
   const timeTrace: ZoneServiceRuleTrace = {
     ruleId: "LEGACY-DYE-PROCESSING-TIME",
     sourceFile: "src/app/employee-input-model.ts:71-119",
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
-    applied: legacyMin !== null,
-    value: legacyMin === null || legacyMax === null ? null : legacyMin === legacyMax ? String(legacyMin) : `${legacyMin}-${legacyMax}`,
-    note: "Legacy DYE processing duration only; no AWR/Elgon time source. Displayed provisionally, never as confirmed time.",
+    applied: true,
+    value: legacyMin === legacyMax ? String(legacyMin) : `${legacyMin}-${legacyMax}`,
+    note: "Legacy DYE processing duration only; no AWR-017/AWR-018 or Elgon DYE time is documented.",
   };
-  const timeReasons = legacyMin === null ? ["processing_time_rule_missing"] : ["processing_time_rule_unconfirmed"];
-  if (legacyMin !== null) reasons.push(...timeReasons);
-  if (selected === null && !reasons.includes("oxygen_rule_conflict")) reasons.push("oxygen_rule_unconfirmed");
-
-  const trace = [awr17, awr18, legacy, timeTrace];
+  reasons.push("processing_time_rule_unconfirmed");
   return {
     volume: selected,
-    minutes: legacyMin === null || legacyMax === null ? null
-      : legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
-    checkpoint: legacyMin === null ? null : checkpoint,
+    minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
+    checkpoint,
     status,
-    trace,
+    trace: [...trace, timeTrace],
     reasons: [...new Set(reasons)],
   };
 }
