@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
+import { DIAGNOSIS_SCENARIOS } from "../../src/app/mixing-calibration-benchmark-shadow.js";
 import {
   compareDiagnosisMixWithCurrentPath,
   decideDiagnosisMixComponentLimit,
@@ -60,8 +61,8 @@ describe("diagnosis mix planner shadow", () => {
       { shadeCode: "10/23", grams: 4 },
     ]);
     expect(plan.candidates[0]?.score).toBe(0.941051);
-    expect(plan.threeComponentGate.decisionReason).toBe("adopted_three_component");
-    expect(plan.threeComponentGate.selectedLimit).toBe(3);
+    expect(gate.decisionReason).toBe("adopted_three_component");
+    expect(gate.selectedLimit).toBe(3);
   });
   it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
     const plan = planDiagnosisMixShadow(
@@ -171,8 +172,8 @@ describe("diagnosis mix planner shadow", () => {
       { shadeCode: "9/17", grams: 15 },
     ]);
     expect(plan.candidates[0]?.score).toBe(0.125);
-    expect(plan.threeComponentGate.decisionReason).toBe("adopted_three_component");
-    expect(plan.threeComponentGate.selectedLimit).toBe(3);
+    expect(gate.decisionReason).toBe("adopted_three_component");
+    expect(gate.selectedLimit).toBe(3);
   });
   it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
     const incompleteZone = zone();
@@ -479,21 +480,7 @@ describe("diagnosis mix planner shadow", () => {
 
 
 describe("Diagnosis planner three-component score gate", () => {
-  const scenarios: Array<{ id: string; input: DiagnosisMixZoneInput; goal: DiagnosisMixTarget }> = [
-    { id: "natural-lift-plus-1", input: zone(), goal: target({ targetLevel: 6, totalGrams: 20 }) },
-    { id: "natural-lift-plus-2", input: zone(), goal: target({ targetLevel: 7, totalGrams: 20 }) },
-    { id: "natural-lift-plus-3", input: zone(), goal: target({ targetLevel: 8, totalGrams: 20 }) },
-    { id: "previously-colored-lift-blocked", input: zone({ hairHistory: "PREVIOUSLY_COLORED" }), goal: target({ totalGrams: 20 }) },
-    { id: "previously-lightened-deposit-minus-1", input: zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), goal: target({ targetLevel: 8, totalGrams: 20 }) },
-    { id: "previously-lightened-deposit-minus-2", input: zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }), goal: target({ targetLevel: 7, totalGrams: 20 }) },
-    { id: "grey-30-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
-    { id: "grey-60-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 60, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
-    { id: "grey-90-full-coverage", input: zone({ currentShadeCode: "6/00", greyPercentage: 90, greyCoverageStrategy: "FULL_COVERAGE" }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
-    { id: "grey-without-strategy", input: zone({ currentShadeCode: "6/00", greyPercentage: 60 }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
-    { id: "same-level-warm-observation-to-ash", input: zone({ currentShadeCode: "6/00", pigmentObservation: { dominantFamily: "orange", intensity: "moderate" } }), goal: target({ targetLevel: 6, reflection: { ash: 1 }, reflectionIntensity: 1, totalGrams: 20 }) },
-    { id: "high-porosity-damaged-lift-assessment", input: zone({ currentShadeCode: "8/00", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }), goal: target({ targetLevel: 9, totalGrams: 20 }) },
-    { id: "target-level-12-assessment", input: zone(), goal: target({ targetLevel: 12, totalGrams: 20 }) },
-  ];
+  const scenarios = DIAGNOSIS_SCENARIOS;
 
   const expected: Record<string, {
     status: "ready-shadow" | "assessment";
@@ -579,40 +566,44 @@ describe("Diagnosis planner three-component score gate", () => {
   });
 
   it("matches all 13 benchmark Diagnosis cases, emits the trace JSON, and remains deterministic", () => {
-    const rows = scenarios.map(({ id, input, goal }) => {
+    const rows = scenarios.map(({ id, zone: input, target: goal }) => {
       const start = performance.now();
-      const plan = planDiagnosisMixShadow(input, goal, cards);
+      const plan = planDiagnosisMixShadow(input, goal, cards, { enableThreeComponentGate: true });
       const runtimeMs = Number((performance.now() - start).toFixed(3));
-      const repeated = planDiagnosisMixShadow(input, goal, cards);
+      const repeated = planDiagnosisMixShadow(input, goal, cards, { enableThreeComponentGate: true });
       expect(repeated).toEqual(plan);
       expect(plan.approvedForFormulaExecution).toBe(false);
+      const gate = plan.threeComponentGate;
+      expect(gate).toBeDefined();
+      if (gate === undefined) throw new Error("Three-component gate trace is missing.");
       const expectedCase = expected[id];
       if (expectedCase === undefined) throw new Error(`Missing expected benchmark result for ${id}.`);
       expect(plan.status).toBe(expectedCase.status);
-      expect(plan.threeComponentGate.threshold).toBe(0.01);
-      expect(plan.threeComponentGate.limit2Score).toBe(expectedCase.score2);
-      expect(plan.threeComponentGate.limit2ComponentCount).toBe(expectedCase.count2);
-      expect(plan.threeComponentGate.limit3Score).toBe(expectedCase.score3);
-      expect(plan.threeComponentGate.limit3ComponentCount).toBe(expectedCase.count3);
+      expect(gate.threshold).toBe(0.01);
+      expect(gate.limit2Score).toBe(expectedCase.score2);
+      expect(gate.limit2ComponentCount).toBe(expectedCase.count2);
+      expect(gate.limit3Score).toBe(expectedCase.score3);
+      expect(gate.limit3ComponentCount).toBe(expectedCase.count3);
       if (expectedCase.gain === null) {
-        expect(plan.threeComponentGate.scoreGain).toBeNull();
+        expect(gate.scoreGain).toBeNull();
       } else {
-        expect(plan.threeComponentGate.scoreGain).toBeCloseTo(expectedCase.gain, 6);
+        expect(gate.scoreGain).toBeCloseTo(expectedCase.gain, 6);
       }
-      expect(plan.threeComponentGate.decisionReason).toBe(expectedCase.reason);
-      expect(plan.threeComponentGate.selectedLimit).toBe(expectedCase.selectedLimit);
+      expect(gate.decisionReason).toBe(expectedCase.reason);
+      expect(gate.selectedLimit).toBe(expectedCase.selectedLimit);
       const first = plan.candidates[0];
       expect(first?.components ?? []).toEqual(expectedCase.selected);
       if (plan.status === "assessment") {
         expect(plan.candidates).toHaveLength(0);
-        expect(plan.threeComponentGate.decisionReason).toBe("solver_not_called");
-        expect(plan.threeComponentGate.limit2Score).toBeNull();
-        expect(plan.threeComponentGate.limit3Score).toBeNull();
-        expect(plan.threeComponentGate.scoreGain).toBeNull();
+        expect(gate.decisionReason).toBe("solver_not_called");
+        expect(gate.limit2Score).toBeNull();
+        expect(gate.limit3Score).toBeNull();
+        expect(gate.scoreGain).toBeNull();
       } else {
         const total = first?.components.reduce((sum, component) => sum + component.grams, 0) ?? 0;
         expect(total).toBe(goal.totalGrams);
-        expect(first?.components).toHaveLength(expectedCase.selected.length);
+        expect(first?.components.length).toBeLessThanOrEqual(expectedCase.selectedLimit ?? 0);
+        if (expectedCase.selectedLimit === 3) expect(first?.components).toHaveLength(3);
         const naturalGrams = first?.components.reduce((sum, component) => {
           const reflection = cards.find((item) => item.code === component.shadeCode)?.reflection;
           const dedicatedNatural = reflection !== null && reflection !== undefined &&
@@ -625,13 +616,13 @@ describe("Diagnosis planner three-component score gate", () => {
       }
       return {
         id, status: plan.status === "assessment" ? "assessment" : "solver",
-        score2: plan.threeComponentGate.limit2Score,
-        count2: plan.threeComponentGate.limit2ComponentCount,
-        score3: plan.threeComponentGate.limit3Score,
-        count3: plan.threeComponentGate.limit3ComponentCount,
-        gain: plan.threeComponentGate.scoreGain,
-        reason: plan.threeComponentGate.decisionReason,
-        selectedLimit: plan.threeComponentGate.selectedLimit,
+        score2: gate.limit2Score,
+        count2: gate.limit2ComponentCount,
+        score3: gate.limit3Score,
+        count3: gate.limit3ComponentCount,
+        gain: gate.scoreGain,
+        reason: gate.decisionReason,
+        selectedLimit: gate.selectedLimit,
         selectedCandidate: first?.components ?? [],
         runtimeMs,
       };
