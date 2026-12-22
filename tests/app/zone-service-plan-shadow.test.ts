@@ -98,6 +98,9 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 2-level overlap");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
