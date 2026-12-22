@@ -243,20 +243,46 @@ describe("maxComponents 2 versus 3 shadow benchmark", () => {
     expect(result.counts).toEqual({ Reverse: 18, Diagnosis: 13, Sensitivity: 12, total: 43 });
     expect(result.observations).toHaveLength(43);
     expect(result.invariantViolations).toEqual([]);
-    expect(result.observations.every((item) => item.limit2.componentCount <= 2 && item.limit3.componentCount <= 3)).toBe(true);
-    expect(result.observations.every((item) =>
-      item.limit2.candidate.reduce((sum, component) => sum + component.grams, 0) === 20 ||
-      item.limit2.candidate.length === 0)).toBe(true);
-    expect(result.observations.every((item) =>
-      item.limit3.candidate.reduce((sum, component) => sum + component.grams, 0) === 20 ||
-      item.limit3.candidate.length === 0)).toBe(true);
-    expect(result.observations.every((item) => item.limit2.naturalShare === null ||
-      item.limit2.naturalShare + 0.000001 >= (item.group === "Diagnosis" ? 0 : 0))).toBe(true);
-    expect(result.observations.every((item) => item.limit3.naturalShare === null ||
-      item.limit3.naturalShare + 0.000001 >= (item.group === "Diagnosis" ? 0 : 0))).toBe(true);
+    expect(result.plannerParityViolations).toEqual([]);
+    const pairedLimits = result.observations.flatMap((item) => [
+      { limit: item.limit2, maxComponents: 2 },
+      { limit: item.limit3, maxComponents: 3 },
+    ]);
+    for (const { limit, maxComponents } of pairedLimits) {
+      expect(limit.componentCount).toBe(limit.candidate.length);
+      expect(limit.componentCount).toBeLessThanOrEqual(maxComponents);
+      expect(limit.solverInvoked).toBe(limit.candidate.length > 0);
+      expect(limit.candidate.every((part) => Number.isInteger(part.grams * 2))).toBe(true);
+      if (limit.candidate.length > 0) {
+        expect(limit.candidate.reduce((sum, component) => sum + component.grams, 0)).toBe(20);
+        expect(limit.dedicatedNaturalShare).not.toBeNull();
+        expect((limit.dedicatedNaturalShare ?? 0) + 0.000001)
+          .toBeGreaterThanOrEqual(limit.naturalMinimumShare);
+      } else {
+        expect(limit.dedicatedNaturalShare).toBeNull();
+      }
+    }
+    expect(result.groups.Reverse.timingAt2.solverCallCount).toBe(18);
+    expect(result.groups.Reverse.timingAt3.solverCallCount).toBe(18);
+    expect(result.groups.Diagnosis.timingAt2.solverCallCount).toBe(9);
+    expect(result.groups.Diagnosis.timingAt3.solverCallCount).toBe(9);
+    expect(result.groups.Sensitivity.timingAt2.solverCallCount).toBe(12);
+    expect(result.groups.Sensitivity.timingAt3.solverCallCount).toBe(12);
+    expect(result.groups.Reverse.reverseExactRecoveryAt2).toBe(15);
+    expect(result.groups.Reverse.reverseExactRecoveryAt3).toBe(15);
+    expect(result.groups.Reverse.reverseCodeSetRecoveryAt2).toBe(15);
+    expect(result.groups.Reverse.reverseCodeSetRecoveryAt3).toBe(15);
+    expect(result.sensitivityPairs).toHaveLength(6);
+    expect(result.invariantViolations).toEqual([]);
+    expect(result.thresholdViolations).toEqual([]);
+    expect(result.maxSingleCallAt3Ms).toBe(result.groups.Overall.timingAt3.maxMs);
+    expect(result.maxSingleCallAt3Ms).toBeLessThanOrEqual(2000);
+    if (result.ashBeigeDiagnosis !== null) {
+      expect(result.ashBeigeDiagnosis.limit2.reflectionL1).toBeCloseTo(1, 6);
+      expect(result.ashBeigeDiagnosis.limit2.score).toBeCloseTo(0.612372, 6);
+      expect(result.ashBeigeDiagnosis.limit3.reflectionL1).toBeCloseTo(0.666666, 6);
+      expect(result.ashBeigeDiagnosis.limit3.score).toBeCloseTo(0.424918, 6);
+    }
     expect(result.recommendation).toMatch(/ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW|DO_NOT_ADOPT_YET/);
-    expect(result.observations.every((item) => item.limit2.candidate.every((part) =>
-      Number.isInteger(part.grams * 2)) && item.limit3.candidate.every((part) =>
-      Number.isInteger(part.grams * 2)))).toBe(true);
   }, 180000);
 });
