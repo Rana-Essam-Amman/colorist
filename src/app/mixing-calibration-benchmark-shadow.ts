@@ -669,6 +669,7 @@ export interface MaxComponentsObservation {
     maxAxisLeakage: number | null;
     violetLeakage: number | null;
     runtimeMs: number;
+    naturalMinimumShare: number;
     exactTruthRecovery?: boolean;
     codeSetTruthRecovery?: boolean;
   };
@@ -686,6 +687,16 @@ export interface MaxComponentsObservation {
     metric2: number | null;
     metric3: number | null;
     metricDelta: number | null;
+    levelErrorChange2: number | null;
+    levelErrorChange3: number | null;
+    reflectionL1Change2: number | null;
+    reflectionL1Change3: number | null;
+    scoreDelta2: number | null;
+    scoreDelta3: number | null;
+    conclusion2: string;
+    conclusion3: string;
+    direction2: string;
+    direction3: string;
     conclusionChanged: boolean;
     responseDirectionChanged: boolean;
   };
@@ -705,7 +716,7 @@ function benchmarkObservationMetrics(
       candidate: [], componentCount: 0, score: null, margin: null, levelError: null,
       reflectionL1: null, reflectionL2: null, intensityError: null, naturalShare: null,
       axisLeakage: null, totalLeakage: null, maxAxisLeakage: null, violetLeakage: null,
-      runtimeMs: round(runtimeMs),
+      runtimeMs: round(runtimeMs), naturalMinimumShare,
       ...(truth === undefined ? {} : { exactTruthRecovery: false, codeSetTruthRecovery: false }),
     };
   }
@@ -737,6 +748,7 @@ function benchmarkObservationMetrics(
     maxAxisLeakage: round(Math.max(...REFLECTION_AXES.map((axis) => axisLeakage[axis]))),
     violetLeakage: axisLeakage.violet,
     runtimeMs: round(runtimeMs),
+    naturalMinimumShare,
     ...(truth === undefined ? {} : {
       exactTruthRecovery: exactComponentsMatch(candidate, truth),
       codeSetTruthRecovery: truthCodes.length === candidateCodes.length &&
@@ -785,6 +797,8 @@ function summarizeComparisonGroup(records: readonly MaxComponentsObservation[]) 
     records.filter((item) => item[key] !== null).sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0))[0] ?? null;
   const bestL1 = records.filter((item) => item.reflectionL1Delta !== null)
     .sort((a, b) => (a.reflectionL1Delta ?? 0) - (b.reflectionL1Delta ?? 0))[0] ?? null;
+  const withMean = (values: readonly number[]) => ({ ...summarizeMetrics(values),
+    mean: values.length === 0 ? null : round(sum(values) / values.length) });
   const timings = (limit: 2 | 3) => {
     const values = records.map((item) => item[limit === 2 ? "limit2" : "limit3"].runtimeMs);
     const summary = summarizeMetrics(values);
@@ -798,8 +812,8 @@ function summarizeComparisonGroup(records: readonly MaxComponentsObservation[]) 
     ])),
     score: classify(scoreDeltas),
     reflectionL1: classify(l1Deltas),
-    deltaScore: summarizeMetrics(scoreDeltas),
-    deltaReflectionL1: summarizeMetrics(l1Deltas),
+    deltaScore: withMean(scoreDeltas),
+    deltaReflectionL1: withMean(l1Deltas),
     worstReflectionL1Increase: worst("reflectionL1Delta"),
     worstTotalLeakageIncrease: worst("totalLeakageDelta"),
     worstVioletLeakageIncrease: worst("violetLeakageDelta"),
@@ -874,19 +888,24 @@ export function runMaxComponentsComparison(
       );
       const baselineCandidate = baseline.candidates[0];
       const changedCandidate = changed.candidates[0];
-      const baselineMetric = baselineCandidate === undefined ? null : round(baselineCandidate.score);
-      const changedMetric = changedCandidate === undefined ? null : round(changedCandidate.score);
-      const conclusion = (base: number | null, changedValue: number | null) =>
-        base === null || changedValue === null ? "unmeasurable" : Math.abs(changedValue - base) <= 0.000000001 ? "no-change" :
-          changedValue < base ? "improved" : "worsened";
-      const direction = (base: number | null, changedValue: number | null) =>
-        base === null || changedValue === null ? "unknown" : changedValue === base ? "flat" :
-          changedValue < base ? "decreased" : "increased";
+      const gramsL1ByCode = gramL1(baselineMetrics.candidate, changedMetrics.candidate);
+      const levelErrorDelta = baselineMetrics.levelError === null || changedMetrics.levelError === null
+        ? null : round(changedMetrics.levelError - baselineMetrics.levelError);
+      const reflectionL1Delta = baselineMetrics.reflectionL1 === null || changedMetrics.reflectionL1 === null
+        ? null : round(changedMetrics.reflectionL1 - baselineMetrics.reflectionL1);
+      const scoreDelta = baselineMetrics.score === null || changedMetrics.score === null
+        ? null : round(changedMetrics.score - baselineMetrics.score);
+      const responseChanged = gramsL1ByCode > 0.000001 ||
+        (levelErrorDelta !== null && Math.abs(levelErrorDelta) > 0.000001) ||
+        (reflectionL1Delta !== null && Math.abs(reflectionL1Delta) > 0.000001) ||
+        (scoreDelta !== null && Math.abs(scoreDelta) > 0.000001);
+      const direction = levelErrorDelta === null || reflectionL1Delta === null || scoreDelta === null
+        ? "unmeasurable"
+        : [levelErrorDelta, reflectionL1Delta, scoreDelta].map((value) =>
+          value < -0.000001 ? "-" : value > 0.000001 ? "+" : "0").join(":");
       return {
-        baselineMetrics, changedMetrics, metric: changedMetric === null || baselineMetric === null ? null :
-          round(changedMetric - baselineMetric),
-        conclusion: conclusion(baselineMetric, changedMetric),
-        direction: direction(baselineMetric, changedMetric),
+        baselineMetrics, changedMetrics, gramsL1ByCode, levelErrorDelta, reflectionL1Delta,
+        scoreDelta, responseChanged, direction,
         runtimeMs: round(baselineMs + changedMs),
       };
     };
@@ -895,20 +914,40 @@ export function runMaxComponentsComparison(
     observations.push(compareObservation(
       scenario.id, "Sensitivity", pair2.baselineMetrics, pair3.baselineMetrics, {
         pairId: scenario.id,
-        metric2: pair2.metric,
-        metric3: pair3.metric,
-        metricDelta: pair2.metric === null || pair3.metric === null ? null : round(pair3.metric - pair2.metric),
-        conclusionChanged: pair2.conclusion !== pair3.conclusion,
+        metric2: pair2.gramsL1ByCode,
+        metric3: pair3.gramsL1ByCode,
+        metricDelta: round(pair3.gramsL1ByCode - pair2.gramsL1ByCode),
+        levelErrorChange2: pair2.levelErrorDelta === null ? null : Math.abs(pair2.levelErrorDelta),
+        levelErrorChange3: pair3.levelErrorDelta === null ? null : Math.abs(pair3.levelErrorDelta),
+        reflectionL1Change2: pair2.reflectionL1Delta === null ? null : Math.abs(pair2.reflectionL1Delta),
+        reflectionL1Change3: pair3.reflectionL1Delta === null ? null : Math.abs(pair3.reflectionL1Delta),
+        scoreDelta2: pair2.scoreDelta,
+        scoreDelta3: pair3.scoreDelta,
+        conclusion2: pair2.responseChanged ? "changed" : "unchanged",
+        conclusion3: pair3.responseChanged ? "changed" : "unchanged",
+        direction2: pair2.direction,
+        direction3: pair3.direction,
+        conclusionChanged: pair2.responseChanged !== pair3.responseChanged,
         responseDirectionChanged: pair2.direction !== pair3.direction,
       },
     ));
     observations.push(compareObservation(
       `${scenario.id}:changed`, "Sensitivity", pair2.changedMetrics, pair3.changedMetrics, {
         pairId: scenario.id,
-        metric2: pair2.metric,
-        metric3: pair3.metric,
-        metricDelta: pair2.metric === null || pair3.metric === null ? null : round(pair3.metric - pair2.metric),
-        conclusionChanged: pair2.conclusion !== pair3.conclusion,
+        metric2: pair2.gramsL1ByCode,
+        metric3: pair3.gramsL1ByCode,
+        metricDelta: round(pair3.gramsL1ByCode - pair2.gramsL1ByCode),
+        levelErrorChange2: pair2.levelErrorDelta === null ? null : Math.abs(pair2.levelErrorDelta),
+        levelErrorChange3: pair3.levelErrorDelta === null ? null : Math.abs(pair3.levelErrorDelta),
+        reflectionL1Change2: pair2.reflectionL1Delta === null ? null : Math.abs(pair2.reflectionL1Delta),
+        reflectionL1Change3: pair3.reflectionL1Delta === null ? null : Math.abs(pair3.reflectionL1Delta),
+        scoreDelta2: pair2.scoreDelta,
+        scoreDelta3: pair3.scoreDelta,
+        conclusion2: pair2.responseChanged ? "changed" : "unchanged",
+        conclusion3: pair3.responseChanged ? "changed" : "unchanged",
+        direction2: pair2.direction,
+        direction3: pair3.direction,
+        conclusionChanged: pair2.responseChanged !== pair3.responseChanged,
         responseDirectionChanged: pair2.direction !== pair3.direction,
       },
     ));
@@ -922,7 +961,8 @@ export function runMaxComponentsComparison(
     item.scoreDelta !== null && item.scoreDelta > 0.000000001).map((item) => ({
       id: item.id, score2: item.limit2.score, score3: item.limit3.score, delta: item.scoreDelta,
     }));
-  const ashBeige = observations.find((item) => item.id === "ash-beige");
+  const ashBeigeDiagnosis = observations.find((item) => item.group === "Diagnosis" &&
+    item.id.toLowerCase().includes("ash-beige")) ?? null;
   const maxRuntime3 = Math.max(...observations.map((item) => item.limit3.runtimeMs));
   const meaningfulImprovement = Object.values(groups).some((items) => items.some((item) =>
     (item.reflectionL1Delta !== null && item.reflectionL1Delta < -0.000000001) ||
@@ -948,7 +988,7 @@ export function runMaxComponentsComparison(
       Overall: summarizeComparisonGroup(observations),
     },
     sensitivityPairs: observations.filter((item) => item.group === "Sensitivity" && !item.id.endsWith(":changed")),
-    ashBeige,
+    ashBeigeDiagnosis,
     invariantViolations,
     thresholdViolations,
     maxSingleCallAt3Ms: round(maxRuntime3),
