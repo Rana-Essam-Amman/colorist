@@ -64,6 +64,17 @@ describe("planner gate coverage audit shadow", () => {
     expect(audit.summary.classifications.missed_gain).toBe(audit.missedGain.length);
     expect(audit.summary.classifications.unnecessary_adoption).toBe(audit.unnecessaryAdoption.length);
     expect(audit.summary.classifications.audit_gap).toBe(audit.auditGaps.length);
+    expect(audit.summary.maxRejectedGain).toBe(
+      audit.items.filter((item) => item.classification === "rejected_gain_below_threshold")
+        .reduce<number | null>((maximum, item) => maximum === null ? item.scoreGain : Math.max(maximum, item.scoreGain ?? -Infinity), null),
+    );
+    expect(audit.summary.minAcceptedGain).toBe(
+      audit.items.filter((item) => item.classification === "adopted_gain_ok")
+        .reduce<number | null>((minimum, item) => minimum === null ? item.scoreGain : Math.min(minimum, item.scoreGain ?? Infinity), null),
+    );
+    expect(audit.summary.additionalSolverCalls).toBe(
+      audit.items.reduce((total, item) => total + item.additionalSolverCalls, 0),
+    );
   });
 
   it("includes the unmodified seeded Ash-Beige target, planned candidates and observed synthetic result", () => {
@@ -72,10 +83,18 @@ describe("planner gate coverage audit shadow", () => {
     expect(ash.caseId).toBe("synthetic-ash-beige-natural-share");
     expect(ash.zoneId).toBe("roots");
     expect(ash.source).toBe("synthetic");
+    expect(ash.currentShadeCode).toBe("5/00");
     expect(ash.currentLevel).toBe(5);
+    expect(ash.hairHistory).toBe("NATURAL");
+    expect(ash.porosity).toBe("NORMAL");
+    expect(ash.hairCondition).toBe("HEALTHY");
     expect(ash.targetLevel).toBe(6);
     expect(ash.targetReflectionWeights).toEqual({ ash: 0.5, beige: 0.5 });
     expect(ash.targetReflectionIntensity).toBe(1.5);
+    expect(ash.totalGrams).toBe(20);
+    expect(ash.allowedShadeCodes).toBeNull();
+    expect(ash.forbiddenShadeCodes).toEqual([]);
+    expect(ash.maxComponentLevelDistance).toBe(2);
     expect(ash.greyPercentage).toBe(25);
     expect(ash.greyCoverageStrategy).toBe("FULL_COVERAGE");
     expect(ash.targetMinimumNaturalComponentShare).toBe(0.25);
