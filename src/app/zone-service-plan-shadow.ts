@@ -399,9 +399,17 @@ function provisionalSelection(
   if (exactAwr18Priority) {
     selected = 20;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
-  } else if (awr17BoundaryConflict || awrRange.length > 0) {
+  } else if (awr17BoundaryConflict) {
     developerRuleStatus = "CONFLICT";
     reasons.push("oxygen_rule_conflict");
+  } else if (awrRange.length > 0) {
+    if (awrRange.includes(legacyVolume)) {
+      selected = legacyVolume;
+      developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+    } else {
+      developerRuleStatus = "CONFLICT";
+      reasons.push("oxygen_rule_conflict");
+    }
   } else if (awrVolume !== null) {
     selected = awrVolume;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
