@@ -156,9 +156,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(missing.sheetStatus).toBe("blocked");
     expect(missing.blockers).toContainEqual({ zoneId: "*", reason: "zone_count_mismatch_or_missing_zone" });
 
+    const firstServiceZone = servicePlan.zones[0];
+    if (firstServiceZone === undefined) throw new Error("Missing service zone fixture.");
     const duplicate = buildZoneFormulaSheetShadow({
       mixPlan,
-      servicePlan: { ...servicePlan, zones: [servicePlan.zones[0]!, servicePlan.zones[0]!] },
+      servicePlan: { ...servicePlan, zones: [firstServiceZone, firstServiceZone] },
       zones,
     });
     expect(duplicate.sheetStatus).toBe("blocked");
