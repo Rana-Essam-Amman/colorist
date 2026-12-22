@@ -438,7 +438,9 @@ export function solveNumericMix(
     // Existing one/two-component candidates provide a safe top-two score bound.
     // A triple's total score cannot be below its rounded level error.
     candidates.sort((left, right) => compareCandidates(left, right, byCode));
-    const secondPlaceScore = candidates[1]?.score;
+    let firstOverall = candidates[0];
+    let secondOverall = candidates[1];
+    let secondPlaceScore = secondOverall?.score;
     const stepUnits = Math.round(target.totalGrams * 2);
     const minimumNaturalUnits = Math.ceil((target.minNaturalComponentShare ?? 0) * stepUnits - 1e-12);
     const naturalFlags = eligible.map(isDedicatedNatural);
@@ -535,6 +537,22 @@ export function solveNumericMix(
           const secondNatural = naturalFlags[secondIndex] === true;
           const thirdNatural = naturalFlags[thirdIndex] === true;
           if (minimumNaturalUnits > 0 && !firstNatural && !secondNatural && !thirdNatural) continue;
+          if (minimumNaturalUnits > 0) {
+            const naturalCardCount = Number(firstNatural) + Number(secondNatural) + Number(thirdNatural);
+            const maximumNaturalUnits = stepUnits - (3 - naturalCardCount);
+            if (maximumNaturalUnits < minimumNaturalUnits) continue;
+          }
+
+          const firstLevel = first.level ?? target.targetLevel;
+          const secondLevel = second.level ?? target.targetLevel;
+          const thirdLevel = third.level ?? target.targetLevel;
+          const minimumLevel = Math.min(firstLevel, secondLevel, thirdLevel);
+          const maximumLevel = Math.max(firstLevel, secondLevel, thirdLevel);
+          const levelRangeLowerBound = target.targetLevel < minimumLevel
+            ? minimumLevel - target.targetLevel
+            : target.targetLevel > maximumLevel ? target.targetLevel - maximumLevel : 0;
+          if (secondPlaceScore !== undefined &&
+              levelRangeLowerBound > secondPlaceScore + 0.000000001) continue;
 
           const firstVector = reflectionVectors[firstIndex] ?? [];
           const secondVector = reflectionVectors[secondIndex] ?? [];
@@ -579,9 +597,6 @@ export function solveNumericMix(
               }
 
               if (secondPlaceScore !== undefined) {
-                const firstLevel = first.level ?? target.targetLevel;
-                const secondLevel = second.level ?? target.targetLevel;
-                const thirdLevel = third.level ?? target.targetLevel;
                 const weightedLevelSum = firstNatural
                   ? firstLevel * (firstUnits / 2) + secondLevel * (secondUnits / 2) + thirdLevel * (thirdUnits / 2)
                   : secondNatural
@@ -626,6 +641,14 @@ export function solveNumericMix(
               } else if (secondTriple === undefined || compareCandidates(candidate, secondTriple, byCode) < 0) {
                 secondTriple = candidate;
               }
+
+              if (firstOverall === undefined || compareCandidates(candidate, firstOverall, byCode) < 0) {
+                secondOverall = firstOverall;
+                firstOverall = candidate;
+              } else if (secondOverall === undefined || compareCandidates(candidate, secondOverall, byCode) < 0) {
+                secondOverall = candidate;
+              }
+              secondPlaceScore = secondOverall?.score;
             }
           }
         }
