@@ -74,15 +74,15 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
     const item = result.zones[0];
     expect(result.status).toBe("assessment_required");
-    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperVolume).toBe(10);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("10 or 20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
@@ -164,15 +164,15 @@ describe("Zone Service Plan Shadow", () => {
   it("excludes generic AWR-018 deposit 10 Vol for 30 percent Full Coverage grey and uses legacy grey selector", () => {
     const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
