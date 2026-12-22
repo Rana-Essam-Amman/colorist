@@ -62,6 +62,9 @@ export interface ZoneFormulaSheetZone {
   provisionalProcessingMinutes: ZoneServiceZoneResult["provisionalProcessingMinutes"];
   provisionalCheckAtMinutes: number | null;
   provisionalRuleStatus: ZoneServiceZoneResult["provisionalRuleStatus"];
+  provisionalDeveloperRuleStatus: ZoneServiceZoneResult["provisionalDeveloperRuleStatus"];
+  provisionalProcessingRuleStatus: ZoneServiceZoneResult["provisionalProcessingRuleStatus"];
+  provisionalCheckRuleStatus: ZoneServiceZoneResult["provisionalCheckRuleStatus"];
   ruleTrace: ZoneServiceZoneResult["ruleTrace"];
   provisionalRuleTrace: ZoneServiceZoneResult["provisionalRuleTrace"];
   bleachAssessmentRequired: boolean;
@@ -201,6 +204,9 @@ function sourceFor(
     provisionalProcessingMinutes: service.provisionalProcessingMinutes,
     provisionalCheckAtMinutes: service.provisionalCheckAtMinutes,
     provisionalRuleStatus: service.provisionalRuleStatus,
+    provisionalDeveloperRuleStatus: service.provisionalDeveloperRuleStatus,
+    provisionalProcessingRuleStatus: service.provisionalProcessingRuleStatus,
+    provisionalCheckRuleStatus: service.provisionalCheckRuleStatus,
     ruleTrace: service.ruleTrace,
     provisionalRuleTrace: service.provisionalRuleTrace,
     bleachAssessmentRequired: service.bleachAssessmentRequired,
