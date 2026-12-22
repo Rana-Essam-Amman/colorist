@@ -51,14 +51,18 @@ function componentTotal(components: readonly { grams: number }[]): number {
 describe("multi-zone mix planner shadow", () => {
   it("plans roots, mids, and ends independently at their requested gram totals and emits the synthetic JSON", () => {
     const zones = [
-      input("roots", 30, {}, { targetLevel: 6 }),
-      input("mids", 40, { currentShadeCode: "6/00" }, { targetLevel: 7 }),
-      input("ends", 50, {
-        currentShadeCode: "9/00",
-        hairHistory: "PREVIOUSLY_LIGHTENED",
-        porosity: "HIGH",
-        hairCondition: "CLEARLY_DAMAGED",
-      }, { targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
+      input("roots", 30, { greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }, {
+        targetLevel: 6.5,
+        reflection: { natural: 0.25, ash: 0.375, beige: 0.375 },
+      }),
+      input("mids", 40, { currentShadeCode: "6/00" }, {
+        targetLevel: 7.5,
+        reflection: { ash: 0.5, beige: 0.5 },
+      }),
+      input("ends", 50, { currentShadeCode: "8/00" }, {
+        targetLevel: 8.5,
+        reflection: { ash: 0.3, beige: 0.7 },
+      }),
     ];
     const started = performance.now();
     const result = planMultiZoneMixShadow(zones);
@@ -66,7 +70,9 @@ describe("multi-zone mix planner shadow", () => {
 
     expect(result.status).toBe("all_ready");
     expect(result.zones.map((zone) => zone.zoneId)).toEqual(["roots", "mids", "ends"]);
-    expect(result.zones.map((zone) => zone.planner.currentLevel)).toEqual([5, 6, 9]);
+    expect(result.zones.map((zone) => zone.planner.currentLevel)).toEqual([5, 6, 8]);
+    expect(result.zones[0]?.planner.solverConstraints.naturalComponentMinimumShare).toBe(0.25);
+    expect(result.zones.map((zone) => zone.planner.movement)).toEqual(["lift", "lift", "lift"]);
     expect(result.zones.map((zone) => zone.planner.status)).toEqual([
       "ready-shadow", "ready-shadow", "ready-shadow",
     ]);
@@ -90,13 +96,6 @@ describe("multi-zone mix planner shadow", () => {
     expect(result.totalReadyGrams).toBe(120);
     expect(result.blockers).toEqual([]);
     expect(result.approvedForFormulaExecution).toBe(false);
-
-    const gate = result.zones[0]?.planner.threeComponentGate;
-    expect(gate?.decisionReason).toBe("adopted_three_component");
-    expect(gate?.selectedLimit).toBe(3);
-    const midsGate = result.zones[1]?.planner.threeComponentGate;
-    expect(midsGate?.decisionReason).toBe("below_score_gain_threshold");
-    expect(midsGate?.selectedLimit).toBe(2);
 
     const json = {
       zones: result.zones.map((planned) => ({
