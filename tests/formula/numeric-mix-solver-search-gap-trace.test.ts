@@ -8,7 +8,7 @@ import {
 } from "../../src/domain/formula/numeric-mix-solver";
 
 describe("numeric solver search-gap trace", () => {
-  it("prints Ash-Beige seeded-versus-solver evidence", () => {
+  it("prints Ash-Beige candidate evidence before and after the planner natural-share filter", () => {
     const cards = buildNumericShadeCards();
     const input: NumericMixTarget = {
       targetLevel: 6,
@@ -17,7 +17,6 @@ describe("numeric solver search-gap trace", () => {
       totalGrams: 20,
       maxComponents: 3,
       maxComponentLevelDistance: 2,
-      minNaturalComponentShare: 0.25,
     };
     const validated = validateNumericMixTarget(input);
     expect(validated.valid).toBe(true);
@@ -30,6 +29,14 @@ describe("numeric solver search-gap trace", () => {
     ];
     const seededScore = evaluateNumericMixCandidate(seeded, byCode, validated.target);
     const result = solveNumericMix(cards, input);
+    const naturalShare = (components: readonly { shadeCode: string; grams: number }[]) =>
+      components.reduce((sum, part) => {
+        const reflection = byCode.get(part.shadeCode)?.reflection;
+        const dedicated = reflection?.natural === 1 &&
+          Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+        return sum + (dedicated ? part.grams : 0);
+      }, 0) / input.totalGrams;
+    const postFilter = result.candidates.filter((candidate) => naturalShare(candidate.components) >= 0.25);
     const eligible = ["6/00", "5/11", "8/27"].map((code) => {
       const card = cards.find((item) => item.code === code);
       return { code, found: card !== undefined, knowledge: card?.knowledge ?? null,
@@ -40,10 +47,14 @@ describe("numeric solver search-gap trace", () => {
       eligible,
       seededCandidate: seeded,
       seededScore: seededScore.score,
-      solverCandidate: result.candidates[0]?.components ?? null,
-      solverScore: result.candidates[0]?.score ?? null,
-      candidateCount: result.candidates.length,
+      rawReturnedTripleCandidates: result.candidates.filter((candidate) => candidate.components.length === 3)
+        .map((candidate) => ({ score: candidate.score, components: candidate.components,
+          naturalShare: naturalShare(candidate.components) })),
+      rawReturnedCount: result.candidates.length,
+      postNaturalShareFilterCount: postFilter.length,
+      postNaturalShareBest: postFilter[0] === undefined ? null :
+        { score: postFilter[0].score, components: postFilter[0].components },
     }));
-    expect(result.candidates[0]).toBeDefined();
+    expect(result.candidates.length).toBeGreaterThan(0);
   }, 20_000);
 });
