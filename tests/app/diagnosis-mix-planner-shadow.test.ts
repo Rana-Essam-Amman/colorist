@@ -197,8 +197,9 @@ describe("diagnosis mix planner shadow", () => {
     const roots = zone({ zoneId: "roots" });
     const ends = zone({ zoneId: "ends", currentShadeCode: "8/00",
       hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" });
-    const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, target(), cards));
-    const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, target(), [...cards].reverse()));
+    const baselineTarget = target({ maxComponents: 2 });
+    const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, baselineTarget, cards));
+    const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, baselineTarget, [...cards].reverse()));
     const forwardById = new Map(forward.map((item) => [item.zoneId, item]));
     const reverseById = new Map(reverse.map((item) => [item.zoneId, item]));
     const zoneIds: readonly DiagnosisMixZoneInput["zoneId"][] = ["roots", "ends"];
