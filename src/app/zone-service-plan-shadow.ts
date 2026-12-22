@@ -327,7 +327,7 @@ function provisionalSelection(
   if (serviceType !== "DYE") {
     return {
       volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      trace: trace.map((item) => ({ ...item, note: "Not applicable: source zone is not a DYE service." })),
+      trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
       reasons: ["provisional_rule_not_applicable_to_service_type"],
     };
   }
