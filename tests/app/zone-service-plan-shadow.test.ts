@@ -148,16 +148,15 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("uses a legacy-only fallback when neither AWR-017 nor AWR-018 covers the case", () => {
+  it("does not apply a legacy fallback when mix assessment blocks the service plan", () => {
     const result = evaluate([zone("ends", "5/00", 8.5, "PREVIOUSLY_LIGHTENED")]);
     const item = result.zones[0];
-    expect(item?.mixStatus).toBe("ready");
-    expect(item?.provisionalDeveloperVolume).toBe(10);
-    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBeNull();
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    expect(item?.mixStatus).toBe("assessment");
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalDeveloperRuleStatus).toBe("MISSING");
+    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
     assertConfirmedValuesRemainClosed(result);
   });
 
