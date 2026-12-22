@@ -220,7 +220,7 @@ export function validateGoldenSalonCases(cases: readonly GoldenSalonCase[]): voi
         }
         componentTotal += component.grams;
       }
-      const requested = item.zones.find((zone) => zone.zoneId === actual.zoneId);
+      const requested = item.zones.find((zone: MultiZoneMixInput) => zone.zoneId === actual.zoneId);
       if (requested === undefined || Math.abs(componentTotal - requested.totalGrams) > GRAM_TOLERANCE) {
         throw new RangeError(`Actual component total does not match requested total for ${item.caseId}/${actual.zoneId}.`);
       }
@@ -388,13 +388,13 @@ function summarizeSource(evaluations: readonly GoldenSalonCaseEvaluation[]): Gol
 function evaluateOneCase(item: GoldenSalonCase): GoldenSalonCaseEvaluation {
   const plan = planMultiZoneMixShadow(item.zones);
   const evaluatedZones = plan.zones.map((planned) => {
-    const actual = item.actualZones.find((zone) => zone.zoneId === planned.zoneId);
+    const actual = item.actualZones.find((zone: GoldenSalonActualZone) => zone.zoneId === planned.zoneId);
     if (actual === undefined) throw new Error(`Validated actual zone missing: ${planned.zoneId}.`);
     const plannedComponents = componentsFromPlan(planned);
     const comparison = plannedComponents === null
       ? null
       : compareGoldenSalonMix(plannedComponents, actual.components);
-    const target = item.zones.find((zone) => zone.zoneId === planned.zoneId);
+    const target = item.zones.find((zone: MultiZoneMixInput) => zone.zoneId === planned.zoneId);
     if (target === undefined) throw new Error(`Validated target zone missing: ${planned.zoneId}.`);
     const targetReflection = target.diagnosis.target.reflection;
     const levelError = actual.observedLevel - target.diagnosis.target.targetLevel;
