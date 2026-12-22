@@ -111,6 +111,21 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("surfaces an unresolved deposit-versus-grey overlap as CONFLICT without choosing a volume", () => {
+    const result = evaluate([zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")]);
+    const item = result.zones[0];
+    expect(item?.mixStatus).toBe("ready");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.provisionalCheckAtMinutes).toBe(40);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
   it("does not give previously-colored blocked lift a provisional oxygen plan", () => {
     const result = evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]);
     const item = result.zones[0];
@@ -178,6 +193,7 @@ describe("Zone Service Plan Shadow", () => {
         { case: "exact +2 with grey and ash", awr017: "10 or 20", awr018: "20 only", legacy: "20 when grey present", result: "AWR-018 priority; 20 provisional" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", result: "compatible; 10 provisional" },
         { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "no exact overlap", legacy: "20", result: "LEGACY_INTERNAL only" },
+        { case: "previously-colored deposit with grey", awr017: "no direct deposit range", awr018: "10 deposit/darken", legacy: "20 due grey", result: "CONFLICT; no volume selected" },
       ],
       scenarios,
       aggregation: first,
