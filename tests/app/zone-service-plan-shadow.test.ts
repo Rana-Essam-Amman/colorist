@@ -73,6 +73,7 @@ describe("Zone Service Plan Shadow", () => {
   it("preserves the unresolved AWR-018 versus legacy conflict for natural lift plus one", () => {
     const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
     const item = result.zones[0];
+    expect(result.status).toBe("assessment_required");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
