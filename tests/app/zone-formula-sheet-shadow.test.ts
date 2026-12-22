@@ -60,6 +60,9 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 20]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS"]);
+    expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
+    expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.counts).toEqual({
       total: 3,
       mix: { ready: 3, assessment: 0, blocked: 0 },
@@ -96,21 +99,26 @@ describe("Zone Formula Sheet Shadow", () => {
     }
   }, 120_000);
 
-  it("retains the grey-30 Full Coverage conflict and its source warnings", () => {
+  it("reflects AWR-over-legacy precedence for grey-30 Full Coverage without changing mix components", () => {
     const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
     const { sheet } = build(zones);
     const item = sheet.zones[0];
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(item?.diagnosis.greyPercentage).toBe(30);
     expect(item?.diagnosis.greyCoverageStrategy).toBe("FULL_COVERAGE");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
       .toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
+    expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.timerPlan.checkAtMinutes).toBe(35);
     expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
     expect(item?.timerPlan.armed).toBe(false);
   }, 120_000);
