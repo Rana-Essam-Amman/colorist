@@ -312,8 +312,10 @@ function provisionalSelection(
       evidence: "CROSS_BRAND_CONSENSUS",
       applied: false,
       value: delta === 2 && grey > 0 && ash > 0 ? "20 Vol (6%) — exact 2-level + grey + ash priority"
-        : zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1
-          ? "10 Vol — deposit/darken or one-level lift" : null,
+        : delta === 1 || (delta !== null && delta <= 0) ||
+          (delta === null && zone.planner.movement === "deposit") ||
+          (grey > 0 && source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE")
+          ? "10 Vol — deposit/darken or one-level lift (Full Coverage grey requires separate explicit authorization)" : null,
       note: "Wella + Schwarzkopf + Keune: exact 2-level lift with grey and ash requires 20 Vol, not 10; 10 Vol is for deposit/darken or one-level lift; 20 Vol supports 1-2 lift, grey coverage and ash reflection. Only the exact 2-level + grey + ash case is an explicit tie-break priority in this plan.",
     },
     {
