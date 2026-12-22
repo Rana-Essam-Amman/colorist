@@ -477,16 +477,14 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     relaxation?: PlannerConstraintId | "all",
   ): SolverRun => {
     const solverTarget = makeSolverTarget(input.target, maxComponents, relaxation);
-    const key = solverInputKey(
-      relaxation === undefined ? input.target : {
-        ...input.target,
-        allowedShadeCodes: solverTarget.allowedShadeCodes,
-        forbiddenShadeCodes: solverTarget.forbiddenShadeCodes,
-        maxComponentLevelDistance: solverTarget.maxComponentLevelDistance,
-      },
-      maxComponents,
-      minimumNaturalShare,
-    );
+    const keyTarget: DiagnosisMixTarget = { ...input.target };
+    if (solverTarget.allowedShadeCodes === undefined) delete keyTarget.allowedShadeCodes;
+    else keyTarget.allowedShadeCodes = solverTarget.allowedShadeCodes;
+    if (solverTarget.forbiddenShadeCodes === undefined) delete keyTarget.forbiddenShadeCodes;
+    else keyTarget.forbiddenShadeCodes = solverTarget.forbiddenShadeCodes;
+    if (solverTarget.maxComponentLevelDistance === undefined) delete keyTarget.maxComponentLevelDistance;
+    else keyTarget.maxComponentLevelDistance = solverTarget.maxComponentLevelDistance;
+    const key = solverInputKey(keyTarget, maxComponents, minimumNaturalShare);
     const cached = solverCache.get(key);
     if (cached !== undefined) {
       counters.solverCacheHits += 1;
