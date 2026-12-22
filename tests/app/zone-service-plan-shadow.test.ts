@@ -70,22 +70,23 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
 }
 
 describe("Zone Service Plan Shadow", () => {
-  it("uses the applicable AWR-018 one-level value over the conflicting legacy selector", () => {
+  it("uses AWR-018 one-level lift clause, not its deposit clause, over legacy selector", () => {
     const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
     const item = result.zones[0];
     expect(result.status).toBe("assessment_required");
-    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("10 or 20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("one-level lift clause, not as deposit/darken");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("overridden by applicable AWR value 10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -160,7 +161,7 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("prioritizes AWR-018 10 Vol for 30 percent Full Coverage deposit over legacy grey override", () => {
+  it("excludes generic AWR-018 deposit 10 Vol for 30 percent Full Coverage grey and uses legacy grey selector", () => {
     const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(10);
@@ -174,21 +175,24 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("does not explicitly authorize FULL_COVERAGE grey service");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("overridden by applicable AWR value 10 Vol");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("used only because no single applicable AWR volume resolves this case");
     expect(item?.assessmentReasons).toContain("processing_time_rule_unconfirmed");
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("lets applicable AWR-018 deposit value override the legacy grey selector for previously-colored deposit", () => {
+  it("excludes generic AWR-018 deposit 10 Vol for previously-colored Full Coverage grey", () => {
     const result = evaluate([zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.mixStatus).toBe("ready");
-    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
-    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
