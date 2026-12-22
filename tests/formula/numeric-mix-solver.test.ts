@@ -49,6 +49,11 @@ describe("numeric mix solver CI timing", () => {
     const twoMs = performance.now() - twoStarted;
     const coldBest = cold.candidates[0];
     expect(coldBest).toBeDefined();
+    expect(two.candidates[0]?.components).toEqual([
+      { shadeCode: "6/00", grams: 5 },
+      { shadeCode: "6/11", grams: 15 },
+    ]);
+    expect(two.candidates[0]?.score).toBeCloseTo(0.612372, 6);
     for (const result of warmResults) {
       expect(result.candidates[0]).toEqual(coldBest);
       expect(result.candidates[0]?.score).toBe(coldBest?.score);
@@ -64,6 +69,8 @@ describe("numeric mix solver CI timing", () => {
       warmMedianMs: Number(medianWarmMs.toFixed(3)),
       warmMaximumMs: Number(maximumWarmMs.toFixed(3)),
       maxComponentsTwoMs: Number(twoMs.toFixed(3)),
+      maxComponentsTwoCandidate: two.candidates[0]?.components,
+      maxComponentsTwoScore: two.candidates[0]?.score,
       deterministic: true,
       candidate: coldBest?.components,
       score: coldBest?.score,
