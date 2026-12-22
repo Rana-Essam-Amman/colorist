@@ -200,19 +200,32 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("excludes generic AWR-018 deposit 10 Vol for previously-colored Full Coverage grey", () => {
+  it("applies the explicit AWR-018 20 Vol grey-coverage clause to previously-colored Full Coverage grey", () => {
     const result = evaluate([zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.mixStatus).toBe("ready");
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("does not apply the AWR-017 1–2 level range to a sub-one-level lift", () => {
+    const result = evaluate([zone("roots", "5/00", 5.5, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     assertConfirmedValuesRemainClosed(result);
   });
 
