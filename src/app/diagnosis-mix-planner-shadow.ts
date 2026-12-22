@@ -239,8 +239,9 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
 
   let candidates: NumericMixCandidate[];
   let threeComponentGate: DiagnosisMixThreeComponentGate | undefined;
-  if (options.enableThreeComponentGate === true) {
-    // Opt-in shadow gate: both searches use identical constraints except maxComponents.
+  const enableThreeComponentGate = options.enableThreeComponentGate ?? target.maxComponents === undefined;
+  if (enableThreeComponentGate) {
+    // Normal planner calls use the gate; explicit maxComponents remains available for isolated benchmark parity.
     const solverTarget2: NumericMixTarget = { ...solverTarget, maxComponents: 2 };
     const solverTarget3: NumericMixTarget = { ...solverTarget, maxComponents: 3 };
     const solved2 = solveNumericMix(cards, solverTarget2);
