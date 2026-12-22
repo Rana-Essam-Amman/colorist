@@ -148,7 +148,7 @@ describe("planner constraint penalty audit shadow", () => {
         reasons: [],
       },
     ]);
-    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
+    expect(ash.auditGapReason).toBeNull();
   });
 
   it("runs a one-constraint relaxation for every active eligibility constraint on material and large penalties", () => {
