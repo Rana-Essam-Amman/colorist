@@ -163,8 +163,8 @@ function sourceFor(
 
   const assessmentReasons = [...service.assessmentReasons];
   const blockers = [
-    ...(mix.status === "blocked" && mix.reasonCode !== null ? [mix.reasonCode] : []),
-    ...(service.serviceStatus === "blocked" ? service.reasons : []),
+    ...(mix.status !== "ready" && mix.reasonCode !== null ? [mix.reasonCode] : []),
+    ...(service.serviceStatus !== "ready" ? service.reasons : []),
     ...(service.bleachAssessmentRequired && !service.reasons.includes("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED")
       ? ["bleach_assessment_required"] : []),
   ];
