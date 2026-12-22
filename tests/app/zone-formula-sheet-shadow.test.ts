@@ -99,22 +99,26 @@ describe("Zone Formula Sheet Shadow", () => {
     }
   }, 120_000);
 
-  it("reflects AWR-over-legacy precedence for grey-30 Full Coverage without changing mix components", () => {
+  it("excludes generic deposit AWR-018 10 Vol for grey-30 Full Coverage without changing mix components", () => {
     const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
     const { sheet, mixPlan } = build(zones);
     const item = sheet.zones[0];
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(item?.diagnosis.greyPercentage).toBe(30);
     expect(item?.diagnosis.greyCoverageStrategy).toBe("FULL_COVERAGE");
-    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
       .toContain("10 Vol");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
+      .toContain("does not explicitly authorize FULL_COVERAGE grey service");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
     expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
