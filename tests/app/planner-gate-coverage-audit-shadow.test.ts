@@ -126,7 +126,7 @@ describe("planner gate coverage audit shadow", () => {
   });
 
   it("is deterministic apart from elapsed measurement and does not alter planner decisions", () => {
-    const first = evaluatePlannerGateCoverageAudit();
+    const first = getAudit();
     const second = evaluatePlannerGateCoverageAudit();
     expect({ ...first, elapsedMs: null }).toEqual({ ...second, elapsedMs: null });
     const scenario = DIAGNOSIS_SCENARIOS[0];
