@@ -48,7 +48,7 @@ describe("diagnosis mix planner shadow", () => {
   it("plans deposit from previously lightened level 9 to level 8 beige", () => {
     const plan = planDiagnosisMixShadow(
       zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
-      target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
+      target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1, maxComponents: 2 }),
     );
     expect(plan.currentLevel).toBe(9);
     expect(plan.movement).toBe("deposit");
@@ -158,7 +158,7 @@ describe("diagnosis mix planner shadow", () => {
     const plan = planDiagnosisMixShadow(
       zone({ zoneId: "ends", currentShadeCode: "8/00",
         hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }),
-      target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 }),
+      target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5, maxComponents: 2 }),
     );
     expect(plan.status).toBe("ready-shadow");
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
@@ -561,9 +561,9 @@ describe("Diagnosis planner three-component score gate", () => {
   it("matches all 13 benchmark Diagnosis cases, emits the trace JSON, and remains deterministic", () => {
     const rows = scenarios.map(({ id, zone: input, target: goal }) => {
       const start = performance.now();
-      const plan = planDiagnosisMixShadow(input, goal, cards, { enableThreeComponentGate: true });
+      const plan = planDiagnosisMixShadow(input, goal, cards);
       const runtimeMs = Number((performance.now() - start).toFixed(3));
-      const repeated = planDiagnosisMixShadow(input, goal, cards, { enableThreeComponentGate: true });
+      const repeated = planDiagnosisMixShadow(input, goal, cards);
       expect(repeated).toEqual(plan);
       expect(plan.approvedForFormulaExecution).toBe(false);
       const gate = plan.threeComponentGate;
