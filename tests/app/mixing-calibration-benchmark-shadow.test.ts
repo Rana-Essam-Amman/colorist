@@ -232,3 +232,72 @@ describe("mixing calibration benchmark — measured run artifact", () => {
     expect(payload.sensitivity.constraintViolations).toBe(0);
   });
 });
+
+
+describe("maxComponents 2 versus 3 shadow benchmark", () => {
+  it("compares all 43 existing observations without changing their fixtures", async () => {
+    const { runMaxComponentsComparison } = await import("../../src/app/mixing-calibration-benchmark-shadow.js");
+    const result = runMaxComponentsComparison(cards);
+    console.log(`MAX_COMPONENTS_BENCHMARK_JSON=${JSON.stringify(result)}`);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.counts).toEqual({ Reverse: 18, Diagnosis: 13, Sensitivity: 12, total: 43 });
+    expect(result.observations).toHaveLength(43);
+    expect(result.invariantViolations).toEqual([]);
+    expect(result.plannerParityViolations).toEqual([]);
+    const pairedLimits = result.observations.flatMap((item) => [
+      { limit: item.limit2, maxComponents: 2 },
+      { limit: item.limit3, maxComponents: 3 },
+    ]);
+    for (const { limit, maxComponents } of pairedLimits) {
+      expect(limit.componentCount).toBe(limit.candidate.length);
+      expect(limit.componentCount).toBeLessThanOrEqual(maxComponents);
+      expect(limit.solverInvoked).toBe(limit.candidate.length > 0);
+      expect(limit.candidate.every((part) => Number.isInteger(part.grams * 2))).toBe(true);
+      if (limit.candidate.length > 0) {
+        expect(limit.candidate.reduce((sum, component) => sum + component.grams, 0)).toBe(20);
+        expect(limit.dedicatedNaturalShare).not.toBeNull();
+        expect((limit.dedicatedNaturalShare ?? 0) + 0.000001)
+          .toBeGreaterThanOrEqual(limit.naturalMinimumShare);
+      } else {
+        expect(limit.dedicatedNaturalShare).toBeNull();
+      }
+    }
+    expect(result.groups.Reverse.timingAt2.solverCallCount).toBe(18);
+    expect(result.groups.Reverse.timingAt3.solverCallCount).toBe(18);
+    expect(result.groups.Diagnosis.timingAt2.solverCallCount).toBe(9);
+    expect(result.groups.Diagnosis.timingAt3.solverCallCount).toBe(9);
+    expect(result.groups.Sensitivity.timingAt2.solverCallCount).toBe(12);
+    expect(result.groups.Sensitivity.timingAt3.solverCallCount).toBe(12);
+    expect(result.groups.Reverse.reverseExactRecoveryAt2).toBe(15);
+    expect(result.groups.Reverse.reverseExactRecoveryAt3).toBe(15);
+    expect(result.groups.Reverse.reverseCodeSetRecoveryAt2).toBe(15);
+    expect(result.groups.Reverse.reverseCodeSetRecoveryAt3).toBe(15);
+    expect(result.sensitivityPairs).toHaveLength(6);
+    expect(result.invariantViolations).toEqual([]);
+    expect(result.thresholdViolations).toEqual([]);
+    expect(result.maxSingleCallAt3Ms).toBe(result.groups.Overall.timingAt3.maxMs);
+    expect(result.maxSingleCallAt3Ms).toBeLessThanOrEqual(2000);
+    if (result.ashBeigeDiagnosis !== null) {
+      expect(result.ashBeigeDiagnosis.limit2.reflectionL1).toBeCloseTo(1, 6);
+      expect(result.ashBeigeDiagnosis.limit2.score).toBeCloseTo(0.612372, 6);
+      expect(result.ashBeigeDiagnosis.limit3.reflectionL1).toBeCloseTo(0.666666, 6);
+      expect(result.ashBeigeDiagnosis.limit3.score).toBeCloseTo(0.424918, 6);
+    }
+
+    expect(result.changedDiagnosisDetails).toHaveLength(5);
+    expect(result.goldenAshBeige.limit2.candidate).toEqual([{shadeCode:"6/00",grams:5},{shadeCode:"6/11",grams:15}]);
+    expect(result.goldenAshBeige.limit3.candidate).toEqual([{shadeCode:"6/00",grams:5},{shadeCode:"5/11",grams:10},{shadeCode:"8/27",grams:5}]);
+    expect(result.goldenAshBeige.limit2.score).toBeCloseTo(0.612372,6);
+    expect(result.goldenAshBeige.limit3.score).toBeCloseTo(0.424918,6);
+    expect(result.goldenAshBeige.limit2.reflectionL1).toBeCloseTo(1,6);
+    expect(result.goldenAshBeige.limit3.reflectionL1).toBeCloseTo(0.666666,6);
+    expect(result.parsimonyGate.thresholds.map(x=>x.threshold)).toEqual([0,0.0025,0.005,0.01,0.02,0.03,0.05]);
+    expect(result.parsimonyGate.selectedThreshold).toBeNull();
+    expect(result.parsimonyGate.qualificationCount).toBe(0);
+    expect(result.parsimonyGate.recommendation).toBe("DO_NOT_ADOPT_YET");
+    expect(result.parsimonyGate.thresholds.every(x=>x.golden.selectedThreeComponent)).toBe(true);
+    expect(result.parsimonyGate.thresholds.every(x=>!x.criteria.violetLeakageIncreaseAtMost001)).toBe(true);
+    expect(result.pairedSolverRuntimeMs.count).toBe(39);
+    expect(result.recommendation).toMatch(/ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW|DO_NOT_ADOPT_YET/);
+  }, 180000);
+});

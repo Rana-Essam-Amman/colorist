@@ -649,3 +649,523 @@ export function worstReverseScenarios(results: readonly ReverseScenarioResult[],
 }
 
 export function isMixingCalibrationBenchmarkExecutionApproved(): false { return false; }
+
+
+export interface MaxComponentsObservation {
+  id: string;
+  group: "Reverse" | "Diagnosis" | "Sensitivity";
+  limit2: {
+    candidate: TruthComponent[];
+    componentCount: number;
+    score: number | null;
+    margin: number | null;
+    levelError: number | null;
+    reflectionL1: number | null;
+    reflectionL2: number | null;
+    intensityError: number | null;
+    naturalShare: number | null;
+    axisLeakage: ReflectionVector | null;
+    totalLeakage: number | null;
+    maxAxisLeakage: number | null;
+    violetLeakage: number | null;
+    runtimeMs: number;
+    solverInvoked: boolean;
+    naturalMinimumShare: number;
+    dedicatedNaturalShare: number | null;
+    exactTruthRecovery?: boolean;
+    codeSetTruthRecovery?: boolean;
+  };
+  limit3: MaxComponentsObservation["limit2"];
+  candidateChanged: boolean;
+  scoreDelta: number | null;
+  reflectionL1Delta: number | null;
+  levelErrorDelta: number | null;
+  intensityErrorDelta: number | null;
+  totalLeakageDelta: number | null;
+  violetLeakageDelta: number | null;
+  runtimeDeltaMs: number;
+  sensitivity?: {
+    pairId: string;
+    metric2: number | null;
+    metric3: number | null;
+    metricDelta: number | null;
+    levelErrorChange2: number | null;
+    levelErrorChange3: number | null;
+    reflectionL1Change2: number | null;
+    reflectionL1Change3: number | null;
+    scoreDelta2: number | null;
+    scoreDelta3: number | null;
+    conclusion2: string;
+    conclusion3: string;
+    direction2: string;
+    direction3: string;
+    conclusionChanged: boolean;
+    responseDirectionChanged: boolean;
+  };
+}
+
+function solverTargetFromDiagnosisTarget(target: DiagnosisMixTarget): NumericMixTarget {
+  return {
+    targetLevel: target.targetLevel,
+    reflection: target.reflection,
+    reflectionIntensity: target.reflectionIntensity,
+    totalGrams: target.totalGrams,
+    ...(target.allowedShadeCodes === undefined ? {} : { allowedShadeCodes: target.allowedShadeCodes }),
+    ...(target.forbiddenShadeCodes === undefined ? {} : { forbiddenShadeCodes: target.forbiddenShadeCodes }),
+    ...(target.maxComponents === undefined ? {} : { maxComponents: target.maxComponents }),
+    maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
+  };
+}
+
+function filterDiagnosisNaturalShare(
+  candidates: readonly NumericMixCandidate[],
+  cards: readonly NumericShadeCard[],
+  totalGrams: number,
+  minimumShare: number,
+): NumericMixCandidate[] {
+  if (minimumShare <= 0) return candidates.slice(0, 5);
+  const cardByCode = new Map(cards.map((card) => [card.code, card]));
+  return candidates.filter((candidate) => {
+    const naturalGrams = candidate.components.reduce((total, component) => {
+      const reflection = cardByCode.get(component.shadeCode)?.reflection;
+      const dedicatedNatural = reflection !== null && reflection !== undefined &&
+        reflection.natural === 1 &&
+        Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+      return total + (dedicatedNatural ? component.grams : 0);
+    }, 0);
+    return naturalGrams / totalGrams >= minimumShare;
+  }).slice(0, 5);
+}
+
+function candidateListsMatch(
+  plannerCandidates: readonly NumericMixCandidate[],
+  measuredCandidates: readonly NumericMixCandidate[],
+): boolean {
+  if (plannerCandidates.length !== measuredCandidates.length) return false;
+  return plannerCandidates.every((candidate, index) => {
+    const measured = measuredCandidates[index];
+    if (measured === undefined || Math.abs(candidate.score - measured.score) > 0.000000001) return false;
+    const signature = (parts: readonly { shadeCode: string; grams: number }[]): string =>
+      parts.map((part) => part.shadeCode + ":" + part.grams).sort().join("|");
+    return signature(candidate.components) === signature(measured.components);
+  });
+}
+
+function runMeasuredDiagnosisSolver(
+  zone: DiagnosisMixZoneInput,
+  target: DiagnosisMixTarget,
+  cards: readonly NumericShadeCard[],
+) {
+  const plan = planDiagnosisMixShadow(zone, target, cards);
+  const solverTarget = solverTargetFromDiagnosisTarget(target);
+  if (plan.status !== "ready-shadow") {
+    return {
+      plan, solverTarget, candidates: [] as NumericMixCandidate[], runtimeMs: 0,
+      solverInvoked: false, plannerParityOk: plan.candidates.length === 0,
+    };
+  }
+  const start = performance.now();
+  const solved = solveNumericMix(cards, solverTarget);
+  const runtimeMs = performance.now() - start;
+  const candidates = filterDiagnosisNaturalShare(
+    solved.candidates, cards, solverTarget.totalGrams,
+    plan.solverConstraints.naturalComponentMinimumShare,
+  );
+  return {
+    plan, solverTarget, candidates, runtimeMs, solverInvoked: true,
+    plannerParityOk: candidateListsMatch(plan.candidates, candidates),
+  };
+}
+
+function dedicatedNaturalShare(
+  components: readonly TruthComponent[],
+  cards: ReadonlyMap<string, NumericShadeCard>,
+  totalGrams: number,
+): number {
+  const naturalGrams = components.reduce((total, component) => {
+    const reflection = cards.get(component.shadeCode)?.reflection;
+    const dedicatedNatural = reflection !== null && reflection !== undefined &&
+      reflection.natural === 1 &&
+      Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+    return total + (dedicatedNatural ? component.grams : 0);
+  }, 0);
+  return round(naturalGrams / totalGrams);
+}
+
+function benchmarkObservationMetrics(
+  candidate: NumericMixCandidate | undefined,
+  second: NumericMixCandidate | undefined,
+  target: NumericMixTarget,
+  cards: ReadonlyMap<string, NumericShadeCard>,
+  runtimeMs: number,
+  naturalMinimumShare = 0,
+  truth?: readonly TruthComponent[],
+  solverInvoked = true,
+): MaxComponentsObservation["limit2"] {
+  if (candidate === undefined) {
+    return {
+      candidate: [], componentCount: 0, score: null, margin: null, levelError: null,
+      reflectionL1: null, reflectionL2: null, intensityError: null, naturalShare: null,
+      axisLeakage: null, totalLeakage: null, maxAxisLeakage: null, violetLeakage: null,
+      runtimeMs: round(runtimeMs), solverInvoked, naturalMinimumShare, dedicatedNaturalShare: null,
+      ...(truth === undefined ? {} : { exactTruthRecovery: false, codeSetTruthRecovery: false }),
+    };
+  }
+  const metrics = candidateMetrics(candidate, target, cards, second?.score ?? null, naturalMinimumShare);
+  const targetReflection = normalizeTargetReflection(target.reflection);
+  const axisLeakage = emptyReflection();
+  for (const axis of REFLECTION_AXES) {
+    axisLeakage[axis] = round(Math.max(0, candidate.predictedReflection[axis] - targetReflection[axis]));
+  }
+  const components = metrics.components;
+  const exactTruthRecovery = truth === undefined ? undefined : exactComponentsMatch(candidate, truth);
+  const truthCodes = truth === undefined ? [] : truth.map((item) => item.shadeCode).sort();
+  const candidateCodes = components.map((item) => item.shadeCode).sort();
+  const codeSetTruthRecovery = truth === undefined ? undefined :
+    truthCodes.length === candidateCodes.length && truthCodes.every((code, index) => code === candidateCodes[index]);
+  return {
+    candidate: components,
+    componentCount: components.length,
+    score: candidate.score,
+    margin: metrics.scoreMarginToSecond,
+    levelError: metrics.levelError,
+    reflectionL1: metrics.reflectionL1,
+    reflectionL2: round(Math.sqrt(sum(REFLECTION_AXES.map((axis) =>
+      Math.pow(candidate.predictedReflection[axis] - targetReflection[axis], 2))))),
+    intensityError: round(Math.abs(candidate.predictedReflectionIntensity - target.reflectionIntensity)),
+    naturalShare: metrics.naturalComponentShare,
+    axisLeakage,
+    totalLeakage: round(sum(REFLECTION_AXES.map((axis) => axisLeakage[axis]))),
+    maxAxisLeakage: round(Math.max(...REFLECTION_AXES.map((axis) => axisLeakage[axis]))),
+    violetLeakage: axisLeakage.violet,
+    runtimeMs: round(runtimeMs),
+    solverInvoked,
+    naturalMinimumShare,
+    dedicatedNaturalShare: dedicatedNaturalShare(components, cards, target.totalGrams),
+    ...(truth === undefined ? {} : {
+      exactTruthRecovery: exactComponentsMatch(candidate, truth),
+      codeSetTruthRecovery: truthCodes.length === candidateCodes.length &&
+        truthCodes.every((code, index) => code === candidateCodes[index]),
+    }),
+  };
+}
+
+function compareObservation(
+  id: string,
+  group: MaxComponentsObservation["group"],
+  limit2: MaxComponentsObservation["limit2"],
+  limit3: MaxComponentsObservation["limit2"],
+  sensitivity?: MaxComponentsObservation["sensitivity"],
+): MaxComponentsObservation {
+  const signature = (parts: readonly TruthComponent[]): string =>
+    parts.map((part) => part.shadeCode + ":" + part.grams).sort().join("|");
+  return {
+    id, group, limit2, limit3,
+    candidateChanged: signature(limit2.candidate) !== signature(limit3.candidate),
+    scoreDelta: limit2.score === null || limit3.score === null ? null : round(limit3.score - limit2.score),
+    reflectionL1Delta: limit2.reflectionL1 === null || limit3.reflectionL1 === null ? null :
+      round(limit3.reflectionL1 - limit2.reflectionL1),
+    levelErrorDelta: limit2.levelError === null || limit3.levelError === null ? null :
+      round(limit3.levelError - limit2.levelError),
+    intensityErrorDelta: limit2.intensityError === null || limit3.intensityError === null ? null :
+      round(limit3.intensityError - limit2.intensityError),
+    totalLeakageDelta: limit2.totalLeakage === null || limit3.totalLeakage === null ? null :
+      round(limit3.totalLeakage - limit2.totalLeakage),
+    violetLeakageDelta: limit2.violetLeakage === null || limit3.violetLeakage === null ? null :
+      round(limit3.violetLeakage - limit2.violetLeakage),
+    runtimeDeltaMs: round(limit3.runtimeMs - limit2.runtimeMs),
+    ...(sensitivity === undefined ? {} : { sensitivity }),
+  };
+}
+
+function summarizeComparisonGroup(records: readonly MaxComponentsObservation[]) {
+  const scoreDeltas = records.flatMap((item) => item.scoreDelta === null ? [] : [item.scoreDelta]);
+  const l1Deltas = records.flatMap((item) => item.reflectionL1Delta === null ? [] : [item.reflectionL1Delta]);
+  const classify = (values: readonly number[]) => ({
+    improved: values.filter((value) => value < -0.000000001).length,
+    tied: values.filter((value) => Math.abs(value) <= 0.000000001).length,
+    worsened: values.filter((value) => value > 0.000000001).length,
+  });
+  const worst = (key: "reflectionL1Delta" | "totalLeakageDelta" | "violetLeakageDelta") =>
+    records.filter((item) => item[key] !== null).sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0))[0] ?? null;
+  const bestL1 = records.filter((item) => item.reflectionL1Delta !== null)
+    .sort((a, b) => (a.reflectionL1Delta ?? 0) - (b.reflectionL1Delta ?? 0))[0] ?? null;
+  const withMean = (values: readonly number[]) => ({ ...summarizeMetrics(values),
+    mean: values.length === 0 ? null : round(sum(values) / values.length) });
+  const timings = (limit: 2 | 3) => {
+    const values = records
+      .map((item) => item[limit === 2 ? "limit2" : "limit3"])
+      .filter((item) => item.solverInvoked)
+      .map((item) => item.runtimeMs);
+    const summary = summarizeMetrics(values);
+    return {
+      solverCallCount: values.length,
+      totalMs: round(sum(values)),
+      medianMs: summary.median,
+      maxMs: summary.max,
+    };
+  };
+  return {
+    observationCount: records.length,
+    changedCandidateCount: records.filter((item) => item.candidateChanged).length,
+    componentCountDistributionAt3: Object.fromEntries([0, 1, 2, 3].map((count) => [
+      String(count), records.filter((item) => item.limit3.componentCount === count).length,
+    ])),
+    score: classify(scoreDeltas),
+    reflectionL1: classify(l1Deltas),
+    deltaScore: withMean(scoreDeltas),
+    deltaReflectionL1: withMean(l1Deltas),
+    worstReflectionL1Increase: worst("reflectionL1Delta"),
+    worstTotalLeakageIncrease: worst("totalLeakageDelta"),
+    worstVioletLeakageIncrease: worst("violetLeakageDelta"),
+    greatestReflectionL1Improvement: bestL1,
+    timingAt2: timings(2),
+    timingAt3: timings(3),
+    reverseExactRecoveryAt2: records.filter((item) => item.group === "Reverse" && item.limit2.exactTruthRecovery).length,
+    reverseExactRecoveryAt3: records.filter((item) => item.group === "Reverse" && item.limit3.exactTruthRecovery).length,
+    reverseCodeSetRecoveryAt2: records.filter((item) => item.group === "Reverse" && item.limit2.codeSetTruthRecovery).length,
+    reverseCodeSetRecoveryAt3: records.filter((item) => item.group === "Reverse" && item.limit3.codeSetTruthRecovery).length,
+  };
+}
+
+
+const PARSIMONY_THRESHOLDS = [0,0.0025,0.005,0.01,0.02,0.03,0.05] as const;
+function goldenAshBeige(cardsInput: readonly NumericShadeCard[]) {
+ const target: NumericMixTarget={targetLevel:6,reflection:{ash:0.5,beige:0.5},reflectionIntensity:1.5,totalGrams:20,maxComponentLevelDistance:2,minNaturalComponentShare:0.25};
+ const cards=new Map(cardsInput.map(c=>[c.code,c]));
+ const run=(maxComponents:2|3)=>{const input={...target,maxComponents};const start=performance.now();const solved=solveNumericMix(cardsInput,input);
+ return benchmarkObservationMetrics(solved.candidates[0],solved.candidates[1],input,cards,performance.now()-start,0.25,undefined,true);};
+ return {id:"golden-ash-beige-three-component",target,eligibility:"all known numeric shade cards; component level distance <=2; dedicated natural share >=0.25",totalGrams:20,gramStep:0.5,naturalMinimumShare:0.25,limit2:run(2),limit3:run(3)};
+}
+function simulateParsimony(records: readonly MaxComponentsObservation[], golden: ReturnType<typeof goldenAshBeige>) {
+ type ParsimonyRow = Omit<MaxComponentsObservation, "group"> & { group: MaxComponentsObservation["group"] | "Golden" };
+ const originalRows: ParsimonyRow[] = records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked);
+ const goldenRow: ParsimonyRow = {id:golden.id,group:"Golden",limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0};
+ const base = sum(originalRows.map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
+ const goldBase = Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
+ const simulations = PARSIMONY_THRESHOLDS.map(threshold=>{
+  const choose=(item:ParsimonyRow)=>{const gain=(item.limit2.score??0)-(item.limit3.score??0);const use3=gain+1e-12>=threshold;const selected=use3?item.limit3:item.limit2;
+   return {item,gain,use3,selected,l1:(selected.reflectionL1??0)-(item.limit2.reflectionL1??0),leak:(selected.totalLeakage??0)-(item.limit2.totalLeakage??0),violet:(selected.violetLeakage??0)-(item.limit2.violetLeakage??0)};};
+  const original=originalRows.map(choose), goldenChoice=choose(goldenRow), combined=[...original,goldenChoice];
+  const kept=sum(original.filter(x=>x.use3).map(x=>Math.max(0,x.gain)));
+  const goldenKept=goldenChoice.use3?Math.max(0,goldenChoice.gain):0;
+  const reverse=original.filter(x=>x.item.group==="Reverse");
+  const sensitivity=original.filter(x=>x.item.group==="Sensitivity");
+  const accepted=original.filter(x=>x.use3&&x.selected.componentCount===3);
+  const rejected=original.filter(x=>!x.use3&&x.item.limit3.componentCount===3);
+  const max=(values:number[])=>round(Math.max(0,...values));
+  const l1=(items:typeof combined)=>({totalDelta:round(sum(items.map(x=>x.l1))),meanDelta:round(sum(items.map(x=>x.l1))/items.length),maxIncrease:max(items.map(x=>x.l1)),worsenedCount:items.filter(x=>x.l1>1e-9).length});
+  const maxLeak=(items:typeof combined)=>({total:max(items.map(x=>x.leak)),violet:max(items.map(x=>x.violet))});
+  const exact=reverse.filter(x=>x.selected.exactTruthRecovery).length;
+  const codeSet=reverse.filter(x=>x.selected.codeSetTruthRecovery).length;
+  const goldenL1=round(goldenChoice.l1), goldenLeak=round(goldenChoice.leak), goldenViolet=round(goldenChoice.violet);
+  const combinedL1=l1(combined), combinedLeak=maxLeak(combined);
+  const criteria={
+   goldenSelectsThreeComponent:goldenChoice.use3&&goldenChoice.selected.componentCount===3,
+   reflectionL1IncreaseAtMost001:combinedL1.maxIncrease<=0.01,
+   totalLeakageIncreaseAtMost001:combinedLeak.total<=0.01,
+   violetLeakageIncreaseAtMost001:combinedLeak.violet<=0.01,
+   retainsAtLeast80PercentOfOriginalScoreGain:base===0||kept/base>=0.8,
+   reverseRecoveryNotBelowLimit2:exact>=originalRows.filter(x=>x.group==="Reverse"&&x.limit2.exactTruthRecovery).length&&codeSet>=originalRows.filter(x=>x.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length,
+   sensitivityConclusionAndDirectionStable:sensitivity.every(x=>x.item.sensitivity?.conclusion2===x.item.sensitivity?.conclusion3&&x.item.sensitivity?.direction2===x.item.sensitivity?.direction3),
+  };
+  const acceptedByGroup={Reverse:accepted.filter(x=>x.item.group==="Reverse").length,Diagnosis:accepted.filter(x=>x.item.group==="Diagnosis").length,Sensitivity:accepted.filter(x=>x.item.group==="Sensitivity").length};
+  return {threshold,adoptedThreeComponentCount:{...acceptedByGroup,Golden:goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0,total:accepted.length+(goldenChoice.use3&&goldenChoice.selected.componentCount===3?1:0)},
+   retainedScoreGain:{original:round(kept),originalPercent:base?round(100*kept/base):100,golden:round(goldenKept),goldenPercent:goldBase?round(100*goldenKept/goldBase):100,combined:round(kept+goldenKept),combinedPercent:base+goldBase?round(100*(kept+goldenKept)/(base+goldBase)):100},
+   reflectionL1:{...l1(original),maxIncrease:l1(original).maxIncrease},maxTotalLeakageIncrease:maxLeak(original).total,maxVioletLeakageIncrease:maxLeak(original).violet,
+   reverseRecovery:{exact,codeSet,limit2Exact:originalRows.filter(x=>x.group==="Reverse"&&x.limit2.exactTruthRecovery).length,limit2CodeSet:originalRows.filter(x=>x.group==="Reverse"&&x.limit2.codeSetTruthRecovery).length},
+   sensitivityStable:criteria.sensitivityConclusionAndDirectionStable,
+   smallestAcceptedThreeComponentGain:accepted.length?round(Math.min(...accepted.map(x=>x.gain))):null,
+   largestRejectedThreeComponentGain:rejected.length?round(Math.max(...rejected.map(x=>x.gain))):null,
+   golden:{selectedLimit:goldenChoice.use3?3:2,selectedThreeComponent:goldenChoice.use3&&goldenChoice.selected.componentCount===3,scoreGain:round(goldenChoice.gain),reflectionL1Delta:goldenL1,totalLeakageDelta:goldenLeak,violetLeakageDelta:goldenViolet},
+   combined40:{reflectionL1:combinedL1,maxTotalLeakageIncrease:combinedLeak.total,maxVioletLeakageIncrease:combinedLeak.violet,retainedScoreGain:round(kept+goldenKept)},
+   criteria,qualifies:Object.values(criteria).every(Boolean)};
+ });
+ const qualified=simulations.filter(x=>x.qualifies).sort((a,b)=>a.adoptedThreeComponentCount.total-b.adoptedThreeComponentCount.total||b.threshold-a.threshold);
+ const selectedThreshold=qualified[0]?.threshold??null;
+ const recommendation=selectedThreshold===null?"DO_NOT_ADOPT_YET":selectedThreshold===0?"ADOPT_LIMIT_3_WITHOUT_GATE":"ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW";
+ return {thresholds:simulations,selectedThreshold,recommendation,qualificationCount:qualified.length};
+}
+
+export function runMaxComponentsComparison(
+  cardsInput: readonly NumericShadeCard[] = buildNumericShadeCards(),
+) {
+  const cards = new Map(cardsInput.map((card) => [card.code, card]));
+  const observations: MaxComponentsObservation[] = [];
+  const plannerParityViolations: string[] = [];
+  const runDiagnosis = (scenario: DiagnosisScenario, maxComponents: 2 | 3) => {
+    const target: DiagnosisMixTarget = { ...scenario.target, maxComponents };
+    const measured = runMeasuredDiagnosisSolver(scenario.zone, target, cardsInput);
+    if (!measured.plannerParityOk) plannerParityViolations.push(
+      `Diagnosis:${scenario.id}:maxComponents=${maxComponents}`,
+    );
+    return {
+      plan: measured.plan,
+      metrics: benchmarkObservationMetrics(
+        measured.candidates[0], measured.candidates[1], measured.solverTarget, cards,
+        measured.runtimeMs, measured.plan.solverConstraints.naturalComponentMinimumShare,
+        undefined, measured.solverInvoked,
+      ),
+    };
+  };
+  for (const scenario of REVERSE_SCENARIOS) {
+    const baseTarget: NumericMixTarget = {
+      ...mixVector(scenario.truth, cards), maxComponentLevelDistance: 2,
+    };
+    const target2 = { ...baseTarget, maxComponents: 2 as const };
+    const target3 = { ...baseTarget, maxComponents: 3 as const };
+    const start2 = performance.now();
+    const solved2 = solveNumericMix(cardsInput, target2);
+    const time2 = performance.now() - start2;
+    const start3 = performance.now();
+    const solved3 = solveNumericMix(cardsInput, target3);
+    const time3 = performance.now() - start3;
+    observations.push(compareObservation(
+      scenario.id, "Reverse",
+      benchmarkObservationMetrics(solved2.candidates[0], solved2.candidates[1], target2, cards, time2, 0, scenario.truth, true),
+      benchmarkObservationMetrics(solved3.candidates[0], solved3.candidates[1], target3, cards, time3, 0, scenario.truth, true),
+    ));
+  }
+  for (const scenario of DIAGNOSIS_SCENARIOS) {
+    const result2 = runDiagnosis(scenario, 2);
+    const result3 = runDiagnosis(scenario, 3);
+    observations.push(compareObservation(scenario.id, "Diagnosis", result2.metrics, result3.metrics));
+  }
+  for (const scenario of SENSITIVITY_SCENARIOS) {
+    const runPair = (maxComponents: 2 | 3) => {
+      const baselineTarget: DiagnosisMixTarget = { ...sensitivityBaseTarget, maxComponents };
+      const changedTarget: DiagnosisMixTarget = { ...scenario.target, maxComponents };
+      const baselineRun = runMeasuredDiagnosisSolver(sensitivityBaseZone, baselineTarget, cardsInput);
+      const changedRun = runMeasuredDiagnosisSolver(scenario.zone, changedTarget, cardsInput);
+      const baselineMetrics = benchmarkObservationMetrics(
+        baselineRun.candidates[0], baselineRun.candidates[1], baselineRun.solverTarget, cards,
+        baselineRun.runtimeMs, baselineRun.plan.solverConstraints.naturalComponentMinimumShare,
+        undefined, baselineRun.solverInvoked,
+      );
+      const changedMetrics = benchmarkObservationMetrics(
+        changedRun.candidates[0], changedRun.candidates[1], changedRun.solverTarget, cards,
+        changedRun.runtimeMs, changedRun.plan.solverConstraints.naturalComponentMinimumShare,
+        undefined, changedRun.solverInvoked,
+      );
+      const gramsL1ByCode = gramL1(baselineMetrics.candidate, changedMetrics.candidate);
+      const levelErrorDelta = baselineMetrics.levelError === null || changedMetrics.levelError === null
+        ? null : round(changedMetrics.levelError - baselineMetrics.levelError);
+      const reflectionL1Delta = baselineMetrics.reflectionL1 === null || changedMetrics.reflectionL1 === null
+        ? null : round(changedMetrics.reflectionL1 - baselineMetrics.reflectionL1);
+      const scoreDelta = baselineMetrics.score === null || changedMetrics.score === null
+        ? null : round(changedMetrics.score - baselineMetrics.score);
+      const responseChanged = gramsL1ByCode > 0.000001 ||
+        (levelErrorDelta !== null && Math.abs(levelErrorDelta) > 0.000001) ||
+        (reflectionL1Delta !== null && Math.abs(reflectionL1Delta) > 0.000001) ||
+        (scoreDelta !== null && Math.abs(scoreDelta) > 0.000001);
+      const direction = levelErrorDelta === null || reflectionL1Delta === null || scoreDelta === null
+        ? "unmeasurable"
+        : [levelErrorDelta, reflectionL1Delta, scoreDelta].map((value) =>
+          value < -0.000001 ? "-" : value > 0.000001 ? "+" : "0").join(":");
+      return {
+        baselineMetrics, changedMetrics, gramsL1ByCode, levelErrorDelta, reflectionL1Delta,
+        scoreDelta, responseChanged, direction,
+        baselineParityOk: baselineRun.plannerParityOk,
+        changedParityOk: changedRun.plannerParityOk,
+      };
+    };
+    const pair2 = runPair(2);
+    const pair3 = runPair(3);
+    if (!pair2.baselineParityOk) plannerParityViolations.push(`Sensitivity:${scenario.id}:baseline:maxComponents=2`);
+    if (!pair2.changedParityOk) plannerParityViolations.push(`Sensitivity:${scenario.id}:changed:maxComponents=2`);
+    if (!pair3.baselineParityOk) plannerParityViolations.push(`Sensitivity:${scenario.id}:baseline:maxComponents=3`);
+    if (!pair3.changedParityOk) plannerParityViolations.push(`Sensitivity:${scenario.id}:changed:maxComponents=3`);
+    observations.push(compareObservation(
+      scenario.id, "Sensitivity", pair2.baselineMetrics, pair3.baselineMetrics, {
+        pairId: scenario.id,
+        metric2: pair2.gramsL1ByCode,
+        metric3: pair3.gramsL1ByCode,
+        metricDelta: round(pair3.gramsL1ByCode - pair2.gramsL1ByCode),
+        levelErrorChange2: pair2.levelErrorDelta === null ? null : Math.abs(pair2.levelErrorDelta),
+        levelErrorChange3: pair3.levelErrorDelta === null ? null : Math.abs(pair3.levelErrorDelta),
+        reflectionL1Change2: pair2.reflectionL1Delta === null ? null : Math.abs(pair2.reflectionL1Delta),
+        reflectionL1Change3: pair3.reflectionL1Delta === null ? null : Math.abs(pair3.reflectionL1Delta),
+        scoreDelta2: pair2.scoreDelta,
+        scoreDelta3: pair3.scoreDelta,
+        conclusion2: pair2.responseChanged ? "changed" : "unchanged",
+        conclusion3: pair3.responseChanged ? "changed" : "unchanged",
+        direction2: pair2.direction,
+        direction3: pair3.direction,
+        conclusionChanged: pair2.responseChanged !== pair3.responseChanged,
+        responseDirectionChanged: pair2.direction !== pair3.direction,
+      },
+    ));
+    observations.push(compareObservation(
+      `${scenario.id}:changed`, "Sensitivity", pair2.changedMetrics, pair3.changedMetrics, {
+        pairId: scenario.id,
+        metric2: pair2.gramsL1ByCode,
+        metric3: pair3.gramsL1ByCode,
+        metricDelta: round(pair3.gramsL1ByCode - pair2.gramsL1ByCode),
+        levelErrorChange2: pair2.levelErrorDelta === null ? null : Math.abs(pair2.levelErrorDelta),
+        levelErrorChange3: pair3.levelErrorDelta === null ? null : Math.abs(pair3.levelErrorDelta),
+        reflectionL1Change2: pair2.reflectionL1Delta === null ? null : Math.abs(pair2.reflectionL1Delta),
+        reflectionL1Change3: pair3.reflectionL1Delta === null ? null : Math.abs(pair3.reflectionL1Delta),
+        scoreDelta2: pair2.scoreDelta,
+        scoreDelta3: pair3.scoreDelta,
+        conclusion2: pair2.responseChanged ? "changed" : "unchanged",
+        conclusion3: pair3.responseChanged ? "changed" : "unchanged",
+        direction2: pair2.direction,
+        direction3: pair3.direction,
+        conclusionChanged: pair2.responseChanged !== pair3.responseChanged,
+        responseDirectionChanged: pair2.direction !== pair3.direction,
+      },
+    ));
+  }
+  const golden = goldenAshBeige(cardsInput);
+  const parsimonyGate = simulateParsimony(observations, golden);
+  const changedDiagnosisDetails = observations.filter(x=>x.group==="Diagnosis"&&x.candidateChanged).map(x=>({id:x.id,candidate2:x.limit2.candidate,candidate3:x.limit3.candidate,score2:x.limit2.score,score3:x.limit3.score,scoreGain:round((x.limit2.score??0)-(x.limit3.score??0)),reflectionL1_2:x.limit2.reflectionL1,reflectionL1_3:x.limit3.reflectionL1,reflectionL1Delta:x.reflectionL1Delta,reflectionL2_2:x.limit2.reflectionL2,reflectionL2_3:x.limit3.reflectionL2,levelError2:x.limit2.levelError,levelError3:x.limit3.levelError,levelErrorDelta:x.levelErrorDelta,intensityError2:x.limit2.intensityError,intensityError3:x.limit3.intensityError,intensityErrorDelta:x.intensityErrorDelta,totalLeakage2:x.limit2.totalLeakage,totalLeakage3:x.limit3.totalLeakage,totalLeakageDelta:x.totalLeakageDelta,violetLeakage2:x.limit2.violetLeakage,violetLeakage3:x.limit3.violetLeakage,violetLeakageDelta:x.violetLeakageDelta,naturalShare2:x.limit2.dedicatedNaturalShare,naturalShare3:x.limit3.dedicatedNaturalShare,smallestComponent3:x.limit3.candidate.length?Math.min(...x.limit3.candidate.map(c=>c.grams)):null}));
+  const pairedRuntime=summarizeMetrics(observations.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked).map(x=>x.limit2.runtimeMs+x.limit3.runtimeMs));
+  const groups = {
+    Reverse: observations.filter((item) => item.group === "Reverse"),
+    Diagnosis: observations.filter((item) => item.group === "Diagnosis"),
+    Sensitivity: observations.filter((item) => item.group === "Sensitivity"),
+  };
+  const invariantViolations = observations.filter((item) =>
+    item.scoreDelta !== null && item.scoreDelta > 0.000000001).map((item) => ({
+      id: item.id, score2: item.limit2.score, score3: item.limit3.score, delta: item.scoreDelta,
+    }));
+  const ashBeigeDiagnosis = observations.find((item) => item.group === "Diagnosis" &&
+    item.id.toLowerCase().includes("ash-beige")) ?? null;
+  const maxRuntime3 = Math.max(0, ...observations
+    .filter((item) => item.limit3.solverInvoked)
+    .map((item) => item.limit3.runtimeMs));
+  const meaningfulImprovement = Object.values(groups).some((items) => items.some((item) =>
+    (item.reflectionL1Delta !== null && item.reflectionL1Delta < -0.000000001) ||
+    (item.scoreDelta !== null && item.scoreDelta < -0.000000001)));
+  const thresholdViolations = observations.filter((item) =>
+    (item.reflectionL1Delta ?? 0) > 0.05 ||
+    (item.totalLeakageDelta ?? 0) > 0.05 ||
+    (item.violetLeakageDelta ?? 0) > 0.05).map((item) => ({
+      id: item.id, reflectionL1Delta: item.reflectionL1Delta,
+      totalLeakageDelta: item.totalLeakageDelta, violetLeakageDelta: item.violetLeakageDelta,
+    }));
+  const recommendation = parsimonyGate.recommendation;
+  return {
+    approvedForFormulaExecution: false as const,
+    counts: { Reverse: groups.Reverse.length, Diagnosis: groups.Diagnosis.length, Sensitivity: groups.Sensitivity.length, total: observations.length },
+    groups: {
+      Reverse: summarizeComparisonGroup(groups.Reverse),
+      Diagnosis: summarizeComparisonGroup(groups.Diagnosis),
+      Sensitivity: summarizeComparisonGroup(groups.Sensitivity),
+      Overall: summarizeComparisonGroup(observations),
+    },
+    sensitivityPairs: observations.filter((item) => item.group === "Sensitivity" && !item.id.endsWith(":changed")),
+    ashBeigeDiagnosis,
+    goldenAshBeige: golden,
+    parsimonyGate,
+    changedDiagnosisDetails,
+    pairedSolverRuntimeMs: { count: pairedRuntime.count, median: pairedRuntime.median, max: pairedRuntime.max },
+    invariantViolations,
+    thresholdViolations,
+    plannerParityViolations,
+    maxSingleCallAt3Ms: round(maxRuntime3),
+    meaningfulImprovement,
+    recommendation,
+    observations,
+  };
+}
