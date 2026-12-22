@@ -200,6 +200,8 @@ describe("Zone Service Plan Shadow", () => {
     const zones = [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")];
     const first = evaluate(zones);
     const second = evaluate(zones);
+    const multiZoneAggregation = evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
+      item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []);
     expect(first).toEqual(second);
     const scenarios = [
       { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
@@ -224,12 +226,18 @@ describe("Zone Service Plan Shadow", () => {
         { case: "previously-colored deposit with grey", awr017: "no direct deposit range", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "CONFLICT; no volume selected; time is LEGACY_INTERNAL only" },
       ],
       scenarios,
-      aggregation: first,
+      singleZoneAggregation: first,
+      aggregation: multiZoneAggregation,
       remainingElgonGaps: ["No confirmed Moda & Styling DYE developer volume rule", "No confirmed Elgon DYE processing duration", "No Elgon DYE checkpoint rule"],
       approvedForFormulaExecution: false,
     };
     console.info("ZONE_SERVICE_PLAN_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
     expect(audit.sourceTables).toHaveLength(3);
+    expect(audit.aggregation.provisionalReadyZoneCount).toBe(3);
+    expect(audit.aggregation.provisionalDeveloperGramsTotal).toBe(120);
+    expect(audit.aggregation.provisionalDyeGramsTotal).toBe(120);
+    expect(audit.aggregation.totalDeveloperGrams).toBe(0);
+    expect(audit.aggregation.totalDyeGrams).toBe(0);
   });
 });
