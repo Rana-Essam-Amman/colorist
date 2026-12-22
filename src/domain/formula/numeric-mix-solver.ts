@@ -548,9 +548,9 @@ export function solveNumericMix(
           const thirdLevel = third.level ?? target.targetLevel;
           const minimumLevel = Math.min(firstLevel, secondLevel, thirdLevel);
           const maximumLevel = Math.max(firstLevel, secondLevel, thirdLevel);
-          const levelRangeLowerBound = target.targetLevel < minimumLevel
+          const levelRangeLowerBound = Math.max(0, (target.targetLevel < minimumLevel
             ? minimumLevel - target.targetLevel
-            : target.targetLevel > maximumLevel ? target.targetLevel - maximumLevel : 0;
+            : target.targetLevel > maximumLevel ? target.targetLevel - maximumLevel : 0) - 0.0000005);
           if (secondPlaceScore !== undefined &&
               levelRangeLowerBound > secondPlaceScore + 0.000000001) continue;
 
