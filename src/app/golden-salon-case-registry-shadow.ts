@@ -454,6 +454,7 @@ function zoneInput(
   reflection: Partial<Record<ReflectionAxis, number>>,
   greyPercentage = 0,
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING",
+  minNaturalComponentShare?: number,
 ): MultiZoneMixInput {
   return {
     zoneId,
@@ -471,6 +472,7 @@ function zoneInput(
         targetLevel,
         reflection,
         reflectionIntensity: 1.5,
+        ...(minNaturalComponentShare === undefined ? {} : { minNaturalComponentShare }),
       },
     },
   };
@@ -542,7 +544,7 @@ export const GOLDEN_SALON_SYNTHETIC_CASES: readonly GoldenSalonCase[] = [
     source: "synthetic",
     title: "Ash-beige with 25 percent natural share",
     zones: [
-      zoneInput("roots", 20, "5/00", 6, { natural: 0.25, ash: 0.375, beige: 0.375 }, 25, "FULL_COVERAGE"),
+      zoneInput("roots", 20, "5/00", 6, { ash: 0.5, beige: 0.5 }, 25, "FULL_COVERAGE", 0.25),
     ],
     actualZones: [
       actualZone("roots", [
