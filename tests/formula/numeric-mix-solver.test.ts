@@ -520,6 +520,7 @@ describe("numeric solver constrained exhaustive parity", () => {
         Math.abs(card.level - validated.target.targetLevel) <= validated.target.maxComponentLevelDistance &&
         !(validated.target.forbiddenShadeCodes ?? []).includes(card.code));
       const byCode = new Map(allowedCards.map((card) => [card.code, card]));
+      const eligibleShadeCodes = allowedCards.map((card) => card.code);
       let exhaustiveBest = Number.POSITIVE_INFINITY;
       const totalUnits = goal.totalGrams * 2;
       for (let count = 1; count <= 3; count += 1) {
@@ -550,8 +551,8 @@ describe("numeric solver constrained exhaustive parity", () => {
             allocate(0, totalUnits, []);
             return;
           }
-          for (let index = start; index < allowedShadeCodes.length; index += 1) {
-            const code = allowedShadeCodes[index];
+          for (let index = start; index < eligibleShadeCodes.length; index += 1) {
+            const code = eligibleShadeCodes[index];
             if (code !== undefined) choose(index + 1, [...picked, code]);
           }
         };
