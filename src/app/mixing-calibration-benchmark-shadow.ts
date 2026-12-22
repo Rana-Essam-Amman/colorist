@@ -928,6 +928,37 @@ function summarizeComparisonGroup(records: readonly MaxComponentsObservation[]) 
   };
 }
 
+
+const PARSIMONY_THRESHOLDS = [0,0.0025,0.005,0.01,0.02,0.03,0.05] as const;
+function goldenAshBeige(cardsInput: readonly NumericShadeCard[]) {
+ const target: NumericMixTarget={targetLevel:6,reflection:{ash:0.5,beige:0.5},reflectionIntensity:1.5,totalGrams:20,maxComponentLevelDistance:2,minNaturalComponentShare:0.25};
+ const cards=new Map(cardsInput.map(c=>[c.code,c]));
+ const run=(maxComponents:2|3)=>{const input={...target,maxComponents};const start=performance.now();const solved=solveNumericMix(cardsInput,input);
+ return benchmarkObservationMetrics(solved.candidates[0],solved.candidates[1],input,cards,performance.now()-start,0.25,undefined,true);};
+ return {id:"golden-ash-beige-three-component",target,eligibility:"all known numeric shade cards; component level distance <=2; dedicated natural share >=0.25",totalGrams:20,gramStep:0.5,naturalMinimumShare:0.25,limit2:run(2),limit3:run(3)};
+}
+function simulateParsimony(records: readonly MaxComponentsObservation[], golden: ReturnType<typeof goldenAshBeige>) {
+ const rows=[...records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked),{id:golden.id,group:"Golden" as const,limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0} as MaxComponentsObservation & {group:"Golden"}];
+ const base=sum(rows.filter(x=>x.group!=="Golden").map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
+ const goldBase=Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
+ return PARSIMONY_THRESHOLDS.map(threshold=>{
+  const chosen=rows.map(item=>{const gain=(item.limit2.score??0)-(item.limit3.score??0);const use3=gain+1e-12>=threshold;const selected=use3?item.limit3:item.limit2;
+   return {item,gain,use3,selected,l1:(selected.reflectionL1??0)-(item.limit2.reflectionL1??0),leak:(selected.totalLeakage??0)-(item.limit2.totalLeakage??0),violet:(selected.violetLeakage??0)-(item.limit2.violetLeakage??0)};});
+  const orig=chosen.filter(x=>x.item.group!=="Golden"),g=chosen.filter(x=>x.item.group==="Golden");
+  const kept=sum(orig.filter(x=>x.use3).map(x=>Math.max(0,x.gain))),kg=sum(g.filter(x=>x.use3).map(x=>Math.max(0,x.gain)));
+  const reverse=orig.filter(x=>x.item.group==="Reverse");
+  return {threshold,adoptedThreeComponentCount:{Reverse:orig.filter(x=>x.item.group==="Reverse"&&x.use3&&x.selected.componentCount===3).length,Diagnosis:orig.filter(x=>x.item.group==="Diagnosis"&&x.use3&&x.selected.componentCount===3).length,Sensitivity:orig.filter(x=>x.item.group==="Sensitivity"&&x.use3&&x.selected.componentCount===3).length,Golden:g.filter(x=>x.use3&&x.selected.componentCount===3).length},
+   retainedScoreGain:{original:round(kept),originalPercent:base?round(100*kept/base):100,golden:round(kg),goldenPercent:goldBase?round(100*kg/goldBase):100,combined:round(kept+kg),combinedPercent:base+goldBase?round(100*(kept+kg)/(base+goldBase)):100},
+   reflectionL1:{totalDelta:round(sum(chosen.map(x=>x.l1))),meanDelta:round(sum(chosen.map(x=>x.l1))/chosen.length),maxIncrease:round(Math.max(0,...chosen.map(x=>x.l1))),worsenedCount:chosen.filter(x=>x.l1>1e-9).length},
+   maxTotalLeakageIncrease:round(Math.max(0,...chosen.map(x=>x.leak))),maxVioletLeakageIncrease:round(Math.max(0,...chosen.map(x=>x.violet))),
+   reverseRecovery:{exact:reverse.filter(x=>x.selected.exactTruthRecovery).length,codeSet:reverse.filter(x=>x.selected.codeSetTruthRecovery).length},
+   sensitivityStable:orig.filter(x=>x.item.group==="Sensitivity").every(x=>x.item.sensitivity?.conclusion2===x.item.sensitivity?.conclusion3&&x.item.sensitivity?.direction2===x.item.sensitivity?.direction3),
+   smallestAcceptedThreeComponentGain:(()=>{const a=chosen.filter(x=>x.use3&&x.selected.componentCount===3).map(x=>x.gain);return a.length?round(Math.min(...a)):null})(),
+   largestRejectedThreeComponentGain:(()=>{const a=chosen.filter(x=>!x.use3&&x.item.limit3.componentCount===3).map(x=>x.gain);return a.length?round(Math.max(...a)):null})(),
+   goldenSelectedLimit:g[0]?.use3?3:2,goldenCandidate:g[0]?.selected.candidate};
+ });
+}
+
 export function runMaxComponentsComparison(
   cardsInput: readonly NumericShadeCard[] = buildNumericShadeCards(),
 ) {
@@ -1057,6 +1088,10 @@ export function runMaxComponentsComparison(
       },
     ));
   }
+  const golden = goldenAshBeige(cardsInput);
+  const parsimonyGate = simulateParsimony(observations, golden);
+  const changedDiagnosisDetails = observations.filter(x=>x.group==="Diagnosis"&&x.candidateChanged).map(x=>({id:x.id,candidate2:x.limit2.candidate,candidate3:x.limit3.candidate,score2:x.limit2.score,score3:x.limit3.score,scoreGain:round((x.limit2.score??0)-(x.limit3.score??0)),reflectionL1_2:x.limit2.reflectionL1,reflectionL1_3:x.limit3.reflectionL1,reflectionL1Delta:x.reflectionL1Delta,reflectionL2_2:x.limit2.reflectionL2,reflectionL2_3:x.limit3.reflectionL2,levelError2:x.limit2.levelError,levelError3:x.limit3.levelError,levelErrorDelta:x.levelErrorDelta,intensityError2:x.limit2.intensityError,intensityError3:x.limit3.intensityError,intensityErrorDelta:x.intensityErrorDelta,totalLeakage2:x.limit2.totalLeakage,totalLeakage3:x.limit3.totalLeakage,totalLeakageDelta:x.totalLeakageDelta,violetLeakage2:x.limit2.violetLeakage,violetLeakage3:x.limit3.violetLeakage,violetLeakageDelta:x.violetLeakageDelta,naturalShare2:x.limit2.dedicatedNaturalShare,naturalShare3:x.limit3.dedicatedNaturalShare,smallestComponent3:x.limit3.candidate.length?Math.min(...x.limit3.candidate.map(c=>c.grams)):null}));
+  const pairedRuntime=summarizeMetrics(observations.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked).map(x=>x.limit2.runtimeMs+x.limit3.runtimeMs));
   const groups = {
     Reverse: observations.filter((item) => item.group === "Reverse"),
     Diagnosis: observations.filter((item) => item.group === "Diagnosis"),
@@ -1096,6 +1131,10 @@ export function runMaxComponentsComparison(
     },
     sensitivityPairs: observations.filter((item) => item.group === "Sensitivity" && !item.id.endsWith(":changed")),
     ashBeigeDiagnosis,
+    goldenAshBeige: golden,
+    parsimonyGate,
+    changedDiagnosisDetails,
+    pairedSolverRuntimeMs: { count: pairedRuntime.count, median: pairedRuntime.median, max: pairedRuntime.max },
     invariantViolations,
     thresholdViolations,
     plannerParityViolations,
