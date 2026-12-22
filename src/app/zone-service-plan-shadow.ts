@@ -63,7 +63,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand oxygen selection",
-    values: { lift1to2: [10, 20], lift2to3: [30], exactTwoLevelOverlap: "exactly 2 levels is included in both 1-2 and 2-3 bands; AWR-017 gives no tie-break", lift3to4VirginHealthyOnly: [40], condition: "3-4 level lift applies only to virgin healthy hair", mixRatio: "1:1", example: "60g dye + 60g developer = 120g mixture", processingMinutes: null, checkAtMinutes: null, source: "Schwarzkopf IGORA ROYAL" },
+    values: { lift1to2: [10, 20], lift2to3: [30], exactTwoLevelOverlap: "exactly 2 levels is included in both 1-2 and 2-3 bands; AWR-017 gives no tie-break", exactThreeLevelOverlap: "exactly 3 levels is included in both 2-3 and 3-4 bands for virgin healthy hair; AWR-017 gives no tie-break", lift3to4VirginHealthyOnly: [40], condition: "3-4 level lift applies only to virgin healthy hair", mixRatio: "1:1", example: "60g dye + 60g developer = 120g mixture", processingMinutes: null, checkAtMinutes: null, source: "Schwarzkopf IGORA ROYAL" },
     status: "PROVISIONAL_ONLY",
     gap: "No Elgon Moda & Styling DYE authority; 1-2 level range is ambiguous between 10 and 20 Vol."
   },
