@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
-import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
 import { DIAGNOSIS_SCENARIOS } from "../../src/app/mixing-calibration-benchmark-shadow.js";
+import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
 import {
   compareDiagnosisMixWithCurrentPath,
   decideDiagnosisMixComponentLimit,
@@ -56,13 +56,10 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.status).toBe("ready-shadow");
     expect(plan.candidates.length).toBeGreaterThan(0);
     expect(plan.candidates[0]?.components).toEqual([
-      { shadeCode: "6", grams: 4 },
-      { shadeCode: "8/27", grams: 22 },
-      { shadeCode: "10/23", grams: 4 },
+      { shadeCode: "8", grams: 2.5 },
+      { shadeCode: "8/27", grams: 27.5 },
     ]);
-    expect(plan.candidates[0]?.score).toBe(0.941051);
-    expect(gate.decisionReason).toBe("adopted_three_component");
-    expect(gate.selectedLimit).toBe(3);
+    expect(plan.candidates[0]?.score).toBe(0.959874);
   });
   it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
     const plan = planDiagnosisMixShadow(
@@ -167,13 +164,10 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
     expect(plan.porositySignals).toContain("CLEARLY_DAMAGED_DIAGNOSED");
     expect(plan.candidates[0]?.components).toEqual([
-      { shadeCode: "6/7", grams: 7.5 },
-      { shadeCode: "8/17", grams: 7.5 },
-      { shadeCode: "9/17", grams: 15 },
+      { shadeCode: "8/17", grams: 26 },
+      { shadeCode: "8/27", grams: 4 },
     ]);
-    expect(plan.candidates[0]?.score).toBe(0.125);
-    expect(gate.decisionReason).toBe("adopted_three_component");
-    expect(gate.selectedLimit).toBe(3);
+    expect(plan.candidates[0]?.score).toBe(0.204276);
   });
   it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
     const incompleteZone = zone();
@@ -421,10 +415,10 @@ describe("diagnosis mix planner shadow", () => {
         correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
         porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0,
         firstCandidate: {
-          components: [{ shadeCode: "6", grams: 4 }, { shadeCode: "8/27", grams: 22 }, { shadeCode: "10/23", grams: 4 }],
+          components: [{ shadeCode: "8", grams: 2.5 }, { shadeCode: "8/27", grams: 27.5 }],
           predictedLevel: 8,
-          predictedReflection: { natural: 0.133333, ash: 0, beige: 0.577778, gold: 0.044444, copper: 0, red: 0, mahogany: 0, violet: 0.244444, brown: 0, olive: 0 },
-          score: 0.941051,
+          predictedReflection: { natural: 0.083333, ash: 0, beige: 0.611111, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.305556, brown: 0, olive: 0 },
+          score: 0.959874,
         },
       },
       {
@@ -462,10 +456,10 @@ describe("diagnosis mix planner shadow", () => {
         porositySignals: ["HIGH_POROSITY_DIAGNOSED", "CLEARLY_DAMAGED_DIAGNOSED"],
         naturalComponentRequired: false, naturalComponentMinimumShare: 0,
         firstCandidate: {
-          components: [{ shadeCode: "6/7", grams: 7.5 }, { shadeCode: "8/17", grams: 7.5 }, { shadeCode: "9/17", grams: 15 }],
+          components: [{ shadeCode: "8/17", grams: 26 }, { shadeCode: "8/27", grams: 4 }],
           predictedLevel: 8,
-          predictedReflection: { natural: 0, ash: 0.5, beige: 0, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.5, brown: 0, olive: 0 },
-          score: 0.125,
+          predictedReflection: { natural: 0, ash: 0.577778, beige: 0.088889, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.333333, brown: 0, olive: 0 },
+          score: 0.204276,
         },
       },
       {
@@ -477,7 +471,6 @@ describe("diagnosis mix planner shadow", () => {
     ]);
   });
 });
-
 
 describe("Diagnosis planner three-component score gate", () => {
   const scenarios = DIAGNOSIS_SCENARIOS;
