@@ -148,6 +148,19 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("uses a legacy-only fallback when neither AWR-017 nor AWR-018 covers the case", () => {
+    const result = evaluate([zone("ends", "5/00", 8.5, "PREVIOUSLY_LIGHTENED")]);
+    const item = result.zones[0];
+    expect(item?.mixStatus).toBe("ready");
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBeNull();
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
   it("prioritizes AWR-018 10 Vol for 30 percent Full Coverage deposit over legacy grey override", () => {
     const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
