@@ -941,7 +941,6 @@ function simulateParsimony(records: readonly MaxComponentsObservation[], golden:
  type ParsimonyRow = Omit<MaxComponentsObservation, "group"> & { group: MaxComponentsObservation["group"] | "Golden" };
  const originalRows: ParsimonyRow[] = records.filter(x=>x.limit2.solverInvoked&&x.limit3.solverInvoked);
  const goldenRow: ParsimonyRow = {id:golden.id,group:"Golden",limit2:golden.limit2,limit3:golden.limit3,candidateChanged:true,scoreDelta:null,reflectionL1Delta:null,levelErrorDelta:null,intensityErrorDelta:null,totalLeakageDelta:null,violetLeakageDelta:null,runtimeDeltaMs:0};
- const allRows = [...originalRows,goldenRow];
  const base = sum(originalRows.map(x=>Math.max(0,(x.limit2.score??0)-(x.limit3.score??0))));
  const goldBase = Math.max(0,(golden.limit2.score??0)-(golden.limit3.score??0));
  const simulations = PARSIMONY_THRESHOLDS.map(threshold=>{
@@ -1145,10 +1144,7 @@ export function runMaxComponentsComparison(
       id: item.id, reflectionL1Delta: item.reflectionL1Delta,
       totalLeakageDelta: item.totalLeakageDelta, violetLeakageDelta: item.violetLeakageDelta,
     }));
-  const recommendation = invariantViolations.length === 0 && thresholdViolations.length === 0 &&
-    plannerParityViolations.length === 0 && maxRuntime3 <= 2000 && meaningfulImprovement
-    ? "ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW"
-    : "DO_NOT_ADOPT_YET";
+  const recommendation = parsimonyGate.recommendation;
   return {
     approvedForFormulaExecution: false as const,
     counts: { Reverse: groups.Reverse.length, Diagnosis: groups.Diagnosis.length, Sensitivity: groups.Sensitivity.length, total: observations.length },
