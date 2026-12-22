@@ -25,6 +25,47 @@ function target(overrides: Partial<DiagnosisMixTarget> = {}): DiagnosisMixTarget
 }
 
 describe("diagnosis mix planner shadow", () => {
+  it("passes the full-grey Ash-Beige natural-share constraint into solver search", () => {
+    const plan = planDiagnosisMixShadow(
+      zone({ currentShadeCode: "5/00", greyPercentage: 25, greyCoverageStrategy: "FULL_COVERAGE" }),
+      target({
+        targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 },
+        reflectionIntensity: 1.5, totalGrams: 20, maxComponentLevelDistance: 2,
+      }),
+    );
+    expect(plan.status).toBe("ready-shadow");
+    expect(plan.approvedForFormulaExecution).toBe(false);
+    expect(plan.solverConstraints.naturalComponentMinimumShare).toBe(0.25);
+    const best = plan.candidates[0];
+    expect(best).toBeDefined();
+    expect(best?.score).toBeLessThanOrEqual(0.424919);
+    expect(best?.components.reduce((sum, part) => sum + part.grams, 0)).toBe(20);
+    expect(best?.components.length).toBeLessThanOrEqual(3);
+    expect(best?.components.every((part) => Number.isInteger(part.grams * 2))).toBe(true);
+    expect(best?.components.every((part) => {
+      const card = cards.find((item) => item.code === part.shadeCode);
+      return card?.level !== null && card?.level !== undefined &&
+        Math.abs(card.level - 6) <= 2;
+    })).toBe(true);
+    const naturalGrams = best?.components.reduce((sum, part) => {
+      const reflection = cards.find((item) => item.code === part.shadeCode)?.reflection;
+      const dedicated = reflection?.natural === 1 &&
+        Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+      return sum + (dedicated ? part.grams : 0);
+    }, 0) ?? 0;
+    expect(naturalGrams / 20).toBeGreaterThanOrEqual(0.25);
+    const defensiveFilter = plan.candidates.filter((candidate) => {
+      const grams = candidate.components.reduce((sum, part) => {
+        const reflection = cards.find((item) => item.code === part.shadeCode)?.reflection;
+        const dedicated = reflection?.natural === 1 &&
+          Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+        return sum + (dedicated ? part.grams : 0);
+      }, 0);
+      return grams / 20 >= 0.25;
+    });
+    expect(defensiveFilter[0]).toEqual(best);
+  });
+
   it("plans a natural level-5 to level-7 ash-beige lift as shadow only", () => {
     const plan = planDiagnosisMixShadow(zone(), target());
     expect(plan.currentLevel).toBe(5);
