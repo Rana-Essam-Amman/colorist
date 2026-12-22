@@ -291,7 +291,12 @@ describe("maxComponents 2 versus 3 shadow benchmark", () => {
     expect(result.goldenAshBeige.limit3.score).toBeCloseTo(0.424918,6);
     expect(result.goldenAshBeige.limit2.reflectionL1).toBeCloseTo(1,6);
     expect(result.goldenAshBeige.limit3.reflectionL1).toBeCloseTo(0.666666,6);
-    expect(result.parsimonyGate.map(x=>x.threshold)).toEqual([0,0.0025,0.005,0.01,0.02,0.03,0.05]);
+    expect(result.parsimonyGate.thresholds.map(x=>x.threshold)).toEqual([0,0.0025,0.005,0.01,0.02,0.03,0.05]);
+    expect(result.parsimonyGate.selectedThreshold).toBeNull();
+    expect(result.parsimonyGate.qualificationCount).toBe(0);
+    expect(result.parsimonyGate.recommendation).toBe("DO_NOT_ADOPT_YET");
+    expect(result.parsimonyGate.thresholds.every(x=>x.golden.selectedThreeComponent)).toBe(true);
+    expect(result.parsimonyGate.thresholds.every(x=>!x.criteria.violetLeakageIncreaseAtMost001)).toBe(true);
     expect(result.pairedSolverRuntimeMs.count).toBe(39);
     expect(result.recommendation).toMatch(/ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW|DO_NOT_ADOPT_YET/);
   }, 180000);
