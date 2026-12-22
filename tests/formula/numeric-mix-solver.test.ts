@@ -504,8 +504,6 @@ describe("numeric mix solver — three-component support", () => {
 describe("numeric solver constrained exhaustive parity", () => {
   it("matches exhaustive one-to-three component search across deterministic targets", () => {
     const allowedShadeCodes = ["6/00", "5/11", "8/27", "6/11", "6/1", "7/23"];
-    const allowedCards = cards.filter((card) => allowedShadeCodes.includes(card.code));
-    const byCode = new Map(allowedCards.map((card) => [card.code, card]));
     const targets: NumericMixTarget[] = [
       { targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 }, reflectionIntensity: 1.5, totalGrams: 10, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0 },
       { targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 }, reflectionIntensity: 1.5, totalGrams: 10, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0.25 },
@@ -516,6 +514,12 @@ describe("numeric solver constrained exhaustive parity", () => {
       const validated = validateNumericMixTarget({ ...goal, allowedShadeCodes });
       expect(validated.valid).toBe(true);
       if (!validated.valid) throw new Error("Exhaustive parity target must validate");
+      const allowedCards = cards.filter((card) => allowedShadeCodes.includes(card.code) &&
+        card.knowledge === "known" && card.level !== null && card.reflection !== null &&
+        card.reflectionIntensity !== null &&
+        Math.abs(card.level - validated.target.targetLevel) <= validated.target.maxComponentLevelDistance &&
+        !(validated.target.forbiddenShadeCodes ?? []).includes(card.code));
+      const byCode = new Map(allowedCards.map((card) => [card.code, card]));
       let exhaustiveBest = Number.POSITIVE_INFINITY;
       const totalUnits = goal.totalGrams * 2;
       for (let count = 1; count <= 3; count += 1) {
@@ -554,7 +558,6 @@ describe("numeric solver constrained exhaustive parity", () => {
         choose(0, []);
       }
       const solved = solveNumericMix(cards, { ...goal, allowedShadeCodes });
-      console.log("SOLVER_BRUTE_FORCE_CASE=" + JSON.stringify({ targetLevel: goal.targetLevel, reflection: goal.reflection, reflectionIntensity: goal.reflectionIntensity, totalGrams: goal.totalGrams, minNaturalComponentShare: goal.minNaturalComponentShare, exhaustiveBest, solverScore: solved.candidates[0]?.score ?? null }));
       expect(solved.candidates[0]).toBeDefined();
       expect(solved.candidates[0]?.score ?? Infinity).toBeLessThanOrEqual(exhaustiveBest + 0.000001);
     }
