@@ -301,7 +301,7 @@ function provisionalSelection(
         : delta === 3 && history === "NATURAL" && condition === "HEALTHY"
           ? "30 Vol (2-3 levels) / 40 Vol (3-4 virgin healthy): exact 3-level overlap"
           : delta !== null && delta > 0 && delta < 2 ? "10 or 20 Vol"
-            : delta !== null && delta > 2 && delta < 3 ? "30 Vol"
+            : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
               : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
                 ? "40 Vol (virgin healthy hair only)" : null,
       note: "Schwarzkopf IGORA ROYAL cross-brand rule: 1-2 lift 10 or 20 Vol; 2-3 lift 30 Vol; 3-4 lift 40 Vol only on virgin healthy hair; 1:1. No processing time or checkpoint.",
@@ -406,9 +406,11 @@ function provisionalSelection(
     if (awrRange.includes(legacyVolume)) {
       selected = legacyVolume;
       developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+      if (awr17 !== undefined) awr17.note += ` Legacy ${legacyVolume} Vol falls within the AWR-017 permitted range and is recorded as agreement, not as the governing source.`;
     } else {
       developerRuleStatus = "CONFLICT";
       reasons.push("oxygen_rule_conflict");
+      if (awr17 !== undefined) awr17.note += ` Legacy ${legacyVolume} Vol is outside the AWR-017 permitted range; no lower-priority value is selected.`;
     }
   } else if (awrVolume !== null) {
     selected = awrVolume;
