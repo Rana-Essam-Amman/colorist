@@ -421,6 +421,10 @@ function provisionalSelection(
     reasons.push("oxygen_rule_unconfirmed");
   }
 
+  if (status === "CONFLICT") {
+    if (awr17 !== undefined) awr17.applied = false;
+    if (awr18 !== undefined) awr18.applied = false;
+  }
   if (legacy !== undefined) {
     legacy.value = String(legacyVolume);
     legacy.applied = status === "CROSS_BRAND_CONSENSUS" || status === "LEGACY_INTERNAL";
