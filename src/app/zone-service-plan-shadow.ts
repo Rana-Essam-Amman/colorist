@@ -393,6 +393,7 @@ function provisionalSelection(
       awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
     }
   } else if (fullCoverageGreyDeposit) {
+    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
       awr18.applied = false;
       awr18.note += " Excluded: the 10 Vol deposit/darken clause does not explicitly authorize FULL_COVERAGE grey service; legacy grey selector is shown separately.";
