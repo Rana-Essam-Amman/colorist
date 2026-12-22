@@ -455,8 +455,7 @@ function provisionalSelection(
     volume: selected,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "CONFLICT" ? "CONFLICT"
-      : developerRuleStatus === "MISSING" ? "MISSING" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
