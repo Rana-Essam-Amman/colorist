@@ -501,7 +501,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       provisionalRuleTrace: provisional.trace,
       assessmentReasons,
       bleachAssessmentRequired: bleachAssessmentRequired(mixZone),
-      reasons: ["oxygen_rule_unconfirmed", "processing_time_rule_unconfirmed"],
+      reasons: assessmentReasons,
       ruleTrace: [baseTrace, ...provisional.trace],
       approvedForFormulaExecution: false,
     };
