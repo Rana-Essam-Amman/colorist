@@ -3,6 +3,7 @@ import catalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { APPROVED_FOR_FORMULA_EXECUTION } from "../../src/domain/formula/chemical-brain";
 import {
   buildNumericShadeCards,
+  evaluateNumericMixCandidate,
   NUMERIC_MIX_SCORE_WEIGHTS,
   REFLECTION_AXES,
   solveNumericMix,
@@ -497,4 +498,69 @@ describe("numeric mix solver — three-component support", () => {
 
 });
 
+});
+
+
+describe("numeric solver constrained exhaustive parity", () => {
+  it("matches exhaustive one-to-three component search across deterministic targets", () => {
+    const allowedShadeCodes = ["6/00", "5/11", "8/27", "6/11", "6/1", "7/23"];
+    const targets: NumericMixTarget[] = [
+      { targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 }, reflectionIntensity: 1.5, totalGrams: 10, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0 },
+      { targetLevel: 6, reflection: { ash: 0.5, beige: 0.5 }, reflectionIntensity: 1.5, totalGrams: 10, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0.25 },
+      { targetLevel: 7, reflection: { ash: 1 }, reflectionIntensity: 1.5, totalGrams: 12, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0.5 },
+      { targetLevel: 5, reflection: { beige: 0.7, ash: 0.3 }, reflectionIntensity: 1.2, totalGrams: 8, maxComponents: 3, maxComponentLevelDistance: 2, minNaturalComponentShare: 0.25 },
+    ];
+    for (const goal of targets) {
+      const validated = validateNumericMixTarget({ ...goal, allowedShadeCodes });
+      expect(validated.valid).toBe(true);
+      if (!validated.valid) throw new Error("Exhaustive parity target must validate");
+      const allowedCards = cards.filter((card) => allowedShadeCodes.includes(card.code) &&
+        card.knowledge === "known" && card.level !== null && card.reflection !== null &&
+        card.reflectionIntensity !== null &&
+        Math.abs(card.level - validated.target.targetLevel) <= validated.target.maxComponentLevelDistance &&
+        !(validated.target.forbiddenShadeCodes ?? []).includes(card.code));
+      const byCode = new Map(allowedCards.map((card) => [card.code, card]));
+      const eligibleShadeCodes = allowedCards.map((card) => card.code);
+      let exhaustiveBest = Number.POSITIVE_INFINITY;
+      const totalUnits = goal.totalGrams * 2;
+      for (let count = 1; count <= 3; count += 1) {
+        const choose = (start: number, picked: string[]): void => {
+          if (picked.length === count) {
+            const allocate = (index: number, remaining: number, units: number[]): void => {
+              if (index === count - 1) {
+                if (remaining <= 0) return;
+                const allUnits = [...units, remaining];
+                const components = picked.map((shadeCode, partIndex) => ({
+                  shadeCode, grams: (allUnits[partIndex] ?? 0) / 2,
+                }));
+                const naturalGrams = components.reduce((sum, part) => {
+                  const reflection = byCode.get(part.shadeCode)?.reflection;
+                  const dedicated = reflection?.natural === 1 &&
+                    REFLECTION_AXES.every((axis) => axis === "natural" || reflection[axis] === 0);
+                  return sum + (dedicated ? part.grams : 0);
+                }, 0);
+                if (naturalGrams / goal.totalGrams + 1e-12 < (goal.minNaturalComponentShare ?? 0)) return;
+                const candidate = evaluateNumericMixCandidate(components, byCode, validated.target);
+                exhaustiveBest = Math.min(exhaustiveBest, candidate.score);
+                return;
+              }
+              for (let amount = 1; amount < remaining - (count - index - 1); amount += 1) {
+                allocate(index + 1, remaining - amount, [...units, amount]);
+              }
+            };
+            allocate(0, totalUnits, []);
+            return;
+          }
+          for (let index = start; index < eligibleShadeCodes.length; index += 1) {
+            const code = eligibleShadeCodes[index];
+            if (code !== undefined) choose(index + 1, [...picked, code]);
+          }
+        };
+        choose(0, []);
+      }
+      const solved = solveNumericMix(cards, { ...goal, allowedShadeCodes });
+      expect(solved.candidates[0]).toBeDefined();
+      expect(solved.candidates[0]?.score ?? Infinity).toBeLessThanOrEqual(exhaustiveBest + 0.000001);
+    }
+  }, 30000);
 });

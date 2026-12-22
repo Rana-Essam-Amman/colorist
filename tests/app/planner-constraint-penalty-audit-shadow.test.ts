@@ -96,8 +96,8 @@ describe("planner constraint penalty audit shadow", () => {
 
   it("includes the seeded Ash-Beige mix, its exact solver score and separate eligibility checks for 5/11 and 8/27", () => {
     const ash = result().ashBeige;
-    expect(ash.classification).toBe("solver_search_gap");
-    expect(ash.rootCauseClassification).toBe("audit_gap");
+    expect(ash.classification).toBe("no_gap");
+    expect(ash.rootCauseClassification).toBe("not_applicable");
     expect(ash.caseId).toBe("synthetic-ash-beige-natural-share");
     expect(ash.zoneId).toBe("roots");
     expect(ash.currentShadeCode).toBe("5/00");
@@ -110,23 +110,23 @@ describe("planner constraint penalty audit shadow", () => {
     expect(ash.totalGrams).toBe(20);
     expect(ash.plannerMinimumNaturalShare).toBe(0.25);
     expect(ash.plannerLimit2Score).toBeCloseTo(0.612372, 6);
-    expect(ash.plannerLimit3Score).toBeCloseTo(0.612372, 6);
+    expect(ash.plannerLimit3Score).toBeCloseTo(0.424918, 6);
     expect(ash.seededMix).toEqual([
       { code: "6/00", grams: 5 },
       { code: "5/11", grams: 10 },
       { code: "8/27", grams: 5 },
     ]);
     expect(ash.seededMixScore).toBeCloseTo(0.424918, 6);
-    expect(ash.solverReturnedCandidateScore).toBeCloseTo(0.612372, 6);
-    expect(ash.seededMixOutperformsSolverReturnedCandidate).toBe(true);
+    expect(ash.solverReturnedCandidateScore).toBeCloseTo(0.395285, 6);
+    expect(ash.seededMixOutperformsSolverReturnedCandidate).toBe(false);
     expect(ash.seededMixEligibleUnderPlanner).toBe(true);
-    expect(ash.seededMixScore).toBeLessThan(ash.solverReturnedCandidateScore ?? Number.POSITIVE_INFINITY);
-    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
-    expect(result().summary.solverSearchGapCount).toBe(1);
-    expect(ash.scoreAdvantageOverSolverCandidate).toBeCloseTo(0.187454, 6);
+    expect(ash.seededMixScore).toBeGreaterThan(ash.solverReturnedCandidateScore ?? Number.POSITIVE_INFINITY);
+    expect(ash.auditGapReason).toBeNull();
+    expect(result().summary.solverSearchGapCount).toBe(0);
+    expect(ash.scoreAdvantageOverSolverCandidate).toBeCloseTo(-0.029633, 6);
     expect(ash.seededMixIsBestUnconstrainedCandidate).toBe(false);
-    expect(ash.betterUnconstrainedCandidateExists).toBe(false);
-    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
+    expect(ash.betterUnconstrainedCandidateExists).toBe(true);
+    expect(ash.auditGapReason).toBeNull();
     expect(ash.seededMixEligibleUnderPlanner).toBe(true);
     expect(ash.naturalShareForSeededMix).toBeCloseTo(0.25, 9);
     expect(ash.minimumNaturalShareSatisfied).toBe(true);
@@ -148,7 +148,7 @@ describe("planner constraint penalty audit shadow", () => {
         reasons: [],
       },
     ]);
-    expect(ash.auditGapReason).toContain("لم يُرجع solver هذا المرشح الأفضل حسابياً");
+    expect(ash.auditGapReason).toBeNull();
   });
 
   it("runs a one-constraint relaxation for every active eligibility constraint on material and large penalties", () => {
@@ -164,7 +164,7 @@ describe("planner constraint penalty audit shadow", () => {
     }
     expect(current.ashBeige.constraintRelaxations.map((entry) => entry.constraintId))
       .toContain("maxComponentLevelDistance");
-    expect(current.ashBeige.constraintRelaxations[0]?.explainsAllPenalty).toBe(false);
+    expect(current.ashBeige.constraintRelaxations[0]?.explainsAllPenalty).toBe(true);
     expect(current.summary.constraintRelaxationTotals.maxComponentLevelDistance.explainsAllPenaltyAlone)
       .toBe(current.materialPenalties.length + current.largePenalties.length);
   });

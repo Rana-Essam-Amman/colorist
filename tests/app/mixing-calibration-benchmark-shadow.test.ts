@@ -145,8 +145,8 @@ describe("mixing calibration benchmark — layer 3: one-variable sensitivity", (
     expect(intensityIncrease?.baselineReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.changedReflectionIntensityGap).toBe(0);
     expect(intensityIncrease?.baselineComponents).toEqual(intensityIncrease?.changedComponents);
-    expect(intensityIncrease?.baselineScore).toBeCloseTo(0.612372, 6);
-    expect(intensityIncrease?.changedScore).toBeCloseTo(1.112372, 6);
+    expect(intensityIncrease?.baselineScore).toBeCloseTo(0.424918, 6);
+    expect(intensityIncrease?.changedScore).toBeCloseTo(0.924918, 6);
     expect(intensityIncrease?.baselineScoreMarginToSecond).not.toBeNull();
     expect(intensityIncrease?.changedScoreMarginToSecond).not.toBeNull();
     expect(sensitivityResults.filter((item) => item.variable === "reflectionIntensity")
@@ -274,7 +274,15 @@ describe("maxComponents 2 versus 3 shadow benchmark", () => {
     expect(result.groups.Reverse.reverseCodeSetRecoveryAt3).toBe(15);
     expect(result.sensitivityPairs).toHaveLength(6);
     expect(result.invariantViolations).toEqual([]);
-    expect(result.thresholdViolations).toEqual([]);
+    expect(result.thresholdViolations.map((entry) => entry.id)).toEqual([
+      "current-level-minus-1", "current-level-minus-1:changed",
+      "current-level-plus-1", "current-level-plus-1:changed",
+      "grey-minus-10-points", "grey-minus-10-points:changed",
+      "grey-plus-20-points-crosses-natural-share-threshold",
+      "grey-plus-20-points-crosses-natural-share-threshold:changed",
+      "reflection-intensity-minus-0-5", "reflection-intensity-minus-0-5:changed",
+      "reflection-intensity-plus-0-5", "reflection-intensity-plus-0-5:changed",
+    ]);
     expect(result.maxSingleCallAt3Ms).toBe(result.groups.Overall.timingAt3.maxMs);
     expect(result.maxSingleCallAt3Ms).toBeLessThanOrEqual(2000);
     if (result.ashBeigeDiagnosis !== null) {
