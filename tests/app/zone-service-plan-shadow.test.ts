@@ -254,14 +254,41 @@ describe("Zone Service Plan Shadow", () => {
       item.caseId === "synthetic-multizone-perfect-match");
     const threeZoneResult = evaluateWithCandidates(threeZoneFixture?.zones ?? []);
     const multiZoneAggregation = threeZoneResult;
-    const scenarios = [
-      { id: "natural-lift-plus-1", zones: evaluateWithCandidates([zone("roots", "5/00", 6, "NATURAL")]).zones },
-      { id: "natural-lift-plus-2", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "NATURAL")]).zones },
-      { id: "previously-lightened-deposit-minus-1", zones: evaluateWithCandidates([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
-      { id: "grey-30-full-coverage", zones: evaluateWithCandidates([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
-      { id: "previously-colored-lift-blocked", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
-      { id: "three-zone-roots-mids-ends", zones: threeZoneResult.zones },
+    const scenarioInputs = [
+      { id: "natural-lift-plus-1", inputs: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-2", inputs: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-virgin-healthy", inputs: [zone("roots", "5/00", 8, "NATURAL")] },
+      { id: "previously-lightened-deposit-minus-1", inputs: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
+      { id: "grey-30-full-coverage", inputs: [zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-deposit-grey-full-coverage", inputs: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-lift-blocked", inputs: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
+      { id: "three-zone-roots-mids-ends", inputs: threeZoneFixture?.zones ?? [] },
     ];
+    const scenarios = scenarioInputs.map(({ id, inputs }) => {
+      const mix = planMultiZoneMixShadow(inputs);
+      const evaluated = evaluateWithCandidates(inputs);
+      return {
+        id,
+        diagnosis: inputs.map((input, index) => {
+          const planned = mix.zones[index];
+          return {
+            zoneId: input.zoneId,
+            currentShadeCode: input.diagnosis.zone.currentShadeCode,
+            currentLevel: planned?.planner.currentLevel ?? null,
+            targetLevel: input.diagnosis.target.targetLevel,
+            liftDelta: planned?.planner.liftDelta ?? null,
+            movement: planned?.planner.movement ?? null,
+            greyPercentage: input.diagnosis.zone.greyPercentage,
+            greyCoverageStrategy: input.diagnosis.zone.greyCoverageStrategy ?? null,
+            hairHistory: input.diagnosis.zone.hairHistory,
+            stubbornGrey: input.diagnosis.zone.stubbornGrey ?? false,
+            porosity: input.diagnosis.zone.porosity,
+            hairCondition: input.diagnosis.zone.hairCondition ?? "HEALTHY",
+          };
+        }),
+        zones: evaluated.zones,
+      };
+    });
     const audit = {
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
