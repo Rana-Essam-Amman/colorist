@@ -60,7 +60,7 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 20]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["LEGACY_INTERNAL", "CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS"]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "LEGACY_INTERNAL"]);
     expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.counts).toEqual({
@@ -80,11 +80,13 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(servicePlan.approvedForFormulaExecution).toBe(false);
     expect(sheet.approvedForFormulaExecution).toBe(false);
     for (const item of sheet.zones) {
+      const expectedDuration = item.zoneId === "ends" ? 20 : { min: 35, max: 40 };
+      const expectedCheck = item.zoneId === "ends" ? 20 : 35;
       expect(item.timerPlan).toEqual({
         startTrigger: "dye_applied",
-        durationMinutes: { min: 35, max: 40 },
+        durationMinutes: expectedDuration,
         durationSource: "PROVISIONAL",
-        checkAtMinutes: 35,
+        checkAtMinutes: expectedCheck,
         checkAtSource: "PROVISIONAL",
         armed: false,
       });
@@ -109,18 +111,19 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
-      .toContain("10 Vol");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
+      .toContain("20 Vol");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
-      .toContain("does not explicitly authorize its generic 10 Vol deposit/darken or one-level clause for FULL_COVERAGE grey");
+      .toContain("Applied the explicit AWR-018 20 Vol grey-coverage clause");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
     expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
       .toEqual(mixPlan.zones[0]?.zoneCandidate?.components.map((component) => ({ code: component.shadeCode, grams: component.grams })));
     expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
@@ -209,7 +212,12 @@ describe("Zone Formula Sheet Shadow", () => {
 
     const scenarios = [
       { id: "three-zone-roots-mids-ends", zones: golden.zones },
+      { id: "natural-lift-plus-1", zones: [zone("roots", "5/00", 6, "NATURAL")] },
       { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-deposit-grey-full-coverage", zones: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 20, 30, "FULL_COVERAGE")] },
+      { id: "previously-lightened-deposit", zones: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
+      { id: "natural-lift-plus-2-conflict", zones: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-conflict", zones: [zone("roots", "5/00", 8, "NATURAL")] },
       { id: "previously-colored-lift-blocked", zones: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
     ].map((scenario) => {
       const first = build(scenario.zones).sheet;
@@ -235,7 +243,7 @@ describe("Zone Formula Sheet Shadow", () => {
     };
     console.info("FORMULA_SHEET_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
-    expect(audit.scenarios).toHaveLength(3);
+    expect(audit.scenarios).toHaveLength(7);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
 });
