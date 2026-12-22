@@ -349,7 +349,7 @@ function provisionalSelection(
   let awrRange: readonly number[] = [];
   if (exactAwr18) {
     awrVolume = 20; awrRange = [20]; awr18.applied = true;
-  } else if (zone.planner.movement === "deposit" || (delta !== null && delta === 1)) {
+  } else if (zone.planner.movement === "deposit" || delta === 1) {
     awrVolume = 10; awrRange = [10]; awr18.applied = true;
   } else if (delta !== null && delta > 1 && delta <= 2) {
     awrRange = [10, 20]; awr17.applied = true;
@@ -359,8 +359,12 @@ function provisionalSelection(
 
   let selected: ZoneServiceDeveloperVolume | null = null;
   let status: ProvisionalSelection["status"] = "MISSING";
-  if (exactAwr18 && awrVolume === legacyVolume) {
+  if (exactAwr18 && awrVolume === 20) {
     selected = 20; status = "CROSS_BRAND_CONSENSUS";
+    if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
+  } else if (delta === 1 && awrVolume === 10) {
+    selected = 10; status = "CROSS_BRAND_CONSENSUS";
+    if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
   } else if (awrVolume !== null && awrVolume === legacyVolume) {
     selected = awrVolume; status = "CROSS_BRAND_CONSENSUS";
   } else if (awrRange.includes(legacyVolume)) {
@@ -379,8 +383,9 @@ function provisionalSelection(
     legacy.applied = true;
     legacy.value = String(legacyVolume);
     if (awrRange.length > 0) {
-      const rule = exactAwr18 || awrVolume !== null ? awr18 : awr17;
+      const rule = exactAwr18 || delta === 1 || (awrVolume !== null && awrVolume !== legacyVolume) ? awr18 : awr17;
       rule.value = awrVolume === null ? awrRange.join(" or ") : String(awrVolume);
+      if (legacyVolume !== selected) rule.note += " Documented AWR-018 narrower rule takes provisional priority over legacy value; both values retained in trace.";
     }
   } else {
     legacy.value = legacyVolume === null ? null : String(legacyVolume);
