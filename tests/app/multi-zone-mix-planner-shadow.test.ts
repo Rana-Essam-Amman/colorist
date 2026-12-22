@@ -52,7 +52,7 @@ describe("multi-zone mix planner shadow", () => {
   it("plans roots, mids, and ends independently at their requested gram totals and emits the synthetic JSON", () => {
     const zones = [
       input("roots", 30, {}, { targetLevel: 6 }),
-      input("mids", 40, {}, { targetLevel: 7 }),
+      input("mids", 40, { currentShadeCode: "6/00" }, { targetLevel: 7 }),
       input("ends", 50, {
         currentShadeCode: "9/00",
         hairHistory: "PREVIOUSLY_LIGHTENED",
@@ -66,7 +66,7 @@ describe("multi-zone mix planner shadow", () => {
 
     expect(result.status).toBe("all_ready");
     expect(result.zones.map((zone) => zone.zoneId)).toEqual(["roots", "mids", "ends"]);
-    expect(result.zones.map((zone) => zone.planner.currentLevel)).toEqual([5, 5, 9]);
+    expect(result.zones.map((zone) => zone.planner.currentLevel)).toEqual([5, 6, 9]);
     expect(result.zones.map((zone) => zone.planner.status)).toEqual([
       "ready-shadow", "ready-shadow", "ready-shadow",
     ]);
