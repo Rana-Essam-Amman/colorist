@@ -131,7 +131,7 @@ function underlyingPigment(observation: PigmentObservation | undefined): Diagnos
     : { status: "UNKNOWN", observation: null, note: "No supported zone-specific underlying-pigment estimate is available; no Elgon rule or invented prediction is applied." };
 }
 
-function naturalComponentMinimumShare(zone: DiagnosisMixZoneInput): number {
+export function naturalComponentMinimumShare(zone: DiagnosisMixZoneInput): number {
   const grey = zone.greyPercentage ?? 0;
   const strategy = zone.greyCoverageStrategy;
   if (grey <= 0 || strategy === undefined) return 0;
@@ -140,7 +140,7 @@ function naturalComponentMinimumShare(zone: DiagnosisMixZoneInput): number {
   return 0.5;
 }
 
-function filterNaturalShareCandidates(
+export function filterNaturalShareCandidates(
   candidates: readonly NumericMixCandidate[],
   cards: readonly NumericShadeCard[],
   totalGrams: number,
