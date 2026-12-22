@@ -283,6 +283,16 @@ describe("maxComponents 2 versus 3 shadow benchmark", () => {
       expect(result.ashBeigeDiagnosis.limit3.reflectionL1).toBeCloseTo(0.666666, 6);
       expect(result.ashBeigeDiagnosis.limit3.score).toBeCloseTo(0.424918, 6);
     }
+
+    expect(result.changedDiagnosisDetails).toHaveLength(5);
+    expect(result.goldenAshBeige.limit2.candidate).toEqual([{shadeCode:"6/00",grams:5},{shadeCode:"6/11",grams:15}]);
+    expect(result.goldenAshBeige.limit3.candidate).toEqual([{shadeCode:"6/00",grams:5},{shadeCode:"5/11",grams:10},{shadeCode:"8/27",grams:5}]);
+    expect(result.goldenAshBeige.limit2.score).toBeCloseTo(0.612372,6);
+    expect(result.goldenAshBeige.limit3.score).toBeCloseTo(0.424918,6);
+    expect(result.goldenAshBeige.limit2.reflectionL1).toBeCloseTo(1,6);
+    expect(result.goldenAshBeige.limit3.reflectionL1).toBeCloseTo(0.666666,6);
+    expect(result.parsimonyGate.map(x=>x.threshold)).toEqual([0,0.0025,0.005,0.01,0.02,0.03,0.05]);
+    expect(result.pairedSolverRuntimeMs.count).toBe(39);
     expect(result.recommendation).toMatch(/ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW|DO_NOT_ADOPT_YET/);
   }, 180000);
 });
