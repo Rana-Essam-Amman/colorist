@@ -122,6 +122,7 @@ export interface PlannerConstraintPenaltySummary {
   solverCalls: number;
   solverCacheHits: number;
   planCacheHits: number;
+  solverSearchGapCount: number;
   elapsedMs: number;
   constraintRelaxationTotals: Record<PlannerConstraintId, {
     itemCount: number;
@@ -831,6 +832,7 @@ export function evaluatePlannerConstraintPenaltyAudit(): PlannerConstraintPenalt
     solverCalls: counters.solverCalls,
     solverCacheHits: counters.solverCacheHits,
     planCacheHits: counters.planCacheHits,
+    solverSearchGapCount: ashBeige.classification === "solver_search_gap" ? 1 : 0,
     elapsedMs: round(performance.now() - started),
     constraintRelaxationTotals,
     multipleConstraintsRequired,
