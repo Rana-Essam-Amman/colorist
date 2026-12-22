@@ -83,6 +83,9 @@ describe("planner gate coverage audit shadow", () => {
     expect(audit.summary.additionalSolverCalls).toBe(
       audit.items.reduce((total, item) => total + item.additionalSolverCalls, 0),
     );
+    for (const item of audit.items) {
+      expect(item.additionalSolverCalls).toBe(item.plannerStatus === "solver-ready" ? 2 : 0);
+    }
   });
 
   it("includes the unmodified seeded Ash-Beige target, planned candidates and observed synthetic result", () => {
