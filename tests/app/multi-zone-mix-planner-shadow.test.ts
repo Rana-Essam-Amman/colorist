@@ -1,7 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
 import {
-  planDiagnosisMixShadow,
   type DiagnosisMixTarget,
   type DiagnosisMixZoneInput,
 } from "../../src/app/diagnosis-mix-planner-shadow.js";
