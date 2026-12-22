@@ -317,7 +317,7 @@ function measureBenchmarkScenario(
     limit2Candidate: candidate2,
     limit3Candidate: candidate3,
     selectedCandidate: candidateSnapshot(selected),
-    additionalSolverCalls: 2 * (Number(measured2.solverInvoked) + Number(measured3.solverInvoked)),
+    additionalSolverCalls: Number(measured2.solverInvoked) + Number(measured3.solverInvoked),
     scoreAvailable: limit2Score !== null && limit3Score !== null && mismatch === null,
   });
   return mismatch === null ? base : {
@@ -406,7 +406,7 @@ function measureGoldenZone(
     limit2Candidate: candidate2,
     limit3Candidate: candidate3,
     selectedCandidate: candidateSnapshot(planned.zoneCandidate ?? undefined),
-    additionalSolverCalls: 2 * (Number(measured2.solverInvoked) + Number(measured3.solverInvoked)),
+    additionalSolverCalls: Number(measured2.solverInvoked) + Number(measured3.solverInvoked),
     scoreAvailable: limit2Score !== null && limit3Score !== null && mismatch === null,
   });
   return mismatch === null ? base : {
