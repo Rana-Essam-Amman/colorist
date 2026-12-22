@@ -46,6 +46,18 @@ function evaluate(zones: readonly MultiZoneMixInput[]) {
   return planZoneServicesShadow({ mixPlan, zones });
 }
 
+function evaluateWithCandidates(zones: readonly MultiZoneMixInput[]) {
+  const mixPlan = planMultiZoneMixShadow(zones);
+  const servicePlan = planZoneServicesShadow({ mixPlan, zones });
+  return {
+    ...servicePlan,
+    zones: servicePlan.zones.map((serviceZone, index) => ({
+      ...serviceZone,
+      mixCandidate: mixPlan.zones[index]?.zoneCandidate?.components ?? null,
+    })),
+  };
+}
+
 function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) {
   for (const item of result.zones) {
     expect(item.developerVolume).toBeNull();
@@ -203,14 +215,14 @@ describe("Zone Service Plan Shadow", () => {
     expect(first).toEqual(second);
     const threeZoneFixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
-    const threeZoneResult = evaluate(threeZoneFixture?.zones ?? []);
-    const multiZoneAggregation = threeZoneResult;
+    const threeZoneResult = evaluateWithCandidates(threeZoneFixture?.zones ?? []);
+    const multiZoneAggregation = evaluate(threeZoneFixture?.zones ?? []);
     const scenarios = [
-      { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
-      { id: "natural-lift-plus-2", zones: evaluate([zone("roots", "5/00", 7, "NATURAL")]).zones },
-      { id: "previously-lightened-deposit-minus-1", zones: evaluate([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
-      { id: "grey-30-full-coverage", zones: evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
-      { id: "previously-colored-lift-blocked", zones: evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
+      { id: "natural-lift-plus-1", zones: evaluateWithCandidates([zone("roots", "5/00", 6, "NATURAL")]).zones },
+      { id: "natural-lift-plus-2", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "NATURAL")]).zones },
+      { id: "previously-lightened-deposit-minus-1", zones: evaluateWithCandidates([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
+      { id: "grey-30-full-coverage", zones: evaluateWithCandidates([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
+      { id: "previously-colored-lift-blocked", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
       { id: "three-zone-roots-mids-ends", zones: threeZoneResult.zones },
     ];
     const audit = {
@@ -240,5 +252,14 @@ describe("Zone Service Plan Shadow", () => {
     expect(audit.aggregation.provisionalDyeGramsTotal).toBe(120);
     expect(audit.aggregation.totalDeveloperGrams).toBe(0);
     expect(audit.aggregation.totalDyeGrams).toBe(0);
+    for (const scenario of audit.scenarios) {
+      for (const item of scenario.zones) {
+        expect(item).toHaveProperty("mixCandidate");
+        if (item.mixCandidate !== null) {
+          expect(item.mixCandidate.reduce((sum, component) => sum + component.grams, 0))
+            .toBe(item.candidateDyeGrams);
+        }
+      }
+    }
   }, 120_000);
 });
