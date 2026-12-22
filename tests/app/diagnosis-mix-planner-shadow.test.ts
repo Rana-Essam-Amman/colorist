@@ -377,7 +377,7 @@ describe("diagnosis mix planner shadow", () => {
       { name: "target-level-12", input: zone(), goal: target({ targetLevel: 12 }) },
     ];
     const observed = scenarios.map(({ name, input, goal }) => {
-      const plan = planDiagnosisMixShadow(input, goal);
+      const plan = planDiagnosisMixShadow(input, { ...goal, maxComponents: 2 });
       const first = plan.candidates[0];
       return {
         name, currentLevel: plan.currentLevel, movement: plan.movement, liftDelta: plan.liftDelta,
