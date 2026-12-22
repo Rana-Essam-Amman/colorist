@@ -1,7 +1,10 @@
+import { performance } from "node:perf_hooks";
 import { describe, expect, it } from "vitest";
+import { DIAGNOSIS_SCENARIOS } from "../../src/app/mixing-calibration-benchmark-shadow.js";
 import { buildNumericShadeCards, type NumericShadeCard } from "../../src/domain/formula/numeric-mix-solver.js";
 import {
   compareDiagnosisMixWithCurrentPath,
+  decideDiagnosisMixComponentLimit,
   planDiagnosisMixShadow,
   type DiagnosisMixTarget,
   type DiagnosisMixZoneInput,
@@ -45,7 +48,7 @@ describe("diagnosis mix planner shadow", () => {
   it("plans deposit from previously lightened level 9 to level 8 beige", () => {
     const plan = planDiagnosisMixShadow(
       zone({ currentShadeCode: "9/00", hairHistory: "PREVIOUSLY_LIGHTENED" }),
-      target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1 }),
+      target({ targetLevel: 8, reflection: { beige: 1 }, reflectionIntensity: 1, maxComponents: 2 }),
     );
     expect(plan.currentLevel).toBe(9);
     expect(plan.movement).toBe("deposit");
@@ -155,7 +158,7 @@ describe("diagnosis mix planner shadow", () => {
     const plan = planDiagnosisMixShadow(
       zone({ zoneId: "ends", currentShadeCode: "8/00",
         hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH", hairCondition: "CLEARLY_DAMAGED" }),
-      target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5 }),
+      target({ targetLevel: 8, reflection: { violet: 0.5, ash: 0.5 }, reflectionIntensity: 1.5, maxComponents: 2 }),
     );
     expect(plan.status).toBe("ready-shadow");
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
@@ -194,8 +197,9 @@ describe("diagnosis mix planner shadow", () => {
     const roots = zone({ zoneId: "roots" });
     const ends = zone({ zoneId: "ends", currentShadeCode: "8/00",
       hairHistory: "PREVIOUSLY_LIGHTENED", porosity: "HIGH" });
-    const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, target(), cards));
-    const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, target(), [...cards].reverse()));
+    const baselineTarget = target({ maxComponents: 2 });
+    const forward = [roots, ends].map((item) => planDiagnosisMixShadow(item, baselineTarget, cards));
+    const reverse = [ends, roots].map((item) => planDiagnosisMixShadow(item, baselineTarget, [...cards].reverse()));
     const forwardById = new Map(forward.map((item) => [item.zoneId, item]));
     const reverseById = new Map(reverse.map((item) => [item.zoneId, item]));
     const zoneIds: readonly DiagnosisMixZoneInput["zoneId"][] = ["roots", "ends"];
@@ -221,7 +225,8 @@ describe("diagnosis mix planner shadow", () => {
       porosity: "HIGH",
       hairCondition: "HEALTHY",
     });
-    const goal = target();
+    // This legacy exact-output ordering check is the explicit two-component baseline.
+    const goal = target({ maxComponents: 2 });
     const inputs = [roots, ends];
     const variants = [
       { name: "base", zones: [...inputs], shadeCards: [...cards] },
@@ -374,7 +379,7 @@ describe("diagnosis mix planner shadow", () => {
       { name: "target-level-12", input: zone(), goal: target({ targetLevel: 12 }) },
     ];
     const observed = scenarios.map(({ name, input, goal }) => {
-      const plan = planDiagnosisMixShadow(input, goal);
+      const plan = planDiagnosisMixShadow(input, { ...goal, maxComponents: 2 });
       const first = plan.candidates[0];
       return {
         name, currentLevel: plan.currentLevel, movement: plan.movement, liftDelta: plan.liftDelta,
@@ -467,4 +472,177 @@ describe("diagnosis mix planner shadow", () => {
       },
     ]);
   });
+});
+
+describe("Diagnosis planner three-component score gate", () => {
+  const scenarios = DIAGNOSIS_SCENARIOS;
+
+  const expected: Record<string, {
+    status: "ready-shadow" | "assessment";
+    score2: number | null;
+    count2: number | null;
+    score3: number | null;
+    count3: number | null;
+    gain: number | null;
+    reason: string;
+    selectedLimit: 2 | 3 | null;
+    selected: Array<{ shadeCode: string; grams: number }>;
+  }> = {
+    "natural-lift-plus-1": {
+      status: "ready-shadow", score2: 0.375198, count2: 2, score3: 0.294628, count3: 3, gain: 0.080570,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "4/81", grams: 2.5 }, { shadeCode: "5/11", grams: 10 }, { shadeCode: "8/27", grams: 7.5 }],
+    },
+    "natural-lift-plus-2": {
+      status: "ready-shadow", score2: 0.235703, count2: 2, score3: 0.231840, count3: 3, gain: 0.003863,
+      reason: "below_score_gain_threshold", selectedLimit: 2,
+      selected: [{ shadeCode: "6/11", grams: 10 }, { shadeCode: "8/27", grams: 10 }],
+    },
+    "natural-lift-plus-3": {
+      status: "ready-shadow", score2: 0.231840, count2: 2, score3: 0.194007, count3: 3, gain: 0.037833,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "7/11", grams: 9 }, { shadeCode: "8/27", grams: 6.5 }, { shadeCode: "10/23", grams: 4.5 }],
+    },
+    "previously-colored-lift-blocked": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "previously-lightened-deposit-minus-1": {
+      status: "ready-shadow", score2: 0.231840, count2: 2, score3: 0.194007, count3: 3, gain: 0.037833,
+      reason: "adopted_three_component", selectedLimit: 3,
+      selected: [{ shadeCode: "7/11", grams: 9 }, { shadeCode: "8/27", grams: 6.5 }, { shadeCode: "10/23", grams: 4.5 }],
+    },
+    "previously-lightened-deposit-minus-2": {
+      status: "ready-shadow", score2: 0.235703, count2: 2, score3: 0.231840, count3: 3, gain: 0.003863,
+      reason: "below_score_gain_threshold", selectedLimit: 2,
+      selected: [{ shadeCode: "6/11", grams: 10 }, { shadeCode: "8/27", grams: 10 }],
+    },
+    "grey-30-full-coverage": {
+      status: "ready-shadow", score2: 0.353553, count2: 2, score3: 0.353553, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 5 }, { shadeCode: "6/1", grams: 15 }],
+    },
+    "grey-60-full-coverage": {
+      status: "ready-shadow", score2: 0.707107, count2: 2, score3: 0.707107, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 10 }, { shadeCode: "6/1", grams: 10 }],
+    },
+    "grey-90-full-coverage": {
+      status: "ready-shadow", score2: 0.707107, count2: 2, score3: 0.707107, count3: 2, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6", grams: 10 }, { shadeCode: "6/1", grams: 10 }],
+    },
+    "grey-without-strategy": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "same-level-warm-observation-to-ash": {
+      status: "ready-shadow", score2: 0, count2: 1, score3: 0, count3: 1, gain: 0,
+      reason: "three_component_not_needed", selectedLimit: 2,
+      selected: [{ shadeCode: "6/1", grams: 20 }],
+    },
+    "high-porosity-damaged-lift-assessment": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+    "target-level-12-assessment": {
+      status: "assessment", score2: null, count2: null, score3: null, count3: null, gain: null,
+      reason: "solver_not_called", selectedLimit: null, selected: [],
+    },
+  };
+
+  it("uses the 0.01 threshold, tolerance, and an actual three-component candidate", () => {
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.010001, 3).decisionReason)
+      .toBe("below_score_gain_threshold");
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.01, 3).decisionReason)
+      .toBe("adopted_three_component");
+    expect(decideDiagnosisMixComponentLimit(0.02, 2, 0.01, 2).decisionReason)
+      .toBe("three_component_not_needed");
+  });
+
+  it("matches all 13 benchmark Diagnosis cases, emits the trace JSON, and remains deterministic", () => {
+    const rows = scenarios.map(({ id, zone: input, target: goal }) => {
+      const start = performance.now();
+      const plan = planDiagnosisMixShadow(input, goal, cards);
+      const runtimeMs = Number((performance.now() - start).toFixed(3));
+      const repeated = planDiagnosisMixShadow(input, goal, cards);
+      expect(repeated).toEqual(plan);
+      expect(plan.approvedForFormulaExecution).toBe(false);
+      const gate = plan.threeComponentGate;
+      expect(gate).toBeDefined();
+      if (gate === undefined) throw new Error("Three-component gate trace is missing.");
+      const expectedCase = expected[id];
+      if (expectedCase === undefined) throw new Error(`Missing expected benchmark result for ${id}.`);
+      expect(plan.status).toBe(expectedCase.status);
+      expect(gate.threshold).toBe(0.01);
+      expect(gate.limit2Score).toBe(expectedCase.score2);
+      expect(gate.limit2ComponentCount).toBe(expectedCase.count2);
+      expect(gate.limit3Score).toBe(expectedCase.score3);
+      expect(gate.limit3ComponentCount).toBe(expectedCase.count3);
+      if (expectedCase.gain === null) {
+        expect(gate.scoreGain).toBeNull();
+      } else {
+        expect(gate.scoreGain).toBeCloseTo(expectedCase.gain, 6);
+      }
+      expect(gate.decisionReason).toBe(expectedCase.reason);
+      expect(gate.selectedLimit).toBe(expectedCase.selectedLimit);
+      const first = plan.candidates[0];
+      expect(first?.components ?? []).toEqual(expectedCase.selected);
+      if (plan.status === "assessment") {
+        expect(plan.candidates).toHaveLength(0);
+        expect(gate.decisionReason).toBe("solver_not_called");
+        expect(gate.limit2Score).toBeNull();
+        expect(gate.limit3Score).toBeNull();
+        expect(gate.scoreGain).toBeNull();
+      } else {
+        const total = first?.components.reduce((sum, component) => sum + component.grams, 0) ?? 0;
+        expect(total).toBe(goal.totalGrams);
+        expect(first?.components.length).toBeLessThanOrEqual(expectedCase.selectedLimit ?? 0);
+        if (expectedCase.selectedLimit === 3) expect(first?.components).toHaveLength(3);
+        const naturalGrams = first?.components.reduce((sum, component) => {
+          const reflection = cards.find((item) => item.code === component.shadeCode)?.reflection;
+          const dedicatedNatural = reflection !== null && reflection !== undefined &&
+            reflection.natural === 1 &&
+            Object.entries(reflection).every(([axis, value]) => axis === "natural" || value === 0);
+          return sum + (dedicatedNatural ? component.grams : 0);
+        }, 0) ?? 0;
+        expect(naturalGrams / goal.totalGrams + 0.000000001)
+          .toBeGreaterThanOrEqual(plan.solverConstraints.naturalComponentMinimumShare);
+      }
+      return {
+        id, status: plan.status === "assessment" ? "assessment" : "solver",
+        score2: gate.limit2Score,
+        count2: gate.limit2ComponentCount,
+        score3: gate.limit3Score,
+        count3: gate.limit3ComponentCount,
+        gain: gate.scoreGain,
+        reason: gate.decisionReason,
+        selectedLimit: gate.selectedLimit,
+        selectedCandidate: first?.components ?? [],
+        runtimeMs,
+      };
+    });
+    const assessmentCount = rows.filter((row) => row.status === "assessment").length;
+    const solverCount = rows.filter((row) => row.status === "solver").length;
+    const acceptedCount = rows.filter((row) => row.reason === "adopted_three_component").length;
+    const rejectedCount = rows.filter((row) => row.reason === "below_score_gain_threshold").length;
+    const otherLimit2Count = rows.filter((row) => row.status === "solver" &&
+      row.selectedLimit === 2 && row.reason === "three_component_not_needed").length;
+    const solverTimes = rows.filter((row) => row.status === "solver").map((row) => row.runtimeMs).sort((a, b) => a - b);
+    const median = solverTimes.length % 2 === 0
+      ? (solverTimes[solverTimes.length / 2 - 1]! + solverTimes[solverTimes.length / 2]!) / 2
+      : solverTimes[Math.floor(solverTimes.length / 2)]!;
+    const summary = {
+      assessment: assessmentCount, solver: solverCount, acceptedThreeComponent: acceptedCount,
+      gateRejected: rejectedCount, limit2ForOtherReasons: otherLimit2Count,
+    };
+    expect(summary).toEqual({
+      assessment: 4, solver: 9, acceptedThreeComponent: 3, gateRejected: 2, limit2ForOtherReasons: 4,
+    });
+    console.log("PLANNER_THREE_COMPONENT_GATE_JSON=" + JSON.stringify({
+      threshold: 0.01, cases: rows, summary,
+      solverRuntimeMs: { count: solverTimes.length, median: Number(median.toFixed(3)), max: Number(Math.max(...solverTimes).toFixed(3)) },
+      approvedForFormulaExecution: false,
+    }));
+  }, 30000);
 });
