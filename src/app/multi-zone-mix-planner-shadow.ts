@@ -102,11 +102,18 @@ function candidateMatchesRequestedGrams(candidate: MultiZoneCandidate, totalGram
 export function planMultiZoneMixShadow(zones: readonly MultiZoneMixInput[]): MultiZoneMixPlan {
   validateZones(zones);
 
-  const results: MultiZoneZoneResult[] = zones.map((input) => {
+  const internalZoneIds = ["roots", "midLengths", "ends"] as const;
+  const results: MultiZoneZoneResult[] = zones.map((input, index) => {
     // The existing planner's zone identifier is a HairZone enum. Multi-Zone owns
     // arbitrary unique zone IDs, so use a neutral valid internal ID and preserve
     // the caller's ID at this aggregation boundary.
-    const plannerZone: DiagnosisMixZoneInput = { ...input.diagnosis.zone, zoneId: "roots" };
+    const requestedZoneId = input.zoneId === "roots" || input.zoneId === "midLengths" || input.zoneId === "ends"
+      ? input.zoneId
+      : internalZoneIds[index % internalZoneIds.length];
+    const plannerZone: DiagnosisMixZoneInput = {
+      ...input.diagnosis.zone,
+      zoneId: requestedZoneId,
+    };
     const plannerTarget: DiagnosisMixTarget = {
       ...input.diagnosis.target,
       totalGrams: input.totalGrams,
