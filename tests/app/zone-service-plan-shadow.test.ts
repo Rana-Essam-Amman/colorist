@@ -46,57 +46,88 @@ function evaluate(zones: readonly MultiZoneMixInput[]) {
   return planZoneServicesShadow({ mixPlan, zones });
 }
 
+function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) {
+  for (const item of result.zones) {
+    expect(item.developerVolume).toBeNull();
+    expect(item.developerGrams).toBeNull();
+    expect(item.processingMinutes).toBeNull();
+    expect(item.checkAtMinutes).toBeNull();
+    expect(item.serviceStatus).not.toBe("ready");
+    expect(item.approvedForFormulaExecution).toBe(false);
+  }
+}
+
 describe("Zone Service Plan Shadow", () => {
-  it("keeps all developer and processing values unknown when no applicable Elgon DYE rule exists", () => {
-    const zones = [zone("roots", "5/00", 6, "NATURAL")];
-    const result = evaluate(zones);
-    expect(result.zones).toHaveLength(1);
-    expect(result.zones[0]?.serviceStatus).toBe("assessment");
-    expect(result.zones[0]?.reasons).toEqual(["oxygen_rule_missing", "processing_time_rule_missing"]);
-    expect(result.zones[0]?.developerVolume).toBeNull();
-    expect(result.zones[0]?.developerGrams).toBeNull();
-    expect(result.zones[0]?.processingMinutes).toBeNull();
-    expect(result.zones[0]?.checkAtMinutes).toBeNull();
-    expect(result.approvedForFormulaExecution).toBe(false);
+  it("uses AWR-018 provisional priority for natural lift plus one and retains the legacy conflict", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.provisionalCheckAtMinutes).toBe(35);
+    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).toContain("awr_018_priority_resolves_legacy_volume_difference");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBe("10 or 20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    assertConfirmedValuesRemainClosed(result);
   });
 
-  it("preserves the previously-colored lift assessment and flags bleach assessment without a recipe", () => {
-    const zones = [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")];
-    const result = evaluate(zones);
-    expect(result.zones[0]?.mixStatus).toBe("assessment");
-    expect(result.zones[0]?.serviceStatus).toBe("assessment");
-    expect(result.zones[0]?.bleachAssessmentRequired).toBe(true);
-    expect(result.zones[0]?.developerVolume).toBeNull();
-    expect(result.zones[0]?.reasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+  it("uses the mutually compatible 20 Vol value for natural lift plus two without grey", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.provisionalCheckAtMinutes).toBe(35);
+    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBe("10 or 20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    assertConfirmedValuesRemainClosed(result);
   });
 
-  it("handles natural lift plus one and plus two without inventing oxygen or time", () => {
-    const cases = [
-      zone("plus-one", "5/00", 6, "NATURAL"),
-      zone("plus-two", "5/00", 7, "NATURAL"),
-    ];
-    const result = evaluate(cases);
-    expect(result.zones.map((item) => item.serviceStatus)).toEqual(["assessment", "assessment"]);
-    expect(result.zones.every((item) => item.developerVolume === null && item.processingMinutes === null)).toBe(true);
+  it("uses the compatible 10 Vol deposit value for previously-lightened hair", () => {
+    const result = evaluate([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalProcessingMinutes).toBe(20);
+    expect(item?.provisionalCheckAtMinutes).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toBe("10");
+    assertConfirmedValuesRemainClosed(result);
   });
 
-  it("handles previously-lightened deposit minus one as a mix candidate but not an invented service rule", () => {
-    const zones = [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")];
-    const result = evaluate(zones);
-    expect(result.zones[0]?.bleachAssessmentRequired).toBe(false);
-    expect(result.zones[0]?.serviceStatus).toBe("assessment");
-    expect(result.zones[0]?.developerVolume).toBeNull();
+  it("keeps the 30 percent full-coverage grey legacy-only selection explicitly provisional", () => {
+    const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.provisionalCheckAtMinutes).toBe(35);
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("processing_time_rule_unconfirmed");
+    assertConfirmedValuesRemainClosed(result);
   });
 
-  it("retains explicit 30 percent full-coverage grey diagnosis without applying a blending-only rule", () => {
-    const zones = [zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")];
-    const result = evaluate(zones);
-    expect(result.zones[0]?.serviceStatus).toBe("assessment");
-    expect(result.zones[0]?.reasons).toContain("oxygen_rule_missing");
-    expect(result.zones[0]?.ruleTrace.some((rule) => rule.ruleId === "OXYGEN_RULE_MISSING")).toBe(true);
+  it("does not give previously-colored blocked lift a provisional oxygen plan", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]);
+    const item = result.zones[0];
+    expect(item?.mixStatus).toBe("assessment");
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.bleachAssessmentRequired).toBe(true);
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+    expect(item?.provisionalRuleStatus).toBe("MISSING");
+    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    expect(item?.reasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    assertConfirmedValuesRemainClosed(result);
   });
 
-  it("reuses the existing three-zone Golden fixture in the original roots/mids/ends order", () => {
+  it("keeps the three-zone Golden fixture ordered and separates confirmed from provisional totals", () => {
     const fixture = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
     expect(fixture).toBeDefined();
@@ -106,41 +137,55 @@ describe("Zone Service Plan Shadow", () => {
     expect(result.counts).toEqual({ total: 3, ready: 0, assessment: 3, blocked: 0 });
     expect(result.totalDeveloperGrams).toBe(0);
     expect(result.totalDyeGrams).toBe(0);
+    expect(result.provisionalReadyZoneCount).toBe(3);
+    expect(result.provisionalDeveloperGramsTotal).toBe(result.provisionalDyeGramsTotal);
+    expect(result.provisionalDeveloperGramsTotal).toBe(
+      result.zones.reduce((sum, item) => sum + (item.provisionalDeveloperGrams ?? 0), 0),
+    );
+    expect(result.zones.every((item) =>
+      item.provisionalDeveloperGrams === item.candidateDyeGrams &&
+      item.provisionalDeveloperVolume !== null)).toBe(true);
+    assertConfirmedValuesRemainClosed(result);
   });
 
   it("rejects reordered or mismatched zone inputs rather than joining by position silently", () => {
     const zones = [zone("roots", "5/00", 6, "NATURAL"), zone("ends", "8/00", 8, "NATURAL")];
     const mixPlan = planMultiZoneMixShadow(zones);
-    const reversed = zones.slice().reverse();
-    expect(() => planZoneServicesShadow({ mixPlan, zones: reversed }))
+    expect(() => planZoneServicesShadow({ mixPlan, zones: zones.slice().reverse() }))
       .toThrow(/identical order/);
   });
 
-  it("is deterministic and emits the complete audit JSON marker", () => {
+  it("emits deterministic source tables, comparisons, scenarios and separate aggregates", () => {
     const zones = [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")];
     const first = evaluate(zones);
     const second = evaluate(zones);
     expect(first).toEqual(second);
+    const scenarios = [
+      { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
+      { id: "natural-lift-plus-2", zones: evaluate([zone("roots", "5/00", 7, "NATURAL")]).zones },
+      { id: "previously-lightened-deposit-minus-1", zones: evaluate([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
+      { id: "grey-30-full-coverage", zones: evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
+      { id: "previously-colored-lift-blocked", zones: evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
+      { id: "three-zone-roots-mids-ends", zones: evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
+        item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []).zones },
+    ];
     const audit = {
-      inventory: ZONE_SERVICE_RULE_INVENTORY,
-      gaps: [...new Set(first.zones.flatMap((item) => item.reasons))],
-      conflicts: [
-        { rules: ["AWR-017", "AWR-018"], status: "cross_brand_overlap_not_applied", priority: "not transferable; no Elgon priority rule" },
-        { rules: ["LEGACY-DYE-OXIDANT-SELECTION", "AWR-017", "AWR-018"], status: "legacy_values_not_provenance-linked", priority: "not applied" },
+      sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule) =>
+        rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION"),
+      comparisons: [
+        { case: "natural lift +1", awr017: "10 or 20", awr018: "10 (documented one-level tie-break)", legacy: "20", result: "AWR-018 priority; trace retains legacy 20" },
+        { case: "natural lift +2 without grey", awr017: "10 or 20", awr018: "not triggered", legacy: "20", result: "compatible; 20 provisional" },
+        { case: "exact +2 with grey and ash", awr017: "10 or 20", awr018: "20 only", legacy: "20 when grey present", result: "AWR-018 priority; 20 provisional" },
+        { case: "deposit / previously lightened", awr018: "10", legacy: "10", result: "compatible; 10 provisional" },
+        { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "no exact overlap", legacy: "20", result: "LEGACY_INTERNAL only" },
       ],
-      scenarios: [
-        { id: "natural-lift-plus-1", zones: evaluate([zone("roots", "5/00", 6, "NATURAL")]).zones },
-        { id: "natural-lift-plus-2", zones: evaluate([zone("roots", "5/00", 7, "NATURAL")]).zones },
-        { id: "previously-lightened-deposit-minus-1", zones: evaluate([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
-        { id: "grey-30-full-coverage", zones: evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
-        { id: "previously-colored-lift-blocked", zones: evaluate([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
-        { id: "three-zone-roots-mids-ends", zones: evaluate(GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
-          item.caseId === "synthetic-multizone-perfect-match")?.zones ?? []).zones },
-      ],
+      scenarios,
       aggregation: first,
+      remainingElgonGaps: ["No confirmed Moda & Styling DYE developer volume rule", "No confirmed Elgon DYE processing duration", "No Elgon DYE checkpoint rule"],
       approvedForFormulaExecution: false,
     };
     console.info("ZONE_SERVICE_PLAN_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
+    expect(audit.sourceTables).toHaveLength(3);
   });
 });
