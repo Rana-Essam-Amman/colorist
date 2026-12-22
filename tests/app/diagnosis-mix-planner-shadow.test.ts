@@ -55,10 +55,13 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.status).toBe("ready-shadow");
     expect(plan.candidates.length).toBeGreaterThan(0);
     expect(plan.candidates[0]?.components).toEqual([
-      { shadeCode: "8", grams: 2.5 },
-      { shadeCode: "8/27", grams: 27.5 },
+      { shadeCode: "6", grams: 4 },
+      { shadeCode: "8/27", grams: 22 },
+      { shadeCode: "10/23", grams: 4 },
     ]);
-    expect(plan.candidates[0]?.score).toBe(0.959874);
+    expect(plan.candidates[0]?.score).toBe(0.941051);
+    expect(plan.threeComponentGate.decisionReason).toBe("adopted_three_component");
+    expect(plan.threeComponentGate.selectedLimit).toBe(3);
   });
   it("requires a natural-axis component for explicit full grey coverage without inventing a percentage", () => {
     const plan = planDiagnosisMixShadow(
@@ -163,10 +166,13 @@ describe("diagnosis mix planner shadow", () => {
     expect(plan.porositySignals).toContain("HIGH_POROSITY_DIAGNOSED");
     expect(plan.porositySignals).toContain("CLEARLY_DAMAGED_DIAGNOSED");
     expect(plan.candidates[0]?.components).toEqual([
-      { shadeCode: "8/17", grams: 26 },
-      { shadeCode: "8/27", grams: 4 },
+      { shadeCode: "6/7", grams: 7.5 },
+      { shadeCode: "8/17", grams: 7.5 },
+      { shadeCode: "9/17", grams: 15 },
     ]);
-    expect(plan.candidates[0]?.score).toBe(0.204276);
+    expect(plan.candidates[0]?.score).toBe(0.125);
+    expect(plan.threeComponentGate.decisionReason).toBe("adopted_three_component");
+    expect(plan.threeComponentGate.selectedLimit).toBe(3);
   });
   it("requires an explicit hair-condition diagnosis instead of assuming healthy hair", () => {
     const incompleteZone = zone();
@@ -414,10 +420,10 @@ describe("diagnosis mix planner shadow", () => {
         correctorSignal: { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null },
         porositySignals: [], naturalComponentRequired: false, naturalComponentMinimumShare: 0,
         firstCandidate: {
-          components: [{ shadeCode: "8", grams: 2.5 }, { shadeCode: "8/27", grams: 27.5 }],
+          components: [{ shadeCode: "6", grams: 4 }, { shadeCode: "8/27", grams: 22 }, { shadeCode: "10/23", grams: 4 }],
           predictedLevel: 8,
-          predictedReflection: { natural: 0.083333, ash: 0, beige: 0.611111, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.305556, brown: 0, olive: 0 },
-          score: 0.959874,
+          predictedReflection: { natural: 0.133333, ash: 0, beige: 0.577778, gold: 0.044444, copper: 0, red: 0, mahogany: 0, violet: 0.244444, brown: 0, olive: 0 },
+          score: 0.941051,
         },
       },
       {
@@ -455,10 +461,10 @@ describe("diagnosis mix planner shadow", () => {
         porositySignals: ["HIGH_POROSITY_DIAGNOSED", "CLEARLY_DAMAGED_DIAGNOSED"],
         naturalComponentRequired: false, naturalComponentMinimumShare: 0,
         firstCandidate: {
-          components: [{ shadeCode: "8/17", grams: 26 }, { shadeCode: "8/27", grams: 4 }],
+          components: [{ shadeCode: "6/7", grams: 7.5 }, { shadeCode: "8/17", grams: 7.5 }, { shadeCode: "9/17", grams: 15 }],
           predictedLevel: 8,
-          predictedReflection: { natural: 0, ash: 0.577778, beige: 0.088889, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.333333, brown: 0, olive: 0 },
-          score: 0.204276,
+          predictedReflection: { natural: 0, ash: 0.5, beige: 0, gold: 0, copper: 0, red: 0, mahogany: 0, violet: 0.5, brown: 0, olive: 0 },
+          score: 0.125,
         },
       },
       {
@@ -606,7 +612,7 @@ describe("Diagnosis planner three-component score gate", () => {
       } else {
         const total = first?.components.reduce((sum, component) => sum + component.grams, 0) ?? 0;
         expect(total).toBe(goal.totalGrams);
-        expect(first?.components).toHaveLength(expectedCase.selectedLimit ?? 0);
+        expect(first?.components).toHaveLength(expectedCase.selected.length);
         const naturalGrams = first?.components.reduce((sum, component) => {
           const reflection = cards.find((item) => item.code === component.shadeCode)?.reflection;
           const dedicatedNatural = reflection !== null && reflection !== undefined &&
