@@ -661,3 +661,5 @@ export function solveNumericMix(
   candidates.sort((left, right) => compareCandidates(left, right, byCode));
   return { candidates };
 }
+
+export { makeCandidate as evaluateNumericMixCandidate };
