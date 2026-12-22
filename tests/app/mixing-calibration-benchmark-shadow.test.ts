@@ -232,3 +232,31 @@ describe("mixing calibration benchmark — measured run artifact", () => {
     expect(payload.sensitivity.constraintViolations).toBe(0);
   });
 });
+
+
+describe("maxComponents 2 versus 3 shadow benchmark", () => {
+  it("compares all 43 existing observations without changing their fixtures", async () => {
+    const { runMaxComponentsComparison } = await import("../../src/app/mixing-calibration-benchmark-shadow.js");
+    const result = runMaxComponentsComparison(cards);
+    console.log(`MAX_COMPONENTS_BENCHMARK_JSON=${JSON.stringify(result)}`);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.counts).toEqual({ Reverse: 18, Diagnosis: 13, Sensitivity: 12, total: 43 });
+    expect(result.observations).toHaveLength(43);
+    expect(result.invariantViolations).toEqual([]);
+    expect(result.observations.every((item) => item.limit2.componentCount <= 2 && item.limit3.componentCount <= 3)).toBe(true);
+    expect(result.observations.every((item) =>
+      item.limit2.candidate.reduce((sum, component) => sum + component.grams, 0) === 20 ||
+      item.limit2.candidate.length === 0)).toBe(true);
+    expect(result.observations.every((item) =>
+      item.limit3.candidate.reduce((sum, component) => sum + component.grams, 0) === 20 ||
+      item.limit3.candidate.length === 0)).toBe(true);
+    expect(result.observations.every((item) => item.limit2.naturalShare === null ||
+      item.limit2.naturalShare + 0.000001 >= (item.group === "Diagnosis" ? 0 : 0))).toBe(true);
+    expect(result.observations.every((item) => item.limit3.naturalShare === null ||
+      item.limit3.naturalShare + 0.000001 >= (item.group === "Diagnosis" ? 0 : 0))).toBe(true);
+    expect(result.recommendation).toMatch(/ADOPT_LIMIT_3_LATER_IN_PLANNER_SHADOW|DO_NOT_ADOPT_YET/);
+    expect(result.observations.every((item) => item.limit2.candidate.every((part) =>
+      Number.isInteger(part.grams * 2)) && item.limit3.candidate.every((part) =>
+      Number.isInteger(part.grams * 2)))).toBe(true);
+  }, 180000);
+});
