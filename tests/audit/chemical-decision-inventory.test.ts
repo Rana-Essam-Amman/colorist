@@ -20,7 +20,9 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
 
  const batchTwoRuleHits: Record<string, number> = {
   "diagnosis-input-resolution-blocked-missing-fields": 3,
-  "clarification-grey-band-missing-input-blocked": 1,\n  "clarification-grey-band-percent-conflict-blocked": 1,\n  "clarification-grey-band-percent-conflict-test": 1,
+  "clarification-grey-band-missing-input-blocked": 1,
+  "clarification-grey-band-percent-conflict-blocked": 1,
+  "clarification-grey-band-percent-conflict-test": 1,
   "diagnosis-bridge-collects-unpermitted-missing-issues": 0,
   "diagnosis-bridge-requires-root-current-level": 1,
   "diagnosis-bridge-requires-lengths-current-level": 1,
