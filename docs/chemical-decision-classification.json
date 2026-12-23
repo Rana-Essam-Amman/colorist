@@ -1209,7 +1209,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "^  const assessment = assessDiagnosis\\\\(diagnosis\\\\);\\n  const permittedDefaultIssues = new Set\\\\(\\\\[\\\"zone_porosity_unknown\\\"\\\\]\\\\);\\n  const missingFields = assessment\\\\.issues\\n    \\\\.filter\\\\(\\\\(issue\\\\) => !permittedDefaultIssues\\\\.has\\\\(issue\\\\.code\\\\)\\\\)$",
+      "contextPattern": "^  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
@@ -1502,22 +1502,22 @@
     },
     {
       "id": "clarification-grey-band-percent-conflict-blocked",
-      "filePattern": "^src/domain/formula/clarification\\\\.ts$",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
       "terms": [
         "conflict"
       ],
-      "contextPattern": "^  const derivedBand = greyPercent === null \\? null : getGreyBand\\\\(greyPercent\\\\);\\n  if \\\\(greyCoverageBand !== null && derivedBand !== null && greyCoverageBand !== derivedBand\\\\) \\\\{\\n    throw new RangeError\\\\(\\\"greyCoverageBand conflicts with greyPercent\\\"\\\\);\\n  \\\\}$",
+      "contextPattern": "^  const derivedBand = greyPercent === null \\? null : getGreyBand\\(greyPercent\\);\n  if \\(greyCoverageBand !== null && derivedBand !== null && greyCoverageBand !== derivedBand\\) \\{\n    throw new RangeError\\(\"greyCoverageBand conflicts with greyPercent\"\\);\n  \\}\n  const band = greyCoverageBand \\?\\? derivedBand;$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "A recorded exact percentage and band that disagree are rejected; the formula preview blocks instead of choosing either input.",
       "blocksFirstTenShadowCases": false
     },
     {
       "id": "clarification-grey-band-percent-conflict-test",
-      "filePattern": "^src/domain/formula/clarification\\\\.test\\\\.ts$",
+      "filePattern": "^src/domain/formula/clarification\\.test\\.ts$",
       "terms": [
         "conflict"
       ],
-      "contextPattern": "^  it\\\\(\\\"rejects absent or contradictory band and percentage inputs\\\", \\\\(\\\\) => \\\\{\\n    expect\\\\(\\\\(\\\\) => getCoverageSplit\\\\(null, null\\\\)\\\\)\\\\.toThrow\\\\(\\\"required\\\"\\\\);\\n    expect\\\\(\\\\(\\\\) => getCoverageSplit\\\\(60, \\\"0-40\\\"\\\\)\\\\)\\\\.toThrow\\\\(\\\"conflicts\\\"\\\\);\\n  \\\\}\\\\);$",
+      "contextPattern": "^  it\\(\"rejects absent or contradictory band and percentage inputs\", \\(\\) => \\{\n    expect\\(\\(\\) => getCoverageSplit\\(null, null\\)\\)\\.toThrow\\(\"required\"\\);\n    expect\\(\\(\\) => getCoverageSplit\\(60, \"0-40\"\\)\\)\\.toThrow\\(\"conflicts\"\\);\n  \\}\\);\\s*$",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This assertion verifies that contradictory grey-band and exact-percentage inputs are rejected.",
       "blocksFirstTenShadowCases": false
