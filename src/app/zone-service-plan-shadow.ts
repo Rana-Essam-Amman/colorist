@@ -490,7 +490,7 @@ function provisionalSelection(
     reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
   } else if (oneLevelLift) {
     selected = 10;
-    developerRuleStatus = "ADOPTED_INTERNAL_RULE";
+    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
     reasons.push("oxygen_rule_unconfirmed");
   } else if (exactAwr18Priority) {
     selected = 20;
