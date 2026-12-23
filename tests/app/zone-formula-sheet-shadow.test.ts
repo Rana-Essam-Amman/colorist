@@ -58,8 +58,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.mixStatus)).toEqual(["ready", "ready", "ready"]);
     expect(sheet.zones.map((item) => item.serviceStatus)).toEqual(["assessment", "assessment", "assessment"]);
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 20]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 10]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "LEGACY_INTERNAL"]);
+    expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
+    expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
     expect(sheet.counts).toEqual({
       total: 3,
       mix: { ready: 3, assessment: 0, blocked: 0 },
@@ -77,11 +80,13 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(servicePlan.approvedForFormulaExecution).toBe(false);
     expect(sheet.approvedForFormulaExecution).toBe(false);
     for (const item of sheet.zones) {
+      const expectedDuration = item.zoneId === "ends" ? 20 : { min: 35, max: 40 };
+      const expectedCheck = item.zoneId === "ends" ? 20 : 35;
       expect(item.timerPlan).toEqual({
         startTrigger: "dye_applied",
-        durationMinutes: { min: 35, max: 40 },
+        durationMinutes: expectedDuration,
         durationSource: "PROVISIONAL",
-        checkAtMinutes: 35,
+        checkAtMinutes: expectedCheck,
         checkAtSource: "PROVISIONAL",
         armed: false,
       });
@@ -96,21 +101,40 @@ describe("Zone Formula Sheet Shadow", () => {
     }
   }, 120_000);
 
-  it("retains the grey-30 Full Coverage conflict and its source warnings", () => {
+  it("excludes generic deposit AWR-018 10 Vol for grey-30 Full Coverage without changing mix components", () => {
     const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
-    const { sheet } = build(zones);
+    const { sheet, mixPlan } = build(zones);
     const item = sheet.zones[0];
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(item?.diagnosis.greyPercentage).toBe(30);
     expect(item?.diagnosis.greyCoverageStrategy).toBe("FULL_COVERAGE");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.diagnosis.currentShadeCode).toBe("5/00");
+    expect(item?.diagnosis.currentLevel).toBe(5);
+    expect(item?.diagnosis.targetLevel).toBe(5);
+    expect(item?.diagnosis.liftDelta).toBe(0);
+    expect(item?.diagnosis.movement).toBe("same-level tone shift");
+    expect(item?.diagnosis.porosity).toBe("NORMAL");
+    expect(item?.diagnosis.hairCondition).toBe("HEALTHY");
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
-      .toContain("10 Vol");
+      .toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
+      .toContain("does not expressly specify FULL_COVERAGE");
     expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
       .toBe("20");
+    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
+      .toEqual(mixPlan.zones[0]?.zoneCandidate?.components.map((component) => ({ code: component.shadeCode, grams: component.grams })));
+    expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
+    expect(item?.timerPlan.checkAtMinutes).toBe(35);
     expect(item?.timerPlan.durationSource).toBe("PROVISIONAL");
     expect(item?.timerPlan.armed).toBe(false);
   }, 120_000);
@@ -195,7 +219,13 @@ describe("Zone Formula Sheet Shadow", () => {
 
     const scenarios = [
       { id: "three-zone-roots-mids-ends", zones: golden.zones },
+      { id: "natural-lift-plus-1", zones: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-1-full-coverage-grey", zones: [zone("roots", "5/00", 6, "NATURAL", 20, 30, "FULL_COVERAGE")] },
       { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-deposit-grey-full-coverage", zones: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 20, 30, "FULL_COVERAGE")] },
+      { id: "previously-lightened-deposit", zones: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
+      { id: "natural-lift-plus-2-conflict", zones: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-conflict", zones: [zone("roots", "5/00", 8, "NATURAL")] },
       { id: "previously-colored-lift-blocked", zones: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
     ].map((scenario) => {
       const first = build(scenario.zones).sheet;
@@ -205,6 +235,7 @@ describe("Zone Formula Sheet Shadow", () => {
     });
 
     const audit = {
+      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when any provisional time/checkpoint is legacy; per-value developer, processing and checkpoint statuses remain authoritative.",
       scenarios,
       zoneIdentityMismatch: buildZoneFormulaSheetShadow({
         mixPlan: planMultiZoneMixShadow(golden.zones),
@@ -221,7 +252,7 @@ describe("Zone Formula Sheet Shadow", () => {
     };
     console.info("FORMULA_SHEET_JSON=" + JSON.stringify(audit));
     expect(audit.approvedForFormulaExecution).toBe(false);
-    expect(audit.scenarios).toHaveLength(3);
+    expect(audit.scenarios).toHaveLength(9);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
 });

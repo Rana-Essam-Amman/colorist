@@ -35,6 +35,9 @@ export interface ZoneServiceZoneResult {
   provisionalProcessingMinutes: number | { min: number; max: number } | null;
   provisionalCheckAtMinutes: number | null;
   provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
+  provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalRuleTrace: ZoneServiceRuleTrace[];
   assessmentReasons: string[];
   approvedForFormulaExecution: false;
@@ -271,6 +274,9 @@ interface ProvisionalSelection {
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
   status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
+  checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   trace: ZoneServiceRuleTrace[];
   reasons: string[];
 }
@@ -285,6 +291,8 @@ function provisionalSelection(
   const ash = source.diagnosis.target.reflection.ash ?? 0;
   const condition = source.diagnosis.zone.hairCondition;
   const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+  const fullCoverageGrey = grey > 0 &&
+    source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
   const trace: ZoneServiceRuleTrace[] = [
     {
       ruleId: "AWR-017",
@@ -294,10 +302,10 @@ function provisionalSelection(
       value: delta === 2 ? "10 or 20 Vol (1-2 levels) / 30 Vol (2-3 levels): exact 2-level overlap"
         : delta === 3 && history === "NATURAL" && condition === "HEALTHY"
           ? "30 Vol (2-3 levels) / 40 Vol (3-4 virgin healthy): exact 3-level overlap"
-          : delta !== null && delta > 0 && delta < 2 ? "10 or 20 Vol"
-            : delta !== null && delta > 2 && delta < 3 ? "30 Vol"
-          : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
-            ? "40 Vol (virgin healthy hair only)" : null,
+          : delta !== null && delta >= 1 && delta < 2 ? "10 or 20 Vol"
+            : delta !== null && delta > 2 && delta <= 3 ? "30 Vol"
+              : delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY"
+                ? "40 Vol (virgin healthy hair only)" : null,
       note: "Schwarzkopf IGORA ROYAL cross-brand rule: 1-2 lift 10 or 20 Vol; 2-3 lift 30 Vol; 3-4 lift 40 Vol only on virgin healthy hair; 1:1. No processing time or checkpoint.",
     },
     {
@@ -306,8 +314,15 @@ function provisionalSelection(
       evidence: "CROSS_BRAND_CONSENSUS",
       applied: false,
       value: delta === 2 && grey > 0 && ash > 0 ? "20 Vol (6%) — exact 2-level + grey + ash priority"
-        : zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1
-          ? "10 Vol — deposit/darken or one-level lift" : null,
+        : fullCoverageGrey && delta !== null && delta > 0 && delta < 2
+          ? "20 Vol — supports 1–2 level lift and grey coverage; generic 10 Vol clause excluded"
+          : fullCoverageGrey && delta !== null && delta <= 0
+            ? "10 Vol — deposit/darken; 20 Vol supports grey coverage but does not explicitly authorize FULL_COVERAGE"
+            : delta === 1 || (delta !== null && delta <= 0) ||
+              (delta === null && zone.planner.movement === "deposit")
+              ? "10 Vol — deposit/darken or one-level lift" :
+              (grey > 0 && delta !== null && delta > 0 && delta <= 2)
+                ? "20 Vol — supports 1–2 level lift and grey coverage" : null,
       note: "Wella + Schwarzkopf + Keune: exact 2-level lift with grey and ash requires 20 Vol, not 10; 10 Vol is for deposit/darken or one-level lift; 20 Vol supports 1-2 lift, grey coverage and ash reflection. Only the exact 2-level + grey + ash case is an explicit tie-break priority in this plan.",
     },
     {
@@ -316,22 +331,22 @@ function provisionalSelection(
       evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
       applied: false,
       value: null,
-      note: "Legacy DYE selector value, retained for comparison only; not Elgon manufacturer evidence.",
+      note: "Legacy DYE selector value, retained for comparison; it is lower priority than an applicable AWR-017/AWR-018 value and is not Elgon manufacturer evidence.",
     },
   ];
 
-  if (zone.status !== "ready") {
-    return {
-      volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      trace: trace.map((item) => ({ ...item, note: "Not applied because the mix zone is not ready; a provisional rule cannot bypass diagnosis or bleach assessment." })),
-      reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"],
-    };
-  }
+  const missing = (): ProvisionalSelection => ({
+    volume: null, minutes: null, checkpoint: null, status: "MISSING",
+    developerRuleStatus: "MISSING", processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
+    trace: trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
+    reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"],
+  });
+  if (zone.status !== "ready") return missing();
   if (serviceType !== "DYE") {
     return {
-      volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
+      ...missing(),
       reasons: ["provisional_rule_not_applicable_to_service_type"],
+      trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
     };
   }
 
@@ -345,10 +360,10 @@ function provisionalSelection(
     else { legacyVolume = 10; legacyMin = 20; legacyMax = 20; }
   } else if (delta !== null && delta > 2 && delta <= 3) {
     legacyVolume = 30; legacyMin = 40; legacyMax = 45;
-  } else if (delta !== null && delta > 0 && delta <= 2) {
-    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else if (delta !== null && delta > 0 && delta < 1 && grey === 0) {
     legacyVolume = 10; legacyMin = 20; legacyMax = 20;
+  } else if (delta !== null && delta > 0 && delta <= 2) {
+    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else if ((delta !== null && delta > 0 && delta < 1) || grey > 0) {
     legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else {
@@ -365,23 +380,47 @@ function provisionalSelection(
   const awr17 = trace[0];
   const awr18 = trace[1];
   const legacy = trace[2];
-  const awr17Value = awr17?.value ?? null;
-  const awr18Value = awr18?.value ?? null;
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
+  const oneLevelLift = delta === 1 && grey === 0;
   const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
     (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
+  const reasons: string[] = [];
+  if (fullCoverageGrey) reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
   if (exactAwr18Priority) {
     awrVolume = 20;
-    if (awr18 !== undefined) awr18.applied = true;
-  } else if (zone.planner.movement === "deposit" || (delta !== null && delta <= 0) || delta === 1) {
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Explicit AWR-018 tie-break: exact +2 lift with grey and ash requires 20 Vol.";
+    }
+  } else if (fullCoverageGrey && delta !== null && delta > 0 && delta < 2) {
+    awrVolume = 20;
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied the explicit AWR-018 20 Vol grey-coverage clause for an actual 1–2 level lift with grey; the generic deposit/darken 10 Vol clause is excluded and is not treated as FULL_COVERAGE authorization.";
+    }
+  } else if (fullCoverageGrey) {
+    if (awr18 !== undefined) {
+      awr18.applied = false;
+      awr18.note += " Excluded: AWR-018's generic 10 Vol deposit/darken clause is not explicit authorization for FULL_COVERAGE grey; its general 20 Vol grey-coverage wording does not expressly specify FULL_COVERAGE. Legacy may be shown provisionally.";
+    }
+  } else if (oneLevelLift) {
     awrVolume = 10;
-    if (awr18 !== undefined) awr18.applied = true;
-  } else if (delta !== null && delta > 0 && delta <= 2) {
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
+    }
+  } else if ((delta !== null && delta <= 0) || (delta === null && zone.planner.movement === "deposit")) {
+    awrVolume = 10;
+    if (awr18 !== undefined) {
+      awr18.applied = true;
+      awr18.note += " Applied specifically as deposit/darken; positive lift deltas are excluded from this branch.";
+    }
+  } else if (delta !== null && delta >= 1 && delta < 2) {
     awrRange = [10, 20];
     if (awr17 !== undefined) awr17.applied = true;
-  } else if (delta !== null && delta > 2 && delta <= 3) {
+  } else if (delta !== null && delta > 2 && delta < 3) {
     awrVolume = 30;
     if (awr17 !== undefined) awr17.applied = true;
   } else if (delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY") {
@@ -390,49 +429,52 @@ function provisionalSelection(
   }
 
   let selected: ZoneServiceDeveloperVolume | null = null;
-  let status: ProvisionalSelection["status"] = "MISSING";
-  const reasons: string[] = [];
+  let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
   if (exactAwr18Priority) {
     selected = 20;
-    status = "CROSS_BRAND_CONSENSUS";
-    if (legacyVolume !== selected) reasons.push("awr_018_priority_resolves_legacy_volume_difference");
+    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
   } else if (awr17BoundaryConflict) {
-    status = "CONFLICT";
+    developerRuleStatus = "CONFLICT";
     reasons.push("oxygen_rule_conflict");
-  } else if (awrVolume !== null) {
-    if (awrVolume === legacyVolume) {
-      selected = awrVolume;
-      status = "CROSS_BRAND_CONSENSUS";
-    } else {
-      status = "CONFLICT";
-      reasons.push("oxygen_rule_conflict");
-    }
   } else if (awrRange.length > 0) {
     if (awrRange.includes(legacyVolume)) {
       selected = legacyVolume;
-      status = "CROSS_BRAND_CONSENSUS";
+      developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+      if (awr17 !== undefined) awr17.note += ` Legacy ${legacyVolume} Vol falls within the AWR-017 permitted range and is recorded as agreement, not as the governing source.`;
     } else {
-      status = "CONFLICT";
+      developerRuleStatus = "CONFLICT";
       reasons.push("oxygen_rule_conflict");
+      if (awr17 !== undefined) awr17.note += ` Legacy ${legacyVolume} Vol is outside the AWR-017 permitted range; no lower-priority value is selected.`;
     }
+  } else if (awrVolume !== null) {
+    selected = awrVolume;
+    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
   } else {
     selected = legacyVolume;
-    status = "LEGACY_INTERNAL";
+    developerRuleStatus = "LEGACY_INTERNAL";
     reasons.push("oxygen_rule_unconfirmed");
   }
 
-  if (status === "CONFLICT") {
-    if (awr17 !== undefined) awr17.applied = false;
-    if (awr18 !== undefined) awr18.applied = false;
-  }
   if (legacy !== undefined) {
     legacy.value = String(legacyVolume);
-    legacy.applied = status === "CROSS_BRAND_CONSENSUS" || status === "LEGACY_INTERNAL";
-    legacy.note = `Legacy DYE selection: ${legacyVolume} Vol; not Elgon evidence. Processing ${legacyMin}-${legacyMax} min; checkpoint ${checkpoint} min (checkpoint is max only for stubborn grey, otherwise min; non-healthy hair changes a max checkpoint to min).`;
+    if (developerRuleStatus === "CROSS_BRAND_CONSENSUS") {
+      legacy.applied = false;
+      legacy.note = legacyVolume === selected
+        ? `Legacy DYE selector agrees with AWR-selected ${selected} Vol; retained as corroborating comparison only, not Elgon evidence.`
+        : `Legacy DYE selector proposed ${legacyVolume} Vol but was overridden by applicable AWR value ${selected} Vol (legacy_conflict_overridden_by_awr); not Elgon evidence.`;
+      if (legacyVolume !== selected) reasons.push("legacy_conflict_overridden_by_awr");
+    } else {
+      legacy.applied = developerRuleStatus === "LEGACY_INTERNAL";
+      legacy.note = `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
+    }
   }
-  if (awr17 !== undefined && awr17Value !== null) awr17.note += " Applicable AWR-017 value retained for source comparison.";
-  if (awr18 !== undefined && awr18Value !== null) awr18.note += " Applicable AWR-018 value retained for source comparison.";
-  if (selected !== null && status === "CROSS_BRAND_CONSENSUS") {
+  if (awr17BoundaryConflict && awr17 !== undefined) {
+    awr17.note += " Internal AWR-017 boundary overlap has no documented tie-break; legacy cannot resolve it.";
+  }
+  if (awrRange.length > 0 && awr17 !== undefined) {
+    awr17.note += " AWR-017 supplies a range, not a single volume; legacy cannot select one of its alternatives.";
+  }
+  if (selected !== null && developerRuleStatus === "CROSS_BRAND_CONSENSUS") {
     reasons.push("oxygen_rule_unconfirmed");
   }
 
@@ -442,15 +484,26 @@ function provisionalSelection(
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     applied: true,
     value: legacyMin === legacyMax ? String(legacyMin) : `${legacyMin}-${legacyMax}`,
-    note: "Legacy DYE processing duration only; no AWR-017/AWR-018 or Elgon DYE time is documented.",
+    note: "Legacy DYE processing duration used only because AWR-017/AWR-018 specify no processing duration; not Elgon evidence.",
+  };
+  const checkTrace: ZoneServiceRuleTrace = {
+    ruleId: "LEGACY-DYE-CHECKPOINT",
+    sourceFile: "src/app/employee-input-model.ts:71-119",
+    evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
+    applied: true,
+    value: String(checkpoint),
+    note: "Legacy DYE checkpoint used only because AWR-017/AWR-018 specify no checkpoint; no interval is inferred from duration.",
   };
   reasons.push("processing_time_rule_unconfirmed");
   return {
     volume: selected,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status,
-    trace: [...trace, timeTrace],
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : "LEGACY_INTERNAL",
+    developerRuleStatus,
+    processingRuleStatus: "LEGACY_INTERNAL",
+    checkRuleStatus: "LEGACY_INTERNAL",
+    trace: [...trace, timeTrace, checkTrace],
     reasons: [...new Set(reasons)],
   };
 }
@@ -510,7 +563,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
         processingMinutes: null, checkAtMinutes: null,
         provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
         provisionalProcessingMinutes: null, provisionalCheckAtMinutes: null,
-        provisionalRuleStatus: provisional.status, provisionalRuleTrace: provisional.trace,
+        provisionalRuleStatus: provisional.status, provisionalDeveloperRuleStatus: provisional.developerRuleStatus, provisionalProcessingRuleStatus: provisional.processingRuleStatus, provisionalCheckRuleStatus: provisional.checkRuleStatus, provisionalRuleTrace: provisional.trace,
         assessmentReasons: [...provisional.reasons, reason],
         bleachAssessmentRequired: bleachAssessmentRequired(mixZone),
         reasons: [reason], ruleTrace: [baseTrace, ...provisional.trace],
@@ -532,6 +585,9 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       provisionalProcessingMinutes: provisional.minutes,
       provisionalCheckAtMinutes: provisional.checkpoint,
       provisionalRuleStatus: provisional.status,
+      provisionalDeveloperRuleStatus: provisional.developerRuleStatus,
+      provisionalProcessingRuleStatus: provisional.processingRuleStatus,
+      provisionalCheckRuleStatus: provisional.checkRuleStatus,
       provisionalRuleTrace: provisional.trace,
       assessmentReasons,
       bleachAssessmentRequired: bleachAssessmentRequired(mixZone),

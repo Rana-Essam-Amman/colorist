@@ -70,19 +70,26 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
 }
 
 describe("Zone Service Plan Shadow", () => {
-  it("preserves the unresolved AWR-018 versus legacy conflict for natural lift plus one", () => {
+  it("uses AWR-018 one-level lift clause, not its deposit clause, over legacy selector", () => {
     const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
     const item = result.zones[0];
     expect(result.status).toBe("assessment_required");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("10 or 20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("one-level lift clause, not as deposit/darken");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("overridden by applicable AWR value 10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -94,6 +101,9 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
     expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 2-level overlap");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
@@ -106,6 +116,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalRuleStatus).toBe("CONFLICT");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
     expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 3-level overlap");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("30");
@@ -118,7 +129,9 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([input]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
@@ -132,36 +145,87 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
     expect(item?.provisionalProcessingMinutes).toBe(20);
     expect(item?.provisionalCheckAtMinutes).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces the 30 percent full-coverage grey deposit-versus-grey conflict", () => {
-    const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
+  it("does not apply a legacy fallback when mix assessment blocks the service plan", () => {
+    const result = evaluate([zone("ends", "5/00", 8.5, "PREVIOUSLY_LIGHTENED")]);
     const item = result.zones[0];
+    expect(item?.mixStatus).toBe("assessment");
+    expect(item?.serviceStatus).toBe("assessment");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalDeveloperRuleStatus).toBe("MISSING");
+    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("does not apply the AWR-018 one-level 10 Vol clause to Full Coverage grey", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note)
+      .toContain("Applied the explicit AWR-018 20 Vol grey-coverage clause");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("excludes generic deposit AWR-018 for Full Coverage grey and uses legacy grey selector", () => {
+    const result = evaluate([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("does not expressly specify FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.assessmentReasons).toContain("processing_time_rule_unconfirmed");
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces an unresolved deposit-versus-grey overlap as CONFLICT without choosing a volume", () => {
+  it("applies the explicit AWR-018 20 Vol grey-coverage clause to previously-colored Full Coverage grey", () => {
     const result = evaluate([zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")]);
     const item = result.zones[0];
     expect(item?.mixStatus).toBe("ready");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("10 Vol");
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperGrams).toBe(20);
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("does not explicitly authorize FULL_COVERAGE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(false);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("does not apply the AWR-017 1–2 level range to a sub-one-level lift", () => {
+    const result = evaluate([zone("roots", "5/00", 5.5, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    expect(item?.provisionalDeveloperGrams).toBe(item?.candidateDyeGrams);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toBeNull();
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -199,6 +263,9 @@ describe("Zone Service Plan Shadow", () => {
     expect(result.zones.every((item) =>
       item.provisionalDeveloperGrams === item.candidateDyeGrams &&
       item.provisionalDeveloperVolume !== null)).toBe(true);
+    expect(result.zones.map((item) => item.provisionalDeveloperRuleStatus))
+      .toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "LEGACY_INTERNAL"]);
+    expect(result.zones[2]?.provisionalDeveloperVolume).toBe(10);
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -218,26 +285,57 @@ describe("Zone Service Plan Shadow", () => {
       item.caseId === "synthetic-multizone-perfect-match");
     const threeZoneResult = evaluateWithCandidates(threeZoneFixture?.zones ?? []);
     const multiZoneAggregation = threeZoneResult;
-    const scenarios = [
-      { id: "natural-lift-plus-1", zones: evaluateWithCandidates([zone("roots", "5/00", 6, "NATURAL")]).zones },
-      { id: "natural-lift-plus-2", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "NATURAL")]).zones },
-      { id: "previously-lightened-deposit-minus-1", zones: evaluateWithCandidates([zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")]).zones },
-      { id: "grey-30-full-coverage", zones: evaluateWithCandidates([zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")]).zones },
-      { id: "previously-colored-lift-blocked", zones: evaluateWithCandidates([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]).zones },
-      { id: "three-zone-roots-mids-ends", zones: threeZoneResult.zones },
+    const scenarioInputs = [
+      { id: "natural-lift-plus-1", inputs: [zone("roots", "5/00", 6, "NATURAL")] },
+      { id: "natural-lift-plus-0.5", inputs: [zone("roots", "5/00", 5.5, "NATURAL")] },
+      { id: "natural-lift-plus-1-full-coverage-grey", inputs: [zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE")] },
+      { id: "natural-lift-plus-2", inputs: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-virgin-healthy", inputs: [zone("roots", "5/00", 8, "NATURAL")] },
+      { id: "previously-lightened-deposit-minus-1", inputs: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
+      { id: "grey-30-full-coverage", inputs: [zone("roots", "5/00", 5, "NATURAL", 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-deposit-grey-full-coverage", inputs: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 30, "FULL_COVERAGE")] },
+      { id: "previously-colored-lift-blocked", inputs: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
+      { id: "three-zone-roots-mids-ends", inputs: threeZoneFixture?.zones ?? [] },
     ];
+    const scenarios = scenarioInputs.map(({ id, inputs }) => {
+      const mix = planMultiZoneMixShadow(inputs);
+      const evaluated = evaluateWithCandidates(inputs);
+      return {
+        id,
+        diagnosis: inputs.map((input, index) => {
+          const planned = mix.zones[index];
+          return {
+            zoneId: input.zoneId,
+            currentShadeCode: input.diagnosis.zone.currentShadeCode,
+            currentLevel: planned?.planner.currentLevel ?? null,
+            targetLevel: input.diagnosis.target.targetLevel,
+            liftDelta: planned?.planner.liftDelta ?? null,
+            movement: planned?.planner.movement ?? null,
+            greyPercentage: input.diagnosis.zone.greyPercentage,
+            greyCoverageStrategy: input.diagnosis.zone.greyCoverageStrategy ?? null,
+            hairHistory: input.diagnosis.zone.hairHistory,
+            stubbornGrey: input.diagnosis.zone.stubbornGrey ?? false,
+            porosity: input.diagnosis.zone.porosity,
+            hairCondition: input.diagnosis.zone.hairCondition ?? "HEALTHY",
+          };
+        }),
+        zones: evaluated.zones,
+      };
+    });
     const audit = {
+      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when provisional processing or checkpoint is legacy; separate per-value statuses remain authoritative.",
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
       comparisons: [
-        { case: "natural lift +1", awr017: "10 or 20", awr018: "10 for one-level lift", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "No explicit priority over the legacy conflict; CONFLICT, no volume; time is LEGACY_INTERNAL only" },
+        { case: "natural lift +1", diagnosis: "current 5, target 6, delta +1, lift, NATURAL, grey 0%, NORMAL porosity, HEALTHY", awr017: "10 or 20 Vol (1-2 lift)", awr018: "10 Vol one-level lift clause (not deposit)", legacy: "20", selected: "10 Vol CROSS_BRAND_CONSENSUS", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "one-level lift clause applies; deposit/darken clause is not used" },
+        { case: "natural lift +0.5", diagnosis: "current 5, target 5.5, delta +0.5, lift, NATURAL, grey 0%, NORMAL porosity, HEALTHY", awr017: "not applicable: below 1-level range", awr018: "not applicable: not one-level lift", legacy: "10", selected: "10 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "20 min / check 20", result: "AWR-017 1-2 range excluded; legacy partial-lift branch used" },
         { case: "natural lift +2 without grey", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-017 exact-boundary conflict; no volume; time is LEGACY_INTERNAL only" },
         { case: "exact +2 with grey and ash", awr017: "10 or 20 / 30 overlap", awr018: "20 only", legacy: "20 when grey present", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 documented priority; 20 provisional; time is LEGACY_INTERNAL only" },
         { case: "exact +3 virgin healthy lift", awr017: "30 (2-3) / 40 (3-4 virgin healthy)", awr018: "not triggered", legacy: "30", timeAwr: null, timeLegacy: "40-45 min / check 40", result: "AWR-017 exact-boundary conflict; no volume" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", timeAwr: null, timeLegacy: "20 min / check 20", result: "compatible; 10 provisional; time is LEGACY_INTERNAL only" },
-        { case: "30% Full Coverage grey at same level", awr017: "no specific value", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "CONFLICT; no volume selected; time is LEGACY_INTERNAL only" },
-        { case: "previously-colored deposit with grey", awr017: "no direct deposit range", awr018: "10 deposit/darken", legacy: "20 due grey", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "CONFLICT; no volume selected; time is LEGACY_INTERNAL only" },
+        { case: "30% Full Coverage grey at same level", diagnosis: "current 5, target 5, delta 0, same-level deposit, NATURAL, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken wording; 20 Vol general grey wording does not explicitly say FULL_COVERAGE", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic AWR 10 Vol excluded; AWR 20 Vol not explicitly scoped to FULL_COVERAGE; legacy shown provisionally" },
+        { case: "previously-colored deposit with grey", diagnosis: "current 8, target 7, delta -1, deposit, PREVIOUSLY_COLORED, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken wording excluded; 20 Vol general grey wording does not explicitly say FULL_COVERAGE", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic AWR 10 Vol excluded; AWR 20 Vol not explicitly scoped to FULL_COVERAGE; legacy shown provisionally" },
       ],
       scenarios,
       singleZoneAggregation: first,

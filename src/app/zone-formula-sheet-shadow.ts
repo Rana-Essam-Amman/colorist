@@ -42,8 +42,14 @@ export interface ZoneFormulaSheetZone {
   mixStatus: MultiZoneZoneResult["status"];
   serviceStatus: ZoneServiceZoneResult["serviceStatus"];
   diagnosis: {
+    currentShadeCode: string | null;
     currentLevel: number | null;
     targetLevel: number;
+    liftDelta: number | null;
+    movement: MultiZoneZoneResult["planner"]["movement"];
+    stubbornGrey: boolean;
+    porosity: MultiZoneMixInput["diagnosis"]["zone"]["porosity"];
+    hairCondition: NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>;
     targetReflection: MultiZoneMixInput["diagnosis"]["target"]["reflection"];
     reflectionIntensity: number;
     greyPercentage: number | null;
@@ -62,6 +68,9 @@ export interface ZoneFormulaSheetZone {
   provisionalProcessingMinutes: ZoneServiceZoneResult["provisionalProcessingMinutes"];
   provisionalCheckAtMinutes: number | null;
   provisionalRuleStatus: ZoneServiceZoneResult["provisionalRuleStatus"];
+  provisionalDeveloperRuleStatus: ZoneServiceZoneResult["provisionalDeveloperRuleStatus"];
+  provisionalProcessingRuleStatus: ZoneServiceZoneResult["provisionalProcessingRuleStatus"];
+  provisionalCheckRuleStatus: ZoneServiceZoneResult["provisionalCheckRuleStatus"];
   ruleTrace: ZoneServiceZoneResult["ruleTrace"];
   provisionalRuleTrace: ZoneServiceZoneResult["provisionalRuleTrace"];
   bleachAssessmentRequired: boolean;
@@ -181,8 +190,14 @@ function sourceFor(
     mixStatus: mix.status,
     serviceStatus: service.serviceStatus,
     diagnosis: {
+      currentShadeCode: source.diagnosis.zone.currentShadeCode,
       currentLevel: mix.planner.currentLevel,
       targetLevel: source.diagnosis.target.targetLevel,
+      liftDelta: mix.planner.liftDelta,
+      movement: mix.planner.movement,
+      stubbornGrey: source.diagnosis.zone.stubbornGrey ?? false,
+      porosity: source.diagnosis.zone.porosity,
+      hairCondition: source.diagnosis.zone.hairCondition ?? "HEALTHY",
       targetReflection: source.diagnosis.target.reflection,
       reflectionIntensity: source.diagnosis.target.reflectionIntensity,
       greyPercentage: source.diagnosis.zone.greyPercentage ?? null,
@@ -201,6 +216,9 @@ function sourceFor(
     provisionalProcessingMinutes: service.provisionalProcessingMinutes,
     provisionalCheckAtMinutes: service.provisionalCheckAtMinutes,
     provisionalRuleStatus: service.provisionalRuleStatus,
+    provisionalDeveloperRuleStatus: service.provisionalDeveloperRuleStatus,
+    provisionalProcessingRuleStatus: service.provisionalProcessingRuleStatus,
+    provisionalCheckRuleStatus: service.provisionalCheckRuleStatus,
     ruleTrace: service.ruleTrace,
     provisionalRuleTrace: service.provisionalRuleTrace,
     bleachAssessmentRequired: service.bleachAssessmentRequired,
