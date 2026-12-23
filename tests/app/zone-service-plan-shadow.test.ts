@@ -198,8 +198,8 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([input]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
