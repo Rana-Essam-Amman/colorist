@@ -27,6 +27,7 @@ describe("chemical decision inventory", () => {
       hasCatchAll: boolean;
       trueMissing: unknown[];
       trueConflict: unknown[];
+      unclassified: Array<{ file: string; term: string; line: number; matchedText: string; category: string }>;
       healthyDefaultHitCount: number;
       healthyDefaultAllBlockFirstTen: boolean;
     } = JSON.parse(output.slice(summaryStart + marker.length).trim());
