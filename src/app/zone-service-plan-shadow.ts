@@ -309,10 +309,11 @@ export interface ZoneOxygenDecisionInput {
     planner: Pick<MultiZoneZoneResult["planner"], "liftDelta" | "reasonCode" | "movement" | "currentLevel">;
   };
   source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
+  includeTrace?: boolean;
 }
 
 export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSelection {
-  const { zone, source } = input;
+  const { zone, source, includeTrace = true } = input;
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
   const grey = source.diagnosis.zone.greyPercentage ?? 0;
@@ -321,7 +322,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
   const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
   const fullCoverageGrey = grey > 0 &&
     source.diagnosis.zone.greyCoverageStrategy === "FULL_COVERAGE";
-  const trace: ZoneServiceRuleTrace[] = [
+  const trace: ZoneServiceRuleTrace[] = includeTrace ? [
     {
       ruleId: "AWR-017",
       sourceFile: "ADOPTED_WORKING_RULES.md:138-142",
@@ -361,7 +362,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
       value: null,
       note: "Legacy DYE selector value, retained for comparison; it is lower priority than an applicable AWR-017/AWR-018 value and is not Elgon manufacturer evidence.",
     },
-  ];
+  ] : [];
 
   const missing = (): ProvisionalSelection => {
     const blockedReason = zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
@@ -374,7 +375,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         : null;
     const highLiftBlocked = zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL";
     const blockedLiftTrace: ZoneServiceRuleTrace | null =
-      blockedReason !== null
+      includeTrace && blockedReason !== null
         ? {
           ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
           sourceFile: "src/app/zone-service-plan-shadow.ts",
@@ -417,10 +418,10 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
       alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
       processingRuleStatus: blockedReason === null ? "MISSING" : "BLOCKED",
       checkRuleStatus: blockedReason === null ? "MISSING" : "BLOCKED",
-      trace: [
+      trace: includeTrace ? [
         ...trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
         ...(blockedLiftTrace === null ? [] : [blockedLiftTrace]),
-      ],
+      ] : [],
       reasons: blockedReason !== null
         ? [blockedReason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
           ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
@@ -439,7 +440,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
       checkRuleStatus: "BLOCKED",
       blockerReason: "provisional_rule_not_applicable_to_service_type",
       reasons: ["provisional_rule_not_applicable_to_service_type"],
-      trace: [
+      trace: includeTrace ? [
         ...trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
         {
           ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
@@ -454,7 +455,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
           }),
           note: "The current Zone Service Plan handles DYE only; no DYE developer is selected for another service type.",
         },
-      ],
+      ] : [],
     };
   }
 
@@ -632,7 +633,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
   const alternativeDeveloperVol = boundaryDecision
     ? delta === 1 ? 20 : 30
     : null;
-  const boundaryTrace: ZoneServiceRuleTrace = {
+  const boundaryTrace: ZoneServiceRuleTrace | null = includeTrace ? {
     ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
     sourceFile: "src/app/zone-service-plan-shadow.ts",
     evidence: "ADOPTED_INTERNAL_RULE",
@@ -670,26 +671,26 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         : delta !== null && delta > 3
         ? "Ordinary DYE lift above +3 is blocked; alternative is separate lightening or High-lift service requiring explicit salon decision because the 1:2 ratio is outside this 1:1 path."
         : "Provisional lift band selection; salon confirmation pending.",
-  };
+  } : null;
   if (delta !== null && delta > 2 && delta <= 3 && condition !== "HEALTHY") {
     reasons.push("strand_test_required_for_weak_or_damaged_hair");
   }
-  const timeTrace: ZoneServiceRuleTrace = {
+  const timeTrace: ZoneServiceRuleTrace | null = includeTrace ? {
     ruleId: "LEGACY-DYE-PROCESSING-TIME",
     sourceFile: "src/app/employee-input-model.ts:71-119",
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     applied: true,
     value: legacyMin === legacyMax ? String(legacyMin) : `${legacyMin}-${legacyMax}`,
     note: "Legacy DYE processing duration used only because AWR-017/AWR-018 specify no processing duration; not Elgon evidence.",
-  };
-  const checkTrace: ZoneServiceRuleTrace = {
+  } : null;
+  const checkTrace: ZoneServiceRuleTrace | null = includeTrace ? {
     ruleId: "LEGACY-DYE-CHECKPOINT",
     sourceFile: "src/app/employee-input-model.ts:71-119",
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     applied: true,
     value: String(checkpoint),
     note: "Legacy DYE checkpoint used only because AWR-017/AWR-018 specify no checkpoint; no interval is inferred from duration.",
-  };
+  } : null;
   reasons.push("processing_time_rule_unconfirmed");
   return {
     volume: selected,
@@ -702,7 +703,14 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
-    trace: [...trace, boundaryTrace, timeTrace, checkTrace],
+    trace: includeTrace
+      ? [
+        ...trace,
+        ...(boundaryTrace === null ? [] : [boundaryTrace]),
+        ...(timeTrace === null ? [] : [timeTrace]),
+        ...(checkTrace === null ? [] : [checkTrace]),
+      ]
+      : [],
     reasons: [...new Set(reasons)],
   };
 }
