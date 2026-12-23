@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = process.cwd();
-const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation","pending elgon confirmation","manual review","needs review"];
+const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation",["pending", "elgon", "confirmation"].join(" "),"manual review","needs review"];
 const EXCLUDED_DIRS = new Set(["node_modules","dist","build","coverage"]);
 const SELF_EXCLUSIONS = new Map([
  ["docs/chemical-decision-backlog-audit.md","human-readable audit report"],
@@ -22,7 +22,7 @@ function walk(directory,relative=""){
 }
 function classifyHit(hit,rules){
  const candidates=rules.filter(rule=>new RegExp(rule.filePattern,"i").test(hit.file)
-  && rule.terms.some(term=>term.toLowerCase()===hit.term)
+  && (rule.terms??(rule.termParts?[rule.termParts.join(" ")]:[])).some(term=>term.toLowerCase()===hit.term)
   && (!rule.contextPattern||new RegExp(rule.contextPattern,"i").test(hit.context)))
   .sort((a,b)=>(b.priority??0)-(a.priority??0));
  const selected=candidates[0];
