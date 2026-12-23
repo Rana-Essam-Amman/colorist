@@ -1103,6 +1103,17 @@
       "category": "D_PROVISIONAL_ADOPTED",
       "rationale": "This line labels an adopted internal lift-boundary policy as provisional pending salon confirmation; it is not Elgon authority.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "employee-hair-condition-default-fallback",
+      "filePattern": "^src/app/employee-input-model\\.ts$",
+      "terms": [
+        "haircondition ?? \"healthy\""
+      ],
+      "contextPattern": "hairCondition\\s*\\?\\?\\s*\"HEALTHY\"",
+      "category": "E_UNKNOWN_INPUT_WITH_DEFAULT",
+      "rationale": "An omitted employee hair-condition value is defaulted to HEALTHY in code without proof of explicit employee confirmation; it must not be treated as observed healthy condition.",
+      "blocksFirstTenShadowCases": true
     }
   ],
   "reviewedDecisionSites": [
