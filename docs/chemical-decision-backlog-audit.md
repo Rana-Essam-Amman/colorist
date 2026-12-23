@@ -141,7 +141,7 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 | tests/ tests | 363 |
 | docs/ documentation | 240 |
 | File/term groups | 222 |
-| Files represented | 172 |
+| Files represented | 173 |
 
 The prior pinned `aggregateHash` was `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a` (historical pre-batch snapshot). The first batch temporarily sets `aggregateHash` to 64 zeroes; CI's `candidateAggregateHash` is the only permitted source for the replacement.
 
@@ -159,7 +159,7 @@ The baseline file and exactly these two self-referential audit tests are exclude
 - N = 26; classification: `H_TECHNICAL_ONLY=26`; new rules = 2.
 - Evidence: the first file's hits are work-order shape, required mix/stage fields, and rule-provenance validation; the second file's hits are test identifiers/assertions for the experimental formula engine's invalid-input and safety-boundary gates. Neither set selects or changes a production chemical decision.
 - Why not B/E/F: the first set concerns work-order integrity/provenance, not a chemical selection block; the second is test-only evidence. No omitted chemical input is defaulted by these lines, and no true missing chemical rule is inferred.
-- Before → after: total 889 → 863; missing 538 → 512; conflict 351 → 351; src 286 → 260; tests 363 → 363; docs 240 → 240; groups 224 → 222; represented files 174 → 172; source missing 239 → 213.
+- Before → after: total 889 → 863; missing 538 → 512; conflict 351 → 351; src 286 → 260; tests 363 → 363; docs 240 → 240; groups 224 → 222; represented files 174 → 173; source missing 239 → 213.
 - Classified total 113 → 139; `H_TECHNICAL_ONLY` 47 → 73; other categories unchanged; F/G remain zero. `ruleCount` 101 → 103; largest new rule is `technical-work-order-missing-structure-and-provenance` with 14 hits; `healthyDefaultHitCount` remains 12.
 - Remaining source missing groups are not classified by this batch. In particular, `chemical-brain.ts` (28) and `zone-service-plan-shadow.ts` (27) are deferred because their missing-related contexts can describe catalog/chemical-rule availability and require separate semantic review.
 - `aggregateHash` is temporarily 64 zeroes pending CI's candidate hash. This batch is not a chemical-rule change and does not authorize formula execution.
