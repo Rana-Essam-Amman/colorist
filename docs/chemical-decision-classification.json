@@ -1209,7 +1209,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\\\): DiagnosisInputResolution \\\\{\\n  const assessment = assessDiagnosis\\\\(diagnosis\\\\);\\n  const permittedDefaultIssues = new Set\\\\(\\\\[\\\"zone_porosity_unknown\\\"\\\\]\\\\);\\n  const missingFields = assessment\\\\.issues\\n    \\\\.filter\\\\(\\\\(issue\\\\) => !permittedDefaultIssues\\\\.has\\\\(issue\\\\.code\\\\)\\\\)$",
+      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\): DiagnosisInputResolution \\{\n  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
@@ -1374,7 +1374,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "^    \\\\}\\n    if \\\\(profile\\\\.greyPercent === null && !greyBandProvided\\\\) \\\\{\\n      addIssue\\\\(issues, \\\"grey_percent_missing\\\", `zones\\\\.\\\\$\\\\{zone\\\\}\\\\.greyCoverageBand`, \\\"blocking\\\",\\n        \\\"Record either a grey coverage band or an exact percentage for this zone\\\\.\\\"\\\\);\\n    \\\\}$",
+      "contextPattern": "^    \\}\n    if \\(profile\\.greyPercent === null && !greyBandProvided\\) \\{\n      addIssue\\(issues, \"grey_percent_missing\", \\`zones\\.\\$\\{zone\\}\\.greyCoverageBand\\`, \"blocking\",\n        \"Record either a grey coverage band or an exact percentage for this zone\\.\"\\);\n    \\}$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
