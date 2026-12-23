@@ -38,8 +38,11 @@ export function buildChemicalDecisionInventory(root=ROOT){
   for(const item of walk(absolute,scanRoot)){
    if(SELF_EXCLUSIONS.has(item.file)){excluded.push({path:item.file,reason:SELF_EXCLUSIONS.get(item.file)});continue;}
    const bytes=fs.readFileSync(item.absolute);
+   let decoded;
+   try { decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+   catch { excluded.push({path:item.file,reason:"binary or invalid UTF-8 content"}); continue; }
    if(isBinary(bytes)){excluded.push({path:item.file,reason:"binary content (NUL byte detected)"});continue;}
-   files.push({...item,content:bytes.toString("utf8")});
+   files.push({...item,content:decoded});
   }
  }
  const hits=[];
@@ -56,7 +59,13 @@ export function buildChemicalDecisionInventory(root=ROOT){
  }
  const categories=["A_RESOLVED_SELECTED","B_INTENTIONAL_BLOCKED","C_NOT_APPLICABLE","D_PROVISIONAL_ADOPTED","E_UNKNOWN_INPUT_WITH_DEFAULT","F_TRUE_MISSING","G_TRUE_CONFLICT","H_TECHNICAL_ONLY","OUT_OF_SCOPE"];
  const unclassified=hits.filter(hit=>hit.category==="UNCLASSIFIED");
- return {scannedFiles:files.length,excludedFiles:excluded.length,excludedPaths:excluded,totalSearchHits:hits.length,totalClassifiedHits:hits.length-unclassified.length,unclassifiedHits:unclassified.length,categoryCounts:Object.fromEntries(categories.map(category=>[category,hits.filter(hit=>hit.category===category).length])),uniqueDecisionSiteIds:new Set(hits.map(hit=>hit.decisionSiteId).filter(Boolean)).size,trueMissing:hits.filter(hit=>hit.category==="F_TRUE_MISSING"),trueConflict:hits.filter(hit=>hit.category==="G_TRUE_CONFLICT"),unclassified,hits};
+ const reviewedDecisionSites=(rulesDocument.reviewedDecisionSites??[]).map(site=>{
+  const matchingFiles=files.filter(item=>new RegExp(site.filePattern,"i").test(item.file));
+  const evidence=matchingFiles.flatMap(item=>item.content.split(/\r?\n/).map((line,index)=>({file:item.file,line:index+1,text:line.trim()})).filter(entry=>new RegExp(site.contextPattern,"i").test(entry.text)));
+  return {...site,evidence};
+ });
+ const siteIds=new Set([...hits.map(hit=>hit.decisionSiteId).filter(Boolean),...reviewedDecisionSites.map(site=>site.id)]);
+ return {scannedFiles:files.length,excludedFiles:excluded.length,excludedPaths:excluded,totalSearchHits:hits.length,totalClassifiedHits:hits.length-unclassified.length,unclassifiedHits:unclassified.length,categoryCounts:Object.fromEntries(categories.map(category=>[category,hits.filter(hit=>hit.category===category).length])),uniqueDecisionSiteIds:siteIds.size,reviewedDecisionSites,trueMissing:hits.filter(hit=>hit.category==="F_TRUE_MISSING"),trueConflict:hits.filter(hit=>hit.category==="G_TRUE_CONFLICT"),unclassified,hits};
 }
 export function printChemicalDecisionSummary(summary){
  const compact={...summary};delete compact.hits;
