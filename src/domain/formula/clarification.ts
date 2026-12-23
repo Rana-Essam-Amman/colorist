@@ -174,9 +174,14 @@ export type CoverageSplit = {
   naturalPercent: number;
 };
 
-const catalogueShadeCodes = new Set(
+const naturalShadeCodes = new Set(
   modaStylingCatalog.entries
-    .filter((entry) => entry.entryType === "shade")
+    .filter((entry) => entry.entryType === "shade" && entry.family === "Naturals")
+    .map((entry) => entry.code)
+);
+const doubleNaturalShadeCodes = new Set(
+  modaStylingCatalog.entries
+    .filter((entry) => entry.entryType === "shade" && entry.family === "Intense Naturals")
     .map((entry) => entry.code)
 );
 
@@ -186,22 +191,22 @@ function resolveNaturalBaseShade(targetLevel: number, band: GreyBand): NaturalBa
   const singleNatural = `${targetLevel}/0`;
   const naturalCatalogueCode = String(targetLevel);
   if (band === "41-70") {
-    if (catalogueShadeCodes.has(singleNatural)) {
+    if (naturalShadeCodes.has(singleNatural)) {
       return { shade: singleNatural, downgradedFromDoubleNatural: false };
     }
-    if (catalogueShadeCodes.has(naturalCatalogueCode)) {
+    if (naturalShadeCodes.has(naturalCatalogueCode)) {
       return { shade: naturalCatalogueCode, downgradedFromDoubleNatural: false };
     }
     return null;
   }
   const doubleNatural = `${targetLevel}/00`;
-  if (catalogueShadeCodes.has(doubleNatural)) {
+  if (doubleNaturalShadeCodes.has(doubleNatural)) {
     return { shade: doubleNatural, downgradedFromDoubleNatural: false };
   }
-  if (catalogueShadeCodes.has(singleNatural)) {
+  if (naturalShadeCodes.has(singleNatural)) {
     return { shade: singleNatural, downgradedFromDoubleNatural: true };
   }
-  if (catalogueShadeCodes.has(naturalCatalogueCode)) {
+  if (naturalShadeCodes.has(naturalCatalogueCode)) {
     return { shade: naturalCatalogueCode, downgradedFromDoubleNatural: true };
   }
   return null;

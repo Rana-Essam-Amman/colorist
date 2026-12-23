@@ -320,6 +320,16 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(result.developer.grams).toBe(60);
   });
 
+  it("does not treat Ultra Blondes 12/0 as a Natural /0 base", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 12, currentLevelLengths: 12, targetLevel: 12,
+      targetShade: "12/0", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.warnings.some(warning => warning.includes("No same-level Elgon Natural"))).toBe(true);
+  });
+
   it("blocks when neither /00 nor same-level Natural /0 exists at target level 2", () => {
     const result = calculateFormula({
       ...base, currentLevelRoots: 2, currentLevelLengths: 2, targetLevel: 2,
