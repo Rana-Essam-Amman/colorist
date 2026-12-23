@@ -688,7 +688,7 @@ function provisionalSelection(
     alternativeService: null,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "BLOCKED" ? "BLOCKED" : developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_INTERNAL_RULE" ? "ADOPTED_INTERNAL_RULE" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_INTERNAL_RULE" ? "ADOPTED_INTERNAL_RULE" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
