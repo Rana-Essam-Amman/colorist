@@ -678,7 +678,7 @@ describe("Zone Service Plan Shadow", () => {
   const matrixCounts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
   const matrixPlannerCache = new Map<string, ReturnType<typeof planMultiZoneMixShadow>["zones"][number]>();
   const matrixHistoryExamples: Record<string, { mixStatus: string; liftDelta: number | null; plannerReason: string | null; selectionStatus: string; blockerReason: string | null }> = {};
-  const matrixStartedAt = performance.now();
+  let matrixStartedAt: number | null = null;
   let matrixTotalCombinations = 0;
   let matrixPlannerBuilds = 0;
   let matrixCacheHits = 0;
@@ -687,6 +687,7 @@ describe("Zone Service Plan Shadow", () => {
   it.each(matrixPlannerCases)(
     "evaluates source-matched matrix group at liftDelta $liftDelta / $hairHistory / $hairCondition",
     ({ liftDelta, grey, stubbornGrey, hairHistory, hairCondition }) => {
+      if (matrixStartedAt === null) matrixStartedAt = performance.now();
       for (const hairTexture of matrixTextures) {
         for (const hairResistance of matrixResistances) {
           const source = zone(
@@ -746,7 +747,7 @@ describe("Zone Service Plan Shadow", () => {
 
       expect(matrixPlannerBuilds + matrixCacheHits).toBe(matrixTotalCombinations);
       if (matrixTotalCombinations === 7776) {
-        const elapsedMs = performance.now() - matrixStartedAt;
+        const elapsedMs = performance.now() - (matrixStartedAt ?? performance.now());
         expect(matrixCounts.selected + matrixCounts.blocked + matrixCounts.missing + matrixCounts.conflict).toBe(matrixTotalCombinations);
         expect(matrixCounts.missing).toBe(0);
         expect(matrixCounts.conflict).toBe(0);
