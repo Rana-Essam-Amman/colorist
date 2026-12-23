@@ -34,8 +34,8 @@ export interface ZoneServiceZoneResult {
   provisionalDeveloperGrams: number | null;
   provisionalProcessingMinutes: number | { min: number; max: number } | null;
   provisionalCheckAtMinutes: number | null;
-  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
-  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
+  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
   provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalRuleTrace: ZoneServiceRuleTrace[];
@@ -273,8 +273,8 @@ interface ProvisionalSelection {
   volume: ZoneServiceDeveloperVolume | null;
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
-  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
-  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
+  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
   processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   trace: ZoneServiceRuleTrace[];
@@ -449,7 +449,7 @@ function provisionalSelection(
   let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
   if (delta === 2) {
     selected = escalateExactTwo ? 30 : 20;
-    developerRuleStatus = "LEGACY_INTERNAL";
+    developerRuleStatus = "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION";
     reasons.push("oxygen_rule_unconfirmed");
   } else if (delta !== null && delta > 2 && delta <= 3) {
     selected = 30;
@@ -496,7 +496,9 @@ function provisionalSelection(
       legacy.applied = developerRuleStatus === "LEGACY_INTERNAL";
       legacy.note = developerRuleStatus === "MISSING"
         ? `Legacy DYE selection proposed ${legacyVolume} Vol but was not used because ordinary DYE lift above +3 is blocked; separate High-lift/lightening requires a salon decision. Not Elgon evidence.`
-        : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
+        : developerRuleStatus === "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION"
+          ? `Legacy DYE selector proposed ${legacyVolume} Vol for comparison only; the adopted salon boundary policy selects ${selected} Vol and is pending salon confirmation.`
+          : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
     }
   }
   if (awr17BoundaryConflict && awr17 !== undefined) {
@@ -566,7 +568,7 @@ function provisionalSelection(
     volume: selected,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" ? "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
