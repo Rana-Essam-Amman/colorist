@@ -771,6 +771,48 @@ describe("Zone Service Plan Shadow", () => {
     },
   );
 
+  it("preserves hair-condition warnings and blocking boundaries for fixed diagnosis inputs", () => {
+    const conditions: Array<{
+      condition: NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>;
+      status: "ready" | "assessment";
+      reason: string | null;
+      signal: string | null;
+    }> = [
+      { condition: "HEALTHY", status: "ready", reason: null, signal: null },
+      { condition: "DRY_OR_SLIGHTLY_DAMAGED", status: "ready", reason: null, signal: "DRY_OR_SLIGHTLY_DAMAGED_DIAGNOSED" },
+      { condition: "CLEARLY_DAMAGED", status: "assessment", reason: "HAIR_CONDITION_REQUIRES_ASSESSMENT", signal: "CLEARLY_DAMAGED_DIAGNOSED" },
+      { condition: "ELASTIC_OR_BREAKING", status: "assessment", reason: "HAIR_CONDITION_REQUIRES_ASSESSMENT", signal: "ELASTIC_OR_BREAKING_DIAGNOSED" },
+    ];
+    for (const item of conditions) {
+      const source = zone("condition-boundary", "5/00", 6, "NATURAL", 0, undefined, {
+        hairCondition: item.condition,
+        hairTexture: "fine",
+        hairResistance: "normal",
+        stubbornGrey: false,
+      });
+      const mixZone = planMultiZoneMixShadow([source]).zones[0];
+      expect(mixZone?.status).toBe(item.status);
+      expect(mixZone?.planner.reasonCode ?? null).toBe(item.reason);
+      if (item.signal === null) {
+        expect(mixZone?.planner.porositySignals).not.toContain("DRY_OR_SLIGHTLY_DAMAGED_DIAGNOSED");
+        expect(mixZone?.planner.porositySignals).not.toContain("CLEARLY_DAMAGED_DIAGNOSED");
+        expect(mixZone?.planner.porositySignals).not.toContain("ELASTIC_OR_BREAKING_DIAGNOSED");
+      } else {
+        expect(mixZone?.planner.porositySignals).toContain(item.signal);
+      }
+      if (mixZone !== undefined) {
+        const decision = decideZoneServiceDecision({ mixZone, source, includeTrace: false });
+        expect(decision.selectionStatus).toBe(item.status === "ready" ? "selected" : "blocked");
+        if (item.status === "assessment") {
+          expect(decision.blockerReason).toBe("HAIR_CONDITION_REQUIRES_ASSESSMENT");
+          expect(decision.volume).toBeNull();
+          expect(decision.minutes).toBeNull();
+          expect(decision.checkpoint).toBeNull();
+        }
+      }
+    }
+  });
+
   it("proves hair texture and resistance do not alter planner status, liftDelta or blocker reason", () => {
     const baseline = zone("planner-equivalence", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE", {
       stubbornGrey: true, hairCondition: "HEALTHY", hairTexture: "normal", hairResistance: "normal",
