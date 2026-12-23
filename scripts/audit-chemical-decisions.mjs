@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = process.cwd();
-const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation",["pending", "elgon", "confirmation"].join(" "),"manual review","needs review",'hairCondition ?? "HEALTHY"'];
+const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation",["pending", "elgon", "confirmation"].join(" "),"manual review","needs review",'haircondition ?? "healthy"'];
 const EXCLUDED_DIRS = new Set(["node_modules","dist","build","coverage"]);
 const SELF_EXCLUSIONS = new Map([
  ["docs/chemical-decision-backlog-audit.md","human-readable audit report"],
