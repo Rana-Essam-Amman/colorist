@@ -143,7 +143,7 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 | File/term groups | 222 |
 | Files represented | 173 |
 
-The prior pinned `aggregateHash` was `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a` (historical pre-batch snapshot). The first batch temporarily sets `aggregateHash` to 64 zeroes; CI's `candidateAggregateHash` is the only permitted source for the replacement.
+The prior pinned `aggregateHash` was `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a` (historical pre-batch snapshot). The batch 1 pinned `aggregateHash` is `cceccd7897800dfb5a6e0419fd8640886f73fb3e0d1a707bb2a38cb7a2067290`, taken verbatim from the first completed CI run and independently reproduced by the hash-reconciliation run.
 
 Pre-batch source missing inventory: 239 hits in 42 groups. After batch 1, 213 source missing hits remain in 40 groups. Next burn-down candidates are the remaining source missing groups, beginning with `src/domain/formula/chemical-brain.ts` (28) and `src/app/zone-service-plan-shadow.ts` (27), subject to line-context review. Every resolved/classified hit must reduce the baseline in the same visible change.
 
@@ -152,7 +152,7 @@ Each hit is fingerprinted from the complete matching line after trimming only ou
 The baseline file and exactly these two self-referential audit tests are excluded from scanning and never contribute to categoryCounts: `docs/chemical-decision-unreviewed-baseline.json`, `tests/audit/chemical-decision-inventory.test.ts`, and `tests/audit/audit-baseline.test.ts`. No product test file is excluded. CI rejects new/increased groups, stale/decreased groups, and aggregate hash mismatches. `hasCatchAll` is dynamically calculated from classification rules: a rule is flagged only when its file pattern spans all three scan roots and its context is absent/empty or matches arbitrary unrelated contexts. The execution gate stays closed: approvedForFormulaExecution=false; confirmed oxygen, developer grams, processing duration, and checkpoint remain null.
 
 
-## 13. Source missing classification — batch 1 (pending CI hash reconciliation)
+## 13. Source missing classification — batch 1 (CI hash reconciled)
 
 - Branch: `audit/src-missing-batch-1`; base: `ad6e933a6291d6e7a22908ef310b32b553cc1a5b`.
 - Selected complete groups: `src/domain/formula/staff-work-order-assessment.ts` (14) and `src/domain/formula/experimental-formula-engine.test.ts` (12). No group was split.
@@ -162,4 +162,4 @@ The baseline file and exactly these two self-referential audit tests are exclude
 - Before → after: total 889 → 863; missing 538 → 512; conflict 351 → 351; src 286 → 260; tests 363 → 363; docs 240 → 240; groups 224 → 222; represented files 174 → 173; source missing 239 → 213.
 - Classified total 113 → 139; `H_TECHNICAL_ONLY` 47 → 73; other categories unchanged; F/G remain zero. `ruleCount` 101 → 103; largest new rule is `technical-work-order-missing-structure-and-provenance` with 14 hits; `healthyDefaultHitCount` remains 12.
 - Remaining source missing groups are not classified by this batch. In particular, `chemical-brain.ts` (28) and `zone-service-plan-shadow.ts` (27) are deferred because their missing-related contexts can describe catalog/chemical-rule availability and require separate semantic review.
-- `aggregateHash` is temporarily 64 zeroes pending CI's candidate hash. This batch is not a chemical-rule change and does not authorize formula execution.
+- CI run `51367369350` completed successfully with the temporary zero hash; all numeric audit metrics matched and the only expected mismatch was `aggregateHashMismatch=true`. Its `candidateAggregateHash` was `cceccd7897800dfb5a6e0419fd8640886f73fb3e0d1a707bb2a38cb7a2067290`.\n- CI run `51369382530` completed successfully after pinning that exact hash in the baseline file alone. `candidateAggregateHash` was identical, `aggregateHashMismatch=false`, and `baselineExact=true`. Both runs reported 137 test files / 2,196 tests and the browser checks 1 + 57 passing.\n- This batch is not a chemical-rule change and does not authorize formula execution.
