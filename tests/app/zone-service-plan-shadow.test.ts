@@ -695,7 +695,7 @@ describe("Zone Service Plan Shadow", () => {
                   );
                   const decision = decideZoneOxygen({
                     zone: {
-                      status: "ready",
+                      status: liftDelta > 3 ? "blocked" : "ready",
                       planner: {
                         liftDelta,
                         currentLevel: 5,
@@ -708,6 +708,7 @@ describe("Zone Service Plan Shadow", () => {
                       },
                     },
                     source,
+                    includeTrace: false,
                   });
                   const status = decision.selectionStatus;
                   if (status === "selected") counts.selected += 1;
