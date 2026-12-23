@@ -182,16 +182,25 @@ const catalogueShadeCodes = new Set(
 
 type NaturalBaseResolution = { shade: string; downgradedFromDoubleNatural: boolean };
 
-function resolveNaturalBaseShade(targetLevel: number): NaturalBaseResolution | null {
+function resolveNaturalBaseShade(targetLevel: number, band: GreyBand): NaturalBaseResolution | null {
+  const singleNatural = `${targetLevel}/0`;
+  const naturalCatalogueCode = String(targetLevel);
+  if (band === "41-70") {
+    if (catalogueShadeCodes.has(singleNatural)) {
+      return { shade: singleNatural, downgradedFromDoubleNatural: false };
+    }
+    if (catalogueShadeCodes.has(naturalCatalogueCode)) {
+      return { shade: naturalCatalogueCode, downgradedFromDoubleNatural: false };
+    }
+    return null;
+  }
   const doubleNatural = `${targetLevel}/00`;
   if (catalogueShadeCodes.has(doubleNatural)) {
     return { shade: doubleNatural, downgradedFromDoubleNatural: false };
   }
-  const singleNatural = `${targetLevel}/0`;
   if (catalogueShadeCodes.has(singleNatural)) {
     return { shade: singleNatural, downgradedFromDoubleNatural: true };
   }
-  const naturalCatalogueCode = String(targetLevel);
   if (catalogueShadeCodes.has(naturalCatalogueCode)) {
     return { shade: naturalCatalogueCode, downgradedFromDoubleNatural: true };
   }
@@ -426,7 +435,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
   }
   const naturalBase = coverage && coverage.naturalPercent > 0
-    ? resolveNaturalBaseShade(input.targetLevel)
+    ? resolveNaturalBaseShade(input.targetLevel, coverage.band)
     : null;
   const coverageBlockReason = !coverage
     ? "Grey coverage requires a valid band or exact percentage; missing, invalid, or contradictory inputs block the preview."
