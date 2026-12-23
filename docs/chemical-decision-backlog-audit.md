@@ -58,6 +58,8 @@ Related scope limitations that must remain visible:
 
 ## 6. Oxygen decision matrix
 
+Matrix result 6912 selected / 864 blocked is oxygen-only coverage and is not proof of the full zone service decision.
+
 A representative boundary matrix was added to `tests/app/zone-service-plan-shadow.test.ts`. It covers:
 
 - Lift deltas: negative, 0, +0.5, +1, +1.5, +2, +2.5, +3, and +3.5.
