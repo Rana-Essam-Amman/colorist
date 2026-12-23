@@ -26,7 +26,8 @@ describe("chemical decision inventory", () => {
       hasCatchAll: boolean;
       trueMissing: unknown[];
       trueConflict: unknown[];
-      hits: Array<{ term: string; category: string; blocksFirstTenShadowCases: boolean | null }>;
+      healthyDefaultHitCount: number;
+      healthyDefaultAllBlockFirstTen: boolean;
     } = JSON.parse(output.slice(summaryStart + marker.length).trim());
     expect(summary.candidateFiles).toBe(summary.scannedFiles + summary.excludedFiles);
     expect(Object.values(summary.termHitCounts).reduce((sum, count) => sum + count, 0)).toBe(summary.totalSearchHits);
@@ -38,11 +39,8 @@ describe("chemical decision inventory", () => {
     expect(summary.largestClassificationRule).not.toBeNull();
     expect(summary.trueMissing).toHaveLength(0);
     expect(summary.trueConflict).toHaveLength(0);
-    const healthyDefaults = summary.hits.filter((hit) => hit.term === 'haircondition ?? "healthy"');
-    expect(healthyDefaults.length).toBeGreaterThan(0);
-    expect(healthyDefaults.every((hit) =>
-      hit.category === "E_UNKNOWN_INPUT_WITH_DEFAULT" && hit.blocksFirstTenShadowCases === true
-    )).toBe(true);
-    expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(healthyDefaults.length);
+    expect(summary.healthyDefaultHitCount).toBeGreaterThan(0);
+    expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
+    expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(summary.healthyDefaultHitCount);
   });
 });
