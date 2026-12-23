@@ -55,7 +55,7 @@ export function buildChemicalDecisionInventory(root=ROOT){
    for(const term of TERMS)if(line.toLowerCase().includes(term)){
     const context=lines.slice(Math.max(0,index-2),Math.min(lines.length,index+3)).join("\n");
     const result=classifyHit({file:item.file,term,context},rulesDocument.rules);
-    hits.push({term,file:item.file,line:index+1,matchedText:line.trim().slice(0,240),category:result.category,decisionSiteId:result.decisionSiteId,rationale:result.rationale,blocksFirstTenShadowCases:result.blocksFirstTenShadowCases});
+    hits.push({term,file:item.file,line:index+1,matchedText:line.trim().slice(0,240),category:result.category,decisionSiteId:result.decisionSiteId,rationale:result.rationale,blocksFirstTenShadowCases:result.blocksFirstTenShadowCases,classificationRuleId:result.classificationRuleId});
    }
   }
  }
