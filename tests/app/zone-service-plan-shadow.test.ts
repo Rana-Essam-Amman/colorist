@@ -673,6 +673,15 @@ describe("Zone Service Plan Shadow", () => {
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
     let blockedInvariantViolations = 0;
     let totalCombinations = 0;
+    const matrixSource = zone(
+      "generated-service-matrix",
+      "5/00",
+      5,
+      "NATURAL",
+      0,
+      undefined,
+      { stubbornGrey: false, hairTexture: "fine", hairResistance: "normal", hairCondition: "HEALTHY" },
+    );
 
     for (const liftDelta of liftDeltas) {
       const plannerSource = zone(
@@ -697,18 +706,21 @@ describe("Zone Service Plan Shadow", () => {
                     counts.missing += 1;
                     continue;
                   }
-                  const source = zone(
-                    "generated-service-matrix",
-                    "5/00",
-                    5 + liftDelta,
-                    hairHistory,
-                    grey.percentage,
-                    grey.strategy,
-                    { stubbornGrey, hairTexture, hairResistance, hairCondition },
-                  );
+                  matrixSource.diagnosis.target.targetLevel = 5 + liftDelta;
+                  matrixSource.diagnosis.zone.hairHistory = hairHistory;
+                  matrixSource.diagnosis.zone.greyPercentage = grey.percentage;
+                  if (grey.strategy === undefined) {
+                    delete matrixSource.diagnosis.zone.greyCoverageStrategy;
+                  } else {
+                    matrixSource.diagnosis.zone.greyCoverageStrategy = grey.strategy;
+                  }
+                  matrixSource.diagnosis.zone.stubbornGrey = stubbornGrey;
+                  matrixSource.diagnosis.zone.hairTexture = hairTexture;
+                  matrixSource.diagnosis.zone.hairResistance = hairResistance;
+                  matrixSource.diagnosis.zone.hairCondition = hairCondition;
                   const decision = decideZoneServiceDecision({
                     mixZone,
-                    source,
+                    source: matrixSource,
                     includeTrace: false,
                   });
                   const status = decision.selectionStatus;
