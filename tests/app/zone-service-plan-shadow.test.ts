@@ -672,6 +672,8 @@ describe("Zone Service Plan Shadow", () => {
     const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
     let blockedInvariantViolations = 0;
+    const conflictsByLiftDelta = new Map<number, number>();
+    const missingByLiftDelta = new Map<number, number>();
     let totalCombinations = 0;
 
     for (const liftDelta of liftDeltas) {
@@ -715,8 +717,13 @@ describe("Zone Service Plan Shadow", () => {
                         decision.checkpoint !== null || decision.blockerReason === null) {
                       blockedInvariantViolations += 1;
                     }
-                  } else if (status === "missing") counts.missing += 1;
-                  else counts.conflict += 1;
+                  } else if (status === "missing") {
+                    counts.missing += 1;
+                    missingByLiftDelta.set(liftDelta, (missingByLiftDelta.get(liftDelta) ?? 0) + 1);
+                  } else {
+                    counts.conflict += 1;
+                    conflictsByLiftDelta.set(liftDelta, (conflictsByLiftDelta.get(liftDelta) ?? 0) + 1);
+                  }
                 }
               }
             }
@@ -726,6 +733,11 @@ describe("Zone Service Plan Shadow", () => {
     }
 
     const elapsedMs = performance.now() - startedAt;
+    console.log("OXYGEN_DECISION_MATRIX_DIAGNOSTICS", JSON.stringify({
+      conflictsByLiftDelta: Object.fromEntries(conflictsByLiftDelta),
+      missingByLiftDelta: Object.fromEntries(missingByLiftDelta),
+      blockedInvariantViolations,
+    }));
     expect(counts.selected + counts.blocked + counts.missing + counts.conflict).toBe(totalCombinations);
     expect(totalCombinations).toBe(7776);
     expect(counts.missing).toBe(0);
