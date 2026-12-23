@@ -296,7 +296,7 @@ describe("Zone Formula Sheet Shadow", () => {
     });
 
     const audit = {
-      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when any provisional time/checkpoint is legacy; per-value developer, processing and checkpoint statuses remain authoritative.",
+      provisionalRuleStatusPolicy: "developerSelectionStatus is authoritative: selected means provisional oxygen chosen, blocked means a resolved safety/service gate, missing means an eligible path lacks required oxygen information, and conflict means eligible rules remain unresolved; processing/checkpoint MISSING statuses are tracked separately.",
       scenarios,
       zoneIdentityMismatch: buildZoneFormulaSheetShadow({
         mixPlan: planMultiZoneMixShadow(golden.zones),
