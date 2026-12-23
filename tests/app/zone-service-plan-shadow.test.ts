@@ -673,28 +673,11 @@ describe("Zone Service Plan Shadow", () => {
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
     let blockedInvariantViolations = 0;
     let totalCombinations = 0;
-    const matrixSource = zone(
-      "generated-service-matrix",
-      "5/00",
-      5,
-      "NATURAL",
-      0,
-      undefined,
-      { stubbornGrey: false, hairTexture: "fine", hairResistance: "normal", hairCondition: "HEALTHY" },
-    );
+    let plannerBuilds = 0;
+    let cacheHits = 0;
+    const historyExamples: Record<string, { mixStatus: string; liftDelta: number | null; plannerReason: string | null; selectionStatus: string; blockerReason: string | null }> = {};
 
     for (const liftDelta of liftDeltas) {
-      const plannerSource = zone(
-        "service-matrix-planner",
-        "5/00",
-        5 + liftDelta,
-        "NATURAL",
-        0,
-        undefined,
-        { hairCondition: "HEALTHY" },
-      );
-      const mixPlan = planMultiZoneMixShadow([plannerSource]);
-      const mixZone = mixPlan.zones[0];
       for (const grey of greyCases) {
         for (const stubbornGrey of stubbornGreyValues) {
           for (const hairTexture of textures) {
@@ -702,25 +685,32 @@ describe("Zone Service Plan Shadow", () => {
               for (const hairHistory of histories) {
                 for (const hairCondition of conditions) {
                   totalCombinations += 1;
+                  // Every planner result is built from the exact raw source evaluated below.
+                  // No cache is used: no cross-combination reuse is possible.
+                  const source = zone(
+                    "generated-service-matrix",
+                    "5/00",
+                    5 + liftDelta,
+                    hairHistory,
+                    grey.percentage,
+                    grey.strategy,
+                    {
+                      stubbornGrey,
+                      hairTexture,
+                      hairResistance,
+                      hairCondition,
+                    },
+                  );
+                  const mixPlan = planMultiZoneMixShadow([source]);
+                  plannerBuilds += 1;
+                  const mixZone = mixPlan.zones[0];
                   if (mixZone === undefined) {
                     counts.missing += 1;
                     continue;
                   }
-                  matrixSource.diagnosis.target.targetLevel = 5 + liftDelta;
-                  matrixSource.diagnosis.zone.hairHistory = hairHistory;
-                  matrixSource.diagnosis.zone.greyPercentage = grey.percentage;
-                  if (grey.strategy === undefined) {
-                    delete matrixSource.diagnosis.zone.greyCoverageStrategy;
-                  } else {
-                    matrixSource.diagnosis.zone.greyCoverageStrategy = grey.strategy;
-                  }
-                  matrixSource.diagnosis.zone.stubbornGrey = stubbornGrey;
-                  matrixSource.diagnosis.zone.hairTexture = hairTexture;
-                  matrixSource.diagnosis.zone.hairResistance = hairResistance;
-                  matrixSource.diagnosis.zone.hairCondition = hairCondition;
                   const decision = decideZoneServiceDecision({
                     mixZone,
-                    source: matrixSource,
+                    source,
                     includeTrace: false,
                   });
                   const status = decision.selectionStatus;
@@ -733,6 +723,18 @@ describe("Zone Service Plan Shadow", () => {
                     }
                   } else if (status === "missing") counts.missing += 1;
                   else counts.conflict += 1;
+
+                  if (liftDelta === 1 && grey.percentage === 0 &&
+                      stubbornGrey === false && hairTexture === "fine" &&
+                      hairResistance === "normal" && hairCondition === "HEALTHY") {
+                    historyExamples[hairHistory] = {
+                      mixStatus: mixZone.status,
+                      liftDelta: mixZone.planner.liftDelta,
+                      plannerReason: mixZone.planner.reasonCode,
+                      selectionStatus: decision.selectionStatus,
+                      blockerReason: decision.blockerReason,
+                    };
+                  }
                 }
               }
             }
@@ -742,16 +744,29 @@ describe("Zone Service Plan Shadow", () => {
     }
 
     const elapsedMs = performance.now() - startedAt;
+    expect(plannerBuilds + cacheHits).toBe(totalCombinations);
+    expect(plannerBuilds).toBe(7776);
+    expect(cacheHits).toBe(0);
     expect(counts.selected + counts.blocked + counts.missing + counts.conflict).toBe(totalCombinations);
     expect(totalCombinations).toBe(7776);
     expect(counts.missing).toBe(0);
     expect(counts.conflict).toBe(0);
     expect(blockedInvariantViolations).toBe(0);
+    expect(historyExamples.NATURAL?.selectionStatus).toBe("selected");
+    expect(historyExamples.PREVIOUSLY_COLORED?.selectionStatus).toBe("blocked");
+    expect(historyExamples.PREVIOUSLY_COLORED?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(historyExamples.PREVIOUSLY_LIGHTENED?.selectionStatus).toBe("blocked");
+    expect(historyExamples.PREVIOUSLY_LIGHTENED?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     console.log("ZONE_SERVICE_DECISION_MATRIX", JSON.stringify({
       totalCombinations,
       ...counts,
+      plannerBuilds,
+      cacheHits,
       elapsedMs: Math.round(elapsedMs * 100) / 100,
-      execution: "raw diagnosis inputs + liftDelta -> actual planner zone result -> aggregated Service Plan decision",
+      cache: "none",
+      plannerInputs: ["zoneId", "totalGrams", "hairHistory", "hairCondition", "greyPercentage", "greyCoverageStrategy", "stubbornGrey", "hairTexture", "hairResistance", "currentShadeCode", "porosity", "targetLevel", "reflection.ash", "reflection.beige", "reflectionIntensity", "serviceType"],
+      historyExamples,
+      execution: "one fresh Multi-Zone planner build per exact raw matrix combination; same source passed to service decision",
     }));
   });
 
