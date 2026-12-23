@@ -1,11 +1,14 @@
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { compareBaseline, validateBaseline } from "../../scripts/audit-baseline.mjs";
-const base={version:1,status:"UNREVIEWED",total:2,byTerm:{missing:2},byRoot:{src:2},groups:[{file:"src/a.ts",term:"missing",count:2}],aggregateHash:"a".repeat(64)};
+function runCase(name: string): unknown {
+ const source = 'import { compareBaseline, validateBaseline } from "./scripts/audit-baseline.mjs"; const b={version:1,status:"UNREVIEWED",total:2,byTerm:{missing:2},byRoot:{src:2},groups:[{file:"src/a.ts",term:"missing",count:2}],aggregateHash:"a".repeat(64)}; const c=[{file:"src/a.ts",term:"missing",count:2}]; let result; switch(process.argv[1]) { case "exact": result=compareBaseline(c,b.groups,"a".repeat(64),b.aggregateHash).exact; break; case "new": result=compareBaseline([...c,{file:"src/b.ts",term:"conflict",count:1}],b.groups,"a".repeat(64),b.aggregateHash).outside.length; break; case "increase": result=compareBaseline([{...c[0],count:3}],b.groups,"a".repeat(64),b.aggregateHash).outside[0].delta; break; case "decrease": result=compareBaseline([{...c[0],count:1}],b.groups,"a".repeat(64),b.aggregateHash).stale[0].delta; break; case "hash": result=compareBaseline(c,b.groups,"b".repeat(64),b.aggregateHash).hashMismatch; break; case "term": result=validateBaseline({...b,groups:[{file:"src/a.ts",term:"implemented",count:2}]}); break; } console.log(JSON.stringify(result));';
+ const result=spawnSync(process.execPath,["--input-type=module","-e",source,name],{encoding:"utf8"}); if(result.status!==0) throw new Error(result.stderr); return JSON.parse(result.stdout);
+}
 describe("audit baseline comparison",()=>{
- it("exact match passes",()=>expect(compareBaseline([{file:"src/a.ts",term:"missing",count:2}],base.groups,"a".repeat(64),base.aggregateHash).exact).toBe(true));
- it("new group fails",()=>expect(compareBaseline([{file:"src/a.ts",term:"missing",count:2},{file:"src/b.ts",term:"conflict",count:1}],base.groups,"a".repeat(64),base.aggregateHash).outside).toHaveLength(1));
- it("increased existing group fails",()=>expect(compareBaseline([{file:"src/a.ts",term:"missing",count:3}],base.groups,"a".repeat(64),base.aggregateHash).outside[0].delta).toBe(1));
- it("decreased existing group is stale and fails",()=>expect(compareBaseline([{file:"src/a.ts",term:"missing",count:1}],base.groups,"a".repeat(64),base.aggregateHash).stale[0].delta).toBe(1));
- it("aggregate hash mismatch fails with identical groups",()=>expect(compareBaseline([{file:"src/a.ts",term:"missing",count:2}],base.groups,"b".repeat(64),base.aggregateHash).hashMismatch).toBe(true));
- it("unsupported term fails baseline shape validation",()=>expect(validateBaseline({...base,groups:[{file:"src/a.ts",term:"implemented",count:2}]})).toContain("unsupported baseline term: implemented"));
+ it("exact match passes",()=>expect(runCase("exact")).toBe(true));
+ it("new group fails",()=>expect(runCase("new")).toBe(1));
+ it("increased existing group fails",()=>expect(runCase("increase")).toBe(1));
+ it("decreased existing group is stale and fails",()=>expect(runCase("decrease")).toBe(1));
+ it("aggregate hash mismatch fails with identical groups",()=>expect(runCase("hash")).toBe(true));
+ it("unsupported term fails baseline shape validation",()=>expect(runCase("term")).toContain("unsupported baseline term: implemented"));
 });
