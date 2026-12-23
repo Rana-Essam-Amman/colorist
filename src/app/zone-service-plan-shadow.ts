@@ -7,16 +7,16 @@ export type ZoneServiceDeveloperVolume = 10 | 20 | 30 | 40;
 export type ZoneServiceHairTexture = "fine" | "normal" | "coarse" | "unknown";
 export type ZoneServiceHairResistance = "normal" | "resistant" | "unknown";
 
-export interface ZoneServiceDiagnosisZone extends MultiZoneMixInput["diagnosis"]["zone"] {
+export type ZoneServiceDiagnosisZone = MultiZoneMixInput["diagnosis"]["zone"] & {
   hairTexture?: ZoneServiceHairTexture;
   hairResistance?: ZoneServiceHairResistance;
-}
+};
 
-export interface ZoneServicePlanZoneInput extends Omit<MultiZoneMixInput, "diagnosis"> {
+export type ZoneServicePlanZoneInput = Omit<MultiZoneMixInput, "diagnosis"> & {
   diagnosis: Omit<MultiZoneMixInput["diagnosis"], "zone"> & {
     zone: ZoneServiceDiagnosisZone;
   };
-}
+};
 
 export interface ZoneServicePlanInput {
   mixPlan: MultiZoneMixPlan;
