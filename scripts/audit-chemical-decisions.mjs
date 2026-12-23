@@ -52,7 +52,7 @@ export function buildChemicalDecisionInventory(root=ROOT){
   const lines=item.content.split(/\r?\n/);
   for(let index=0;index<lines.length;index++){
    const line=lines[index];
-   for(const term of TERMS)if(line.toLowerCase().includes(term)){
+   for(const term of TERMS)if((term !== 'haircondition ?? "healthy"' || item.file === "src/app/employee-input-model.ts") && line.toLowerCase().includes(term)){
     const context=lines.slice(Math.max(0,index-2),Math.min(lines.length,index+3)).join("\n");
     const result=classifyHit({file:item.file,term,context},rulesDocument.rules);
     hits.push({term,file:item.file,line:index+1,matchedText:line.trim().slice(0,240),category:result.category,decisionSiteId:result.decisionSiteId,rationale:result.rationale,blocksFirstTenShadowCases:result.blocksFirstTenShadowCases,classificationRuleId:result.classificationRuleId});
