@@ -206,3 +206,7 @@ The three former F rows are now classified B_INTENTIONAL_BLOCKED. The final meas
 Deferred for independent review: resistant-grey `0/0` handling; red-family exception; brown `/8` exception; 71-100 target `/0` policy; zone-specific coverage; repigmentation; and the independent coverage strategy in `chemical-brain.ts`. The latter is deliberately untouched here; its difference from the clarification path is not resolved by this PR.
 
 Execution remains closed: `approved_for_formula_execution=false`, `executionAllowed=false`, `canExport=false`, and `canPrint=false`. The result remains `DRAFT_EDUCATIONAL_PREVIEW` or `BLOCKED`; none of these values authorizes chemical execution.
+
+## PR #366 — baseline fingerprint reconciliation
+
+The approved aggregate fingerprint is now `d6f49e6c7940b07d8a1116be5e167d11b7414d3ddfb438acf223b5224cf07ee7`. Its change reflects a unit-test signal identity replacement inside the existing `clarification.test.ts` file/term group: `zones.condition.elasticity` was replaced by `zones.roots.greyCoverageBand`. The group count remains 1; the 220-group inventory and root distribution remain unchanged. The inventory test now explicitly requires `baselineExact === true`, `aggregateHashMismatch === false`, the candidate fingerprint to equal the stored fingerprint, and exit status 0.

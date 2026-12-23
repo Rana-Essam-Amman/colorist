@@ -5,7 +5,9 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  const result=spawnSync(process.execPath,["scripts/audit-chemical-decisions.mjs","--check"],{encoding:"utf8",maxBuffer:40*1024*1024});const output=(result.stdout??"")+"\n"+(result.stderr??"");const marker="AUDIT_SUMMARY_JSON=";const line=output.split(/\r?\n/).find(x=>x.startsWith(marker));if(!line)throw new Error("Scanner stdout + stderr:\n"+output);console.log(line);const summary=JSON.parse(line.slice(marker.length));
  const baseline=JSON.parse(readFileSync("docs/chemical-decision-unreviewed-baseline.json","utf8"));
  expect(baseline.total).toBe(833);expect(baseline.byTerm).toEqual({missing:482,conflict:351});expect(baseline.byRoot).toEqual({src:230,tests:363,docs:240});expect(baseline.groups).toHaveLength(220);expect(new Set(baseline.groups.map((g:{file:string})=>g.file)).size).toBe(172);expect(baseline.groups.reduce((n:number,g:{count:number})=>n+g.count,0)).toBe(833);
- expect(summary.totalSearchHits).toBe(1003);expect(summary.totalClassifiedHits).toBe(170);expect(summary.totalUnreviewedBaselineHits).toBe(833);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.aggregateHashMismatch).toBe(result.status!==0);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
+ expect(summary.totalSearchHits).toBe(1003);expect(summary.totalClassifiedHits).toBe(170);expect(summary.totalUnreviewedBaselineHits).toBe(833);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineExact).toBe(true);
+ expect(summary.aggregateHashMismatch).toBe(false);
+ expect(summary.candidateAggregateHash).toBe(baseline.aggregateHash);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
  expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
  expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(138);
  expect(summary.ruleHitCounts["work-order-missing-rule-provenance-blocks"]).toBe(5);
@@ -53,5 +55,5 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  for (const [ruleId, expectedHits] of Object.entries(batchTwoRuleHits)) expect(summary.ruleHitCounts[ruleId]).toBe(expectedHits);
  expect(Object.values(batchTwoRuleHits).reduce((total, count) => total + count, 0)).toBe(31);
  expect(summary.trueMissing).toEqual([]);
- expect(result.status).toBe(summary.baselineExact?0:1);
+ expect(result.status).toBe(0);
 });});
