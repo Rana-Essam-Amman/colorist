@@ -704,18 +704,14 @@ describe("Zone Service Plan Shadow", () => {
                   });
                   const status = decision.selectionStatus;
                   if (status === "selected") counts.selected += 1;
-                  else if (status === "blocked") counts.blocked += 1;
-                  else if (status === "missing") counts.missing += 1;
+                  else if (status === "blocked") {
+                    counts.blocked += 1;
+                    if (decision.volume !== null || decision.minutes !== null ||
+                        decision.checkpoint !== null || decision.blockerReason === null) {
+                      counts.conflict += 1;
+                    }
+                  } else if (status === "missing") counts.missing += 1;
                   else counts.conflict += 1;
-                  expect(status === "selected" || status === "blocked", JSON.stringify({
-                    liftDelta, grey, stubbornGrey, hairTexture, hairResistance, hairHistory, hairCondition, status,
-                  })).toBe(true);
-                  if (status === "blocked") {
-                    expect(decision.volume).toBeNull();
-                    expect(decision.minutes).toBeNull();
-                    expect(decision.checkpoint).toBeNull();
-                    expect(decision.blockerReason).not.toBeNull();
-                  }
                 }
               }
             }
