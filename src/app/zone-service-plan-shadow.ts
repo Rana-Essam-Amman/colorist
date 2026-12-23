@@ -373,10 +373,6 @@ function provisionalSelection(
         : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
     };
   };
-    reasons: zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
-      ? ["ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"]
-      : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
-  });
   if (zone.status !== "ready") return missing();
   if (serviceType !== "DYE") {
     return {
