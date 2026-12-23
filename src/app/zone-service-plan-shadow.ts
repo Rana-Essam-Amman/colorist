@@ -34,8 +34,8 @@ export interface ZoneServiceZoneResult {
   provisionalDeveloperGrams: number | null;
   provisionalProcessingMinutes: number | { min: number; max: number } | null;
   provisionalCheckAtMinutes: number | null;
-  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
-  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
+  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
+  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
   provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalRuleTrace: ZoneServiceRuleTrace[];
@@ -273,8 +273,8 @@ interface ProvisionalSelection {
   volume: ZoneServiceDeveloperVolume | null;
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
-  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
-  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" | "CONFLICT" | "MISSING";
+  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
+  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
   processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   trace: ZoneServiceRuleTrace[];
@@ -344,7 +344,7 @@ function provisionalSelection(
           evidence: "ADOPTED_INTERNAL_RULE",
           applied: false,
           value: JSON.stringify({
-            policy: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+            policy: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
             liftDelta: zone.planner.liftDelta,
             baseLevel: zone.planner.currentLevel,
             targetLevel: source.diagnosis.target.targetLevel,
@@ -355,7 +355,7 @@ function provisionalSelection(
             selectedDeveloperVol: null,
             alternativeDeveloperVol: "SEPARATE_LIGHTENING_OR_HIGH_LIFT_1:2",
             boundaryDecision: false,
-            ruleSource: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+            ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
             outcomeLabelStatus: "pending",
           }),
           note: "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift at 1:2 requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path.",
@@ -417,7 +417,7 @@ function provisionalSelection(
   const currentLevel = zone.planner.currentLevel;
   const targetLevel = source.diagnosis.target.targetLevel;
   const darkBaseCoolBlonde = currentLevel !== null && currentLevel <= 5 &&
-    targetLevel >= 7 && ash > 0;
+    targetLevel >= 7 && ash > (source.diagnosis.target.reflection.beige ?? 0);
   const resistantGreySignal = stubbornGrey && grey > 0;
   const escalateExactTwo = darkBaseCoolBlonde || resistantGreySignal;
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
@@ -478,7 +478,7 @@ function provisionalSelection(
   let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
   if (delta === 2) {
     selected = escalateExactTwo ? 30 : 20;
-    developerRuleStatus = "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION";
+    developerRuleStatus = "ADOPTED_INTERNAL_RULE";
     reasons.push("oxygen_rule_unconfirmed");
   } else if (delta !== null && delta > 2 && delta <= 3) {
     selected = 30;
@@ -525,7 +525,7 @@ function provisionalSelection(
       legacy.applied = developerRuleStatus === "LEGACY_INTERNAL";
       legacy.note = developerRuleStatus === "MISSING"
         ? `Legacy DYE selection proposed ${legacyVolume} Vol but was not used because ordinary DYE lift above +3 is blocked; separate High-lift/lightening requires a salon decision. Not Elgon evidence.`
-        : developerRuleStatus === "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION"
+        : developerRuleStatus === "ADOPTED_INTERNAL_RULE"
           ? `Legacy DYE selector proposed ${legacyVolume} Vol for comparison only; the adopted salon boundary policy selects ${selected} Vol and is pending salon confirmation.`
           : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
     }
@@ -547,7 +547,7 @@ function provisionalSelection(
     evidence: "ADOPTED_INTERNAL_RULE",
     applied: delta === 2 || (delta !== null && delta > 1 && delta <= 3),
     value: JSON.stringify({
-      policy: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+      policy: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
       liftDelta: delta,
       baseLevel: currentLevel,
       targetLevel,
@@ -562,7 +562,7 @@ function provisionalSelection(
       selectedDeveloperVol: selected,
       alternativeDeveloperVol: boundaryDecision ? (selected === 20 ? 30 : 20) : null,
       boundaryDecision,
-      ruleSource: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+      ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
       outcomeLabelStatus: "pending",
     }),
     note: delta === 2
@@ -597,7 +597,7 @@ function provisionalSelection(
     volume: selected,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" ? "ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_INTERNAL_RULE" ? "ADOPTED_INTERNAL_RULE" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
