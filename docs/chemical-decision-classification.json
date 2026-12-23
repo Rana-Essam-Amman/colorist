@@ -1191,6 +1191,314 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This context asserts missingGates is empty, so all evidence gates are complete and no actual missing gate is present.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-input-resolution-blocked-missing-fields",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^export type DiagnosisInputResolution =\n  \\| \\{ status: \"READY\"; input: DiagnosisInput \\}\n  \\| \\{ status: \"BLOCKED\"; missingFields: string\\[\\] \\};\n\n/\\*\\*$|^  if \\(service === null\\) missingFields\\.push\\(\"service\"\\);\n\n  if \\(missingFields\\.length > 0\\) \\{\n    return \\{ status: \"BLOCKED\", missingFields: \\[\\.\\.\\.new Set\\(missingFields\\)\\] \\};\n  \\}$|^\n  if \\(missingFields\\.length > 0\\) \\{\n    return \\{ status: \"BLOCKED\", missingFields: \\[\\.\\.\\.new Set\\(missingFields\\)\\] \\};\n  \\}\n$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The DiagnosisInputResolution union exposes missingFields only on BLOCKED, the explicit stop result for unresolved diagnosis inputs.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "clarification-grey-percent-default-zero-true-missing",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\): DiagnosisInputResolution \\{\n  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"grey_percent_missing\", \"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-collects-unpermitted-missing-issues",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"grey_percent_missing\", \"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)\n    \\.map\\(\\(issue\\) => issue\\.field\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "All assessment issues except the two explicit defaults are converted to missingFields and cause the bridge to return BLOCKED.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-root-current-level",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^      : diagnosis\\.targetSwatchId;\n\n  if \\(currentLevelRoots === null\\) missingFields\\.push\\(\"zones\\.roots\\.currentLevel\"\\);\n  if \\(currentLevelLengths === null\\) missingFields\\.push\\(\"zones\\.midLengths\\.currentLevel\"\\);\n  if \\(targetLevel === null \\|\\| targetLevel < 1 \\|\\| targetLevel > 12\\) missingFields\\.push\\(\"targetSwatchId\\.level\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing root current level is added to missingFields, preventing creation of the formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-lengths-current-level",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^\n  if \\(currentLevelRoots === null\\) missingFields\\.push\\(\"zones\\.roots\\.currentLevel\"\\);\n  if \\(currentLevelLengths === null\\) missingFields\\.push\\(\"zones\\.midLengths\\.currentLevel\"\\);\n  if \\(targetLevel === null \\|\\| targetLevel < 1 \\|\\| targetLevel > 12\\) missingFields\\.push\\(\"targetSwatchId\\.level\"\\);\n  if \\(root\\.resistantOrCoarse === null\\) missingFields\\.push\\(\"zones\\.roots\\.resistantOrCoarse\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing mid-length current level is added to missingFields, preventing creation of the formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-known-target-level",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  if \\(currentLevelRoots === null\\) missingFields\\.push\\(\"zones\\.roots\\.currentLevel\"\\);\n  if \\(currentLevelLengths === null\\) missingFields\\.push\\(\"zones\\.midLengths\\.currentLevel\"\\);\n  if \\(targetLevel === null \\|\\| targetLevel < 1 \\|\\| targetLevel > 12\\) missingFields\\.push\\(\"targetSwatchId\\.level\"\\);\n  if \\(root\\.resistantOrCoarse === null\\) missingFields\\.push\\(\"zones\\.roots\\.resistantOrCoarse\"\\);\n$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "An absent or invalid interpreted target level is added to missingFields and blocks the diagnosis-to-formula bridge.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-root-resistance-assessment",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  if \\(currentLevelLengths === null\\) missingFields\\.push\\(\"zones\\.midLengths\\.currentLevel\"\\);\n  if \\(targetLevel === null \\|\\| targetLevel < 1 \\|\\| targetLevel > 12\\) missingFields\\.push\\(\"targetSwatchId\\.level\"\\);\n  if \\(root\\.resistantOrCoarse === null\\) missingFields\\.push\\(\"zones\\.roots\\.resistantOrCoarse\"\\);\n\n  const conditions = \\[root\\.condition, midLengths\\.condition, ends\\.condition\\];$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "An unrecorded root resistant/coarse assessment is added to missingFields, so the bridge cannot construct a complete input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-holds-keratin-history-without-type",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^\n  const keratinEntries = diagnosis\\.chemicalHistory\\.entries\\.filter\\(\\(entry\\) => entry\\.treatment === \"keratin\"\\);\n  if \\(keratinEntries\\.length > 0\\) missingFields\\.push\\(\"chemicalHistory\\.keratinType\"\\);\n\n  const family = root\\.pigmentObservation\\?\\.dominantFamily;$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Known keratin history requires a keratin type; absence is added to missingFields and blocks formula input creation.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-root-pigment-family",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^      : family === \"red\" \\? \"RED\"\n        : family === undefined \\|\\| family === \"unclear\" \\? null : null;\n  if \\(unwantedTone === null\\) missingFields\\.push\\(\"zones\\.roots\\.pigmentObservation\\.dominantFamily\"\\);\n\n  const service = diagnosis\\.service === \"rootRetouch\" \\? \"RETOUCH\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Unclear or absent dominant root pigment leaves unwantedTone unresolved and is added to missingFields.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-bridge-requires-supported-service",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^      \"partialHighlights\", \"fullHighlights\", \"lowlights\", \"repigmentation\"\n    \\]\\.includes\\(diagnosis\\.service\\) \\? \"FULL\" : null;\n  if \\(service === null\\) missingFields\\.push\\(\"service\"\\);\n\n  if \\(missingFields\\.length > 0\\) \\{$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A null or unmapped diagnosis service is added to missingFields and prevents formula input creation.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-service-selection",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\}\n\n  if \\(diagnosis\\.service === null\\) addIssue\\(issues, \"service_missing\", \"service\", \"blocking\", \"Select the salon service\\.\"\\);\n  if \\(!diagnosis\\.currentSwatchId\\) addIssue\\(issues, \"current_swatch_missing\", \"currentSwatchId\", \"blocking\", \"Select the closest current Elgon chart swatch\\.\"\\);\n  if \\(!diagnosis\\.targetSwatchId\\) addIssue\\(issues, \"target_swatch_missing\", \"targetSwatchId\", \"blocking\", \"Select the target Elgon chart swatch\\.\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing salon service creates a blocking diagnosis issue; service selection is required before proceeding.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-current-chart-swatch",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^\n  if \\(diagnosis\\.service === null\\) addIssue\\(issues, \"service_missing\", \"service\", \"blocking\", \"Select the salon service\\.\"\\);\n  if \\(!diagnosis\\.currentSwatchId\\) addIssue\\(issues, \"current_swatch_missing\", \"currentSwatchId\", \"blocking\", \"Select the closest current Elgon chart swatch\\.\"\\);\n  if \\(!diagnosis\\.targetSwatchId\\) addIssue\\(issues, \"target_swatch_missing\", \"targetSwatchId\", \"blocking\", \"Select the target Elgon chart swatch\\.\"\\);\n  if \\(diagnosis\\.length === null\\) addIssue\\(issues, \"length_missing\", \"length\", \"blocking\", \"Record hair length\\.\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing current Elgon chart swatch creates a blocking issue; current colour evidence is required.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-target-chart-swatch",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  if \\(diagnosis\\.service === null\\) addIssue\\(issues, \"service_missing\", \"service\", \"blocking\", \"Select the salon service\\.\"\\);\n  if \\(!diagnosis\\.currentSwatchId\\) addIssue\\(issues, \"current_swatch_missing\", \"currentSwatchId\", \"blocking\", \"Select the closest current Elgon chart swatch\\.\"\\);\n  if \\(!diagnosis\\.targetSwatchId\\) addIssue\\(issues, \"target_swatch_missing\", \"targetSwatchId\", \"blocking\", \"Select the target Elgon chart swatch\\.\"\\);\n  if \\(diagnosis\\.length === null\\) addIssue\\(issues, \"length_missing\", \"length\", \"blocking\", \"Record hair length\\.\"\\);\n  if \\(diagnosis\\.density === null\\) addIssue\\(issues, \"density_missing\", \"density\", \"blocking\", \"Record hair density\\.\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing target Elgon chart swatch creates a blocking issue; the intended shade must be identified.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-hair-length",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  if \\(!diagnosis\\.currentSwatchId\\) addIssue\\(issues, \"current_swatch_missing\", \"currentSwatchId\", \"blocking\", \"Select the closest current Elgon chart swatch\\.\"\\);\n  if \\(!diagnosis\\.targetSwatchId\\) addIssue\\(issues, \"target_swatch_missing\", \"targetSwatchId\", \"blocking\", \"Select the target Elgon chart swatch\\.\"\\);\n  if \\(diagnosis\\.length === null\\) addIssue\\(issues, \"length_missing\", \"length\", \"blocking\", \"Record hair length\\.\"\\);\n  if \\(diagnosis\\.density === null\\) addIssue\\(issues, \"density_missing\", \"density\", \"blocking\", \"Record hair density\\.\"\\);\n$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing hair length creates a blocking issue in the client diagnosis.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-hair-density",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  if \\(!diagnosis\\.targetSwatchId\\) addIssue\\(issues, \"target_swatch_missing\", \"targetSwatchId\", \"blocking\", \"Select the target Elgon chart swatch\\.\"\\);\n  if \\(diagnosis\\.length === null\\) addIssue\\(issues, \"length_missing\", \"length\", \"blocking\", \"Record hair length\\.\"\\);\n  if \\(diagnosis\\.density === null\\) addIssue\\(issues, \"density_missing\", \"density\", \"blocking\", \"Record hair density\\.\"\\);\n\n  for \\(const zone of HAIR_ZONES\\) \\{$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A missing hair density creates a blocking issue in the client diagnosis.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-zone-level",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    \\}\n    if \\(profile\\.naturalLevel === null && profile\\.artificialLevel === null\\) \\{\n      addIssue\\(issues, \"zone_level_missing\", `zones\\.\\$\\{zone\\}`, \"blocking\", \"Record a natural or artificial level for this zone\\.\"\\);\n    \\}\n    for \\(const \\[levelName, level\\] of \\[\\[\"naturalLevel\", profile\\.naturalLevel\\], \\[\"artificialLevel\", profile\\.artificialLevel\\]\\] as const\\) \\{$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A zone with neither natural nor artificial level creates a blocking issue; the zone level is needed for assessment.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-grey-percent-optional-true-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    \\}\n    if \\(profile\\.greyPercent === null && !greyBandProvided\\) \\{\n      addIssue\\(issues, \"grey_percent_missing\", `zones\\.\\$\\{zone\\}\\.greyCoverageBand`, \"blocking\",\n        \"Record a grey coverage band for this zone; exact percentage is optional\\.\"\\);\n    \\}$",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-chemical-treatment-date",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    const occurredAt = entry\\.occurredAt;\n    if \\(occurredAt === null \\|\\| !isValidCalendarDate\\(occurredAt\\)\\) \\{\n      addIssue\\(issues, \"chemical_history_date_missing\", `chemicalHistory\\.entries\\.\\$\\{index\\}\\.occurredAt`, \"blocking\", \"Record a valid date for each known prior chemical treatment\\.\"\\);\n    \\} else if \\(isValidCalendarDate\\(today\\) && occurredAt > today\\) \\{\n      addIssue\\(issues, \"chemical_history_date_in_future\", `chemicalHistory\\.entries\\.\\$\\{index\\}\\.occurredAt`, \"blocking\", \"A prior chemical treatment date cannot be in the future\\.\"\\);$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A known prior chemical treatment without a valid date creates a blocking issue; history cannot be assumed.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-assessment-requires-allergy-test-evidence",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^        \\(allergyTest\\.performedAt !== null && allergyTest\\.observationCompletedAt !== null && allergyTest\\.observationCompletedAt < allergyTest\\.performedAt\\) \\|\\|\n        !allergyTest\\.testedProductRef\\?\\.trim\\(\\) \\|\\| !allergyTest\\.instructionSourceRef\\?\\.trim\\(\\)\\) \\{\n      addIssue\\(issues, \"allergy_alert_test_evidence_missing\", \"allergyAlertTest\", \"blocking\",\n        \"Record the test date, observation-completion date, exact product tested, and current manufacturer-instruction reference\\.\"\\);\n    \\}$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Missing allergy-test evidence creates a blocking issue; the product and current instruction source must be recorded.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-service-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^\nexport type DiagnosisIssueCode =\n  \\| \"service_missing\"\n  \\| \"current_swatch_missing\"\n  \\| \"target_swatch_missing\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The service_missing issue code represents an absent service that assessDiagnosis emits as a blocking issue.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-current-swatch-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^export type DiagnosisIssueCode =\n  \\| \"service_missing\"\n  \\| \"current_swatch_missing\"\n  \\| \"target_swatch_missing\"\n  \\| \"length_missing\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The current_swatch_missing issue code represents absent current-colour evidence and follows a blocking diagnosis path.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-target-swatch-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"service_missing\"\n  \\| \"current_swatch_missing\"\n  \\| \"target_swatch_missing\"\n  \\| \"length_missing\"\n  \\| \"density_missing\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The target_swatch_missing issue code represents absent target-colour evidence and follows a blocking diagnosis path.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-length-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"current_swatch_missing\"\n  \\| \"target_swatch_missing\"\n  \\| \"length_missing\"\n  \\| \"density_missing\"\n  \\| \"zone_level_missing\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The length_missing issue code represents absent hair-length input and follows a blocking diagnosis path.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-density-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"target_swatch_missing\"\n  \\| \"length_missing\"\n  \\| \"density_missing\"\n  \\| \"zone_level_missing\"\n  \\| \"zone_level_invalid\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The density_missing issue code represents absent hair-density input and follows a blocking diagnosis path.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-zone-level-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"length_missing\"\n  \\| \"density_missing\"\n  \\| \"zone_level_missing\"\n  \\| \"zone_level_invalid\"\n  \\| \"zone_porosity_unknown\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The zone_level_missing issue code represents a zone with neither natural nor artificial level and follows a blocking path.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-grey-percent-missing-true-gap",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"zone_condition_unknown\"\n  \\| \"zone_pigment_unclear\"\n  \\| \"grey_percent_missing\"\n  \\| \"grey_percent_invalid\"\n  \\| \"grey_band_invalid\"$",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-chemical-history-date-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"chemical_history_incomplete\"\n  \\| \"chemical_history_unknown\"\n  \\| \"chemical_history_date_missing\"\n  \\| \"chemical_history_date_in_future\"\n  \\| \"assessment_date_invalid\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The chemical_history_date_missing issue code represents missing dated evidence for a known prior treatment and blocks progression.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-issue-code-allergy-evidence-missing",
+      "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^  \\| \"strand_test_failed\"\n  \\| \"allergy_alert_test_required\"\n  \\| \"allergy_alert_test_evidence_missing\"\n  \\| \"allergy_alert_test_instructions_unconfirmed\"\n  \\| \"allergy_alert_test_reaction\"$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The allergy_alert_test_evidence_missing issue code represents incomplete safety evidence and blocks progression.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
