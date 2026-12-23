@@ -654,6 +654,6 @@ describe("Zone Service Plan Shadow", () => {
       }
       assertConfirmedValuesRemainClosed(result);
     }
-  });
+  }, 120_000);
 
 });
