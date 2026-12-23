@@ -130,17 +130,17 @@ A restricted ordinary-DYE Shadow-only evaluation could be performed with a separ
 
 ## 12. Unreviewed keyword-hit baseline (CI reconciliation only)
 
-The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED** baseline: **889 hits**, **224 file/term groups**. The reduction from 897 to 889 is solely the exclusion of eight self-referential audit-infrastructure signals (four `missing` and four `conflict`) in `tests/audit/chemical-decision-inventory.test.ts`. These eight signals were **not classified, reviewed, or resolved**; the two audit infrastructure test files are excluded from scanning so they do not measure themselves. Product tests remain scanned. This is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE.
+The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED** baseline: **889 hits**, **224 file/term groups**. The **historical initial snapshot before the self-referential audit-test exclusions** was 897 hits across 226 groups: `missing=542`, `conflict=355`, with root counts `src=286`, `tests=371`, and `docs=240`. The final reduction of eight hits and two groups occurred solely because the two self-referential audit-infrastructure test files were excluded from scanning: the inventory test contributed one `missing` group with 4 hits and one `conflict` group with 4 hits. After those exclusions, the final current baseline is 889 hits across 224 groups: `missing=538`, `conflict=351`, with root counts `src=286`, `tests=363`, and `docs=240`. The eight-hit reduction is **not classification, review, or resolution**; it only prevents the audit infrastructure from measuring itself. Product tests remain scanned. This is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE. All earlier counts in this paragraph are explicitly historical snapshot values, not the current baseline.
 
 | Distribution | Count |
 |---|---:|
-| All unreviewed hits | 897 |
-| missing | 542 |
-| conflict | 355 |
+| All unreviewed hits | 889 |
+| missing | 538 |
+| conflict | 351 |
 | src/ source | 286 |
-| tests/ tests | 371 |
+| tests/ tests | 363 |
 | docs/ documentation | 240 |
-| File/term groups | 226 |
+| File/term groups | 224 |
 | Files represented | 175 |
 
 Later burn-down order: source missing hits first (239), then source conflict hits (47), then documentation and tests. Every resolved/classified hit must reduce the baseline in the same visible change.
