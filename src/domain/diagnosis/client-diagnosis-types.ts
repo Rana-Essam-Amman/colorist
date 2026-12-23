@@ -52,7 +52,7 @@ export interface ZoneDiagnosis {
   artificialLevel: number | null;
   shadeCode: string | null;
   greyPercent: number | null;
-  /** Diagnostic-only band; never an input to formula or coverage calculations. */
+  /** Elgon grey coverage band; passed to the educational formula preview. */
   greyCoverageBand?: GreyCoverageBand | null;
   porosity: Porosity;
   condition: HairCondition;

@@ -177,3 +177,36 @@ The baseline file and exactly these two self-referential audit tests are exclude
 - No `src` code, product tests, Scanner, package manifest, or baseline file is modified. Formula execution remains closed.
 
 - CI reconciliation history before this repair: runs `51398294989`, `51399581647`, `51400517586`, and `51402067734` are historical. Run `51402067734` reported exact baseline reconciliation but the full CI job failed at the unrelated performance assertion in `tests/app/mixing-calibration-benchmark-shadow.test.ts:287` (`maxSingleCallAt3Ms=2105.55764`, limit 2000). Run `51403544734` was a completed green run on its then-current hash-pinned head; it is not the latest pre-repair validation. The latest completed green run before this repair was `51405250536`, on the pre-repair head `f20881d2469e64cf3b64ffc7fc2a1026a46734f4` (137 test files, 2,196 tests, 57 browser E2E tests, and 1 API integration test). The hostile review of that head then identified three blockers: the three grey-percentage rules were incorrectly E; the 28 new rules lacked individual inventory assertions; and this document contained stale current-state group/file counts and an outdated CI-current marker. Any CI run after this repair must be reported against its exact head SHA; no earlier run is described as final for the repaired head.
+
+
+## 15. Elgon grey-band coverage decision — implemented on 2026-12-24
+
+The previous section's grey-percentage classification describes the pre-decision state. This section supersedes only those three grey-coverage rows; all other batch-2 history remains intact.
+
+The approved Elgon band table for the Moda&Styling preview is:
+
+| Recorded band | Target shade share | Same-level Natural share |
+|---|---:|---:|
+| 0-40 | 100% | 0% |
+| 41-70 | 75% | 25% |
+| 71-100 | 50% | 50% |
+
+Integer boundaries are inclusive at 40, 41, 70 and 71 respectively. A band alone is sufficient. An exact percentage alone derives the band. When both are present they must agree; a disagreement blocks the preview. When neither is present the diagnosis and bridge block. No zero is synthesized.
+
+The source catalogue is `data/elgon/italy/moda-styling.catalog.json`, product line Elgon Moda&Styling, Italy market, sourced from the manufacturer colour-chart PDF and manufacturer product page; the catalogue records retrieval date 2026-11-28 and revision status unknown. Available Double Naturals are `5/00`, `6/00`, `7/00`, `8/00`, `9/00`, and `10/00` (levels 5-10 only). Natural shades in the catalogue are stored as plain codes `1`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, and `10` (Naturals family), plus `12/0` (Ultra Blondes family). Thus the catalogue's same-level Natural /0 equivalents are level 1=`1/0` notation (catalogue code `1`), level 3=`3/0` (code `3`), level 4=`4/0` (code `4`), levels 5-10=`5/0` through `10/0` (plain catalogue codes `5` through `10`), and level 12=`12/0` (Ultra Blondes only; not eligible as a Natural base). Level 2 and level 11 have no same-level Natural /0 code and must block whenever a Natural base is required. Level 12 likewise has no Natural-family /0 base. No /00 exists at levels 1-4, 11, or 12.
+
+For 41-70 the same-level Natural /0 is selected even where /00 also exists. For 71-100 the same-level /00 is preferred. If that exact level has no /00, the same-level Natural /0 is used and the preview warns that the base was reduced from /00 to /0. If neither same-level shade exists, the preview blocks. No adjacent level is substituted and `0/0` remains a Corrector product, never a Natural base. A target shade that is itself /00 receives 100% target shade and no separate Natural component.
+
+The total colour grams entered by the employee remain unchanged. The band split is calculated from that total, rounded target grams are reconciled by assigning the remainder to the Natural component, and ordinary Oxi-Cream remains 1:1 against total colour grams. These values remain educational preview values, not execution-confirmed values.
+
+The former AWR-100 grey-coverage percentage thresholds are superseded for this split only by the approved Elgon band table above, recorded here on 2026-12-24 from the project-owner decision and the Elgon Moda&Styling catalogue. The historical AWR-100 record is retained. Its separate resistant-grey behavior remains unchanged: add 10 minutes and fix developer at 20 Vol.
+
+The three former F rows are now classified B_INTENTIONAL_BLOCKED. The final measured movement is B 91→94 and F 3→0; H increases 57→58 for the new mismatch assertion. The scanner now measures 1,003 total hits = 170 classified + 833 unchanged baseline hits, with zero hits outside baseline, 220 groups, 172 represented files, and zero trueMissing. The candidate aggregate fingerprint must equal the pinned baseline fingerprint `d253901163b09fa13285734c70039a4f04d6b1065896e41fdb8832b67c91f7ff`; CI is authoritative for this reconciliation.
+
+Deferred for independent review: resistant-grey `0/0` handling; red-family exception; brown `/8` exception; 71-100 target `/0` policy; zone-specific coverage; repigmentation; and the independent coverage strategy in `chemical-brain.ts`. The latter is deliberately untouched here; its difference from the clarification path is not resolved by this PR.
+
+Execution remains closed: `approved_for_formula_execution=false`, `executionAllowed=false`, `canExport=false`, and `canPrint=false`. The result remains `DRAFT_EDUCATIONAL_PREVIEW` or `BLOCKED`; none of these values authorizes chemical execution.
+
+## PR #366 — baseline fingerprint reconciliation
+
+The approved aggregate fingerprint is now `d6f49e6c7940b07d8a1116be5e167d11b7414d3ddfb438acf223b5224cf07ee7`. Its change reflects a unit-test signal identity replacement inside the existing `clarification.test.ts` file/term group: `zones.condition.elasticity` was replaced by `zones.roots.greyCoverageBand`. The group count remains 1; the 220-group inventory and root distribution remain unchanged. The inventory test now explicitly requires `baselineExact === true`, `aggregateHashMismatch === false`, the candidate fingerprint to equal the stored fingerprint, and exit status 0.

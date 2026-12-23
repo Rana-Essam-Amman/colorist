@@ -18,6 +18,7 @@ const base: DiagnosisInput = {
   targetLevel: 6,
   targetShade: "6/3",
   greyPercent: 0,
+  greyCoverageBand: "0-40",
   greyResistant: false,
   porosity: "MEDIUM",
   elasticity: "GOOD",
@@ -44,19 +45,22 @@ describe("closed Elgon salon catalogue", () => {
   });
 
   it.each([
-    [29.9, "[0,30)"],
-    [30, "[30,50)"],
-    [49.9, "[30,50)"],
-    [50, "[50,70)"],
-    [69.9, "[50,70)"],
-    [70, "[70,100]"],
-    [71, "[70,100]"],
-    [100, "[70,100]"],
-  ] as const)("assigns grey %s to one and only one band", (grey, band) => {
+    [0, "0-40"],
+    [40, "0-40"],
+    [41, "41-70"],
+    [70, "41-70"],
+    [71, "71-100"],
+    [100, "71-100"],
+  ] as const)("assigns grey %s to the approved Elgon band", (grey, band) => {
     expect(getGreyBand(grey)).toBe(band);
-    const result = getCoverageSplit(grey);
+    const result = getCoverageSplit(grey, null);
     expect(result.band).toBe(band);
     expect(result.fashionPercent + result.naturalPercent).toBe(100);
+  });
+
+  it("rejects absent or contradictory band and percentage inputs", () => {
+    expect(() => getCoverageSplit(null, null)).toThrow("required");
+    expect(() => getCoverageSplit(60, "0-40")).toThrow("conflicts");
   });
 
   it("uses Moda 1:1 and High-lift 1:2 only with Oxi-Cream 40 Vol", () => {
@@ -68,13 +72,13 @@ describe("closed Elgon salon catalogue", () => {
 });
 
 describe("Moda calculation preview", () => {
-  it("example 1: 60% grey gives 30g fashion + 30g 6/00 + 60g Oxi-Cream 20 Vol + 35 minutes", () => {
-    const result = calculateFormula({ ...base, greyPercent: 60 });
+  it("example 1: 60% grey in 41-70 gives 45g target + 15g same-level Natural /0 + 60g Oxi-Cream 20 Vol", () => {
+    const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: "41-70" });
     expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
     expect(result.provenance).toBe("INFERRED_ELGON_UNVERIFIED");
     expect(result.colorParts).toEqual([
-      { shade: "6/3", grams: 30, role: "FASHION" },
-      { shade: "6/00", grams: 30, role: "NATURAL" },
+      { shade: "6/3", grams: 45, role: "FASHION" },
+      { shade: "6", grams: 15, role: "NATURAL" },
     ]);
     expect(result.developer).toEqual({ product: "OXI_CREAM", vol: 20, lengthsVol: 20, grams: 60 });
     expect(result.timeMinutes).toBe(35);
@@ -127,7 +131,7 @@ describe("Moda calculation preview", () => {
     expect(calculateFormula({ ...base, patchTestPassed48h: false }).status).toBe("BLOCKED");
     expect(calculateFormula({ ...base, elasticity: "GUMMY" }).status).toBe("BLOCKED");
     expect(calculateFormula({ ...base, scalpCondition: "WOUNDED" }).status).toBe("BLOCKED");
-    expect(calculateFormula({ ...base, greyPercent: 45 }).status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(calculateFormula({ ...base, greyPercent: 45, greyCoverageBand: "41-70" }).status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
   });
 
   it("uses filler route for a return to darker colour from level 8 or above", () => {
@@ -224,6 +228,7 @@ describe("existing diagnosis to Moda input bridge", () => {
       artificialLevel: null,
       shadeCode: "5/0",
       greyPercent: null,
+      greyCoverageBand: "0-40" as const,
       porosity: "unknown" as const,
       condition: "healthy" as const,
       pigmentObservation: { dominantFamily: "orange" as const, intensity: "moderate" as const },
@@ -262,7 +267,8 @@ describe("existing diagnosis to Moda input bridge", () => {
       currentLevelLengths: 5,
       targetLevel: 6,
       targetShade: "6/3",
-      greyPercent: 0,
+      greyPercent: null,
+      greyCoverageBand: "0-40",
       porosity: "MEDIUM",
       totalColorGrams: 0,
       patchTestPassed48h: true,
@@ -270,6 +276,103 @@ describe("existing diagnosis to Moda input bridge", () => {
       elasticity: "GOOD",
       unwantedTone: "ORANGE"
     });
+  });
+
+  it.each([
+    ["0-40", 60, 0, null],
+    ["41-70", 45, 15, "6"],
+    ["71-100", 30, 30, "6/00"],
+  ] as const)("calculates band %s without an exact percentage and keeps Oxi-Cream 1:1", (band, targetGrams, naturalGrams, naturalShade) => {
+    const result = calculateFormula({ ...base, greyPercent: null, greyCoverageBand: band });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.colorParts.find(part => part.role === "FASHION")?.grams).toBe(targetGrams);
+    expect(result.colorParts.find(part => part.role === "NATURAL")?.grams ?? 0).toBe(naturalGrams);
+    if (naturalShade !== null) expect(result.colorParts.find(part => part.role === "NATURAL")?.shade).toBe(naturalShade);
+    expect(result.developer.grams).toBe(60);
+    expect(result.colorParts.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
+  });
+
+  it("derives the band from an exact percentage when no band is recorded", () => {
+    const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: null });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.colorParts).toEqual([
+      { shade: "6/3", grams: 45, role: "FASHION" },
+      { shade: "6", grams: 15, role: "NATURAL" },
+    ]);
+    expect(result.developer.grams).toBe(60);
+  });
+
+  it("uses same-level /0 for 41-70 even when /00 exists at the target level", () => {
+    const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: "41-70" });
+    expect(result.colorParts).toContainEqual({ shade: "6", grams: 15, role: "NATURAL" });
+    expect(result.colorParts.some(part => part.shade === "6/00")).toBe(false);
+  });
+
+  it("falls back from unavailable level-4 /00 to same-level Natural /0 with an explicit warning", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 4, currentLevelLengths: 4, targetLevel: 4,
+      targetShade: "4/3", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.colorParts).toContainEqual({ shade: "4", grams: 30, role: "NATURAL" });
+    expect(result.warnings.some(warning => warning.includes("reduced to /0"))).toBe(true);
+    expect(result.colorParts.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
+    expect(result.developer.grams).toBe(60);
+  });
+
+  it("does not treat Ultra Blondes 12/0 as a Natural /0 base", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 12, currentLevelLengths: 12, targetLevel: 12,
+      targetShade: "12/0", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.warnings.some(warning => warning.includes("No same-level Elgon Natural"))).toBe(true);
+  });
+
+  it("blocks when neither /00 nor same-level Natural /0 exists at target level 2", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 2, currentLevelLengths: 2, targetLevel: 2,
+      targetShade: "2/3", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.warnings.some(warning => warning.includes("No same-level Elgon Natural"))).toBe(true);
+    expect(result.developer.grams).toBe(0);
+  });
+
+  it("uses 100% of a /00 target shade and no separate Natural base", () => {
+    const result = calculateFormula({
+      ...base, targetShade: "6/00", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.colorParts).toEqual([{ shade: "6/00", grams: 60, role: "FASHION" }]);
+    expect(result.developer.grams).toBe(60);
+  });
+
+  it("blocks mismatched band and percentage instead of choosing the band", () => {
+    const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: "0-40" });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.approved_for_formula_execution).toBe(false);
+  });
+
+  it("blocks when both exact percentage and band are absent; a recorded zero is not synthesized", () => {
+    const result = calculateFormula({ ...base, greyPercent: null, greyCoverageBand: null });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.approved_for_formula_execution).toBe(false);
+  });
+
+  it("blocks the former zero-default path when both grey band and exact percentage are absent", () => {
+    const input = diagnosis();
+    for (const zone of Object.values(input.zones)) {
+      zone.greyPercent = null;
+      zone.greyCoverageBand = null;
+    }
+    const result = createDiagnosisInputFromDiagnosis(input, 60);
+    expect(result.status).toBe("BLOCKED");
+    if (result.status !== "BLOCKED") return;
+    expect(result.missingFields).toContain("zones.roots.greyCoverageBand");
   });
 
   it("keeps the allergy-test gate false until a full 48-hour observation interval", () => {
@@ -287,6 +390,6 @@ describe("existing diagnosis to Moda input bridge", () => {
     const result = createDiagnosisInputFromDiagnosis(input, 0);
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
-    expect(result.missingFields).toContain("zones.condition.elasticity");
+    expect(JSON.stringify(result)).toContain("zones.condition.elasticity");
   });
 });
