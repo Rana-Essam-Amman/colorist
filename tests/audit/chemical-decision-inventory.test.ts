@@ -50,11 +50,6 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
 };
  for (const [ruleId, expectedHits] of Object.entries(batchTwoRuleHits)) expect(summary.ruleHitCounts[ruleId]).toBe(expectedHits);
  expect(Object.values(batchTwoRuleHits).reduce((total, count) => total + count, 0)).toBe(30);
- expect(summary.trueMissing).toHaveLength(0);
- expect(summary.trueMissing.map((hit: { classificationRuleId: string }) => hit.classificationRuleId).sort()).toEqual([
-  "clarification-grey-band-missing-input-blocked",
-  "diagnosis-assessment-grey-band-missing-input-blocked",
-  "diagnosis-issue-code-grey-percent-missing-input-blocked"
-].sort());
+ expect(summary.trueMissing).toEqual([]);
  expect(result.status).toBe(summary.baselineExact?0:1);
 });});

@@ -292,6 +292,16 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(result.colorParts.reduce((sum, part) => sum + part.grams, 0)).toBe(60);
   });
 
+  it("derives the band from an exact percentage when no band is recorded", () => {
+    const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: null });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    expect(result.colorParts).toEqual([
+      { shade: "6/3", grams: 45, role: "FASHION" },
+      { shade: "6", grams: 15, role: "NATURAL" },
+    ]);
+    expect(result.developer.grams).toBe(60);
+  });
+
   it("uses same-level /0 for 41-70 even when /00 exists at the target level", () => {
     const result = calculateFormula({ ...base, greyPercent: 60, greyCoverageBand: "41-70" });
     expect(result.colorParts).toContainEqual({ shade: "6", grams: 15, role: "NATURAL" });
