@@ -140,8 +140,8 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 | src/ source | 286 |
 | tests/ tests | 363 |
 | docs/ documentation | 240 |
-| File/term groups | 224 |
-| Files represented | 174 |
+| File/term groups | 222 |
+| Files represented | 172 |
 
 The prior pinned `aggregateHash` was `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a` (historical pre-batch snapshot). The first batch temporarily sets `aggregateHash` to 64 zeroes; CI's `candidateAggregateHash` is the only permitted source for the replacement.
 
