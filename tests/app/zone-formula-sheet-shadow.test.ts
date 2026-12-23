@@ -4,7 +4,10 @@ import {
   planMultiZoneMixShadow,
   type MultiZoneMixInput,
 } from "../../src/app/multi-zone-mix-planner-shadow.js";
-import { planZoneServicesShadow } from "../../src/app/zone-service-plan-shadow.js";
+import {
+  planZoneServicesShadow,
+  type ZoneServicePlanZoneInput,
+} from "../../src/app/zone-service-plan-shadow.js";
 import { buildZoneFormulaSheetShadow } from "../../src/app/zone-formula-sheet-shadow.js";
 
 function zone(
@@ -15,7 +18,11 @@ function zone(
   totalGrams = 20,
   greyPercentage = 0,
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING",
-): MultiZoneMixInput {
+  signals: {
+    hairTexture?: "fine" | "normal" | "coarse" | "unknown";
+    hairResistance?: "normal" | "resistant" | "unknown";
+  } = {},
+): ZoneServicePlanZoneInput {
   return {
     zoneId,
     totalGrams,
@@ -28,6 +35,8 @@ function zone(
         ...(greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy }),
         porosity: "NORMAL",
         hairCondition: "HEALTHY",
+        ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
+        ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
       },
       target: {
         targetLevel,
@@ -38,7 +47,7 @@ function zone(
   };
 }
 
-function build(zones: readonly MultiZoneMixInput[]) {
+function build(zones: readonly ZoneServicePlanZoneInput[]) {
   const mixPlan = planMultiZoneMixShadow(zones);
   const servicePlan = planZoneServicesShadow({ mixPlan, zones });
   return { mixPlan, servicePlan, sheet: buildZoneFormulaSheetShadow({ mixPlan, servicePlan, zones }) };
@@ -240,6 +249,22 @@ describe("Zone Formula Sheet Shadow", () => {
       expect(item?.processingMinutes).toBeNull();
       expect(item?.timerPlan.armed).toBe(false);
     }
+  }, 120_000);
+
+  it("carries explicit hair texture and general resistance into the Formula Sheet rule trace", () => {
+    const { sheet } = build([zone("roots", "5/00", 7, "NATURAL", 20, 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "resistant",
+    })]);
+    const item = sheet.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"coarse"');
+    expect(trace?.value).toContain('"hairResistance":"resistant"');
+    expect(trace?.value).toContain('"stubbornGrey":false');
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.approvedForFormulaExecution).toBe(false);
+    expect(item?.timerPlan.armed).toBe(false);
   }, 120_000);
 
   it("is deterministic and prints the complete scenario audit JSON", () => {
