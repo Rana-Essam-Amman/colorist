@@ -320,6 +320,17 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(result.developer.grams).toBe(60);
   });
 
+  it("blocks when neither /00 nor same-level Natural /0 exists at target level 2", () => {
+    const result = calculateFormula({
+      ...base, currentLevelRoots: 2, currentLevelLengths: 2, targetLevel: 2,
+      targetShade: "2/3", greyPercent: null, greyCoverageBand: "71-100",
+    });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.warnings.some(warning => warning.includes("No same-level Elgon Natural"))).toBe(true);
+    expect(result.developer.grams).toBe(0);
+  });
+
   it("uses 100% of a /00 target shade and no separate Natural base", () => {
     const result = calculateFormula({
       ...base, targetShade: "6/00", greyPercent: null, greyCoverageBand: "71-100",
@@ -351,6 +362,7 @@ describe("existing diagnosis to Moda input bridge", () => {
     const result = createDiagnosisInputFromDiagnosis(input, 60);
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
+    expect(result.missingFields).toContain("zones.roots.greyCoverageBand");
   });
 
   it("keeps the allergy-test gate false until a full 48-hour observation interval", () => {

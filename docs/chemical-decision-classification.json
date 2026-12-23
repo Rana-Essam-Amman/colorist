@@ -1209,7 +1209,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "^  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
+      "contextPattern": "^  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)\n    \\.map\\(\\(issue\\) => issue\\.field\\);$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
