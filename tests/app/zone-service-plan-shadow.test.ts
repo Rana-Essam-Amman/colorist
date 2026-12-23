@@ -88,8 +88,8 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperGrams).toBe(20);
     expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
     expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("legacy_conflict_overridden_by_awr");
