@@ -283,7 +283,9 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
-    expect(item?.provisionalDeveloperRuleStatus).toBe("MISSING");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
     expect(item?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -426,8 +428,11 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("MISSING");
-    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    expect(item?.provisionalRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.assessmentReasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(item?.reasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     assertConfirmedValuesRemainClosed(result);
   });
