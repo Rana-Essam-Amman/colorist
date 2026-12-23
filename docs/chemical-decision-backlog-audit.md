@@ -134,10 +134,10 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 
 | Distribution | Count |
 |---|---:|
-| All unreviewed hits | 889 |
-| missing | 538 |
+| All unreviewed hits | 863 |
+| missing | 512 |
 | conflict | 351 |
-| src/ source | 286 |
+| src/ source | 260 |
 | tests/ tests | 363 |
 | docs/ documentation | 240 |
 | File/term groups | 222 |
