@@ -548,4 +548,60 @@ describe("Zone Service Plan Shadow", () => {
       }
     }
   }, 120_000);
+  it("classifies ordinary lift above +3 and previously-coloured lift as blocked oxygen decisions", () => {
+    const result = evaluate([
+      zone("high-lift", "5/00", 8.5, "NATURAL"),
+      zone("previous-colour", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    const highLift = result.zones.find((item) => item.zoneId === "high-lift");
+    const previousColour = result.zones.find((item) => item.zoneId === "previous-colour");
+    expect(highLift?.developerSelectionStatus).toBe("blocked");
+    expect(highLift?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(highLift?.provisionalDeveloperVolume).toBeNull();
+    expect(highLift?.provisionalDeveloperGrams).toBeNull();
+    expect(highLift?.provisionalProcessingMinutes).toBeNull();
+    expect(highLift?.provisionalCheckAtMinutes).toBeNull();
+    expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"decisionStatus":"blocked"');
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"selectedDeveloperVol":null');
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeService":"SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION"');
+    expect(highLift?.provisionalRuleTrace.some((rule) => rule.value === "40")).toBe(false);
+
+    expect(previousColour?.developerSelectionStatus).toBe("blocked");
+    expect(previousColour?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(previousColour?.provisionalDeveloperVolume).toBeNull();
+    expect(previousColour?.provisionalDeveloperGrams).toBeNull();
+    expect(previousColour?.provisionalProcessingMinutes).toBeNull();
+    expect(previousColour?.provisionalCheckAtMinutes).toBeNull();
+    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(previousColour?.alternativeService).toBeNull();
+    expect(result.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("reports selected oxygen decisions separately from blocked, missing and conflict counts", () => {
+    const result = evaluate([
+      zone("one-unknown", "5/00", 6, "NATURAL"),
+      zone("two-unknown", "5/00", 7, "NATURAL"),
+      zone("two-coarse", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "coarse" }),
+      zone("three", "5/00", 8, "NATURAL"),
+      zone("above-three", "5/00", 8.5, "NATURAL"),
+      zone("previous", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    expect(result.zones.map((item) => item.developerSelectionStatus))
+      .toEqual(["selected", "selected", "selected", "selected", "blocked", "blocked"]);
+    expect(result.developerSelectionCounts).toEqual({ selected: 4, blocked: 2, missing: 0, conflict: 0 });
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(10);
+    expect(result.zones[1]?.provisionalDeveloperVolume).toBe(20);
+    expect(result.zones[2]?.provisionalDeveloperVolume).toBe(30);
+    expect(result.zones[3]?.provisionalDeveloperVolume).toBe(30);
+    expect(result.zones[4]?.provisionalDeveloperVolume).toBeNull();
+    expect(result.zones[5]?.provisionalDeveloperVolume).toBeNull();
+    assertConfirmedValuesRemainClosed(result);
+  });
+
 });
