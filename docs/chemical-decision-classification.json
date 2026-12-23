@@ -1117,7 +1117,7 @@
     },
     {
       "id": "technical-work-order-missing-structure-and-provenance",
-      "filePattern": "^src/domain/formula/staff-work-order-assessment\\\\.ts$",
+      "filePattern": "^src/domain/formula/staff-work-order-assessment\\.ts$",
       "terms": [
         "missing"
       ],
@@ -1128,7 +1128,7 @@
     },
     {
       "id": "technical-experimental-engine-missing-input-regressions",
-      "filePattern": "^src/domain/formula/experimental-formula-engine\\\\.test\\\\.ts$",
+      "filePattern": "^src/domain/formula/experimental-formula-engine\\.test\\.ts$",
       "terms": [
         "missing"
       ],
