@@ -657,17 +657,17 @@ describe("Zone Service Plan Shadow", () => {
   }, 120_000);
 
   it("generates the full supported oxygen decision product and reconciles every outcome", () => {
-    const liftDeltas = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] as const;
-    const greyCases = [
+    const liftDeltas: number[] = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+    const greyCases: Array<{ percentage: number; strategy: "GREY_BLENDING" | "FULL_COVERAGE" | undefined }> = [
       { percentage: 0, strategy: undefined },
-      { percentage: 30, strategy: "GREY_BLENDING" as const },
-      { percentage: 30, strategy: "FULL_COVERAGE" as const },
+      { percentage: 30, strategy: "GREY_BLENDING" },
+      { percentage: 30, strategy: "FULL_COVERAGE" },
     ];
-    const stubbornGreyValues = [false, true] as const;
-    const textures = ["fine", "normal", "coarse", "unknown"] as const;
-    const resistances = ["normal", "resistant", "unknown"] as const;
-    const histories = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"] as const;
-    const conditions = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"] as const;
+    const stubbornGreyValues: boolean[] = [false, true];
+    const textures: Array<"fine" | "normal" | "coarse" | "unknown"> = ["fine", "normal", "coarse", "unknown"];
+    const resistances: Array<"normal" | "resistant" | "unknown"> = ["normal", "resistant", "unknown"];
+    const histories: Array<MultiZoneMixInput["diagnosis"]["zone"]["hairHistory"]> = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
+    const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
     let totalCombinations = 0;
 
