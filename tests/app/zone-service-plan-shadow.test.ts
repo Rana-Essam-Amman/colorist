@@ -677,75 +677,73 @@ describe("Zone Service Plan Shadow", () => {
   let matrixCacheHits = 0;
   let matrixBlockedInvariantViolations = 0;
 
-  it.each(matrixLiftDeltas)("evaluates every matching raw-source combination at liftDelta %s", (liftDelta) => {
+  const matrixCases = matrixLiftDeltas.flatMap((liftDelta) =>
+    matrixHistories.map((hairHistory) => ({ liftDelta, hairHistory })));
+
+  it.each(matrixCases)("evaluates raw-source combinations at liftDelta $liftDelta and history $hairHistory", ({ liftDelta, hairHistory }) => {
     for (const grey of matrixGreyCases) {
       for (const stubbornGrey of matrixStubbornGreyValues) {
         for (const hairTexture of matrixTextures) {
           for (const hairResistance of matrixResistances) {
-            for (const hairHistory of matrixHistories) {
-              for (const hairCondition of matrixConditions) {
-                matrixTotalCombinations += 1;
-                const source = zone(
-                  "generated-service-matrix",
-                  "5/00",
-                  5 + liftDelta,
-                  hairHistory,
-                  grey.percentage,
-                  grey.strategy,
-                  { stubbornGrey, hairTexture, hairResistance, hairCondition },
-                );
-                // The key retains every raw planner input that can affect status,
-                // liftDelta, or blocker reason. Texture/resistance are checked in
-                // the dedicated equivalence test below and are not read by planner.
-                const cacheKey = JSON.stringify([
-                  source.zoneId,
-                  source.totalGrams,
-                  source.diagnosis.zone.currentShadeCode,
-                  source.diagnosis.zone.serviceType,
-                  source.diagnosis.zone.hairHistory,
-                  source.diagnosis.zone.hairCondition,
-                  source.diagnosis.zone.greyPercentage,
-                  source.diagnosis.zone.greyCoverageStrategy ?? null,
-                  source.diagnosis.zone.stubbornGrey ?? false,
-                  source.diagnosis.zone.porosity,
-                  source.diagnosis.target.targetLevel,
-                  source.diagnosis.target.reflection,
-                  source.diagnosis.target.reflectionIntensity,
-                ]);
-                let mixZone = matrixPlannerCache.get(cacheKey);
-                if (mixZone === undefined) {
-                  mixZone = planMultiZoneMixShadow([source]).zones[0];
-                  matrixPlannerBuilds += 1;
-                  if (mixZone !== undefined) matrixPlannerCache.set(cacheKey, mixZone);
-                } else {
-                  matrixCacheHits += 1;
+            for (const hairCondition of matrixConditions) {
+              matrixTotalCombinations += 1;
+              const source = zone(
+                "generated-service-matrix",
+                "5/00",
+                5 + liftDelta,
+                hairHistory,
+                grey.percentage,
+                grey.strategy,
+                { stubbornGrey, hairTexture, hairResistance, hairCondition },
+              );
+              const cacheKey = JSON.stringify([
+                source.zoneId,
+                source.totalGrams,
+                source.diagnosis.zone.currentShadeCode,
+                source.diagnosis.zone.serviceType,
+                source.diagnosis.zone.hairHistory,
+                source.diagnosis.zone.hairCondition,
+                source.diagnosis.zone.greyPercentage,
+                source.diagnosis.zone.greyCoverageStrategy ?? null,
+                source.diagnosis.zone.stubbornGrey ?? false,
+                source.diagnosis.zone.porosity,
+                source.diagnosis.target.targetLevel,
+                source.diagnosis.target.reflection,
+                source.diagnosis.target.reflectionIntensity,
+              ]);
+              let mixZone = matrixPlannerCache.get(cacheKey);
+              if (mixZone === undefined) {
+                mixZone = planMultiZoneMixShadow([source]).zones[0];
+                matrixPlannerBuilds += 1;
+                if (mixZone !== undefined) matrixPlannerCache.set(cacheKey, mixZone);
+              } else {
+                matrixCacheHits += 1;
+              }
+              if (mixZone === undefined) {
+                matrixCounts.missing += 1;
+                continue;
+              }
+              const decision = decideZoneServiceDecision({ mixZone, source, includeTrace: false });
+              if (decision.selectionStatus === "selected") matrixCounts.selected += 1;
+              else if (decision.selectionStatus === "blocked") {
+                matrixCounts.blocked += 1;
+                if (decision.volume !== null || decision.minutes !== null ||
+                    decision.checkpoint !== null || decision.blockerReason === null) {
+                  matrixBlockedInvariantViolations += 1;
                 }
-                if (mixZone === undefined) {
-                  matrixCounts.missing += 1;
-                  continue;
-                }
-                const decision = decideZoneServiceDecision({ mixZone, source, includeTrace: false });
-                if (decision.selectionStatus === "selected") matrixCounts.selected += 1;
-                else if (decision.selectionStatus === "blocked") {
-                  matrixCounts.blocked += 1;
-                  if (decision.volume !== null || decision.minutes !== null ||
-                      decision.checkpoint !== null || decision.blockerReason === null) {
-                    matrixBlockedInvariantViolations += 1;
-                  }
-                } else if (decision.selectionStatus === "missing") matrixCounts.missing += 1;
-                else matrixCounts.conflict += 1;
+              } else if (decision.selectionStatus === "missing") matrixCounts.missing += 1;
+              else matrixCounts.conflict += 1;
 
-                if (liftDelta === 1 && grey.percentage === 0 && !stubbornGrey &&
-                    hairTexture === "fine" && hairResistance === "normal" &&
-                    hairCondition === "HEALTHY") {
-                  matrixHistoryExamples[hairHistory] = {
-                    mixStatus: mixZone.status,
-                    liftDelta: mixZone.planner.liftDelta,
-                    plannerReason: mixZone.planner.reasonCode,
-                    selectionStatus: decision.selectionStatus,
-                    blockerReason: decision.blockerReason,
-                  };
-                }
+              if (liftDelta === 1 && grey.percentage === 0 && !stubbornGrey &&
+                  hairTexture === "fine" && hairResistance === "normal" &&
+                  hairCondition === "HEALTHY") {
+                matrixHistoryExamples[hairHistory] = {
+                  mixStatus: mixZone.status,
+                  liftDelta: mixZone.planner.liftDelta,
+                  plannerReason: mixZone.planner.reasonCode,
+                  selectionStatus: decision.selectionStatus,
+                  blockerReason: decision.blockerReason,
+                };
               }
             }
           }
@@ -754,7 +752,7 @@ describe("Zone Service Plan Shadow", () => {
     }
 
     expect(matrixPlannerBuilds + matrixCacheHits).toBe(matrixTotalCombinations);
-    if (liftDelta === 3.5) {
+    if (liftDelta === 3.5 && hairHistory === "PREVIOUSLY_LIGHTENED") {
       const elapsedMs = performance.now() - matrixStartedAt;
       expect(matrixTotalCombinations).toBe(7776);
       expect(matrixCounts.selected + matrixCounts.blocked + matrixCounts.missing + matrixCounts.conflict).toBe(matrixTotalCombinations);
