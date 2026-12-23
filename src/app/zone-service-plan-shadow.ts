@@ -359,7 +359,8 @@ function provisionalSelection(
 
   const missing = (): ProvisionalSelection => {
     const blockedReason = zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
-      zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+      zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+      zone.planner.reasonCode === "UNSUPPORTED_SERVICE"
       ? zone.planner.reasonCode
       : zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
         ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
@@ -396,7 +397,9 @@ function provisionalSelection(
           }),
           note: highLiftBlocked
             ? "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path."
-            : "Previously-coloured pigment cannot be lifted through the ordinary DYE path; no developer or processing time is selected.",
+            : blockedReason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+              ? "Previously-coloured or lightened pigment cannot be lifted through the ordinary DYE path; no developer or processing time is selected."
+              : "This service type is not eligible for the DYE oxygen selector; no developer or processing time is selected.",
         }
         : null;
     return {
