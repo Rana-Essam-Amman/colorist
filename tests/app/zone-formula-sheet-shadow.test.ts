@@ -341,7 +341,8 @@ describe("Zone Formula Sheet Shadow", () => {
     }
     expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
     expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
-    expect(highLift?.blockers).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+    expect(highLift?.blockers).toContain("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
     expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(sheet.counts.developerSelection).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
     expect(servicePlan.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
