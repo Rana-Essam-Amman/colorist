@@ -1209,7 +1209,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\): DiagnosisInputResolution \\{\n  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
+      "contextPattern": "^  const assessment = assessDiagnosis\\\\(diagnosis\\\\);\\n  const permittedDefaultIssues = new Set\\\\(\\\\[\\\"zone_porosity_unknown\\\"\\\\]\\\\);\\n  const missingFields = assessment\\\\.issues\\n    \\\\.filter\\\\(\\\\(issue\\\\) => !permittedDefaultIssues\\\\.has\\\\(issue\\\\.code\\\\)\\\\)$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
@@ -1498,6 +1498,28 @@
       "contextPattern": "^  \\| \"strand_test_failed\"\n  \\| \"allergy_alert_test_required\"\n  \\| \"allergy_alert_test_evidence_missing\"\n  \\| \"allergy_alert_test_instructions_unconfirmed\"\n  \\| \"allergy_alert_test_reaction\"$",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "The allergy_alert_test_evidence_missing issue code represents incomplete safety evidence and blocks progression.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "clarification-grey-band-percent-conflict-blocked",
+      "filePattern": "^src/domain/formula/clarification\\\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^  const derivedBand = greyPercent === null \\? null : getGreyBand\\\\(greyPercent\\\\);\\n  if \\\\(greyCoverageBand !== null && derivedBand !== null && greyCoverageBand !== derivedBand\\\\) \\\\{\\n    throw new RangeError\\\\(\\\"greyCoverageBand conflicts with greyPercent\\\"\\\\);\\n  \\\\}$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "A recorded exact percentage and band that disagree are rejected; the formula preview blocks instead of choosing either input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "clarification-grey-band-percent-conflict-test",
+      "filePattern": "^src/domain/formula/clarification\\\\.test\\\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^  it\\\\(\\\"rejects absent or contradictory band and percentage inputs\\\", \\\\(\\\\) => \\\\{\\n    expect\\\\(\\\\(\\\\) => getCoverageSplit\\\\(null, null\\\\)\\\\)\\\\.toThrow\\\\(\\\"required\\\"\\\\);\\n    expect\\\\(\\\\(\\\\) => getCoverageSplit\\\\(60, \\\"0-40\\\"\\\\)\\\\)\\\\.toThrow\\\\(\\\"conflicts\\\"\\\\);\\n  \\\\}\\\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This assertion verifies that contradictory grey-band and exact-percentage inputs are rejected.",
       "blocksFirstTenShadowCases": false
     }
   ],
