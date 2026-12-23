@@ -1521,6 +1521,16 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This assertion verifies that contradictory grey-band and exact-percentage inputs are rejected.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "chemical-brain-catalog-missing-signals-blocked",
+      "filePattern": "^src/domain/formula/chemical-brain\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "In chemical-brain.ts, each missing/missingCode/missingNaturalCode signal represents a failed exact catalogue or required same-level shade lookup. The result is returned as NOT IN CATALOG or BLOCKED with formula null; the missing code is not substituted or guessed. This rule is restricted to this exact file.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
