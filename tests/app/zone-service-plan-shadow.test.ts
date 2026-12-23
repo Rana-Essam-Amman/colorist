@@ -103,7 +103,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("one-level lift clause, not as deposit/darken");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("AWR-018 one-level lift clause: 10 Vol, not as deposit/darken.");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("overridden by applicable AWR value 10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
