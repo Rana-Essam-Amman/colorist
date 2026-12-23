@@ -443,7 +443,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
       ? `No same-level Elgon Natural /00 or /0 shade exists at target level ${input.targetLevel}; preview blocked.`
       : null;
 
-  if (route.route === "BLOCKED" || coverageBlockReason !== null) {
+  if (route.route === "BLOCKED" || !coverage || coverageBlockReason !== null) {
     return {
       status: "BLOCKED", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
