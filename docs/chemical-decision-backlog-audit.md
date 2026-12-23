@@ -141,7 +141,7 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 | tests/ tests | 363 |
 | docs/ documentation | 240 |
 | File/term groups | 224 |
-| Files represented | 175 |
+| Files represented | 174 |
 
 Pinned `aggregateHash` confirmed by the green inventory CI run: `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a`.
 
