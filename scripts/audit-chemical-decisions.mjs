@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = process.cwd();
-const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation",["pending", "elgon", "confirmation"].join(" "),"manual review","needs review"];
+const TERMS = ["implemented","unsupported","requires decision","requires confirmation","pending salon confirmation",["pending", "elgon", "confirmation"].join(" "),"manual review","needs review",'hairCondition ?? "HEALTHY"'];
 const EXCLUDED_DIRS = new Set(["node_modules","dist","build","coverage"]);
 const SELF_EXCLUSIONS = new Map([
  ["docs/chemical-decision-backlog-audit.md","human-readable audit report"],
@@ -26,16 +26,18 @@ function classifyHit(hit,rules){
   && (!rule.contextPattern||new RegExp(rule.contextPattern,"i").test(hit.context)))
   .sort((a,b)=>(b.priority??0)-(a.priority??0));
  const selected=candidates[0];
- return selected?{category:selected.category,decisionSiteId:selected.id,rationale:selected.rationale,blocksFirstTenShadowCases:selected.blocksFirstTenShadowCases}
+ return selected?{category:selected.category,decisionSiteId:selected.id,rationale:selected.rationale,blocksFirstTenShadowCases:selected.blocksFirstTenShadowCases,classificationRuleId:selected.id}
   :{category:"UNCLASSIFIED",decisionSiteId:null,rationale:"No explicit file/term/context classification rule matched.",blocksFirstTenShadowCases:null};
 }
 export function buildChemicalDecisionInventory(root=ROOT){
  const rulesDocument=JSON.parse(fs.readFileSync(path.join(root,"docs/chemical-decision-classification.json"),"utf8"));
  const files=[],excluded=[];
+ let candidateFiles=0;
  for(const scanRoot of ["src","tests","docs"]){
   const absolute=path.join(root,scanRoot);
   if(!fs.existsSync(absolute)){excluded.push({path:scanRoot,reason:"scan root does not exist"});continue;}
   for(const item of walk(absolute,scanRoot)){
+   candidateFiles+=1;
    if(SELF_EXCLUSIONS.has(item.file)){excluded.push({path:item.file,reason:SELF_EXCLUSIONS.get(item.file)});continue;}
    const bytes=fs.readFileSync(item.absolute);
    let decoded;
@@ -65,7 +67,10 @@ export function buildChemicalDecisionInventory(root=ROOT){
   return {...site,evidence};
  });
  const siteIds=new Set([...hits.map(hit=>hit.decisionSiteId).filter(Boolean),...reviewedDecisionSites.map(site=>site.id)]);
- return {scannedFiles:files.length,excludedFiles:excluded.length,excludedPaths:excluded,totalSearchHits:hits.length,totalClassifiedHits:hits.length-unclassified.length,unclassifiedHits:unclassified.length,categoryCounts:Object.fromEntries(categories.map(category=>[category,hits.filter(hit=>hit.category===category).length])),uniqueDecisionSiteIds:siteIds.size,reviewedDecisionSites,trueMissing:hits.filter(hit=>hit.category==="F_TRUE_MISSING"),trueConflict:hits.filter(hit=>hit.category==="G_TRUE_CONFLICT"),unclassified,hits};
+ const termHitCounts=Object.fromEntries(TERMS.map(term=>[term.toLowerCase(),hits.filter(hit=>hit.term===term.toLowerCase()).length]));
+ const ruleHitCounts=Object.fromEntries(rulesDocument.rules.map(rule=>[rule.id,hits.filter(hit=>hit.classificationRuleId===rule.id).length]));
+ const largestClassificationRule=Object.entries(ruleHitCounts).sort((a,b)=>b[1]-a[1])[0]??null;
+ return {candidateFiles,scannedFiles:files.length,excludedFiles:excluded.length,excludedPaths:excluded,totalSearchHits:hits.length,termHitCounts,ruleCount:rulesDocument.rules.length,ruleHitCounts,largestClassificationRule,hasCatchAll:false,totalClassifiedHits:hits.length-unclassified.length,unclassifiedHits:unclassified.length,categoryCounts:Object.fromEntries(categories.map(category=>[category,hits.filter(hit=>hit.category===category).length])),uniqueDecisionSiteIds:siteIds.size,reviewedDecisionSites,trueMissing:hits.filter(hit=>hit.category==="F_TRUE_MISSING"),trueConflict:hits.filter(hit=>hit.category==="G_TRUE_CONFLICT"),unclassified,hits};
 }
 export function printChemicalDecisionSummary(summary){
  const compact={...summary};delete compact.hits;
