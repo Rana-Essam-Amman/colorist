@@ -376,7 +376,11 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
       ? zone.planner.reasonCode
       : zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
         ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
-        : null;
+        : zone.planner.liftDelta !== null && zone.planner.liftDelta > 0 && history !== "NATURAL"
+          ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+          : condition === "CLEARLY_DAMAGED" || condition === "ELASTIC_OR_BREAKING"
+            ? "HAIR_CONDITION_REQUIRES_ASSESSMENT"
+            : null;
     const highLiftBlocked = zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL";
     const blockedLiftTrace: ZoneServiceRuleTrace | null =
       includeTrace && blockedReason !== null
@@ -433,6 +437,18 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
     };
   };
+  const rawServiceGateApplies =
+    (delta !== null && delta > 3 && history === "NATURAL") ||
+    (delta !== null && delta > 0 && history !== "NATURAL") ||
+    condition === "CLEARLY_DAMAGED" ||
+    condition === "ELASTIC_OR_BREAKING" ||
+    zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
+    zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+    zone.planner.reasonCode === "HAIR_CONDITION_REQUIRES_ASSESSMENT" ||
+    zone.planner.reasonCode === "TARGET_LEVEL_12_REQUIRES_ASSESSMENT" ||
+    zone.planner.reasonCode === "UNSUPPORTED_SERVICE";
+  if (rawServiceGateApplies) return missing();
+
   if (serviceType !== "DYE") {
     return {
       ...missing(),
@@ -750,6 +766,9 @@ export function decideZoneServiceDecision(input: {
   if (mixZone.status === "ready") {
     return { ...decision, alternativeVolume };
   }
+  if (decision.selectionStatus === "blocked") {
+    return { ...decision, alternativeVolume: null };
+  }
 
   const blockerReason = mixZone.planner.reasonCode ??
     (liftDelta !== null && liftDelta > 0 && history !== "NATURAL"
@@ -772,7 +791,9 @@ export function decideZoneServiceDecision(input: {
     developerRuleStatus: "BLOCKED",
     selectionStatus: "blocked",
     blockerReason,
-    alternativeService: null,
+    alternativeService: liftDelta !== null && liftDelta > 3 && history === "NATURAL"
+      ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION"
+      : decision.alternativeService,
     alternativeVolume: null,
     processingRuleStatus: "BLOCKED",
     checkRuleStatus: "BLOCKED",

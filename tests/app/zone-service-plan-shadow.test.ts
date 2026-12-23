@@ -675,6 +675,17 @@ describe("Zone Service Plan Shadow", () => {
     let totalCombinations = 0;
 
     for (const liftDelta of liftDeltas) {
+      const plannerSource = zone(
+        "service-matrix-planner",
+        "5/00",
+        5 + liftDelta,
+        "NATURAL",
+        0,
+        undefined,
+        { hairCondition: "HEALTHY" },
+      );
+      const mixPlan = planMultiZoneMixShadow([plannerSource]);
+      const mixZone = mixPlan.zones[0];
       for (const grey of greyCases) {
         for (const stubbornGrey of stubbornGreyValues) {
           for (const hairTexture of textures) {
@@ -682,6 +693,10 @@ describe("Zone Service Plan Shadow", () => {
               for (const hairHistory of histories) {
                 for (const hairCondition of conditions) {
                   totalCombinations += 1;
+                  if (mixZone === undefined) {
+                    counts.missing += 1;
+                    continue;
+                  }
                   const source = zone(
                     "generated-service-matrix",
                     "5/00",
@@ -691,12 +706,6 @@ describe("Zone Service Plan Shadow", () => {
                     grey.strategy,
                     { stubbornGrey, hairTexture, hairResistance, hairCondition },
                   );
-                  const mixPlan = planMultiZoneMixShadow([source]);
-                  const mixZone = mixPlan.zones[0];
-                  if (mixZone === undefined) {
-                    counts.missing += 1;
-                    continue;
-                  }
                   const decision = decideZoneServiceDecision({
                     mixZone,
                     source,
@@ -730,8 +739,8 @@ describe("Zone Service Plan Shadow", () => {
       totalCombinations,
       ...counts,
       elapsedMs: Math.round(elapsedMs * 100) / 100,
-      execution: "raw diagnosis inputs -> Multi-Zone planner -> aggregated Service Plan decision",
+      execution: "raw diagnosis inputs + liftDelta -> actual planner zone result -> aggregated Service Plan decision",
     }));
-  });;
+  });
 
 });
