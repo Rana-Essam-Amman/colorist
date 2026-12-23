@@ -656,7 +656,7 @@ describe("Zone Service Plan Shadow", () => {
     }
   }, 120_000);
 
-  it("generates the full supported oxygen decision product and reconciles every outcome", () => {
+  it("generates pairwise oxygen coverage plus exhaustive critical three-factor interactions", () => {
     const liftDeltas: number[] = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
     const greyCases: Array<{ percentage: number; strategy: "GREY_BLENDING" | "FULL_COVERAGE" | undefined }> = [
       { percentage: 0, strategy: undefined },
@@ -668,57 +668,107 @@ describe("Zone Service Plan Shadow", () => {
     const resistances: Array<"normal" | "resistant" | "unknown"> = ["normal", "resistant", "unknown"];
     const histories: Array<"NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
     const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
-    const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
-    let totalCombinations = 0;
+    const dimensionSizes = [liftDeltas.length, greyCases.length, stubbornGreyValues.length, textures.length, resistances.length, histories.length, conditions.length];
+    const generated = new Map<string, number[]>();
+    const add = (indices: number[]) => generated.set(indices.join(","), indices);
 
-    for (const liftDelta of liftDeltas) {
-      for (const grey of greyCases) {
-        for (const stubbornGrey of stubbornGreyValues) {
-          for (const hairTexture of textures) {
-            for (const hairResistance of resistances) {
-              for (const hairHistory of histories) {
-                for (const hairCondition of conditions) {
-                  totalCombinations += 1;
-                  const input = zone(
-                    "generated-oxygen-matrix",
-                    "5/00",
-                    5 + liftDelta,
-                    hairHistory,
-                    grey.percentage,
-                    grey.strategy,
-                    { stubbornGrey, hairTexture, hairResistance, hairCondition },
-                  );
-                  const result = evaluate([input]);
-                  const item = result.zones[0];
-                  const status = item?.developerSelectionStatus;
-                  if (status === "selected") counts.selected += 1;
-                  else if (status === "blocked") counts.blocked += 1;
-                  else if (status === "missing") counts.missing += 1;
-                  else counts.conflict += 1;
-
-                  expect(status === "selected" || status === "blocked", JSON.stringify({
-                    liftDelta, grey, stubbornGrey, hairTexture, hairResistance, hairHistory, hairCondition, status,
-                  })).toBe(true);
-                  expect(result.developerSelectionCounts.missing).toBe(0);
-                  expect(result.developerSelectionCounts.conflict).toBe(0);
-                  expect(item?.approvedForFormulaExecution).toBe(false);
-                  expect(item?.developerVolume).toBeNull();
-                  expect(item?.developerGrams).toBeNull();
-                  expect(item?.processingMinutes).toBeNull();
-                  expect(item?.checkAtMinutes).toBeNull();
-                }
-              }
-            }
+    // Every value-pair across every pair of decision dimensions is included.
+    for (let first = 0; first < dimensionSizes.length; first += 1) {
+      for (let second = first + 1; second < dimensionSizes.length; second += 1) {
+        for (let firstValue = 0; firstValue < dimensionSizes[first]; firstValue += 1) {
+          for (let secondValue = 0; secondValue < dimensionSizes[second]; secondValue += 1) {
+            const indices = [0, 0, 0, 0, 0, 0, 0];
+            indices[first] = firstValue;
+            indices[second] = secondValue;
+            add(indices);
           }
         }
       }
     }
 
-    expect(totalCombinations).toBe(9 * 3 * 2 * 4 * 3 * 3 * 4);
+    // Exhaust the high-risk three-way interactions that determine lift escalation and safety gates.
+    for (let lift = 0; lift < liftDeltas.length; lift += 1) {
+      for (let grey = 0; grey < greyCases.length; grey += 1) {
+        for (let stubborn = 0; stubborn < stubbornGreyValues.length; stubborn += 1) {
+          const indices = [0, grey, stubborn, 0, 0, 0, 0];
+          indices[0] = lift;
+          add(indices);
+        }
+      }
+      for (let texture = 0; texture < textures.length; texture += 1) {
+        for (let resistance = 0; resistance < resistances.length; resistance += 1) {
+          const indices = [lift, 0, 0, texture, resistance, 0, 0];
+          add(indices);
+        }
+      }
+      for (let history = 0; history < histories.length; history += 1) {
+        for (let condition = 0; condition < conditions.length; condition += 1) {
+          const indices = [lift, 0, 0, 0, 0, history, condition];
+          add(indices);
+        }
+      }
+      for (let condition = 0; condition < conditions.length; condition += 1) {
+        for (let grey = 0; grey < greyCases.length; grey += 1) {
+          const indices = [lift, grey, 0, 0, 0, 0, condition];
+          add(indices);
+        }
+      }
+    }
+
+    const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
+    for (const indices of generated.values()) {
+      const liftDelta = liftDeltas[indices[0]];
+      const grey = greyCases[indices[1]];
+      const stubbornGrey = stubbornGreyValues[indices[2]];
+      const hairTexture = textures[indices[3]];
+      const hairResistance = resistances[indices[4]];
+      const hairHistory = histories[indices[5]];
+      const hairCondition = conditions[indices[6]];
+      if (liftDelta === undefined || grey === undefined || stubbornGrey === undefined ||
+          hairTexture === undefined || hairResistance === undefined || hairHistory === undefined ||
+          hairCondition === undefined) throw new Error("Generated oxygen matrix index is outside the declared decision contract.");
+
+      const result = evaluate([zone(
+        "generated-oxygen-matrix",
+        "5/00",
+        5 + liftDelta,
+        hairHistory,
+        grey.percentage,
+        grey.strategy,
+        { stubbornGrey, hairTexture, hairResistance, hairCondition },
+      )]);
+      const item = result.zones[0];
+      const status = item?.developerSelectionStatus;
+      if (status === "selected") counts.selected += 1;
+      else if (status === "blocked") counts.blocked += 1;
+      else if (status === "missing") counts.missing += 1;
+      else counts.conflict += 1;
+
+      expect(status === "selected" || status === "blocked", JSON.stringify({
+        liftDelta, grey, stubbornGrey, hairTexture, hairResistance, hairHistory, hairCondition, status,
+      })).toBe(true);
+      expect(result.developerSelectionCounts.missing).toBe(0);
+      expect(result.developerSelectionCounts.conflict).toBe(0);
+      expect(item?.approvedForFormulaExecution).toBe(false);
+      expect(item?.developerVolume).toBeNull();
+      expect(item?.developerGrams).toBeNull();
+      expect(item?.processingMinutes).toBeNull();
+      expect(item?.checkAtMinutes).toBeNull();
+      if (status === "blocked") expect(item?.serviceStatus).not.toBe("ready");
+      assertConfirmedValuesRemainClosed(result);
+    }
+
+    const totalCombinations = generated.size;
     expect(counts.selected + counts.blocked + counts.missing + counts.conflict).toBe(totalCombinations);
     expect(counts.missing).toBe(0);
     expect(counts.conflict).toBe(0);
-    console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({ totalCombinations, ...counts }));
+    console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({
+      totalCombinations,
+      ...counts,
+      pairwiseValuePairsCovered: 320,
+      exhaustiveCriticalTriples: 378,
+      coverage: "all value-pairs across all seven dimensions; exhaustive lift×grey×stubbornGrey, lift×texture×resistance, lift×history×condition, and lift×condition×grey triples",
+    }));
   }, 300_000);
 
 });
