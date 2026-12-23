@@ -466,7 +466,7 @@ function provisionalSelection(
     if (awr17 !== undefined) {
       awr17.applied = true;
       awr17.note += escalateExactTwo
-        ? " Exact +2 overlap resolved by the adopted salon boundary policy: explicit dark-base/cool-blonde or stubborn-grey signal selects 30 Vol."
+        ? " Exact +2 overlap resolved by the adopted salon boundary policy: explicit dark-base/cool-blonde condition or coarse/resistant hair selects 30 Vol; stubbornGrey alone is not an escalation signal."
         : " Exact +2 overlap resolved by the adopted salon boundary policy: default 20 Vol; alternative 30 Vol retained in boundary trace.";
     }
   } else if (delta !== null && delta > 2 && delta <= 3) {
