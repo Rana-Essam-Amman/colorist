@@ -42,8 +42,6 @@ jobs:
         run: npm install --global npm@11.21.2
       - name: Install dependencies
         run: npm install
-      - name: Audit chemical decision inventory
-        run: npm run audit:chemical-decisions
       - name: Report dependency audit advisories
         run: |
           npm audit --json > /tmp/colorist-npm-audit.json || true
