@@ -3,6 +3,7 @@ import type { MultiZoneMixInput, MultiZoneMixPlan, MultiZoneZoneResult } from ".
 export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
 export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
 export type ZoneServiceDeveloperVolume = 10 | 20 | 30 | 40;
+export type ZoneServiceDeveloperSelectionStatus = "selected" | "blocked" | "missing" | "conflict";
 
 export type ZoneServiceHairTexture = "fine" | "normal" | "coarse" | "unknown";
 export type ZoneServiceHairResistance = "normal" | "resistant" | "unknown";
@@ -46,6 +47,9 @@ export interface ZoneServiceZoneResult {
   ruleTrace: ZoneServiceRuleTrace[];
   provisionalDeveloperVolume: ZoneServiceDeveloperVolume | null;
   provisionalDeveloperGrams: number | null;
+  developerSelectionStatus: ZoneServiceDeveloperSelectionStatus;
+  blockerReason: string | null;
+  alternativeService: string | null;
   provisionalProcessingMinutes: number | { min: number; max: number } | null;
   provisionalCheckAtMinutes: number | null;
   provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
@@ -61,6 +65,7 @@ export interface ZoneServicePlan {
   status: ZoneServicePlanStatus;
   zones: ZoneServiceZoneResult[];
   counts: { total: number; ready: number; assessment: number; blocked: number };
+  developerSelectionCounts: Record<ZoneServiceDeveloperSelectionStatus, number>;
   blockers: Array<{ zoneId: string; status: "assessment" | "blocked"; reason: string }>;
   totalDeveloperGrams: number;
   totalDyeGrams: number;
@@ -289,6 +294,9 @@ interface ProvisionalSelection {
   checkpoint: number | null;
   status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
   developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "CONFLICT" | "MISSING";
+  selectionStatus: ZoneServiceDeveloperSelectionStatus;
+  blockerReason: string | null;
+  alternativeService: string | null;
   processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   trace: ZoneServiceRuleTrace[];
@@ -350,8 +358,15 @@ function provisionalSelection(
   ];
 
   const missing = (): ProvisionalSelection => {
+    const blockedReason = zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
+      zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+      ? zone.planner.reasonCode
+      : zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
+        ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
+        : null;
+    const highLiftBlocked = zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL";
     const blockedLiftTrace: ZoneServiceRuleTrace | null =
-      zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
+      blockedReason !== null
         ? {
           ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
           sourceFile: "src/app/zone-service-plan-shadow.ts",
@@ -368,7 +383,10 @@ function provisionalSelection(
             hairResistance: source.diagnosis.zone.hairResistance ?? "unknown",
             stubbornGrey: source.diagnosis.zone.stubbornGrey === true,
             selectedDeveloperVol: null,
-            alternativeDeveloperVol: "SEPARATE_LIGHTENING_OR_HIGH_LIFT_1:2",
+            decisionStatus: "blocked",
+            blockerReason: blockedReason,
+            alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
+            alternativeDeveloperVol: null,
             boundaryDecision: false,
             ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
             outcomeLabelStatus: "pending",
@@ -377,14 +395,20 @@ function provisionalSelection(
         }
         : null;
     return {
-      volume: null, minutes: null, checkpoint: null, status: "MISSING",
-      developerRuleStatus: "MISSING", processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
+      volume: null, minutes: null, checkpoint: null, status: blockedReason === null ? "MISSING" : "ADOPTED_INTERNAL_RULE",
+      developerRuleStatus: "MISSING",
+      selectionStatus: blockedReason === null ? "missing" : "blocked",
+      blockerReason: blockedReason,
+      alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
+      processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
       trace: [
         ...trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
         ...(blockedLiftTrace === null ? [] : [blockedLiftTrace]),
       ],
-      reasons: zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
-        ? ["ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"]
+      reasons: blockedReason !== null
+        ? [blockedReason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+          ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
+          : blockedReason]
         : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
     };
   };
@@ -392,6 +416,8 @@ function provisionalSelection(
   if (serviceType !== "DYE") {
     return {
       ...missing(),
+      selectionStatus: "blocked",
+      blockerReason: "provisional_rule_not_applicable_to_service_type",
       reasons: ["provisional_rule_not_applicable_to_service_type"],
       trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
     };
@@ -589,6 +615,9 @@ function provisionalSelection(
       hairTexture,
       hairResistance,
       targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
+      decisionStatus: selected === null ? developerRuleStatus === "CONFLICT" ? "conflict" : "missing" : "selected",
+      blockerReason: null,
+      alternativeService: null,
       selectedDeveloperVol: selected,
       alternativeDeveloperVol,
       boundaryDecision,
@@ -629,6 +658,9 @@ function provisionalSelection(
   reasons.push("processing_time_rule_unconfirmed");
   return {
     volume: selected,
+    selectionStatus: developerRuleStatus === "CONFLICT" ? "conflict" : selected !== null ? "selected" : "missing",
+    blockerReason: null,
+    alternativeService: null,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
     status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_INTERNAL_RULE" ? "ADOPTED_INTERNAL_RULE" : "LEGACY_INTERNAL",
@@ -694,6 +726,9 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
         candidateDyeGrams: dyeGrams, developerVolume: null, developerGrams: null,
         processingMinutes: null, checkAtMinutes: null,
         provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
+        developerSelectionStatus: provisional.selectionStatus,
+        blockerReason: provisional.blockerReason,
+        alternativeService: provisional.alternativeService,
         provisionalProcessingMinutes: null, provisionalCheckAtMinutes: null,
         provisionalRuleStatus: provisional.status, provisionalDeveloperRuleStatus: provisional.developerRuleStatus, provisionalProcessingRuleStatus: provisional.processingRuleStatus, provisionalCheckRuleStatus: provisional.checkRuleStatus, provisionalRuleTrace: provisional.trace,
         assessmentReasons: [...provisional.reasons, reason],
@@ -714,6 +749,9 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       processingMinutes: null, checkAtMinutes: null,
       provisionalDeveloperVolume: provisional.volume,
       provisionalDeveloperGrams: provisionalGrams,
+      developerSelectionStatus: provisional.selectionStatus,
+      blockerReason: provisional.blockerReason,
+      alternativeService: provisional.alternativeService,
       provisionalProcessingMinutes: provisional.minutes,
       provisionalCheckAtMinutes: provisional.checkpoint,
       provisionalRuleStatus: provisional.status,
@@ -742,6 +780,12 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
     status,
     zones,
     counts: { total: zones.length, ready: ready.length, assessment: assessment.length, blocked: blocked.length },
+    developerSelectionCounts: {
+      selected: zones.filter((zone) => zone.developerSelectionStatus === "selected").length,
+      blocked: zones.filter((zone) => zone.developerSelectionStatus === "blocked").length,
+      missing: zones.filter((zone) => zone.developerSelectionStatus === "missing").length,
+      conflict: zones.filter((zone) => zone.developerSelectionStatus === "conflict").length,
+    },
     blockers: zones.flatMap((zone) => zone.serviceStatus === "ready" ? [] : [{
       zoneId: zone.zoneId,
       status: zone.serviceStatus,
