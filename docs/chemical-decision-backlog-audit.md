@@ -126,3 +126,25 @@ A restricted ordinary-DYE Shadow-only evaluation could be performed with a separ
 - Blocked services never gain an oxygen, duration, checkpoint, or executable work order.
 - No Planner, Benchmark, mix component, ratio, or chemical decision logic is changed by this PR.
 - No automatic learning or technical-rule mutation is enabled.
+
+
+## 12. Unreviewed keyword-hit baseline (CI reconciliation only)
+
+The current unclassified keyword backlog is retained as an explicit **UNREVIEWED** baseline: **897 hits**, **226 file/term groups**, across **175 files**. This baseline is unreviewed, is not a classification, and is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE.
+
+| Distribution | Count |
+|---|---:|
+| All unreviewed hits | 897 |
+| missing | 542 |
+| conflict | 355 |
+| src/ source | 286 |
+| tests/ tests | 371 |
+| docs/ documentation | 240 |
+| File/term groups | 226 |
+| Files represented | 175 |
+
+Later burn-down order: source missing hits first (239), then source conflict hits (47), then documentation and tests. Every resolved/classified hit must reduce the baseline in the same visible change.
+
+Each hit is fingerprinted from the complete matching line after trimming only outer whitespace; internal whitespace and case are preserved. Duplicate file/term/lineHash fingerprints are counted together and the canonical sorted fingerprint JSON is SHA-256 hashed. Editing a line containing a hit changes its fingerprint and fails CI. The correct response is to review/classify the hit or make a visibly reviewed baseline update with the code change. Updating aggregateHash alone without classification or explanation of the code change is not acceptable: it could hide a same-count replacement.
+
+The baseline file is excluded from scanning and never contributes to categoryCounts. CI rejects new/increased groups, stale/decreased groups, and aggregate hash mismatches. hasCatchAll remains false. The execution gate stays closed: approvedForFormulaExecution=false; confirmed oxygen, developer grams, processing duration, and checkpoint remain null.
