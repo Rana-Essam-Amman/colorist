@@ -1,14 +1,14 @@
 {
   "version": 1,
   "status": "UNREVIEWED",
-  "total": 897,
+  "total": 889,
   "byTerm": {
-    "missing": 542,
-    "conflict": 355
+    "missing": 538,
+    "conflict": 351
   },
   "byRoot": {
     "src": 286,
-    "tests": 371,
+    "tests": 363,
     "docs": 240
   },
   "groups": [
@@ -786,16 +786,6 @@
       "file": "tests/app/zone-service-plan-shadow.test.ts",
       "term": "missing",
       "count": 10
-    },
-    {
-      "file": "tests/audit/chemical-decision-inventory.test.ts",
-      "term": "conflict",
-      "count": 4
-    },
-    {
-      "file": "tests/audit/chemical-decision-inventory.test.ts",
-      "term": "missing",
-      "count": 4
     },
     {
       "file": "tests/auth/frontend-auth-config.test.ts",

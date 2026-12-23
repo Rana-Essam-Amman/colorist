@@ -130,7 +130,7 @@ A restricted ordinary-DYE Shadow-only evaluation could be performed with a separ
 
 ## 12. Unreviewed keyword-hit baseline (CI reconciliation only)
 
-The current unclassified keyword backlog is retained as an explicit **UNREVIEWED** baseline: **897 hits**, **226 file/term groups**, across **175 files**. This baseline is unreviewed, is not a classification, and is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE.
+The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED** baseline: **889 hits**, **224 file/term groups**. The reduction from 897 to 889 is solely the exclusion of eight self-referential audit-infrastructure signals (four `missing` and four `conflict`) in `tests/audit/chemical-decision-inventory.test.ts`. These eight signals were **not classified, reviewed, or resolved**; the two audit infrastructure test files are excluded from scanning so they do not measure themselves. Product tests remain scanned. This is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE.
 
 | Distribution | Count |
 |---|---:|
@@ -147,4 +147,4 @@ Later burn-down order: source missing hits first (239), then source conflict hit
 
 Each hit is fingerprinted from the complete matching line after trimming only outer whitespace; internal whitespace and case are preserved. Duplicate file/term/lineHash fingerprints are counted together and the canonical sorted fingerprint JSON is SHA-256 hashed. Editing a line containing a hit changes its fingerprint and fails CI. The correct response is to review/classify the hit or make a visibly reviewed baseline update with the code change. Updating aggregateHash alone without classification or explanation of the code change is not acceptable: it could hide a same-count replacement.
 
-The baseline file is excluded from scanning and never contributes to categoryCounts. CI rejects new/increased groups, stale/decreased groups, and aggregate hash mismatches. hasCatchAll remains false. The execution gate stays closed: approvedForFormulaExecution=false; confirmed oxygen, developer grams, processing duration, and checkpoint remain null.
+The baseline file and exactly these two self-referential audit tests are excluded from scanning and never contribute to categoryCounts: `docs/chemical-decision-unreviewed-baseline.json`, `tests/audit/chemical-decision-inventory.test.ts`, and `tests/audit/audit-baseline.test.ts`. No product test file is excluded. CI rejects new/increased groups, stale/decreased groups, and aggregate hash mismatches. `hasCatchAll` is dynamically calculated from classification rules: a rule is flagged only when its file pattern spans all three scan roots and its context is absent/empty or matches arbitrary unrelated contexts. The execution gate stays closed: approvedForFormulaExecution=false; confirmed oxygen, developer grams, processing duration, and checkpoint remain null.
