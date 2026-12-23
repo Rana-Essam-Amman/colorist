@@ -391,7 +391,9 @@ function provisionalSelection(
             ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
             outcomeLabelStatus: "pending",
           }),
-          note: "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift at 1:2 requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path.",
+          note: highLiftBlocked
+            ? "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path."
+            : "Previously-coloured pigment cannot be lifted through the ordinary DYE path; no developer or processing time is selected.",
         }
         : null;
     return {
