@@ -373,7 +373,9 @@ function provisionalSelection(
   if (stubbornGrey && grey > 0 && legacyVolume < 20) {
     legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   }
-  const legacyCheckpoint = stubbornGrey && grey > 0 ? legacyMax : legacyMin;
+  const legacyCheckpoint = delta !== null && delta > 2 && delta <= 3
+    ? 40
+    : stubbornGrey && grey > 0 ? legacyMax : legacyMin;
   const checkpoint = condition !== "HEALTHY" && legacyCheckpoint === legacyMax
     ? legacyMin : legacyCheckpoint;
 
@@ -382,8 +384,14 @@ function provisionalSelection(
   const legacy = trace[2];
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
   const oneLevelLift = delta === 1 && grey === 0;
-  const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
-    (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
+  const currentLevel = zone.planner.currentLevel;
+  const targetLevel = source.diagnosis.target.targetLevel;
+  const stubbornGrey = source.diagnosis.zone.stubbornGrey === true;
+  const darkBaseCoolBlonde = currentLevel !== null && currentLevel <= 5 &&
+    targetLevel >= 8 && ash > 0;
+  const resistantGreySignal = stubbornGrey && grey > 0;
+  const escalateExactTwo = darkBaseCoolBlonde || resistantGreySignal;
+  const awr17BoundaryConflict = false;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
   const reasons: string[] = [];
@@ -405,6 +413,17 @@ function provisionalSelection(
       awr18.applied = false;
       awr18.note += " Excluded: AWR-018's generic 10 Vol deposit/darken clause is not explicit authorization for FULL_COVERAGE grey; its general 20 Vol grey-coverage wording does not expressly specify FULL_COVERAGE. Legacy may be shown provisionally.";
     }
+  } else if (delta === 2) {
+    awrVolume = escalateExactTwo ? 30 : 20;
+    if (awr17 !== undefined) {
+      awr17.applied = true;
+      awr17.note += escalateExactTwo
+        ? " Exact +2 overlap resolved by the adopted salon boundary policy: explicit dark-base/cool-blonde or stubborn-grey signal selects 30 Vol."
+        : " Exact +2 overlap resolved by the adopted salon boundary policy: default 20 Vol; alternative 30 Vol retained in boundary trace.";
+    }
+  } else if (delta !== null && delta > 2 && delta <= 3) {
+    awrVolume = 30;
+    if (awr17 !== undefined) awr17.applied = true;
   } else if (oneLevelLift) {
     awrVolume = 10;
     if (awr18 !== undefined) {
@@ -417,20 +436,28 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Applied specifically as deposit/darken; positive lift deltas are excluded from this branch.";
     }
-  } else if (delta !== null && delta >= 1 && delta < 2) {
-    awrRange = [10, 20];
+  } else if (delta !== null && delta > 1 && delta < 2) {
+    awrVolume = 20;
     if (awr17 !== undefined) awr17.applied = true;
-  } else if (delta !== null && delta > 2 && delta < 3) {
-    awrVolume = 30;
-    if (awr17 !== undefined) awr17.applied = true;
-  } else if (delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY") {
-    awrVolume = 40;
-    if (awr17 !== undefined) awr17.applied = true;
+  } else if (delta !== null && delta > 3) {
+    reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
   }
 
   let selected: ZoneServiceDeveloperVolume | null = null;
   let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
-  if (exactAwr18Priority) {
+  if (delta === 2) {
+    selected = escalateExactTwo ? 30 : 20;
+    developerRuleStatus = "LEGACY_INTERNAL";
+    reasons.push("oxygen_rule_unconfirmed");
+  } else if (delta !== null && delta > 2 && delta <= 3) {
+    selected = 30;
+    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+    reasons.push("oxygen_rule_unconfirmed");
+  } else if (delta !== null && delta > 3) {
+    selected = null;
+    developerRuleStatus = "MISSING";
+    reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+  } else if (exactAwr18Priority) {
     selected = 20;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
   } else if (awr17BoundaryConflict) {
@@ -478,6 +505,38 @@ function provisionalSelection(
     reasons.push("oxygen_rule_unconfirmed");
   }
 
+  const boundaryDecision = delta === 2;
+  const boundaryTrace: ZoneServiceRuleTrace = {
+    ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+    sourceFile: "src/app/zone-service-plan-shadow.ts",
+    evidence: "ADOPTED_INTERNAL_RULE",
+    applied: delta === 2 || (delta !== null && delta > 1 && delta <= 3),
+    value: JSON.stringify({
+      policy: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+      liftDelta: delta,
+      baseLevel: currentLevel,
+      targetLevel,
+      greyCoverage: grey,
+      greyStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
+      porosity: source.diagnosis.zone.porosity,
+      hairCondition: condition ?? "HEALTHY",
+      stubbornGrey,
+      targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
+      selectedDeveloperVol: selected,
+      alternativeDeveloperVol: boundaryDecision ? (selected === 20 ? 30 : 20) : null,
+      boundaryDecision,
+      ruleSource: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+      outcomeLabelStatus: "pending",
+    }),
+    note: delta === 2
+      ? (escalateExactTwo
+        ? "Exact +2 boundary: explicit available escalation signal selected 30 Vol; salon confirmation pending."
+        : "Exact +2 boundary: default 20 Vol; 30 Vol retained as alternative; escalation diagnostics absent; salon confirmation pending.")
+      : "Provisional lift band selection; salon confirmation pending.",
+  };
+  if (delta !== null && delta > 2 && delta <= 3 && condition !== "HEALTHY") {
+    reasons.push("strand_test_required_for_weak_or_damaged_hair");
+  }
   const timeTrace: ZoneServiceRuleTrace = {
     ruleId: "LEGACY-DYE-PROCESSING-TIME",
     sourceFile: "src/app/employee-input-model.ts:71-119",
@@ -503,7 +562,7 @@ function provisionalSelection(
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
-    trace: [...trace, timeTrace, checkTrace],
+    trace: [...trace, boundaryTrace, timeTrace, checkTrace],
     reasons: [...new Set(reasons)],
   };
 }
