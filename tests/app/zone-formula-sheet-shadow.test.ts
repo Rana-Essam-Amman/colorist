@@ -165,8 +165,8 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(item?.alternativeService).toBeNull();
     expect(item?.timerPlan.durationMinutes).toBeNull();
-    expect(item?.timerPlan.durationSource).toBe("MISSING");
-    expect(item?.timerPlan.checkAtSource).toBe("MISSING");
+    expect(item?.timerPlan.durationSource).toBe("BLOCKED");
+    expect(item?.timerPlan.checkAtSource).toBe("BLOCKED");
     expect(item?.timerPlan.armed).toBe(false);
   }, 120_000);
 
@@ -335,7 +335,11 @@ describe("Zone Formula Sheet Shadow", () => {
       expect(item?.provisionalProcessingMinutes).toBeNull();
       expect(item?.provisionalCheckAtMinutes).toBeNull();
       expect(item?.timerPlan.durationMinutes).toBeNull();
+      expect(item?.timerPlan.durationSource).toBe("BLOCKED");
       expect(item?.timerPlan.checkAtMinutes).toBeNull();
+      expect(item?.timerPlan.checkAtSource).toBe("BLOCKED");
+      expect(item?.provisionalProcessingRuleStatus).toBe("BLOCKED");
+      expect(item?.provisionalCheckRuleStatus).toBe("BLOCKED");
       expect(item?.timerPlan.armed).toBe(false);
       expect(item?.approvedForFormulaExecution).toBe(false);
     }

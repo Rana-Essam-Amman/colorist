@@ -15,7 +15,7 @@ export type ZoneFormulaSheetStatus =
   | "partial_ready"
   | "blocked";
 
-export type ZoneFormulaTimerSource = "CONFIRMED" | "PROVISIONAL" | "MISSING";
+export type ZoneFormulaTimerSource = "CONFIRMED" | "PROVISIONAL" | "BLOCKED" | "MISSING";
 
 export interface ZoneFormulaSheetInput {
   mixPlan: MultiZoneMixPlan;
@@ -168,14 +168,19 @@ function sourceFor(
       : [],
   ) ?? [];
 
-  const durationMinutes = service.processingMinutes ?? service.provisionalProcessingMinutes;
-  const durationSource: ZoneFormulaTimerSource = service.processingMinutes !== null
-    ? "CONFIRMED"
-    : service.provisionalProcessingMinutes !== null ? "PROVISIONAL" : "MISSING";
-  const checkAtMinutes = service.checkAtMinutes ?? service.provisionalCheckAtMinutes;
-  const checkAtSource: ZoneFormulaTimerSource = service.checkAtMinutes !== null
-    ? "CONFIRMED"
-    : service.provisionalCheckAtMinutes !== null ? "PROVISIONAL" : "MISSING";
+  const developerBlocked = service.developerSelectionStatus === "blocked";
+  const durationMinutes = developerBlocked ? null : service.processingMinutes ?? service.provisionalProcessingMinutes;
+  const durationSource: ZoneFormulaTimerSource = developerBlocked
+    ? "BLOCKED"
+    : service.processingMinutes !== null
+      ? "CONFIRMED"
+      : service.provisionalProcessingMinutes !== null ? "PROVISIONAL" : "MISSING";
+  const checkAtMinutes = developerBlocked ? null : service.checkAtMinutes ?? service.provisionalCheckAtMinutes;
+  const checkAtSource: ZoneFormulaTimerSource = developerBlocked
+    ? "BLOCKED"
+    : service.checkAtMinutes !== null
+      ? "CONFIRMED"
+      : service.provisionalCheckAtMinutes !== null ? "PROVISIONAL" : "MISSING";
 
   const assessmentReasons = [...service.assessmentReasons];
   const blockers = [

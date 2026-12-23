@@ -9,6 +9,7 @@ import {
   type MultiZoneMixInput,
 } from "../../src/app/multi-zone-mix-planner-shadow.js";
 import {
+  decideZoneServiceDecision,
   planZoneServicesShadow,
   ZONE_SERVICE_RULE_INVENTORY,
   type ZoneServicePlanZoneInput,
@@ -284,6 +285,8 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
     expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalProcessingRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalCheckRuleStatus).toBe("BLOCKED");
     expect(item?.developerSelectionStatus).toBe("blocked");
     expect(item?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
     expect(item?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
@@ -609,6 +612,231 @@ describe("Zone Service Plan Shadow", () => {
     expect(result.zones[4]?.provisionalDeveloperVolume).toBeNull();
     expect(result.zones[5]?.provisionalDeveloperVolume).toBeNull();
     assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("covers oxygen lift boundaries and representative hair-history, grey and condition branches", () => {
+    const cases: Array<{
+      id: string;
+      input: ZoneServicePlanZoneInput;
+      expected: "selected" | "blocked";
+      volume: number | null;
+    }> = [
+      { id: "negative-lift", input: zone("negative-lift", "5/00", 4, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "zero-lift", input: zone("zero-lift", "5/00", 5, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "half-lift", input: zone("half-lift", "5/00", 5.5, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "one-unknown", input: zone("one-unknown", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "unknown", hairResistance: "unknown" }), expected: "selected", volume: 10 },
+      { id: "one-fine", input: zone("one-fine", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "fine", hairResistance: "normal" }), expected: "selected", volume: 10 },
+      { id: "one-coarse", input: zone("one-coarse", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "coarse", hairResistance: "normal" }), expected: "selected", volume: 20 },
+      { id: "one-full-grey", input: zone("one-full-grey", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE"), expected: "selected", volume: 20 },
+      { id: "one-and-half", input: zone("one-and-half", "5/00", 6.5, "NATURAL"), expected: "selected", volume: 20 },
+      { id: "two-unknown", input: zone("two-unknown", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "unknown", hairResistance: "unknown" }), expected: "selected", volume: 20 },
+      { id: "two-coarse", input: zone("two-coarse", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "coarse", hairResistance: "normal" }), expected: "selected", volume: 30 },
+      { id: "two-resistant", input: zone("two-resistant", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "normal", hairResistance: "resistant" }), expected: "selected", volume: 30 },
+      { id: "two-stubborn-only", input: zone("two-stubborn-only", "5/00", 7, "NATURAL", 30, "GREY_BLENDING", { stubbornGrey: true, hairTexture: "normal", hairResistance: "normal" }), expected: "selected", volume: 20 },
+      { id: "two-and-half", input: zone("two-and-half", "5/00", 7.5, "NATURAL"), expected: "selected", volume: 30 },
+      { id: "three", input: zone("three", "5/00", 8, "NATURAL"), expected: "selected", volume: 30 },
+      { id: "three-weak", input: zone("three-weak", "5/00", 8, "NATURAL", 0, undefined, { hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }), expected: "selected", volume: 30 },
+      { id: "above-three", input: zone("above-three", "5/00", 8.5, "NATURAL"), expected: "blocked", volume: null },
+      { id: "previously-coloured-lift", input: zone("previously-coloured-lift", "5/00", 7, "PREVIOUSLY_COLORED"), expected: "blocked", volume: null },
+      { id: "previously-lightened-lift", input: zone("previously-lightened-lift", "5/00", 7, "PREVIOUSLY_LIGHTENED"), expected: "blocked", volume: null },
+    ];
+
+    for (const scenario of cases) {
+      const result = evaluate([scenario.input]);
+      const item = result.zones[0];
+      expect(item?.developerSelectionStatus, scenario.id).toBe(scenario.expected);
+      expect(item?.provisionalDeveloperVolume, scenario.id).toBe(scenario.volume);
+      expect(result.developerSelectionCounts.missing, scenario.id).toBe(0);
+      expect(result.developerSelectionCounts.conflict, scenario.id).toBe(0);
+      if (scenario.expected === "blocked") {
+        expect(item?.provisionalDeveloperGrams, scenario.id).toBeNull();
+        expect(item?.provisionalProcessingMinutes, scenario.id).toBeNull();
+        expect(item?.provisionalCheckAtMinutes, scenario.id).toBeNull();
+      }
+      assertConfirmedValuesRemainClosed(result);
+    }
+  }, 120_000);
+
+  const matrixLiftDeltas: number[] = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+  const matrixGreyCases: Array<{ percentage: number; strategy: "GREY_BLENDING" | "FULL_COVERAGE" | undefined }> = [
+    { percentage: 0, strategy: undefined },
+    { percentage: 30, strategy: "GREY_BLENDING" },
+    { percentage: 30, strategy: "FULL_COVERAGE" },
+  ];
+  const matrixStubbornGreyValues: boolean[] = [false, true];
+  const matrixTextures: Array<"fine" | "normal" | "coarse" | "unknown"> = ["fine", "normal", "coarse", "unknown"];
+  const matrixResistances: Array<"normal" | "resistant" | "unknown"> = ["normal", "resistant", "unknown"];
+  const matrixHistories: Array<"NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
+  const matrixConditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
+  const matrixPlannerCases = matrixLiftDeltas.flatMap((liftDelta) =>
+    matrixGreyCases.flatMap((grey) =>
+      matrixStubbornGreyValues.flatMap((stubbornGrey) =>
+        matrixHistories.flatMap((hairHistory) =>
+          matrixConditions.map((hairCondition) => ({
+            liftDelta, grey, stubbornGrey, hairHistory, hairCondition,
+          }))))));
+  const matrixCounts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
+  const matrixPlannerCache = new Map<string, ReturnType<typeof planMultiZoneMixShadow>["zones"][number]>();
+  const matrixHistoryExamples: Record<string, { mixStatus: string; liftDelta: number | null; plannerReason: string | null; selectionStatus: string; blockerReason: string | null }> = {};
+  let matrixStartedAt: number | null = null;
+  let matrixTotalCombinations = 0;
+  let matrixPlannerBuilds = 0;
+  let matrixCacheHits = 0;
+  let matrixBlockedInvariantViolations = 0;
+
+  it.each(matrixPlannerCases)(
+    "evaluates source-matched matrix group at liftDelta $liftDelta / $hairHistory / $hairCondition",
+    ({ liftDelta, grey, stubbornGrey, hairHistory, hairCondition }) => {
+      if (matrixStartedAt === null) matrixStartedAt = performance.now();
+      for (const hairTexture of matrixTextures) {
+        for (const hairResistance of matrixResistances) {
+          const source = zone(
+            "generated-service-matrix",
+            "5/00",
+            5 + liftDelta,
+            hairHistory,
+            grey.percentage,
+            grey.strategy,
+            { stubbornGrey, hairTexture, hairResistance, hairCondition },
+          );
+          const cacheKey = JSON.stringify([
+            source.zoneId, source.totalGrams, source.diagnosis.zone.currentShadeCode,
+            source.diagnosis.zone.serviceType, source.diagnosis.zone.hairHistory,
+            source.diagnosis.zone.hairCondition, source.diagnosis.zone.greyPercentage,
+            source.diagnosis.zone.greyCoverageStrategy ?? null,
+            source.diagnosis.zone.stubbornGrey ?? false, source.diagnosis.zone.porosity,
+            source.diagnosis.target.targetLevel, source.diagnosis.target.reflection,
+            source.diagnosis.target.reflectionIntensity,
+          ]);
+          let mixZone = matrixPlannerCache.get(cacheKey);
+          if (mixZone === undefined) {
+            mixZone = planMultiZoneMixShadow([source]).zones[0];
+            matrixPlannerBuilds += 1;
+            if (mixZone !== undefined) matrixPlannerCache.set(cacheKey, mixZone);
+          } else {
+            matrixCacheHits += 1;
+          }
+          matrixTotalCombinations += 1;
+          if (mixZone === undefined) {
+            matrixCounts.missing += 1;
+            continue;
+          }
+          const decision = decideZoneServiceDecision({ mixZone, source, includeTrace: false });
+          if (decision.selectionStatus === "selected") matrixCounts.selected += 1;
+          else if (decision.selectionStatus === "blocked") {
+            matrixCounts.blocked += 1;
+            if (decision.volume !== null || decision.minutes !== null ||
+                decision.checkpoint !== null || decision.blockerReason === null) {
+              matrixBlockedInvariantViolations += 1;
+            }
+          } else if (decision.selectionStatus === "missing") matrixCounts.missing += 1;
+          else matrixCounts.conflict += 1;
+
+          if (liftDelta === 1 && grey.percentage === 0 && !stubbornGrey &&
+              hairCondition === "HEALTHY" && hairTexture === "fine" && hairResistance === "normal") {
+            matrixHistoryExamples[hairHistory] = {
+              mixStatus: mixZone.status,
+              liftDelta: mixZone.planner.liftDelta,
+              plannerReason: mixZone.planner.reasonCode,
+              selectionStatus: decision.selectionStatus,
+              blockerReason: decision.blockerReason,
+            };
+          }
+        }
+      }
+
+      expect(matrixPlannerBuilds + matrixCacheHits).toBe(matrixTotalCombinations);
+      if (matrixTotalCombinations === 7776) {
+        const elapsedMs = performance.now() - (matrixStartedAt ?? performance.now());
+        expect(matrixCounts.selected + matrixCounts.blocked + matrixCounts.missing + matrixCounts.conflict).toBe(matrixTotalCombinations);
+        expect(matrixCounts.missing).toBe(0);
+        expect(matrixCounts.conflict).toBe(0);
+        expect(matrixBlockedInvariantViolations).toBe(0);
+        expect(matrixHistoryExamples.NATURAL?.selectionStatus).toBe("selected");
+        expect(matrixHistoryExamples.PREVIOUSLY_COLORED?.selectionStatus).toBe("blocked");
+        expect(matrixHistoryExamples.PREVIOUSLY_COLORED?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+        expect(matrixHistoryExamples.PREVIOUSLY_LIGHTENED?.selectionStatus).toBe("blocked");
+        expect(matrixHistoryExamples.PREVIOUSLY_LIGHTENED?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+        console.log("ZONE_SERVICE_DECISION_MATRIX", JSON.stringify({
+          totalCombinations: matrixTotalCombinations,
+          ...matrixCounts,
+          plannerBuilds: matrixPlannerBuilds,
+          cacheHits: matrixCacheHits,
+          elapsedMs: Math.round(elapsedMs * 100) / 100,
+          cacheKey: ["zoneId", "totalGrams", "currentShadeCode", "serviceType", "hairHistory", "hairCondition", "greyPercentage", "greyCoverageStrategy", "stubbornGrey", "porosity", "targetLevel", "reflection", "reflectionIntensity"],
+          excludedAfterEquivalenceTest: ["hairTexture", "hairResistance"],
+          historyExamples: matrixHistoryExamples,
+        }));
+      }
+    },
+  );
+
+  it("preserves hair-condition warnings and blocking boundaries for fixed diagnosis inputs", () => {
+    const conditions: Array<{
+      condition: NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>;
+      status: "ready" | "assessment";
+      reason: string | null;
+      signal: string | null;
+    }> = [
+      { condition: "HEALTHY", status: "ready", reason: null, signal: null },
+      { condition: "DRY_OR_SLIGHTLY_DAMAGED", status: "ready", reason: null, signal: "DRY_OR_SLIGHTLY_DAMAGED_DIAGNOSED" },
+      { condition: "CLEARLY_DAMAGED", status: "assessment", reason: "HAIR_CONDITION_REQUIRES_ASSESSMENT", signal: "CLEARLY_DAMAGED_DIAGNOSED" },
+      { condition: "ELASTIC_OR_BREAKING", status: "assessment", reason: "HAIR_CONDITION_REQUIRES_ASSESSMENT", signal: "ELASTIC_OR_BREAKING_DIAGNOSED" },
+    ];
+    for (const item of conditions) {
+      const source = zone("condition-boundary", "5/00", 6, "NATURAL", 0, undefined, {
+        hairCondition: item.condition,
+        hairTexture: "fine",
+        hairResistance: "normal",
+        stubbornGrey: false,
+      });
+      const mixZone = planMultiZoneMixShadow([source]).zones[0];
+      expect(mixZone?.status).toBe(item.status);
+      expect(mixZone?.planner.reasonCode ?? null).toBe(item.reason);
+      if (item.signal === null) {
+        expect(mixZone?.planner.porositySignals).not.toContain("DRY_OR_SLIGHTLY_DAMAGED_DIAGNOSED");
+        expect(mixZone?.planner.porositySignals).not.toContain("CLEARLY_DAMAGED_DIAGNOSED");
+        expect(mixZone?.planner.porositySignals).not.toContain("ELASTIC_OR_BREAKING_DIAGNOSED");
+      } else {
+        expect(mixZone?.planner.porositySignals).toContain(item.signal);
+      }
+      if (mixZone !== undefined) {
+        const decision = decideZoneServiceDecision({ mixZone, source, includeTrace: false });
+        expect(decision.selectionStatus).toBe(item.status === "ready" ? "selected" : "blocked");
+        if (item.status === "assessment") {
+          expect(decision.blockerReason).toBe("HAIR_CONDITION_REQUIRES_ASSESSMENT");
+          expect(decision.volume).toBeNull();
+          expect(decision.minutes).toBeNull();
+          expect(decision.checkpoint).toBeNull();
+        }
+      }
+    }
+  });
+
+  it("proves hair texture and resistance do not alter planner status, liftDelta or blocker reason", () => {
+    const baseline = zone("planner-equivalence", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE", {
+      stubbornGrey: true, hairCondition: "HEALTHY", hairTexture: "normal", hairResistance: "normal",
+    });
+    const baselineZone = planMultiZoneMixShadow([baseline]).zones[0];
+    expect(baselineZone).toBeDefined();
+    const baselineSignature = {
+      status: baselineZone?.status,
+      liftDelta: baselineZone?.planner.liftDelta,
+      reasonCode: baselineZone?.planner.reasonCode,
+    };
+    for (const hairTexture of matrixTextures) {
+      for (const hairResistance of matrixResistances) {
+        const variant = zone("planner-equivalence", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE", {
+          stubbornGrey: true, hairCondition: "HEALTHY", hairTexture, hairResistance,
+        });
+        const variantZone = planMultiZoneMixShadow([variant]).zones[0];
+        expect({
+          status: variantZone?.status,
+          liftDelta: variantZone?.planner.liftDelta,
+          reasonCode: variantZone?.planner.reasonCode,
+        }).toEqual(baselineSignature);
+      }
+    }
   });
 
 });

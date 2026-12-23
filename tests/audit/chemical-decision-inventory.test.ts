@@ -1,0 +1,13 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+describe("chemical decision inventory",()=>{it("reconciles measured hits against the unreviewed baseline without self-counting audit tests",()=>{
+ const result=spawnSync(process.execPath,["scripts/audit-chemical-decisions.mjs","--check"],{encoding:"utf8",maxBuffer:40*1024*1024});const output=(result.stdout??"")+"\n"+(result.stderr??"");const marker="AUDIT_SUMMARY_JSON=";const line=output.split(/\r?\n/).find(x=>x.startsWith(marker));if(!line)throw new Error("Scanner stdout + stderr:\n"+output);console.log(line);const summary=JSON.parse(line.slice(marker.length));
+ const baseline=JSON.parse(readFileSync("docs/chemical-decision-unreviewed-baseline.json","utf8"));
+ expect(baseline.total).toBe(889);expect(baseline.byTerm).toEqual({missing:538,conflict:351});expect(baseline.byRoot).toEqual({src:286,tests:363,docs:240});expect(baseline.groups).toHaveLength(224);expect(baseline.groups.reduce((n:number,g:{count:number})=>n+g.count,0)).toBe(889);
+ expect(summary.totalUnreviewedBaselineHits).toBe(889);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.aggregateHashMismatch).toBe(result.status!==0);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
+ expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
+ expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(101);expect(summary.reviewedDecisionSiteCount).toBe(1);expect(summary.largestClassificationRule).not.toBeNull();expect(summary.ruleHitCounts[summary.largestClassificationRule[0]]).toBe(summary.largestClassificationRule[1]);
+ expect(summary.categoryCounts.F_TRUE_MISSING).toBe(0);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.healthyDefaultHitCount).toBeGreaterThan(0);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(summary.healthyDefaultHitCount);
+ expect(result.status).toBe(summary.baselineExact?0:1);
+});});

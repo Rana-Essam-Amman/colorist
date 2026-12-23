@@ -1,0 +1,1137 @@
+{
+  "version": 1,
+  "status": "UNREVIEWED",
+  "total": 889,
+  "byTerm": {
+    "missing": 538,
+    "conflict": 351
+  },
+  "byRoot": {
+    "src": 286,
+    "tests": 363,
+    "docs": 240
+  },
+  "groups": [
+    {
+      "file": "docs/audits/moda-eight-blocked-code-review.md",
+      "term": "missing",
+      "count": 13
+    },
+    {
+      "file": "docs/AWR-050-053-ELGON-OLIVE-SHAMPOO-GUARD.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/AWR-060-063-ELGON-SAFETY-BOUNDARIES.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "docs/AWR-190-194-ELGON-REEL4-ULTRA-BLONDE.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/AWR-200-204-ELGON-REEL5-BASE10-TONING.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/BACKEND_API_CONTRACT.md",
+      "term": "conflict",
+      "count": 9
+    },
+    {
+      "file": "docs/BACKEND_API_CONTRACT.md",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "docs/BACKEND_RUNTIME_AND_IDENTITY.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/BACKEND_SECURITY_MODEL.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/CLIENT_DIAGNOSIS_MODEL.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/CNF-MODA-BROWN-CATALOG-001.md",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "docs/COLOR_SCIENCE_AND_ELGON_CORRECTION_FOUNDATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/CONSULTATION_CASE_LIFECYCLE_CONTRACT.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/DIAGNOSIS_DECISION_CONTRACT.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/DIAGNOSIS_DECISION_CONTRACT.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/DIAGNOSIS_TO_CLAIM_MAPPING.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/DIAGNOSIS_TO_CLAIM_MAPPING.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_10MIN_TECHNICAL_CHART_TRANSCRIPTION.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_AI_RESEARCH_PROTOCOL.md",
+      "term": "conflict",
+      "count": 6
+    },
+    {
+      "file": "docs/ELGON_AI_RESEARCH_PROTOCOL.md",
+      "term": "missing",
+      "count": 5
+    },
+    {
+      "file": "docs/ELGON_BLONDE_ASH_COVERAGE.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_BLONDE_ASH_COVERAGE.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_BOUNDED_EVIDENCE_CLOSURE.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/ELGON_BOUNDED_EVIDENCE_CLOSURE.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_BROWN_FAMILY_EDUCATION.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_CATALOG_IMPORT.md",
+      "term": "conflict",
+      "count": 5
+    },
+    {
+      "file": "docs/ELGON_CATALOG_IMPORT.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_COLOR_SCIENCE_COVERAGE_CHECKLIST.md",
+      "term": "conflict",
+      "count": 7
+    },
+    {
+      "file": "docs/ELGON_COLOR_SCIENCE_FULL_COVERAGE.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_COLOR_SCIENCE_FULL_COVERAGE.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_CORRECTORS_FASHION_COVERAGE.md",
+      "term": "conflict",
+      "count": 6
+    },
+    {
+      "file": "docs/ELGON_CORRECTORS_FASHION_COVERAGE.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_DOLCE_CHART_LINK_DISCREPANCY.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_EVIDENCE_REGISTRY.md",
+      "term": "conflict",
+      "count": 15
+    },
+    {
+      "file": "docs/ELGON_EVIDENCE_REGISTRY.md",
+      "term": "missing",
+      "count": 5
+    },
+    {
+      "file": "docs/ELGON_ITALY_CHART_AUDIT.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_ITALY_MANUFACTURER_SITE_AUDIT_2026-11-30.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/ELGON_KNOWLEDGE_CLOSURE_STATUS.md",
+      "term": "conflict",
+      "count": 8
+    },
+    {
+      "file": "docs/ELGON_KNOWLEDGE_CLOSURE_STATUS.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_MANUFACTURER_CONFIRMATION_CHECKLIST.md",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "docs/ELGON_MANUFACTURER_CONFIRMATION_CHECKLIST.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_MODA_STYLING_COUNT_RECONCILIATION.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_MODA_STYLING_COUNT_RECONCILIATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_NATURALS_DOUBLE_ZERO_COVERAGE.md",
+      "term": "conflict",
+      "count": 6
+    },
+    {
+      "file": "docs/ELGON_NATURALS_DOUBLE_ZERO_COVERAGE.md",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "docs/ELGON_OFFICIAL_SOURCE_RECONCILIATION.md",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "docs/ELGON_OFFICIAL_SOURCE_RECONCILIATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_OXI_CREAM_SELECTOR_SOURCE_COMPARISON.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_PROFESSIONAL_PRODUCT_PAGE_EVIDENCE.md",
+      "term": "conflict",
+      "count": 5
+    },
+    {
+      "file": "docs/ELGON_RED_COPPER_BURGUNDY_COVERAGE.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_RESEARCH_AUDIT_PACKAGE_CONTRACT.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_SHADE_COUNT_VS_CODE_ENUMERATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_TECHNICAL_CHART_TRANSCRIPTION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON_TECHNICAL_GAP_AUDIT_RECONCILIATION.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_TECHNICAL_GAP_AUDIT_RECONCILIATION.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/ELGON_TONALIGHT_CHART_LABEL_INVENTORY.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/ELGON-GAPS.md",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "docs/ELGON-GAPS.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/FORMULA_REQUEST_OUTCOME_LIFECYCLE.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/FRONTEND_AUTHENTICATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/GLOBAL_LEARNING_HUB_ARCHITECTURE.md",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "docs/HAIR_COLOR_SCIENCE_EVIDENCE_BOUNDARIES.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/HAIR_COLOR_SCIENCE_EVIDENCE_BOUNDARIES.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/LEARNING_INTELLIGENCE_CONTRACT.md",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "docs/MIXING_CALIBRATION_BENCHMARK_SHADOW.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/MODA_STYLING_CATALOG_KNOWLEDGE_CLOSURE.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/MODA_STYLING_CATALOG_KNOWLEDGE_CLOSURE.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/NEON_FUNCTION_DEPLOYMENT.md",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "docs/OUTCOME_LEARNING_SYSTEM.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/PROFESSIONAL_SALON_SCENARIO_LIBRARY.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/PROFESSIONAL_SALON_SCENARIO_LIBRARY.md",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "docs/PWA_PRODUCT_ARCHITECTURE.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/PWA_PRODUCT_ARCHITECTURE.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/STAFF_WORK_ORDER_OUTPUT.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/STAFF_WORK_ORDER_PRESENTATION.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/TECHNICAL_RULE_APPLICABILITY.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/TENANT_CONTEXT_AUTHORIZATION.md",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "docs/TENANT_LEARNING_GOVERNANCE.md",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "docs/TENANT_LEARNING_GOVERNANCE.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/TENANT_WORKSPACE_AND_HISTORY.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/TRUSTED_LEARNING_ELIGIBILITY.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/TRUSTED_LEARNING_INGESTION.md",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "docs/TRUSTED_LEARNING_INGESTION.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "docs/UNKNOWN-MAP-AWR-061-ELGON-MODA-STYLING-RECOLOUR-INTERVAL.md",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/app/diagnosis-mix-planner-shadow.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "src/app/diagnosis-mix-planner-shadow.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/app/DiagnosisDecisionPreview.tsx",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "src/app/employee-input-model.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "src/app/employee-input-model.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/app/golden-salon-case-registry-shadow.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/app/ModaFormulaPreview.tsx",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/app/planner-constraint-penalty-audit-shadow.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/app/planner-gate-coverage-audit-shadow.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/app/zone-formula-sheet-shadow.ts",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "src/app/zone-formula-sheet-shadow.ts",
+      "term": "missing",
+      "count": 7
+    },
+    {
+      "file": "src/app/zone-service-plan-shadow.ts",
+      "term": "conflict",
+      "count": 18
+    },
+    {
+      "file": "src/app/zone-service-plan-shadow.ts",
+      "term": "missing",
+      "count": 27
+    },
+    {
+      "file": "src/auth/AuthGate.tsx",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/auth/config.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/application/application-plan-assessment.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/application/application-plan-types.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/color-theory/color-theory.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/domain/diagnosis/client-diagnosis-assessment.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "src/domain/diagnosis/client-diagnosis-assessment.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "src/domain/diagnosis/client-diagnosis-types.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "src/domain/diagnosis/diagnosis-decision.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "src/domain/formula/chemical-brain.ts",
+      "term": "missing",
+      "count": 28
+    },
+    {
+      "file": "src/domain/formula/clarification.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/domain/formula/clarification.ts",
+      "term": "missing",
+      "count": 13
+    },
+    {
+      "file": "src/domain/formula/corrector-policy.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "src/domain/formula/corrector-policy.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/formula/experimental-formula-engine.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "src/domain/formula/experimental-formula-engine.test.ts",
+      "term": "missing",
+      "count": 12
+    },
+    {
+      "file": "src/domain/formula/experimental-formula-engine.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "src/domain/formula/general-color-understanding.test.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "src/domain/formula/general-color-understanding.ts",
+      "term": "conflict",
+      "count": 7
+    },
+    {
+      "file": "src/domain/formula/grey-coverage-guards.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/domain/formula/staff-work-order-assessment.ts",
+      "term": "missing",
+      "count": 14
+    },
+    {
+      "file": "src/domain/formula/staff-work-order-presentation.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/domain/formula/staff-work-order-types.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/formula/technique-safety-guards.test.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "src/domain/learning/descriptive-learning-assessment.ts",
+      "term": "missing",
+      "count": 6
+    },
+    {
+      "file": "src/domain/learning/descriptive-learning-types.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/domain/learning/trusted-learning-eligibility-types.ts",
+      "term": "missing",
+      "count": 7
+    },
+    {
+      "file": "src/domain/learning/trusted-learning-governance-checks.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "src/domain/learning/trusted-learning-participation-checks.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "src/domain/learning/trusted-learning-quality-checks.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/domain/outcomes/service-outcome-assessment.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "src/domain/outcomes/service-outcome-types.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "src/domain/rules/provenance.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "src/domain/rules/technical-rule.ts",
+      "term": "missing",
+      "count": 7
+    },
+    {
+      "file": "src/domain/scenarios/professional-salon-scenarios.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/domain/workflow/salon-case-readiness.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "src/domain/workflow/service-workflow-assessment.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "src/lib/api/client.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/lib/api/diagnosis-preview-contract.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "src/lib/api/diagnosis-preview-response.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "src/lib/api/diagnosis-preview-response.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/app/api-client.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/app/diagnosis-mix-planner-shadow.test.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "tests/app/diagnosis-mix-planner-shadow.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/app/golden-salon-case-registry-shadow.test.ts",
+      "term": "missing",
+      "count": 15
+    },
+    {
+      "file": "tests/app/hair-color-map-summary.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/app/mixing-calibration-benchmark-shadow.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/app/multi-zone-mix-planner-shadow.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/app/planner-constraint-penalty-audit-shadow.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/app/planner-gate-coverage-audit-shadow.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/app/service-outcome-validation.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/app/zone-formula-sheet-shadow.test.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "tests/app/zone-formula-sheet-shadow.test.ts",
+      "term": "missing",
+      "count": 10
+    },
+    {
+      "file": "tests/app/zone-service-plan-shadow.test.ts",
+      "term": "conflict",
+      "count": 14
+    },
+    {
+      "file": "tests/app/zone-service-plan-shadow.test.ts",
+      "term": "missing",
+      "count": 10
+    },
+    {
+      "file": "tests/auth/frontend-auth-config.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/api.test.ts",
+      "term": "conflict",
+      "count": 26
+    },
+    {
+      "file": "tests/backend/api.test.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "tests/backend/claim-evidence-provenance.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/backend/database.test.ts",
+      "term": "conflict",
+      "count": 5
+    },
+    {
+      "file": "tests/backend/diagnosis-claim-mapping-approval-digest.test.ts",
+      "term": "conflict",
+      "count": 5
+    },
+    {
+      "file": "tests/backend/diagnosis-claim-mapping-approval-digest.test.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "tests/backend/diagnosis-claim-mapping-resolver.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/backend/diagnosis-claim-mapping-validation.test.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "tests/backend/diagnosis-claim-mapping-validation.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/backend/elgon-research-audit-package-schema-validation.test.ts",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/elgon-research-audit-package-schema-validation.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/elgon-research-audit-package-validation.test.ts",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/elgon-research-audit-package-validation.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/backend/elgon-research-report-reference-validation.test.ts",
+      "term": "conflict",
+      "count": 7
+    },
+    {
+      "file": "tests/backend/elgon-research-report-reference-validation.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/evidence-artifact-integrity.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/backend/evidence-artifact-transcription-api.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "tests/backend/evidence-artifact-transcription-review-api.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "tests/backend/evidence-registry-artifact-digest.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/backend/evidence-review-validation.test.ts",
+      "term": "conflict",
+      "count": 7
+    },
+    {
+      "file": "tests/backend/evidence-review-validation.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/backend/learning-insights-api.test.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "tests/catalog/elgon-10min-chart-claim-coverage.test.ts",
+      "term": "conflict",
+      "count": 11
+    },
+    {
+      "file": "tests/catalog/elgon-10min-chart-claim-coverage.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/catalog/elgon-bounded-evidence-closure.test.ts",
+      "term": "conflict",
+      "count": 16
+    },
+    {
+      "file": "tests/catalog/elgon-bounded-evidence-closure.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/catalog/elgon-evidence-registry.test.ts",
+      "term": "conflict",
+      "count": 36
+    },
+    {
+      "file": "tests/catalog/elgon-evidence-registry.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/catalog/elgon-professional-product-inventory.test.ts",
+      "term": "conflict",
+      "count": 4
+    },
+    {
+      "file": "tests/catalog/elgon-technical-chart-schema.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/catalog/elgon-technical-chart.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/catalog/moda-styling-closure-decisions.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "tests/catalog/oxi-cream-selector-review-manifest.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/catalog/oxi-cream-selector-source-consistency.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/catalog/trusted-evidence-resolver.test.ts",
+      "term": "conflict",
+      "count": 6
+    },
+    {
+      "file": "tests/catalog/trusted-evidence-resolver.test.ts",
+      "term": "missing",
+      "count": 8
+    },
+    {
+      "file": "tests/domain/application-plan.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/domain/awr-061-recolour-interval.test.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "tests/domain/client-diagnosis.test.ts",
+      "term": "missing",
+      "count": 12
+    },
+    {
+      "file": "tests/domain/color-theory.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/domain/corrector-assessment.test.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "tests/domain/corrector-assessment.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/domain/descriptive-learning-engine.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/domain/diagnosis-decision.test.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "tests/domain/diagnosis-decision.test.ts",
+      "term": "missing",
+      "count": 7
+    },
+    {
+      "file": "tests/domain/grey-service-strategy.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/domain/outcome-learning-adapter.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/domain/provenance.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/domain/salon-case-readiness.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/domain/service-outcome.test.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "tests/domain/service-workflow-assessment.test.ts",
+      "term": "missing",
+      "count": 4
+    },
+    {
+      "file": "tests/domain/staff-work-order.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/domain/technical-rule.test.ts",
+      "term": "missing",
+      "count": 7
+    },
+    {
+      "file": "tests/evidence/cnf-moda-brown-catalog-resolution.test.ts",
+      "term": "missing",
+      "count": 3
+    },
+    {
+      "file": "tests/evidence/derived-color-science-yellow-mixes.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/evidence/elgon-linked-product-chart-evidence.test.ts",
+      "term": "conflict",
+      "count": 5
+    },
+    {
+      "file": "tests/evidence/elgon-manufacturer-confirmation-checklist.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "tests/evidence/elgon-product-page-evidence.test.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "tests/evidence/user-verified-instagram-mixing-observations.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/formula/chemical-brain.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/formula/corrector-policy.test.ts",
+      "term": "conflict",
+      "count": 3
+    },
+    {
+      "file": "tests/formula/corrector-policy.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/formula/employee-input-model.test.ts",
+      "term": "conflict",
+      "count": 1
+    },
+    {
+      "file": "tests/formula/employee-input-model.test.ts",
+      "term": "missing",
+      "count": 9
+    },
+    {
+      "file": "tests/formula/employee-input-trace.test.ts",
+      "term": "conflict",
+      "count": 2
+    },
+    {
+      "file": "tests/lib/api/diagnosis-preview-mapping-response.test.ts",
+      "term": "missing",
+      "count": 2
+    },
+    {
+      "file": "tests/lib/diagnosis-preview-client.test.ts",
+      "term": "missing",
+      "count": 1
+    },
+    {
+      "file": "tests/lib/learning-insights-client.test.ts",
+      "term": "missing",
+      "count": 4
+    }
+  ],
+  "aggregateHash": "6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a"
+}

@@ -16,7 +16,8 @@
     "api:dev": "npx neon@latest dev",
     "api:deploy": "npx neon@latest functions deploy coloristapi --src backend/api/src/index.ts --wait",
     "api:build": "node scripts/build-api.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:chemical-decisions": "node scripts/audit-chemical-decisions.mjs --check"
   },
   "dependencies": {
     "@neon/functions": "^0.8.0",
