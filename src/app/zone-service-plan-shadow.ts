@@ -360,7 +360,8 @@ function provisionalSelection(
   const missing = (): ProvisionalSelection => {
     const blockedReason = zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
       zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
-      zone.planner.reasonCode === "UNSUPPORTED_SERVICE"
+      zone.planner.reasonCode === "UNSUPPORTED_SERVICE" ||
+      zone.planner.reasonCode === "HAIR_CONDITION_REQUIRES_ASSESSMENT"
       ? zone.planner.reasonCode
       : zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
         ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
