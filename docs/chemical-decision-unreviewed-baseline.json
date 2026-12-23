@@ -1,13 +1,13 @@
 {
   "version": 1,
   "status": "UNREVIEWED",
-  "total": 833,
+  "total": 805,
   "byTerm": {
-    "missing": 482,
+    "missing": 454,
     "conflict": 351
   },
   "byRoot": {
-    "src": 230,
+    "src": 202,
     "tests": 363,
     "docs": 240
   },
@@ -546,11 +546,6 @@
       "file": "src/domain/diagnosis/diagnosis-decision.ts",
       "term": "conflict",
       "count": 4
-    },
-    {
-      "file": "src/domain/formula/chemical-brain.ts",
-      "term": "missing",
-      "count": 28
     },
     {
       "file": "src/domain/formula/clarification.test.ts",
@@ -1113,5 +1108,5 @@
       "count": 4
     }
   ],
-  "aggregateHash": "d6f49e6c7940b07d8a1116be5e167d11b7414d3ddfb438acf223b5224cf07ee7"
+  "aggregateHash": "5a72f51d41ddfee5230b69829338d4465b261733a92c75112279677cfea3765c"
 }
