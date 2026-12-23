@@ -1,13 +1,13 @@
 {
   "version": 1,
   "status": "UNREVIEWED",
-  "total": 889,
+  "total": 863,
   "byTerm": {
-    "missing": 538,
+    "missing": 512,
     "conflict": 351
   },
   "byRoot": {
-    "src": 286,
+    "src": 260,
     "tests": 363,
     "docs": 240
   },
@@ -588,11 +588,6 @@
       "count": 1
     },
     {
-      "file": "src/domain/formula/experimental-formula-engine.test.ts",
-      "term": "missing",
-      "count": 12
-    },
-    {
       "file": "src/domain/formula/experimental-formula-engine.ts",
       "term": "missing",
       "count": 9
@@ -611,11 +606,6 @@
       "file": "src/domain/formula/grey-coverage-guards.test.ts",
       "term": "missing",
       "count": 1
-    },
-    {
-      "file": "src/domain/formula/staff-work-order-assessment.ts",
-      "term": "missing",
-      "count": 14
     },
     {
       "file": "src/domain/formula/staff-work-order-presentation.ts",
@@ -1133,5 +1123,5 @@
       "count": 4
     }
   ],
-  "aggregateHash": "6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a"
+  "aggregateHash": "0000000000000000000000000000000000000000000000000000000000000000"
 }
