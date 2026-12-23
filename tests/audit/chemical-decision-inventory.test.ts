@@ -10,7 +10,7 @@ describe("chemical decision inventory", () => {
     const marker = "CHEMICAL_DECISION_AUDIT_SUMMARY";
     const summaryStart = output.indexOf(marker);
     expect(summaryStart).toBeGreaterThanOrEqual(0);
-    const summary = JSON.parse(output.slice(summaryStart + marker.length).trim()) as {
+    const summary: {
       candidateFiles: number;
       scannedFiles: number;
       excludedFiles: number;
@@ -27,7 +27,7 @@ describe("chemical decision inventory", () => {
       trueMissing: unknown[];
       trueConflict: unknown[];
       hits: Array<{ term: string; category: string; blocksFirstTenShadowCases: boolean | null }>;
-    };
+    } = JSON.parse(output.slice(summaryStart + marker.length).trim());
     expect(summary.candidateFiles).toBe(summary.scannedFiles + summary.excludedFiles);
     expect(Object.values(summary.termHitCounts).reduce((sum, count) => sum + count, 0)).toBe(summary.totalSearchHits);
     expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits);
