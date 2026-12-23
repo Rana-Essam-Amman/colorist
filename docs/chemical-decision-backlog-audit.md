@@ -143,6 +143,8 @@ The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED**
 | File/term groups | 224 |
 | Files represented | 175 |
 
+Pinned `aggregateHash` confirmed by the green inventory CI run: `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a`.
+
 Later burn-down order: source missing hits first (239), then source conflict hits (47), then documentation and tests. Every resolved/classified hit must reduce the baseline in the same visible change.
 
 Each hit is fingerprinted from the complete matching line after trimming only outer whitespace; internal whitespace and case are preserved. Duplicate file/term/lineHash fingerprints are counted together and the canonical sorted fingerprint JSON is SHA-256 hashed. Editing a line containing a hit changes its fingerprint and fails CI. The correct response is to review/classify the hit or make a visibly reviewed baseline update with the code change. Updating aggregateHash alone without classification or explanation of the code change is not acceptable: it could hide a same-count replacement.
