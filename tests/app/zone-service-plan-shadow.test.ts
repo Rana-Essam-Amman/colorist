@@ -656,4 +656,69 @@ describe("Zone Service Plan Shadow", () => {
     }
   }, 120_000);
 
+  it("generates the full supported oxygen decision product and reconciles every outcome", () => {
+    const liftDeltas = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] as const;
+    const greyCases = [
+      { percentage: 0, strategy: undefined },
+      { percentage: 30, strategy: "GREY_BLENDING" as const },
+      { percentage: 30, strategy: "FULL_COVERAGE" as const },
+    ];
+    const stubbornGreyValues = [false, true] as const;
+    const textures = ["fine", "normal", "coarse", "unknown"] as const;
+    const resistances = ["normal", "resistant", "unknown"] as const;
+    const histories = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"] as const;
+    const conditions = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"] as const;
+    const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
+    let totalCombinations = 0;
+
+    for (const liftDelta of liftDeltas) {
+      for (const grey of greyCases) {
+        for (const stubbornGrey of stubbornGreyValues) {
+          for (const hairTexture of textures) {
+            for (const hairResistance of resistances) {
+              for (const hairHistory of histories) {
+                for (const hairCondition of conditions) {
+                  totalCombinations += 1;
+                  const input = zone(
+                    "generated-oxygen-matrix",
+                    "5/00",
+                    5 + liftDelta,
+                    hairHistory,
+                    grey.percentage,
+                    grey.strategy,
+                    { stubbornGrey, hairTexture, hairResistance, hairCondition },
+                  );
+                  const result = evaluate([input]);
+                  const item = result.zones[0];
+                  const status = item?.developerSelectionStatus;
+                  if (status === "selected") counts.selected += 1;
+                  else if (status === "blocked") counts.blocked += 1;
+                  else if (status === "missing") counts.missing += 1;
+                  else counts.conflict += 1;
+
+                  expect(status === "selected" || status === "blocked", JSON.stringify({
+                    liftDelta, grey, stubbornGrey, hairTexture, hairResistance, hairHistory, hairCondition, status,
+                  })).toBe(true);
+                  expect(result.developerSelectionCounts.missing).toBe(0);
+                  expect(result.developerSelectionCounts.conflict).toBe(0);
+                  expect(item?.approvedForFormulaExecution).toBe(false);
+                  expect(item?.developerVolume).toBeNull();
+                  expect(item?.developerGrams).toBeNull();
+                  expect(item?.processingMinutes).toBeNull();
+                  expect(item?.checkAtMinutes).toBeNull();
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    expect(totalCombinations).toBe(9 * 3 * 2 * 4 * 3 * 3 * 4);
+    expect(counts.selected + counts.blocked + counts.missing + counts.conflict).toBe(totalCombinations);
+    expect(counts.missing).toBe(0);
+    expect(counts.conflict).toBe(0);
+    console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({ totalCombinations, ...counts }));
+  }, 300_000);
+
 });
