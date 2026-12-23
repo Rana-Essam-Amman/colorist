@@ -613,4 +613,47 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("covers oxygen lift boundaries and representative hair-history, grey and condition branches", () => {
+    const cases: Array<{
+      id: string;
+      input: ZoneServicePlanZoneInput;
+      expected: "selected" | "blocked";
+      volume: number | null;
+    }> = [
+      { id: "negative-lift", input: zone("negative-lift", "5/00", 4, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "zero-lift", input: zone("zero-lift", "5/00", 5, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "half-lift", input: zone("half-lift", "5/00", 5.5, "NATURAL"), expected: "selected", volume: 10 },
+      { id: "one-unknown", input: zone("one-unknown", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "unknown", hairResistance: "unknown" }), expected: "selected", volume: 10 },
+      { id: "one-fine", input: zone("one-fine", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "fine", hairResistance: "normal" }), expected: "selected", volume: 10 },
+      { id: "one-coarse", input: zone("one-coarse", "5/00", 6, "NATURAL", 0, undefined, { hairTexture: "coarse", hairResistance: "normal" }), expected: "selected", volume: 20 },
+      { id: "one-full-grey", input: zone("one-full-grey", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE"), expected: "selected", volume: 20 },
+      { id: "one-and-half", input: zone("one-and-half", "5/00", 6.5, "NATURAL"), expected: "selected", volume: 20 },
+      { id: "two-unknown", input: zone("two-unknown", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "unknown", hairResistance: "unknown" }), expected: "selected", volume: 20 },
+      { id: "two-coarse", input: zone("two-coarse", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "coarse", hairResistance: "normal" }), expected: "selected", volume: 30 },
+      { id: "two-resistant", input: zone("two-resistant", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "normal", hairResistance: "resistant" }), expected: "selected", volume: 30 },
+      { id: "two-stubborn-only", input: zone("two-stubborn-only", "5/00", 7, "NATURAL", 30, "GREY_BLENDING", { stubbornGrey: true, hairTexture: "normal", hairResistance: "normal" }), expected: "selected", volume: 20 },
+      { id: "two-and-half", input: zone("two-and-half", "5/00", 7.5, "NATURAL"), expected: "selected", volume: 30 },
+      { id: "three", input: zone("three", "5/00", 8, "NATURAL"), expected: "selected", volume: 30 },
+      { id: "three-weak", input: zone("three-weak", "5/00", 8, "NATURAL", 0, undefined, { hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }), expected: "selected", volume: 30 },
+      { id: "above-three", input: zone("above-three", "5/00", 8.5, "NATURAL"), expected: "blocked", volume: null },
+      { id: "previously-coloured-lift", input: zone("previously-coloured-lift", "5/00", 7, "PREVIOUSLY_COLORED"), expected: "blocked", volume: null },
+      { id: "previously-lightened-lift", input: zone("previously-lightened-lift", "5/00", 7, "PREVIOUSLY_LIGHTENED"), expected: "blocked", volume: null },
+    ];
+
+    for (const scenario of cases) {
+      const result = evaluate([scenario.input]);
+      const item = result.zones[0];
+      expect(item?.developerSelectionStatus, scenario.id).toBe(scenario.expected);
+      expect(item?.provisionalDeveloperVolume, scenario.id).toBe(scenario.volume);
+      expect(result.developerSelectionCounts.missing, scenario.id).toBe(0);
+      expect(result.developerSelectionCounts.conflict, scenario.id).toBe(0);
+      if (scenario.expected === "blocked") {
+        expect(item?.provisionalDeveloperGrams, scenario.id).toBeNull();
+        expect(item?.provisionalProcessingMinutes, scenario.id).toBeNull();
+        expect(item?.provisionalCheckAtMinutes, scenario.id).toBeNull();
+      }
+      assertConfirmedValuesRemainClosed(result);
+    }
+  });
+
 });
