@@ -168,33 +168,25 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces the exact two-level AWR-017 overlap without AWR-018 grey-and-ash priority", () => {
+  it("resolves exact +2 default to 20 Vol instead of AWR-017 CONFLICT", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
-    expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 2-level overlap");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeDeveloperVol":30');
+    expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces the exact three-level AWR-017 overlap for virgin healthy hair", () => {
+  it("resolves exact +3 to 30 Vol with the provisional 40-45 minute window", () => {
     const result = evaluate([zone("roots", "5/00", 8, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 3-level overlap");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("30");
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(item?.provisionalCheckAtMinutes).toBe(40);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
     assertConfirmedValuesRemainClosed(result);
   });
 
