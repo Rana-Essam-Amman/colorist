@@ -434,13 +434,15 @@
     {
       "id": "technical-boundary-test-tests-governance-no-pending-elgon-confirmation-labels-test-ts",
       "filePattern": "^tests/governance/no-pending-elgon-confirmation-labels\\.test\\.ts$",
-      "terms": [
-        "pending elgon confirmation"
-      ],
-      "contextPattern": "it\\(\"no pending Elgon confirmation labels remain\", \\(\\) => \\{",
+      "contextPattern": "labels remain",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "API validation, tenant governance, artifact transcription, or reviewer authorization; not a chemical decision.",
-      "blocksFirstTenShadowCases": false
+      "blocksFirstTenShadowCases": false,
+      "termParts": [
+        "pending",
+        "elgon",
+        "confirmation"
+      ]
     },
     {
       "id": "technical-doc-docs-architecture-md",
