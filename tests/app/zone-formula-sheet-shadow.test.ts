@@ -77,6 +77,7 @@ describe("Zone Formula Sheet Shadow", () => {
       mix: { ready: 3, assessment: 0, blocked: 0 },
       service: { ready: 0, assessment: 3, blocked: 0 },
       provisionalOxygenZones: 3,
+      developerSelection: { selected: 3, blocked: 0, missing: 0, conflict: 0 },
     });
     expect(sheet.totals).toEqual({
       totalDyeGrams: 120,
@@ -158,7 +159,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.blockers).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("MISSING");
+    expect(item?.provisionalRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.alternativeService).toBeNull();
     expect(item?.timerPlan.durationMinutes).toBeNull();
     expect(item?.timerPlan.durationSource).toBe("MISSING");
     expect(item?.timerPlan.checkAtSource).toBe("MISSING");
@@ -280,8 +285,8 @@ describe("Zone Formula Sheet Shadow", () => {
       { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-colored-deposit-grey-full-coverage", zones: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-lightened-deposit", zones: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
-      { id: "natural-lift-plus-2-conflict", zones: [zone("roots", "5/00", 7, "NATURAL")] },
-      { id: "exact-plus-3-conflict", zones: [zone("roots", "5/00", 8, "NATURAL")] },
+      { id: "natural-lift-plus-2-selected", zones: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-selected", zones: [zone("roots", "5/00", 8, "NATURAL")] },
       { id: "previously-colored-lift-blocked", zones: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
     ].map((scenario) => {
       const first = build(scenario.zones).sheet;
@@ -311,4 +316,37 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(audit.scenarios).toHaveLength(9);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
+
+  it("carries blocked +3.5 and previous-colour decisions into Formula Sheet without oxygen or execution timers", () => {
+    const { sheet, servicePlan } = build([
+      zone("high-lift", "5/00", 8.5, "NATURAL"),
+      zone("previous-colour", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    const highLift = sheet.zones.find((item) => item.zoneId === "high-lift");
+    const previousColour = sheet.zones.find((item) => item.zoneId === "previous-colour");
+    for (const item of [highLift, previousColour]) {
+      expect(item?.developerSelectionStatus).toBe("blocked");
+      expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+      expect(item?.provisionalDeveloperVolume).toBeNull();
+      expect(item?.provisionalDeveloperGrams).toBeNull();
+      expect(item?.developerVolume).toBeNull();
+      expect(item?.developerGrams).toBeNull();
+      expect(item?.processingMinutes).toBeNull();
+      expect(item?.provisionalProcessingMinutes).toBeNull();
+      expect(item?.provisionalCheckAtMinutes).toBeNull();
+      expect(item?.timerPlan.durationMinutes).toBeNull();
+      expect(item?.timerPlan.checkAtMinutes).toBeNull();
+      expect(item?.timerPlan.armed).toBe(false);
+      expect(item?.approvedForFormulaExecution).toBe(false);
+    }
+    expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
+    expect(highLift?.blockers).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(sheet.counts.developerSelection).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    expect(servicePlan.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    expect(sheet.approvedForFormulaExecution).toBe(false);
+  }, 120_000);
+
+
 });
