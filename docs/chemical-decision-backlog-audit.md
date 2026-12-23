@@ -170,3 +170,18 @@ The baseline file and exactly these two self-referential audit tests are exclude
 - The unreviewed baseline is unchanged: 863 total; missing 512; conflict 351; src 260; tests 363; docs 240; 222 groups; 173 represented files; source missing 213. The batch removes the same two missing groups (14 + 12) from that baseline; classification-only changes do not modify its aggregate hash.
 - Previous distribution B=52/H=69 and ruleCount=104 are historical pre-correction values only, not current values.
 - Previous completed CI on the pre-correction head: `51375758507`. The corrected head was validated by completed CI run `51383570893` (success): 137 test files, 2,196 tests and 57 browser E2E passed. This batch is not a chemical-rule change and does not authorize formula execution.
+
+
+## 14. Source missing classification — batch 2 (current state)
+
+- Branch: `audit/src-missing-batch-2`; base: `b98d986bee8ffa24e813bf51c098547ad3cf9abe` (merge commit of PR #364; parents `ad6e933a6291d6e7a22908ef310b32b553cc1a5b` and `e8196726615bc5219755355593eaa92758aed722`).
+- Selected groups: `src/domain/formula/clarification.ts` (13 missing hits), `src/domain/diagnosis/client-diagnosis-assessment.ts` (9), and `src/domain/diagnosis/client-diagnosis-types.ts` (9), 31 total source-missing hits reviewed.
+- Classified N=30: B_INTENTIONAL_BLOCKED=27; E_UNKNOWN_INPUT_WITH_DEFAULT=3. One clarification comment at line 379 remains unclassified because it states that missing commercial data does not block the preview and is not itself a missing diagnosis input; it is retained for separate scope review.
+- B paths: required diagnosis fields, level/target interpretation, keratin history, pigment observation, supported service, and issue-code definitions whose corresponding assessment emits blocking issues or returns BLOCKED.
+- E paths: exact grey percentage is explicitly exempted by the diagnosis bridge and defaults to 0; the assessment issue and issue-code type therefore describe that explicit default rather than an execution blocker.
+- Rules: 28 exact-context rules (all `terms: ["missing"]` and one anchored file each). Clarification: 9 B rules (11 hits) + 1 E rule (1 hit); assessment: 8 B rules + 1 E rule; types: 8 B rules + 1 E rule. The grouped clarification BLOCKED rule covers the blocked-result type and its condition/return contexts (3 hits). No catch-all; no old rule changed or reprioritized.
+- Before → after: classified 139 → 169; baseline 863 → 833; missing 512 → 482; conflict 351 → 351; src 260 → 230; tests 363 → 363; docs 240 → 240; groups 222 → 219; represented files 173 → 171. Source missing 213 → 183; source-missing groups/files 40 → 37.
+- Represented-file arithmetic: the clarification and types missing groups disappear completely (neither has a conflict group), reducing represented files by two. The assessment missing group disappears but its one conflict group remains, so that file remains represented. Three missing groups are removed; the total group count falls by three.
+- Category totals: B 64 → 91; E 12 → 15; A=0, C=0, D=6, F=0, G=0, H=57, OUT_OF_SCOPE=0. Rule count 108 → 136; reviewed decision sites=1; largest rule remains `employee-hair-condition-default-fallback=12`; healthyDefaultHitCount=12.
+- Aggregate hash is temporarily zeroed for the first CI reconciliation run; it must be replaced only with the exact `candidateAggregateHash` reported by CI, then verified unchanged in the final CI run.
+- No source code, product tests, Scanner, package manifest, `chemical-brain.ts`, or `zone-service-plan-shadow.ts` is modified. Formula execution remains closed.
