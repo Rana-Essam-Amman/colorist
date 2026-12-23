@@ -418,10 +418,27 @@ function provisionalSelection(
   if (serviceType !== "DYE") {
     return {
       ...missing(),
+      status: "BLOCKED",
+      developerRuleStatus: "BLOCKED",
       selectionStatus: "blocked",
       blockerReason: "provisional_rule_not_applicable_to_service_type",
       reasons: ["provisional_rule_not_applicable_to_service_type"],
-      trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
+      trace: [
+        ...trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
+        {
+          ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+          sourceFile: "src/app/zone-service-plan-shadow.ts",
+          evidence: "INTERNAL_ENGINEERING_DECISION",
+          applied: false,
+          value: JSON.stringify({
+            decisionStatus: "blocked",
+            blockerReason: "provisional_rule_not_applicable_to_service_type",
+            alternativeService: null,
+            selectedDeveloperVol: null,
+          }),
+          note: "The current Zone Service Plan handles DYE only; no DYE developer is selected for another service type.",
+        },
+      ],
     };
   }
 
