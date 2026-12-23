@@ -218,7 +218,7 @@ describe("Zone Formula Sheet Shadow", () => {
     const aboveThree = build([zone("roots", "5/00", 8.5, "NATURAL")]).sheet.zones[0];
 
     expect(twoLevel?.provisionalDeveloperVolume).toBe(20);
-    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
+    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
     expect(twoLevel?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
       .toContain('"alternativeDeveloperVol":30');
     expect(twoAndHalf?.provisionalDeveloperVolume).toBe(30);
