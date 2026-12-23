@@ -339,7 +339,9 @@ function provisionalSelection(
     volume: null, minutes: null, checkpoint: null, status: "MISSING",
     developerRuleStatus: "MISSING", processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
     trace: trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
-    reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"],
+    reasons: zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
+      ? ["ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"]
+      : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
   });
   if (zone.status !== "ready") return missing();
   if (serviceType !== "DYE") {
@@ -382,7 +384,7 @@ function provisionalSelection(
   const awr17 = trace[0];
   const awr18 = trace[1];
   const legacy = trace[2];
-  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
+  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
   const oneLevelLift = delta === 1 && grey === 0;
   const currentLevel = zone.planner.currentLevel;
   const targetLevel = source.diagnosis.target.targetLevel;
@@ -492,7 +494,9 @@ function provisionalSelection(
       if (legacyVolume !== selected) reasons.push("legacy_conflict_overridden_by_awr");
     } else {
       legacy.applied = developerRuleStatus === "LEGACY_INTERNAL";
-      legacy.note = `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
+      legacy.note = developerRuleStatus === "MISSING"
+        ? `Legacy DYE selection proposed ${legacyVolume} Vol but was not used because ordinary DYE lift above +3 is blocked; separate High-lift/lightening requires a salon decision. Not Elgon evidence.`
+        : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
     }
   }
   if (awr17BoundaryConflict && awr17 !== undefined) {
@@ -521,6 +525,8 @@ function provisionalSelection(
       porosity: source.diagnosis.zone.porosity,
       hairCondition: condition ?? "HEALTHY",
       stubbornGrey,
+      hairTexture: null,
+      resistant: resistantGreySignal ? "STUBBORN_GREY_SIGNAL" : null,
       targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
       selectedDeveloperVol: selected,
       alternativeDeveloperVol: boundaryDecision ? (selected === 20 ? 30 : 20) : null,
@@ -532,7 +538,9 @@ function provisionalSelection(
       ? (escalateExactTwo
         ? "Exact +2 boundary: explicit available escalation signal selected 30 Vol; salon confirmation pending."
         : "Exact +2 boundary: default 20 Vol; 30 Vol retained as alternative; escalation diagnostics absent; salon confirmation pending.")
-      : "Provisional lift band selection; salon confirmation pending.",
+      : delta !== null && delta > 3
+        ? "Ordinary DYE lift above +3 is blocked; alternative is separate lightening or High-lift service requiring explicit salon decision because the 1:2 ratio is outside this 1:1 path."
+        : "Provisional lift band selection; salon confirmation pending.",
   };
   if (delta !== null && delta > 2 && delta <= 3 && condition !== "HEALTHY") {
     reasons.push("strand_test_required_for_weak_or_damaged_hair");
@@ -558,7 +566,7 @@ function provisionalSelection(
     volume: selected,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
