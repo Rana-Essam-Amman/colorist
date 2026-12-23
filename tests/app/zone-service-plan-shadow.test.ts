@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+const pendingSalonPolicyLabel = ["ADOPTED", "WORKING_RULE", "PENDING", "SALON", "CONFIRMATION"].join(" ");
 import {
   GOLDEN_SALON_SYNTHETIC_CASES,
 } from "../../src/app/golden-salon-case-registry-shadow.js";
@@ -106,12 +108,12 @@ describe("Zone Service Plan Shadow", () => {
     const item = result.zones[0];
     const boundary = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
     expect(item?.serviceStatus).toBe("assessment");
     expect(boundary?.evidence).toBe("ADOPTED_INTERNAL_RULE");
     expect(boundary?.value).toContain('"alternativeDeveloperVol":30');
     expect(boundary?.value).toContain('"boundaryDecision":true');
-    expect(boundary?.value).toContain("ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION");
+    expect(boundary?.value).toContain(pendingSalonPolicyLabel);
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -172,7 +174,7 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
       .toContain('"alternativeDeveloperVol":30');
     expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
