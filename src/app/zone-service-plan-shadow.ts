@@ -3,10 +3,25 @@ import type { MultiZoneMixInput, MultiZoneMixPlan, MultiZoneZoneResult } from ".
 export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
 export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
 export type ZoneServiceDeveloperVolume = 10 | 20 | 30 | 40;
+export type ZoneServiceDeveloperSelectionStatus = "selected" | "blocked" | "missing" | "conflict";
+
+export type ZoneServiceHairTexture = "fine" | "normal" | "coarse" | "unknown";
+export type ZoneServiceHairResistance = "normal" | "resistant" | "unknown";
+
+export type ZoneServiceDiagnosisZone = MultiZoneMixInput["diagnosis"]["zone"] & {
+  hairTexture?: ZoneServiceHairTexture;
+  hairResistance?: ZoneServiceHairResistance;
+};
+
+export type ZoneServicePlanZoneInput = Omit<MultiZoneMixInput, "diagnosis"> & {
+  diagnosis: Omit<MultiZoneMixInput["diagnosis"], "zone"> & {
+    zone: ZoneServiceDiagnosisZone;
+  };
+};
 
 export interface ZoneServicePlanInput {
   mixPlan: MultiZoneMixPlan;
-  zones: readonly MultiZoneMixInput[];
+  zones: readonly ZoneServicePlanZoneInput[];
 }
 
 export interface ZoneServiceRuleTrace {
@@ -32,10 +47,13 @@ export interface ZoneServiceZoneResult {
   ruleTrace: ZoneServiceRuleTrace[];
   provisionalDeveloperVolume: ZoneServiceDeveloperVolume | null;
   provisionalDeveloperGrams: number | null;
+  developerSelectionStatus: ZoneServiceDeveloperSelectionStatus;
+  blockerReason: string | null;
+  alternativeService: string | null;
   provisionalProcessingMinutes: number | { min: number; max: number } | null;
   provisionalCheckAtMinutes: number | null;
-  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
-  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
+  provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
   provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   provisionalRuleTrace: ZoneServiceRuleTrace[];
@@ -47,6 +65,7 @@ export interface ZoneServicePlan {
   status: ZoneServicePlanStatus;
   zones: ZoneServiceZoneResult[];
   counts: { total: number; ready: number; assessment: number; blocked: number };
+  developerSelectionCounts: Record<ZoneServiceDeveloperSelectionStatus, number>;
   blockers: Array<{ zoneId: string; status: "assessment" | "blocked"; reason: string }>;
   totalDeveloperGrams: number;
   totalDyeGrams: number;
@@ -273,8 +292,11 @@ interface ProvisionalSelection {
   volume: ZoneServiceDeveloperVolume | null;
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
-  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
-  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "CONFLICT" | "MISSING";
+  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
+  developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
+  selectionStatus: ZoneServiceDeveloperSelectionStatus;
+  blockerReason: string | null;
+  alternativeService: string | null;
   processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
   trace: ZoneServiceRuleTrace[];
@@ -283,7 +305,7 @@ interface ProvisionalSelection {
 
 function provisionalSelection(
   zone: MultiZoneZoneResult,
-  source: MultiZoneMixInput,
+  source: ZoneServicePlanZoneInput,
 ): ProvisionalSelection {
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
@@ -335,18 +357,94 @@ function provisionalSelection(
     },
   ];
 
-  const missing = (): ProvisionalSelection => ({
-    volume: null, minutes: null, checkpoint: null, status: "MISSING",
-    developerRuleStatus: "MISSING", processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
-    trace: trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
-    reasons: ["provisional_oxygen_not_applied_due_to_mix_assessment"],
-  });
+  const missing = (): ProvisionalSelection => {
+    const blockedReason = zone.planner.reasonCode === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
+      zone.planner.reasonCode === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+      zone.planner.reasonCode === "UNSUPPORTED_SERVICE"
+      ? zone.planner.reasonCode
+      : zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
+        ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
+        : null;
+    const highLiftBlocked = zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL";
+    const blockedLiftTrace: ZoneServiceRuleTrace | null =
+      blockedReason !== null
+        ? {
+          ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+          sourceFile: "src/app/zone-service-plan-shadow.ts",
+          evidence: "ADOPTED_INTERNAL_RULE",
+          applied: false,
+          value: JSON.stringify({
+            policy: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
+            liftDelta: zone.planner.liftDelta,
+            baseLevel: zone.planner.currentLevel,
+            targetLevel: source.diagnosis.target.targetLevel,
+            greyCoverage: grey,
+            greyStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
+            porosity: source.diagnosis.zone.porosity,
+            hairCondition: condition ?? "HEALTHY",
+            targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
+            hairTexture: source.diagnosis.zone.hairTexture ?? "unknown",
+            hairResistance: source.diagnosis.zone.hairResistance ?? "unknown",
+            stubbornGrey: source.diagnosis.zone.stubbornGrey === true,
+            selectedDeveloperVol: null,
+            decisionStatus: "blocked",
+            blockerReason: blockedReason,
+            alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
+            alternativeDeveloperVol: null,
+            boundaryDecision: false,
+            ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
+            outcomeLabelStatus: "pending",
+          }),
+          note: highLiftBlocked
+            ? "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path."
+            : blockedReason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+              ? "Previously-coloured or lightened pigment cannot be lifted through the ordinary DYE path; no developer or processing time is selected."
+              : "This service type is not eligible for the DYE oxygen selector; no developer or processing time is selected.",
+        }
+        : null;
+    return {
+      volume: null, minutes: null, checkpoint: null, status: blockedReason === null ? "MISSING" : "BLOCKED",
+      developerRuleStatus: blockedReason === null ? "MISSING" : "BLOCKED",
+      selectionStatus: blockedReason === null ? "missing" : "blocked",
+      blockerReason: blockedReason,
+      alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
+      processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
+      trace: [
+        ...trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
+        ...(blockedLiftTrace === null ? [] : [blockedLiftTrace]),
+      ],
+      reasons: blockedReason !== null
+        ? [blockedReason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+          ? "ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"
+          : blockedReason]
+        : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
+    };
+  };
   if (zone.status !== "ready") return missing();
   if (serviceType !== "DYE") {
     return {
       ...missing(),
+      status: "BLOCKED",
+      developerRuleStatus: "BLOCKED",
+      selectionStatus: "blocked",
+      blockerReason: "provisional_rule_not_applicable_to_service_type",
       reasons: ["provisional_rule_not_applicable_to_service_type"],
-      trace: trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
+      trace: [
+        ...trace.map((item) => ({ ...item, applied: false, value: null, note: "Not applicable: source zone is not a DYE service; DYE source values are not transferred." })),
+        {
+          ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+          sourceFile: "src/app/zone-service-plan-shadow.ts",
+          evidence: "INTERNAL_ENGINEERING_DECISION",
+          applied: false,
+          value: JSON.stringify({
+            decisionStatus: "blocked",
+            blockerReason: "provisional_rule_not_applicable_to_service_type",
+            alternativeService: null,
+            selectedDeveloperVol: null,
+          }),
+          note: "The current Zone Service Plan handles DYE only; no DYE developer is selected for another service type.",
+        },
+      ],
     };
   }
 
@@ -373,17 +471,26 @@ function provisionalSelection(
   if (stubbornGrey && grey > 0 && legacyVolume < 20) {
     legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   }
-  const legacyCheckpoint = stubbornGrey && grey > 0 ? legacyMax : legacyMin;
+  const legacyCheckpoint = delta !== null && delta > 2 && delta <= 3
+    ? 40
+    : stubbornGrey && grey > 0 ? legacyMax : legacyMin;
   const checkpoint = condition !== "HEALTHY" && legacyCheckpoint === legacyMax
     ? legacyMin : legacyCheckpoint;
 
   const awr17 = trace[0];
   const awr18 = trace[1];
   const legacy = trace[2];
-  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0;
-  const oneLevelLift = delta === 1 && grey === 0;
-  const awr17BoundaryConflict = (delta === 2 && !exactAwr18Priority) ||
-    (delta === 3 && history === "NATURAL" && condition === "HEALTHY");
+  const currentLevel = zone.planner.currentLevel;
+  const targetLevel = source.diagnosis.target.targetLevel;
+  const darkBaseCoolBlonde = currentLevel !== null && currentLevel <= 5 &&
+    targetLevel >= 7 && ash > (source.diagnosis.target.reflection.beige ?? 0);
+  const hairTexture = source.diagnosis.zone.hairTexture ?? "unknown";
+  const hairResistance = source.diagnosis.zone.hairResistance ?? "unknown";
+  const escalateExactOne = fullCoverageGrey || hairTexture === "coarse" || hairResistance === "resistant";
+  const escalateExactTwo = darkBaseCoolBlonde || hairTexture === "coarse" || hairResistance === "resistant";
+  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
+  const oneLevelLift = delta === 1 && !fullCoverageGrey;
+  const awr17BoundaryConflict = false;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
   const reasons: string[] = [];
@@ -405,11 +512,24 @@ function provisionalSelection(
       awr18.applied = false;
       awr18.note += " Excluded: AWR-018's generic 10 Vol deposit/darken clause is not explicit authorization for FULL_COVERAGE grey; its general 20 Vol grey-coverage wording does not expressly specify FULL_COVERAGE. Legacy may be shown provisionally.";
     }
+  } else if (delta === 2) {
+    awrVolume = escalateExactTwo ? 30 : 20;
+    if (awr17 !== undefined) {
+      awr17.applied = true;
+      awr17.note += escalateExactTwo
+        ? " Exact +2 overlap resolved by the adopted salon boundary policy: explicit dark-base/cool-blonde condition or coarse/resistant hair selects 30 Vol; stubbornGrey alone is not an escalation signal."
+        : " Exact +2 overlap resolved by the adopted salon boundary policy: default 20 Vol; alternative 30 Vol retained in boundary trace.";
+    }
+  } else if (delta !== null && delta > 2 && delta <= 3) {
+    awrVolume = 30;
+    if (awr17 !== undefined) awr17.applied = true;
   } else if (oneLevelLift) {
-    awrVolume = 10;
+    awrVolume = escalateExactOne ? 20 : 10;
     if (awr18 !== undefined) {
       awr18.applied = true;
-      awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
+      awr18.note += escalateExactOne
+        ? " Exact +1 boundary escalated to 20 Vol by Full Coverage grey or explicit coarse/resistant diagnosis."
+        : " Applied specifically as the AWR-018 one-level lift clause: 10 Vol, not as deposit/darken.";
     }
   } else if ((delta !== null && delta <= 0) || (delta === null && zone.planner.movement === "deposit")) {
     awrVolume = 10;
@@ -417,20 +537,33 @@ function provisionalSelection(
       awr18.applied = true;
       awr18.note += " Applied specifically as deposit/darken; positive lift deltas are excluded from this branch.";
     }
-  } else if (delta !== null && delta >= 1 && delta < 2) {
-    awrRange = [10, 20];
+  } else if (delta !== null && delta > 1 && delta < 2) {
+    awrVolume = 20;
     if (awr17 !== undefined) awr17.applied = true;
-  } else if (delta !== null && delta > 2 && delta < 3) {
-    awrVolume = 30;
-    if (awr17 !== undefined) awr17.applied = true;
-  } else if (delta !== null && delta > 3 && delta <= 4 && history === "NATURAL" && condition === "HEALTHY") {
-    awrVolume = 40;
-    if (awr17 !== undefined) awr17.applied = true;
+  } else if (delta !== null && delta > 3) {
+    reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
   }
 
   let selected: ZoneServiceDeveloperVolume | null = null;
   let developerRuleStatus: ProvisionalSelection["developerRuleStatus"] = "MISSING";
-  if (exactAwr18Priority) {
+  if (delta === 2) {
+    selected = escalateExactTwo ? 30 : 20;
+    developerRuleStatus = "ADOPTED_INTERNAL_RULE";
+    reasons.push("oxygen_rule_unconfirmed");
+  } else if (delta !== null && delta > 2 && delta <= 3) {
+    selected = 30;
+    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+    reasons.push("oxygen_rule_unconfirmed");
+  } else if (delta !== null && delta > 3) {
+    selected = null;
+    developerRuleStatus = "MISSING";
+    reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+  } else if (delta === 1) {
+    selected = escalateExactOne ? 20 : 10;
+    developerRuleStatus = escalateExactOne && !fullCoverageGrey
+      ? "ADOPTED_INTERNAL_RULE" : "CROSS_BRAND_CONSENSUS";
+    reasons.push("oxygen_rule_unconfirmed");
+  } else if (exactAwr18Priority) {
     selected = 20;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
   } else if (awr17BoundaryConflict) {
@@ -465,7 +598,11 @@ function provisionalSelection(
       if (legacyVolume !== selected) reasons.push("legacy_conflict_overridden_by_awr");
     } else {
       legacy.applied = developerRuleStatus === "LEGACY_INTERNAL";
-      legacy.note = `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
+      legacy.note = developerRuleStatus === "MISSING"
+        ? `Legacy DYE selection proposed ${legacyVolume} Vol but was not used because ordinary DYE lift above +3 is blocked; separate High-lift/lightening requires a salon decision. Not Elgon evidence.`
+        : developerRuleStatus === "ADOPTED_INTERNAL_RULE"
+          ? `Legacy DYE selector proposed ${legacyVolume} Vol but was overridden by applicable AWR value ${selected} Vol; the one-level lift clause is an adopted provisional salon working rule pending salon confirmation. Not Elgon evidence.`
+          : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
     }
   }
   if (awr17BoundaryConflict && awr17 !== undefined) {
@@ -478,6 +615,55 @@ function provisionalSelection(
     reasons.push("oxygen_rule_unconfirmed");
   }
 
+  const boundaryDecision = (delta === 1 && !escalateExactOne &&
+    (hairTexture === "unknown" || hairResistance === "unknown")) ||
+    (delta === 2 && !escalateExactTwo &&
+      (hairTexture === "unknown" || hairResistance === "unknown"));
+  const alternativeDeveloperVol = boundaryDecision
+    ? delta === 1 ? 20 : 30
+    : null;
+  const boundaryTrace: ZoneServiceRuleTrace = {
+    ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+    sourceFile: "src/app/zone-service-plan-shadow.ts",
+    evidence: "ADOPTED_INTERNAL_RULE",
+    applied: delta === 1 || delta === 2 || (delta !== null && delta > 2 && delta <= 3),
+    value: JSON.stringify({
+      policy: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
+      liftDelta: delta,
+      baseLevel: currentLevel,
+      targetLevel,
+      greyCoverage: grey,
+      greyStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
+      porosity: source.diagnosis.zone.porosity,
+      hairCondition: condition ?? "HEALTHY",
+      stubbornGrey,
+      hairTexture,
+      hairResistance,
+      targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
+      decisionStatus: selected === null ? developerRuleStatus === "CONFLICT" ? "conflict" : "missing" : "selected",
+      blockerReason: null,
+      alternativeService: null,
+      selectedDeveloperVol: selected,
+      alternativeDeveloperVol,
+      boundaryDecision,
+      ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
+      outcomeLabelStatus: "pending",
+    }),
+    note: delta === 1
+      ? (boundaryDecision
+        ? "Exact +1 boundary: 10 Vol selected with 20 Vol retained as alternative because hair texture/resistance is unknown; salon confirmation pending."
+        : "Exact +1 boundary: 10 Vol selected unless Full Coverage grey or explicit coarse/resistant diagnosis requires 20 Vol.")
+      : delta === 2
+        ? (escalateExactTwo
+          ? "Exact +2 boundary: explicit coarse/resistant diagnosis or dark-base cool-blonde condition selected 30 Vol; salon confirmation pending."
+          : "Exact +2 boundary: default 20 Vol; 30 Vol retained as alternative when hair texture/resistance is unknown; stubbornGrey alone does not escalate.")
+        : delta !== null && delta > 3
+        ? "Ordinary DYE lift above +3 is blocked; alternative is separate lightening or High-lift service requiring explicit salon decision because the 1:2 ratio is outside this 1:1 path."
+        : "Provisional lift band selection; salon confirmation pending.",
+  };
+  if (delta !== null && delta > 2 && delta <= 3 && condition !== "HEALTHY") {
+    reasons.push("strand_test_required_for_weak_or_damaged_hair");
+  }
   const timeTrace: ZoneServiceRuleTrace = {
     ruleId: "LEGACY-DYE-PROCESSING-TIME",
     sourceFile: "src/app/employee-input-model.ts:71-119",
@@ -497,13 +683,16 @@ function provisionalSelection(
   reasons.push("processing_time_rule_unconfirmed");
   return {
     volume: selected,
+    selectionStatus: developerRuleStatus === "CONFLICT" ? "conflict" : selected !== null ? "selected" : "missing",
+    blockerReason: null,
+    alternativeService: null,
     minutes: legacyMin === legacyMax ? legacyMin : { min: legacyMin, max: legacyMax },
     checkpoint,
-    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : "LEGACY_INTERNAL",
+    status: developerRuleStatus === "CONFLICT" ? "CONFLICT" : developerRuleStatus === "MISSING" ? "MISSING" : developerRuleStatus === "ADOPTED_INTERNAL_RULE" ? "ADOPTED_INTERNAL_RULE" : "LEGACY_INTERNAL",
     developerRuleStatus,
     processingRuleStatus: "LEGACY_INTERNAL",
     checkRuleStatus: "LEGACY_INTERNAL",
-    trace: [...trace, timeTrace, checkTrace],
+    trace: [...trace, boundaryTrace, timeTrace, checkTrace],
     reasons: [...new Set(reasons)],
   };
 }
@@ -562,6 +751,9 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
         candidateDyeGrams: dyeGrams, developerVolume: null, developerGrams: null,
         processingMinutes: null, checkAtMinutes: null,
         provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
+        developerSelectionStatus: provisional.selectionStatus,
+        blockerReason: provisional.blockerReason,
+        alternativeService: provisional.alternativeService,
         provisionalProcessingMinutes: null, provisionalCheckAtMinutes: null,
         provisionalRuleStatus: provisional.status, provisionalDeveloperRuleStatus: provisional.developerRuleStatus, provisionalProcessingRuleStatus: provisional.processingRuleStatus, provisionalCheckRuleStatus: provisional.checkRuleStatus, provisionalRuleTrace: provisional.trace,
         assessmentReasons: [...provisional.reasons, reason],
@@ -582,6 +774,9 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       processingMinutes: null, checkAtMinutes: null,
       provisionalDeveloperVolume: provisional.volume,
       provisionalDeveloperGrams: provisionalGrams,
+      developerSelectionStatus: provisional.selectionStatus,
+      blockerReason: provisional.blockerReason,
+      alternativeService: provisional.alternativeService,
       provisionalProcessingMinutes: provisional.minutes,
       provisionalCheckAtMinutes: provisional.checkpoint,
       provisionalRuleStatus: provisional.status,
@@ -610,6 +805,12 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
     status,
     zones,
     counts: { total: zones.length, ready: ready.length, assessment: assessment.length, blocked: blocked.length },
+    developerSelectionCounts: {
+      selected: zones.filter((zone) => zone.developerSelectionStatus === "selected").length,
+      blocked: zones.filter((zone) => zone.developerSelectionStatus === "blocked").length,
+      missing: zones.filter((zone) => zone.developerSelectionStatus === "missing").length,
+      conflict: zones.filter((zone) => zone.developerSelectionStatus === "conflict").length,
+    },
     blockers: zones.flatMap((zone) => zone.serviceStatus === "ready" ? [] : [{
       zoneId: zone.zoneId,
       status: zone.serviceStatus,

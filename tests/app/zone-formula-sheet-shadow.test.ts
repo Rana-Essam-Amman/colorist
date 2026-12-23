@@ -4,7 +4,10 @@ import {
   planMultiZoneMixShadow,
   type MultiZoneMixInput,
 } from "../../src/app/multi-zone-mix-planner-shadow.js";
-import { planZoneServicesShadow } from "../../src/app/zone-service-plan-shadow.js";
+import {
+  planZoneServicesShadow,
+  type ZoneServicePlanZoneInput,
+} from "../../src/app/zone-service-plan-shadow.js";
 import { buildZoneFormulaSheetShadow } from "../../src/app/zone-formula-sheet-shadow.js";
 
 function zone(
@@ -15,7 +18,11 @@ function zone(
   totalGrams = 20,
   greyPercentage = 0,
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING",
-): MultiZoneMixInput {
+  signals: {
+    hairTexture?: "fine" | "normal" | "coarse" | "unknown";
+    hairResistance?: "normal" | "resistant" | "unknown";
+  } = {},
+): ZoneServicePlanZoneInput {
   return {
     zoneId,
     totalGrams,
@@ -28,6 +35,8 @@ function zone(
         ...(greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy }),
         porosity: "NORMAL",
         hairCondition: "HEALTHY",
+        ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
+        ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
       },
       target: {
         targetLevel,
@@ -38,7 +47,7 @@ function zone(
   };
 }
 
-function build(zones: readonly MultiZoneMixInput[]) {
+function build(zones: readonly ZoneServicePlanZoneInput[]) {
   const mixPlan = planMultiZoneMixShadow(zones);
   const servicePlan = planZoneServicesShadow({ mixPlan, zones });
   return { mixPlan, servicePlan, sheet: buildZoneFormulaSheetShadow({ mixPlan, servicePlan, zones }) };
@@ -68,6 +77,7 @@ describe("Zone Formula Sheet Shadow", () => {
       mix: { ready: 3, assessment: 0, blocked: 0 },
       service: { ready: 0, assessment: 3, blocked: 0 },
       provisionalOxygenZones: 3,
+      developerSelection: { selected: 3, blocked: 0, missing: 0, conflict: 0 },
     });
     expect(sheet.totals).toEqual({
       totalDyeGrams: 120,
@@ -149,7 +159,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.blockers).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("MISSING");
+    expect(item?.provisionalRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.alternativeService).toBeNull();
     expect(item?.timerPlan.durationMinutes).toBeNull();
     expect(item?.timerPlan.durationSource).toBe("MISSING");
     expect(item?.timerPlan.checkAtSource).toBe("MISSING");
@@ -211,6 +225,53 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.totals.provisionalDyeGramsTotal).toBe(sheet.totals.provisionalDeveloperGramsTotal);
   }, 120_000);
 
+  it("carries lift boundary decisions into Formula Sheet without arming timers or confirming provisional values", () => {
+    const twoLevel = build([zone("roots", "5/00", 7, "NATURAL")]).sheet.zones[0];
+    const twoAndHalf = build([zone("roots", "5/00", 7.5, "NATURAL")]).sheet.zones[0];
+    const threeLevel = build([zone("roots", "5/00", 8, "NATURAL")]).sheet.zones[0];
+    const aboveThree = build([zone("roots", "5/00", 8.5, "NATURAL")]).sheet.zones[0];
+
+    expect(twoLevel?.provisionalDeveloperVolume).toBe(20);
+    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(twoLevel?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeDeveloperVol":30');
+    expect(twoAndHalf?.provisionalDeveloperVolume).toBe(30);
+    expect(twoAndHalf?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(twoAndHalf?.provisionalCheckAtMinutes).toBe(40);
+    expect(threeLevel?.provisionalDeveloperVolume).toBe(30);
+    expect(threeLevel?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(threeLevel?.provisionalCheckAtMinutes).toBe(40);
+    expect(aboveThree?.provisionalDeveloperVolume).toBeNull();
+    expect(aboveThree?.provisionalProcessingMinutes).toBeNull();
+    expect(aboveThree?.provisionalCheckAtMinutes).toBeNull();
+    expect(aboveThree?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.note)
+      .toContain("No 40 Vol is selected");
+    for (const item of [twoLevel, twoAndHalf, threeLevel, aboveThree]) {
+      expect(item?.serviceStatus).toBe("assessment");
+      expect(item?.approvedForFormulaExecution).toBe(false);
+      expect(item?.developerVolume).toBeNull();
+      expect(item?.developerGrams).toBeNull();
+      expect(item?.processingMinutes).toBeNull();
+      expect(item?.timerPlan.armed).toBe(false);
+    }
+  }, 120_000);
+
+  it("carries explicit hair texture and general resistance into the Formula Sheet rule trace", () => {
+    const { sheet } = build([zone("roots", "5/00", 7, "NATURAL", 20, 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "resistant",
+    })]);
+    const item = sheet.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"coarse"');
+    expect(trace?.value).toContain('"hairResistance":"resistant"');
+    expect(trace?.value).toContain('"stubbornGrey":false');
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.approvedForFormulaExecution).toBe(false);
+    expect(item?.timerPlan.armed).toBe(false);
+  }, 120_000);
+
   it("is deterministic and prints the complete scenario audit JSON", () => {
     const golden = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
@@ -224,8 +285,8 @@ describe("Zone Formula Sheet Shadow", () => {
       { id: "grey-30-full-coverage", zones: [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-colored-deposit-grey-full-coverage", zones: [zone("roots", "8/00", 7, "PREVIOUSLY_COLORED", 20, 30, "FULL_COVERAGE")] },
       { id: "previously-lightened-deposit", zones: [zone("ends", "8/00", 7, "PREVIOUSLY_LIGHTENED")] },
-      { id: "natural-lift-plus-2-conflict", zones: [zone("roots", "5/00", 7, "NATURAL")] },
-      { id: "exact-plus-3-conflict", zones: [zone("roots", "5/00", 8, "NATURAL")] },
+      { id: "natural-lift-plus-2-selected", zones: [zone("roots", "5/00", 7, "NATURAL")] },
+      { id: "exact-plus-3-selected", zones: [zone("roots", "5/00", 8, "NATURAL")] },
       { id: "previously-colored-lift-blocked", zones: [zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")] },
     ].map((scenario) => {
       const first = build(scenario.zones).sheet;
@@ -235,7 +296,7 @@ describe("Zone Formula Sheet Shadow", () => {
     });
 
     const audit = {
-      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when any provisional time/checkpoint is legacy; per-value developer, processing and checkpoint statuses remain authoritative.",
+      provisionalRuleStatusPolicy: "developerSelectionStatus is authoritative: selected means provisional oxygen chosen, blocked means a resolved safety/service gate, missing means an eligible path lacks required oxygen information, and conflict means eligible rules remain unresolved; processing/checkpoint MISSING statuses are tracked separately.",
       scenarios,
       zoneIdentityMismatch: buildZoneFormulaSheetShadow({
         mixPlan: planMultiZoneMixShadow(golden.zones),
@@ -255,4 +316,38 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(audit.scenarios).toHaveLength(9);
     expect(audit.scenarios[0]?.zones).toHaveLength(3);
   }, 120_000);
+
+  it("carries blocked +3.5 and previous-colour decisions into Formula Sheet without oxygen or execution timers", () => {
+    const { sheet, servicePlan } = build([
+      zone("high-lift", "5/00", 8.5, "NATURAL"),
+      zone("previous-colour", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    const highLift = sheet.zones.find((item) => item.zoneId === "high-lift");
+    const previousColour = sheet.zones.find((item) => item.zoneId === "previous-colour");
+    for (const item of [highLift, previousColour]) {
+      expect(item?.developerSelectionStatus).toBe("blocked");
+      expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+      expect(item?.provisionalDeveloperVolume).toBeNull();
+      expect(item?.provisionalDeveloperGrams).toBeNull();
+      expect(item?.developerVolume).toBeNull();
+      expect(item?.developerGrams).toBeNull();
+      expect(item?.processingMinutes).toBeNull();
+      expect(item?.provisionalProcessingMinutes).toBeNull();
+      expect(item?.provisionalCheckAtMinutes).toBeNull();
+      expect(item?.timerPlan.durationMinutes).toBeNull();
+      expect(item?.timerPlan.checkAtMinutes).toBeNull();
+      expect(item?.timerPlan.armed).toBe(false);
+      expect(item?.approvedForFormulaExecution).toBe(false);
+    }
+    expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
+    expect(highLift?.blockers).toContain("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(sheet.counts.developerSelection).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    expect(servicePlan.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    expect(sheet.approvedForFormulaExecution).toBe(false);
+  }, 120_000);
+
+
 });

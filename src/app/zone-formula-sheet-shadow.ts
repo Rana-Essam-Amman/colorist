@@ -6,6 +6,7 @@ import type {
 import type {
   ZoneServicePlan,
   ZoneServiceZoneResult,
+  ZoneServiceDeveloperSelectionStatus,
 } from "./zone-service-plan-shadow.js";
 
 export type ZoneFormulaSheetStatus =
@@ -63,6 +64,9 @@ export interface ZoneFormulaSheetZone {
   developerGrams: number | null;
   provisionalDeveloperVolume: ZoneServiceZoneResult["provisionalDeveloperVolume"];
   provisionalDeveloperGrams: number | null;
+  developerSelectionStatus: ZoneServiceDeveloperSelectionStatus;
+  blockerReason: string | null;
+  alternativeService: string | null;
   processingMinutes: ZoneServiceZoneResult["processingMinutes"];
   checkAtMinutes: number | null;
   provisionalProcessingMinutes: ZoneServiceZoneResult["provisionalProcessingMinutes"];
@@ -94,6 +98,7 @@ export interface ZoneFormulaSheet {
     mix: { ready: number; assessment: number; blocked: number };
     service: { ready: number; assessment: number; blocked: number };
     provisionalOxygenZones: number;
+    developerSelection: Record<ZoneServiceDeveloperSelectionStatus, number>;
   };
   totals: {
     totalDyeGrams: number | null;
@@ -211,6 +216,9 @@ function sourceFor(
     developerGrams: service.developerGrams,
     provisionalDeveloperVolume: service.provisionalDeveloperVolume,
     provisionalDeveloperGrams: service.provisionalDeveloperGrams,
+    developerSelectionStatus: service.developerSelectionStatus,
+    blockerReason: service.blockerReason,
+    alternativeService: service.alternativeService,
     processingMinutes: service.processingMinutes,
     checkAtMinutes: service.checkAtMinutes,
     provisionalProcessingMinutes: service.provisionalProcessingMinutes,
@@ -277,6 +285,7 @@ export function buildZoneFormulaSheetShadow(input: ZoneFormulaSheetInput): ZoneF
           blocked: input.servicePlan.counts.blocked,
         },
         provisionalOxygenZones: 0,
+        developerSelection: { selected: 0, blocked: 0, missing: 0, conflict: 0 },
       },
       totals: {
         totalDyeGrams: null,
@@ -337,6 +346,12 @@ export function buildZoneFormulaSheetShadow(input: ZoneFormulaSheetInput): ZoneF
       service: { ready: serviceReady, assessment: serviceAssessment, blocked: serviceBlocked },
       provisionalOxygenZones: zones.filter((zone) =>
         zone.provisionalDeveloperVolume !== null && zone.provisionalDeveloperGrams !== null).length,
+      developerSelection: {
+        selected: zones.filter((zone) => zone.developerSelectionStatus === "selected").length,
+        blocked: zones.filter((zone) => zone.developerSelectionStatus === "blocked").length,
+        missing: zones.filter((zone) => zone.developerSelectionStatus === "missing").length,
+        conflict: zones.filter((zone) => zone.developerSelectionStatus === "conflict").length,
+      },
     },
     totals: {
       totalDyeGrams,

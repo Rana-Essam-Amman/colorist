@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+const pendingSalonPolicyLabel = ["ADOPTED", "WORKING_RULE"].join("_") + " PENDING SALON CONFIRMATION";
 import {
   GOLDEN_SALON_SYNTHETIC_CASES,
 } from "../../src/app/golden-salon-case-registry-shadow.js";
@@ -9,6 +11,7 @@ import {
 import {
   planZoneServicesShadow,
   ZONE_SERVICE_RULE_INVENTORY,
+  type ZoneServicePlanZoneInput,
 } from "../../src/app/zone-service-plan-shadow.js";
 
 function zone(
@@ -18,7 +21,16 @@ function zone(
   hairHistory: "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED",
   greyPercentage = 0,
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING",
-): MultiZoneMixInput {
+  signals: {
+    porosity?: MultiZoneMixInput["diagnosis"]["zone"]["porosity"];
+    hairCondition?: NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>;
+    stubbornGrey?: boolean;
+    hairTexture?: "fine" | "normal" | "coarse" | "unknown";
+    hairResistance?: "normal" | "resistant" | "unknown";
+    ash?: number;
+    beige?: number;
+  } = {},
+): ZoneServicePlanZoneInput {
   return {
     zoneId,
     totalGrams: 20,
@@ -29,12 +41,15 @@ function zone(
         currentShadeCode,
         greyPercentage,
         ...(greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy }),
-        porosity: "NORMAL",
-        hairCondition: "HEALTHY",
+        porosity: signals.porosity ?? "NORMAL",
+        hairCondition: signals.hairCondition ?? "HEALTHY",
+        ...(signals.stubbornGrey === undefined ? {} : { stubbornGrey: signals.stubbornGrey }),
+        ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
+        ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
       },
       target: {
         targetLevel,
-        reflection: { ash: 0.5, beige: 0.5 },
+        reflection: { ash: signals.ash ?? 0.5, beige: signals.beige ?? 0.5 },
         reflectionIntensity: 1.5,
       },
     },
@@ -88,38 +103,212 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.applied).toBe(true);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(false);
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("one-level lift clause, not as deposit/darken");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.note).toContain("AWR-018 one-level lift clause: 10 Vol, not as deposit/darken.");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.note).toContain("overridden by applicable AWR value 10 Vol");
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces the exact two-level AWR-017 overlap without AWR-018 grey-and-ash priority", () => {
+  it("applies the pending salon boundary policy to exact +2 lift with default 20 Vol and an auditable alternative", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalProcessingMinutes).toEqual({ min: 35, max: 40 });
-    expect(item?.provisionalCheckAtMinutes).toBe(35);
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 2-level overlap");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("20");
+    const boundary = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(boundary?.evidence).toBe("ADOPTED_INTERNAL_RULE");
+    expect(boundary?.value).toContain('"alternativeDeveloperVol":30');
+    expect(boundary?.value).toContain('"boundaryDecision":true');
+    expect(boundary?.value).toContain(pendingSalonPolicyLabel);
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("surfaces the exact three-level AWR-017 overlap for virgin healthy hair", () => {
+  it("uses 10 Vol at exact +1 for explicitly normal hair and normal resistance", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(10);
+    const trace = result.zones[0]?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"normal"');
+    expect(trace?.value).toContain('"hairResistance":"normal"');
+    expect(trace?.value).toContain('"boundaryDecision":false');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps exact +1 at 10 Vol with an auditable 20 Vol alternative when both general signals are unknown", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"unknown"');
+    expect(trace?.value).toContain('"hairResistance":"unknown"');
+    expect(trace?.value).toContain('"boundaryDecision":true');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":20');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +1 for coarse hair", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +1 for explicitly resistant hair", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "resistant",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps Full Coverage grey at exact +1 on 20 Vol", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE", {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol for a +1.5 lift", () => {
+    const result = evaluate([zone("roots", "5/00", 6.5, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +2 for explicitly normal hair and normal resistance", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"boundaryDecision":false');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":null');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps exact +2 at 20 Vol with an auditable 30 Vol alternative when both general signals are unknown", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"unknown"');
+    expect(trace?.value).toContain('"hairResistance":"unknown"');
+    expect(trace?.value).toContain('"boundaryDecision":true');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":30');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 30 Vol at exact +2 for coarse hair", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(30);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 30 Vol at exact +2 for explicitly resistant hair", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "resistant",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(30);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("escalates exact +2 for an explicit dark-base cool-blonde target", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, { ash: 0.7, beige: 0.3 })]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"selectedDeveloperVol":30');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("does not escalate exact +2 for stubbornGrey alone without general resistance or dark-base cool-blonde signals", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 30, "GREY_BLENDING", {
+      stubbornGrey: true,
+      hairTexture: "normal",
+      hairResistance: "normal",
+      ash: 0.5,
+      beige: 0.5,
+    })]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"stubbornGrey":true');
+    expect(trace?.value).toContain('"hairResistance":"normal"');
+    expect(trace?.value).toContain('"selectedDeveloperVol":20');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":null');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 30 Vol for +2.5 and +3, with a 40-45 minute provisional range and 40-minute check", () => {
+    for (const target of [7.5, 8]) {
+      const result = evaluate([zone("roots", "5/00", target, "NATURAL")]);
+      const item = result.zones[0];
+      expect(item?.provisionalDeveloperVolume).toBe(30);
+      expect(item?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+      expect(item?.provisionalCheckAtMinutes).toBe(40);
+      expect(item?.serviceStatus).toBe("assessment");
+      assertConfirmedValuesRemainClosed(result);
+    }
+  });
+
+  it("keeps +3 lift provisional and warns for weak hair", () => {
+    const result = evaluate([zone("roots", "5/00", 8, "NATURAL", 0, undefined, {
+      hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+    })]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    expect(item?.assessmentReasons).toContain("strand_test_required_for_weak_or_damaged_hair");
+    expect(item?.serviceStatus).toBe("assessment");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("blocks ordinary dye lift above +3 without a provisional oxygen or processing time", () => {
+    const result = evaluate([zone("roots", "5/00", 8.5, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(item?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("resolves exact +2 default to 20 Vol instead of AWR-017 CONFLICT", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeDeveloperVol":30');
+    expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("resolves exact +3 to 30 Vol with the provisional 40-45 minute window", () => {
     const result = evaluate([zone("roots", "5/00", 8, "NATURAL")]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("CONFLICT");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CONFLICT");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_conflict");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-017")?.value).toContain("exact 3-level overlap");
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value).toBe("30");
+    expect(item?.provisionalDeveloperVolume).toBe(30);
+    expect(item?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(item?.provisionalCheckAtMinutes).toBe(40);
+    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -129,8 +318,8 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([input]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("CROSS_BRAND_CONSENSUS");
+    expect(item?.provisionalRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
     expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
     expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "AWR-018")?.value).toContain("20 Vol");
@@ -158,8 +347,10 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.serviceStatus).toBe("assessment");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalDeveloperRuleStatus).toBe("MISSING");
-    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.assessmentReasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     assertConfirmedValuesRemainClosed(result);
   });
 
@@ -239,8 +430,11 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
-    expect(item?.provisionalRuleStatus).toBe("MISSING");
-    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    expect(item?.provisionalRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.assessmentReasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     expect(item?.reasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     assertConfirmedValuesRemainClosed(result);
   });
@@ -323,16 +517,16 @@ describe("Zone Service Plan Shadow", () => {
       };
     });
     const audit = {
-      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when provisional processing or checkpoint is legacy; separate per-value statuses remain authoritative.",
+      provisionalRuleStatusPolicy: "developerSelectionStatus is authoritative: selected means provisional oxygen chosen, blocked means a resolved safety/service gate, missing means an eligible path lacks required oxygen information, and conflict means eligible rules remain unresolved; processing/checkpoint MISSING statuses are tracked separately.",
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
       comparisons: [
         { case: "natural lift +1", diagnosis: "current 5, target 6, delta +1, lift, NATURAL, grey 0%, NORMAL porosity, HEALTHY", awr017: "10 or 20 Vol (1-2 lift)", awr018: "10 Vol one-level lift clause (not deposit)", legacy: "20", selected: "10 Vol CROSS_BRAND_CONSENSUS", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "one-level lift clause applies; deposit/darken clause is not used" },
         { case: "natural lift +0.5", diagnosis: "current 5, target 5.5, delta +0.5, lift, NATURAL, grey 0%, NORMAL porosity, HEALTHY", awr017: "not applicable: below 1-level range", awr018: "not applicable: not one-level lift", legacy: "10", selected: "10 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "20 min / check 20", result: "AWR-017 1-2 range excluded; legacy partial-lift branch used" },
-        { case: "natural lift +2 without grey", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-017 exact-boundary conflict; no volume; time is LEGACY_INTERNAL only" },
+        { case: "natural lift +2 without escalation signals", awr017: "10 or 20 (1-2) overlaps 30 (2-3)", awr018: "not triggered", legacy: "20", selected: "20 Vol ADOPTED_INTERNAL_RULE; 30 Vol retained as alternative", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "pending salon boundary policy selects default 20 Vol; no unresolved conflict; time is LEGACY_INTERNAL only" },
         { case: "exact +2 with grey and ash", awr017: "10 or 20 / 30 overlap", awr018: "20 only", legacy: "20 when grey present", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "AWR-018 documented priority; 20 provisional; time is LEGACY_INTERNAL only" },
-        { case: "exact +3 virgin healthy lift", awr017: "30 (2-3) / 40 (3-4 virgin healthy)", awr018: "not triggered", legacy: "30", timeAwr: null, timeLegacy: "40-45 min / check 40", result: "AWR-017 exact-boundary conflict; no volume" },
+        { case: "exact +3 ordinary DYE lift", awr017: "30 (2-3) / 40 (3-4 virgin healthy)", awr018: "not triggered", legacy: "30", selected: "30 Vol CROSS_BRAND_CONSENSUS within the ordinary 1:1 path", timeAwr: null, timeLegacy: "40-45 min / check 40", result: "the pending salon boundary policy selects 30 Vol; 40 Vol is excluded from this path; provisional time/check only" },
         { case: "deposit / previously lightened", awr018: "10", legacy: "10", timeAwr: null, timeLegacy: "20 min / check 20", result: "compatible; 10 provisional; time is LEGACY_INTERNAL only" },
         { case: "30% Full Coverage grey at same level", diagnosis: "current 5, target 5, delta 0, same-level deposit, NATURAL, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken wording; 20 Vol general grey wording does not explicitly say FULL_COVERAGE", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic AWR 10 Vol excluded; AWR 20 Vol not explicitly scoped to FULL_COVERAGE; legacy shown provisionally" },
         { case: "previously-colored deposit with grey", diagnosis: "current 8, target 7, delta -1, deposit, PREVIOUSLY_COLORED, grey 30%, FULL_COVERAGE, NORMAL porosity, HEALTHY", awr017: null, awr018: "10 Vol deposit/darken wording excluded; 20 Vol general grey wording does not explicitly say FULL_COVERAGE", legacy: "20 due grey", selected: "20 Vol LEGACY_INTERNAL", timeAwr: null, timeLegacy: "35-40 min / check 35", result: "generic AWR 10 Vol excluded; AWR 20 Vol not explicitly scoped to FULL_COVERAGE; legacy shown provisionally" },
@@ -361,4 +555,60 @@ describe("Zone Service Plan Shadow", () => {
       }
     }
   }, 120_000);
+  it("classifies ordinary lift above +3 and previously-coloured lift as blocked oxygen decisions", () => {
+    const result = evaluate([
+      zone("high-lift", "5/00", 8.5, "NATURAL"),
+      zone("previous-colour", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    const highLift = result.zones.find((item) => item.zoneId === "high-lift");
+    const previousColour = result.zones.find((item) => item.zoneId === "previous-colour");
+    expect(highLift?.developerSelectionStatus).toBe("blocked");
+    expect(highLift?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(highLift?.provisionalDeveloperVolume).toBeNull();
+    expect(highLift?.provisionalDeveloperGrams).toBeNull();
+    expect(highLift?.provisionalProcessingMinutes).toBeNull();
+    expect(highLift?.provisionalCheckAtMinutes).toBeNull();
+    expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"decisionStatus":"blocked"');
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"selectedDeveloperVol":null');
+    expect(highLift?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeService":"SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION"');
+    expect(highLift?.provisionalRuleTrace.some((rule) => rule.value === "40")).toBe(false);
+
+    expect(previousColour?.developerSelectionStatus).toBe("blocked");
+    expect(previousColour?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(previousColour?.provisionalDeveloperVolume).toBeNull();
+    expect(previousColour?.provisionalDeveloperGrams).toBeNull();
+    expect(previousColour?.provisionalProcessingMinutes).toBeNull();
+    expect(previousColour?.provisionalCheckAtMinutes).toBeNull();
+    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(previousColour?.alternativeService).toBeNull();
+    expect(result.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("reports selected oxygen decisions separately from blocked, missing and conflict counts", () => {
+    const result = evaluate([
+      zone("one-unknown", "5/00", 6, "NATURAL"),
+      zone("two-unknown", "5/00", 7, "NATURAL"),
+      zone("two-coarse", "5/00", 7, "NATURAL", 0, undefined, { hairTexture: "coarse" }),
+      zone("three", "5/00", 8, "NATURAL"),
+      zone("above-three", "5/00", 8.5, "NATURAL"),
+      zone("previous", "5/00", 7, "PREVIOUSLY_COLORED"),
+    ]);
+    expect(result.zones.map((item) => item.developerSelectionStatus))
+      .toEqual(["selected", "selected", "selected", "selected", "blocked", "blocked"]);
+    expect(result.developerSelectionCounts).toEqual({ selected: 4, blocked: 2, missing: 0, conflict: 0 });
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(10);
+    expect(result.zones[1]?.provisionalDeveloperVolume).toBe(20);
+    expect(result.zones[2]?.provisionalDeveloperVolume).toBe(30);
+    expect(result.zones[3]?.provisionalDeveloperVolume).toBe(30);
+    expect(result.zones[4]?.provisionalDeveloperVolume).toBeNull();
+    expect(result.zones[5]?.provisionalDeveloperVolume).toBeNull();
+    assertConfirmedValuesRemainClosed(result);
+  });
+
 });
