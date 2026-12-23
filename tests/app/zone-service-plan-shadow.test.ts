@@ -517,7 +517,7 @@ describe("Zone Service Plan Shadow", () => {
       };
     });
     const audit = {
-      provisionalRuleStatusPolicy: "CONFLICT if developer volume is unresolved; otherwise LEGACY_INTERNAL when provisional processing or checkpoint is legacy; separate per-value statuses remain authoritative.",
+      provisionalRuleStatusPolicy: "developerSelectionStatus is authoritative: selected means provisional oxygen chosen, blocked means a resolved safety/service gate, missing means an eligible path lacks required oxygen information, and conflict means eligible rules remain unresolved; processing/checkpoint MISSING statuses are tracked separately.",
       sourceTables: ZONE_SERVICE_RULE_INVENTORY.filter((rule, index, inventory) =>
         (rule.ruleId === "AWR-017" || rule.ruleId === "AWR-018" || rule.ruleId === "LEGACY-DYE-OXIDANT-SELECTION") &&
         inventory.findIndex((candidate) => candidate.ruleId === rule.ruleId) === index),
