@@ -30,6 +30,18 @@ describe("chemical decision inventory", () => {
       healthyDefaultHitCount: number;
       healthyDefaultAllBlockFirstTen: boolean;
     } = JSON.parse(output.slice(summaryStart + marker.length).trim());
+    console.log("CHEMICAL_DECISION_AUDIT_SUMMARY", JSON.stringify({
+      candidateFiles: summary.candidateFiles, scannedFiles: summary.scannedFiles,
+      excludedFiles: summary.excludedFiles, excludedPaths: summary.excludedPaths,
+      totalSearchHits: summary.totalSearchHits, termHitCounts: summary.termHitCounts,
+      totalClassifiedHits: summary.totalClassifiedHits, unclassifiedHits: summary.unclassifiedHits,
+      categoryCounts: summary.categoryCounts, uniqueDecisionSiteIds: summary.uniqueDecisionSiteIds,
+      ruleCount: summary.ruleCount, largestClassificationRule: summary.largestClassificationRule,
+      hasCatchAll: summary.hasCatchAll, healthyDefaultHitCount: summary.healthyDefaultHitCount,
+      healthyDefaultAllBlockFirstTen: summary.healthyDefaultAllBlockFirstTen,
+      trueMissingCount: summary.trueMissing.length, trueConflictCount: summary.trueConflict.length,
+    }));
+    if (summary.unclassifiedHits > 0) console.log("CHEMICAL_DECISION_UNCLASSIFIED", JSON.stringify(summary.unclassified));
     expect(summary.candidateFiles).toBe(summary.scannedFiles + summary.excludedFiles);
     expect(Object.values(summary.termHitCounts).reduce((sum, count) => sum + count, 0)).toBe(summary.totalSearchHits);
     expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits);
