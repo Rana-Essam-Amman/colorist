@@ -303,10 +303,16 @@ interface ProvisionalSelection {
   reasons: string[];
 }
 
-function provisionalSelection(
-  zone: MultiZoneZoneResult,
-  source: ZoneServicePlanZoneInput,
-): ProvisionalSelection {
+export interface ZoneOxygenDecisionInput {
+  zone: {
+    status: MultiZoneZoneResult["status"];
+    planner: Pick<MultiZoneZoneResult["planner"], "liftDelta" | "reasonCode" | "movement" | "currentLevel">;
+  };
+  source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
+}
+
+export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSelection {
+  const { zone, source } = input;
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
   const grey = source.diagnosis.zone.greyPercentage ?? 0;
