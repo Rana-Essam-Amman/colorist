@@ -671,6 +671,7 @@ describe("Zone Service Plan Shadow", () => {
     const histories: Array<"NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
     const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
+    let blockedInvariantViolations = 0;
     let totalCombinations = 0;
 
     for (const liftDelta of liftDeltas) {
@@ -697,7 +698,11 @@ describe("Zone Service Plan Shadow", () => {
                         liftDelta,
                         currentLevel: 5,
                         movement: liftDelta > 0 ? "lift" : "deposit",
-                        reasonCode: null,
+                        reasonCode: liftDelta > 3
+                          ? hairHistory === "NATURAL"
+                            ? "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+                            : "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+                          : null,
                       },
                     },
                     source,
@@ -708,7 +713,7 @@ describe("Zone Service Plan Shadow", () => {
                     counts.blocked += 1;
                     if (decision.volume !== null || decision.minutes !== null ||
                         decision.checkpoint !== null || decision.blockerReason === null) {
-                      counts.conflict += 1;
+                      blockedInvariantViolations += 1;
                     }
                   } else if (status === "missing") counts.missing += 1;
                   else counts.conflict += 1;
@@ -725,6 +730,7 @@ describe("Zone Service Plan Shadow", () => {
     expect(totalCombinations).toBe(7776);
     expect(counts.missing).toBe(0);
     expect(counts.conflict).toBe(0);
+    expect(blockedInvariantViolations).toBe(0);
     console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({
       totalCombinations,
       ...counts,
