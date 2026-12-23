@@ -201,7 +201,7 @@ The total colour grams entered by the employee remain unchanged. The band split 
 
 The former AWR-100 grey-coverage percentage thresholds are superseded for this split only by the approved Elgon band table above, recorded here on 2026-12-24 from the project-owner decision and the Elgon Moda&Styling catalogue. The historical AWR-100 record is retained. Its separate resistant-grey behavior remains unchanged: add 10 minutes and fix developer at 20 Vol.
 
-The three former F rows are now classified B_INTENTIONAL_BLOCKED: `clarification-grey-band-missing-input-blocked`, `diagnosis-assessment-grey-band-missing-input-blocked`, and `diagnosis-issue-code-grey-percent-missing-input-blocked`. The expected category movement is B 91→94 and F 3→0; classified hits remain 169. The audit CI run is authoritative for the final baseline reconciliation and fingerprint.
+The three former F rows are now classified B_INTENTIONAL_BLOCKED. The expected category movement is B 91→94 and F 3→0; classified hits remain 169. The audit CI run is authoritative for the final baseline reconciliation and fingerprint.
 
 Deferred for independent review: resistant-grey `0/0` handling; red-family exception; brown `/8` exception; 71-100 target `/0` policy; zone-specific coverage; repigmentation; and the independent coverage strategy in `chemical-brain.ts`. The latter is deliberately untouched here; its difference from the clarification path is not resolved by this PR.
 
