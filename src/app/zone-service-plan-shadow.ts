@@ -488,6 +488,10 @@ function provisionalSelection(
     selected = null;
     developerRuleStatus = "MISSING";
     reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
+  } else if (oneLevelLift) {
+    selected = 10;
+    developerRuleStatus = "ADOPTED_INTERNAL_RULE";
+    reasons.push("oxygen_rule_unconfirmed");
   } else if (exactAwr18Priority) {
     selected = 20;
     developerRuleStatus = "CROSS_BRAND_CONSENSUS";
@@ -526,7 +530,7 @@ function provisionalSelection(
       legacy.note = developerRuleStatus === "MISSING"
         ? `Legacy DYE selection proposed ${legacyVolume} Vol but was not used because ordinary DYE lift above +3 is blocked; separate High-lift/lightening requires a salon decision. Not Elgon evidence.`
         : developerRuleStatus === "ADOPTED_INTERNAL_RULE"
-          ? `Legacy DYE selector proposed ${legacyVolume} Vol for comparison only; the adopted salon boundary policy selects ${selected} Vol and is pending salon confirmation.`
+          ? `Legacy DYE selector proposed ${legacyVolume} Vol but was overridden by applicable AWR value ${selected} Vol; the one-level lift clause is an adopted provisional salon working rule pending salon confirmation. Not Elgon evidence.`
           : `Legacy DYE selection: ${legacyVolume} Vol; used only because no single applicable AWR volume resolves this case. Not Elgon evidence.`;
     }
   }
