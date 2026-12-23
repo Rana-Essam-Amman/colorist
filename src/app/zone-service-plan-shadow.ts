@@ -414,15 +414,14 @@ function provisionalSelection(
   const awr17 = trace[0];
   const awr18 = trace[1];
   const legacy = trace[2];
-  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
-  const oneLevelLift = delta === 1 && grey === 0;
   const currentLevel = zone.planner.currentLevel;
   const targetLevel = source.diagnosis.target.targetLevel;
-  const stubbornGrey = source.diagnosis.zone.stubbornGrey === true;
   const darkBaseCoolBlonde = currentLevel !== null && currentLevel <= 5 &&
-    targetLevel >= 8 && ash > 0;
+    targetLevel >= 7 && ash > 0;
   const resistantGreySignal = stubbornGrey && grey > 0;
   const escalateExactTwo = darkBaseCoolBlonde || resistantGreySignal;
+  const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
+  const oneLevelLift = delta === 1 && grey === 0;
   const awr17BoundaryConflict = false;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
