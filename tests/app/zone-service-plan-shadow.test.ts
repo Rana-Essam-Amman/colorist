@@ -106,7 +106,7 @@ describe("Zone Service Plan Shadow", () => {
     const item = result.zones[0];
     const boundary = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
     expect(item?.serviceStatus).toBe("assessment");
     expect(boundary?.evidence).toBe("ADOPTED_INTERNAL_RULE");
     expect(boundary?.value).toContain('"alternativeDeveloperVol":30');
@@ -172,7 +172,7 @@ describe("Zone Service Plan Shadow", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(20);
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
       .toContain('"alternativeDeveloperVol":30');
     expect(item?.assessmentReasons).not.toContain("oxygen_rule_conflict");
