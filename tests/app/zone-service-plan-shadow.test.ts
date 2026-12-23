@@ -668,15 +668,6 @@ describe("Zone Service Plan Shadow", () => {
   const matrixResistances: Array<"normal" | "resistant" | "unknown"> = ["normal", "resistant", "unknown"];
   const matrixHistories: Array<"NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED"> = ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"];
   const matrixConditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
-  const matrixCounts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
-  const matrixPlannerCache = new Map<string, ReturnType<typeof planMultiZoneMixShadow>["zones"][number]>();
-  const matrixHistoryExamples: Record<string, { mixStatus: string; liftDelta: number | null; plannerReason: string | null; selectionStatus: string; blockerReason: string | null }> = {};
-  const matrixStartedAt = performance.now();
-  let matrixTotalCombinations = 0;
-  let matrixPlannerBuilds = 0;
-  let matrixCacheHits = 0;
-  let matrixBlockedInvariantViolations = 0;
-
   const matrixPlannerCases = matrixLiftDeltas.flatMap((liftDelta) =>
     matrixGreyCases.flatMap((grey) =>
       matrixStubbornGreyValues.flatMap((stubbornGrey) =>
