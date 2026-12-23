@@ -360,10 +360,10 @@ function provisionalSelection(
     else { legacyVolume = 10; legacyMin = 20; legacyMax = 20; }
   } else if (delta !== null && delta > 2 && delta <= 3) {
     legacyVolume = 30; legacyMin = 40; legacyMax = 45;
-  } else if (delta !== null && delta > 0 && delta <= 2) {
-    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else if (delta !== null && delta > 0 && delta < 1 && grey === 0) {
     legacyVolume = 10; legacyMin = 20; legacyMax = 20;
+  } else if (delta !== null && delta > 0 && delta <= 2) {
+    legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else if ((delta !== null && delta > 0 && delta < 1) || grey > 0) {
     legacyVolume = 20; legacyMin = 35; legacyMax = 40;
   } else {
@@ -387,6 +387,7 @@ function provisionalSelection(
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
   const reasons: string[] = [];
+  if (fullCoverageGrey) reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
   if (exactAwr18Priority) {
     awrVolume = 20;
     if (awr18 !== undefined) {
@@ -397,10 +398,9 @@ function provisionalSelection(
     awrVolume = 20;
     if (awr18 !== undefined) {
       awr18.applied = true;
-      awr18.note += " Applied the AWR-018 20 Vol clause because this is an actual 1-level lift with grey; this selection is based on the stated lift/grey coverage rule, not on treating generic deposit/darken as FULL_COVERAGE authorization.";
+      awr18.note += " Applied the explicit AWR-018 20 Vol grey-coverage clause for an actual 1–2 level lift with grey; the generic deposit/darken 10 Vol clause is excluded and is not treated as FULL_COVERAGE authorization.";
     }
   } else if (fullCoverageGrey) {
-    reasons.push("deposit_rule_excluded_due_to_full_coverage_grey");
     if (awr18 !== undefined) {
       awr18.applied = false;
       awr18.note += " Excluded: AWR-018's generic 10 Vol deposit/darken clause is not explicit authorization for FULL_COVERAGE grey; its general 20 Vol grey-coverage wording does not expressly specify FULL_COVERAGE. Legacy may be shown provisionally.";
