@@ -14,6 +14,7 @@ describe("chemical decision inventory", () => {
       candidateFiles: number;
       scannedFiles: number;
       excludedFiles: number;
+      excludedPaths: Array<{ path: string; reason: string }>;
       totalSearchHits: number;
       termHitCounts: Record<string, number>;
       totalClassifiedHits: number;
