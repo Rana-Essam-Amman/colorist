@@ -9,7 +9,7 @@ import {
   type MultiZoneMixInput,
 } from "../../src/app/multi-zone-mix-planner-shadow.js";
 import {
-  decideZoneOxygen,
+  decideZoneServiceDecision,
   planZoneServicesShadow,
   ZONE_SERVICE_RULE_INVENTORY,
   type ZoneServicePlanZoneInput,
@@ -657,7 +657,7 @@ describe("Zone Service Plan Shadow", () => {
     }
   }, 120_000);
 
-  it("exhaustively evaluates the supported oxygen decision contract without building plans", () => {
+  it("exhaustively evaluates the full raw-input Zone Service decision matrix", () => {
     const startedAt = performance.now();
     const liftDeltas: number[] = [-0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
     const greyCases: Array<{ percentage: number; strategy: "GREY_BLENDING" | "FULL_COVERAGE" | undefined }> = [
@@ -672,8 +672,6 @@ describe("Zone Service Plan Shadow", () => {
     const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
     const counts = { selected: 0, blocked: 0, missing: 0, conflict: 0 };
     let blockedInvariantViolations = 0;
-    const conflictsByLiftDelta = new Map<number, number>();
-    const missingByLiftDelta = new Map<number, number>();
     let totalCombinations = 0;
 
     for (const liftDelta of liftDeltas) {
@@ -685,7 +683,7 @@ describe("Zone Service Plan Shadow", () => {
                 for (const hairCondition of conditions) {
                   totalCombinations += 1;
                   const source = zone(
-                    "generated-oxygen-matrix",
+                    "generated-service-matrix",
                     "5/00",
                     5 + liftDelta,
                     hairHistory,
@@ -693,20 +691,14 @@ describe("Zone Service Plan Shadow", () => {
                     grey.strategy,
                     { stubbornGrey, hairTexture, hairResistance, hairCondition },
                   );
-                  const decision = decideZoneOxygen({
-                    zone: {
-                      status: liftDelta > 3 ? "blocked" : "ready",
-                      planner: {
-                        liftDelta,
-                        currentLevel: 5,
-                        movement: liftDelta > 0 ? "lift" : "deposit",
-                        reasonCode: liftDelta > 3
-                          ? hairHistory === "NATURAL"
-                            ? "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
-                            : "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
-                          : null,
-                      },
-                    },
+                  const mixPlan = planMultiZoneMixShadow([source]);
+                  const mixZone = mixPlan.zones[0];
+                  if (mixZone === undefined) {
+                    counts.missing += 1;
+                    continue;
+                  }
+                  const decision = decideZoneServiceDecision({
+                    mixZone,
                     source,
                     includeTrace: false,
                   });
@@ -718,13 +710,8 @@ describe("Zone Service Plan Shadow", () => {
                         decision.checkpoint !== null || decision.blockerReason === null) {
                       blockedInvariantViolations += 1;
                     }
-                  } else if (status === "missing") {
-                    counts.missing += 1;
-                    missingByLiftDelta.set(liftDelta, (missingByLiftDelta.get(liftDelta) ?? 0) + 1);
-                  } else {
-                    counts.conflict += 1;
-                    conflictsByLiftDelta.set(liftDelta, (conflictsByLiftDelta.get(liftDelta) ?? 0) + 1);
-                  }
+                  } else if (status === "missing") counts.missing += 1;
+                  else counts.conflict += 1;
                 }
               }
             }
@@ -734,22 +721,17 @@ describe("Zone Service Plan Shadow", () => {
     }
 
     const elapsedMs = performance.now() - startedAt;
-    console.log("OXYGEN_DECISION_MATRIX_DIAGNOSTICS", JSON.stringify({
-      conflictsByLiftDelta: Object.fromEntries(conflictsByLiftDelta),
-      missingByLiftDelta: Object.fromEntries(missingByLiftDelta),
-      blockedInvariantViolations,
-    }));
     expect(counts.selected + counts.blocked + counts.missing + counts.conflict).toBe(totalCombinations);
     expect(totalCombinations).toBe(7776);
     expect(counts.missing).toBe(0);
     expect(counts.conflict).toBe(0);
     expect(blockedInvariantViolations).toBe(0);
-    console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({
+    console.log("ZONE_SERVICE_DECISION_MATRIX", JSON.stringify({
       totalCombinations,
       ...counts,
       elapsedMs: Math.round(elapsedMs * 100) / 100,
-      execution: "pure decideZoneOxygen; no Service Plan, Formula Sheet, Planner, or solver construction",
+      execution: "raw diagnosis inputs -> Multi-Zone planner -> aggregated Service Plan decision",
     }));
-  });
+  });;
 
 });

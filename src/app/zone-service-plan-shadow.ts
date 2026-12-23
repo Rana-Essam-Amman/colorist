@@ -38,6 +38,7 @@ export interface ZoneServiceZoneResult {
   mixStatus: MultiZoneZoneResult["status"];
   serviceStatus: ZoneServiceStatus;
   candidateDyeGrams: number | null;
+  alternativeDeveloperVolume: ZoneServiceDeveloperVolume | null;
   developerVolume: ZoneServiceDeveloperVolume | null;
   developerGrams: number | null;
   processingMinutes: number | { min: number; max: number } | null;
@@ -305,11 +306,14 @@ interface ProvisionalSelection {
 
 export interface ZoneOxygenDecisionInput {
   zone: {
-    status: MultiZoneZoneResult["status"];
     planner: Pick<MultiZoneZoneResult["planner"], "liftDelta" | "reasonCode" | "movement" | "currentLevel">;
   };
   source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
   includeTrace?: boolean;
+}
+
+export interface ZoneServiceDecision extends ProvisionalSelection {
+  alternativeVolume: ZoneServiceDeveloperVolume | null;
 }
 
 export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSelection {
@@ -429,7 +433,6 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
     };
   };
-  if (zone.status !== "ready") return missing();
   if (serviceType !== "DYE") {
     return {
       ...missing(),
@@ -715,6 +718,69 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
   };
 }
 
+/**
+ * One service-level decision entry point. It combines raw diagnosis inputs
+ * with the actual Multi-Zone planner result; callers must not synthesize status
+ * or blocker reasons from liftDelta.
+ */
+export function decideZoneServiceDecision(input: {
+  mixZone: MultiZoneZoneResult;
+  source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
+  includeTrace?: boolean;
+}): ZoneServiceDecision {
+  const { mixZone, source, includeTrace = true } = input;
+  const decision = decideZoneOxygen({
+    zone: { planner: mixZone.planner },
+    source,
+    includeTrace,
+  });
+  const liftDelta = mixZone.planner.liftDelta;
+  const history = source.diagnosis.zone.hairHistory;
+  const hairTexture = source.diagnosis.zone.hairTexture ?? "unknown";
+  const hairResistance = source.diagnosis.zone.hairResistance ?? "unknown";
+  const hasAlternativeBoundary =
+    (liftDelta === 1 && decision.volume === 10 &&
+      (hairTexture === "unknown" || hairResistance === "unknown")) ||
+    (liftDelta === 2 && decision.volume === 20 &&
+      (hairTexture === "unknown" || hairResistance === "unknown"));
+  const alternativeVolume: ZoneServiceDeveloperVolume | null = hasAlternativeBoundary
+    ? liftDelta === 1 ? 20 : 30
+    : null;
+
+  if (mixZone.status === "ready") {
+    return { ...decision, alternativeVolume };
+  }
+
+  const blockerReason = mixZone.planner.reasonCode ??
+    (liftDelta !== null && liftDelta > 0 && history !== "NATURAL"
+      ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+      : "MIX_ZONE_NOT_READY");
+  const blockedTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
+    ruleId: "SERVICE-PLAN-ELIGIBILITY-GATE",
+    sourceFile: "src/app/zone-service-plan-shadow.ts",
+    evidence: "INTERNAL_ENGINEERING_DECISION",
+    applied: true,
+    value: blockerReason,
+    note: "The aggregated Service Plan decision follows the actual Multi-Zone planner status; no oxygen or processing time is retained for a blocked/assessment zone.",
+  }] : [];
+  return {
+    ...decision,
+    volume: null,
+    minutes: null,
+    checkpoint: null,
+    status: "BLOCKED",
+    developerRuleStatus: "BLOCKED",
+    selectionStatus: "blocked",
+    blockerReason,
+    alternativeService: null,
+    alternativeVolume: null,
+    processingRuleStatus: "BLOCKED",
+    checkRuleStatus: "BLOCKED",
+    trace: [...decision.trace.map((item) => ({ ...item, applied: false })), ...blockedTrace],
+    reasons: [...new Set([...decision.reasons, blockerReason])],
+  };
+}
+
 function candidateGrams(zone: MultiZoneZoneResult): number | null {
   if (zone.zoneCandidate === null) return null;
   return zone.zoneCandidate.components.reduce((sum, component) => sum + component.grams, 0);
@@ -757,7 +823,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       applied: true,
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
     };
-    const provisional = decideZoneOxygen({ zone: mixZone, source });
+    const provisional = decideZoneServiceDecision({ mixZone, source });
     const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
     if (mixZone.status !== "ready" || serviceType !== "DYE") {
       const reason = mixZone.status !== "ready"
@@ -766,7 +832,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       return {
         zoneId: mixZone.zoneId, mixStatus: mixZone.status,
         serviceStatus: mixZone.status === "blocked" ? "blocked" : "assessment",
-        candidateDyeGrams: dyeGrams, developerVolume: null, developerGrams: null,
+        candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: null, developerVolume: null, developerGrams: null,
         processingMinutes: null, checkAtMinutes: null,
         provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
         developerSelectionStatus: provisional.selectionStatus,
@@ -788,7 +854,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
     }
     return {
       zoneId: mixZone.zoneId, mixStatus: mixZone.status, serviceStatus: "assessment",
-      candidateDyeGrams: dyeGrams, developerVolume: null, developerGrams: null,
+      candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: provisional.alternativeVolume, developerVolume: null, developerGrams: null,
       processingMinutes: null, checkAtMinutes: null,
       provisionalDeveloperVolume: provisional.volume,
       provisionalDeveloperGrams: provisionalGrams,
