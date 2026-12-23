@@ -42,5 +42,24 @@ describe("chemical decision inventory", () => {
     expect(summary.healthyDefaultHitCount).toBeGreaterThan(0);
     expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
     expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(summary.healthyDefaultHitCount);
+    console.log("CHEMICAL_DECISION_AUDIT_SUMMARY", JSON.stringify({
+      candidateFiles: summary.candidateFiles,
+      scannedFiles: summary.scannedFiles,
+      excludedFiles: summary.excludedFiles,
+      excludedPaths: summary.excludedPaths,
+      totalSearchHits: summary.totalSearchHits,
+      termHitCounts: summary.termHitCounts,
+      totalClassifiedHits: summary.totalClassifiedHits,
+      unclassifiedHits: summary.unclassifiedHits,
+      categoryCounts: summary.categoryCounts,
+      uniqueDecisionSiteIds: summary.uniqueDecisionSiteIds,
+      ruleCount: summary.ruleCount,
+      largestClassificationRule: summary.largestClassificationRule,
+      hasCatchAll: summary.hasCatchAll,
+      healthyDefaultHitCount: summary.healthyDefaultHitCount,
+      healthyDefaultAllBlockFirstTen: summary.healthyDefaultAllBlockFirstTen,
+      trueMissingCount: summary.trueMissing.length,
+      trueConflictCount: summary.trueConflict.length,
+    }));
   });
 });
