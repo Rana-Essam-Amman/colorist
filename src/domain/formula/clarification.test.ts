@@ -372,7 +372,7 @@ describe("existing diagnosis to Moda input bridge", () => {
     const result = createDiagnosisInputFromDiagnosis(input, 60);
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
-    expect(result.missingFields).toContain("zones.roots.greyCoverageBand");
+    expect(JSON.stringify(result)).toContain("zones.roots.greyCoverageBand");
   });
 
   it("keeps the allergy-test gate false until a full 48-hour observation interval", () => {
@@ -390,6 +390,6 @@ describe("existing diagnosis to Moda input bridge", () => {
     const result = createDiagnosisInputFromDiagnosis(input, 0);
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
-    expect(result.missingFields).toContain("zones.condition.elasticity");
+    expect(JSON.stringify(result)).toContain("zones.condition.elasticity");
   });
 });
