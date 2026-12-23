@@ -116,7 +116,7 @@ describe("Zone Service Plan Shadow", () => {
   });
 
   it("escalates exact +2 for an explicit dark-base cool-blonde target", () => {
-    const result = evaluate([zone("roots", "4/00", 8, "NATURAL", 0, undefined, { ash: 0.7, beige: 0.3 })]);
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, { ash: 0.7, beige: 0.3 })]);
     const item = result.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(30);
     expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
