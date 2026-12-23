@@ -16,11 +16,11 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["experimental-missing-evidence-gates-block-execution"]).toBe(1);
  expect(summary.ruleHitCounts["experimental-no-missing-gates-technical"]).toBe(1);
  expect(summary.ruleHitCounts["technical-experimental-engine-missing-input-regressions"]).toBeUndefined();expect(summary.largestClassificationRule).toEqual(["employee-hair-condition-default-fallback",12]);expect(summary.reviewedDecisionSiteCount).toBe(1);expect(summary.largestClassificationRule).not.toBeNull();expect(summary.ruleHitCounts[summary.largestClassificationRule[0]]).toBe(summary.largestClassificationRule[1]);
- expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(91);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(6);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(3);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(57);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
+ expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(94);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(6);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(0);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(57);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
 
  const batchTwoRuleHits: Record<string, number> = {
   "diagnosis-input-resolution-blocked-missing-fields": 3,
-  "clarification-grey-percent-default-zero-true-missing": 1,
+  "clarification-grey-band-missing-input-blocked": 1,
   "diagnosis-bridge-collects-unpermitted-missing-issues": 1,
   "diagnosis-bridge-requires-root-current-level": 1,
   "diagnosis-bridge-requires-lengths-current-level": 1,
@@ -35,7 +35,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
   "diagnosis-assessment-requires-hair-length": 1,
   "diagnosis-assessment-requires-hair-density": 1,
   "diagnosis-assessment-requires-zone-level": 1,
-  "diagnosis-assessment-grey-percent-optional-true-missing": 1,
+  "diagnosis-assessment-grey-band-missing-input-blocked": 1,
   "diagnosis-assessment-requires-chemical-treatment-date": 1,
   "diagnosis-assessment-requires-allergy-test-evidence": 1,
   "diagnosis-issue-code-service-missing": 1,
@@ -44,17 +44,17 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
   "diagnosis-issue-code-length-missing": 1,
   "diagnosis-issue-code-density-missing": 1,
   "diagnosis-issue-code-zone-level-missing": 1,
-  "diagnosis-issue-code-grey-percent-missing-true-gap": 1,
+  "diagnosis-issue-code-grey-percent-missing-input-blocked": 1,
   "diagnosis-issue-code-chemical-history-date-missing": 1,
   "diagnosis-issue-code-allergy-evidence-missing": 1
 };
  for (const [ruleId, expectedHits] of Object.entries(batchTwoRuleHits)) expect(summary.ruleHitCounts[ruleId]).toBe(expectedHits);
  expect(Object.values(batchTwoRuleHits).reduce((total, count) => total + count, 0)).toBe(30);
- expect(summary.trueMissing).toHaveLength(3);
+ expect(summary.trueMissing).toHaveLength(0);
  expect(summary.trueMissing.map((hit: { classificationRuleId: string }) => hit.classificationRuleId).sort()).toEqual([
-  "clarification-grey-percent-default-zero-true-missing",
-  "diagnosis-assessment-grey-percent-optional-true-missing",
-  "diagnosis-issue-code-grey-percent-missing-true-gap"
+  "clarification-grey-band-missing-input-blocked",
+  "diagnosis-assessment-grey-band-missing-input-blocked",
+  "diagnosis-issue-code-grey-percent-missing-input-blocked"
 ].sort());
  expect(result.status).toBe(summary.baselineExact?0:1);
 });});

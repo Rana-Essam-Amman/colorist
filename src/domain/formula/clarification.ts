@@ -438,7 +438,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     ? resolveNaturalBaseShade(input.targetLevel, coverage.band)
     : null;
   const coverageBlockReason = !coverage
-    ? "Grey coverage requires a valid band or exact percentage; absent, invalid, or contradictory inputs block the preview."
+    ? "Grey coverage requires a valid band or exact percentage; missing, invalid, or contradictory inputs block the preview."
     : coverage.naturalPercent > 0 && !naturalBase
       ? `No same-level Elgon Natural /00 or /0 shade exists at target level ${input.targetLevel}; preview blocked.`
       : null;

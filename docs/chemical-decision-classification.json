@@ -1204,14 +1204,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "clarification-grey-percent-default-zero-true-missing",
+      "id": "clarification-grey-band-missing-input-blocked",
       "filePattern": "^src/domain/formula/clarification\\.ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\): DiagnosisInputResolution \\{\n  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"grey_percent_missing\", \"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
-      "category": "F_TRUE_MISSING",
-      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\\\): DiagnosisInputResolution \\\\{\\n  const assessment = assessDiagnosis\\\\(diagnosis\\\\);\\n  const permittedDefaultIssues = new Set\\\\(\\\\[\\\"zone_porosity_unknown\\\"\\\\]\\\\);\\n  const missingFields = assessment\\\\.issues\\n    \\\\.filter\\\\(\\\\(issue\\\\) => !permittedDefaultIssues\\\\.has\\\\(issue\\\\.code\\\\)\\\\)$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1369,14 +1369,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "diagnosis-assessment-grey-percent-optional-true-missing",
+      "id": "diagnosis-assessment-grey-band-missing-input-blocked",
       "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "^    \\}\n    if \\(profile\\.greyPercent === null && !greyBandProvided\\) \\{\n      addIssue\\(issues, \"grey_percent_missing\", `zones\\.\\$\\{zone\\}\\.greyCoverageBand`, \"blocking\",\n        \"Record a grey coverage band for this zone; exact percentage is optional\\.\"\\);\n    \\}$",
-      "category": "F_TRUE_MISSING",
-      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "contextPattern": "^    \\\\}\\n    if \\\\(profile\\\\.greyPercent === null && !greyBandProvided\\\\) \\\\{\\n      addIssue\\\\(issues, \\\"grey_percent_missing\\\", `zones\\\\.\\\\$\\\\{zone\\\\}\\\\.greyCoverageBand`, \\\"blocking\\\",\\n        \\\"Record either a grey coverage band or an exact percentage for this zone\\\\.\\\"\\\\);\\n    \\\\}$",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1468,14 +1468,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "diagnosis-issue-code-grey-percent-missing-true-gap",
+      "id": "diagnosis-issue-code-grey-percent-missing-input-blocked",
       "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
       "terms": [
         "missing"
       ],
       "contextPattern": "^  \\| \"zone_condition_unknown\"\n  \\| \"zone_pigment_unclear\"\n  \\| \"grey_percent_missing\"\n  \\| \"grey_percent_invalid\"\n  \\| \"grey_band_invalid\"$",
-      "category": "F_TRUE_MISSING",
-      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "If both the grey coverage band and exact percentage are absent, diagnosis and the formula bridge block. A recorded band is passed to the preview; an exact percentage derives its band, and contradictory inputs block.",
       "blocksFirstTenShadowCases": false
     },
     {
