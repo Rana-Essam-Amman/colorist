@@ -211,6 +211,37 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.totals.provisionalDyeGramsTotal).toBe(sheet.totals.provisionalDeveloperGramsTotal);
   }, 120_000);
 
+  it("carries lift boundary decisions into Formula Sheet without arming timers or confirming provisional values", () => {
+    const twoLevel = build([zone("roots", "5/00", 7, "NATURAL")]).sheet.zones[0];
+    const twoAndHalf = build([zone("roots", "5/00", 7.5, "NATURAL")]).sheet.zones[0];
+    const threeLevel = build([zone("roots", "5/00", 8, "NATURAL")]).sheet.zones[0];
+    const aboveThree = build([zone("roots", "5/00", 8.5, "NATURAL")]).sheet.zones[0];
+
+    expect(twoLevel?.provisionalDeveloperVolume).toBe(20);
+    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("ADOPTED_WORKING_RULE_PENDING_SALON_CONFIRMATION");
+    expect(twoLevel?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
+      .toContain('"alternativeDeveloperVol":30');
+    expect(twoAndHalf?.provisionalDeveloperVolume).toBe(30);
+    expect(twoAndHalf?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(twoAndHalf?.provisionalCheckAtMinutes).toBe(40);
+    expect(threeLevel?.provisionalDeveloperVolume).toBe(30);
+    expect(threeLevel?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
+    expect(threeLevel?.provisionalCheckAtMinutes).toBe(40);
+    expect(aboveThree?.provisionalDeveloperVolume).toBeNull();
+    expect(aboveThree?.provisionalProcessingMinutes).toBeNull();
+    expect(aboveThree?.provisionalCheckAtMinutes).toBeNull();
+    expect(aboveThree?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.note)
+      .toContain("No 40 Vol is selected");
+    for (const item of [twoLevel, twoAndHalf, threeLevel, aboveThree]) {
+      expect(item?.serviceStatus).toBe("assessment");
+      expect(item?.approvedForFormulaExecution).toBe(false);
+      expect(item?.developerVolume).toBeNull();
+      expect(item?.developerGrams).toBeNull();
+      expect(item?.processingMinutes).toBeNull();
+      expect(item?.timerPlan.armed).toBe(false);
+    }
+  }, 120_000);
+
   it("is deterministic and prints the complete scenario audit JSON", () => {
     const golden = GOLDEN_SALON_SYNTHETIC_CASES.find((item) =>
       item.caseId === "synthetic-multizone-perfect-match");
