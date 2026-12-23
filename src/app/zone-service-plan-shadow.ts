@@ -338,7 +338,31 @@ function provisionalSelection(
   const missing = (): ProvisionalSelection => ({
     volume: null, minutes: null, checkpoint: null, status: "MISSING",
     developerRuleStatus: "MISSING", processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
-    trace: trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
+    trace: [
+      ...trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
+      ...(zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL" ? [{
+        ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
+        sourceFile: "src/app/zone-service-plan-shadow.ts",
+        evidence: "ADOPTED_INTERNAL_RULE" as const,
+        applied: false,
+        value: JSON.stringify({
+          policy: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+          liftDelta: zone.planner.liftDelta,
+          baseLevel: zone.planner.currentLevel,
+          targetLevel: source.diagnosis.target.targetLevel,
+          greyCoverage: grey,
+          greyStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
+          hairTexture: null,
+          resistant: source.diagnosis.zone.stubbornGrey === true && grey > 0 ? "STUBBORN_GREY_SIGNAL" : null,
+          selectedDeveloperVol: null,
+          alternativeDeveloperVol: "SEPARATE_LIGHTENING_OR_HIGH_LIFT_1:2",
+          boundaryDecision: false,
+          ruleSource: "ADOPTED_WORKING_RULE PENDING SALON CONFIRMATION",
+          outcomeLabelStatus: "pending",
+        }),
+        note: "Ordinary DYE lift above +3 is blocked; separate lightening or High-lift at 1:2 requires an explicit salon decision. No 40 Vol is selected in this 1:1 service path.",
+      }] : []),
+    ],
     reasons: zone.planner.liftDelta !== null && zone.planner.liftDelta > 3 && history === "NATURAL"
       ? ["ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required"]
       : ["provisional_oxygen_not_applied_due_to_mix_assessment"],
