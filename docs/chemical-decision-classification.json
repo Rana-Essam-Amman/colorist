@@ -89,6 +89,72 @@
       "category": "D_PROVISIONAL_ADOPTED",
       "rationale": "Adopted internal lift policy labelled pending salon confirmation; provisional, not Elgon authority.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-planner-unsupported-service-status",
+      "filePattern": "^src/app/diagnosis-mix-planner-shadow\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "\\| \"HAIR_CONDITION_REQUIRES_ASSESSMENT\" \\| \"POROSITY_UNKNOWN\" \\| \"UNSUPPORTED_SERVICE\"",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The planner exposes an explicit unsupported-service assessment reason; this is a closed service boundary, not a missing chemical decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-planner-non-dye-service-gate",
+      "filePattern": "^src/app/diagnosis-mix-planner-shadow\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "if \\(zone\\.serviceType !== undefined && zone\\.serviceType !== \"DYE\"\\) return assessment\\(\"UNSUPPORTED_SERVICE\"\\);",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Non-DYE service types are explicitly assessed as unsupported by this DYE planner.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "zone-service-plan-non-dye-service-gate",
+      "filePattern": "^src/app/zone-service-plan-shadow\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "zone\\.planner\\.reasonCode === \"UNSUPPORTED_SERVICE\"",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The Zone Service Plan preserves the planner's explicit unsupported-service block.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "zone-service-plan-provisional-lift-policy",
+      "filePattern": "^src/app/zone-service-plan-shadow\\.ts$",
+      "terms": [
+        "pending salon confirmation"
+      ],
+      "contextPattern": "policy: \"ADOPTED_\" \\+ \"WORKING_RULE PENDING SALON CONFIRMATION\",",
+      "category": "D_PROVISIONAL_ADOPTED",
+      "rationale": "This line labels the selected internal lift-boundary policy as provisional pending salon confirmation; it is not Elgon authority.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "zone-service-plan-provisional-lift-policy",
+      "filePattern": "^src/app/zone-service-plan-shadow\\.ts$",
+      "terms": [
+        "pending salon confirmation"
+      ],
+      "contextPattern": "ruleSource: \"ADOPTED_\" \\+ \"WORKING_RULE PENDING SALON CONFIRMATION\",",
+      "category": "D_PROVISIONAL_ADOPTED",
+      "rationale": "This line labels the selected internal lift-boundary policy as provisional pending salon confirmation; it is not Elgon authority.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "zone-service-plan-provisional-lift-policy",
+      "filePattern": "^src/app/zone-service-plan-shadow\\.ts$",
+      "terms": [
+        "pending salon confirmation"
+      ],
+      "contextPattern": "\\? `Legacy DYE selector proposed \\$\\{legacyVolume\\} Vol but was overridden by applicable AWR value \\$\\{selected\\} Vol; the one-level lift clause is an adopted provisional salon working rule pending salon confirmation\\. Not Elgon evidence\\.`",
+      "category": "D_PROVISIONAL_ADOPTED",
+      "rationale": "This line labels the selected internal lift-boundary policy as provisional pending salon confirmation; it is not Elgon authority.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
