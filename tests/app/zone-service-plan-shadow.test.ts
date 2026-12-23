@@ -670,13 +670,16 @@ describe("Zone Service Plan Shadow", () => {
     const conditions: Array<NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>> = ["HEALTHY", "DRY_OR_SLIGHTLY_DAMAGED", "CLEARLY_DAMAGED", "ELASTIC_OR_BREAKING"];
     const dimensionSizes = [liftDeltas.length, greyCases.length, stubbornGreyValues.length, textures.length, resistances.length, histories.length, conditions.length];
     const generated = new Map<string, number[]>();
+    let pairwiseValuePairsCovered = 0;
+    let exhaustiveCriticalTriples = 0;
     const add = (indices: number[]) => generated.set(indices.join(","), indices);
 
     // Every value-pair across every pair of decision dimensions is included.
     for (let first = 0; first < dimensionSizes.length; first += 1) {
       for (let second = first + 1; second < dimensionSizes.length; second += 1) {
-        for (let firstValue = 0; firstValue < dimensionSizes[first]; firstValue += 1) {
-          for (let secondValue = 0; secondValue < dimensionSizes[second]; secondValue += 1) {
+        for (let firstValue = 0; firstValue < (dimensionSizes[first] ?? 0); firstValue += 1) {
+          for (let secondValue = 0; secondValue < (dimensionSizes[second] ?? 0); secondValue += 1) {
+            pairwiseValuePairsCovered += 1;
             const indices = [0, 0, 0, 0, 0, 0, 0];
             indices[first] = firstValue;
             indices[second] = secondValue;
@@ -690,6 +693,7 @@ describe("Zone Service Plan Shadow", () => {
     for (let lift = 0; lift < liftDeltas.length; lift += 1) {
       for (let grey = 0; grey < greyCases.length; grey += 1) {
         for (let stubborn = 0; stubborn < stubbornGreyValues.length; stubborn += 1) {
+          exhaustiveCriticalTriples += 1;
           const indices = [0, grey, stubborn, 0, 0, 0, 0];
           indices[0] = lift;
           add(indices);
@@ -697,18 +701,21 @@ describe("Zone Service Plan Shadow", () => {
       }
       for (let texture = 0; texture < textures.length; texture += 1) {
         for (let resistance = 0; resistance < resistances.length; resistance += 1) {
+          exhaustiveCriticalTriples += 1;
           const indices = [lift, 0, 0, texture, resistance, 0, 0];
           add(indices);
         }
       }
       for (let history = 0; history < histories.length; history += 1) {
         for (let condition = 0; condition < conditions.length; condition += 1) {
+          exhaustiveCriticalTriples += 1;
           const indices = [lift, 0, 0, 0, 0, history, condition];
           add(indices);
         }
       }
       for (let condition = 0; condition < conditions.length; condition += 1) {
         for (let grey = 0; grey < greyCases.length; grey += 1) {
+          exhaustiveCriticalTriples += 1;
           const indices = [lift, grey, 0, 0, 0, 0, condition];
           add(indices);
         }
@@ -765,8 +772,8 @@ describe("Zone Service Plan Shadow", () => {
     console.log("OXYGEN_DECISION_MATRIX", JSON.stringify({
       totalCombinations,
       ...counts,
-      pairwiseValuePairsCovered: 320,
-      exhaustiveCriticalTriples: 378,
+      pairwiseValuePairsCovered,
+      exhaustiveCriticalTriples,
       coverage: "all value-pairs across all seven dimensions; exhaustive lift×grey×stubbornGrey, lift×texture×resistance, lift×history×condition, and lift×condition×grey triples",
     }));
   }, 300_000);
