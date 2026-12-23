@@ -11,6 +11,7 @@ import {
 import {
   planZoneServicesShadow,
   ZONE_SERVICE_RULE_INVENTORY,
+  type ZoneServicePlanZoneInput,
 } from "../../src/app/zone-service-plan-shadow.js";
 
 function zone(
@@ -24,10 +25,12 @@ function zone(
     porosity?: MultiZoneMixInput["diagnosis"]["zone"]["porosity"];
     hairCondition?: NonNullable<MultiZoneMixInput["diagnosis"]["zone"]["hairCondition"]>;
     stubbornGrey?: boolean;
+    hairTexture?: "fine" | "normal" | "coarse" | "unknown";
+    hairResistance?: "normal" | "resistant" | "unknown";
     ash?: number;
     beige?: number;
   } = {},
-): MultiZoneMixInput {
+): ZoneServicePlanZoneInput {
   return {
     zoneId,
     totalGrams: 20,
@@ -41,6 +44,8 @@ function zone(
         porosity: signals.porosity ?? "NORMAL",
         hairCondition: signals.hairCondition ?? "HEALTHY",
         ...(signals.stubbornGrey === undefined ? {} : { stubbornGrey: signals.stubbornGrey }),
+        ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
+        ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
       },
       target: {
         targetLevel,
@@ -117,6 +122,110 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
+  it("uses 10 Vol at exact +1 for explicitly normal hair and normal resistance", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(10);
+    const trace = result.zones[0]?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"normal"');
+    expect(trace?.value).toContain('"hairResistance":"normal"');
+    expect(trace?.value).toContain('"boundaryDecision":false');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps exact +1 at 10 Vol with an auditable 20 Vol alternative when both general signals are unknown", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(10);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"unknown"');
+    expect(trace?.value).toContain('"hairResistance":"unknown"');
+    expect(trace?.value).toContain('"boundaryDecision":true');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":20');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +1 for coarse hair", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +1 for explicitly resistant hair", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "resistant",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps Full Coverage grey at exact +1 on 20 Vol", () => {
+    const result = evaluate([zone("roots", "5/00", 6, "NATURAL", 30, "FULL_COVERAGE", {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol for a +1.5 lift", () => {
+    const result = evaluate([zone("roots", "5/00", 6.5, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(20);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 20 Vol at exact +2 for explicitly normal hair and normal resistance", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "normal",
+    })]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"boundaryDecision":false');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":null');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("keeps exact +2 at 20 Vol with an auditable 30 Vol alternative when both general signals are unknown", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL")]);
+    const item = result.zones[0];
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"hairTexture":"unknown"');
+    expect(trace?.value).toContain('"hairResistance":"unknown"');
+    expect(trace?.value).toContain('"boundaryDecision":true');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":30');
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 30 Vol at exact +2 for coarse hair", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "coarse",
+      hairResistance: "normal",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(30);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
+  it("uses 30 Vol at exact +2 for explicitly resistant hair", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, {
+      hairTexture: "normal",
+      hairResistance: "resistant",
+    })]);
+    expect(result.zones[0]?.provisionalDeveloperVolume).toBe(30);
+    assertConfirmedValuesRemainClosed(result);
+  });
+
   it("escalates exact +2 for an explicit dark-base cool-blonde target", () => {
     const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 0, undefined, { ash: 0.7, beige: 0.3 })]);
     const item = result.zones[0];
@@ -126,12 +235,21 @@ describe("Zone Service Plan Shadow", () => {
     assertConfirmedValuesRemainClosed(result);
   });
 
-  it("escalates exact +2 for the existing stubborn-grey resistance signal", () => {
-    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 30, "FULL_COVERAGE", { stubbornGrey: true })]);
+  it("does not escalate exact +2 for stubbornGrey alone without general resistance or dark-base cool-blonde signals", () => {
+    const result = evaluate([zone("roots", "5/00", 7, "NATURAL", 30, "GREY_BLENDING", {
+      stubbornGrey: true,
+      hairTexture: "normal",
+      hairResistance: "normal",
+      ash: 0.5,
+      beige: 0.5,
+    })]);
     const item = result.zones[0];
-    expect(item?.provisionalDeveloperVolume).toBe(30);
-    expect(item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
-      .toContain('"stubbornGrey":true');
+    expect(item?.provisionalDeveloperVolume).toBe(20);
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
+    expect(trace?.value).toContain('"stubbornGrey":true');
+    expect(trace?.value).toContain('"hairResistance":"normal"');
+    expect(trace?.value).toContain('"selectedDeveloperVol":20');
+    expect(trace?.value).toContain('"alternativeDeveloperVol":null');
     assertConfirmedValuesRemainClosed(result);
   });
 
