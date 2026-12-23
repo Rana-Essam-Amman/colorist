@@ -1,6 +1,8 @@
 import { assessDiagnosis } from "../diagnosis/client-diagnosis.js";
 import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
 import { interpretElgonShadeCode } from "./elgon-shade-code.js";
+import modaStylingCatalog from "../../../data/elgon/italy/moda-styling.catalog.json";
+import type { GreyCoverageBand } from "../diagnosis/client-diagnosis-types.js";
 
 /**
  * Closed salon catalogue and educational calculation layer.
@@ -23,7 +25,8 @@ export type DiagnosisInput = {
   currentLevelLengths: number;
   targetLevel: number;
   targetShade: string;
-  greyPercent: number;
+  greyPercent: number | null;
+  greyCoverageBand: GreyCoverageBand | null;
   greyResistant: boolean;
   porosity: "LOW" | "MEDIUM" | "HIGH";
   elasticity: "GOOD" | "SLOW_RETURN" | "GUMMY" | "BREAKS";
@@ -56,7 +59,7 @@ export type DiagnosisInputResolution =
  */
 export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis, totalColorGrams: number): DiagnosisInputResolution {
   const assessment = assessDiagnosis(diagnosis);
-  const permittedDefaultIssues = new Set(["grey_percent_missing", "zone_porosity_unknown"]);
+  const permittedDefaultIssues = new Set(["zone_porosity_unknown"]);
   const missingFields = assessment.issues
     .filter((issue) => !permittedDefaultIssues.has(issue.code))
     .map((issue) => issue.field);
@@ -124,7 +127,8 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis, to
       : zonePorosities.every((value) => value === "low")
         ? "LOW" : "MEDIUM";
 
-  const greyPercent = root.greyPercent ?? 0;
+  const greyPercent = root.greyPercent;
+  const greyCoverageBand = root.greyCoverageBand ?? null;
   const allergyTest = diagnosis.allergyAlertTest;
   const testDurationMs = allergyTest.performedAt && allergyTest.observationCompletedAt
     ? Date.parse(`${allergyTest.observationCompletedAt}T00:00:00.000Z`) -
@@ -144,6 +148,7 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis, to
       targetLevel: targetLevel!,
       targetShade: targetShade!,
       greyPercent,
+      greyCoverageBand,
       greyResistant: root.resistantOrCoarse!,
       porosity,
       elasticity: elasticity!,
@@ -162,12 +167,36 @@ export function createDiagnosisInputFromDiagnosis(diagnosis: ClientDiagnosis, to
   };
 }
 
-export type GreyBand = "[0,30)" | "[30,50)" | "[50,70)" | "[70,100]";
+export type GreyBand = GreyCoverageBand;
 export type CoverageSplit = {
   band: GreyBand;
   fashionPercent: number;
   naturalPercent: number;
 };
+
+const catalogueShadeCodes = new Set(
+  modaStylingCatalog.entries
+    .filter((entry) => entry.entryType === "shade")
+    .map((entry) => entry.code)
+);
+
+type NaturalBaseResolution = { shade: string; downgradedFromDoubleNatural: boolean };
+
+function resolveNaturalBaseShade(targetLevel: number): NaturalBaseResolution | null {
+  const doubleNatural = `${targetLevel}/00`;
+  if (catalogueShadeCodes.has(doubleNatural)) {
+    return { shade: doubleNatural, downgradedFromDoubleNatural: false };
+  }
+  const singleNatural = `${targetLevel}/0`;
+  if (catalogueShadeCodes.has(singleNatural)) {
+    return { shade: singleNatural, downgradedFromDoubleNatural: true };
+  }
+  const naturalCatalogueCode = String(targetLevel);
+  if (catalogueShadeCodes.has(naturalCatalogueCode)) {
+    return { shade: naturalCatalogueCode, downgradedFromDoubleNatural: true };
+  }
+  return null;
+}
 
 export type Route = "DIRECT" | "COLOR_REMOVER_FIRST" | "BLEACH_CHECK" | "FILLER_THEN_COLOR" | "BLOCKED";
 export type RouteResult = {
@@ -265,20 +294,24 @@ export function getGreyBand(greyPercent: number): GreyBand {
   if (!Number.isFinite(greyPercent) || greyPercent < 0 || greyPercent > 100) {
     throw new RangeError("greyPercent must be between 0 and 100");
   }
-  if (greyPercent < 30) return "[0,30)";
-  if (greyPercent < 50) return "[30,50)";
-  if (greyPercent < 70) return "[50,70)";
-  return "[70,100]";
+  return greyPercent <= 40 ? "0-40" : greyPercent <= 70 ? "41-70" : "71-100";
 }
 
-/** AWR-100: Moda grey coverage bands are left-inclusive and right-exclusive, except 100. */
-export function getCoverageSplit(greyPercent: number): CoverageSplit {
-  const band = getGreyBand(greyPercent);
+/** Elgon grey-band decision approved 2026-12-24; exact percentage is optional when a band is recorded. */
+export function getCoverageSplit(
+  greyPercent: number | null,
+  greyCoverageBand: GreyBand | null = null
+): CoverageSplit {
+  const derivedBand = greyPercent === null ? null : getGreyBand(greyPercent);
+  if (greyCoverageBand !== null && derivedBand !== null && greyCoverageBand !== derivedBand) {
+    throw new RangeError("greyCoverageBand conflicts with greyPercent");
+  }
+  const band = greyCoverageBand ?? derivedBand;
+  if (band === null) throw new RangeError("greyCoverageBand or greyPercent is required");
   const split: Record<GreyBand, Omit<CoverageSplit, "band">> = {
-    "[0,30)": { fashionPercent: 100, naturalPercent: 0 },
-    "[30,50)": { fashionPercent: 75, naturalPercent: 25 },
-    "[50,70)": { fashionPercent: 50, naturalPercent: 50 },
-    "[70,100]": { fashionPercent: 25, naturalPercent: 75 },
+    "0-40": { fashionPercent: 100, naturalPercent: 0 },
+    "41-70": { fashionPercent: 75, naturalPercent: 25 },
+    "71-100": { fashionPercent: 50, naturalPercent: 50 },
   };
   return { band, ...split[band] };
 }
@@ -380,10 +413,28 @@ function buildModaTimeSpec(input: DiagnosisInput, vol: OxiVol): TimeSpec {
 export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const route = getRoute(input);
   const warnings = [PREVIEW_WARNING];
-  const awrUsed = ["AWR-100", "AWR-104"];
+  const awrUsed = ["ELGON-GREY-BAND-COVERAGE", "AWR-104"];
   const trace: string[] = [];
+  let coverage: CoverageSplit | null = null;
+  try {
+    coverage = getCoverageSplit(input.greyPercent, input.greyCoverageBand);
+  } catch {
+    coverage = null;
+  }
+  const targetIsDoubleNatural = input.targetShade === `${input.targetLevel}/00`;
+  if (coverage && targetIsDoubleNatural) {
+    coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
+  }
+  const naturalBase = coverage && coverage.naturalPercent > 0
+    ? resolveNaturalBaseShade(input.targetLevel)
+    : null;
+  const coverageBlockReason = !coverage
+    ? "Grey coverage requires a valid band or exact percentage; missing, invalid, or contradictory inputs block the preview."
+    : coverage.naturalPercent > 0 && !naturalBase
+      ? `No same-level Elgon Natural /00 or /0 shade exists at target level ${input.targetLevel}; preview blocked.`
+      : null;
 
-  if (route.route === "BLOCKED") {
+  if (route.route === "BLOCKED" || coverageBlockReason !== null) {
     return {
       status: "BLOCKED", provenance: "INFERRED_ELGON_UNVERIFIED", lineId: "MODA",
       approved_for_formula_execution: false, executionAllowed: false, canExport: false, canPrint: false,
@@ -391,8 +442,8 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
       totalColorGrams: input.totalColorGrams, totalMixGrams: 0, timeMinutes: 0,
       timeSpec: { nominalMinutes: 0, minMinutes: 0, maxMinutes: 0, phases: [] },
       route: "BLOCKED", secondaryRoutes: [], planSteps: [], steps: [],
-      warnings: [...warnings, ...route.safetyReasons], awrUsed: ["AWR-SAFETY"],
-      trace: ["AWR-SAFETY [line_id=MODA]: explicit safety gate failed; calculation stopped."],
+      warnings: [...warnings, ...route.safetyReasons, ...(coverageBlockReason ? [coverageBlockReason] : [])], awrUsed: ["AWR-SAFETY"],
+      trace: [coverageBlockReason ? `ELGON-GREY-BAND-COVERAGE [line_id=MODA]: ${coverageBlockReason}` : "AWR-SAFETY [line_id=MODA]: explicit safety gate failed; calculation stopped."],
     };
   }
 
@@ -425,15 +476,17 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     };
   }
 
-  const coverage = getCoverageSplit(input.greyPercent);
+  if (naturalBase?.downgradedFromDoubleNatural) {
+    warnings.push(`ELGON-GREY-BAND-COVERAGE [line_id=MODA]: same-level /00 is unavailable; Natural base was reduced to /0 at target level ${input.targetLevel}.`);
+  }
   const total = input.totalColorGrams;
   const fashionInitial = roundGram(total * coverage.fashionPercent / 100);
   const naturalGrams = total - fashionInitial;
   let fashionGrams = fashionInitial;
   const colorParts: FormulaResult["colorParts"] = [];
   if (fashionGrams > 0) colorParts.push({ shade: input.targetShade, grams: fashionGrams, role: "FASHION" });
-  if (naturalGrams > 0) colorParts.push({ shade: `${input.targetLevel}/00`, grams: naturalGrams, role: "NATURAL" });
-  trace.push(`AWR-100 [line_id=MODA]: grey=${input.greyPercent}; band=${coverage.band}; fashion=${coverage.fashionPercent}%; natural=${coverage.naturalPercent}%.`);
+  if (naturalGrams > 0 && naturalBase) colorParts.push({ shade: naturalBase.shade, grams: naturalGrams, role: "NATURAL" });
+  trace.push(`ELGON-GREY-BAND-COVERAGE [line_id=MODA]: grey=${input.greyPercent ?? "not-recorded"}; band=${coverage!.band}; target=${coverage!.fashionPercent}%; natural=${coverage!.naturalPercent}%.`);
 
   const corrector = getCorrector(input, fashionGrams);
   if (input.unwantedTone === "YELLOW_ORANGE") {

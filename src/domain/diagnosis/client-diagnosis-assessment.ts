@@ -85,7 +85,7 @@ export const assessDiagnosis = (
     }
     if (profile.greyPercent === null && !greyBandProvided) {
       addIssue(issues, "grey_percent_missing", `zones.${zone}.greyCoverageBand`, "blocking",
-        "Record a grey coverage band for this zone; exact percentage is optional.");
+        "Record either a grey coverage band or an exact percentage for this zone.");
     }
   }
 
