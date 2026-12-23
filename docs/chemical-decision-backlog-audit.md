@@ -130,23 +130,43 @@ A restricted ordinary-DYE Shadow-only evaluation could be performed with a separ
 
 ## 12. Unreviewed keyword-hit baseline (CI reconciliation only)
 
-The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED** baseline: **889 hits**, **224 file/term groups**. The **historical initial snapshot before the self-referential audit-test exclusions** was 897 hits across 226 groups: `missing=542`, `conflict=355`, with root counts `src=286`, `tests=371`, and `docs=240`. The final reduction of eight hits and two groups occurred solely because the two self-referential audit-infrastructure test files were excluded from scanning: the inventory test contributed one `missing` group with 4 hits and one `conflict` group with 4 hits. After those exclusions, the final current baseline is 889 hits across 224 groups: `missing=538`, `conflict=351`, with root counts `src=286`, `tests=363`, and `docs=240`. The eight-hit reduction is **not classification, review, or resolution**; it only prevents the audit infrastructure from measuring itself. Product tests remain scanned. This is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE. All earlier counts in this paragraph are explicitly historical snapshot values, not the current baseline.
+The current unreviewed keyword backlog is retained as an explicit **UNREVIEWED** baseline: **863 hits**, **222 file/term groups**. The **historical initial snapshot before the self-referential audit-test exclusions** was 897 hits across 226 groups: `missing=542`, `conflict=355`, with root counts `src=286`, `tests=371`, and `docs=240`. The final reduction of eight hits and two groups occurred solely because the two self-referential audit-infrastructure test files were excluded from scanning: the inventory test contributed one `missing` group with 4 hits and one `conflict` group with 4 hits. After those exclusions, the pre-batch baseline was 889 hits across 224 groups: `missing=538`, `conflict=351`, with root counts `src=286`, `tests=363`, and `docs=240`. The first src-missing classification batch below reduces the current baseline to 863 hits across 222 groups: `missing=512`, `conflict=351`, with root counts `src=260`, `tests=363`, and `docs=240`. The eight-hit reduction is **not classification, review, or resolution**; it only prevents the audit infrastructure from measuring itself. Product tests remain scanned. This is not chemical approval. No hit is moved into A–H, H_TECHNICAL_ONLY, or OUT_OF_SCOPE. All earlier counts in this paragraph are explicitly historical snapshot values, not the current baseline.
 
 | Distribution | Count |
 |---|---:|
-| All unreviewed hits | 889 |
-| missing | 538 |
+| All unreviewed hits | 863 |
+| missing | 512 |
 | conflict | 351 |
-| src/ source | 286 |
+| src/ source | 260 |
 | tests/ tests | 363 |
 | docs/ documentation | 240 |
-| File/term groups | 224 |
-| Files represented | 174 |
+| File/term groups | 222 |
+| Files represented | 173 |
 
-Pinned `aggregateHash` confirmed by the green inventory CI run: `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a`.
+The prior pinned `aggregateHash` was `6923692689041f53d737f8ff61dd3632b9ef48e65e4fb77efd65a22cf070f68a` (historical pre-batch snapshot). The batch 1 pinned `aggregateHash` is `cceccd7897800dfb5a6e0419fd8640886f73fb3e0d1a707bb2a38cb7a2067290`, taken verbatim from the first completed CI run and independently reproduced by the hash-reconciliation run.
 
-Later burn-down order: source missing hits first (239), then source conflict hits (47), then documentation and tests. Every resolved/classified hit must reduce the baseline in the same visible change.
+Pre-batch source missing inventory: 239 hits in 42 groups. After batch 1, 213 source missing hits remain in 40 groups. Next burn-down candidates are the remaining source missing groups, beginning with `src/domain/formula/chemical-brain.ts` (28) and `src/app/zone-service-plan-shadow.ts` (27), subject to line-context review. Every resolved/classified hit must reduce the baseline in the same visible change.
 
 Each hit is fingerprinted from the complete matching line after trimming only outer whitespace; internal whitespace and case are preserved. Duplicate file/term/lineHash fingerprints are counted together and the canonical sorted fingerprint JSON is SHA-256 hashed. Editing a line containing a hit changes its fingerprint and fails CI. The correct response is to review/classify the hit or make a visibly reviewed baseline update with the code change. Updating aggregateHash alone without classification or explanation of the code change is not acceptable: it could hide a same-count replacement.
 
 The baseline file and exactly these two self-referential audit tests are excluded from scanning and never contribute to categoryCounts: `docs/chemical-decision-unreviewed-baseline.json`, `tests/audit/chemical-decision-inventory.test.ts`, and `tests/audit/audit-baseline.test.ts`. No product test file is excluded. CI rejects new/increased groups, stale/decreased groups, and aggregate hash mismatches. `hasCatchAll` is dynamically calculated from classification rules: a rule is flagged only when its file pattern spans all three scan roots and its context is absent/empty or matches arbitrary unrelated contexts. The execution gate stays closed: approvedForFormulaExecution=false; confirmed oxygen, developer grams, processing duration, and checkpoint remain null.
+
+
+## 13. Source missing classification — batch 1 (semantic correction)
+
+- Branch: `audit/src-missing-batch-1`; base: `ad6e933a6291d6e7a22908ef310b32b553cc1a5b`.
+- Selected complete groups: `src/domain/formula/staff-work-order-assessment.ts` (14) and `src/domain/formula/experimental-formula-engine.test.ts` (12). No group was split.
+- N = 26; corrected classification: `B_INTENTIONAL_BLOCKED=16`, `H_TECHNICAL_ONLY=10`; seven narrow rules cover the same 26 hits.
+- Work-order provenance: `work-order-missing-rule-provenance-blocks` (5, B) includes the `ruleState` return-type context (line 14) plus missing source-rule IDs / missing rule-decision records (lines 15, 18, 75, 98). These paths emit `mix_rule_missing` or `stage_rule_missing`, then `blocked_unverified_rules`, and `staffCanExecute=false`.
+- Work-order structure: `work-order-structural-missing-fields` (9, H) retains only lines 27, 29, 46, 79, 86, 87, 103, 106, 107. These are identity, mix/ingredient/stage completeness and structural issue-code contexts. They yield `status=invalid`, not `blocked_unverified_rules`, and do not determine oxidant, grams, processing time or checkpoint. The line-14 type context was transferred unchanged to the provenance rule.
+- Experimental formula input: `experimental-missing-formula-inputs-blocked` (4, B; lines 63–66) records missing `naturalLevel`, `desiredLevel` and `tone`; evaluation returns `INVALID_INPUT` and `formula=null`.
+- Last-colour date: `experimental-missing-last-colour-date-blocked` (3, B; lines 466, 471, 473) records an absent last-colour date and `BLOCKED_UNKNOWN`.
+- Moisture: `experimental-missing-moisture-blocked` (3, B; lines 475, 476, 478) records absent Moisture and `BLOCKED_UNKNOWN`.
+- Evidence gates: `experimental-missing-evidence-gates-block-execution` (1, B; line 85) records seven missing evidence gates. An experimental formula may be present, but `approvedForFormulaExecution=false`; execution approval remains blocked.
+- Complete gates: `experimental-no-missing-gates-technical` (1, H; line 82) asserts `missingGates=[]`; this is a technical test context with no actual missing gate.
+- The previous combined rule `technical-experimental-engine-missing-input-regressions` is removed and replaced by the five separate semantic rules above. No other pre-existing classification rule was changed, removed, or reprioritized.
+- Batch arithmetic: `B=5+4+3+3+1=16`; `H=9+1=10`; `16+10=26`.
+- Before → after, overall categories: B 52 → 64; H 69 → 57; D remains 6; E remains 12; all other categories remain 0. Classified hits remain 139. Rule count 104 → 108. Reviewed decision sites remain 1. Largest rule remains `employee-hair-condition-default-fallback=12`; `healthyDefaultHitCount=12`.
+- The unreviewed baseline is unchanged: 863 total; missing 512; conflict 351; src 260; tests 363; docs 240; 222 groups; 173 represented files; source missing 213. The batch removes the same two missing groups (14 + 12) from that baseline; classification-only changes do not modify its aggregate hash.
+- Previous distribution B=52/H=69 and ruleCount=104 are historical pre-correction values only, not current values.
+- Previous completed CI on the pre-correction head: `51375758507`. The corrected head was validated by completed CI run `51383570893` (success): 137 test files, 2,196 tests and 57 browser E2E passed. This batch is not a chemical-rule change and does not authorize formula execution.
