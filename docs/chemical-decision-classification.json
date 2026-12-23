@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "Explicit, ordered, file+term+context classification rules. Unmatched hits remain UNCLASSIFIED; no catch-all rule.",
+  "rules": []
+}
