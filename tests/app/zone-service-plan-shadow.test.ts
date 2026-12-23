@@ -284,6 +284,8 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
     expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalProcessingRuleStatus).toBe("BLOCKED");
+    expect(item?.provisionalCheckRuleStatus).toBe("BLOCKED");
     expect(item?.developerSelectionStatus).toBe("blocked");
     expect(item?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
     expect(item?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");

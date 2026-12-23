@@ -54,8 +54,8 @@ export interface ZoneServiceZoneResult {
   provisionalCheckAtMinutes: number | null;
   provisionalRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
   provisionalDeveloperRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
-  provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
-  provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING";
+  provisionalProcessingRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
+  provisionalCheckRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
   provisionalRuleTrace: ZoneServiceRuleTrace[];
   assessmentReasons: string[];
   approvedForFormulaExecution: false;
@@ -297,8 +297,8 @@ interface ProvisionalSelection {
   selectionStatus: ZoneServiceDeveloperSelectionStatus;
   blockerReason: string | null;
   alternativeService: string | null;
-  processingRuleStatus: "LEGACY_INTERNAL" | "MISSING";
-  checkRuleStatus: "LEGACY_INTERNAL" | "MISSING";
+  processingRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
+  checkRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
   trace: ZoneServiceRuleTrace[];
   reasons: string[];
 }
@@ -408,7 +408,8 @@ function provisionalSelection(
       selectionStatus: blockedReason === null ? "missing" : "blocked",
       blockerReason: blockedReason,
       alternativeService: highLiftBlocked ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION" : null,
-      processingRuleStatus: "MISSING", checkRuleStatus: "MISSING",
+      processingRuleStatus: blockedReason === null ? "MISSING" : "BLOCKED",
+      checkRuleStatus: blockedReason === null ? "MISSING" : "BLOCKED",
       trace: [
         ...trace.map((item) => ({ ...item, applied: false, note: "Not applied because the mix zone is not ready or the service is not eligible; provisional values cannot bypass diagnosis or bleach assessment." })),
         ...(blockedLiftTrace === null ? [] : [blockedLiftTrace]),
@@ -427,6 +428,8 @@ function provisionalSelection(
       status: "BLOCKED",
       developerRuleStatus: "BLOCKED",
       selectionStatus: "blocked",
+      processingRuleStatus: "BLOCKED",
+      checkRuleStatus: "BLOCKED",
       blockerReason: "provisional_rule_not_applicable_to_service_type",
       reasons: ["provisional_rule_not_applicable_to_service_type"],
       trace: [

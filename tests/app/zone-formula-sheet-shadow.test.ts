@@ -335,7 +335,11 @@ describe("Zone Formula Sheet Shadow", () => {
       expect(item?.provisionalProcessingMinutes).toBeNull();
       expect(item?.provisionalCheckAtMinutes).toBeNull();
       expect(item?.timerPlan.durationMinutes).toBeNull();
+      expect(item?.timerPlan.durationSource).toBe("BLOCKED");
       expect(item?.timerPlan.checkAtMinutes).toBeNull();
+      expect(item?.timerPlan.checkAtSource).toBe("BLOCKED");
+      expect(item?.provisionalProcessingRuleStatus).toBe("BLOCKED");
+      expect(item?.provisionalCheckRuleStatus).toBe("BLOCKED");
       expect(item?.timerPlan.armed).toBe(false);
       expect(item?.approvedForFormulaExecution).toBe(false);
     }
