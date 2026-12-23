@@ -1,0 +1,126 @@
+# Chemical decision backlog audit
+
+**Base:** `7a82d13fcfed8ad7ce608543a88a6a7d1e98d832`  
+**Audit branch:** `audit/chemical-decision-backlog`  
+**Purpose:** Readiness review for shadow-only salon cases; this document does not approve execution, a live UI, or automatic learning.
+
+## 1. Search coverage and confidence
+
+The recursive Git tree at the requested base was inventoried. It contains 405 text/code files under `src/`, `tests/`, and `docs/` (excluding build output and dependency directories). The semantic review inspected the active employee-input and chemical-brain paths, the zone service/formula shadow, the oxygen and timer tests, grey/corrector/toner/0/0/Chroma/Ultra-Blonde helpers, numeric solver, outcome record types, API adapters, learning ingestion, and the decision/learning contracts.
+
+**Important limitation:** this is not a verified line-by-line content scan of all 405 files. Repository code-search returned no usable indexed matches, and the available repository-file retrieval path did not permit a complete bulk content scan. Therefore this PR does **not** claim that every keyword occurrence in every file has been read, and it does **not** claim a repository-wide zero for TRUE_MISSING or TRUE_CONFLICT. The classifications and counts below are scoped to the source paths semantically reviewed. A final repository-wide A–H count remains unverified.
+
+## 2. Classified decision groups
+
+Counts below are distinct decision groups in the reviewed paths, not raw keyword occurrences.
+
+| Class | Reviewed groups | Classification |
+|---|---:|---|
+| A — RESOLVED_SELECTED | 8 | Ordinary DYE oxygen bands; explicit grey strategy paths; eligible toner path; eligible Chroma path; corrector purpose/dose paths; 0/0 dilution/enhancement/resistant-grey paths; numeric mix solver; multi-zone DYE plan and provisional timing. |
+| B — INTENTIONAL_BLOCKED | 10 | Previously-coloured/lightened lift; ordinary DYE lift above +3; non-DYE path in the DYE-only Zone Service Plan; unavailable 5 Vol Chroma branch; 5 Vol-only clear gloss/Fantasy Pastel branches; missing/invalid grey strategy; 0/0 safety/eligibility failures; level-12/high-lift assessment gates; unresolved/unsafe corrector combinations; grey-coverage guards that explicitly fail closed. |
+| C — NOT_APPLICABLE | 4 | Grey-strategy inputs when grey is zero; grey inputs ignored by service-specific TONER/CHROMA branches; DYE developer fields on non-DYE services; processing/checkpoint fields on blocked services (now explicitly BLOCKED in the timer-source classification). |
+| D — PROVISIONAL_ADOPTED | 4 | Adopted exact +1/+2 lift boundary policy; Full Coverage grey fallback where the official wording does not specify the same-level case; provisional DYE processing/checkpoint values where no Elgon time rule is present; internal/cross-brand toner/Chroma eligibility and timing where explicitly labelled non-Elgon. |
+| E — UNKNOWN_INPUT_WITH_DEFAULT | 2 | Unknown hair texture/resistance default to `unknown`, yielding +1 = 10 Vol with 20 Vol alternative and +2 = 20 Vol with 30 Vol alternative; the employee form initializes hair condition to `HEALTHY` rather than an unassessed value, so the displayed default must be explicitly checked by the stylist during real-case intake. |
+| F — TRUE_MISSING | 0 verified in reviewed paths | No eligible ordinary DYE oxygen path was confirmed to lack a deterministic selected/blocked result in the reviewed cases. Repository-wide count is unverified due the search limitation above. |
+| G — TRUE_CONFLICT | 0 verified in reviewed paths | No unresolved oxygen-rule conflict was confirmed in the reviewed ordinary DYE path. Corrector stacking/target conflicts are explicit blocked assessments, not unresolved competing rules. Repository-wide count is unverified. |
+| H — TECHNICAL_ONLY | 4 | Experimental formula engine evidence gates; separate educational reel validators; independent toner preview with unknown shade mapping; learning-ingestion projection limitations. These do not establish an unresolved ordinary DYE oxygen rule. |
+
+## 3. Provisional rules requiring real-case validation
+
+These are usable only as Shadow proposals, not Elgon-confirmed instructions:
+
+1. Exact +1 defaults to 10 Vol; explicit Full Coverage grey, coarse texture, or resistant hair selects 20 Vol. When texture/resistance are unknown and no escalation is present, 10 Vol is selected and 20 Vol retained as an alternative.
+2. Exact +2 defaults to 20 Vol; coarse/resistant hair or the explicit dark-base/cool-blonde condition selects 30 Vol. When texture/resistance are unknown, 20 Vol is selected and 30 Vol retained as an alternative. `stubbornGrey` alone does not escalate exact +2.
+3. Ordinary DYE +2 to +3 uses 30 Vol, 1:1, provisional 40–45 minutes and checkpoint 40. Weak/damaged condition carries a strand-test warning.
+4. Same-level Full Coverage grey can fall back to the legacy internal 20 Vol selector because AWR wording does not explicitly settle that exact Full Coverage use. This remains provisional, not Elgon authority.
+5. The DYE shadow uses legacy processing-time/checkpoint values because AWR-017/AWR-018 do not provide Elgon DYE processing times/checkpoints.
+
+## 4. Unknown inputs and defaults
+
+- `hairTexture`: omitted input becomes `unknown`; it is not inferred from stubborn grey, level, grey percentage, or porosity.
+- `hairResistance`: omitted input becomes `unknown`; it is not inferred from other signals.
+- At exact +1 with both unknown and no other escalation: 10 Vol selected, 20 Vol alternative retained in trace.
+- At exact +2 with both unknown and no other escalation: 20 Vol selected, 30 Vol alternative retained in trace.
+- Employee hair condition is initialized to `HEALTHY` in the employee form and is not an explicit unknown state. The stylist must verify the condition rather than accept the default uncritically. This is an intake-quality risk, not a new chemical rule.
+- Porosity is not defaulted to normal in the employee flow; `UNKNOWN` is blocked in relevant services.
+
+## 5. Verified TRUE_MISSING / TRUE_CONFLICT
+
+**No TRUE_MISSING or TRUE_CONFLICT was verified in the reviewed active ordinary-DYE oxygen and service-plan paths. This is not a repository-wide zero declaration.** The full keyword scan limitation in section 1 prevents that stronger conclusion.
+
+Related scope limitations that must remain visible:
+
+- `src/domain/toner.ts` is a separate generic preview with `UNKNOWN_ELGON_MAPPING`; it is not the employee TONER derivation path, which validates toner shade codes against the catalog. Do not treat the generic preview's unknown shade mapping as an Elgon formula.
+- Chroma can require 5 Vol for the level-9/high-porosity/non-healthy branch; 5 Vol is unavailable in the approved catalog. The current behavior is to block and request review, not substitute 10 Vol.
+- The grey-coverage guard records an unresolved market/line approval boundary and blocks the affected guard path; it does not invent the missing Elgon table.
+- High-lift/Ultra-Blondes, bleach/lightener protocols, and educational reel techniques are separate from the current DYE-only Zone Service Plan. Their absence from that planner does not block a curated first 10 ordinary-DYE Shadow cases, but those services must not be silently included in that cohort.
+- Repigmentation is an explicit assessment path, not an ordinary DYE formula with missing grams.
+
+## 6. Oxygen decision matrix
+
+A representative boundary matrix was added to `tests/app/zone-service-plan-shadow.test.ts`. It covers:
+
+- Lift deltas: negative, 0, +0.5, +1, +1.5, +2, +2.5, +3, and +3.5.
+- Hair texture: fine, coarse, unknown; normal is represented with the ordinary case.
+- Hair resistance: normal, resistant, unknown.
+- Grey: none, Full Coverage, Blending with stubborn-grey-only case.
+- Hair history: natural, previously coloured, previously lightened.
+- Hair condition: healthy and dry/slightly damaged at +3.
+
+Expected invariant for every representative case: `selected` or `blocked`; no `missing` or `conflict`. Blocked cases carry no provisional oxygen grams, processing minutes, or checkpoint. CI is the authority for whether the added test passes.
+
+## 7. Blocked processing/checkpoint semantics
+
+The reviewed bug was in the Formula Sheet timer projection: a blocked oxygen decision with null processing/checkpoint values was labelled `MISSING` for both timer sources. That conflated a resolved service block with an eligible path lacking information.
+
+The fix:
+- Adds `BLOCKED` to processing/checkpoint rule statuses and timer-source vocabulary.
+- If developer selection is blocked, duration and checkpoint are forced to `null` even if an upstream object were to contain stale values.
+- Timer sources become `BLOCKED`, not `MISSING`.
+- `armed` remains `false`.
+- Existing blocker reason and alternative-service trace are preserved; no oxygen/time is invented.
+- No chemical selection, mix component, ratio, Planner, or Benchmark logic is changed.
+
+## 8. Learning-record readiness
+
+| Requested learning field | Status | Evidence / gap |
+|---|---|---|
+| Diagnosis inputs | Partial | Diagnosis snapshot and diagnosis ID are linked, but the service outcome record is not a full append-only consultation aggregate. |
+| Requested target | Partial | Diagnosis/plan linkage and summary exist; the outcome schema does not expose a fully normalized target snapshot in the service record itself. |
+| Proposed mix by grams | Partial | Plan identity/summary and source rule IDs exist; the outcome record's planned zones are zone identifiers, not a complete structured proposed component-and-grams snapshot. |
+| Provisional oxygen and time | Partial | Available in shadow result/trace; not captured as a complete immutable proposal snapshot by the current service outcome schema. |
+| Stylist accept / modify / reject | Absent | Actual work and deviations can be recorded, but there is no explicit decision event for accept-as-proposed, modify, or reject-before-application. |
+| Actual mixture if modified | Present | Actual zone products, measured grams, developer label, application order, and processing minutes are represented. |
+| Actual colour result | Partial | Observed shade/level, evenness, condition, professional assessment, and notes exist; structured reflection and grey-coverage outcome are absent. |
+| Actual grey coverage | Absent | No dedicated observed grey-coverage field in `ObservedZoneResult`. |
+| Need for correction | Absent | No explicit corrective-follow-up or correction-needed field in the service outcome schema. |
+| Client satisfaction | Present | `satisfied / partiallySatisfied / unsatisfied / notRecorded`. |
+| `outcomeLabelStatus` | Absent | Not represented in the service outcome record or current learning contribution. |
+| Rule / calibration version | Partial | `planVersion` and `sourceRuleIds` exist. Formula-request backend can stamp catalog/rule-set versions, but that lifecycle is default-off and not integrated into the frontend flow; no calibration-profile ID is recorded in the service outcome record. |
+
+The current learning contribution projection is deliberately coarse: jurisdiction, service, catalog version, starting-level band, observed month, professional target-result category, and evenness. It does not retain exact shade/formula/developer/ratio/time or grey coverage. The service outcome UI/API foundation exists, but the consultation remains session-only and the formula-request lifecycle is default-off/not exposed through the frontend. Production persistence and the full learning capture path therefore cannot be assumed ready.
+
+## 9. OUT_OF_SCOPE
+
+| Service | Current boundary | Blocks first 10 ordinary-DYE Shadow cases? |
+|---|---|---|
+| Dedicated high-lift / Ultra-Blondes service | Separate level-12 and reel validators; not the ordinary DYE Zone Service Plan. | No, if the cohort is explicitly ordinary DYE only. Yes for a cohort that includes high-lift cases. |
+| Bleach/lightener powder workflow | Separate assessment/educational validation; no integrated general bleach formula path in the DYE service planner. | No for ordinary DYE-only cases. |
+| Educational Root Melt / reel techniques | Safety/evidence validators only; not a general salon formula service. | No. |
+| Cross-brand or unverified Elgon line/product | Explicitly blocked from being treated as Moda&Styling instructions. | No, provided such cases are excluded or remain blocked in the shadow ledger. |
+
+## 10. Readiness decision
+
+**Not ready to start the first 10 cases as a structured learning cohort.** The ordinary-DYE Shadow decision path can produce provisional selected/blocked results, but the case-recording path does not yet preserve the complete proposed formula, explicit stylist accept/modify/reject decision, actual grey coverage, correction-needed label, `outcomeLabelStatus`, or exact calibration profile. Production persistence is also not confirmed/enabled. The hair-condition form begins at `HEALTHY`; the stylist must actively verify this input for each real case.
+
+A restricted ordinary-DYE Shadow-only evaluation could be performed with a separately controlled manual record, provided all diagnosis inputs are explicitly verified and blocked services stay blocked. That is not equivalent to the requested in-app learning-ready first-10 workflow.
+
+## 11. Safety invariants
+
+- `approvedForFormulaExecution=false` remains mandatory.
+- Confirmed oxygen, developer grams, processing duration, and checkpoint remain `null` in the shadow service plan/formula sheet.
+- Provisional values remain distinct from confirmed values.
+- Timer `armed=false`.
+- Blocked services never gain an oxygen, duration, checkpoint, or executable work order.
+- No Planner, Benchmark, mix component, ratio, or chemical decision logic is changed by this PR.
+- No automatic learning or technical-rule mutation is enabled.
