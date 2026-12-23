@@ -4,9 +4,23 @@ export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
 export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
 export type ZoneServiceDeveloperVolume = 10 | 20 | 30 | 40;
 
+export type ZoneServiceHairTexture = "fine" | "normal" | "coarse" | "unknown";
+export type ZoneServiceHairResistance = "normal" | "resistant" | "unknown";
+
+export interface ZoneServiceDiagnosisZone extends MultiZoneMixInput["diagnosis"]["zone"] {
+  hairTexture?: ZoneServiceHairTexture;
+  hairResistance?: ZoneServiceHairResistance;
+}
+
+export interface ZoneServicePlanZoneInput extends Omit<MultiZoneMixInput, "diagnosis"> {
+  diagnosis: Omit<MultiZoneMixInput["diagnosis"], "zone"> & {
+    zone: ZoneServiceDiagnosisZone;
+  };
+}
+
 export interface ZoneServicePlanInput {
   mixPlan: MultiZoneMixPlan;
-  zones: readonly MultiZoneMixInput[];
+  zones: readonly ZoneServicePlanZoneInput[];
 }
 
 export interface ZoneServiceRuleTrace {
@@ -283,7 +297,7 @@ interface ProvisionalSelection {
 
 function provisionalSelection(
   zone: MultiZoneZoneResult,
-  source: MultiZoneMixInput,
+  source: ZoneServicePlanZoneInput,
 ): ProvisionalSelection {
   const history = source.diagnosis.zone.hairHistory;
   const delta = zone.planner.liftDelta;
@@ -350,8 +364,9 @@ function provisionalSelection(
             targetLevel: source.diagnosis.target.targetLevel,
             greyCoverage: grey,
             greyStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
-            hairTexture: null,
-            resistant: source.diagnosis.zone.stubbornGrey === true && grey > 0 ? "STUBBORN_GREY_SIGNAL" : null,
+            hairTexture: source.diagnosis.zone.hairTexture ?? "unknown",
+            hairResistance: source.diagnosis.zone.hairResistance ?? "unknown",
+            stubbornGrey: source.diagnosis.zone.stubbornGrey === true,
             selectedDeveloperVol: null,
             alternativeDeveloperVol: "SEPARATE_LIGHTENING_OR_HIGH_LIFT_1:2",
             boundaryDecision: false,
@@ -418,10 +433,12 @@ function provisionalSelection(
   const targetLevel = source.diagnosis.target.targetLevel;
   const darkBaseCoolBlonde = currentLevel !== null && currentLevel <= 5 &&
     targetLevel >= 7 && ash > (source.diagnosis.target.reflection.beige ?? 0);
-  const resistantGreySignal = stubbornGrey && grey > 0;
-  const escalateExactTwo = darkBaseCoolBlonde || resistantGreySignal;
+  const hairTexture = source.diagnosis.zone.hairTexture ?? "unknown";
+  const hairResistance = source.diagnosis.zone.hairResistance ?? "unknown";
+  const escalateExactOne = fullCoverageGrey || hairTexture === "coarse" || hairResistance === "resistant";
+  const escalateExactTwo = darkBaseCoolBlonde || hairTexture === "coarse" || hairResistance === "resistant";
   const exactAwr18Priority = delta === 2 && grey > 0 && ash > 0 && !escalateExactTwo;
-  const oneLevelLift = delta === 1 && grey === 0;
+  const oneLevelLift = delta === 1 && !fullCoverageGrey;
   const awr17BoundaryConflict = false;
   let awrVolume: ZoneServiceDeveloperVolume | null = null;
   let awrRange: readonly ZoneServiceDeveloperVolume[] = [];
@@ -456,10 +473,12 @@ function provisionalSelection(
     awrVolume = 30;
     if (awr17 !== undefined) awr17.applied = true;
   } else if (oneLevelLift) {
-    awrVolume = 10;
+    awrVolume = escalateExactOne ? 20 : 10;
     if (awr18 !== undefined) {
       awr18.applied = true;
-      awr18.note += " Applied specifically as the AWR-018 one-level lift clause, not as deposit/darken.";
+      awr18.note += escalateExactOne
+        ? " Exact +1 boundary escalated to 20 Vol by Full Coverage grey or explicit coarse/resistant diagnosis."
+        : " Applied specifically as the AWR-018 one-level lift clause: 10 Vol, not as deposit/darken.";
     }
   } else if ((delta !== null && delta <= 0) || (delta === null && zone.planner.movement === "deposit")) {
     awrVolume = 10;
@@ -488,9 +507,10 @@ function provisionalSelection(
     selected = null;
     developerRuleStatus = "MISSING";
     reasons.push("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
-  } else if (oneLevelLift) {
-    selected = 10;
-    developerRuleStatus = "CROSS_BRAND_CONSENSUS";
+  } else if (delta === 1) {
+    selected = escalateExactOne ? 20 : 10;
+    developerRuleStatus = escalateExactOne && !fullCoverageGrey
+      ? "ADOPTED_INTERNAL_RULE" : "CROSS_BRAND_CONSENSUS";
     reasons.push("oxygen_rule_unconfirmed");
   } else if (exactAwr18Priority) {
     selected = 20;
@@ -544,12 +564,18 @@ function provisionalSelection(
     reasons.push("oxygen_rule_unconfirmed");
   }
 
-  const boundaryDecision = delta === 2;
+  const boundaryDecision = (delta === 1 && !escalateExactOne &&
+    (hairTexture === "unknown" || hairResistance === "unknown")) ||
+    (delta === 2 && !escalateExactTwo &&
+      (hairTexture === "unknown" || hairResistance === "unknown"));
+  const alternativeDeveloperVol = boundaryDecision
+    ? delta === 1 ? 20 : 30
+    : null;
   const boundaryTrace: ZoneServiceRuleTrace = {
     ruleId: "DEVELOPER-LIFT-BOUNDARY-POLICY",
     sourceFile: "src/app/zone-service-plan-shadow.ts",
     evidence: "ADOPTED_INTERNAL_RULE",
-    applied: delta === 2 || (delta !== null && delta > 1 && delta <= 3),
+    applied: delta === 1 || delta === 2 || (delta !== null && delta > 2 && delta <= 3),
     value: JSON.stringify({
       policy: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
       liftDelta: delta,
@@ -560,20 +586,24 @@ function provisionalSelection(
       porosity: source.diagnosis.zone.porosity,
       hairCondition: condition ?? "HEALTHY",
       stubbornGrey,
-      hairTexture: null,
-      resistant: resistantGreySignal ? "STUBBORN_GREY_SIGNAL" : null,
+      hairTexture,
+      hairResistance,
       targetReflectionFamily: ash > 0 ? "ASH_PRESENT" : "OTHER_OR_UNSPECIFIED",
       selectedDeveloperVol: selected,
-      alternativeDeveloperVol: boundaryDecision ? (selected === 20 ? 30 : 20) : null,
+      alternativeDeveloperVol,
       boundaryDecision,
       ruleSource: "ADOPTED_" + "WORKING_RULE PENDING SALON CONFIRMATION",
       outcomeLabelStatus: "pending",
     }),
-    note: delta === 2
-      ? (escalateExactTwo
-        ? "Exact +2 boundary: explicit available escalation signal selected 30 Vol; salon confirmation pending."
-        : "Exact +2 boundary: default 20 Vol; 30 Vol retained as alternative; escalation diagnostics absent; salon confirmation pending.")
-      : delta !== null && delta > 3
+    note: delta === 1
+      ? (boundaryDecision
+        ? "Exact +1 boundary: 10 Vol selected with 20 Vol retained as alternative because hair texture/resistance is unknown; salon confirmation pending."
+        : "Exact +1 boundary: 10 Vol selected unless Full Coverage grey or explicit coarse/resistant diagnosis requires 20 Vol.")
+      : delta === 2
+        ? (escalateExactTwo
+          ? "Exact +2 boundary: explicit coarse/resistant diagnosis or dark-base cool-blonde condition selected 30 Vol; salon confirmation pending."
+          : "Exact +2 boundary: default 20 Vol; 30 Vol retained as alternative when hair texture/resistance is unknown; stubbornGrey alone does not escalate.")
+        : delta !== null && delta > 3
         ? "Ordinary DYE lift above +3 is blocked; alternative is separate lightening or High-lift service requiring explicit salon decision because the 1:2 ratio is outside this 1:1 path."
         : "Provisional lift band selection; salon confirmation pending.",
   };
