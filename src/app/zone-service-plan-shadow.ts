@@ -749,7 +749,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       applied: true,
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
     };
-    const provisional = provisionalSelection(mixZone, source);
+    const provisional = decideZoneOxygen({ zone: mixZone, source });
     const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
     if (mixZone.status !== "ready" || serviceType !== "DYE") {
       const reason = mixZone.status !== "ready"
