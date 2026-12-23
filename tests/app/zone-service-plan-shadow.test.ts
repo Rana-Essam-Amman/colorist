@@ -347,8 +347,10 @@ describe("Zone Service Plan Shadow", () => {
     expect(item?.serviceStatus).toBe("assessment");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.provisionalDeveloperRuleStatus).toBe("MISSING");
-    expect(item?.assessmentReasons).toContain("provisional_oxygen_not_applied_due_to_mix_assessment");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
+    expect(item?.developerSelectionStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.assessmentReasons).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     assertConfirmedValuesRemainClosed(result);
   });
 
