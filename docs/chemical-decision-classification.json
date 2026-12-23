@@ -1204,14 +1204,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "diagnosis-bridge-defaults-permitted-grey-and-porosity-gaps",
+      "id": "clarification-grey-percent-default-zero-true-missing",
       "filePattern": "^src/domain/formula/clarification\\.ts$",
       "terms": [
         "missing"
       ],
       "contextPattern": "^export function createDiagnosisInputFromDiagnosis\\(diagnosis: ClientDiagnosis, totalColorGrams: number\\): DiagnosisInputResolution \\{\n  const assessment = assessDiagnosis\\(diagnosis\\);\n  const permittedDefaultIssues = new Set\\(\\[\"grey_percent_missing\", \"zone_porosity_unknown\"\\]\\);\n  const missingFields = assessment\\.issues\n    \\.filter\\(\\(issue\\) => !permittedDefaultIssues\\.has\\(issue\\.code\\)\\)$",
-      "category": "E_UNKNOWN_INPUT_WITH_DEFAULT",
-      "rationale": "The permitted issue set exempts grey_percent_missing and zone_porosity_unknown; the bridge subsequently defaults greyPercent to 0 and unknown porosity to MEDIUM.",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1369,14 +1369,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "diagnosis-assessment-defaults-grey-percent-from-band",
+      "id": "diagnosis-assessment-grey-percent-optional-true-missing",
       "filePattern": "^src/domain/diagnosis/client-diagnosis-assessment\\.ts$",
       "terms": [
         "missing"
       ],
       "contextPattern": "^    \\}\n    if \\(profile\\.greyPercent === null && !greyBandProvided\\) \\{\n      addIssue\\(issues, \"grey_percent_missing\", `zones\\.\\$\\{zone\\}\\.greyCoverageBand`, \"blocking\",\n        \"Record a grey coverage band for this zone; exact percentage is optional\\.\"\\);\n    \\}$",
-      "category": "E_UNKNOWN_INPUT_WITH_DEFAULT",
-      "rationale": "The missing exact grey percentage is permitted when the bridge supplies its explicit 0 default; the issue is filtered from blocking issues.",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1468,14 +1468,14 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "diagnosis-issue-code-grey-percent-missing-default",
+      "id": "diagnosis-issue-code-grey-percent-missing-true-gap",
       "filePattern": "^src/domain/diagnosis/client-diagnosis-types\\.ts$",
       "terms": [
         "missing"
       ],
       "contextPattern": "^  \\| \"zone_condition_unknown\"\n  \\| \"zone_pigment_unclear\"\n  \\| \"grey_percent_missing\"\n  \\| \"grey_percent_invalid\"\n  \\| \"grey_band_invalid\"$",
-      "category": "E_UNKNOWN_INPUT_WITH_DEFAULT",
-      "rationale": "The grey_percent_missing issue is explicitly permitted by the bridge and the exact percentage defaults to 0; it is not treated as an unresolved blocker.",
+      "category": "F_TRUE_MISSING",
+      "rationale": "The grey coverage band is diagnostic only and does not supply a coverage percentage; the exact grey percentage is absent, while the bridge defaults it to 0 and that zero drives the coverage split (100% Fashion / 0% Natural). The decision remains open: require an exact percentage before formula generation or adopt a separately approved band-to-percentage conversion.",
       "blocksFirstTenShadowCases": false
     },
     {
