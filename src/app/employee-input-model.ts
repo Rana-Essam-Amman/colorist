@@ -47,7 +47,8 @@ function applyEmployeeDyeDeveloperSelection(
   });
   const chemicalTrace = [
     ...(result.chemicalTrace ?? []),
-    ...decision.reasonCodes.map((rule) => ({ rule, detail: `DYE developer decision status=${decision.status}.` })),
+    { rule: "DYE_DEVELOPER_STATUS", detail: decision.status },
+    ...decision.reasonCodes.map((rule) => ({ rule: "DYE_DEVELOPER_REASON", detail: rule })),
     ...decision.warningCodes.map((rule) => ({ rule, detail: "DYE developer policy warning." })),
     { rule: "DEVELOPER_RATIO", detail: String(decision.developerRatio ?? "NONE") },
     { rule: "DEVELOPER_GRAMS_PROVISIONAL", detail: String(decision.developerGramsProvisional ?? "NONE") },
@@ -1174,6 +1175,10 @@ function buildEmployeeInputTrace(
       { key: "processingTimeMin", value: result.processingTimeMin },
       { key: "processingTimeMax", value: result.processingTimeMax },
       { key: "checkpointMinutes", value: result.processingCheckpointMinutes },
+      ...(result.chemicalTrace ?? []).filter((entry) =>
+        entry.rule.startsWith("DYE_DEVELOPER_") || entry.rule.startsWith("DEVELOPER_") ||
+        entry.rule === "APPROVED_FOR_FORMULA_EXECUTION"
+      ).map((entry) => ({ key: entry.rule, value: entry.detail })),
     ],
     outcome: { status: result.status, reasonCode: result.blockingReason ?? (hasMix ? null : result.status) },
     mix: hasMix ? {
