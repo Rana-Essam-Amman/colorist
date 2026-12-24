@@ -129,7 +129,7 @@ export interface EmployeeInputValues {
   zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
   strandTestAccepted?: boolean;
   colourRemovalAssessmentPending?: boolean;
-  serviceType?: EmployeeServiceType;
+  serviceType?: EmployeeServiceType | undefined;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
@@ -1393,7 +1393,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
 export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
 
 export interface EmployeeInputZoneValues {
-  serviceType?: EmployeeServiceType;
+  serviceType?: EmployeeServiceType | undefined;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
