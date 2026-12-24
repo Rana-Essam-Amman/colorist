@@ -128,7 +128,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand oxygen selection and 1:1 ratio",
     values: "1-2 levels: 10 or 20 Vol; 2-3: 30 Vol; 3-4: 40 Vol for virgin healthy hair; 1:1 (60g + 60g = 120g).",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "CROSS_BRAND_CONSENSUS (Schwarzkopf IGORA ROYAL); not transferable as an Elgon Moda & Styling rule.",
   },
   {
@@ -137,7 +137,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand tie-breaker for exact 2-level lift + grey + ash",
     values: "20 Vol only; 10 Vol forbidden for this exact overlap. 10 Vol for deposit/darken or one-level lift; 20 Vol supports 1-2 level lift, grey coverage and ash reflection.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "CROSS_BRAND_CONSENSUS (Wella/Schwarzkopf/Keune); no Elgon authority. Does not resolve every AWR-017 overlap.",
   },
   {
@@ -146,7 +146,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Grey blending only",
     values: "41-70% grey Retouch Blending references Oxi-Cream 10 Vol; separate Full Coverage references ratios/grams by grey band.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Internal cross-brand decision; strategy-specific, no processing time or developer grams/ratio for this DYE service. Grey strategy must be explicit; no automatic inference.",
   },
   {
@@ -191,7 +191,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "INTERNAL_ENGINEERING_DECISION",
     scope: "Toner preview only",
     values: "10 Vol, 1:1, 10-20 min, checks every 3 or 5 min.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Toner-only preview, CROSS_BRAND_CONSENSUS; not a general DYE protocol.",
   },
   {
@@ -200,7 +200,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "Chroma service on previously lightened hair",
     values: "10 Vol, 1:1, 5-20 min; internal checkpoint varies by condition.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Service-specific Chroma rule; eligibility/checkpoint is ADOPTED_INTERNAL_RULE / CROSS_BRAND_CONSENSUS. Not applicable to DYE.",
   },
   {
@@ -209,7 +209,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "10MIN product line",
     values: "20 Vol / 10 min (and product-specific lengths instruction).",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "10MIN is excluded from this repository's Moda & Styling closed catalog; no cross-line transfer.",
   },
   {
@@ -236,7 +236,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     scope: "ZERO_ZERO_COLOUR_REMOVAL only",
     values: "LIGHT: 20 Vol, 1:2, check 15 min, max 25 min; STRONG: 30 Vol, 1:2, check 10 min, max 20 min.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Separate removal workflow, not a DYE rule; no source-linked manufacturer/AWR evidence is carried by this implementation.",
   },
   {
@@ -254,7 +254,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "Ultra Blondes / level 12 product family",
     values: "Shade code presence and optional user-entered 6% (20 Vol) or 9% (30 Vol); mix ratio remains BLOCKED_UNKNOWN, oxidant grams null, claimed result blocked.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Not the ordinary Moda & Styling DYE service; ratio/time are explicitly unknown and no automatic oxidant selection is permitted.",
   },
   {
@@ -263,7 +263,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Ambre / Balayage educational materials",
     values: "6% = 20 Vol and 9% = 30 Vol are recorded as reel inputs only; no selected oxidant, grams, formula, or processing time.",
-    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    status: "NOT_APPLIED",
     gap: "Compatibility is BLOCKED_UNKNOWN; explicit Elgon/C.D.C brand boundary prevents transfer of other-brand rules.",
   },
   {
