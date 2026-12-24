@@ -225,7 +225,7 @@ function resolveNaturalTargetBase(level: number, band: GreyBand): NaturalTargetB
   if (doubleNaturalShadeCodes.has(doubleNatural)) return { shade: doubleNatural };
   return {
     shade: targetCode,
-    fallbackWarning: `ELGON-GREY-BAND-COVERAGE [line_id=MODA]: كود /00 للمستوى ${level} غير متوفر؛ أبقينا هدف Natural /0 ${targetCode} واستخدمناه كأساس من المستوى نفسه مع دمج الوزن.`,
+    fallbackWarning: `ELGON-GREY-BAND-COVERAGE [line_id=MODA]: كود ${doubleNatural} غير متوفر؛ أبقينا هدف Natural /0 ${targetCode} واستخدمناه كأساس من المستوى نفسه مع دمج الوزن.`,
   };
 }
 
