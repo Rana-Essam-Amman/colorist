@@ -428,11 +428,7 @@ export function decideZoneServiceDecision(input: {
     return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
   }
 
-  const history = source.diagnosis.zone.hairHistory;
-  const blockerReason = mixZone.planner.reasonCode ??
-    (mixZone.planner.liftDelta !== null && mixZone.planner.liftDelta > 0 && history !== "NATURAL"
-      ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
-      : "MIX_ZONE_NOT_READY");
+  const blockerReason = mixZone.planner.reasonCode ?? "MIX_ZONE_NOT_READY";
   const blockedTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
     ruleId: "SERVICE-PLAN-ELIGIBILITY-GATE",
     sourceFile: "src/app/zone-service-plan-shadow.ts",
@@ -451,10 +447,7 @@ export function decideZoneServiceDecision(input: {
     developerRuleStatus: "BLOCKED",
     selectionStatus: "blocked",
     blockerReason,
-    alternativeService: mixZone.planner.liftDelta !== null &&
-      mixZone.planner.liftDelta > 3 && history === "NATURAL"
-      ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION"
-      : decision.alternativeService,
+    alternativeService: decision.alternativeService,
     alternativeVolume: null,
     dyeDeveloperDecision: decision.dyeDeveloperDecision,
     processingRuleStatus: "BLOCKED",
@@ -520,7 +513,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
         candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: null, developerVolume: null, developerGrams: null,
         processingMinutes: null, checkAtMinutes: null,
         provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
-        provisionalDeveloperRatio: null, developerGramsConfirmed: null,
+        provisionalDeveloperRatio: dyeDecision?.developerRatio ?? null, developerGramsConfirmed: null,
         provisionalDyeDeveloperDecision: dyeDecision,
         developerSelectionStatus: provisional.selectionStatus,
         blockerReason: provisional.blockerReason ?? reason,
