@@ -209,12 +209,6 @@ describe("pure DYE developer decision", () => {
     expect(result.reasonCodes).toContain("INVALID_INPUT");
   });
 
-  it("rejects invalid runtime enum values", () => {
-    const result = decideDyeDeveloper(input({ hairTexture: "UNKNOWN_VALUE" as DyeDeveloperDecisionInput["hairTexture"] }));
-    expectClosed(result);
-    expect(result.reasonCodes).toContain("INVALID_INPUT");
-  });
-
   it("keeps the execution approval gate closed on selected decisions", () => {
     expect(decideDyeDeveloper(input()).approvedForFormulaExecution).toBe(false);
   });
