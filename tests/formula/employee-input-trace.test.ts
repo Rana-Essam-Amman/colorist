@@ -4,6 +4,7 @@ import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeInputValues
 import { anticipatedCorrectorDose, intensifyCorrectorDose } from "../../src/domain/formula/corrector-policy.js";
 
 const dye: EmployeeInputValues = {
+  serviceType: "DYE",
   hairHistory: "NATURAL", currentShadeCode: "5/3", targetLevel: "6.5", targetReflection: "NATURAL",
   greyPercentage: 0, porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING",
 };
@@ -45,7 +46,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("retains a reasoned trace for blocked formulas without executable mix or timer", () => {
-    const blocked = deriveEmployeeInput({
+    const blocked = deriveEmployeeInput({ serviceType: "DYE",
       ...dye, hairCondition: "ELASTIC_OR_BREAKING",
     }, 60);
     expect(blocked.status).toBe("NEEDS_CONDITION_ASSESSMENT");
@@ -69,7 +70,7 @@ describe("employee formula trace contract", () => {
       correctorReinforcement: "STRONG", unwantedReflection: "ORANGE", zeroZeroUse: "STRONG_DILUTION",
       weight: 60, porosity: "NORMAL", longHairDilution: false,
     });
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER",
       lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, roots, lengths);
@@ -151,7 +152,7 @@ describe("employee formula trace contract", () => {
       hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0,
       hairCondition: "HEALTHY", weight: 60,
     });
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "12", targetReflection: "/17", lengthsTargetLevel: "7",
       lengthsTargetReflection: "NATURAL",
     }, roots, lengths);
@@ -167,7 +168,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("does not let a valid dye zone rescue a blocked independent 0/0 service", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "FANTASY_PASTEL",
       lengthsTargetLevel: "7", lengthsTargetReflection: "NATURAL",
     }, zone({ weight: 30 }), zone({ weight: 60, serviceType: "FANTASY_PASTEL" }));
@@ -188,7 +189,7 @@ describe("employee formula trace contract", () => {
       serviceType: "TONER", hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3",
       greyPercentage: 0, weight: 30, porosity: "NORMAL",
     });
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "/7", correctorReinforcement: "STRONG",
       lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, roots, lengths);
@@ -214,7 +215,7 @@ describe("employee formula trace contract", () => {
     expect(anticipated?.components.map((item) => [item.code, item.finalGrams])).toEqual([["BLUE", 4.8]]);
     expect(strongViolet?.components.map((item) => [item.code, item.finalGrams])).toEqual([["VIOLET", 3]]);
 
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "/7", correctorReinforcement: "STRONG",
       lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, zone({ currentShadeCode: "4", weight: 60, porosity: "NORMAL", correctorReinforcement: "STRONG" }),
@@ -236,7 +237,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("records blocked removal separately from a valid dye zone without exposing a partial plan", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "ZERO_ZERO_COLOUR_REMOVAL",
     }, zone({ weight: 30 }), zone({
       serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
@@ -279,7 +280,7 @@ describe("employee formula trace contract", () => {
 
 
   it("traces a valid Level 12 formula with exact components, 40 Vol, ratio and timing", () => {
-    const result = deriveEmployeeInput({
+    const result = deriveEmployeeInput({ serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
       targetReflection: "/17", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     }, 60);
@@ -340,7 +341,7 @@ describe("employee formula trace contract", () => {
     expect(assessment.formula).toBeNull();
     expect(assessment.oxidantGrams).toBeNull();
 
-    const repigmentation = deriveEmployeeInput({
+    const repigmentation = deriveEmployeeInput({ serviceType: "DYE",
       hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
       targetReflection: "NATURAL", greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE",
       porosity: "NORMAL", unwantedReflection: "NONE", correctorReinforcement: "STRONG",
@@ -354,7 +355,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("aggregates equal Vol for preparation while preserving independent vessels and mix ratios", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "NATURAL", lengthsServiceType: "TONER",
       lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
@@ -374,7 +375,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("keeps removal and dye in separate zones with independent oxygen groups and timers", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6.5", targetReflection: "/85",
       lengthsServiceType: "ZERO_ZERO_COLOUR_REMOVAL",
       lengthsTargetLevel: "12", lengthsTargetReflection: "/17",
@@ -450,7 +451,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("blocks Level 12 specifically while retaining a healthy ordinary sibling trace", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "NATURAL",
       lengthsTargetLevel: "12", lengthsTargetReflection: "/17",
     }, zone({ currentShadeCode: "5/3", greyPercentage: 0, hairCondition: "HEALTHY",
@@ -480,7 +481,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("blocks independent Clear Gloss for unavailable 5 Vol without a partial executable plan", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "7", targetReflection: "NATURAL",
       lengthsServiceType: "CLEAR_GLOSS", lengthsTargetLevel: "7", lengthsTargetReflection: "NATURAL",
     }, zone({ currentShadeCode: "6/3", greyPercentage: 0, weight: 30 }),
@@ -506,7 +507,7 @@ describe("employee formula trace contract", () => {
   });
 
   it("aggregates different Vol into separate numeric oxygen totals and independent vessels", () => {
-    const result = deriveEmployeeInputZones({
+    const result = deriveEmployeeInputZones({ serviceType: "DYE",
       targetLevel: "6", targetReflection: "NATURAL",
       lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, zone({ hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
@@ -563,7 +564,7 @@ describe("employee formula trace contract", () => {
       { name: "corrector", values: { greyPercentage: 0, unwantedReflection: "NONE" as const, correctorReinforcement: "STRONG" as const } },
     ];
     for (const scenario of cases) {
-      const result = deriveEmployeeInput({
+      const result = deriveEmployeeInput({ serviceType: "DYE",
         hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6",
         targetReflection: "NATURAL", porosity: "NORMAL",
         hairCondition: "HEALTHY", ...scenario.values,
@@ -600,7 +601,7 @@ describe("employee formula trace contract", () => {
     expect(removal.formula).not.toBeNull();
     expect(removal.approvedForFormulaExecution).toBe(false);
 
-    const pending = deriveEmployeeInput({
+    const pending = deriveEmployeeInput({ serviceType: "DYE",
       ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "5/3",
       targetLevel: "8", targetReflection: "/85", unwantedReflection: "NONE",
       colourRemovalAssessmentPending: true,
@@ -615,7 +616,7 @@ describe("employee formula trace contract", () => {
     expect(pending.oxidantGrams).toBeNull();
     expect(pending.approvedForFormulaExecution).toBe(false);
 
-    const reassessed = deriveEmployeeInput({
+    const reassessed = deriveEmployeeInput({ serviceType: "DYE",
       ...dye, hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44",
       targetLevel: "7", targetReflection: "NATURAL", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
       colourRemovalAssessmentPending: false,
