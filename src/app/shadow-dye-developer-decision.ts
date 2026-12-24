@@ -123,10 +123,16 @@ export function decideShadowDyeDeveloper(
     );
   }
 
-  const hasProvisionalDyeGrams = input.dyeGrams !== null &&
-    Number.isFinite(input.dyeGrams) && input.dyeGrams > 0;
-  const decisionBasisGrams = input.dyeGrams !== null && Number.isFinite(input.dyeGrams) && input.dyeGrams > 0
-    ? input.dyeGrams : 1;
+  if (input.dyeGrams !== null &&
+      (!Number.isFinite(input.dyeGrams) || input.dyeGrams <= 0)) {
+    return emptyShadowDecision(
+      "blocked",
+      "INVALID_DYE_GRAMS",
+      "Shadow received a non-positive or non-finite provisional dye-gram quantity; no internal quantity was substituted.",
+    );
+  }
+  const hasProvisionalDyeGrams = input.dyeGrams !== null;
+  const decisionBasisGrams = input.dyeGrams ?? 1;
   const decision = decideDyeDeveloper({
     serviceType: input.serviceType,
     hairHistory,
@@ -149,7 +155,8 @@ export function decideShadowDyeDeveloper(
     : null;
   const trace = [
     ...decision.trace,
-    `Shadow mapping: texture=${mapTexture(input.hairTexture)}, resistance=${mapResistance(input.hairResistance)}, porosity=${mapPorosity(input.porosity)}, condition=${mapCondition(input.hairCondition)}.`,
+    `Shadow mapping inputs: serviceType=DYE; hairHistory=${hairHistory}; currentLevel=${input.currentLevel}; targetLevel=${input.targetLevel}; ash=${input.ash}; beige=${input.beige}; greyPercentage=${input.greyPercentage}; greyStrategy=${mapGreyStrategy(input.greyStrategy) ?? "NONE"}; stubbornGrey=${input.stubbornGrey === true}.`,
+    `Shadow mapping: texture=${mapTexture(input.hairTexture)}, resistance=${mapResistance(input.hairResistance)}, porosity=${mapPorosity(input.porosity)}, condition=${mapCondition(input.hairCondition)}.`
     "Shadow mapping: ash/beige are read from diagnosis.target.reflection. Missing reflection components are passed as 0.",
     hasProvisionalDyeGrams
       ? "Shadow mapping: provisional dye grams are passed as the 1:1 developer-gram basis."
