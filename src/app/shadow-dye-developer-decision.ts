@@ -148,6 +148,7 @@ export function decideShadowDyeDeveloper(
     : null;
   const trace = [
     ...decision.trace,
+    `Shadow mapping: texture=${mapTexture(input.hairTexture)}, resistance=${mapResistance(input.hairResistance)}, porosity=${mapPorosity(input.porosity)}, condition=${mapCondition(input.hairCondition)}.`,
     "Shadow mapping: ash/beige are read from diagnosis.target.reflection. Missing reflection components are passed as 0.",
     hasProvisionalDyeGrams
       ? "Shadow mapping: provisional dye grams are passed as the 1:1 developer-gram basis."
