@@ -1688,6 +1688,139 @@
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Regression test verifies the explicit non-DYE service guard returns the implemented blocked reason; this is not missing chemical evidence or a conflict.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shadow-dye-status-unions-technical",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "missing",
+        "conflict"
+      ],
+      "contextPattern": "ZoneServiceDeveloperSelectionStatus|provisionalRuleStatus|provisionalDeveloperRuleStatus|provisionalProcessingRuleStatus|provisionalCheckRuleStatus|processingRuleStatus|checkRuleStatus|status: \"CROSS_BRAND_CONSENSUS\"",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "These are retained TypeScript result/status union members for representing legacy or generic missing-state bookkeeping. They do not select a developer, oxidant volume, grams, processing window, or checkpoint; DYE decisions now come only from the pure DYE decision module.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-zone-input-structural-missing-source",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "Missing source zone for planned result",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This is a structural alignment invariant: a planned zone must have its corresponding source input. It throws before any chemical decision and does not represent missing chemical evidence.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-zone-selection-count-missing-status",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missing: zones.filter",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This counts a retained generic missing status for reporting/compatibility. It does not create a DYE decision or provide a chemical default.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-zone-selection-count-conflict-status",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "conflict: zones.filter",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This is a reporting count for the retained generic conflict status. It does not create or resolve a DYE chemical decision.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-test-missing-history-blocked",
+      "filePattern": "^tests/app/zone-service-plan-shadow[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "blocks missing hairHistory explicitly instead of assuming NATURAL",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "This test documents the explicit HISTORY_REQUIRED block when Shadow has no hair history; it verifies that no NATURAL history is inferred.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-test-matrix-missing-bookkeeping",
+      "filePattern": "^tests/app/zone-service-plan-shadow[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "matrixCounts|decision.selectionStatus",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "These are matrix-test counters and assertions for a retained generic missing status. They do not represent missing chemical evidence or a selected formula.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-test-matrix-conflict-bookkeeping",
+      "filePattern": "^tests/app/zone-service-plan-shadow[.]test[.]ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "matrixCounts|decision.selectionStatus",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "These are matrix-test counters and assertions for a retained generic conflict status. They are test bookkeeping, not unresolved DYE rule conflicts.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-dye-adapter-reflection-missing-trace",
+      "filePattern": "^src/app/shadow-dye-developer-decision[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "Missing reflection components are passed as 0",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This trace documents the adapter's explicit zero fallback for absent reflection decomposition fields. The current Shadow path supplies ash and beige from diagnosis.target.reflection.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-dye-adapter-non-dye-guard",
+      "filePattern": "^src/app/shadow-dye-developer-decision[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "Non-DYE service: the DYE decision module was not invoked",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The adapter explicitly blocks unsupported service types before invoking the pure DYE decision module; no TONER, CHROMA or other service is routed through DYE.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-zone-non-dye-guard",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "serviceType !== |UNSUPPORTED_SERVICE",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The Shadow service-type guard blocks non-DYE services before any DYE decision call. It is an intentional service boundary, not missing chemical data.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
+    },
+    {
+      "id": "shadow-dye-adapter-non-dye-guard-test",
+      "filePattern": "^tests/app/shadow-dye-developer-decision[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "serviceType: |was not invoked",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "This test verifies that a non-DYE service is blocked without invoking the DYE decision module.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
     }
   ],
   "reviewedDecisionSites": [
