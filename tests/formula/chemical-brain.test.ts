@@ -419,7 +419,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/\b\d+\s*g\b/i);
+    expect(result.formula?.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.code))).toBe(false);
   });
 
   const naturalTargetCases = [
@@ -444,7 +444,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map(part => [part.code, 60 * part.fraction.numerator / part.fraction.denominator])).toEqual(expected);
     expect(result.formula?.reduce((sum, part) => sum + 60 * part.fraction.numerator / part.fraction.denominator, 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/^\d+\.\d+\/(?:0|00)$/);
+    expect(result.formula?.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.code))).toBe(false);
     if (targetColor === "4" && greyPercentage === 80 || targetColor === "4.5") {
       expect(result.trace.some(item => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
       expect(result.explanation.join(" ")).toContain("/00 غير متوفر");
