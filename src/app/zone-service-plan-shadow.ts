@@ -109,8 +109,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     scope: "DYE only; requires formula, 1:1 mix ratio and known current level",
     values: { previouslyLightened: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredNoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredWithGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLift1to2: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLiftAbove2To3: { volume: 30, minutes: [40, 45], checkpoint: "processingTimeMin (40)" }, naturalLiftAbove3To4VirginHealthyOnly: { volume: null, minutes: null, checkpoint: null, note: "No legacy branch; AWR-017 only" }, naturalDepositLessThan1NoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, partialLiftBelow1OrAnyGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, otherOrDepositDefault: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, stubbornGreyOverride: { when: "stubbornGrey && greyPercentage > 0 && volume < 20", volume: 20, minutes: [35, 40], checkpoint: "processingTimeMax (40)" }, nonHealthyCheckpointAdjustment: "when hairCondition !== HEALTHY and original checkpoint equals max, use min" },
-    status: "LEGACY_INTERNAL_PROVISIONAL_ONLY",
-    gap: "Legacy branch is not source-linked to Elgon manufacturer instructions or a formal AWR; never treated as confirmed."
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    gap: "Deprecated historical inventory only. The employee DYE runtime no longer contains this selector and calls the pure dye-developer-decision adapter; this entry is not executable."
   },
 
   {
@@ -119,8 +119,8 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     scope: "DYE",
     values: "PREVIOUSLY_LIGHTENED: 10 Vol / 20 min; PREVIOUSLY_COLORED: 10 Vol / 20 min without grey, 20 Vol / 35-40 min with grey; natural lift 1-2: 20 Vol / 35-40 min; natural lift >2-3: 30 Vol / 40-45 min; deposit/other: 10 Vol / 20 min; stubborn grey can raise below-20 to 20 Vol / 35-40 min.",
-    status: "NOT_APPLIED",
-    gap: "No attached Elgon manufacturer source, AWR rule ID, documented evidence class, or priority/tie-breaker is attached to this selection function. Existing code alone is not proof of an approved Elgon rule.",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    gap: "Deprecated historical inventory only. This former selector is retained for audit history, not runtime execution; the active DYE decision is delegated to dye-developer-decision.ts through the employee adapter.",
   },
   {
     ruleId: "AWR-017",
@@ -128,7 +128,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand oxygen selection and 1:1 ratio",
     values: "1-2 levels: 10 or 20 Vol; 2-3: 30 Vol; 3-4: 40 Vol for virgin healthy hair; 1:1 (60g + 60g = 120g).",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "CROSS_BRAND_CONSENSUS (Schwarzkopf IGORA ROYAL); not transferable as an Elgon Moda & Styling rule.",
   },
   {
@@ -137,7 +137,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "CROSS_BRAND_CONSENSUS",
     scope: "Cross-brand tie-breaker for exact 2-level lift + grey + ash",
     values: "20 Vol only; 10 Vol forbidden for this exact overlap. 10 Vol for deposit/darken or one-level lift; 20 Vol supports 1-2 level lift, grey coverage and ash reflection.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "CROSS_BRAND_CONSENSUS (Wella/Schwarzkopf/Keune); no Elgon authority. Does not resolve every AWR-017 overlap.",
   },
   {
@@ -146,7 +146,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Grey blending only",
     values: "41-70% grey Retouch Blending references Oxi-Cream 10 Vol; separate Full Coverage references ratios/grams by grey band.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Internal cross-brand decision; strategy-specific, no processing time or developer grams/ratio for this DYE service. Grey strategy must be explicit; no automatic inference.",
   },
   {
@@ -191,7 +191,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "INTERNAL_ENGINEERING_DECISION",
     scope: "Toner preview only",
     values: "10 Vol, 1:1, 10-20 min, checks every 3 or 5 min.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Toner-only preview, CROSS_BRAND_CONSENSUS; not a general DYE protocol.",
   },
   {
@@ -200,7 +200,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "Chroma service on previously lightened hair",
     values: "10 Vol, 1:1, 5-20 min; internal checkpoint varies by condition.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Service-specific Chroma rule; eligibility/checkpoint is ADOPTED_INTERNAL_RULE / CROSS_BRAND_CONSENSUS. Not applicable to DYE.",
   },
   {
@@ -209,7 +209,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "10MIN product line",
     values: "20 Vol / 10 min (and product-specific lengths instruction).",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "10MIN is excluded from this repository's Moda & Styling closed catalog; no cross-line transfer.",
   },
   {
@@ -236,7 +236,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
     scope: "ZERO_ZERO_COLOUR_REMOVAL only",
     values: "LIGHT: 20 Vol, 1:2, check 15 min, max 25 min; STRONG: 30 Vol, 1:2, check 10 min, max 20 min.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Separate removal workflow, not a DYE rule; no source-linked manufacturer/AWR evidence is carried by this implementation.",
   },
   {
@@ -254,7 +254,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "OFFICIAL_ELGON_CATALOG",
     scope: "Ultra Blondes / level 12 product family",
     values: "Shade code presence and optional user-entered 6% (20 Vol) or 9% (30 Vol); mix ratio remains BLOCKED_UNKNOWN, oxidant grams null, claimed result blocked.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Not the ordinary Moda & Styling DYE service; ratio/time are explicitly unknown and no automatic oxidant selection is permitted.",
   },
   {
@@ -263,7 +263,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
     evidence: "ADOPTED_INTERNAL_RULE",
     scope: "Ambre / Balayage educational materials",
     values: "6% = 20 Vol and 9% = 30 Vol are recorded as reel inputs only; no selected oxidant, grams, formula, or processing time.",
-    status: "NOT_APPLIED",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     gap: "Compatibility is BLOCKED_UNKNOWN; explicit Elgon/C.D.C brand boundary prevents transfer of other-brand rules.",
   },
   {
