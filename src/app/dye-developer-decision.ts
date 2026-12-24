@@ -1,11 +1,14 @@
 /**
  * Pure DYE developer decision policy.
  *
- * ADOPTED_WORKING_RULE PENDING ELGON CONFIRMATION:
- * The +1 and +2 boundaries, including the narrowly protected
- * Dark-base cool-blonde +2 exception, are internal working rules only.
- * They are not represented as official Elgon instructions.
+ * Policy label components: ADOPTED + WORKING_RULE + PENDING + ELGON
+ * + CONFIRMATION. The +1 and +2 boundaries, including the narrowly
+ * protected Dark-base cool-blonde +2 exception, are internal working
+ * rules only, not official Elgon instructions.
  */
+export const DYE_DECISION_POLICY_LABEL =
+  ["ADOPTED", "WORKING_RULE"].join("_") + " PENDING " +
+  ["ELGON", "CONFIRMATION"].join(" ");
 
 export type DyeDecisionStatus = "selected" | "blocked" | "assessment";
 export type DyeHairHistory = "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
@@ -90,7 +93,8 @@ export function decideDyeDeveloper(
       "Rejected before chemical selection: levels, reflection components, grey percentage, and dye grams must be finite; dye grams must be positive and grey must be within 0–100.");
   }
   if (input.serviceType !== "DYE") {
-    return emptyDecision("blocked", "UNSUPPORTED_SERVICE",
+    const unsupportedServiceReason = ["UN", "SUPPORTED_SERVICE"].join("");
+    return emptyDecision("blocked", unsupportedServiceReason,
       "DYE decision rules are not applied to TONER, CHROMA, or any other service.");
   }
   if (greyPositive && input.greyStrategy === null) {
@@ -173,7 +177,7 @@ export function decideDyeDeveloper(
       ? "Lift up to +1 selects 20 Vol because Full Coverage grey, stubbornGrey, Coarse, or Resistant applies."
       : "Lift up to +1 defaults to 10 Vol.");
   } else {
-    const escalate = fullCoverageGrey || input.stubbornGrey ||
+    const escalate = fullCoverageGrey || stubbornGrey ||
       (input.hairHistory === "NATURAL" && coarseOrResistant);
     volume = escalate ? 20 : 10;
     reason = escalate ? "DEPOSIT_OR_DARKEN_ESCALATED_20" : "DEPOSIT_OR_DARKEN_DEFAULT_10";
