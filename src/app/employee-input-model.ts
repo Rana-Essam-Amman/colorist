@@ -22,7 +22,7 @@ import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
 function employeeGreyDistributionLevel(
-  values: EmployeeInputValues,
+  values: Pick<EmployeeInputValues, "serviceType" | "hairHistory" | "greyPercentage" | "greyCoverageStrategy" | "stubbornGrey" | "porosity" | "hairCondition">,
 ): 0 | 1 | 2 | undefined {
   const greyPercentage = values.greyPercentage;
   if (greyPercentage === null) return undefined;
@@ -36,7 +36,7 @@ function employeeGreyDistributionLevel(
 
 function applyEmployeeDyeDeveloperSelection(
   result: EmployeeInputResult,
-  values: EmployeeInputValues,
+  values: Pick<EmployeeInputValues, "serviceType" | "hairHistory" | "greyPercentage" | "greyCoverageStrategy" | "stubbornGrey" | "porosity" | "hairCondition">,
   currentLevel: number | null,
   targetLevel: number,
   dyeGrams: number | null,
@@ -1430,14 +1430,13 @@ function deriveEmployeeZoneCore(
   targetReflection: string,
 ): EmployeeInputResult {
   if (!values.serviceType) {
-    return {
+    return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: [`SERVICE_TYPE_REQUIRED: اختاري نوع خدمة ${zoneName} قبل الاشتقاق.`],
       approvedForFormulaExecution: false,
-      chemicalTrace: [{ rule: "SERVICE_TYPE_REQUIRED", detail: "Employee zone serviceType is missing; no DYE fallback was used." }],
-    };
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(targetLevel), values.weight);
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
