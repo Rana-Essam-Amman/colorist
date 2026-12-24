@@ -1659,7 +1659,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "NaturalTargetBase|resolveNaturalTargetBase|missingNaturalTargetCodes|naturalTargetPlans",
+      "contextPattern": "NaturalTargetBase|missingCodes: band === \"71-100\"|missingNaturalTargetCodes|naturalTargetPlans",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Natural-target preflight and output share the same per-level plan. These missing-code carriers and guards block when the selected Natural /0 target or its required same-level basis is absent after the approved fallback; they do not infer or substitute another level.",
       "blocksFirstTenShadowCases": false,
