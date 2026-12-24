@@ -55,6 +55,22 @@ describe("employee input DYE developer decision integration", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("uses the pure policy reason when previously colored hair would be lifted", () => {
+    const result = deriveEmployeeInput({
+      serviceType: "DYE", hairHistory: "PREVIOUSLY_COLORED",
+      currentShadeCode: "5/3", targetLevel: "7", targetReflection: "NATURAL",
+      greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    expect(result.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.formula).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.chemicalTrace?.some((entry) =>
+      entry.rule === "DYE_DEVELOPER_REASON" && entry.detail === "PREVIOUS_COLOR_CANNOT_BE_LIFTED"
+    )).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("blocks missing hairHistory and positive grey without a strategy with exact policy reasons", () => {
     const missingHistory = deriveEmployeeInput({ ...base, hairHistory: "" }, 60);
     expect(missingHistory.status).toBe("BLOCKED - NO VALID DERIVATION");
