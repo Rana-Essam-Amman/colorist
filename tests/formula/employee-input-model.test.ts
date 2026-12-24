@@ -556,10 +556,10 @@ describe("employee input presentation adapter", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("keeps the natural target path unchanged when no reflection is selected", () => {
+  it("preserves Natural /0 target codes when no reflection is selected", () => {
     const result = deriveEmployeeInput({ ...base, greyPercentage: 30 }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
-    expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
+    expect(result.formula?.map((part) => part.code)).toEqual(["6", "7"]);
     expectWeightConservation(result, 60);
   });
 
@@ -2238,8 +2238,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
       targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
       stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY",
     }, 50);
-    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
-    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
+    expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 45], ["0/0", 5]]);
     expect(result.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(45);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
     expect(result.oxidantGrams).toBe(50);
@@ -2339,8 +2339,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
       greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", stubbornGrey: true, hairCondition: "HEALTHY",
     }, 50);
-    expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
+    expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 45], ["0/0", 5]]);
     expect(result.roots.oxidantGrams).toBe(50);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.processingTimeMin).toBe(35);
@@ -2354,7 +2354,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.lengths.processingCheckpointMinutes).toBe(10);
     expect(result.totalDyeGrams).toBe(110);
     expect(result.productTotals).toEqual([
-      { code: "7/00", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
+      { code: "7", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
     ]);
     expect(result.oxidantTotals).toEqual([
       { volume: 20, grams: 50 }, { volume: 10, grams: 60 },
@@ -3156,7 +3156,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
     expect([grey.mixingRatio, grey.oxidantGrams, grey.oxidantVolume, grey.processingTimeMin,
       grey.processingTimeMax, grey.processingCheckpointMinutes]).toEqual([null, null, null, null, null, null]);
     const greyNone = deriveEmployeeInput({ ...dyed, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", unwantedReflection: "NONE" }, 60);
-    expect(greyNone.formula?.map(part => [part.code, part.grams])).toEqual([["7/00", 60]]);
+    expect(greyNone.formula?.map(part => [part.code, part.grams])).toEqual([["7", 60]]);
     expect([greyNone.oxidantVolume, greyNone.processingTimeMin, greyNone.processingTimeMax]).toEqual([20, 35, 40]);
     const none = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE" }, 60);
     const baseline = deriveEmployeeInput({ ...dyed, unwantedReflection: "NONE", unwantedReflectionSeverity: undefined }, 60);
