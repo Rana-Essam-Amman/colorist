@@ -1650,6 +1650,7 @@ describe("employee Chroma service", () => {
 });
 describe("catalog-bounded automatic correctors", () => {
   const correctorBase: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
     hairCondition: "HEALTHY",
@@ -2279,6 +2280,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
 
 describe("employee 0/0 dilution and resistant-grey assistance", () => {
   const dilutionBase: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "NATURAL", currentShadeCode: "7", targetLevel: "7",
     targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL",
     hairCondition: "HEALTHY",
@@ -2797,6 +2799,7 @@ describe("employee 0/0 resistant-grey automatic-corrector zone gate", () => {
 
 describe("employee 0/0 lightening enhancement blocking matrix", () => {
   const valid: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
     hairCondition: "HEALTHY", stubbornGrey: false, zeroZeroUse: "LIGHTENING_ENHANCEMENT",
@@ -3043,6 +3046,7 @@ describe("guarded 0/0 colour removal service", () => {
 
 describe("diagnosed unwanted reflection neutralization", () => {
   const dyed: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
     unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
@@ -3474,6 +3478,7 @@ describe("diagnosed unwanted reflection neutralization", () => {
 
 describe("explicit corrector dosage closure acceptance", () => {
   const diagnosed: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/44", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
     unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
@@ -3522,6 +3527,7 @@ describe("explicit corrector dosage closure acceptance", () => {
 
   it("merges same-code ANTICIPATED_UNDERTONE and STRONG INTENSIFY by maximum dose within the 6g ceiling", () => {
     const targetFive: EmployeeInputValues = {
+      serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode: "3", targetLevel: "5", targetReflection: "/9",
       greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
@@ -3546,6 +3552,7 @@ describe("explicit corrector dosage closure acceptance", () => {
 
   it("blocks different-code INTENSIFY when target-6 ANTICIPATED_UNDERTONE is 4.8g and strong INTENSIFY requests 3g", () => {
     const targetSix: EmployeeInputValues = {
+      serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "6", targetReflection: "/7",
       greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
     };
