@@ -35,8 +35,10 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
 
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
   await chooseNoUnwantedReflectionForLegacyScenario(page);
+  const greyStrategy = page.getByLabel("هدف التعامل مع الشيب");
+  await greyStrategy.selectOption("GREY_BLENDING");
+  await expect(greyStrategy).toHaveValue("GREY_BLENDING");
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
