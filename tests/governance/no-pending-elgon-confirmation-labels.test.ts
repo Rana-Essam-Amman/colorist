@@ -198,7 +198,7 @@ describe("repository decision-label governance", () => {
       dyeGrams: 60,
     });
     const exportedStringValues = Object.values(dyeDecisionModule).filter(
-      (value): value is string => typeof value === "string",
+      (value) => typeof value === "string",
     );
     const serialized = JSON.stringify({ exportedStringValues, selected, blocked });
     for (const label of forbiddenLabels) {
