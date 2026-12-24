@@ -34,7 +34,7 @@ function zone(
     currentShadeCode,
     greyPercentage,
     ...(greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy }),
-    porosity: signals.porosity ?? "UNKNOWN",
+    porosity: signals.porosity ?? "NORMAL",
     ...(signals.omitCondition ? {} : { hairCondition: signals.hairCondition ?? "HEALTHY" }),
     ...(signals.stubbornGrey === undefined ? {} : { stubbornGrey: signals.stubbornGrey }),
     ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
@@ -175,6 +175,7 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
   it("maps absent texture, resistance, porosity and condition to UNKNOWN", () => {
     const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
       omitCondition: true,
+      porosity: "UNKNOWN",
     })]).zones[0];
     const trace = item?.provisionalDyeDeveloperDecision?.trace.join(" ");
     expect(trace).toContain("texture=UNKNOWN");
