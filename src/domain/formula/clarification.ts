@@ -452,7 +452,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   } catch {
     coverage = null;
   }
-  const targetIsDoubleNatural = input.targetShade === `${input.targetLevel}/00`;
+  const targetIsDoubleNatural = /^\\d{1,2}(?:[.,]\\d+)?\\/00$/.test(input.targetShade);
   if (coverage && targetIsDoubleNatural) coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
   const naturalTargetMatch = /^(\d{1,2})(?:[.,](\d+))?$/.exec(input.targetShade) ?? /^(\d{1,2}(?:[.,]\d+)?)\/0$/.exec(input.targetShade);
   const naturalTarget = naturalTargetMatch !== null && !targetIsDoubleNatural;
@@ -461,6 +461,9 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const naturalTargetLevels = naturalTarget && naturalTargetFraction > 0
     ? [naturalTargetLower, naturalTargetLower + 1]
     : naturalTarget ? [naturalTargetLower] : [];
+  const doubleNaturalTargetLevels = targetIsDoubleNatural && naturalTargetFraction > 0
+    ? [naturalTargetLower, naturalTargetLower + 1]
+    : [];
   const naturalTargetPlans = coverage && naturalTarget
     ? naturalTargetLevels.map(level => resolveNaturalTargetBase(level, coverage!.band))
     : [];
@@ -527,7 +530,12 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   const naturalGrams = total - fashionInitial;
   let fashionGrams = fashionInitial;
   const colorParts: FormulaResult["colorParts"] = [];
-  if (naturalTarget) {
+  if (targetIsDoubleNatural && naturalTargetFraction > 0) {
+    const weights = [1 - naturalTargetFraction, naturalTargetFraction];
+    doubleNaturalTargetLevels.forEach((level, index) => {
+      colorParts.push({ shade: `${level}/00`, grams: roundGram(total * weights[index]!), role: "FASHION" });
+    });
+  } else if (naturalTarget) {
     const parts = new Map<string, { grams: number; role: "FASHION" | "NATURAL" }>();
     const lowerWeight = naturalTargetFraction > 0 ? 1 - naturalTargetFraction : 1;
     const weights = naturalTargetFraction > 0 ? [lowerWeight, naturalTargetFraction] : [1];
