@@ -270,3 +270,29 @@ No dedicated AWR-100 source file was found in the current repository tree for th
 ### Deferred / product impact
 
 The seven F rows document unresolved Natural-target `/0` semantics; the six G rows document an actual existing grey-strategy conflict. This PR only records those facts. It does not repair or alter `chemical-brain.ts`, `clarification.ts`, the Elgon catalogue, or any product code. `approvedForFormulaExecution` remains false and formula execution remains closed.
+
+## 17. Reflective grey strategy unification — PR #368
+
+**Scope and decision:** fix/grey-strategy-unification unifies only reflective-target allocation in chemical-brain.ts. FULL_COVERAGE and GREY_BLENDING remain explicit employee-selected service goals and remain passed through the model for compatibility, but neither changes formula components. stubbornGrey no longer changes reflective allocation or the Natural family. Employee-facing copy now states that the selection records the service goal and that the band determines the target/Natural split.
+
+The single resolveReflectiveGreyCoveragePlan(level, greyPercentage) decision supplies both preflight and formula application:
+- 0–40: target 100%, Natural 0%.
+- 41–70: target 75%, same-level Naturals-family /0 25%.
+- 71–100: target 50%, same-level Intense Naturals /00 50% when present.
+- At 71–100 only, if same-level /00 is absent but same-level Natural /0 exists, use that /0 at 50% and include a visible result warning. This is a temporary project fallback, not an Elgon manufacturer rule. If neither exists, block and name both unavailable same-level codes. No adjacent-level substitution is permitted.
+- A target that is itself /00 remains 100% target with no separate Natural component.
+- The separate non-reflective Natural /0 target path remains unchanged; its seven F signals remain open.
+
+**Resolution of the six former G signals:** none were deleted or silently relabelled. Their former contexts and new disposition are:
+1. Old line 162 — stubbornGrey forcing /00 in the reflective application: resolved by making the shared plan independent of stubbornGrey; remaining missing-code check is B (fail-closed catalog guard).
+2. Old line 319 — exact reflective preflight selecting a band family independently: resolved; exact preflight calls the same resolver as application; remaining missing-code check is B.
+3. Old line 353 — whole-level fractional reflective preflight selecting a separate family: resolved; it calls the shared resolver; remaining missing-code check is B.
+4. Old line 371 — fractional missingGreyCodes built from a separate family rule: resolved; the list now comes from the same resolver for each adjacent level; remaining missing-code check is B.
+5. Old line 373 — combined condition enforcing the former independent missing-code list: resolved as a disagreement; the condition now blocks only codes returned missing by the shared plan (B).
+6. Old line 376 — diagnostic for that former preflight/application disagreement: resolved; it now reports genuine same-level catalog absence from the shared plan (B).
+
+The classification rules retain the four former G rule IDs, now B_INTENTIONAL_BLOCKED with individual rationales and matchers for the corresponding shared-resolver guards. The seven F signals are not changed: they continue to represent unresolved Natural /0 target semantics.
+
+**Audit reconciliation:** the chemical-brain source now has 32 missing hits rather than 28 because the shared resolver and its preflight/application callers explicitly expose four additional fail-closed missing-code signals. All 32 are classified: B=23 (including the six resolved former G signals), F=7, H=2; G=0. Relative to PR #367, the full category movement is B 107→117, F 7→7, G 6→0, H 60→60, with A=0, C=0, D=6, E=12, OUT_OF_SCOPE=0. Total classified hits move 198→202 and total search hits 1,003→1,007. The unreviewed baseline remains 805 hits: missing=454, conflict=351; roots src=202, tests=363, docs=240; 219 groups across 171 files. Because no previously unreviewed group changed, the pinned aggregate fingerprint remains 5a72f51d41ddfee5230b69829338d4465b261733a92c75112279677cfea3765c. The inventory test continues to assert exact totals, no outside-baseline hits, no stale groups, and baselineExact === true; it has not been weakened. CI must confirm this candidate reconciliation before merge.
+
+**Preserved boundaries:** no Elgon catalogue or clarification.ts changes; no target /0 policy decision; no changes to AWR-100's resistant-grey time/developer behavior. Formula execution remains disabled (approvedForFormulaExecution=false). Deferred: resistant-grey 0/0, red exception, brown /8, zones, and repigmentation.
