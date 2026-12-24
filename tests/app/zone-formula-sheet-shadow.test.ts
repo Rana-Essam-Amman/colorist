@@ -111,7 +111,7 @@ describe("Zone Formula Sheet Shadow", () => {
     }
   }, 120_000);
 
-  it("excludes generic deposit AWR-018 10 Vol for grey-30 Full Coverage without changing mix components", () => {
+  it("uses the pure DYE Full Coverage decision without changing mix components", () => {
     const zones = [zone("roots", "5/00", 5, "NATURAL", 20, 30, "FULL_COVERAGE")];
     const { sheet, mixPlan } = build(zones);
     const item = sheet.zones[0];
@@ -142,7 +142,7 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.timerPlan.armed).toBe(false);
   }, 120_000);
 
-  it("preserves previously-colored lift assessment without applying provisional oxygen", () => {
+  it("blocks lift on previously-colored hair without provisional oxygen", () => {
     const { sheet } = build([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]);
     const item = sheet.zones[0];
     expect(sheet.sheetStatus).toBe("blocked");
