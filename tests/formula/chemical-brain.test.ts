@@ -243,7 +243,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     )).toBeCloseTo(1, 8);
     expect(result.approvedForFormulaExecution).toBe(false);
     const distributionTrace = result.trace.find((item) => item.rule === "GREY_COVERAGE_ADOPTED_INTERNAL_RULE");
-    expect(distributionTrace?.detail).toContain("Strategy GREY_BLENDING");
+    expect(distributionTrace?.detail).toContain("Service goal GREY_BLENDING");
     const naturalShare = greyPercentage <= 40 ? 0 : greyPercentage <= 70 ? 25 : 50;
     expect(distributionTrace?.detail).toContain(`natural share ${naturalShare}%`);
   });
