@@ -141,7 +141,7 @@ function applyNaturalTargetGreyRule(formula: ChemicalBrainComponent[], greyPerce
   if (greyPercentage <= 0) return { formula, fallbackWarnings: [] };
   const adjusted: ChemicalBrainComponent[] = [], fallbackWarnings: string[] = [];
   for (const component of formula) {
-    if (!/^\\d{1,2}$/.test(component.code) || !naturalCodes.has(component.code)) { adjusted.push(component); continue; }
+    if (!/^\d{1,2}$/.test(component.code) || !naturalCodes.has(component.code)) { adjusted.push(component); continue; }
     const plan = resolveNaturalTargetGreyPlan(Number(component.code), greyPercentage);
     if (plan.missingCodes) return { formula: [], missingCodes: plan.missingCodes, fallbackWarnings };
     if (plan.fallbackWarning) fallbackWarnings.push(plan.fallbackWarning);
