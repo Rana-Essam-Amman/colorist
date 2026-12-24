@@ -3,6 +3,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 describe("chemical decision inventory",()=>{it("reconciles measured hits against the unreviewed baseline without self-counting audit tests",()=>{
  const result=spawnSync(process.execPath,["scripts/audit-chemical-decisions.mjs","--check"],{encoding:"utf8",maxBuffer:40*1024*1024});const output=(result.stdout??"")+"\n"+(result.stderr??"");const marker="AUDIT_SUMMARY_JSON=";const line=output.split(/\r?\n/).find(x=>x.startsWith(marker));if(!line)throw new Error("Scanner stdout + stderr:\n"+output);console.log(line);const summary=JSON.parse(line.slice(marker.length));
+ const classification=JSON.parse(readFileSync("docs/chemical-decision-classification.json","utf8"));
+ const formerNaturalTargetRuleIds = [
+  "cb-natural-exact-target-00-policy-unresolved",
+  "cb-natural-numeric-preflight-00-policy-unresolved",
+  "cb-natural-fractional-preflight-00-policy-unresolved",
+  "cb-natural-numeric-selection-00-policy-unresolved",
+  "cb-natural-fractional-output-00-policy-unresolved"
+ ];
+ const formerNaturalTargetRules = classification.rules.filter((rule:{id:string}) => formerNaturalTargetRuleIds.includes(rule.id));
+ expect(formerNaturalTargetRules).toHaveLength(5);
+ expect(formerNaturalTargetRules.every((rule:{category:string;rationale:string}) => rule.category === "B_INTENTIONAL_BLOCKED" && rule.rationale.startsWith("Resolved and reclassified B:"))).toBe(true);
  const baseline=JSON.parse(readFileSync("docs/chemical-decision-unreviewed-baseline.json","utf8"));
  expect(baseline.total).toBe(805);expect(baseline.byTerm).toEqual({missing:454,conflict:351});expect(baseline.byRoot).toEqual({src:202,tests:363,docs:240});expect(baseline.groups).toHaveLength(219);expect(new Set(baseline.groups.map((g:{file:string})=>g.file)).size).toBe(171);expect(baseline.groups.reduce((n:number,g:{count:number})=>n+g.count,0)).toBe(805);
  expect(summary.totalSearchHits).toBe(1025);expect(summary.totalClassifiedHits).toBe(220);expect(summary.totalUnreviewedBaselineHits).toBe(805);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineTotal).toBe(805);expect(summary.baselineGroupCount).toBe(219);expect(summary.baselineExact).toBe(true);
