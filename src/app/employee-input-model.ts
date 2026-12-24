@@ -65,6 +65,7 @@ function applyEmployeeDyeDeveloperSelection(
   const chemicalTrace = [
     ...(result.chemicalTrace ?? []),
     { rule: "DYE_DEVELOPER_STATUS", detail: decision.status },
+    { rule: "DYE_DEVELOPER_PROVISIONAL", detail: "true" },
     ...decision.reasonCodes.flatMap((reason) => [
       { rule: reason, detail: "DYE developer decision reason." },
       { rule: "DYE_DEVELOPER_REASON", detail: reason },
