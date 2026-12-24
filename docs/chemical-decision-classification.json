@@ -1529,7 +1529,7 @@
         "missing"
       ],
       "category": "B_INTENTIONAL_BLOCKED",
-      "rationale": "The 13 remaining hits in this exact file are blocking catalog-availability guards, defensive missing-level handling, or their blocked-result carriers/diagnostics. More specific higher-priority rules below separate the unresolved Natural-target path, real grey-strategy conflicts, and success sentinels. No other file can match this rule.",
+      "rationale": "The 17 remaining hits in this exact file are blocking catalog-availability guards, defensive missing-level handling, or their blocked-result carriers/diagnostics. Higher-priority rules separately identify the seven unresolved Natural-target signals, the six former grey-strategy conflicts now resolved into shared-resolver fail-closed guards, and the two technical success sentinels. No other file can match this rule.",
       "blocksFirstTenShadowCases": false,
       "priority": 0
     },
