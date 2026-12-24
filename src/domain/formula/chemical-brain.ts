@@ -601,7 +601,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       explanation: fractionalReflectionTarget
         ? `The upper adjacent level is ${upperLevel} in the selected reflection family; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
         : input.greyPercentage > 0
-          ? `The upper adjacent level is ${upperLevel} in the natural /00 family for the existing natural-target grey path; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
+          ? `The upper adjacent level is ${upperLevel} in the selected Natural /0 target family before the band-specific basis is applied; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the target depth.`
           : `The upper adjacent level is ${upperLevel}; its fraction ${upperFraction.numerator}/${upperFraction.denominator} completes the requested target depth.`,
     },
   ];
