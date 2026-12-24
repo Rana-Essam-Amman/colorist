@@ -255,7 +255,7 @@ The approved aggregate fingerprint is now `d6f49e6c7940b07d8a1116be5e167d11b7414
 
 `chemical-brain.ts` is not merely phrased differently. Its `greyNaturalSharePercentage` gives `FULL_COVERAGE` 25% Natural at 0-40 and 50% at 41-70, versus the approved 0% and 25%; `GREY_BLENDING` matches the percentages for non-stubborn grey, but `stubbornGrey` adds 25% Natural at 0-40 and changes 41-70's Natural code from `/0` to `/00`. The 71-100 50/50 `/00` behavior aligns. Therefore the six G hits above are genuine conflicts in the stubborn path/preflight checks. The seven F hits are a separate unresolved issue: plain Natural `/0` targets are routed to `/00` for any positive grey, and PR #366 explicitly deferred the target-`/0` policy. This is not silently treated as resolved or as a confirmed G.
 
-No dedicated AWR-100 source file was found in the current repository tree for these percentage allocations. The applicable comparison is the approved clarification rule and the adopted internal grey-coverage skill; neither is represented as official Elgon manufacturer confirmation.
+No dedicated AWR-100 source file was found in the current repository tree for these percentage allocations. The applicable comparison is the owner-approved clarification rule and the internal grey-coverage working rule; neither is represented as an official Elgon manufacturer instruction.
 
 ### Classification totals and baseline reconciliation
 
