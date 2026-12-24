@@ -40,6 +40,7 @@ function applyEmployeeDyeDeveloperSelection(
   currentLevel: number | null,
   targetLevel: number,
   dyeGrams: number | null,
+  forceDecision = false,
 ): EmployeeInputResult {
   const greyDistributionLevel = employeeGreyDistributionLevel(values);
   const displayMetadata = {
@@ -47,6 +48,11 @@ function applyEmployeeDyeDeveloperSelection(
     ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
   };
   if (values.serviceType && values.serviceType !== "DYE") {
+    return { ...result, ...displayMetadata };
+  }
+  if (!result.formula && !forceDecision &&
+      !["NEEDS LIGHTENING ASSESSMENT", "NEEDS_CONDITION_ASSESSMENT",
+        "NEEDS_HIGH_LIFT_ASSESSMENT", "NEEDS REPIGMENTATION ASSESSMENT"].includes(result.status)) {
     return { ...result, ...displayMetadata };
   }
   const decision = decideEmployeeDyeDeveloper({
@@ -1300,7 +1306,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["SERVICE_TYPE_REQUIRED: اختاري نوع الخدمة قبل تحديد الأكسجين والوقت."],
       approvedForFormulaExecution: false,
-    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
   if (values.serviceType === "DYE" && !values.hairHistory) {
     return applyEmployeeDyeDeveloperSelection({
@@ -1436,7 +1442,7 @@ function deriveEmployeeZoneCore(
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: [`SERVICE_TYPE_REQUIRED: اختاري نوع خدمة ${zoneName} قبل الاشتقاق.`],
       approvedForFormulaExecution: false,
-    }, values, catalogShadeLevel(values.currentShadeCode), Number(targetLevel), values.weight);
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(targetLevel), values.weight, true);
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
