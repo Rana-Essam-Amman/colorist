@@ -139,19 +139,19 @@ function resolveNaturalTargetGreyPlan(level: number, greyPercentage: number): Na
 }
 function applyNaturalTargetGreyRule(formula: ChemicalBrainComponent[], greyPercentage: number): { formula: ChemicalBrainComponent[]; missingCodes?: string[]; fallbackWarnings: string[] } {
   if (greyPercentage <= 0) return { formula, fallbackWarnings: [] };
-  const adjusted: ChemicalBrainComponent[] = [], fallbackWarnings: string[] = [];
+  const targetComponents: ChemicalBrainComponent[] = [], naturalComponents: ChemicalBrainComponent[] = [], fallbackWarnings: string[] = [];
   for (const component of formula) {
-    if (!/^\d{1,2}$/.test(component.code) || !naturalCodes.has(component.code)) { adjusted.push(component); continue; }
+    if (!/^\d{1,2}$/.test(component.code) || !naturalCodes.has(component.code)) { targetComponents.push(component); continue; }
     const plan = resolveNaturalTargetGreyPlan(Number(component.code), greyPercentage);
     if (plan.missingCodes) return { formula: [], missingCodes: plan.missingCodes, fallbackWarnings };
     if (plan.fallbackWarning) fallbackWarnings.push(plan.fallbackWarning);
-    adjusted.push({ ...component, fraction: multiplyFractions(component.fraction, plan.targetShare) });
-    if (plan.naturalShare.numerator > 0 && plan.naturalCode) adjusted.push({
+    targetComponents.push({ ...component, fraction: multiplyFractions(component.fraction, plan.targetShare) });
+    if (plan.naturalShare.numerator > 0 && plan.naturalCode) naturalComponents.push({
       code: plan.naturalCode, fraction: multiplyFractions(component.fraction, plan.naturalShare),
       explanation: plan.fallbackWarning ? "Natural /0 same-level fallback; warning retained." : "Same-level Natural base under the target-grey band.",
     });
   }
-  return { formula: mergeChemicalComponents(adjusted), fallbackWarnings };
+  return { formula: mergeChemicalComponents([...targetComponents, ...naturalComponents]), fallbackWarnings };
 }
 
 function isReflectiveCode(code: string): boolean {
