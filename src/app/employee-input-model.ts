@@ -21,6 +21,19 @@ import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
+function employeeGreyDistributionLevel(
+  values: EmployeeInputValues,
+): 0 | 1 | 2 | undefined {
+  const greyPercentage = values.greyPercentage;
+  if (greyPercentage === null) return undefined;
+  if (greyPercentage <= 0) return 0;
+  if (greyPercentage <= 40) {
+    return values.greyCoverageStrategy === "FULL_COVERAGE" || values.stubbornGrey === true ? 1 : 0;
+  }
+  if (greyPercentage <= 70) return values.greyCoverageStrategy === "FULL_COVERAGE" ? 2 : 1;
+  return 2;
+}
+
 function applyEmployeeDyeDeveloperSelection(
   result: EmployeeInputResult,
   values: EmployeeInputValues,
@@ -28,7 +41,12 @@ function applyEmployeeDyeDeveloperSelection(
   targetLevel: number,
   dyeGrams: number | null,
 ): EmployeeInputResult {
-  if (!result.formula) return result;
+  const greyDistributionLevel = employeeGreyDistributionLevel(values);
+  const displayMetadata = {
+    stubbornGrey: values.stubbornGrey === true,
+    ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
+  };
+  if (!result.formula) return { ...result, ...displayMetadata };
   const decision = decideEmployeeDyeDeveloper({
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
@@ -60,6 +78,7 @@ function applyEmployeeDyeDeveloperSelection(
       decision.processingWindowMinutes === null || decision.checkAtMinutes === null) {
     return {
       ...result,
+      ...displayMetadata,
       status: decision.status === "assessment" ? "NEEDS_HIGH_LIFT_ASSESSMENT" : "BLOCKED - NO VALID DERIVATION",
       formula: null,
       mixingRatio: null,
@@ -75,6 +94,7 @@ function applyEmployeeDyeDeveloperSelection(
   }
   return {
     ...result,
+    ...displayMetadata,
     oxidantGrams: decision.developerGramsProvisional,
     oxidantVolume: decision.developerVolume,
     processingTimeMin: decision.processingWindowMinutes.min,
