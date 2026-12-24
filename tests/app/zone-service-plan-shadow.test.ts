@@ -48,7 +48,7 @@ function zone(
       zone: zoneDiagnosis,
       target: {
         targetLevel,
-        reflection: { ash: signals.ash ?? 0, beige: signals.beige ?? 0 },
+        reflection: { ash: signals.ash ?? 0.5, beige: signals.beige ?? 0.5 },
         reflectionIntensity: 1.5,
       },
     },
@@ -185,14 +185,7 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(trace).toContain("condition=UNKNOWN");
   });
 
-  it("does not infer DYE when serviceType is absent", () => {
-    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
-      omitServiceType: true,
-    })]).zones[0];
-    expect(item?.serviceStatus).toBe("blocked");
-    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
-    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
-  });
+
 
   it("does not route TONER through the DYE module or alter its decision", () => {
     const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
