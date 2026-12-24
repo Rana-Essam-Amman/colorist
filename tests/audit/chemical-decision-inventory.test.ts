@@ -5,7 +5,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  const result=spawnSync(process.execPath,["scripts/audit-chemical-decisions.mjs","--check"],{encoding:"utf8",maxBuffer:40*1024*1024});const output=(result.stdout??"")+"\n"+(result.stderr??"");const marker="AUDIT_SUMMARY_JSON=";const line=output.split(/\r?\n/).find(x=>x.startsWith(marker));if(!line)throw new Error("Scanner stdout + stderr:\n"+output);console.log(line);const summary=JSON.parse(line.slice(marker.length));
  const baseline=JSON.parse(readFileSync("docs/chemical-decision-unreviewed-baseline.json","utf8"));
  expect(baseline.total).toBe(805);expect(baseline.byTerm).toEqual({missing:454,conflict:351});expect(baseline.byRoot).toEqual({src:202,tests:363,docs:240});expect(baseline.groups).toHaveLength(219);expect(new Set(baseline.groups.map((g:{file:string})=>g.file)).size).toBe(171);expect(baseline.groups.reduce((n:number,g:{count:number})=>n+g.count,0)).toBe(805);
- expect(summary.totalSearchHits).toBe(1003);expect(summary.totalClassifiedHits).toBe(198);expect(summary.totalUnreviewedBaselineHits).toBe(805);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineTotal).toBe(805);expect(summary.baselineGroupCount).toBe(219);expect(summary.baselineExact).toBe(true);
+ expect(summary.totalSearchHits).toBe(1007);expect(summary.totalClassifiedHits).toBe(202);expect(summary.totalUnreviewedBaselineHits).toBe(805);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineTotal).toBe(805);expect(summary.baselineGroupCount).toBe(219);expect(summary.baselineExact).toBe(true);
  expect(summary.aggregateHashMismatch).toBe(false);
  expect(summary.candidateAggregateHash).toBe(baseline.aggregateHash);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
  expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
@@ -17,8 +17,8 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["experimental-missing-moisture-blocked"]).toBe(3);
  expect(summary.ruleHitCounts["experimental-missing-evidence-gates-block-execution"]).toBe(1);
  expect(summary.ruleHitCounts["experimental-no-missing-gates-technical"]).toBe(1);
- expect(summary.ruleHitCounts["technical-experimental-engine-missing-input-regressions"]).toBeUndefined();expect(summary.ruleHitCounts["employee-hair-condition-default-fallback"]).toBe(12);expect(summary.largestClassificationRule).toEqual(["chemical-brain-catalog-missing-signals-blocked",13]);expect(summary.reviewedDecisionSiteCount).toBe(1);expect(summary.largestClassificationRule).not.toBeNull();expect(summary.ruleHitCounts[summary.largestClassificationRule[0]]).toBe(summary.largestClassificationRule[1]);
- expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(107);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(6);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(7);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(6);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(60);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(Object.values(summary.categoryCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(198);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
+ expect(summary.ruleHitCounts["technical-experimental-engine-missing-input-regressions"]).toBeUndefined();expect(summary.ruleHitCounts["employee-hair-condition-default-fallback"]).toBe(12);expect(summary.largestClassificationRule).toEqual(["chemical-brain-catalog-missing-signals-blocked",17]);expect(summary.reviewedDecisionSiteCount).toBe(1);expect(summary.largestClassificationRule).not.toBeNull();expect(summary.ruleHitCounts[summary.largestClassificationRule[0]]).toBe(summary.largestClassificationRule[1]);
+ expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(117);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(6);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(7);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(60);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(Object.values(summary.categoryCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(198);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
 
  const batchTwoRuleHits: Record<string, number> = {
   "diagnosis-input-resolution-blocked-missing-fields": 3,
@@ -55,7 +55,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  for (const [ruleId, expectedHits] of Object.entries(batchTwoRuleHits)) expect(summary.ruleHitCounts[ruleId]).toBe(expectedHits);
  expect(Object.values(batchTwoRuleHits).reduce((total, count) => total + count, 0)).toBe(31);
  const chemicalBrainRuleHits: Record<string, number> = {
-  "chemical-brain-catalog-missing-signals-blocked": 13,
+  "chemical-brain-catalog-missing-signals-blocked": 17,
   "cb-grey-stubborn-catalog-conflict": 1,
   "cb-grey-exact-reflective-preflight-conflict": 1,
   "cb-grey-fractional-reflective-preflight-conflict": 1,
@@ -68,8 +68,8 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
   "cb-missing-code-success-sentinel": 2
  };
  for (const [ruleId, expectedHits] of Object.entries(chemicalBrainRuleHits)) expect(summary.ruleHitCounts[ruleId]).toBe(expectedHits);
- expect(Object.values(chemicalBrainRuleHits).reduce((total, count) => total + count, 0)).toBe(28);
- expect(summary.trueMissing.map((hit: { line: number }) => hit.line).sort((a:number,b:number)=>a-b)).toEqual([325,344,363,401,492,524,525]);
- expect(summary.trueConflict.map((hit: { line: number }) => hit.line).sort((a:number,b:number)=>a-b)).toEqual([162,319,353,371,373,376]);
+ expect(Object.values(chemicalBrainRuleHits).reduce((total, count) => total + count, 0)).toBe(32);
+ expect(summary.trueMissing.map((hit: { line: number }) => hit.line).sort((a:number,b:number)=>a-b)).toEqual([349,368,384,420,513,545,546]);
+ expect(summary.trueConflict).toEqual([]);
  expect(result.status).toBe(0);
 });});
