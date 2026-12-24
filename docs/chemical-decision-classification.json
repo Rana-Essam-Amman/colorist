@@ -1691,11 +1691,11 @@
     },
     {
       "id": "shadow-dye-status-unions-technical",
-      "filePattern": "^src/app/zone-service-plan-shadow\\\\.ts$",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "ZoneServiceDeveloperSelectionStatus|provisionalRuleStatus|provisionalDeveloperRuleStatus|provisionalProcessingRuleStatus|provisionalCheckRuleStatus|status: \\\\\"CROSS_BRAND_CONSENSUS\\\\\"",
+      "contextPattern": "ZoneServiceDeveloperSelectionStatus|provisionalRuleStatus|provisionalDeveloperRuleStatus|provisionalProcessingRuleStatus|provisionalCheckRuleStatus|status: \"CROSS_BRAND_CONSENSUS\"",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "These are retained TypeScript result/status union members for representing legacy or generic missing-state bookkeeping. They do not select a developer, oxidant volume, grams, processing window, or checkpoint; DYE decisions now come only from the pure DYE decision module.",
       "blocksFirstTenShadowCases": false,
@@ -1703,11 +1703,11 @@
     },
     {
       "id": "shadow-zone-input-structural-missing-source",
-      "filePattern": "^src/app/zone-service-plan-shadow\\\\.ts$",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "if \\\\(source === undefined\\\\) throw new RangeError\\\\(\\\\\\\"Missing source zone for planned result\\\\.\\\\\\\"\\\\);",
+      "contextPattern": "Missing source zone for planned result",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This is a structural alignment invariant: a planned zone must have its corresponding source input. It throws before any chemical decision and does not represent missing chemical evidence.",
       "blocksFirstTenShadowCases": false,
@@ -1715,11 +1715,11 @@
     },
     {
       "id": "shadow-zone-selection-count-missing-status",
-      "filePattern": "^src/app/zone-service-plan-shadow\\\\.ts$",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "missing: zones\\\\.filter\\\\(\\\\(zone\\\\) => zone\\\\.developerSelectionStatus === \\\\\\\"missing\\\\\\\"\\\\)\\\\.length,",
+      "contextPattern": "missing: zones.filter",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This counts a retained generic missing status for reporting/compatibility. It does not create a DYE decision or provide a chemical default.",
       "blocksFirstTenShadowCases": false,
