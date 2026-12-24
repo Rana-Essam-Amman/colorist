@@ -26,7 +26,7 @@ function input(overrides: Partial<DyeDeveloperDecisionInput> = {}): DyeDeveloper
 
 function expectSelected(
   result: ReturnType<typeof decideDyeDeveloper>,
-  volume: 10 | 20 | 30,
+  volume: number,
   timing: { min: number; max: number },
   check: number,
 ): void {
