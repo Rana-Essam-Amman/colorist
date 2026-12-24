@@ -2451,6 +2451,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
 describe("employee 0/0 lightening enhancement", () => {
   const dyed: EmployeeInputValues = {
+    serviceType: "DYE",
     hairHistory: "NATURAL", currentShadeCode: "7/44", targetLevel: "7",
     targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
     unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM",
@@ -2460,6 +2461,7 @@ describe("employee 0/0 lightening enhancement", () => {
     { currentShadeCode: "5", targetReflection: "/38", expectedTarget: "7/38", expectedCorrector: "BLUE" },
   ])("keeps the automatic corrector in the original formula for $currentShadeCode to level 7", ({ currentShadeCode, targetReflection, expectedTarget, expectedCorrector }) => {
     const base: EmployeeInputValues = {
+      serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode, targetLevel: "7",
       targetReflection, greyPercentage: 0, porosity: "NORMAL",
       hairCondition: "HEALTHY",
@@ -2484,7 +2486,7 @@ describe("employee 0/0 lightening enhancement", () => {
     const originalCorrector = original.formula?.find((part) => part.code === expectedCorrector);
     const scaledCorrector = scaledOriginal.find((part) => part.code === expectedCorrector);
     expect(scaledCorrector?.grams).toBeCloseTo((originalCorrector?.grams ?? 0) * 5 / 6, 1);
-    expect(enhanced.oxidantGrams).toBe(70);
+    expect(enhanced.oxidantGrams).toBe(60);
     expect(enhanced.oxidantVolume).toBe(original.oxidantVolume);
     expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes])
       .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
@@ -2515,7 +2517,7 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("scales 5/0 to 7/38 lightening enhancement to 50g original plus 10g 0/0 and 70g oxidant", () => {
+  it("scales 5/0 to 7/38 lightening enhancement to 50g original plus 10g 0/0 and 60g developer", () => {
     const original = deriveEmployeeInput({ serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
     const enhanced = deriveEmployeeInput({ serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
@@ -2535,6 +2537,7 @@ describe("employee 0/0 lightening enhancement", () => {
 
   it("allows dry or slightly damaged hair and preserves its reduced automatic corrector when enhanced", () => {
     const base: EmployeeInputValues = {
+      serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode: "4", targetLevel: "7",
       targetReflection: "NATURAL", greyPercentage: 0, porosity: "NORMAL",
       hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
@@ -2728,7 +2731,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     if (!result.executionReady) throw new Error("Expected enhanced roots and eligible toner lengths.");
     expectScaledOriginal(rootOriginal, result.roots, 60);
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
-    expect(result.roots.oxidantGrams).toBe(70);
+    expect(result.roots.oxidantGrams).toBe(60);
     expect(result.roots.oxidantVolume).toBe(30);
     expect([result.roots.processingTimeMin, result.roots.processingTimeMax, result.roots.processingCheckpointMinutes]).toEqual([40, 45, 40]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
@@ -2740,7 +2743,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
       { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "10/18", grams: 60 },
     ]);
-    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 10, grams: 60 }]);
+    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 10, grams: 60 }]);
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(30);
