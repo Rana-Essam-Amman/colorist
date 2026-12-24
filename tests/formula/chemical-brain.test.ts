@@ -393,6 +393,13 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7/00", 1, 1]]);
   });
 
+  it("does not let stubbornGrey change the Natural family in the independent porosity adjustment", () => {
+    const ordinary = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/55", greyPercentage: 30, porosity: "HIGH", greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: false });
+    const stubborn = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/55", greyPercentage: 30, porosity: "HIGH", greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true });
+    expect(stubborn.formula).toEqual(ordinary.formula);
+    expect(stubborn.formula?.map((part) => part.code)).toEqual(["6/55", "6"]);
+  });
+
   it("uses the larger porosity share once instead of stacking it on grey coverage", () => {
     const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "6/55", greyPercentage: 30, porosity: "HIGH", greyCoverageStrategy: "FULL_COVERAGE" });
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["6/55", 1, 2], ["6", 1, 2]]);
