@@ -67,7 +67,7 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.mixStatus)).toEqual(["ready", "ready", "ready"]);
     expect(sheet.zones.map((item) => item.serviceStatus)).toEqual(["assessment", "assessment", "assessment"]);
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 10, 10]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 10]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["DYE_DECISION", "DYE_DECISION", "DYE_DECISION"]);
     expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["DYE_DECISION", "DYE_DECISION", "DYE_DECISION"]);
@@ -90,8 +90,8 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(servicePlan.approvedForFormulaExecution).toBe(false);
     expect(sheet.approvedForFormulaExecution).toBe(false);
     for (const item of sheet.zones) {
-      const expectedDuration = item.zoneId === "roots" ? { min: 35, max: 40 } : { min: 20, max: 20 };
-      const expectedCheck = item.zoneId === "roots" ? 35 : 15;
+      const expectedDuration = item.zoneId === "ends" ? { min: 20, max: 20 } : { min: 35, max: 40 };
+      const expectedCheck = item.zoneId === "ends" ? 15 : 35;
       expect(item.timerPlan).toEqual({
         startTrigger: "dye_applied",
         durationMinutes: expectedDuration,
