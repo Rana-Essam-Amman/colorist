@@ -1652,6 +1652,18 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This is the success branch's explicit undefined sentinel for the optional missingCodes result field, not a missing input or catalog failure.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "clarification-natural-target-plan-catalog-blocked",
+      "filePattern": "^src/domain/formula/clarification\\\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "NaturalTargetBase|resolveNaturalTargetBase|missingNaturalTargetCodes|naturalTargetPlans",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Natural-target preflight and output share the same per-level plan. These missing-code carriers and guards block when the selected Natural /0 target or its required same-level basis is absent after the approved fallback; they do not infer or substitute another level.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 10
     }
   ],
   "reviewedDecisionSites": [
