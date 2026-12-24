@@ -212,6 +212,20 @@ function resolveNaturalBaseShade(targetLevel: number, band: GreyBand): NaturalBa
   return null;
 }
 
+type NaturalTargetBase = { shade: string; fallbackWarning?: string; missingCodes?: string[] };
+function resolveNaturalTargetBase(level: number, band: GreyBand): NaturalTargetBase {
+  const targetCode = String(level);
+  if (!naturalShadeCodes.has(targetCode)) return { shade: targetCode, missingCodes: [targetCode] };
+  if (band === "0-40") return { shade: targetCode };
+  if (band === "41-70") return { shade: targetCode };
+  const doubleNatural = `${level}/00`;
+  if (doubleNaturalShadeCodes.has(doubleNatural)) return { shade: doubleNatural };
+  return {
+    shade: targetCode,
+    fallbackWarning: `ELGON-GREY-BAND-COVERAGE [line_id=MODA]: same-level /00 code ${doubleNatural} is unavailable; the selected Natural /0 target ${targetCode} was retained and used as the same-level base. Duplicate grams are merged.`,
+  };
+}
+
 export type Route = "DIRECT" | "COLOR_REMOVER_FIRST" | "BLEACH_CHECK" | "FILLER_THEN_COLOR" | "BLOCKED";
 export type RouteResult = {
   route: Route;
@@ -436,17 +450,28 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     coverage = null;
   }
   const targetIsDoubleNatural = input.targetShade === `${input.targetLevel}/00`;
-  if (coverage && targetIsDoubleNatural) {
-    coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
-  }
-  const naturalBase = coverage && coverage.naturalPercent > 0
+  if (coverage && targetIsDoubleNatural) coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
+  const naturalTargetMatch = /^(\\d{1,2})(?:[.,](\\d+))?$/.exec(input.targetShade) ?? /^(\\d{1,2})\\/0$/.exec(input.targetShade);
+  const naturalTarget = naturalTargetMatch !== null && !targetIsDoubleNatural;
+  const naturalTargetLower = Math.floor(input.targetLevel);
+  const naturalTargetFraction = input.targetLevel - naturalTargetLower;
+  const naturalTargetLevels = naturalTarget && naturalTargetFraction > 0
+    ? [naturalTargetLower, naturalTargetLower + 1]
+    : naturalTarget ? [naturalTargetLower] : [];
+  const naturalTargetPlans = coverage && naturalTarget
+    ? naturalTargetLevels.map(level => resolveNaturalTargetBase(level, coverage!.band))
+    : [];
+  const naturalBase = coverage && coverage.naturalPercent > 0 && !naturalTarget
     ? resolveNaturalBaseShade(input.targetLevel, coverage.band)
     : null;
+  const missingNaturalTargetCodes = naturalTargetPlans.flatMap(plan => plan.missingCodes ?? []);
   const coverageBlockReason = !coverage
     ? "Grey coverage requires a valid band or exact percentage; absent, invalid, or contradictory inputs block the preview."
-    : coverage.naturalPercent > 0 && !naturalBase
-      ? `No same-level Elgon Natural /00 or /0 shade exists at target level ${input.targetLevel}; preview blocked.`
-      : null;
+    : naturalTarget && missingNaturalTargetCodes.length > 0
+      ? `Required Natural target/base code(s) are unavailable: ${missingNaturalTargetCodes.join(", ")}; preview blocked.`
+      : !naturalTarget && coverage.naturalPercent > 0 && !naturalBase
+        ? `No same-level Elgon Natural /00 or /0 shade exists at target level ${input.targetLevel}; preview blocked.`
+        : null;
 
   if (route.route === "BLOCKED" || !coverage || coverageBlockReason !== null) {
     return {
@@ -493,14 +518,36 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   if (naturalBase?.downgradedFromDoubleNatural) {
     warnings.push(`ELGON-GREY-BAND-COVERAGE [line_id=MODA]: same-level /00 is unavailable; Natural base was reduced to /0 at target level ${input.targetLevel}.`);
   }
+  if (naturalTarget) for (const plan of naturalTargetPlans) if (plan.fallbackWarning) warnings.push(plan.fallbackWarning);
   const total = input.totalColorGrams;
   const fashionInitial = roundGram(total * coverage.fashionPercent / 100);
   const naturalGrams = total - fashionInitial;
   let fashionGrams = fashionInitial;
   const colorParts: FormulaResult["colorParts"] = [];
-  if (fashionGrams > 0) colorParts.push({ shade: input.targetShade, grams: fashionGrams, role: "FASHION" });
-  if (naturalGrams > 0 && naturalBase) colorParts.push({ shade: naturalBase.shade, grams: naturalGrams, role: "NATURAL" });
+  if (naturalTarget) {
+    const parts = new Map<string, { grams: number; role: "FASHION" | "NATURAL" }>();
+    const lowerWeight = naturalTargetFraction > 0 ? 1 - naturalTargetFraction : 1;
+    const weights = naturalTargetFraction > 0 ? [lowerWeight, naturalTargetFraction] : [1];
+    naturalTargetLevels.forEach((level, index) => {
+      const weight = weights[index]!;
+      const targetCode = String(level);
+      const targetGrams = total * coverage!.fashionPercent / 100 * weight;
+      const existingTarget = parts.get(targetCode);
+      parts.set(targetCode, { grams: (existingTarget?.grams ?? 0) + targetGrams, role: "FASHION" });
+      if (coverage!.naturalPercent > 0) {
+        const baseCode = naturalTargetPlans[index]!.shade;
+        const baseGrams = total * coverage!.naturalPercent / 100 * weight;
+        const existingBase = parts.get(baseCode);
+        parts.set(baseCode, { grams: (existingBase?.grams ?? 0) + baseGrams, role: existingBase?.role === "FASHION" ? "FASHION" : "NATURAL" });
+      }
+    });
+    for (const [shade, part] of parts) colorParts.push({ shade, grams: roundGram(part.grams), role: part.role });
+  } else {
+    if (fashionGrams > 0) colorParts.push({ shade: input.targetShade, grams: fashionGrams, role: "FASHION" });
+    if (naturalGrams > 0 && naturalBase) colorParts.push({ shade: naturalBase.shade, grams: naturalGrams, role: "NATURAL" });
+  }
   trace.push(`ELGON-GREY-BAND-COVERAGE [line_id=MODA]: grey=${input.greyPercent ?? "not-recorded"}; band=${coverage!.band}; target=${coverage!.fashionPercent}%; natural=${coverage!.naturalPercent}%.`);
+  if (naturalTarget) trace.push("NATURAL-TARGET-GREY-POLICY [line_id=MODA]: target /0 identity is preserved; duplicate target/base codes are merged and fallback warnings are retained.");
 
   const corrector = getCorrector(input, fashionGrams);
   if (input.unwantedTone === "YELLOW_ORANGE") {
