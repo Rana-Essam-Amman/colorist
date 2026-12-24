@@ -1108,9 +1108,7 @@ function applyEmployeeZeroZero(
   const baseSalonNote = resistantGrey
     ? "0/0 للمساعدة على اختراق الشيب العنيد، دون وعد بتغطية كاملة."
     : "النتيجة بتكون أخف وأفتح من الدرجة المختارة، بدون تحديد درجة رقمية.";
-  const oxidantGrams = lighteningEnhancement
-    ? Number((originalTargetGrams + zeroZeroGrams * 2).toFixed(1))
-    : totalWeight;
+  const oxidantGrams = totalWeight;
   const salonNote = lighteningEnhancement
     ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب، دون وعد بدرجة إضافية أو نتيجة مضمونة."
     : baseSalonNote;
