@@ -429,6 +429,9 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(brainParts).toEqual(clarificationParts);
     expect(result.approved_for_formula_execution).toBe(false);
     expect(brain.approvedForFormulaExecution).toBe(false);
+    if ((sample.targetLevel === 4 || sample.targetLevel === 4.5) && sample.greyPercent === 80) {
+      expect(result.warnings.some(warning => warning.includes("4/00 is unavailable"))).toBe(true);
+    }
     expect(result.colorParts.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.shade))).toBe(false);
   });
 
