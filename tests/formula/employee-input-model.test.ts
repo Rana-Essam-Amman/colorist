@@ -36,7 +36,7 @@ function expectWeightConservation(
 
 describe("employee input DYE developer decision integration", () => {
   it("uses the pure DYE adapter for employee volume, timing and checkpoint", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
     expect(result.oxidantVolume).toBe(10);
     expect(result.processingTimeMin).toBe(20);
     expect(result.processingTimeMax).toBe(20);
@@ -56,25 +56,25 @@ describe("employee input DYE developer decision integration", () => {
   });
 
   it("blocks missing hairHistory and positive grey without a strategy with exact policy reasons", () => {
-    const missingHistory = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "" }, 60);
+    const missingHistory = deriveEmployeeInput({ ...base, hairHistory: "" }, 60);
     expect(missingHistory.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(missingHistory.chemicalTrace?.some((entry) => entry.rule === "HISTORY_REQUIRED")).toBe(true);
     expect(missingHistory.oxidantVolume).toBeNull();
 
-    const missingGreyStrategy = deriveEmployeeInput({ serviceType: "DYE", ...base, greyPercentage: 30, greyCoverageStrategy: undefined }, 60);
+    const missingGreyStrategy = deriveEmployeeInput({ ...base, greyPercentage: 30, greyCoverageStrategy: undefined }, 60);
     expect(missingGreyStrategy.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(missingGreyStrategy.chemicalTrace?.some((entry) => entry.rule === "GREY_STRATEGY_REQUIRED")).toBe(true);
     expect(missingGreyStrategy.processingTimeMin).toBeNull();
   });
 
   it("transfers provisional developer grams 1:1 and keeps confirmed grams null", () => {
-    const withGrams = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
+    const withGrams = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
     expect(withGrams.oxidantGrams).toBe(60);
     expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "60")).toBe(true);
     expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
     expect(withGrams.approvedForFormulaExecution).toBe(false);
 
-    const ratioOnly = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, null);
+    const ratioOnly = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, null);
     expect(ratioOnly.oxidantVolume).toBe(10);
     expect(ratioOnly.oxidantGrams).toBeNull();
     expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
@@ -98,7 +98,7 @@ describe("employee input DYE developer decision integration", () => {
 
 describe("employee input presentation adapter", () => {
   it("keeps the existing acceptance result unchanged for HEALTHY and for an omitted condition", () => {
-    const healthy = deriveEmployeeInput({ serviceType: "DYE", ...base, hairCondition: "HEALTHY" }, 60);
+    const healthy = deriveEmployeeInput({ ...base, hairCondition: "HEALTHY" }, 60);
     const omitted = deriveEmployeeInput(base, 60);
     expect(omitted).toEqual(healthy);
     expect(healthy.formula?.map((part) => [part.code, part.grams])).toEqual([["6", 30], ["7", 30]]);
@@ -106,7 +106,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("blocks elastic or breaking hair before every formula and execution field", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", hairCondition: "ELASTIC_OR_BREAKING" }, 60);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", hairCondition: "ELASTIC_OR_BREAKING" }, 60);
     expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
     expect(result.explanation).toEqual(["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]);
     expect(result.formula).toBeNull();
@@ -120,7 +120,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("blocks clearly damaged hair on every lift, including a one-level lift", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "6/3", targetLevel: "7", targetReflection: "/85", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "6/3", targetLevel: "7", targetReflection: "/85", hairCondition: "CLEARLY_DAMAGED" }, 60);
     expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
@@ -134,9 +134,9 @@ describe("employee input presentation adapter", () => {
   const damagedConditions: EmployeeHairCondition[] = ["CLEARLY_DAMAGED", "DRY_OR_SLIGHTLY_DAMAGED"];
   for (const hairCondition of damagedConditions) {
     it(`advances stubborn-grey checkpoint to the minimum for damaged condition ${hairCondition} without changing mix or oxidant`, () => {
-      const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
+      const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
       expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6", 3.75], ["7/85", 11.25], ["7", 3.75]]);
-      const withoutStubbornGrey = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
+      const withoutStubbornGrey = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
       expect(result.formula).toEqual(withoutStubbornGrey.formula);
       expect(result.oxidantVolume).toBe(20);
       expect(result.oxidantGrams).toBe(30);
@@ -149,7 +149,7 @@ describe("employee input presentation adapter", () => {
   }
 
   it("keeps the 30 Vol three-level lift and halves its corrector for dry or slightly damaged hair", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "4/3", targetLevel: "7", targetReflection: "/85", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7/85", 58.2], ["BLUE", 1.8]]);
     expect(result.oxidantVolume).toBe(30);
     expect(result.processingTimeMin).toBe(40);
@@ -159,7 +159,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("allows clearly damaged previously lightened hair to deposit darker without changing the existing formula or oxidant", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", hairCondition: "CLEARLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", hairCondition: "CLEARLY_DAMAGED" }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["8/3", 60]]);
     expect(result.oxidantVolume).toBe(10);
     expect(result.processingTimeMin).toBe(20);
@@ -246,7 +246,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("requires an explicit hair history before any derivation", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "" }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull();
@@ -341,7 +341,7 @@ describe("employee input presentation adapter", () => {
 
 
   it("returns assessment only for more-than-two-level darkening on previously lightened hair", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
     expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
     expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
@@ -362,12 +362,12 @@ describe("employee input presentation adapter", () => {
   });
 
   it("keeps exactly two levels outside the new repigmentation block and blocks any greater difference", () => {
-    const exactlyTwo = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+    const exactlyTwo = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
     expect(exactlyTwo.status).toBe("DIRECT_MATCH"); expect(exactlyTwo.formula).not.toBeNull();
     expect(exactlyTwo.oxidantVolume).toBe(10); expect(exactlyTwo.processingTimeMin).toBe(20);
     expect(exactlyTwo.repigmentationStep).toBeUndefined();
     for (const targetLevel of ["6.75", "6.5", "6"]) {
-      const result = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel, targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
+      const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel, targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL" }, 60);
       expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
       expect(result.repigmentationStep).toBeUndefined(); expect(result.mixingRatio).toBeNull();
       expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
@@ -413,7 +413,7 @@ describe("employee input presentation adapter", () => {
   });
 
     it("keeps the more-than-two-level repigmentation assessment blocked for dry or slightly damaged hair", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
+    const result = deriveEmployeeInput({ ...base, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 0, porosity: "NORMAL", hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 60);
     expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT"); expect(result.formula).toBeNull();
     expect(result.repigmentationStep).toBeUndefined(); expect(result.oxidantGrams).toBeNull();
     expect(result.oxidantVolume).toBeNull(); expect(result.processingTimeMin).toBeNull();
@@ -477,7 +477,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("uses the existing /00 result for grey only when /00 is selected", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, greyPercentage: 30, targetReflection: "/00" }, 60);
+    const result = deriveEmployeeInput({ ...base, greyPercentage: 30, targetReflection: "/00" }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
     expect(result.mixingRatio).toBe("1:1");
@@ -555,7 +555,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it.each(["10.25", "10.5", "7.1"])("continues to block invalid or out-of-range target level %s", (targetLevel) => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, targetLevel }, 60);
+    const result = deriveEmployeeInput({ ...base, targetLevel }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
@@ -620,7 +620,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("preserves Natural /0 target codes when no reflection is selected", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, greyPercentage: 30 }, 60);
+    const result = deriveEmployeeInput({ ...base, greyPercentage: 30 }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((part) => part.code)).toEqual(["6", "7"]);
     expectWeightConservation(result, 60);
@@ -689,7 +689,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("blocks an unselected porosity instead of assuming normal", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, porosity: "UNKNOWN" }, 60);
+    const result = deriveEmployeeInput({ ...base, porosity: "UNKNOWN" }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
   });
@@ -697,7 +697,7 @@ describe("employee input presentation adapter", () => {
   it("accepts natural fractional levels with high or low porosity without adjusting the natural mix", () => {
     const porosities: Array<"HIGH" | "LOW"> = ["HIGH", "LOW"];
     for (const porosity of porosities) {
-      const result = deriveEmployeeInput({ serviceType: "DYE", ...base, porosity }, 60);
+      const result = deriveEmployeeInput({ ...base, porosity }, 60);
       expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
       expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([
         ["6", 30],
@@ -708,7 +708,7 @@ describe("employee input presentation adapter", () => {
   });
 
   it("returns NOT IN CATALOG when the requested reflection pair is not catalogued", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, targetReflection: "/82", targetLevel: "6.5" }, 60);
+    const result = deriveEmployeeInput({ ...base, targetReflection: "/82", targetLevel: "6.5" }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
     expect(result.formula).toBeNull();
   });
@@ -1000,7 +1000,7 @@ describe("employee roots and lengths mode", () => {
     const codes = new Set(catalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code));
     expect(codes.has("7/85")).toBe(true);
     expect(codes.has("8/85")).toBe(false);
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode:"6/3", targetLevel:"7.5", targetReflection:"/85" }, 60);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode:"6/3", targetLevel:"7.5", targetReflection:"/85" }, 60);
     expect(result.status).toBe("NOT IN CATALOG");
   });
 
@@ -1940,8 +1940,8 @@ describe("catalog-bounded automatic correctors", () => {
   it("keeps oxygen, time and checkpoint fixed while only the INTENSIFY corrector deduction changes", () => {
     const base = { ...correctorBase, currentShadeCode: "5", targetLevel: "5", targetReflection: "/9" };
     const unchanged = deriveEmployeeInput(base, 60);
-    const light = deriveEmployeeInput({ serviceType: "DYE", ...base, correctorReinforcement: "LIGHT" }, 60);
-    const strong = deriveEmployeeInput({ serviceType: "DYE", ...base, correctorReinforcement: "STRONG" }, 60);
+    const light = deriveEmployeeInput({ ...base, correctorReinforcement: "LIGHT" }, 60);
+    const strong = deriveEmployeeInput({ ...base, correctorReinforcement: "STRONG" }, 60);
     expect(light.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 58], ["ANTI-RED", 2]]);
     expect(strong.formula?.map((part) => [part.code, part.grams])).toEqual([["5/9", 56], ["ANTI-RED", 4]]);
     const processingProtocol = (result: ReturnType<typeof deriveEmployeeInput>) => [
@@ -2467,7 +2467,7 @@ describe("employee 0/0 lightening enhancement", () => {
       hairCondition: "HEALTHY",
     };
     const original = deriveEmployeeInput(base, 60);
-    const enhanced = deriveEmployeeInput({ serviceType: "DYE", ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
+    const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.map((part) => part.code)).toContain(expectedCorrector);
     expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([[expectedTarget, 56.4], ["BLUE", 3.6]]);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
@@ -2543,7 +2543,7 @@ describe("employee 0/0 lightening enhancement", () => {
       hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
     };
     const original = deriveEmployeeInput(base, 60);
-    const enhanced = deriveEmployeeInput({ serviceType: "DYE", ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
+    const enhanced = deriveEmployeeInput({ ...base, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 58.2], ["BLUE", 1.8]]);
     expect(enhanced.status).toBe("DIRECT_MATCH");
     expect(enhanced.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 48.5], ["BLUE", 1.5], ["0/0", 10]]);
@@ -2880,7 +2880,7 @@ describe("employee fantasy pastel 0/0 service", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("blocks legacy direct 10/17 selection with the same unavailable-oxidant reason", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, targetReflection: "10/17" }, 60);
+    const result = deriveEmployeeInput({ ...base, targetReflection: "10/17" }, 60);
     expect(result.explanation).toEqual([message]); expect(result.formula).toBeNull(); expect(result.oxidantVolume).toBeNull();
   });
 });
@@ -2977,26 +2977,26 @@ describe("guarded 0/0 colour removal service", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("derives stronger removal for level five with 35g 0/0", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "5/5", greyPercentage: 0, porosity: "LOW", zeroZeroRemovalStrength: "STRONG" }, 35);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "5/5", greyPercentage: 0, porosity: "LOW", zeroZeroRemovalStrength: "STRONG" }, 35);
     expect(result.formula?.map(part => [part.code, part.grams])).toEqual([["0/0", 35]]);
     expect(result.oxidantGrams).toBe(70); expect(result.oxidantVolume).toBe(30);
     expect(result.mixingRatio).toBe("1:2"); expect(result.processingCheckpointMinutes).toBe(10);
     expect(result.processingTimeMax).toBe(20); expect(result.approvedForFormulaExecution).toBe(false);
   });
   it("allows slightly dry hair only for light removal", () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, currentShadeCode: "7/38", greyPercentage: 40, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 30);
+    const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/38", greyPercentage: 40, hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" }, 30);
     expect(result.formula?.[0]?.grams).toBe(30); expect(result.oxidantGrams).toBe(60);
     expect(result.oxidantVolume).toBe(20); expect(result.processingCheckpointMinutes).toBe(15);
     expect(result.processingTimeMax).toBe(25);
   });
   it("ignores every stale hidden dye control and target field", () => {
     const clean = deriveEmployeeInput(base, 40);
-    const stale = deriveEmployeeInput({ serviceType: "DYE", ...base, targetLevel: "1", targetReflection: "1/1", correctorReinforcement: "STRONG",
+    const stale = deriveEmployeeInput({ ...base, targetLevel: "1", targetReflection: "1/1", correctorReinforcement: "STRONG",
       zeroZeroUse: "LIGHTENING_ENHANCEMENT", stubbornGrey: true, greyCoverageStrategy: "FULL_COVERAGE" }, 40);
     expect(withoutTrace(stale)).toEqual(withoutTrace(clean));
   });
   function expectRounding(strength: "LIGHT" | "STRONG") {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, zeroZeroRemovalStrength: strength }, 33.3);
+    const result = deriveEmployeeInput({ ...base, zeroZeroRemovalStrength: strength }, 33.3);
     expect(result.formula?.[0]?.grams).toBe(33.3); expect(result.oxidantGrams).toBe(66.6);
     expect(result.mixingRatio).toBe("1:2");
     expect(result.oxidantVolume).toBe(strength === "LIGHT" ? 20 : 30);
@@ -3017,7 +3017,7 @@ describe("guarded 0/0 colour removal service", () => {
     { name: "elastic or breaking", values: { hairCondition: "ELASTIC_OR_BREAKING" }, message: "الشعر مطاطي أو بيقطع؛ ممنوع إزالة لون 0/0 ويلزم تقييم وعلاج قبل أي خلطة." },
   ];
   for (const scenario of blockedCases) it(`blocks ${scenario.name} with exact message and no execution data`, () => {
-    const result = deriveEmployeeInput({ serviceType: "DYE", ...base, ...scenario.values }, 40);
+    const result = deriveEmployeeInput({ ...base, ...scenario.values }, 40);
     expect(result.explanation).toEqual([scenario.message]); expect(result.formula).toBeNull();
     expect(result.mixingRatio).toBeNull(); expect(result.oxidantGrams).toBeNull(); expect(result.oxidantVolume).toBeNull();
     expect(result.processingTimeMin).toBeNull(); expect(result.processingTimeMax).toBeNull();
