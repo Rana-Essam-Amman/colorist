@@ -41,8 +41,8 @@ describe("employee input DYE developer decision integration", () => {
     expect(result.processingTimeMin).toBe(20);
     expect(result.processingTimeMax).toBe(20);
     expect(result.processingCheckpointMinutes).toBe(15);
-    expect(result.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
-    expect(result.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
+    expect(result.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
+    expect(result.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.trace?.decisions.some((entry) => entry.key === "DEVELOPER_RATIO" && entry.value === "1")).toBe(true);
     expect(result.trace?.decisions.some((entry) => entry.key === "DYE_DEVELOPER_STATUS" && entry.value === "selected")).toBe(true);
@@ -52,7 +52,7 @@ describe("employee input DYE developer decision integration", () => {
   it("blocks a missing employee serviceType instead of defaulting to DYE", () => {
     const result = deriveEmployeeInput({ ...base, serviceType: undefined }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(result.chemicalTrace?.some((entry) => entry.rule === "SERVICE_TYPE_REQUIRED")).toBe(true);
+    expect(result.trace?.chemicalRules.some((entry) => entry.rule === "SERVICE_TYPE_REQUIRED")).toBe(true);
     expect(result.oxidantVolume).toBeNull();
     expect(result.processingTimeMin).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
@@ -68,7 +68,7 @@ describe("employee input DYE developer decision integration", () => {
     expect(result.formula).toBeNull();
     expect(result.oxidantVolume).toBeNull();
     expect(result.processingTimeMin).toBeNull();
-    expect(result.chemicalTrace?.some((entry) =>
+    expect(result.trace?.chemicalRules.some((entry) =>
       entry.rule === "DYE_DEVELOPER_REASON" && entry.detail === "PREVIOUS_COLOR_CANNOT_BE_LIFTED"
     )).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
@@ -77,28 +77,28 @@ describe("employee input DYE developer decision integration", () => {
   it("blocks missing hairHistory and positive grey without a strategy with exact policy reasons", () => {
     const missingHistory = deriveEmployeeInput({ ...base, hairHistory: "" }, 60);
     expect(missingHistory.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(missingHistory.chemicalTrace?.some((entry) => entry.rule === "HISTORY_REQUIRED")).toBe(true);
+    expect(missingHistory.trace?.chemicalRules.some((entry) => entry.rule === "HISTORY_REQUIRED")).toBe(true);
     expect(missingHistory.oxidantVolume).toBeNull();
 
     const missingGreyStrategy = deriveEmployeeInput({ ...base, greyPercentage: 30, greyCoverageStrategy: undefined }, 60);
     expect(missingGreyStrategy.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(missingGreyStrategy.chemicalTrace?.some((entry) => entry.rule === "GREY_STRATEGY_REQUIRED")).toBe(true);
+    expect(missingGreyStrategy.trace?.chemicalRules.some((entry) => entry.rule === "GREY_STRATEGY_REQUIRED")).toBe(true);
     expect(missingGreyStrategy.processingTimeMin).toBeNull();
   });
 
   it("transfers provisional developer grams 1:1 and keeps confirmed grams null", () => {
     const withGrams = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
     expect(withGrams.oxidantGrams).toBe(60);
-    expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "60")).toBe(true);
-    expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
+    expect(withGrams.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "60")).toBe(true);
+    expect(withGrams.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
     expect(withGrams.approvedForFormulaExecution).toBe(false);
 
     const ratioOnly = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, null);
     expect(ratioOnly.oxidantVolume).toBe(10);
     expect(ratioOnly.oxidantGrams).toBeNull();
-    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
-    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "NONE")).toBe(true);
-    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
+    expect(ratioOnly.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
+    expect(ratioOnly.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "NONE")).toBe(true);
+    expect(ratioOnly.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
     expect(ratioOnly.approvedForFormulaExecution).toBe(false);
   });
 
