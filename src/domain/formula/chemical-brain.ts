@@ -365,11 +365,13 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   });
 
   const exactTarget = shadeByCode.get(targetRaw);
-  const fractionalReflectionTarget = parseFractionalReflectionTarget(targetRaw);
+  const parsedFractionalReflectionTarget = parseFractionalReflectionTarget(targetRaw);
+  const naturalTargetReflection = parsedFractionalReflectionTarget?.reflection === "0";
+  const fractionalReflectionTarget = naturalTargetReflection ? null : parsedFractionalReflectionTarget;
   const targetLevel = exactTarget && typeof exactTarget.depth === "number"
     ? exactTarget.depth
-    : fractionalReflectionTarget
-      ? fractionalReflectionTarget.whole + fractionalReflectionTarget.numerator / fractionalReflectionTarget.denominator
+    : parsedFractionalReflectionTarget
+      ? parsedFractionalReflectionTarget.whole + parsedFractionalReflectionTarget.numerator / parsedFractionalReflectionTarget.denominator
       : parseLevel(targetRaw);
 
   if (targetLevel === null || targetLevel === undefined) {
@@ -396,7 +398,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       }
     }
   } else {
-    const preflightTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
+    const preflightTarget = parseDecimal(targetRaw) ?? parsedFractionalReflectionTarget;
     if (!preflightTarget) {
       if (targetRaw.includes("/") && !catalogHas(targetRaw)) {
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Target output code ${targetRaw} is missing from the catalog.` });
@@ -540,7 +542,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     };
   }
 
-  const parsedTarget = parseDecimal(targetRaw) ?? fractionalReflectionTarget;
+  const parsedTarget = parseDecimal(targetRaw) ?? parsedFractionalReflectionTarget;
   if (!parsedTarget) {
     return blocked("BLOCKED - NO VALID DERIVATION: The target is neither a catalog shade nor a valid numeric level.", trace);
   }
@@ -550,22 +552,33 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     const naturalCode = String(parsedTarget.whole);
     const chosenCode = fractionalReflectionTarget
       ? `${naturalCode}/${fractionalReflectionTarget.reflection}`
-      : input.greyPercentage > 0 ? `${naturalCode}/00` : naturalCode;
+      : naturalCode;
     if (!catalogHas(chosenCode)) {
       trace.push({ rule: "TARGET_CATALOG_CHECK", detail: `Selected shade code ${chosenCode} is missing from the catalog.` });
       return blocked("NOT IN CATALOG", trace);
     }
+    let wholeFormula: ChemicalBrainComponent[] = [{
+      code: chosenCode, fraction: { numerator: 1, denominator: 1 },
+      explanation: "The catalogued same-level Natural /0 target matches the requested whole-number level.",
+    }];
+    if (!fractionalReflectionTarget && input.greyPercentage > 0 && naturalCodes.has(chosenCode)) {
+      const naturalAdjusted = applyNaturalTargetGreyRule(wholeFormula, input.greyPercentage);
+      if (naturalAdjusted.missingCodes) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required Natural-target code(s) ${naturalAdjusted.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
+        return blocked("NOT IN CATALOG", trace);
+      }
+      for (const warning of naturalAdjusted.fallbackWarnings) trace.push({ rule: "GREY_NATURAL_FALLBACK", detail: warning });
+      wholeFormula = naturalAdjusted.formula;
+      trace.push({ rule: "NATURAL_TARGET_GREY_POLICY", detail: "The selected whole-level Natural /0 target is preserved and its band-specific basis is applied at the same level." });
+    }
     return {
       status: "DIRECT_MATCH",
-      formula: [{
-        code: chosenCode,
-        fraction: { numerator: 1, denominator: 1 },
-        explanation: input.greyPercentage > 0
-          ? "The catalogued /00 natural shade was selected because grey is present."
-          : "The catalogued natural shade matches the requested whole-number level.",
-      }],
-      explanation: ["A whole-number target level requires no interpolation between adjacent levels."],
-      trace: [...trace, { rule: input.greyPercentage > 0 ? "GREY_00" : "DIRECT_NATURAL_LEVEL", detail: `Selected catalog shade ${chosenCode}.` }],
+      formula: wholeFormula,
+      explanation: [
+        "A whole-number target level requires no interpolation between adjacent levels.",
+        ...trace.filter(item => item.rule === "GREY_NATURAL_FALLBACK").map(item => item.detail),
+      ],
+      trace: [...trace, { rule: !fractionalReflectionTarget && input.greyPercentage > 0 ? "NATURAL_TARGET_GREY_POLICY" : "DIRECT_NATURAL_LEVEL", detail: `Selected catalog shade ${chosenCode}.` }],
       approvedForFormulaExecution: false,
       trainingExamplesUsedForCalculation: false,
     };
