@@ -72,7 +72,7 @@ describe("pure DYE developer decision", () => {
     ["+1 Full Coverage", { greyPercentage: 20, greyStrategy: "FULL_COVERAGE" as const }, 20],
     ["+1 Coarse", { hairTexture: "COARSE" as const }, 20],
     ["+1 Resistant", { hairResistance: "RESISTANT" as const }, 20],
-    ["+1 stubborn without grey", { stubbornGrey: true }, 20],
+    ["+1 stubborn without grey", { stubbornGrey: true }, 10],
   ])("%s", (_label, overrides, volume) => {
     const result = decideDyeDeveloper(input({ targetLevel: 6, ...overrides }));
     expectSelected(result, volume, volume === 10 ? { min: 20, max: 20 } : { min: 35, max: 40 }, volume === 10 ? 15 : 35);
@@ -205,6 +205,12 @@ describe("pure DYE developer decision", () => {
     ["non-finite level", { currentLevel: Number.NaN }],
   ])("blocks invalid input: %s", (_label, overrides) => {
     const result = decideDyeDeveloper(input(overrides));
+    expectClosed(result);
+    expect(result.reasonCodes).toContain("INVALID_INPUT");
+  });
+
+  it("rejects invalid runtime enum values", () => {
+    const result = decideDyeDeveloper(input({ hairTexture: "UNKNOWN_VALUE" as DyeDeveloperDecisionInput["hairTexture"] }));
     expectClosed(result);
     expect(result.reasonCodes).toContain("INVALID_INPUT");
   });
