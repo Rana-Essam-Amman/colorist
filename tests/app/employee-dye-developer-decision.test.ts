@@ -114,7 +114,7 @@ describe("employee DYE developer adapter", () => {
     ["Dark-base cool-blonde exception", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1 }, 30],
     ["Dark-base exception suppressed by Fine", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, hairTexture: "FINE" as const }, 20],
     ["Dark-base exception suppressed by Full Coverage", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, greyPercentage: 50, greyStrategy: "FULL_COVERAGE" as const }, 20],
-    ["Dark-base exception suppressed by stubborn grey", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, greyPercentage: 10, stubbornGrey: true }, 20],
+    ["Dark-base exception suppressed by stubborn grey", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, greyPercentage: 10, greyStrategy: "GREY_BLENDING" as const, stubbornGrey: true }, 20],
     ["Dark-base exception suppressed by High Porosity", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, porosity: "HIGH" as const }, 20],
     ["greater than +2 through +3", { currentLevel: 6, targetLevel: 9 }, 30],
   ])("matches Shadow's pure decision for %s", (_name, changes, expectedVolume) => {
