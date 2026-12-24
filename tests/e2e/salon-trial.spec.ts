@@ -997,8 +997,8 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).toContainText("7/85");
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" })).not.toContainText("7/00");
-  await expect(outcome.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list li")).toHaveCount(2);
-  await expect(outcome.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list li strong")).toHaveText(["15 غ", "15 غ"]);
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list li")).toHaveCount(1);
+  await expect(outcome.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list li strong")).toHaveText(["30 غ"]);
   await expect(outcome.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list")).not.toContainText("7/00");
   await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).toContainText("10/18");
   await expect(outcome.getByRole("region", { name: "خلطة الأطوال" })).not.toContainText("هدف التعامل مع الشيب");
