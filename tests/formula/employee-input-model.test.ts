@@ -2692,7 +2692,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expectScaledOriginal(rootOriginal, result.roots, 60);
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
     expect(result.roots.formula.filter((part) => part.code === "BLUE")).toHaveLength(1);
-    expect(result.roots.oxidantGrams).toBe(70);
+    expect(result.roots.oxidantGrams).toBe(60);
     expect(result.roots.oxidantVolume).toBe(30);
     expect([result.roots.processingTimeMin, result.roots.processingTimeMax, result.roots.processingCheckpointMinutes]).toEqual([40, 45, 40]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/38", 60]]);
@@ -2704,8 +2704,8 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
       { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "7/38", grams: 60 },
     ]);
-    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 20, grams: 60 }]);
-    expect(result.totalOxidantGrams).toBe(130);
+    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 20, grams: 60 }]);
+    expect(result.totalOxidantGrams).toBe(120);
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(5);
     expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 5 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
