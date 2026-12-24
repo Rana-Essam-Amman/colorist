@@ -46,6 +46,9 @@ function applyEmployeeDyeDeveloperSelection(
     stubbornGrey: values.stubbornGrey === true,
     ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
   };
+  if (values.serviceType && values.serviceType !== "DYE") {
+    return { ...result, ...displayMetadata };
+  }
   const decision = decideEmployeeDyeDeveloper({
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
