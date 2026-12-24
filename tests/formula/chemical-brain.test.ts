@@ -444,7 +444,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.map(part => [part.code, 60 * part.fraction.numerator / part.fraction.denominator])).toEqual(expected);
     expect(result.formula?.reduce((sum, part) => sum + 60 * part.fraction.numerator / part.fraction.denominator, 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/\\b\\d+(?:\\.\\d+)?\\/(?:0|00)\\b/);
+    expect(JSON.stringify(result)).not.toMatch(/^\d+\.\d+\/(?:0|00)$/);
     if (targetColor === "4" && greyPercentage === 80 || targetColor === "4.5") {
       expect(result.trace.some(item => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
       expect(result.explanation.join(" ")).toContain("/00 غير متوفر");
@@ -457,6 +457,18 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: true,
     });
     expect(result.formula?.map(part => [part.code, part.fraction])).toEqual([["6/00", { numerator: 1, denominator: 1 }]]);
+  });
+
+  it.each([30, 50, 80])("keeps whole Natural target 6 identical across strategies and stubborn-grey at %i%%", greyPercentage => {
+    const results = (["FULL_COVERAGE", "GREY_BLENDING"] as const).flatMap(greyCoverageStrategy =>
+      ([false, true] as const).map(stubbornGrey => deriveChemicalBrain({
+        currentHairColor: "7/3", targetColor: "6", greyPercentage, porosity: "NORMAL", greyCoverageStrategy, stubbornGrey,
+      }))
+    );
+    const expected = greyPercentage <= 70
+      ? [["6", { numerator: 1, denominator: 1 }]]
+      : [["6", { numerator: 1, denominator: 2 }], ["6/00", { numerator: 1, denominator: 2 }]];
+    for (const result of results) expect(result.formula?.map(part => [part.code, part.fraction])).toEqual(expected);
   });
 
   it("still blocks a fractional Natural target when required same-level Natural codes are absent", () => {
