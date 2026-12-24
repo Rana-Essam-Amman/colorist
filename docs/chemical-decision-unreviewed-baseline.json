@@ -1,14 +1,14 @@
 {
   "version": 1,
   "status": "UNREVIEWED",
-  "total": 805,
+  "total": 736,
   "byTerm": {
-    "missing": 454,
-    "conflict": 351
+    "missing": 417,
+    "conflict": 319
   },
   "byRoot": {
-    "src": 202,
-    "tests": 363,
+    "src": 157,
+    "tests": 339,
     "docs": 240
   },
   "groups": [
@@ -503,16 +503,6 @@
       "count": 7
     },
     {
-      "file": "src/app/zone-service-plan-shadow.ts",
-      "term": "conflict",
-      "count": 18
-    },
-    {
-      "file": "src/app/zone-service-plan-shadow.ts",
-      "term": "missing",
-      "count": 27
-    },
-    {
       "file": "src/auth/AuthGate.tsx",
       "term": "missing",
       "count": 1
@@ -749,16 +739,6 @@
     },
     {
       "file": "tests/app/zone-formula-sheet-shadow.test.ts",
-      "term": "missing",
-      "count": 10
-    },
-    {
-      "file": "tests/app/zone-service-plan-shadow.test.ts",
-      "term": "conflict",
-      "count": 14
-    },
-    {
-      "file": "tests/app/zone-service-plan-shadow.test.ts",
       "term": "missing",
       "count": 10
     },
@@ -1108,5 +1088,5 @@
       "count": 4
     }
   ],
-  "aggregateHash": "5a72f51d41ddfee5230b69829338d4465b261733a92c75112279677cfea3765c"
+  "aggregateHash": "c0b651eb9e51f6083503a6cf4d37226b2dba2077a0aa42870fba9dd8f9ae34d2"
 }
