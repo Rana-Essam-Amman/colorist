@@ -680,7 +680,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     status: "DERIVED_FRACTIONAL_LEVEL",
     formula: porosityAdjusted.formula,
     explanation: [
-      "The result uses mathematical interpolation between adjacent catalog levels. For fractional reflective targets, both components retain the same reflection.",
+      "The result uses mathematical interpolation between adjacent catalog levels; target identity is preserved and any grey-band basis is resolved independently at each level.",
       ...(porosityAdjusted.adjusted
         ? [input.porosity === "HIGH"
             ? "High porosity can increase pigment uptake and deposit; intense reflections are balanced with natural shades to reduce excessive saturation or darkening."
@@ -689,7 +689,9 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       ...(input.greyPercentage > 0
         ? [fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
             ? "The employee-selected service goal is recorded; reflective grey allocation follows the approved percentage band."
-            : "The existing natural-target path selected catalogued /00 shades because grey is present."]
+            : !fractionalReflectionTarget
+              ? "The selected Natural /0 target is preserved; the approved grey band adds only its same-level basis."
+              : "An explicit /00 target remains the selected target at 100%, without a separate Natural basis."]
         : []),
       ...trace.filter((item) => item.rule === "GREY_NATURAL_FALLBACK").map((item) => item.detail),
     ],
