@@ -55,6 +55,34 @@ describe("employee input DYE developer decision integration", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
+  it("blocks missing hairHistory and positive grey without a strategy with exact policy reasons", () => {
+    const missingHistory = deriveEmployeeInput({ ...base, hairHistory: "" }, 60);
+    expect(missingHistory.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(missingHistory.chemicalTrace?.some((entry) => entry.rule === "HISTORY_REQUIRED")).toBe(true);
+    expect(missingHistory.oxidantVolume).toBeNull();
+
+    const missingGreyStrategy = deriveEmployeeInput({ ...base, greyPercentage: 30, greyCoverageStrategy: undefined }, 60);
+    expect(missingGreyStrategy.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(missingGreyStrategy.chemicalTrace?.some((entry) => entry.rule === "GREY_STRATEGY_REQUIRED")).toBe(true);
+    expect(missingGreyStrategy.processingTimeMin).toBeNull();
+  });
+
+  it("transfers provisional developer grams 1:1 and keeps confirmed grams null", () => {
+    const withGrams = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
+    expect(withGrams.oxidantGrams).toBe(60);
+    expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "60")).toBe(true);
+    expect(withGrams.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
+    expect(withGrams.approvedForFormulaExecution).toBe(false);
+
+    const ratioOnly = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, null);
+    expect(ratioOnly.oxidantVolume).toBe(10);
+    expect(ratioOnly.oxidantGrams).toBeNull();
+    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
+    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_PROVISIONAL" && entry.detail === "NONE")).toBe(true);
+    expect(ratioOnly.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
+    expect(ratioOnly.approvedForFormulaExecution).toBe(false);
+  });
+
   it("blocks a missing employee zone serviceType instead of defaulting to DYE", () => {
     const zone: EmployeeInputZoneValues = {
       hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
