@@ -409,7 +409,7 @@ function applySelectedCorrectorReinforcement(
   if (!catalogHasCorrector(code)) {
     return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
   }
-  if ((values.serviceType ?? "DYE") !== "DYE" ||
+  if (values.serviceType !== "DYE" ||
       !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
     return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
   }
@@ -531,7 +531,7 @@ function targetReflectionFamily(targetLevel: string, reflection: string, unwante
 }
 
 function applyDiagnosedNeutralization(result: EmployeeInputResult, values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  const service = values.serviceType ?? "DYE";
+  const service = values.serviceType;
   if (service !== "DYE" || values.targetLevel === "12") return result;
   const reflection = values.unwantedReflection;
   const previouslyProcessed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
@@ -607,7 +607,7 @@ function applyAutomaticCorrectors(
 ): EmployeeInputResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
-    if ((values.serviceType ?? "DYE") !== "DYE" || totalWeight === null) return result;
+    if (values.serviceType !== "DYE" || totalWeight === null) return result;
     if (!Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
       return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
     }
@@ -635,7 +635,7 @@ function applyAutomaticCorrectors(
       result, values, targetLevel, totalWeight, hairCondition, anticipatedComponents,
     );
   }
-  if ((values.serviceType ?? "DYE") !== "DYE" ||
+  if (values.serviceType !== "DYE" ||
       values.hairHistory !== "NATURAL" ||
       values.greyPercentage !== 0 ||
       values.stubbornGrey === true ||
@@ -836,15 +836,15 @@ function deriveEmployeeInputBase(
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const targetNumber = Number(values.targetLevel);
-  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult((values.serviceType ?? "DYE") === "TONER"
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
     ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
     : values.serviceType === "CHROMA"
       ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
       : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
-  if ((values.serviceType ?? "DYE") === "CHROMA") {
+  if (values.serviceType === "CHROMA") {
     return deriveChromaResult(values, totalWeight, currentLevel, values.targetReflection);
   }
-  if ((values.serviceType ?? "DYE") === "TONER") {
+  if (values.serviceType === "TONER") {
     const tonerCode = values.targetReflection === "NATURAL" ? "" : `${values.targetLevel}${values.targetReflection}`;
     return deriveTonerResult(values, totalWeight, currentLevel, tonerCode);
   }
@@ -1020,7 +1020,7 @@ function applyEmployeeZeroZero(
   allowDiagnosedCorrector = false,
 ): EmployeeInputResult {
   const use = values.zeroZeroUse ?? "NONE";
-  if (use === "NONE" || (values.serviceType ?? "DYE") !== "DYE") return result;
+  if (use === "NONE" || values.serviceType !== "DYE") return result;
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const grey = values.greyPercentage;
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
@@ -1029,7 +1029,7 @@ function applyEmployeeZeroZero(
   const dilution = use === "LIGHT_DILUTION" || use === "STRONG_DILUTION";
   const blocked = (message: string) => zeroZeroAssessmentResult(message);
 
-  if ((values.serviceType ?? "DYE") !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
+  if (values.serviceType !== "DYE") return blocked("خيار 0/0 متاح مع الصبغة فقط.");
   if (targetLevel === 12) return result;
   if (result.status === "NEEDS REPIGMENTATION ASSESSMENT") return result;
   if (result.repigmentationStep !== undefined || result.status === "READY_WITH_REPIGMENTATION_PLAN") return blocked("مع إعادة التصبغ ما بنضيف 0/0؛ يلزم تقييم الخلطة.");
@@ -1211,7 +1211,7 @@ function buildEmployeeInputTrace(
 function normalizeEmployeeServiceValues(
   values: EmployeeInputValues,
 ): EmployeeInputValues {
-  const serviceType = values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+  const serviceType = values.serviceType === undefined ? undefined : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType;
   if (serviceType === "TONER" || serviceType === "CHROMA") {
     return {
       ...values, greyCoverageStrategy: undefined, stubbornGrey: false,
@@ -1256,6 +1256,16 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (!values.serviceType) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["SERVICE_TYPE_REQUIRED: اختاري نوع الخدمة قبل تحديد الأكسجين والوقت."],
+      approvedForFormulaExecution: false,
+      chemicalTrace: [{ rule: "SERVICE_TYPE_REQUIRED", detail: "Employee serviceType is missing; no DYE fallback was used." }],
+    };
+  }
   if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
       status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
@@ -1300,7 +1310,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
     return existingZeroZeroResult;
   }
   if (!existingZeroZeroResult.formula) return existingZeroZeroResult;
-  const dyeService = (values.serviceType ?? "DYE") === "DYE";
+  const dyeService = values.serviceType === "DYE";
   if (dyeService && values.targetLevel !== "12") {
     const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
     if (processed && values.unwantedReflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
@@ -1359,6 +1369,16 @@ function deriveEmployeeZoneCore(
   targetLevel: string,
   targetReflection: string,
 ): EmployeeInputResult {
+  if (!values.serviceType) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: [`SERVICE_TYPE_REQUIRED: اختاري نوع خدمة ${zoneName} قبل الاشتقاق.`],
+      approvedForFormulaExecution: false,
+      chemicalTrace: [{ rule: "SERVICE_TYPE_REQUIRED", detail: "Employee zone serviceType is missing; no DYE fallback was used." }],
+    };
+  }
   const hairCondition = values.hairCondition ?? "HEALTHY";
   const currentLevel = catalogShadeLevel(values.currentShadeCode);
   const numericTargetLevel = Number(targetLevel);
@@ -1397,7 +1417,7 @@ function deriveEmployeeZoneCore(
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
   const result = deriveEmployeeInput({
-    serviceType: values.serviceType ?? "DYE",
+    serviceType: values.serviceType,
     hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
     targetLevel, targetReflection, greyPercentage: values.greyPercentage, porosity: values.porosity, stubbornGrey: values.stubbornGrey === true,
     greyCoverageStrategy: values.greyCoverageStrategy,
@@ -1433,7 +1453,7 @@ function deriveEmployeeZone(
   const normalizedValues = normalizeEmployeeServiceValues({ ...values, targetLevel, targetReflection });
   const result = deriveEmployeeZoneCore(zoneName, { ...values, ...normalizedValues }, targetLevel, targetReflection);
   const trace = result.trace ?? buildEmployeeInputTrace({
-    serviceType: values.serviceType ?? "DYE",
+    serviceType: values.serviceType,
     hairHistory: values.hairHistory,
     currentShadeCode: values.currentShadeCode,
     targetLevel,
@@ -1485,12 +1505,12 @@ export function deriveEmployeeInputZones(
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootServiceType = target.serviceType ?? "DYE";
+  const rootServiceType = target.serviceType;
   const rootsResult = deriveEmployeeZone("الجذور", {
     ...roots, serviceType: rootServiceType,
     ...(rootServiceType === "DYE" && target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}),
   }, target.targetLevel, target.targetReflection);
-  const lengthsServiceType = rootServiceType === "DYE" ? (target.lengthsServiceType ?? "DYE") : rootServiceType;
+  const lengthsServiceType = rootServiceType === "DYE" ? target.lengthsServiceType : rootServiceType;
   const lengthsResult = deriveEmployeeZone("الأطوال", {
     ...lengths, serviceType: lengthsServiceType,
     ...(rootServiceType === "DYE" && lengthsServiceType === "DYE" && target.correctorReinforcement
