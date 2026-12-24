@@ -1821,6 +1821,104 @@
       "rationale": "This test verifies that a non-DYE service is blocked without invoking the DYE decision module.",
       "blocksFirstTenShadowCases": false,
       "priority": 10
+    },
+    {
+      "id": "employee-dye-adapter-required-input-blocks",
+      "filePattern": "^src/app/employee-dye-developer-decision[.]ts$",
+      "terms": [
+        "missing",
+        "unsupported"
+      ],
+      "contextPattern": "Employee serviceType is missing|Employee hairHistory is missing or unsupported|UNSUPPORTED_SERVICE",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The employee adapter explicitly blocks missing serviceType and hairHistory, and rejects non-DYE service before invoking the pure DYE policy. These are deliberate safety boundaries, not unresolved chemical evidence.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "employee-input-zone-service-type-required",
+      "filePattern": "^src/app/employee-input-model[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "Employee zone serviceType is missing",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The employee zone path blocks an absent serviceType with SERVICE_TYPE_REQUIRED and does not infer DYE. This is an intentional required-input gate.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shadow-dye-adapter-service-type-required",
+      "filePattern": "^src/app/shadow-dye-developer-decision[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "Shadow serviceType is missing",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The Shadow adapter blocks absent serviceType with SERVICE_TYPE_REQUIRED before any DYE selection; it does not fall back to DYE.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shadow-zone-service-type-required",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missingServiceType|Missing serviceType blocks Shadow",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The Shadow zone path explicitly blocks missing serviceType and carries SERVICE_TYPE_REQUIRED through a provisional decision with no developer volume or timing.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "employee-dye-adapter-required-input-tests",
+      "filePattern": "^tests/app/employee-dye-developer-decision[.]test[.]ts$",
+      "terms": [
+        "missing",
+        "unsupported"
+      ],
+      "contextPattern": "blocks missing service type and missing hair history|missing service type|missing hair history|UNSUPPORTED_SERVICE",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "These regression cases verify that missing employee serviceType/history and non-DYE service inputs are blocked explicitly rather than defaulted or routed through the DYE policy.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "employee-dye-adapter-unknown-input-test",
+      "filePattern": "^tests/app/employee-dye-developer-decision[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "passes missing texture, resistance, porosity, and condition as UNKNOWN",
+      "priority": 10,
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This is a regression-test description for the explicit UNKNOWN mapping of uncollected texture, resistance, porosity and condition. It does not represent a new chemical rule or an inferred default.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shadow-service-type-required-test",
+      "filePattern": "^tests/app/zone-service-plan-shadow[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "blocks missing serviceType explicitly instead of assuming DYE",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "The test asserts Shadow blocks an absent serviceType with SERVICE_TYPE_REQUIRED and keeps the result provisional with execution closed.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "employee-service-type-and-dye-input-block-tests",
+      "filePattern": "^tests/formula/employee-input-model[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "blocks a missing employee serviceType|blocks missing hairHistory and positive grey|missingHistory|missingGreyStrategy|blocks a missing zone serviceType",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "These employee-path regression tests verify SERVICE_TYPE_REQUIRED, HISTORY_REQUIRED and GREY_STRATEGY_REQUIRED blocks without DYE/NATURAL fallbacks.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
