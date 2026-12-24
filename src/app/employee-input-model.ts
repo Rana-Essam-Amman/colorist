@@ -1266,6 +1266,27 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       chemicalTrace: [{ rule: "SERVICE_TYPE_REQUIRED", detail: "Employee serviceType is missing; no DYE fallback was used." }],
     };
   }
+  if (values.serviceType === "DYE" && !values.hairHistory) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["HISTORY_REQUIRED: حددي تاريخ الشعر قبل اختيار أكسجين الصبغة."],
+      approvedForFormulaExecution: false,
+      chemicalTrace: [{ rule: "HISTORY_REQUIRED", detail: "Employee hairHistory is missing; NATURAL was not inferred." }],
+    };
+  }
+  if (values.serviceType === "DYE" && values.greyPercentage !== null &&
+      values.greyPercentage > 0 && !values.greyCoverageStrategy) {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["GREY_STRATEGY_REQUIRED: اختاري تغطية كاملة أو دمج الشيب قبل تحديد الأكسجين."],
+      approvedForFormulaExecution: false,
+      chemicalTrace: [{ rule: "GREY_STRATEGY_REQUIRED", detail: "Positive grey requires an explicit employee grey strategy." }],
+    };
+  }
   if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
       status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
