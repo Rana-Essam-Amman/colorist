@@ -1315,7 +1315,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["HISTORY_REQUIRED: حددي تاريخ الشعر قبل اختيار أكسجين الصبغة."],
       approvedForFormulaExecution: false,
-    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
   if (values.serviceType === "DYE" && values.greyPercentage !== null &&
       values.greyPercentage > 0 && !values.greyCoverageStrategy) {
@@ -1325,7 +1325,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["GREY_STRATEGY_REQUIRED: اختاري تغطية كاملة أو دمج الشيب قبل تحديد الأكسجين."],
       approvedForFormulaExecution: false,
-    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
   if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
