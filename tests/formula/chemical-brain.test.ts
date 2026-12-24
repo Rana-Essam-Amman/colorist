@@ -419,7 +419,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     const result = deriveChemicalBrain({ ...base, targetColor: "6.5" });
     expect(APPROVED_FOR_FORMULA_EXECUTION).toBe(false);
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(result.formula?.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.code))).toBe(false);
+    expect(JSON.stringify(result)).not.toMatch(/\b\d+\s*g\b/i);
   });
 
   const naturalTargetCases = [
