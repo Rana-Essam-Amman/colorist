@@ -210,9 +210,9 @@ describe("Zone Formula Sheet Shadow", () => {
       .toBeLessThanOrEqual(0.000001);
     expect(item.provisionalDeveloperVolume).toBe(10);
     expect(item.provisionalDeveloperGrams).toBe(20);
-    expect(item.timerPlan.durationMinutes).toBe(20);
+    expect(item.timerPlan.durationMinutes).toEqual({ min: 20, max: 20 });
     expect(item.timerPlan.durationSource).toBe("PROVISIONAL");
-    expect(item.timerPlan.checkAtMinutes).toBe(20);
+    expect(item.timerPlan.checkAtMinutes).toBe(15);
     expect(item.timerPlan.checkAtSource).toBe("PROVISIONAL");
     expect(item.timerPlan.armed).toBe(false);
     expect(sheet.totals.provisionalDyeGramsTotal).toBe(sheet.totals.provisionalDeveloperGramsTotal);
