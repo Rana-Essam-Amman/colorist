@@ -1125,7 +1125,7 @@ function buildEmployeeInputTrace(
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
 ): import("./employee-input-result.js").EmployeeInputTrace {
   const serviceType = values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? values.serviceType
-    : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "DYE";
+    : values.serviceType === undefined ? "UNKNOWN" : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType;
   const components = result.formula?.flatMap((part) =>
     typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
   const hasMix = result.formula !== null && components.length === result.formula.length;
