@@ -338,7 +338,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(Math.round(60 * (natural ? natural.fraction.numerator / natural.fraction.denominator : 0))).toBe(expectedGrams[1]);
   });
 
-  it.each(["FULL_COVERAGE", "GREY_BLENDING"] as const)("uses same-level Natural 4 at 50% for level 4 even with stubborn grey under $0", (strategy) => {
+  it.each(["FULL_COVERAGE", "GREY_BLENDING"] as const)("uses same-level Natural 4 at 50% with stubborn grey under %s", (strategy) => {
     const result = deriveChemicalBrain({
       currentHairColor: "5/3", targetColor: "4/85", greyPercentage: 50, porosity: "NORMAL",
       greyCoverageStrategy: strategy, stubbornGrey: true,
@@ -350,20 +350,20 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(JSON.stringify(result)).not.toContain("4/00");
   });
 
-  it.each(["FULL_COVERAGE", "GREY_BLENDING"] as const).forEach((strategy) => {
-    it.each([false, true] as const)("falls back to same-level Natural 4 at 80% for ${strategy}, stubbornGrey=$0", (stubbornGrey) => {
-      const result = deriveChemicalBrain({
-        currentHairColor: "5/3", targetColor: "4/85", greyPercentage: 80, porosity: "NORMAL",
-        greyCoverageStrategy: strategy, stubbornGrey,
-      });
-      expect(result.status).toBe("DIRECT_MATCH");
-      expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([
-        ["4/85", 1, 2], ["4", 1, 2],
-      ]);
-      expect(result.explanation.join(" ")).toContain("كود /00 غير متوفر للمستوى 4");
-      expect(result.explanation.join(" ")).toContain("حل مؤقت");
-      expect(result.trace.some((item) => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
+  it.each((["FULL_COVERAGE", "GREY_BLENDING"] as const).flatMap((strategy) =>
+    ([false, true] as const).map((stubbornGrey) => ({ strategy, stubbornGrey }))
+  ))("falls back to same-level Natural 4 at 80% for $strategy, stubbornGrey=$stubbornGrey", ({ strategy, stubbornGrey }) => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "5/3", targetColor: "4/85", greyPercentage: 80, porosity: "NORMAL",
+      greyCoverageStrategy: strategy, stubbornGrey,
     });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([
+      ["4/85", 1, 2], ["4", 1, 2],
+    ]);
+    expect(result.explanation.join(" ")).toContain("كود /00 غير متوفر للمستوى 4");
+    expect(result.explanation.join(" ")).toContain("حل مؤقت");
+    expect(result.trace.some((item) => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
   });
 
   it("prefers same-level /00 at 80% when that exact code exists, without a fallback warning", () => {
