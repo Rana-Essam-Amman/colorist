@@ -215,7 +215,10 @@ function resolveNaturalBaseShade(targetLevel: number, band: GreyBand): NaturalBa
 type NaturalTargetBase = { shade: string; fallbackWarning?: string; missingCodes?: string[] };
 function resolveNaturalTargetBase(level: number, band: GreyBand): NaturalTargetBase {
   const targetCode = String(level);
-  if (!naturalShadeCodes.has(targetCode)) return { shade: targetCode, missingCodes: [targetCode] };
+  if (!naturalShadeCodes.has(targetCode)) return {
+    shade: targetCode,
+    missingCodes: band === "71-100" ? [`${level}/00`, targetCode] : [targetCode],
+  };
   if (band === "0-40") return { shade: targetCode };
   if (band === "41-70") return { shade: targetCode };
   const doubleNatural = `${level}/00`;
