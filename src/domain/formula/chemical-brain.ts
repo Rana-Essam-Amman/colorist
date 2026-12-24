@@ -133,7 +133,7 @@ function resolveNaturalTargetGreyPlan(level: number, greyPercentage: number): Na
   const sameLevelNatural = String(level);
   if (naturalCodes.has(sameLevelNatural) && catalogHas(sameLevelNatural)) return {
     targetShare: fraction(1, 2), naturalShare: fraction(1, 2), naturalCode: sameLevelNatural,
-    fallbackWarning: `كود /00 غير متوفر للمستوى ${level}؛ استخدمنا Natural /0 من نفس المستوى كأساس مع دمج الوزن والتحذير.`,
+    fallbackWarning: `كود ${doubleNaturalCode} غير متوفر للمستوى ${level}؛ استخدمنا Natural /0 من نفس المستوى كأساس مع دمج الوزن والتحذير.`,
   };
   return { targetShare: fraction(1, 2), naturalShare: fraction(1, 2), missingCodes: [doubleNaturalCode, sameLevelNatural] };
 }
