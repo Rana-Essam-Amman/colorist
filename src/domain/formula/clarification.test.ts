@@ -410,6 +410,10 @@ describe("existing diagnosis to Moda input bridge", () => {
     { targetShade: "6.5/0", targetLevel: 6.5, greyPercent: 50, greyCoverageBand: "41-70", expected: [["6", 30], ["7", 30]] },
     { targetShade: "6.5/0", targetLevel: 6.5, greyPercent: 80, greyCoverageBand: "71-100", expected: [["6", 15], ["7", 15], ["6/00", 15], ["7/00", 15]] },
     { targetShade: "4.5/0", targetLevel: 4.5, greyPercent: 80, greyCoverageBand: "71-100", expected: [["4", 30], ["5", 15], ["5/00", 15]] },
+    { targetShade: "6.5/00", targetLevel: 6.5, greyPercent: 30, greyCoverageBand: "0-40", expected: [["6/00", 30], ["7/00", 30]] },
+    { targetShade: "6.5/00", targetLevel: 6.5, greyPercent: 50, greyCoverageBand: "41-70", expected: [["6/00", 30], ["7/00", 30]] },
+    { targetShade: "6.5/00", targetLevel: 6.5, greyPercent: 80, greyCoverageBand: "71-100", expected: [["6/00", 30], ["7/00", 30]] },
+
 
   ] as const;
 
