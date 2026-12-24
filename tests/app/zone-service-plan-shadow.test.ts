@@ -173,6 +173,20 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.provisionalDeveloperVolume).toBeNull();
   });
 
+  it("blocks missing serviceType explicitly instead of assuming DYE", () => {
+    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      omitServiceType: true,
+    })]).zones[0];
+    expect(item?.serviceStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
+    expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+  });
+
   it("maps absent texture, resistance, porosity and condition to UNKNOWN", () => {
     const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
       omitCondition: true,
