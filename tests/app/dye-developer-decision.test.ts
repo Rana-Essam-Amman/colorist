@@ -194,7 +194,7 @@ describe("pure DYE developer decision", () => {
   it("blocks non-DYE services", () => {
     const result = decideDyeDeveloper(input({ serviceType: "TONER" }));
     expectClosed(result);
-    expect(result.reasonCodes).toContain(["UN", "SUPPORTED_SERVICE"].join(""));
+    expect(result.reasonCodes).toContain("UNSUPPORTED_SERVICE");
   });
 
   it.each([
