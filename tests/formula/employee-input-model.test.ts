@@ -107,11 +107,12 @@ describe("employee input DYE developer decision integration", () => {
       hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
       porosity: "NORMAL", weight: 30,
     };
-    const result = deriveEmployeeInputZones({ serviceType: "DYE", targetLevel: "6.5", targetReflection: "/85" }, zone, zone);
+    const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, zone, zone);
     expect(result.executionReady).toBe(false);
     expect(result.blockedZones.length).toBeGreaterThan(0);
     expect(result.blockedZones.every((item) => item.explanation.some((line) => line.includes("SERVICE_TYPE_REQUIRED")))).toBe(true);
-    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.roots).toBeNull();
+    expect(result.lengths).toBeNull();
   });
 });
 
@@ -1559,7 +1560,7 @@ describe("employee toner service", () => {
       greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
       longHairDilution: true,
     };
-    const result = deriveEmployeeInputZones({ serviceType: "DYE",  serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
+    const result = deriveEmployeeInputZones({ serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected both toner zones to be executable.");
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 30]]);
@@ -1587,7 +1588,7 @@ describe("employee toner service", () => {
       serviceType: "TONER", hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "10/38",
       greyPercentage: 0, porosity: "HIGH", weight: 60, stubbornGrey: false, hairCondition: "HEALTHY",
     };
-    const result = deriveEmployeeInputZones({ serviceType: "DYE",  serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
+    const result = deriveEmployeeInputZones({ serviceType: "TONER", targetLevel: "10", targetReflection: "/18" }, roots, lengths);
     expect(result.executionReady).toBe(false);
     expect(result.roots).toBeNull();
     expect(result.lengths).toBeNull();
