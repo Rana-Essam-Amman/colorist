@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deriveChemicalBrain } from "./chemical-brain";
 import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
 import {
   calculateBleachPreview,
@@ -391,5 +392,60 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(result.status).toBe("BLOCKED");
     if (result.status !== "BLOCKED") return;
     expect(JSON.stringify(result)).toContain("zones.condition.elasticity");
+  });
+
+  const naturalTargetParityCases = [
+    { targetShade: "6", targetLevel: 6, greyPercent: 30, greyCoverageBand: "0-40", expected: [["6", 60]] },
+    { targetShade: "6", targetLevel: 6, greyPercent: 50, greyCoverageBand: "41-70", expected: [["6", 60]] },
+    { targetShade: "6", targetLevel: 6, greyPercent: 80, greyCoverageBand: "71-100", expected: [["6", 30], ["6/00", 30]] },
+    { targetShade: "4", targetLevel: 4, greyPercent: 30, greyCoverageBand: "0-40", expected: [["4", 60]] },
+    { targetShade: "4", targetLevel: 4, greyPercent: 50, greyCoverageBand: "41-70", expected: [["4", 60]] },
+    { targetShade: "4", targetLevel: 4, greyPercent: 80, greyCoverageBand: "71-100", expected: [["4", 60]] },
+    { targetShade: "6.5", targetLevel: 6.5, greyPercent: 30, greyCoverageBand: "0-40", expected: [["6", 30], ["7", 30]] },
+    { targetShade: "6.5", targetLevel: 6.5, greyPercent: 50, greyCoverageBand: "41-70", expected: [["6", 30], ["7", 30]] },
+    { targetShade: "6.5", targetLevel: 6.5, greyPercent: 80, greyCoverageBand: "71-100", expected: [["6", 15], ["7", 15], ["6/00", 15], ["7/00", 15]] },
+    { targetShade: "4.5", targetLevel: 4.5, greyPercent: 80, greyCoverageBand: "71-100", expected: [["4", 30], ["5", 15], ["5/00", 15]] },
+  ] as const;
+
+  it.each(naturalTargetParityCases)("preserves Natural /0 target $targetShade at $greyPercent% and matches chemical-brain grams", sample => {
+    const result = calculateFormula({
+      ...base, targetLevel: sample.targetLevel, targetShade: sample.targetShade,
+      greyPercent: sample.greyPercent, greyCoverageBand: sample.greyCoverageBand,
+    });
+    expect(result.status).toBe("DRAFT_EDUCATIONAL_PREVIEW");
+    const clarificationParts = result.colorParts.map(part => [part.shade, part.grams]);
+    expect(clarificationParts).toEqual(sample.expected);
+    const brain = deriveChemicalBrain({
+      currentHairColor: "5", targetColor: sample.targetShade, greyPercentage: sample.greyPercent,
+      porosity: "NORMAL", greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: true,
+    });
+    const brainParts = brain.formula?.map(part => [part.code, 60 * part.fraction.numerator / part.fraction.denominator]);
+    expect(brainParts).toEqual(clarificationParts);
+    expect(result.approved_for_formula_execution).toBe(false);
+    expect(brain.approvedForFormulaExecution).toBe(false);
+    expect(JSON.stringify(result)).not.toMatch(/\\b\\d+\\.\\d+\\/(?:0|00)\\b/);
+  });
+
+  it("keeps explicit /00 target 6/00 at 100% for all grey bands", () => {
+    for (const [greyPercent, greyCoverageBand] of [[30, "0-40"], [50, "41-70"], [80, "71-100"]] as const) {
+      const result = calculateFormula({ ...base, targetShade: "6/00", targetLevel: 6, greyPercent, greyCoverageBand });
+      expect(result.colorParts).toEqual([{ shade: "6/00", grams: 60, role: "FASHION" }]);
+    }
+  });
+
+  it("keeps stubborn-grey impact limited to existing time and oxidant rules", () => {
+    const ordinary = calculateFormula({ ...base, targetShade: "6", targetLevel: 6, greyPercent: 80, greyCoverageBand: "71-100", greyResistant: false });
+    const resistant = calculateFormula({ ...base, targetShade: "6", targetLevel: 6, greyPercent: 80, greyCoverageBand: "71-100", greyResistant: true });
+    expect(resistant.colorParts).toEqual(ordinary.colorParts);
+    expect([ordinary.developer.vol, ordinary.developer.grams, ordinary.timeMinutes]).toEqual([20, 60, 35]);
+    expect([resistant.developer.vol, resistant.developer.grams, resistant.timeMinutes]).toEqual([20, 60, 45]);
+    expect(resistant.awrUsed).toContain("AWR-100");
+  });
+
+  it("blocks Natural target level 2 when neither same-level /00 nor /0 exists", () => {
+    const result = calculateFormula({ ...base, targetShade: "2", targetLevel: 2, greyPercent: 80, greyCoverageBand: "71-100" });
+    expect(result.status).toBe("BLOCKED");
+    expect(result.colorParts).toEqual([]);
+    expect(result.warnings.some(warning => warning.includes("2/00") && warning.includes("2"))).toBe(true);
   });
 });
