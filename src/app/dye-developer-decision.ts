@@ -81,13 +81,25 @@ export function decideDyeDeveloper(
   const strandTestNeeded = input.hairCondition === "WEAK" ||
     input.porosity === "HIGH";
   const coverageWarning = greyPositive;
+  const validHistory = input.hairHistory === "NATURAL" ||
+    input.hairHistory === "PREVIOUSLY_COLORED" ||
+    input.hairHistory === "PREVIOUSLY_LIGHTENED";
+  const validGreyStrategy = input.greyStrategy === null ||
+    input.greyStrategy === "FULL_COVERAGE" ||
+    input.greyStrategy === "GREY_BLENDING";
+  const validTexture = ["UNKNOWN", "FINE", "MEDIUM", "COARSE"].includes(input.hairTexture);
+  const validResistance = ["UNKNOWN", "NORMAL", "RESISTANT"].includes(input.hairResistance);
+  const validPorosity = ["UNKNOWN", "LOW", "NORMAL", "HIGH"].includes(input.porosity);
+  const validCondition = ["UNKNOWN", "HEALTHY", "WEAK", "CLEARLY_DAMAGED"].includes(input.hairCondition);
   const invalidNumbers = !Number.isFinite(input.currentLevel) ||
     !Number.isFinite(input.targetLevel) ||
     !Number.isFinite(ash) || !Number.isFinite(beige) ||
     !Number.isFinite(input.greyPercentage) ||
     !Number.isFinite(input.dyeGrams);
 
-  if (invalidNumbers || input.dyeGrams <= 0 ||
+  if (invalidNumbers || !validHistory || !validGreyStrategy || !validTexture ||
+      !validResistance || !validPorosity || !validCondition ||
+      typeof input.stubbornGrey !== "boolean" || input.dyeGrams <= 0 ||
       input.greyPercentage < 0 || input.greyPercentage > 100) {
     return emptyDecision("blocked", "INVALID_INPUT",
       "Rejected before chemical selection: levels, reflection components, grey percentage, and dye grams must be finite; dye grams must be positive and grey must be within 0–100.");
@@ -170,7 +182,7 @@ export function decideDyeDeveloper(
     reason = "LIFT_ONE_TO_TWO_20";
     trace.push("Lift greater than +1 and less than +2 selects 20 Vol.");
   } else if (delta > 0 && delta <= 1) {
-    const escalate = fullCoverageGrey || input.stubbornGrey || coarseOrResistant;
+    const escalate = fullCoverageGrey || stubbornGrey || coarseOrResistant;
     volume = escalate ? 20 : 10;
     reason = escalate ? "LIFT_UP_TO_ONE_ESCALATED_20" : "LIFT_UP_TO_ONE_DEFAULT_10";
     trace.push(escalate
