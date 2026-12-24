@@ -433,6 +433,12 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     { targetColor: "6.5", greyPercentage: 50, expected: [["6", 30], ["7", 30]] },
     { targetColor: "6.5", greyPercentage: 80, expected: [["6", 15], ["7", 15], ["6/00", 15], ["7/00", 15]] },
     { targetColor: "4.5", greyPercentage: 80, expected: [["4", 30], ["5", 15], ["5/00", 15]] },
+    { targetColor: "6/0", greyPercentage: 80, expected: [["6", 30], ["6/00", 30]] },
+    { targetColor: "6.5/0", greyPercentage: 30, expected: [["6", 30], ["7", 30]] },
+    { targetColor: "6.5/0", greyPercentage: 50, expected: [["6", 30], ["7", 30]] },
+    { targetColor: "6.5/0", greyPercentage: 80, expected: [["6", 15], ["7", 15], ["6/00", 15], ["7/00", 15]] },
+    { targetColor: "4.5/0", greyPercentage: 80, expected: [["4", 30], ["5", 15], ["5/00", 15]] },
+
   ] as const;
 
   it.each(naturalTargetCases)("preserves Natural /0 target identity for $targetColor at $greyPercentage% grey", ({ targetColor, greyPercentage, expected }) => {
@@ -440,12 +446,12 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       currentHairColor: "5/3", targetColor, greyPercentage, porosity: "NORMAL",
       greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: false,
     });
-    expect(result.status).toBe(targetColor === "4.5" || targetColor === "6.5" ? "DERIVED_FRACTIONAL_LEVEL" : "DIRECT_MATCH");
+    expect(result.status).toBe(targetColor.startsWith("4.5") || targetColor.startsWith("6.5") ? "DERIVED_FRACTIONAL_LEVEL" : "DIRECT_MATCH");
     expect(result.formula?.map(part => [part.code, 60 * part.fraction.numerator / part.fraction.denominator])).toEqual(expected);
     expect(result.formula?.reduce((sum, part) => sum + 60 * part.fraction.numerator / part.fraction.denominator, 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.formula?.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.code))).toBe(false);
-    if (targetColor === "4" && greyPercentage === 80 || targetColor === "4.5") {
+    if (targetColor === "4" && greyPercentage === 80 || targetColor.startsWith("4.5")) {
       expect(result.trace.some(item => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
       expect(result.explanation.join(" ")).toContain("/00 غير متوفر");
     }
