@@ -311,7 +311,25 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
 } {
   const { zone, source, includeTrace = true, dyeGrams } = input;
   const diagnosis = source.diagnosis;
-  const serviceType = diagnosis.zone.serviceType ?? "DYE";
+  const serviceType = diagnosis.zone.serviceType;
+
+  if (serviceType === undefined) {
+    const reason = "SERVICE_TYPE_REQUIRED";
+    return {
+      volume: null, minutes: null, checkpoint: null,
+      status: "BLOCKED", developerRuleStatus: "BLOCKED",
+      selectionStatus: "blocked", blockerReason: reason,
+      alternativeService: null, processingRuleStatus: "BLOCKED",
+      checkRuleStatus: "BLOCKED", trace: includeTrace ? [{
+        ruleId: "DYE-DEVELOPER-DECISION",
+        sourceFile: "src/app/zone-service-plan-shadow.ts",
+        evidence: "INTERNAL_ENGINEERING_DECISION",
+        applied: false, value: reason,
+        note: "Service type is absent; Shadow does not infer DYE or route an unspecified service through the DYE decision module.",
+      }] : [],
+      reasons: [reason], dyeDeveloperDecision: null,
+    };
+  }
 
   if (serviceType !== "DYE") {
     const reason = "UNSUPPORTED_SERVICE";
@@ -489,7 +507,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
     };
     const provisional = decideZoneServiceDecision({ mixZone, source });
-    const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+    const serviceType = source.diagnosis.zone.serviceType;
     const dyeDecision = provisional.dyeDeveloperDecision;
     if (mixZone.status !== "ready" || serviceType !== "DYE" || dyeDecision?.status !== "selected") {
       const reason = provisional.blockerReason ??
