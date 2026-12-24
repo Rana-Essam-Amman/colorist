@@ -277,32 +277,16 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   },
 ] as const;
 
-const NO_APPLICABLE_OXYGEN_RULE: ZoneServiceRuleTrace = {
-  ruleId: "OXYGEN_RULE_MISSING",
-  sourceFile: "ZONE_SERVICE_RULE_INVENTORY",
-  evidence: "INTERNAL_ENGINEERING_DECISION",
-  applied: false,
-  note: "No confirmed Elgon Moda & Styling DYE oxygen-volume rule applies; cross-brand and unclassified legacy values are intentionally not used.",
-};
-
-const NO_APPLICABLE_TIME_RULE: ZoneServiceRuleTrace = {
-  ruleId: "PROCESSING_TIME_RULE_MISSING",
-  sourceFile: "ZONE_SERVICE_RULE_INVENTORY",
-  evidence: "INTERNAL_ENGINEERING_DECISION",
-  applied: false,
-  note: "No confirmed Elgon Moda & Styling DYE processing duration or service checkpoint applies.",
-};
-
 interface ProvisionalSelection {
   volume: ZoneServiceDeveloperVolume | null;
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
-  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
+  status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "DYE_DECISION" | "BLOCKED" | "CONFLICT" | "MISSING";
   developerRuleStatus: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "BLOCKED" | "CONFLICT" | "MISSING";
   selectionStatus: ZoneServiceDeveloperSelectionStatus;
   blockerReason: string | null;
   alternativeService: string | null;
-  processingRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
+  processingRuleStatus: "LEGACY_INTERNAL" | "DYE_DECISION" | "MISSING" | "BLOCKED";
   checkRuleStatus: "LEGACY_INTERNAL" | "MISSING" | "BLOCKED";
   trace: ZoneServiceRuleTrace[];
   reasons: string[];
