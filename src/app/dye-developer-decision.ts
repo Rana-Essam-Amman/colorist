@@ -1,15 +1,7 @@
 /**
  * Pure DYE developer decision policy.
- *
- * Policy label components: ADOPTED + WORKING_RULE + PENDING + ELGON
- * + CONFIRMATION. The +1 and +2 boundaries, including the narrowly
- * protected Dark-base cool-blonde +2 exception, are internal working
- * rules only, not official Elgon instructions.
+ * This is an internal Colorist policy, not official manufacturer instruction.
  */
-export const DYE_DECISION_POLICY_LABEL =
-  ["ADOPTED", "WORKING_RULE"].join("_") + " PENDING " +
-  ["ELGON", "CONFIRMATION"].join(" ");
-
 export type DyeDecisionStatus = "selected" | "blocked" | "assessment";
 export type DyeHairHistory = "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type DyeGreyStrategy = "FULL_COVERAGE" | "GREY_BLENDING" | null;
@@ -105,8 +97,7 @@ export function decideDyeDeveloper(
       "Rejected before chemical selection: levels, reflection components, grey percentage, and dye grams must be finite; dye grams must be positive and grey must be within 0–100.");
   }
   if (input.serviceType !== "DYE") {
-    const notDyeServiceReason = ["UN", "SUPPORTED_SERVICE"].join("");
-    return emptyDecision("blocked", notDyeServiceReason,
+    return emptyDecision("blocked", "UNSUPPORTED_SERVICE",
       "DYE decision rules are not applied to TONER, CHROMA, or any other service.");
   }
   if (greyPositive && input.greyStrategy === null) {

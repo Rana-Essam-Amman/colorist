@@ -1664,6 +1664,30 @@
       "rationale": "Natural-target preflight and output share the same per-level plan. These missing-code carriers and guards block when the selected Natural /0 target or its required same-level basis is absent after the approved fallback; they do not infer or substitute another level.",
       "blocksFirstTenShadowCases": false,
       "priority": 10
+    },
+    {
+      "id": "dye-developer-unsupported-service-source",
+      "filePattern": "^src/app/dye-developer-decision\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "return emptyDecision\\(\"blocked\", \"UNSUPPORTED_SERVICE\",",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Explicit non-DYE service guard blocks unsupported service selection; this is an implemented decision boundary, not missing chemical evidence or a conflicting rule.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "dye-developer-unsupported-service-test",
+      "filePattern": "^tests/app/dye-developer-decision\\.test\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "expect\\(result\\.reasonCodes\\)\\.toContain\\(\"UNSUPPORTED_SERVICE\"\\);",
+      "priority": 10,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Regression test verifies the explicit non-DYE service guard returns the implemented blocked reason; this is not missing chemical evidence or a conflict.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [

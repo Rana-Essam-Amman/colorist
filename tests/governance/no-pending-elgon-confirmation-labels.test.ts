@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
+import * as dyeDecisionModule from "../../src/app/dye-developer-decision.js";
 
 const root = resolve(process.cwd());
 const guardPath = "tests/governance/no-pending-elgon-confirmation-labels.test.ts";
@@ -147,4 +148,71 @@ describe("repository decision-label governance", () => {
       ? `Forbidden decision labels remain:\n${report.join("\n")}`
       : "No prohibited decision labels remain").toEqual([]);
   });
+
+  it("keeps the DYE decision module free of reconstructed policy labels and reason codes", () => {
+    const source = readFileSync(
+      resolve(root, "src/app/dye-developer-decision.ts"),
+      "utf8",
+    );
+    const forbiddenLabels = [
+      "ADOPTED_WORKING_RULE",
+      "PENDING_ELGON",
+      "PENDING_CONFIRMATION",
+      "pending Elgon",
+      "Elgon confirmation",
+    ];
+    const forbiddenFragments = ["ADOPTED", "PENDING", "WORKING_RULE"];
+    for (const label of forbiddenLabels) {
+      expect(source).not.toContain(label);
+    }
+    for (const fragment of forbiddenFragments) {
+      expect(source).not.toContain(fragment);
+    }
+
+    const selected = dyeDecisionModule.decideDyeDeveloper({
+      serviceType: "DYE",
+      hairHistory: "NATURAL",
+      currentLevel: 5,
+      targetLevel: 5,
+      greyPercentage: 0,
+      greyStrategy: null,
+      stubbornGrey: false,
+      hairTexture: "UNKNOWN",
+      hairResistance: "UNKNOWN",
+      porosity: "NORMAL",
+      hairCondition: "HEALTHY",
+      dyeGrams: 60,
+    });
+    const blocked = dyeDecisionModule.decideDyeDeveloper({
+      serviceType: "TONER",
+      hairHistory: "NATURAL",
+      currentLevel: 5,
+      targetLevel: 5,
+      greyPercentage: 0,
+      greyStrategy: null,
+      stubbornGrey: false,
+      hairTexture: "UNKNOWN",
+      hairResistance: "UNKNOWN",
+      porosity: "NORMAL",
+      hairCondition: "HEALTHY",
+      dyeGrams: 60,
+    });
+    const exportedStringValues = Object.values(dyeDecisionModule).filter(
+      (value) => typeof value === "string",
+    );
+    const serialized = JSON.stringify({ exportedStringValues, selected, blocked });
+    for (const label of forbiddenLabels) {
+      expect(serialized).not.toContain(label);
+    }
+    const serviceGuard = source.match(
+      /if \(input\.serviceType !== "DYE"\) \{([\s\S]*?)\n  \}/,
+    )?.[1] ?? "";
+    const literalReason = serviceGuard.match(
+      /return emptyDecision\("blocked", "([A-Z_]+)",/,
+    )?.[1];
+    expect(literalReason).toMatch(/^[A-Z]+(?:_[A-Z]+)*$/);
+    expect(serviceGuard).not.toMatch(/\.join\s*\(|\.concat\s*\(|String\.fromCharCode/);
+    expect(blocked.reasonCodes).toEqual([literalReason]);
+  });
+
 });
