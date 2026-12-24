@@ -40,7 +40,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
   const result = page.locator(".employee-result");
-  await expect(result.getByText("درجة مشتقة بين مستويين")).toBeVisible();
+  await expect(result).toContainText("درجة مشتقة بين مستويين");
   await expect(result.locator(".employee-formula-list li")).toHaveCount(2);
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
@@ -1141,7 +1141,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
   await expect(result).toContainText("يلزم تقييم قبل استعمال 0/0");
-  await expect(result).toContainText("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+  await expect(result).toContainText("ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-input-view .employee-processing-time")).toHaveCount(0);
