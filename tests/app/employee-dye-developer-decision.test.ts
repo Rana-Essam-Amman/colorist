@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { decideEmployeeDyeDeveloper, type EmployeeDyeDeveloperInput } from "../../src/app/employee-dye-developer-decision.js";
 import { decideShadowDyeDeveloper } from "../../src/app/shadow-dye-developer-decision.js";
 
@@ -93,6 +94,12 @@ describe("employee DYE developer adapter", () => {
       status: "selected", developerRatio: 1, developerGramsProvisional: null,
       developerGramsConfirmed: null, approvedForFormulaExecution: false,
     });
+  });
+
+  it("routes employee DYE through the adapter and contains no active legacy selector", () => {
+    const source = readFileSync(new URL("../../src/app/employee-input-model.ts", import.meta.url), "utf8");
+    expect(source).toContain("applyEmployeeDyeDeveloperSelection");
+    expect(source).not.toContain("applyEmployeeOxidantSelection");
   });
 
   it("does not invoke the DYE decision for non-DYE services", () => {
