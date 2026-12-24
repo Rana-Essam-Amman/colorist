@@ -532,17 +532,16 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
     const lowerWeight = naturalTargetFraction > 0 ? 1 - naturalTargetFraction : 1;
     const weights = naturalTargetFraction > 0 ? [lowerWeight, naturalTargetFraction] : [1];
     naturalTargetLevels.forEach((level, index) => {
-      const weight = weights[index]!;
       const targetCode = String(level);
-      const targetGrams = total * coverage!.fashionPercent / 100 * weight;
+      const targetGrams = total * coverage!.fashionPercent / 100 * weights[index]!;
       const existingTarget = parts.get(targetCode);
       parts.set(targetCode, { grams: (existingTarget?.grams ?? 0) + targetGrams, role: "FASHION" });
-      if (coverage!.naturalPercent > 0) {
-        const baseCode = naturalTargetPlans[index]!.shade;
-        const baseGrams = total * coverage!.naturalPercent / 100 * weight;
-        const existingBase = parts.get(baseCode);
-        parts.set(baseCode, { grams: (existingBase?.grams ?? 0) + baseGrams, role: existingBase?.role === "FASHION" ? "FASHION" : "NATURAL" });
-      }
+    });
+    if (coverage.naturalPercent > 0) naturalTargetLevels.forEach((level, index) => {
+      const baseCode = naturalTargetPlans[index]!.shade;
+      const baseGrams = total * coverage!.naturalPercent / 100 * weights[index]!;
+      const existingBase = parts.get(baseCode);
+      parts.set(baseCode, { grams: (existingBase?.grams ?? 0) + baseGrams, role: existingBase?.role === "FASHION" ? "FASHION" : "NATURAL" });
     });
     for (const [shade, part] of parts) colorParts.push({ shade, grams: roundGram(part.grams), role: part.role });
   } else {
