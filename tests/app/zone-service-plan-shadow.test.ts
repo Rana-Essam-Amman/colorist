@@ -6,6 +6,7 @@ import {
 import {
   decideZoneServiceDecision,
   planZoneServicesShadow,
+  ZONE_SERVICE_RULE_INVENTORY,
   type ZoneServicePlanZoneInput,
 } from "../../src/app/zone-service-plan-shadow.js";
 
@@ -76,6 +77,15 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
     }
   }
 }
+
+describe("historical DYE selector inventory", () => {
+  it("retains the former employee selector only as deprecated, non-executable history", () => {
+    const legacy = ZONE_SERVICE_RULE_INVENTORY.filter((entry) => entry.ruleId === "LEGACY-DYE-OXIDANT-SELECTION");
+    expect(legacy).toHaveLength(2);
+    expect(legacy.every((entry) => entry.status === "DEPRECATED_HISTORICAL_NOT_EXECUTABLE")).toBe(true);
+    expect(legacy.every((entry) => entry.gap.includes("Deprecated historical inventory only"))).toBe(true);
+  });
+});
 
 describe("Zone Service Plan Shadow DYE adapter integration", () => {
   it("uses the pure DYE decision for same-level no-grey: 10 Vol, 20 minutes, check 15", () => {
