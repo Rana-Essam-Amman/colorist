@@ -191,6 +191,7 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
     expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
     expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.provisional).toBe(true);
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.developerGramsConfirmed).toBeNull();
