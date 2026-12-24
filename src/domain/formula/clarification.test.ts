@@ -423,7 +423,7 @@ describe("existing diagnosis to Moda input bridge", () => {
     expect(brainParts).toEqual(clarificationParts);
     expect(result.approved_for_formula_execution).toBe(false);
     expect(brain.approvedForFormulaExecution).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/\\b\\d+\\.\\d+\\/(?:0|00)\\b/);
+    expect(result.colorParts.some(part => /^\d+\.\d+\/(?:0|00)$/.test(part.shade))).toBe(false);
   });
 
   it("keeps explicit /00 target 6/00 at 100% for all grey bands", () => {
