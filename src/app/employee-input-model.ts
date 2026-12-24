@@ -1181,7 +1181,7 @@ function buildEmployeeInputTrace(
       greyCoverageStrategy: values.greyCoverageStrategy ?? null,
       targetLevel: values.targetLevel,
       targetReflection: values.targetReflection,
-      hairCondition: values.hairCondition ?? "UNKNOWN",
+      hairCondition: serviceType === "DYE" ? values.hairCondition ?? "UNKNOWN" : values.hairCondition ?? "HEALTHY",
       porosity: values.porosity,
       colourWeight: totalWeight,
       stubbornGrey: values.stubbornGrey === true,
