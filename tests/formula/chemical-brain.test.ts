@@ -42,12 +42,12 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.formula?.[0]?.fraction).toEqual({ numerator: 1, denominator: 1 });
   });
 
-  it("uses only catalogued /00 shades for fractional levels with grey", () => {
+  it("preserves fractional Natural /0 targets below 40% grey", () => {
     const result = deriveChemicalBrain({ ...base, greyPercentage: 35, targetColor: "6.25" });
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula?.map((item) => [item.code, item.fraction])).toEqual([
-      ["6/00", { numerator: 3, denominator: 4 }],
-      ["7/00", { numerator: 1, denominator: 4 }],
+      ["6", { numerator: 3, denominator: 4 }],
+      ["7", { numerator: 1, denominator: 4 }],
     ]);
   });
 
@@ -398,9 +398,9 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("keeps a whole natural level as one merged /00 component under full coverage", () => {
+  it("keeps a whole Natural /0 target as one merged component below 40% grey", () => {
     const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "7", greyPercentage: 30, porosity: "NORMAL", greyCoverageStrategy: "FULL_COVERAGE" });
-    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7/00", 1, 1]]);
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7", 1, 1]]);
   });
 
   it("does not let stubbornGrey change the Natural family in the independent porosity adjustment", () => {
