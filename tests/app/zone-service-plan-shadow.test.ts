@@ -83,6 +83,7 @@ describe("historical DYE selector inventory", () => {
     const legacy = ZONE_SERVICE_RULE_INVENTORY.filter((entry) => entry.ruleId === "LEGACY-DYE-OXIDANT-SELECTION");
     expect(legacy).toHaveLength(2);
     expect(legacy.every((entry) => entry.status === "DEPRECATED_HISTORICAL_NOT_EXECUTABLE")).toBe(true);
+    expect(legacy.every((entry) => entry.evidence === "DEPRECATED_HISTORICAL_NOT_EXECUTABLE")).toBe(true);
     expect(legacy.every((entry) => entry.gap.includes("Deprecated historical inventory only"))).toBe(true);
   });
 });
