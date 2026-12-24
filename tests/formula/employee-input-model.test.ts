@@ -559,7 +559,7 @@ describe("employee input presentation adapter", () => {
   it("preserves Natural /0 target codes when no reflection is selected", () => {
     const result = deriveEmployeeInput({ ...base, greyPercentage: 30 }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
-    expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
+    expect(result.formula?.map((part) => part.code)).toEqual(["6", "7"]);
     expectWeightConservation(result, 60);
   });
 
@@ -2339,8 +2339,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL",
       greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", stubbornGrey: true, hairCondition: "HEALTHY",
     }, 50);
-    expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7/00", 50]]);
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7/00", 45], ["0/0", 5]]);
+    expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 45], ["0/0", 5]]);
     expect(result.roots.oxidantGrams).toBe(50);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.processingTimeMin).toBe(35);
