@@ -66,7 +66,9 @@ function mapCondition(value: EmployeeDyeDeveloperInput["hairCondition"]): DyeHai
 }
 
 function mapGreyStrategy(value: EmployeeDyeDeveloperInput["greyStrategy"]): DyeGreyStrategy {
-  return value === "FULL_COVERAGE" || value === "GREY_BLENDING" ? value : null;
+  if (value === "FULL_COVERAGE") return "FULL_COVERAGE";
+  if (value === "GREY_BLENDING") return "BLENDING";
+  return null;
 }
 
 function mapTexture(value: EmployeeDyeDeveloperInput["hairTexture"]): DyeHairTexture {
