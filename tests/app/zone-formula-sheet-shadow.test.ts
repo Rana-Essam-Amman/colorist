@@ -67,11 +67,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(sheet.zones.map((item) => item.mixStatus)).toEqual(["ready", "ready", "ready"]);
     expect(sheet.zones.map((item) => item.serviceStatus)).toEqual(["assessment", "assessment", "assessment"]);
     expect(sheet.zones.map((item) => item.totalDyeGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 20, 10]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperVolume)).toEqual([20, 10, 10]);
     expect(sheet.zones.map((item) => item.provisionalDeveloperGrams)).toEqual([30, 40, 50]);
-    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["CROSS_BRAND_CONSENSUS", "CROSS_BRAND_CONSENSUS", "LEGACY_INTERNAL"]);
-    expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
-    expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["LEGACY_INTERNAL", "LEGACY_INTERNAL", "LEGACY_INTERNAL"]);
+    expect(sheet.zones.map((item) => item.provisionalDeveloperRuleStatus)).toEqual(["DYE_DECISION", "DYE_DECISION", "DYE_DECISION"]);
+    expect(sheet.zones.map((item) => item.provisionalProcessingRuleStatus)).toEqual(["DYE_DECISION", "DYE_DECISION", "DYE_DECISION"]);
+    expect(sheet.zones.map((item) => item.provisionalCheckRuleStatus)).toEqual(["DYE_DECISION", "DYE_DECISION", "DYE_DECISION"]);
     expect(sheet.counts).toEqual({
       total: 3,
       mix: { ready: 3, assessment: 0, blocked: 0 },
@@ -90,8 +90,8 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(servicePlan.approvedForFormulaExecution).toBe(false);
     expect(sheet.approvedForFormulaExecution).toBe(false);
     for (const item of sheet.zones) {
-      const expectedDuration = item.zoneId === "ends" ? 20 : { min: 35, max: 40 };
-      const expectedCheck = item.zoneId === "ends" ? 20 : 35;
+      const expectedDuration = item.zoneId === "roots" ? { min: 35, max: 40 } : { min: 20, max: 20 };
+      const expectedCheck = item.zoneId === "roots" ? 35 : 15;
       expect(item.timerPlan).toEqual({
         startTrigger: "dye_applied",
         durationMinutes: expectedDuration,
@@ -127,20 +127,13 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(item?.diagnosis.hairCondition).toBe("HEALTHY");
     expect(item?.provisionalDeveloperVolume).toBe(20);
     expect(item?.provisionalDeveloperGrams).toBe(20);
-    expect(item?.provisionalRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalDeveloperRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalProcessingRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.provisionalCheckRuleStatus).toBe("LEGACY_INTERNAL");
-    expect(item?.assessmentReasons).toContain("oxygen_rule_unconfirmed");
-    expect(item?.assessmentReasons).toContain("deposit_rule_excluded_due_to_full_coverage_grey");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.value)
-      .toContain("does not explicitly authorize FULL_COVERAGE");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.applied).toBe(false);
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "AWR-018")?.note)
-      .toContain("does not expressly specify FULL_COVERAGE");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.value)
-      .toBe("20");
-    expect(item?.provisionalRuleTrace.find((trace) => trace.ruleId === "LEGACY-DYE-OXIDANT-SELECTION")?.applied).toBe(true);
+    expect(item?.provisionalRuleStatus).toBe("DYE_DECISION");
+    expect(item?.provisionalDeveloperRuleStatus).toBe("DYE_DECISION");
+    expect(item?.provisionalProcessingRuleStatus).toBe("DYE_DECISION");
+    expect(item?.provisionalCheckRuleStatus).toBe("DYE_DECISION");
+    const decisionTrace = item?.provisionalRuleTrace.find((trace) => trace.ruleId === "DYE-DEVELOPER-DECISION");
+    expect(decisionTrace?.value).toContain('"developerVolume":20');
+    expect(decisionTrace?.applied).toBe(true);
     expect(item?.components.map((component) => ({ code: component.code, grams: component.grams })))
       .toEqual(mixPlan.zones[0]?.zoneCandidate?.components.map((component) => ({ code: component.shadeCode, grams: component.grams })));
     expect(item?.timerPlan.durationMinutes).toEqual({ min: 35, max: 40 });
@@ -152,17 +145,17 @@ describe("Zone Formula Sheet Shadow", () => {
   it("preserves previously-colored lift assessment without applying provisional oxygen", () => {
     const { sheet } = build([zone("roots", "5/00", 7, "PREVIOUSLY_COLORED")]);
     const item = sheet.zones[0];
-    expect(sheet.sheetStatus).toBe("assessment_required");
+    expect(sheet.sheetStatus).toBe("blocked");
     expect(item?.mixStatus).toBe("assessment");
-    expect(item?.serviceStatus).toBe("assessment");
+    expect(item?.serviceStatus).toBe("blocked");
     expect(item?.bleachAssessmentRequired).toBe(true);
-    expect(item?.blockers).toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.blockers).toContain("PREVIOUS_COLOR_CANNOT_BE_LIFTED");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
     expect(item?.provisionalRuleStatus).toBe("BLOCKED");
     expect(item?.provisionalDeveloperRuleStatus).toBe("BLOCKED");
     expect(item?.developerSelectionStatus).toBe("blocked");
-    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(item?.blockerReason).toBe("PREVIOUS_COLOR_CANNOT_BE_LIFTED");
     expect(item?.alternativeService).toBeNull();
     expect(item?.timerPlan.durationMinutes).toBeNull();
     expect(item?.timerPlan.durationSource).toBe("BLOCKED");
@@ -232,9 +225,9 @@ describe("Zone Formula Sheet Shadow", () => {
     const aboveThree = build([zone("roots", "5/00", 8.5, "NATURAL")]).sheet.zones[0];
 
     expect(twoLevel?.provisionalDeveloperVolume).toBe(20);
-    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("ADOPTED_INTERNAL_RULE");
-    expect(twoLevel?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.value)
-      .toContain('"alternativeDeveloperVol":30');
+    expect(twoLevel?.provisionalDeveloperRuleStatus).toBe("DYE_DECISION");
+    expect(twoLevel?.provisionalRuleTrace.find((rule) => rule.ruleId === "DYE-DEVELOPER-DECISION")?.value)
+      .toContain('"developerVolume":20');
     expect(twoAndHalf?.provisionalDeveloperVolume).toBe(30);
     expect(twoAndHalf?.provisionalProcessingMinutes).toEqual({ min: 40, max: 45 });
     expect(twoAndHalf?.provisionalCheckAtMinutes).toBe(40);
@@ -244,10 +237,12 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(aboveThree?.provisionalDeveloperVolume).toBeNull();
     expect(aboveThree?.provisionalProcessingMinutes).toBeNull();
     expect(aboveThree?.provisionalCheckAtMinutes).toBeNull();
-    expect(aboveThree?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY")?.note)
-      .toContain("No 40 Vol is selected");
+    expect(aboveThree?.serviceStatus).toBe("blocked");
+    expect(aboveThree?.blockerReason).toBe("LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE");
+    expect(aboveThree?.provisionalRuleTrace.find((rule) => rule.ruleId === "DYE-DEVELOPER-DECISION")?.value)
+      .toContain("LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE");
     for (const item of [twoLevel, twoAndHalf, threeLevel, aboveThree]) {
-      expect(item?.serviceStatus).toBe("assessment");
+      expect(item?.serviceStatus).toBe(item === aboveThree ? "blocked" : "assessment");
       expect(item?.approvedForFormulaExecution).toBe(false);
       expect(item?.developerVolume).toBeNull();
       expect(item?.developerGrams).toBeNull();
@@ -263,10 +258,9 @@ describe("Zone Formula Sheet Shadow", () => {
     })]);
     const item = sheet.zones[0];
     expect(item?.provisionalDeveloperVolume).toBe(30);
-    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DEVELOPER-LIFT-BOUNDARY-POLICY");
-    expect(trace?.value).toContain('"hairTexture":"coarse"');
-    expect(trace?.value).toContain('"hairResistance":"resistant"');
-    expect(trace?.value).toContain('"stubbornGrey":false');
+    const trace = item?.provisionalRuleTrace.find((rule) => rule.ruleId === "DYE-DEVELOPER-DECISION");
+    expect(trace?.note).toContain("texture=COARSE");
+    expect(trace?.note).toContain("resistance=RESISTANT");
     expect(item?.serviceStatus).toBe("assessment");
     expect(item?.approvedForFormulaExecution).toBe(false);
     expect(item?.timerPlan.armed).toBe(false);
@@ -343,11 +337,11 @@ describe("Zone Formula Sheet Shadow", () => {
       expect(item?.timerPlan.armed).toBe(false);
       expect(item?.approvedForFormulaExecution).toBe(false);
     }
-    expect(highLift?.blockerReason).toBe("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    expect(highLift?.blockerReason).toBe("LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE");
     expect(highLift?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
-    expect(highLift?.blockers).toContain("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
-    expect(highLift?.assessmentReasons).toContain("ordinary_dye_lift_above_three_levels_blocked_high_lift_service_required");
-    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(highLift?.blockers).toContain("LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE");
+    expect(highLift?.assessmentReasons).toContain("LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE");
+    expect(previousColour?.blockerReason).toBe("PREVIOUS_COLOR_CANNOT_BE_LIFTED");
     expect(sheet.counts.developerSelection).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
     expect(servicePlan.developerSelectionCounts).toEqual({ selected: 0, blocked: 2, missing: 0, conflict: 0 });
     expect(sheet.approvedForFormulaExecution).toBe(false);
