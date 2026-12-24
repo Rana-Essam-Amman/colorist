@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decideEmployeeDyeDeveloper, type EmployeeDyeDeveloperInput } from "../../src/app/employee-dye-developer-decision.js";
+import { decideShadowDyeDeveloper } from "../../src/app/shadow-dye-developer-decision.js";
 
 const base: EmployeeDyeDeveloperInput = {
   serviceType: "DYE",
@@ -97,6 +98,87 @@ describe("employee DYE developer adapter", () => {
   it("does not invoke the DYE decision for non-DYE services", () => {
     expect(decideEmployeeDyeDeveloper({ ...base, serviceType: "TONER" }))
       .toMatchObject({ status: "blocked", reasonCodes: ["UNSUPPORTED_SERVICE"] });
+  });
+
+  it.each([
+    ["same level no grey", { currentLevel: 6, targetLevel: 6 }, 10],
+    ["Full Coverage grey", { currentLevel: 6, targetLevel: 6, greyPercentage: 60, greyStrategy: "FULL_COVERAGE" as const }, 20],
+    ["Grey Blending same level", { currentLevel: 6, targetLevel: 6, greyPercentage: 40, greyStrategy: "GREY_BLENDING" as const }, 10],
+    ["+1 Unknown", { currentLevel: 6, targetLevel: 7 }, 10],
+    ["+1 Full Coverage", { currentLevel: 6, targetLevel: 7, greyPercentage: 30, greyStrategy: "FULL_COVERAGE" as const }, 20],
+    ["+1 Coarse", { currentLevel: 6, targetLevel: 7, hairTexture: "COARSE" as const }, 20],
+    ["+1 Resistant", { currentLevel: 6, targetLevel: 7, hairResistance: "RESISTANT" as const }, 20],
+    ["+2 Unknown", { currentLevel: 6, targetLevel: 8 }, 20],
+    ["+2 Coarse", { currentLevel: 6, targetLevel: 8, hairTexture: "COARSE" as const }, 30],
+    ["+2 Resistant", { currentLevel: 6, targetLevel: 8, hairResistance: "RESISTANT" as const }, 30],
+    ["Dark-base cool-blonde exception", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1 }, 30],
+    ["Dark-base exception suppressed by Fine", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, hairTexture: "FINE" as const }, 20],
+    ["Dark-base exception suppressed by Full Coverage", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, greyPercentage: 50, greyStrategy: "FULL_COVERAGE" as const }, 20],
+    ["Dark-base exception suppressed by stubborn grey", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, greyPercentage: 10, stubbornGrey: true }, 20],
+    ["Dark-base exception suppressed by High Porosity", { currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, porosity: "HIGH" as const }, 20],
+    ["greater than +2 through +3", { currentLevel: 6, targetLevel: 9 }, 30],
+  ])("matches Shadow's pure decision for %s", (_name, changes, expectedVolume) => {
+    const employeeInput = { ...base, ...changes };
+    const employee = decideEmployeeDyeDeveloper(employeeInput);
+    const shadow = decideShadowDyeDeveloper({
+      serviceType: employeeInput.serviceType,
+      hairHistory: employeeInput.hairHistory,
+      currentLevel: employeeInput.currentLevel,
+      targetLevel: employeeInput.targetLevel,
+      ash: employeeInput.ash,
+      beige: employeeInput.beige,
+      greyPercentage: employeeInput.greyPercentage,
+      greyStrategy: employeeInput.greyStrategy,
+      stubbornGrey: employeeInput.stubbornGrey,
+      hairTexture: employeeInput.hairTexture === "FINE" ? "fine" : employeeInput.hairTexture === "COARSE" ? "coarse" : employeeInput.hairTexture === "MEDIUM" ? "normal" : "unknown",
+      hairResistance: employeeInput.hairResistance === "RESISTANT" ? "resistant" : employeeInput.hairResistance === "NORMAL" ? "normal" : "unknown",
+      porosity: employeeInput.porosity,
+      hairCondition: employeeInput.hairCondition,
+      dyeGrams: employeeInput.dyeGrams,
+    });
+    expect(employee.status).toBe(shadow.status);
+    expect(employee.developerVolume).toBe(expectedVolume);
+    expect(employee.developerVolume).toBe(shadow.developerVolume);
+    expect(employee.developerRatio).toBe(shadow.developerRatio);
+    expect(employee.processingWindowMinutes).toEqual(shadow.processingWindowMinutes);
+    expect(employee.checkAtMinutes).toBe(shadow.checkAtMinutes);
+    expect(employee.reasonCodes).toEqual(shadow.reasonCodes);
+    expect(employee.warningCodes).toEqual(shadow.warningCodes);
+  });
+
+  it.each([
+    ["previously colored lift", { hairHistory: "PREVIOUSLY_COLORED", targetLevel: 7 }],
+    ["previously lightened lift", { hairHistory: "PREVIOUSLY_LIGHTENED", targetLevel: 7 }],
+    ["grey without strategy", { greyPercentage: 20, greyStrategy: undefined }],
+    ["missing service type", { serviceType: undefined }],
+    ["missing hair history", { hairHistory: undefined }],
+  ])("matches Shadow blocked state for %s", (_name, changes) => {
+    const employeeInput = { ...base, ...changes };
+    const employee = decideEmployeeDyeDeveloper(employeeInput);
+    const shadow = decideShadowDyeDeveloper({
+      serviceType: employeeInput.serviceType,
+      hairHistory: employeeInput.hairHistory,
+      currentLevel: employeeInput.currentLevel,
+      targetLevel: employeeInput.targetLevel,
+      ash: employeeInput.ash,
+      beige: employeeInput.beige,
+      greyPercentage: employeeInput.greyPercentage,
+      greyStrategy: employeeInput.greyStrategy,
+      stubbornGrey: employeeInput.stubbornGrey,
+      hairTexture: "unknown",
+      hairResistance: "unknown",
+      porosity: employeeInput.porosity,
+      hairCondition: employeeInput.hairCondition,
+      dyeGrams: employeeInput.dyeGrams,
+    });
+    expect(employee.status).toBe(shadow.status);
+    expect(employee.developerVolume).toBeNull();
+    expect(employee.developerVolume).toBe(shadow.developerVolume);
+    expect(employee.developerRatio).toBe(shadow.developerRatio);
+    expect(employee.processingWindowMinutes).toEqual(shadow.processingWindowMinutes);
+    expect(employee.checkAtMinutes).toBe(shadow.checkAtMinutes);
+    expect(employee.reasonCodes).toEqual(shadow.reasonCodes);
+    expect(employee.warningCodes).toEqual(shadow.warningCodes);
   });
 
   it("passes missing texture, resistance, porosity, and condition as UNKNOWN", () => {
