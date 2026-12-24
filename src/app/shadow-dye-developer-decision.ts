@@ -10,7 +10,7 @@ import {
 } from "./dye-developer-decision.js";
 
 export interface ShadowDyeDeveloperInput {
-  serviceType: string;
+  serviceType: string | null | undefined;
   hairHistory: string | null | undefined;
   currentLevel: number | null;
   targetLevel: number;
@@ -92,6 +92,13 @@ function mapGreyStrategy(value: ShadowDyeDeveloperInput["greyStrategy"]): DyeGre
 export function decideShadowDyeDeveloper(
   input: ShadowDyeDeveloperInput,
 ): ShadowDyeDeveloperDecision {
+  if (!input.serviceType) {
+    return emptyShadowDecision(
+      "blocked",
+      "SERVICE_TYPE_REQUIRED",
+      "Shadow serviceType is missing; no DYE fallback was inferred and chemical selection was stopped.",
+    );
+  }
   if (input.serviceType !== "DYE") {
     return emptyShadowDecision(
       "blocked",
