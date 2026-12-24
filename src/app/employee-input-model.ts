@@ -46,7 +46,6 @@ function applyEmployeeDyeDeveloperSelection(
     stubbornGrey: values.stubbornGrey === true,
     ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
   };
-  if (!result.formula) return { ...result, ...displayMetadata };
   const decision = decideEmployeeDyeDeveloper({
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
@@ -92,6 +91,7 @@ function applyEmployeeDyeDeveloperSelection(
       approvedForFormulaExecution: false,
     };
   }
+  if (!result.formula) return { ...result, ...displayMetadata, chemicalTrace };
   return {
     ...result,
     ...displayMetadata,
@@ -1327,7 +1327,12 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  const base = deriveEmployeeInputBase(values, totalWeight);
+  const derivedBase = deriveEmployeeInputBase(values, totalWeight);
+  const base = !derivedBase.formula && values.serviceType === "DYE"
+    ? applyEmployeeDyeDeveloperSelection(
+      derivedBase, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
+    )
+    : derivedBase;
   const hasAnticipatedCorrector = base.formula?.some((part) => catalogHasCorrector(part.code)) ?? false;
   const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
     values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
