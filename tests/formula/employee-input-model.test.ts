@@ -44,6 +44,9 @@ describe("employee input DYE developer decision integration", () => {
     expect(result.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_RATIO" && entry.detail === "1")).toBe(true);
     expect(result.chemicalTrace?.some((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null")).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.trace?.decisions.some((entry) => entry.key === "DEVELOPER_RATIO" && entry.value === "1")).toBe(true);
+    expect(result.trace?.decisions.some((entry) => entry.key === "DYE_DEVELOPER_STATUS" && entry.value === "selected")).toBe(true);
+    expect(result.trace?.decisions.some((entry) => entry.key === "DYE_DEVELOPER_PROVISIONAL" && entry.value === "true")).toBe(true);
   });
 
   it("blocks a missing employee serviceType instead of defaulting to DYE", () => {
