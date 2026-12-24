@@ -311,10 +311,27 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
 } {
   const { zone, source, includeTrace = true, dyeGrams } = input;
   const diagnosis = source.diagnosis;
-  const serviceType = diagnosis.zone.serviceType ?? "DYE";
+  const serviceType = diagnosis.zone.serviceType;
 
   if (serviceType !== "DYE") {
-    const reason = "UNSUPPORTED_SERVICE";
+    const missingServiceType = serviceType === undefined || serviceType === null || serviceType === "";
+    const reason = missingServiceType ? "SERVICE_TYPE_REQUIRED" : "UNSUPPORTED_SERVICE";
+    const missingServiceDecision = missingServiceType ? decideShadowDyeDeveloper({
+      serviceType,
+      hairHistory: diagnosis.zone.hairHistory,
+      currentLevel: zone.planner.currentLevel,
+      targetLevel: diagnosis.target.targetLevel,
+      ash: diagnosis.target.reflection.ash ?? 0,
+      beige: diagnosis.target.reflection.beige ?? 0,
+      greyPercentage: diagnosis.zone.greyPercentage,
+      greyStrategy: diagnosis.zone.greyCoverageStrategy,
+      stubbornGrey: diagnosis.zone.stubbornGrey,
+      hairTexture: diagnosis.zone.hairTexture,
+      hairResistance: diagnosis.zone.hairResistance,
+      porosity: diagnosis.zone.porosity,
+      hairCondition: diagnosis.zone.hairCondition,
+      dyeGrams,
+    }) : null;
     return {
       volume: null, minutes: null, checkpoint: null,
       status: "BLOCKED", developerRuleStatus: "BLOCKED",
@@ -325,9 +342,11 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         sourceFile: "src/app/shadow-dye-developer-decision.ts",
         evidence: "INTERNAL_ENGINEERING_DECISION",
         applied: false, value: reason,
-        note: "Non-DYE service bypasses the DYE decision adapter; TONER, CHROMA and other service decisions remain outside this path.",
+        note: missingServiceType
+          ? "Missing serviceType blocks Shadow; no DYE fallback is permitted."
+          : "Non-DYE service bypasses the DYE decision adapter; TONER, CHROMA and other service decisions remain outside this path.",
       }] : [],
-      reasons: [reason], dyeDeveloperDecision: null,
+      reasons: [reason], dyeDeveloperDecision: missingServiceDecision,
     };
   }
 
@@ -482,7 +501,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
     };
     const provisional = decideZoneServiceDecision({ mixZone, source });
-    const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+    const serviceType = source.diagnosis.zone.serviceType;
     const dyeDecision = provisional.dyeDeveloperDecision;
     if (mixZone.status !== "ready" || serviceType !== "DYE" || dyeDecision?.status !== "selected") {
       const reason = provisional.blockerReason ??
