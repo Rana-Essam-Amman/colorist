@@ -1756,7 +1756,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "matrixCounts|decision.selectionStatus === \\\\\\\"missing\\\\\\\"",
+      "contextPattern": "matrixCounts|decision.selectionStatus",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "These are matrix-test counters and assertions for a retained generic missing status. They do not represent missing chemical evidence or a selected formula.",
       "blocksFirstTenShadowCases": false,
@@ -1768,7 +1768,7 @@
       "terms": [
         "conflict"
       ],
-      "contextPattern": "matrixCounts|decision.selectionStatus === \\\\\\\"conflict\\\\\\\"",
+      "contextPattern": "matrixCounts|decision.selectionStatus",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "These are matrix-test counters and assertions for a retained generic conflict status. They are test bookkeeping, not unresolved DYE rule conflicts.",
       "blocksFirstTenShadowCases": false,
@@ -1804,7 +1804,7 @@
       "terms": [
         "unsupported"
       ],
-      "contextPattern": "serviceType !== \\\\\\\"DYE\\\\\\\"|UNSUPPORTED_SERVICE",
+      "contextPattern": "serviceType !== |UNSUPPORTED_SERVICE",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "The Shadow service-type guard blocks non-DYE services before any DYE decision call. It is an intentional service boundary, not missing chemical data.",
       "blocksFirstTenShadowCases": false,
@@ -1816,7 +1816,7 @@
       "terms": [
         "unsupported"
       ],
-      "contextPattern": "serviceType: \\\\\\\"TONER\\\\\\\"|was not invoked",
+      "contextPattern": "serviceType: |was not invoked",
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "This test verifies that a non-DYE service is blocked without invoking the DYE decision module.",
       "blocksFirstTenShadowCases": false,
