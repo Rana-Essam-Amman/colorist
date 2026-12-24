@@ -26,10 +26,11 @@ function zone(
     beige?: number;
     serviceType?: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"];
     omitCondition?: boolean;
+    omitServiceType?: boolean;
   } = {},
 ): ZoneServicePlanZoneInput {
   const zoneDiagnosis: MultiZoneMixInput["diagnosis"]["zone"] = {
-    serviceType: signals.serviceType ?? "DYE",
+    ...(signals.omitServiceType ? {} : { serviceType: signals.serviceType ?? "DYE" }),
     hairHistory,
     currentShadeCode,
     greyPercentage,
@@ -182,6 +183,15 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(trace).toContain("resistance=UNKNOWN");
     expect(trace).toContain("porosity=UNKNOWN");
     expect(trace).toContain("condition=UNKNOWN");
+  });
+
+  it("does not infer DYE when serviceType is absent", () => {
+    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      omitServiceType: true,
+    })]).zones[0];
+    expect(item?.serviceStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
   });
 
   it("does not route TONER through the DYE module or alter its decision", () => {
