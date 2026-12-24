@@ -109,6 +109,51 @@ function multiplyFractions(left: Fraction, right: Fraction): Fraction {
   return fraction(left.numerator * right.numerator, left.denominator * right.denominator);
 }
 
+function addFractions(left: Fraction, right: Fraction): Fraction {
+  return fraction(left.numerator * right.denominator + right.numerator * left.denominator, left.denominator * right.denominator);
+}
+function mergeChemicalComponents(components: ChemicalBrainComponent[]): ChemicalBrainComponent[] {
+  const merged = new Map<string, ChemicalBrainComponent>();
+  for (const component of components) {
+    const previous = merged.get(component.code);
+    if (!previous) merged.set(component.code, component);
+    else merged.set(component.code, { code: component.code, fraction: addFractions(previous.fraction, component.fraction), explanation: `${previous.explanation} ${component.explanation}` });
+  }
+  return [...merged.values()];
+}
+interface NaturalTargetGreyPlan { targetShare: Fraction; naturalShare: Fraction; naturalCode?: string; fallbackWarning?: string; missingCodes?: string[]; }
+function resolveNaturalTargetGreyPlan(level: number, greyPercentage: number): NaturalTargetGreyPlan {
+  if (greyPercentage <= 40) return { targetShare: fraction(1, 1), naturalShare: fraction(0, 1) };
+  if (greyPercentage <= 70) {
+    const naturalCode = String(level);
+    return naturalCodes.has(naturalCode) && catalogHas(naturalCode) ? { targetShare: fraction(3, 4), naturalShare: fraction(1, 4), naturalCode } : { targetShare: fraction(3, 4), naturalShare: fraction(1, 4), missingCodes: [naturalCode] };
+  }
+  const doubleNaturalCode = `${level}/00`;
+  if (intenseNaturalCodes.has(doubleNaturalCode) && catalogHas(doubleNaturalCode)) return { targetShare: fraction(1, 2), naturalShare: fraction(1, 2), naturalCode: doubleNaturalCode };
+  const sameLevelNatural = String(level);
+  if (naturalCodes.has(sameLevelNatural) && catalogHas(sameLevelNatural)) return {
+    targetShare: fraction(1, 2), naturalShare: fraction(1, 2), naturalCode: sameLevelNatural,
+    fallbackWarning: `كود /00 غير متوفر للمستوى ${level}؛ استخدمنا Natural /0 من نفس المستوى كأساس مع دمج الوزن والتحذير.`,
+  };
+  return { targetShare: fraction(1, 2), naturalShare: fraction(1, 2), missingCodes: [doubleNaturalCode, sameLevelNatural] };
+}
+function applyNaturalTargetGreyRule(formula: ChemicalBrainComponent[], greyPercentage: number): { formula: ChemicalBrainComponent[]; missingCodes?: string[]; fallbackWarnings: string[] } {
+  if (greyPercentage <= 0) return { formula, fallbackWarnings: [] };
+  const adjusted: ChemicalBrainComponent[] = [], fallbackWarnings: string[] = [];
+  for (const component of formula) {
+    if (!/^\\d{1,2}$/.test(component.code) || !naturalCodes.has(component.code)) { adjusted.push(component); continue; }
+    const plan = resolveNaturalTargetGreyPlan(Number(component.code), greyPercentage);
+    if (plan.missingCodes) return { formula: [], missingCodes: plan.missingCodes, fallbackWarnings };
+    if (plan.fallbackWarning) fallbackWarnings.push(plan.fallbackWarning);
+    adjusted.push({ ...component, fraction: multiplyFractions(component.fraction, plan.targetShare) });
+    if (plan.naturalShare.numerator > 0 && plan.naturalCode) adjusted.push({
+      code: plan.naturalCode, fraction: multiplyFractions(component.fraction, plan.naturalShare),
+      explanation: plan.fallbackWarning ? "Natural /0 same-level fallback; warning retained." : "Same-level Natural base under the target-grey band.",
+    });
+  }
+  return { formula: mergeChemicalComponents(adjusted), fallbackWarnings };
+}
+
 function isReflectiveCode(code: string): boolean {
   const match = /^(\d{1,2})\/(\d{1,3})$/.exec(code);
   return match !== null && match[2] !== "00";
@@ -343,10 +388,10 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required same-level grey-coverage Natural code(s) ${plan.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
         return blocked("NOT IN CATALOG", trace);
       }
-    } else if (input.greyPercentage > 0 && !targetRaw.endsWith("/00") && !isReflectiveCode(targetRaw)) {
-      const naturalCoverageCode = `${targetLevel}/00`;
-      if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required natural coverage code ${naturalCoverageCode} is missing from the catalog.` });
+    } else if (input.greyPercentage > 0 && naturalCodes.has(targetRaw)) {
+      const plan = resolveNaturalTargetGreyPlan(targetLevel, input.greyPercentage);
+      if (plan.missingCodes) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required Natural-target code(s) ${plan.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
         return blocked("NOT IN CATALOG", trace);
       }
     }
@@ -363,7 +408,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     if (preflightTarget.numerator === 0) {
       const outputCode = fractionalReflectionTarget
         ? `${preflightTarget.whole}/${fractionalReflectionTarget.reflection}`
-        : input.greyPercentage > 0 ? `${preflightTarget.whole}/00` : String(preflightTarget.whole);
+        : String(preflightTarget.whole);
       if (!catalogHas(outputCode)) {
         trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required output code ${outputCode} is missing from the catalog.` });
         return blocked("NOT IN CATALOG", trace);
@@ -374,19 +419,28 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
           trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required same-level grey-coverage Natural code(s) ${plan.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
           return blocked("NOT IN CATALOG", trace);
         }
+      } else if (!fractionalReflectionTarget && input.greyPercentage > 0) {
+        const plan = resolveNaturalTargetGreyPlan(preflightTarget.whole, input.greyPercentage);
+        if (plan.missingCodes) {
+          trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required Natural-target code(s) ${plan.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
+          return blocked("NOT IN CATALOG", trace);
+        }
       }
     } else {
       const suffix = fractionalReflectionTarget
         ? `/${fractionalReflectionTarget.reflection}`
-        : input.greyPercentage > 0 ? "/00" : "";
+        : "";
       const lowerCode = `${preflightTarget.whole}${suffix}`;
       const upperCode = `${preflightTarget.whole + 1}${suffix}`;
       const missingCodes = [lowerCode, upperCode].filter((code) => !catalogHas(code));
       const invalidNaturalFamily = input.greyPercentage === 0 && !fractionalReflectionTarget &&
         (!naturalCodes.has(lowerCode) || !naturalCodes.has(upperCode));
-      const requiredGreyPlans = fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00" && input.greyPercentage > 40
-        ? [preflightTarget.whole, preflightTarget.whole + 1].map((level) =>
-            resolveReflectiveGreyCoveragePlan(level, input.greyPercentage))
+      const requiredGreyPlans = input.greyPercentage > 0
+        ? fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00"
+          ? [preflightTarget.whole, preflightTarget.whole + 1].map((level) => resolveReflectiveGreyCoveragePlan(level, input.greyPercentage))
+          : !fractionalReflectionTarget
+            ? [preflightTarget.whole, preflightTarget.whole + 1].map((level) => resolveNaturalTargetGreyPlan(level, input.greyPercentage))
+            : []
         : [];
       const missingGreyCodes = requiredGreyPlans.flatMap((plan) => plan.missingCodes ?? []);
       if (missingCodes.length > 0 || invalidNaturalFamily || missingGreyCodes.length > 0) {
@@ -414,33 +468,21 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   }
 
   if (exactTarget) {
-    if (input.greyPercentage > 0 && !targetRaw.endsWith("/00") && !isReflectiveCode(targetRaw)) {
-      const naturalCoverageCode = `${targetLevel}/00`;
-      if (!catalogHas(naturalCoverageCode)) {
-        trace.push({ rule: "GREY_00", detail: `Natural coverage code ${naturalCoverageCode} is missing from the catalog.` });
-        return blocked("NOT IN CATALOG", trace);
-      }
-      if (targetRaw === String(targetLevel)) {
-        return {
-          status: "DIRECT_MATCH",
-          formula: [{
-            code: naturalCoverageCode,
-            fraction: { numerator: 1, denominator: 1 },
-            explanation: "The catalog contains the natural /00 shade at the requested level. No undocumented blending ratio has been added.",
-          }],
-          explanation: ["A direct /00 natural shade was selected for grey coverage."],
-          trace: [...trace, { rule: "GREY_00", detail: `Selected ${naturalCoverageCode} from the catalog at the matching level.` }],
-          approvedForFormulaExecution: false,
-          trainingExamplesUsedForCalculation: false,
-        };
-      }
-    }
-
     let exactFormula: ChemicalBrainComponent[] = [{
       code: targetRaw,
       fraction: { numerator: 1, denominator: 1 },
       explanation: "The requested shade code is listed exactly in the Moda&Styling catalog.",
     }];
+    if (naturalCodes.has(targetRaw) && input.greyPercentage > 0) {
+      const naturalAdjusted = applyNaturalTargetGreyRule(exactFormula, input.greyPercentage);
+      if (naturalAdjusted.missingCodes) {
+        trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required Natural-target code(s) ${naturalAdjusted.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
+        return blocked("NOT IN CATALOG", trace);
+      }
+      for (const warning of naturalAdjusted.fallbackWarnings) trace.push({ rule: "GREY_NATURAL_FALLBACK", detail: warning });
+      exactFormula = naturalAdjusted.formula;
+      trace.push({ rule: "NATURAL_TARGET_GREY_POLICY", detail: "The selected Natural /0 target is preserved; same-code shares are merged and /00 is added only as the separate 71-100 basis." });
+    }
     if (isReflectiveCode(targetRaw) && input.greyPercentage > 0) {
       if (input.greyPercentage > 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(exactFormula)) {
         return blocked(
@@ -536,7 +578,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   const lowerFraction = fraction(scale - parsedTarget.numerator, scale);
   const suffix = fractionalReflectionTarget
     ? `/${fractionalReflectionTarget.reflection}`
-    : input.greyPercentage > 0 ? "/00" : "";
+    : "";
   const lowerCode = `${lowerLevel}${suffix}`;
   const upperCode = `${upperLevel}${suffix}`;
 
@@ -565,6 +607,16 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
   ];
 
   let formulaForPorosity = formula;
+  if (!fractionalReflectionTarget && input.greyPercentage > 0) {
+    const naturalAdjusted = applyNaturalTargetGreyRule(formula, input.greyPercentage);
+    if (naturalAdjusted.missingCodes) {
+      trace.push({ rule: "OUTPUT_CATALOG_CHECK", detail: `Required Natural-target code(s) ${naturalAdjusted.missingCodes.join(" and ")} are missing from the required Moda&Styling family.` });
+      return blocked("NOT IN CATALOG", trace);
+    }
+    for (const warning of naturalAdjusted.fallbackWarnings) trace.push({ rule: "GREY_NATURAL_FALLBACK", detail: warning });
+    formulaForPorosity = naturalAdjusted.formula;
+    trace.push({ rule: "NATURAL_TARGET_GREY_POLICY", detail: "Fractional Natural /0 targets are interpolated at adjacent levels; the grey plan is applied per level and duplicate codes are merged." });
+  }
   if (fractionalReflectionTarget && fractionalReflectionTarget.reflection !== "00" && input.greyPercentage > 0) {
     if (input.greyPercentage > 40 && input.porosity !== "NORMAL" && isPorositySensitiveReflection(formula)) {
       return blocked(
@@ -609,7 +661,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     });
   }
   if (input.greyPercentage > 0 && !fractionalReflectionTarget) {
-    trace.push({ rule: "GREY_00", detail: "The existing natural-target path selected catalogued /00 shades because grey is present." });
+    trace.push({ rule: "NATURAL_TARGET_GREY_POLICY", detail: "Natural /0 target identity is preserved; only the same-level basis specified by the band plan is added." });
   }
   return {
     status: "DERIVED_FRACTIONAL_LEVEL",
