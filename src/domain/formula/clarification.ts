@@ -452,7 +452,7 @@ export function calculateFormula(input: DiagnosisInput): FormulaResult {
   } catch {
     coverage = null;
   }
-  const targetIsDoubleNatural = /^\\d{1,2}(?:[.,]\\d+)?\\/00$/.test(input.targetShade);
+  const targetIsDoubleNatural = /^\d{1,2}(?:[.,]\d+)?\/00$/.test(input.targetShade);
   if (coverage && targetIsDoubleNatural) coverage = { ...coverage, fashionPercent: 100, naturalPercent: 0 };
   const naturalTargetMatch = /^(\d{1,2})(?:[.,](\d+))?$/.exec(input.targetShade) ?? /^(\d{1,2}(?:[.,]\d+)?)\/0$/.exec(input.targetShade);
   const naturalTarget = naturalTargetMatch !== null && !targetIsDoubleNatural;
