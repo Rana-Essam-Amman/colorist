@@ -1539,7 +1539,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "if \\(plan\\.missingCodes\\)",
+      "contextPattern": "^\\s*if \\(!match",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved: the shared reflective-band resolver now selects the same Natural family for preflight and output, independent of service goal and stubbornGrey. This remaining missingCodes guard is an intentional fail-closed block only when neither permitted same-level Natural code exists.",
@@ -1551,7 +1551,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "resolveReflectiveGreyCoveragePlan\\(targetLevel, input\\.greyPercentage\\)",
+      "contextPattern": "^\\s*if \\(isReflectiveCode\\(targetRaw\\)",
       "priority": 11,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved: exact reflective-target preflight calls the same resolver used by formula application. The guard blocks only when the resolver reports missing same-level Natural codes; it can no longer validate a different family from the emitted component.",
@@ -1563,7 +1563,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "resolveReflectiveGreyCoveragePlan\\(preflightTarget\\.whole, input\\.greyPercentage\\)",
+      "contextPattern": "^\\s*if \\(fractionalReflectionTarget && fractionalReflectionTarget\\.reflection !== \"00\"",
       "priority": 11,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved: whole-level fractional reflective preflight uses the shared band resolver used by application. It honors same-level /00 preference and explicit /0 fallback; missing codes remain a deliberate catalog block.",
