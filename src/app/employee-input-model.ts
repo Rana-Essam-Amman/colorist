@@ -65,7 +65,10 @@ function applyEmployeeDyeDeveloperSelection(
   const chemicalTrace = [
     ...(result.chemicalTrace ?? []),
     { rule: "DYE_DEVELOPER_STATUS", detail: decision.status },
-    ...decision.reasonCodes.map((rule) => ({ rule: "DYE_DEVELOPER_REASON", detail: rule })),
+    ...decision.reasonCodes.flatMap((reason) => [
+      { rule: reason, detail: "DYE developer decision reason." },
+      { rule: "DYE_DEVELOPER_REASON", detail: reason },
+    ]),
     ...decision.warningCodes.map((rule) => ({ rule, detail: "DYE developer policy warning." })),
     { rule: "DEVELOPER_RATIO", detail: String(decision.developerRatio ?? "NONE") },
     { rule: "DEVELOPER_GRAMS_PROVISIONAL", detail: String(decision.developerGramsProvisional ?? "NONE") },
@@ -1287,35 +1290,32 @@ function createEmployeeInputTrace(
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   if (!values.serviceType) {
-    return {
+    return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["SERVICE_TYPE_REQUIRED: اختاري نوع الخدمة قبل تحديد الأكسجين والوقت."],
       approvedForFormulaExecution: false,
-      chemicalTrace: [{ rule: "SERVICE_TYPE_REQUIRED", detail: "Employee serviceType is missing; no DYE fallback was used." }],
-    };
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
   }
   if (values.serviceType === "DYE" && !values.hairHistory) {
-    return {
+    return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["HISTORY_REQUIRED: حددي تاريخ الشعر قبل اختيار أكسجين الصبغة."],
       approvedForFormulaExecution: false,
-      chemicalTrace: [{ rule: "HISTORY_REQUIRED", detail: "Employee hairHistory is missing; NATURAL was not inferred." }],
-    };
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
   }
   if (values.serviceType === "DYE" && values.greyPercentage !== null &&
       values.greyPercentage > 0 && !values.greyCoverageStrategy) {
-    return {
+    return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["GREY_STRATEGY_REQUIRED: اختاري تغطية كاملة أو دمج الشيب قبل تحديد الأكسجين."],
       approvedForFormulaExecution: false,
-      chemicalTrace: [{ rule: "GREY_STRATEGY_REQUIRED", detail: "Positive grey requires an explicit employee grey strategy." }],
-    };
+    }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight);
   }
   if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
