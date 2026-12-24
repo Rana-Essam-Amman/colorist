@@ -281,7 +281,7 @@ The single resolveReflectiveGreyCoveragePlan(level, greyPercentage) decision sup
 - 71–100: target 50%, same-level Intense Naturals /00 50% when present.
 - At 71–100 only, if same-level /00 is absent but same-level Natural /0 exists, use that /0 at 50% and include a visible result warning. This is a temporary project fallback, not an Elgon manufacturer rule. If neither exists, block and name both unavailable same-level codes. No adjacent-level substitution is permitted.
 - A target that is itself /00 remains 100% target with no separate Natural component.
-- The separate non-reflective Natural /0 target path remains unchanged; its seven F signals remain open.
+- At the PR #368 merge boundary, the separate Natural /0 target path remained unchanged and its seven F signals were still open; PR #369 resolves that deferred target policy.
 
 **Resolution of the six former G signals:** none were deleted or silently relabelled. Their former contexts and new disposition are:
 1. Old line 162 — stubbornGrey forcing /00 in the reflective application: resolved by making the shared plan independent of stubbornGrey; remaining missing-code check is B (fail-closed catalog guard).
@@ -291,8 +291,48 @@ The single resolveReflectiveGreyCoveragePlan(level, greyPercentage) decision sup
 5. Old line 373 — combined condition enforcing the former independent missing-code list: resolved as a disagreement; the condition now blocks only codes returned missing by the shared plan (B).
 6. Old line 376 — diagnostic for that former preflight/application disagreement: resolved; it now reports genuine same-level catalog absence from the shared plan (B).
 
-The classification rules retain the four former G rule IDs, now B_INTENTIONAL_BLOCKED with individual rationales and matchers for the corresponding shared-resolver guards. The seven F signals are not changed: they continue to represent unresolved Natural /0 target semantics.
+The classification rules retain the four former G rule IDs, now B_INTENTIONAL_BLOCKED with individual rationales and matchers for the corresponding shared-resolver guards. At the PR #368 merge boundary, the seven F signals remained unresolved; their subsequent disposition is recorded in section 18 (PR #369).
 
 **Audit reconciliation:** the chemical-brain source now has 32 missing hits rather than 28 because the shared resolver and its preflight/application callers explicitly expose four additional fail-closed missing-code signals. All 32 are classified: B=23 (including the six resolved former G signals), F=7, H=2; G=0. Relative to PR #367, the full category movement is B 107→117, F 7→7, G 6→0, H 60→60, with A=0, C=0, D=6, E=12, OUT_OF_SCOPE=0. Total classified hits move 198→202 and total search hits 1,003→1,007. The unreviewed baseline remains 805 hits: missing=454, conflict=351; roots src=202, tests=363, docs=240; 219 groups across 171 files. Because no previously unreviewed group changed, the pinned aggregate fingerprint remains 5a72f51d41ddfee5230b69829338d4465b261733a92c75112279677cfea3765c. The inventory test continues to assert exact totals, no outside-baseline hits, no stale groups, and baselineExact === true; it has not been weakened. CI run 51567437398 confirmed these exact inventory values: tests/audit/chemical-decision-inventory.test.ts passed, candidateAggregateHash equalled baselineAggregateHash, and baselineExact was true. The initial validation run failed on 16 assertions: one obsolete chemical-brain expectation and 15 integration assertions in tests/formula/employee-input-model.test.ts. The authorized scope was subsequently expanded to include that test file; its expectations were corrected to the unified reflective allocation without changing production employee-input-model code. The final PR #368 validation completed successfully on Head e8507e2208b1da2e49ed0fb95bde5681553054ed in workflow run 51580579365: Type check, 2,204 unit/DB tests across 137 files, Chromium browser/API integration, 57/57 browser-level salon workflow tests, and production build all passed. The earlier out-of-scope/merge-blocker statement is historical and no longer describes the merged PR state.
 
-**Preserved boundaries:** no Elgon catalogue or clarification.ts changes; no target /0 policy decision; no changes to AWR-100's resistant-grey time/developer behavior. Formula execution remains disabled (approvedForFormulaExecution=false). Deferred: resistant-grey 0/0, red exception, brown /8, zones, and repigmentation.
+**Preserved boundaries at PR #368:** no Elgon catalogue or clarification.ts changes; no target /0 policy decision in that PR; no changes to AWR-100's resistant-grey time/developer behavior. Formula execution remains disabled (approvedForFormulaExecution=false). Deferred: resistant-grey 0/0, red exception, brown /8, zones, and repigmentation.
+ 
+## 18. Natural /0 target grey policy — PR #369
+
+**Approved decision implemented:** the grey-band table adds a same-level basis; it never replaces the employee-selected Natural /0 target code. An explicit /00 target remains a deliberate /00 selection and is 100% target in every band.
+
+| Target | Grey band | Output for 60g |
+|---|---|---|
+| Whole Natural /0 level 6 | 0–40 | 60g 6 |
+| Whole Natural /0 level 6 | 41–70 | 60g 6 (75% target + 25% same-code basis merged) |
+| Whole Natural /0 level 6 | 71–100 | 30g 6 + 30g 6/00 |
+| Whole Natural /0 level 4 | 0–40 | 60g 4 |
+| Whole Natural /0 level 4 | 41–70 | 60g 4 (same-code shares merged) |
+| Whole Natural /0 level 4 | 71–100 | 60g 4 with visible fallback warning because 4/00 is absent |
+| Fractional Natural /0 level 6.5 | 0–40 or 41–70 | 30g 6 + 30g 7; at 41–70 the target and same-code bases merge |
+| Fractional Natural /0 level 6.5 | 71–100 | 15g each 6, 7, 6/00, 7/00 |
+| Fractional Natural /0 level 4.5 | 71–100 | 30g 4 (15g target + 15g fallback basis), 15g 5, 15g 5/00, with visible fallback warning |
+| Explicit target 6/00 | All bands | 60g 6/00 only |
+
+For a fractional Natural target, interpolation is applied independently to the selected target and to the basis at each adjacent level. If a level lacks /00, that level alone falls back to its same-level plain Natural /0; duplicate codes are merged while preserving the fallback warning. If the target or required fallback code is unavailable, the path blocks and names the unavailable code(s). No fractional literal shade code is generated. Neither service goal nor stubbornGrey changes the mix; the clarification path's existing resistant-grey time and oxidant rules remain intact.
+
+**Decision sources:** chemical-brain.ts uses resolveNaturalTargetGreyPlan for both preflight validation and formula application, and applies it per adjacent level for fractional Natural targets. clarification.ts uses resolveNaturalTargetBase for the Natural-target calculation and builds/merges per-level target and basis masses before other service adjustments. The two paths are compared directly in tests by code and grams. Explicit /00 targets bypass the Natural /0 basis plan.
+
+### The seven former F signals — explicit disposition
+
+The seven F hits present on the PR #368 base (chemical-brain.ts lines 349, 368, 384, 420, 513, 545, and 546) are not deleted or hidden. Their original classification rule IDs are retained and each is reclassified as B_INTENTIONAL_BLOCKED with an individual rationale:
+
+1. **Former line 349 — exact-target preflight /00 requirement:** resolved; exact Natural /0 target preflight now calls the same per-level Natural-target plan used by output. Only a genuinely unavailable same-level basis blocks.
+2. **Former line 368 — whole numeric preflight /00 selection:** resolved; preflight validates the plain Natural /0 target code and the band-specific basis, rather than forcing /00 for every positive grey percentage.
+3. **Former line 384 — fractional preflight adjacent /00 codes:** resolved; preflight checks adjacent plain Natural target codes and applies the per-level basis plan to each.
+4. **Former line 420 — exact-target application /00 selection:** resolved; the exact target remains the selected Natural /0 code, with only the permitted basis added.
+5. **Former line 513 — whole numeric output selection:** resolved; whole Natural targets select the plain same-level Natural code; /00 appears only as the 71–100 basis when present.
+6. **Former line 545 — fractional output code generation:** resolved; fractional Natural targets interpolate the adjacent plain Natural codes and apply the basis independently at each level.
+7. **Former line 546 — fractional output missing-code diagnostic:** reclassified B; it remains an intentional fail-closed diagnostic for genuinely unavailable output codes after the approved fallback has been applied.
+
+**Pre/post classification:** F_TRUE_MISSING decreases from **7 to 0**; all seven former F signals are accounted for above and retained as explicit B guard classifications. The six former G signals remain resolved by PR #368. No signal was silently deleted. The exact post-change scanner totals, category counts, unreviewed-baseline equality, and aggregate fingerprint are pinned by tests/audit/chemical-decision-inventory.test.ts and are recorded below after the final scanner run.
+
+**Scope and safety:** production changes are limited to chemical-brain.ts and clarification.ts; the Elgon catalogue is unchanged. Formula execution remains closed (approvedForFormulaExecution=false, formulaExecutionAllowed=false). Deferred: resistant-grey 0/0, red exception, brown /8, zones, and repigmentation.
+
+**Separate PR #368 cleanups in this branch:** (a) removed the old "استراتيجية تغطية الشيب" fallback from exactly 41 generic selectors in tests/e2e/salon-trial.spec.ts; scenario steps and assertions were not changed; (b) corrected the stale historical employee-input-model test/CI paragraph in this report. Each cleanup was committed separately.
+
