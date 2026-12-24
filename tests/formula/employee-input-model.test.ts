@@ -1214,6 +1214,7 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
 
 describe("employee level-12 Ultra Blondes high-lift path", () => {
   const level12Base: Parameters<typeof deriveEmployeeInput>[0] = {
+    serviceType: "DYE",
     hairHistory: "NATURAL",
     currentShadeCode: "7/3",
     targetLevel: "12",
