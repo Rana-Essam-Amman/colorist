@@ -447,7 +447,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(JSON.stringify(result)).not.toMatch(/\\b\\d+(?:\\.\\d+)?\\/(?:0|00)\\b/);
     if (targetColor === "4" && greyPercentage === 80 || targetColor === "4.5") {
       expect(result.trace.some(item => item.rule === "GREY_NATURAL_FALLBACK")).toBe(true);
-      expect(result.explanation.join(" ")).toContain("fallback");
+      expect(result.explanation.join(" ")).toContain("/00 غير متوفر");
     }
   });
 
