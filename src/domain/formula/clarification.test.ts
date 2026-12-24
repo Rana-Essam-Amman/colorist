@@ -446,8 +446,8 @@ describe("existing diagnosis to Moda input bridge", () => {
     const ordinary = calculateFormula({ ...base, targetShade: "6", targetLevel: 6, greyPercent: 80, greyCoverageBand: "71-100", greyResistant: false });
     const resistant = calculateFormula({ ...base, targetShade: "6", targetLevel: 6, greyPercent: 80, greyCoverageBand: "71-100", greyResistant: true });
     expect(resistant.colorParts).toEqual(ordinary.colorParts);
-    expect([ordinary.developer.vol, ordinary.developer.grams, ordinary.timeMinutes]).toEqual([20, 60, 35]);
-    expect([resistant.developer.vol, resistant.developer.grams, resistant.timeMinutes]).toEqual([20, 60, 45]);
+    expect([ordinary.developer.vol, ordinary.developer.lengthsVol, ordinary.developer.grams, ordinary.timeMinutes]).toEqual([20, 20, 60, 35]);
+    expect([resistant.developer.vol, resistant.developer.lengthsVol, resistant.developer.grams, resistant.timeMinutes]).toEqual([20, 20, 60, 45]);
     expect(resistant.awrUsed).toContain("AWR-100");
   });
 
