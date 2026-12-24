@@ -405,20 +405,18 @@ export function decideZoneServiceDecision(input: {
     includeTrace,
     dyeGrams: candidateGrams(mixZone),
   });
-  const liftDelta = mixZone.planner.liftDelta;
-  const history = source.diagnosis.zone.hairHistory;
-  const hairTexture = source.diagnosis.zone.hairTexture ?? "unknown";
-  const hairResistance = source.diagnosis.zone.hairResistance ?? "unknown";
-  const hasAlternativeBoundary =
-    (liftDelta === 1 && decision.volume === 10 &&
-      (hairTexture === "unknown" || hairResistance === "unknown")) ||
-    (liftDelta === 2 && decision.volume === 20 &&
-      (hairTexture === "unknown" || hairResistance === "unknown"));
-  const alternativeVolume: ZoneServiceDeveloperVolume | null = hasAlternativeBoundary
-    ? liftDelta === 1 ? 20 : 30
-    : null;
-
   if (mixZone.status === "ready") {
+    return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
+  }
+  if (decision.selectionStatus === "blocked") {
+    return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
+  }
+
+  const history = source.diagnosis.zone.hairHistory;
+  const blockerReason = mixZone.planner.reasonCode ??
+    (mixZone.planner.liftDelta !== null && mixZone.planner.liftDelta > 0 && history !== "NATURAL"
+      ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+      : "MIX_ZONE_NOT_READY"); {
     return { ...decision, alternativeVolume, dyeDeveloperDecision: decision.dyeDeveloperDecision };
   }
   if (decision.selectionStatus === "blocked") {
@@ -506,7 +504,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
     if (mixZone.status !== "ready" || serviceType !== "DYE" || dyeDecision?.status !== "selected") {
       const reason = provisional.blockerReason ??
         (mixZone.status !== "ready" ? (mixZone.reasonCode ?? "MIX_ZONE_NOT_READY") : "UNSUPPORTED_SERVICE");
-      const serviceStatus: ZoneServiceStatus = dyeDecision?.status === "blocked" || mixZone.status === "blocked"
+      const serviceStatus: ZoneServiceStatus = serviceType !== "DYE" || dyeDecision?.status === "blocked" || mixZone.status === "blocked"
         ? "blocked" : "assessment";
       return {
         zoneId: mixZone.zoneId, mixStatus: mixZone.status,
