@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deriveChemicalBrain } from "./chemical-brain";
 import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
 import {
   calculateBleachPreview,
