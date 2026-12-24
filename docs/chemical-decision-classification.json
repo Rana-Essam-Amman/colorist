@@ -1836,18 +1836,6 @@
       "blocksFirstTenShadowCases": false
     },
     {
-      "id": "employee-input-zone-service-type-required",
-      "filePattern": "^src/app/employee-input-model[.]ts$",
-      "terms": [
-        "missing"
-      ],
-      "contextPattern": "Employee zone serviceType is missing",
-      "priority": 10,
-      "category": "B_INTENTIONAL_BLOCKED",
-      "rationale": "The employee zone path blocks an absent serviceType with SERVICE_TYPE_REQUIRED and does not infer DYE. This is an intentional required-input gate.",
-      "blocksFirstTenShadowCases": false
-    },
-    {
       "id": "shadow-dye-adapter-service-type-required",
       "filePattern": "^src/app/shadow-dye-developer-decision[.]ts$",
       "terms": [
