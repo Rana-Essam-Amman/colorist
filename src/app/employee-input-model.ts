@@ -78,7 +78,14 @@ function applyEmployeeDyeDeveloperSelection(
     return {
       ...result,
       ...displayMetadata,
-      status: decision.status === "assessment" ? "NEEDS_HIGH_LIFT_ASSESSMENT" : "BLOCKED - NO VALID DERIVATION",
+      status: decision.reasonCodes[0] === "HAIR_CONDITION_ASSESSMENT_REQUIRED"
+        ? "NEEDS_CONDITION_ASSESSMENT"
+        : decision.reasonCodes[0] === "REPIGMENTATION_REQUIRED"
+          ? "NEEDS REPIGMENTATION ASSESSMENT"
+          : decision.reasonCodes[0] === "PREVIOUS_COLOR_CANNOT_BE_LIFTED" ||
+              decision.reasonCodes[0] === "LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE"
+            ? "NEEDS LIGHTENING ASSESSMENT"
+            : decision.status === "assessment" ? "NEEDS_HIGH_LIFT_ASSESSMENT" : "BLOCKED - NO VALID DERIVATION",
       formula: null,
       mixingRatio: null,
       oxidantGrams: null,
