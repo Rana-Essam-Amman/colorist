@@ -72,7 +72,9 @@ describe("employee input presentation adapter", () => {
   for (const hairCondition of damagedConditions) {
     it(`advances stubborn-grey checkpoint to the minimum for damaged condition ${hairCondition} without changing mix or oxidant`, () => {
       const result = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: true, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
-      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75]]);
+      expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6", 3.75], ["7/85", 11.25], ["7", 3.75]]);
+      const withoutStubbornGrey = deriveEmployeeInput({ ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 50, stubbornGrey: false, greyCoverageStrategy: "GREY_BLENDING", hairCondition }, 30);
+      expect(result.formula).toEqual(withoutStubbornGrey.formula);
       expect(result.oxidantVolume).toBe(20);
       expect(result.oxidantGrams).toBe(30);
       expect(result.processingTimeMin).toBe(35);
@@ -124,7 +126,11 @@ describe("employee input presentation adapter", () => {
     const result = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, roots, lengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected both zones to be executable.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["6/85", 11.25], ["6", 3.75], ["7/85", 11.25], ["7", 3.75]]);
+    const ordinaryRoots = deriveEmployeeInputZones({ targetLevel: "6.5", targetReflection: "/85" }, { ...roots, stubbornGrey: false }, lengths);
+    expect(ordinaryRoots.executionReady).toBe(true);
+    if (!ordinaryRoots.executionReady) throw new Error("Expected the comparison roots to remain eligible.");
+    expect(result.roots.formula).toEqual(ordinaryRoots.roots.formula);
     expect(result.roots.oxidantGrams).toBe(30);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.processingTimeMin).toBe(35);
@@ -815,21 +821,31 @@ describe("explicit grey coverage strategy", () => {
     ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85",
   };
 
-  it.each([
-    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
-    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 30], ["7/85", 30]] },
-    { greyPercentage: 30, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
-    { greyPercentage: 30, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
-    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6", 15], ["7/85", 15], ["7", 15]] },
-    { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]] },
-    { greyPercentage: 50, strategy: "GREY_BLENDING" as const, stubbornGrey: true, expected: [["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5]] },
-    { greyPercentage: 50, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
-    { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
-    { greyPercentage: 80, strategy: "FULL_COVERAGE" as const, stubbornGrey: true, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
-    { greyPercentage: 80, strategy: "GREY_BLENDING" as const, stubbornGrey: false, expected: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]] },
-  ])("conserves 60g for $strategy at $greyPercentage% grey", ({ greyPercentage, strategy, stubbornGrey, expected }) => {
+  const greyBandExpectations = {
+    30: [["6/85", 30], ["7/85", 30]],
+    50: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]],
+    80: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]],
+  } as const;
+  const greyBandFractions = {
+    30: [[1, 2], [1, 2]],
+    50: [[3, 8], [1, 8], [3, 8], [1, 8]],
+    80: [[1, 4], [1, 4], [1, 4], [1, 4]],
+  } as const;
+  const greyBandFamilies = {
+    30: ["Brown", "Brown"],
+    50: ["Brown", "Naturals", "Brown", "Naturals"],
+    80: ["Brown", "Intense Naturals", "Brown", "Intense Naturals"],
+  } as const;
+
+  it.each(([30, 50, 80] as const).flatMap((greyPercentage) =>
+    (["FULL_COVERAGE", "GREY_BLENDING"] as const).flatMap((strategy) =>
+      ([false, true] as const).map((stubbornGrey) => ({ greyPercentage, strategy, stubbornGrey }))
+    )
+  ))("conserves 60g with the shared $greyPercentage% plan for $strategy and stubbornGrey=$stubbornGrey", ({ greyPercentage, strategy, stubbornGrey }) => {
     const result = deriveEmployeeInput({ ...greyBase, greyPercentage, greyCoverageStrategy: strategy, stubbornGrey }, 60);
-    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual(expected);
+    expect(result.formula?.map((part) => [part.code, part.grams])).toEqual(greyBandExpectations[greyPercentage]);
+    expect(result.formula?.map((part) => [part.fraction.numerator, part.fraction.denominator])).toEqual(greyBandFractions[greyPercentage]);
+    expect(result.formula?.map((part) => catalog.entries.find((entry) => entry.entryType === "shade" && entry.code === part.code)?.family)).toEqual(greyBandFamilies[greyPercentage]);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
@@ -845,7 +861,13 @@ describe("explicit grey coverage strategy", () => {
     const blending = deriveEmployeeInput({ ...greyBase, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
     expect([full.oxidantVolume, full.oxidantGrams, full.processingTimeMin, full.processingTimeMax, full.processingCheckpointMinutes])
       .toEqual([blending.oxidantVolume, blending.oxidantGrams, blending.processingTimeMin, blending.processingTimeMax, blending.processingCheckpointMinutes]);
-    expect(full.formula).not.toEqual(blending.formula);
+    expect(full.formula).toEqual(blending.formula);
+    expect(full.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(full.formula?.map((part) => part.fraction)).toEqual(blending.formula?.map((part) => part.fraction));
+    const families = (formula: typeof full.formula) => formula?.map((part) =>
+      catalog.entries.find((entry) => entry.entryType === "shade" && entry.code === part.code)?.family);
+    expect(families(full.formula)).toEqual(["Brown", "Brown"]);
+    expect(families(full.formula)).toEqual(families(blending.formula));
   });
 
   it("blocks positive grey without a strategy and withholds every execution field", () => {
@@ -1024,9 +1046,9 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
 
   it("uses the same-level /00 natural share for low stubborn grey", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 30 }, 60);
-    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
-      ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
-    ]);
+    expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    const withoutStubbornGrey = deriveEmployeeInput({ ...stubbornBase, stubbornGrey: false, greyPercentage: 30 }, 60);
+    expect(r.formula).toEqual(withoutStubbornGrey.formula);
     expect(r.greyDistributionLevel).toBe(1);
     expect([r.oxidantVolume, r.oxidantGrams, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([20, 60, 35, 40, 40]);
@@ -1035,8 +1057,10 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   it("keeps the blending ratio at 75/25 for medium stubborn grey", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, greyPercentage: 50 }, 60);
     expect(r.formula?.map((p) => [p.code, p.grams])).toEqual([
-      ["6/85", 22.5], ["6/00", 7.5], ["7/85", 22.5], ["7/00", 7.5],
+      ["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5],
     ]);
+    const withoutStubbornGrey = deriveEmployeeInput({ ...stubbornBase, stubbornGrey: false, greyPercentage: 50 }, 60);
+    expect(r.formula).toEqual(withoutStubbornGrey.formula);
     expect(r.greyDistributionLevel).toBe(1);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([20, 35, 40, 40]);
@@ -1064,7 +1088,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
     const r = deriveEmployeeInput({ ...stubbornBase, currentShadeCode: "4/3",
       targetLevel: "7", greyPercentage: 30 }, 60);
     expect(r.formula?.reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBeCloseTo(60, 8);
-    expect(r.formula?.filter((p) => p.code === "7/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect(r.formula?.filter((p) => p.code === "7/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(0);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([30, 40, 45, 45]);
   });
@@ -1072,7 +1096,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
   it("raises a previously lightened 10 Vol selection to the 20 Vol minimum", () => {
     const r = deriveEmployeeInput({ ...stubbornBase, hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE",
       currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 30 }, 60);
-    expect(r.formula?.filter((p) => p.code === "8/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(15);
+    expect(r.formula?.filter((p) => p.code === "8/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(0);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
       .toEqual([20, 35, 40, 40]);
   });
@@ -1092,8 +1116,12 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
     { hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "7/3", greyPercentage: 0, porosity: "NORMAL", stubbornGrey: false, weight: 60 });
   expect(r.executionReady).toBe(true);
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual([
-    ["6/85", 11.25], ["6/00", 3.75], ["7/85", 11.25], ["7/00", 3.75],
+    ["6/85", 11.25], ["6", 3.75], ["7/85", 11.25], ["7", 3.75],
   ]);
+  const ordinaryRoots = deriveEmployeeInput({ hairHistory: "NATURAL", currentShadeCode: "5/3", targetLevel: "6.5",
+    targetReflection: "/85", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
+    stubbornGrey: false }, 30);
+  expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual(ordinaryRoots.formula?.map((p) => [p.code, p.grams]));
   expect(r.lengths!.formula.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
   expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax,
     r.roots!.processingCheckpointMinutes]).toEqual([20, 35, 40, 40]);

@@ -1529,7 +1529,7 @@
         "missing"
       ],
       "category": "B_INTENTIONAL_BLOCKED",
-      "rationale": "The 13 remaining hits in this exact file are blocking catalog-availability guards, defensive missing-level handling, or their blocked-result carriers/diagnostics. More specific higher-priority rules below separate the unresolved Natural-target path, real grey-strategy conflicts, and success sentinels. No other file can match this rule.",
+      "rationale": "The 17 remaining hits in this exact file are blocking catalog-availability guards, defensive missing-level handling, or their blocked-result carriers/diagnostics. Higher-priority rules separately identify the seven unresolved Natural-target signals, the six former grey-strategy conflicts now resolved into shared-resolver fail-closed guards, and the two technical success sentinels. No other file can match this rule.",
       "blocksFirstTenShadowCases": false,
       "priority": 0
     },
@@ -1539,10 +1539,10 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "if \\(!catalogHas\\(naturalCode\\) \\|\\| !inventory\\.has\\(naturalCode\\)\\)",
+      "contextPattern": "^\\s*if \\(!match",
       "priority": 10,
-      "category": "G_TRUE_CONFLICT",
-      "rationale": "The guarded code is selected as /00 when stubbornGrey is true, including 0-40 and 41-70; that conflicts with the approved 0-40 100/0 and 41-70 same-level /0 rules.",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Resolved: the shared reflective-band resolver now selects the same Natural family for preflight and output, independent of service goal and stubbornGrey. This remaining missingCodes guard is an intentional fail-closed block only when neither permitted same-level Natural code exists.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1551,10 +1551,10 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "expectedFamily\\.has\\(naturalCoverageCode\\)",
-      "priority": 10,
-      "category": "G_TRUE_CONFLICT",
-      "rationale": "The preflight expects the band-derived Natural family, while the later stubborn-grey application path may select /00 at 41-70. This is a real preflight/application conflict against the approved same-level /0 rule.",
+      "contextPattern": "^\\s*if \\(isReflectiveCode\\(targetRaw\\)",
+      "priority": 11,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Resolved: exact reflective-target preflight calls the same resolver used by formula application. The guard blocks only when the resolver reports missing same-level Natural codes; it can no longer validate a different family from the emitted component.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1563,10 +1563,10 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "expectedFamily\\.has\\(naturalCode\\)",
-      "priority": 10,
-      "category": "G_TRUE_CONFLICT",
-      "rationale": "The fractional reflective preflight checks /0 through 70%, but the stubborn-grey application path can later require /00 at 41-70; the checks disagree with the approved /0 rule.",
+      "contextPattern": "^\\s*if \\(fractionalReflectionTarget && fractionalReflectionTarget\\.reflection !== \"00\"",
+      "priority": 11,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Resolved: whole-level fractional reflective preflight uses the shared band resolver used by application. It honors same-level /00 preference and explicit /0 fallback; missing codes remain a deliberate catalog block.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1577,8 +1577,8 @@
       ],
       "contextPattern": "missingGreyCodes",
       "priority": 10,
-      "category": "G_TRUE_CONFLICT",
-      "rationale": "This condition and its diagnostic consume the preflight missingGreyCodes set, which does not account for the stubborn-grey /00 override at 41-70; it can block the code the later path actually selects.",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "Resolved: the fractional reflective preflight builds missingGreyCodes from the shared resolver's exact plans for each adjacent level. This condition and diagnostic now fail closed on genuinely unavailable same-level Natural codes, not a preflight/application family disagreement.",
       "blocksFirstTenShadowCases": false
     },
     {
@@ -1647,10 +1647,10 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "missingCode: undefined",
+      "contextPattern": "missingCodes: undefined",
       "priority": 10,
       "category": "H_TECHNICAL_ONLY",
-      "rationale": "This is the success branch's explicit undefined sentinel for the optional missingCode field, not a missing input or catalog failure.",
+      "rationale": "This is the success branch's explicit undefined sentinel for the optional missingCodes result field, not a missing input or catalog failure.",
       "blocksFirstTenShadowCases": false
     }
   ],

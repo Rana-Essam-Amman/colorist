@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
 import {
   GREY_ZONE_LABELS,
-  resolveGreyStrategy,
   type GreyServiceStrategy,
   type GreyZone
 } from "../domain/grey-service-strategy.js";
@@ -17,30 +16,29 @@ export default function GreyServiceStrategyFields({ diagnosis }: { diagnosis: Cl
       <span>04</span>
       <div>
         <h3>قرار التعامل مع الشيب</h3>
-        <p>اختاري هدف الخدمة أولاً؛ سيُعرض المسار بحسب نسبة الشيب المسجلة لكل منطقة.</p>
+        <p>اختاري هدف الخدمة؛ هالاختيار بيوثّق المطلوب من الجلسة. نسب اللون الهدف وNatural بتتحدد حسب شريط نسبة الشيب المعتمد، وما بتتغير بسبب اختيار الهدف.</p>
       </div>
     </div>
     <label>
-      تغطية كاملة أو دمج شيب؟
+      هدف التعامل مع الشيب
       <select
-        aria-label="تغطية كاملة أو دمج شيب؟"
+        aria-label="هدف التعامل مع الشيب"
         value={strategy ?? ""}
         onChange={(event) => setStrategy(event.target.value ? event.target.value as GreyServiceStrategy : null)}
       >
-        <option value="">اختاري القرار</option>
-        <option value="FULL_COVERAGE">تغطية كاملة</option>
-        <option value="GREY_BLENDING">دمج شيب</option>
+        <option value="">اختاري هدف الخدمة</option>
+        <option value="FULL_COVERAGE">تغطية الشيب قدر الإمكان</option>
+        <option value="GREY_BLENDING">دمج الشيب وتخفيف وضوحه</option>
       </select>
     </label>
     {strategy && <div className="grey-strategy-results" aria-live="polite">
-      {zones.map((zone) => {
-        const result = resolveGreyStrategy(strategy, diagnosis.zones[zone].greyPercent);
-        return <article className="server-preview-result" key={zone} data-testid={`grey-strategy-${zone}`}>
+      {zones.map((zone) => (
+        <article className="server-preview-result" key={zone} data-testid={`grey-strategy-${zone}`}>
           <strong>{GREY_ZONE_LABELS[zone]} · {diagnosis.zones[zone].greyPercent === null ? "النسبة غير مسجلة" : `${diagnosis.zones[zone].greyPercent}% شيب`}</strong>
-          <span>{result.title}</span>
-          {result.details.map((detail, index) => <small key={index}>{detail}</small>)}
-        </article>;
-      })}
+          <span>{strategy === "FULL_COVERAGE" ? "هدف الخدمة: تغطية الشيب قدر الإمكان" : "هدف الخدمة: دمج الشيب"}</span>
+          <small>نسب الخلطة وعائلة Natural بتتحدد حسب شريط نسبة الشيب المعتمد، وما بتتغير حسب هدف الخدمة.</small>
+        </article>
+      ))}
     </div>}
   </section>;
 }
