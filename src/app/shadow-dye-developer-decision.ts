@@ -125,7 +125,8 @@ export function decideShadowDyeDeveloper(
 
   const hasProvisionalDyeGrams = input.dyeGrams !== null &&
     Number.isFinite(input.dyeGrams) && input.dyeGrams > 0;
-  const decisionBasisGrams = hasProvisionalDyeGrams ? input.dyeGrams : 1;
+  const decisionBasisGrams = input.dyeGrams !== null && Number.isFinite(input.dyeGrams) && input.dyeGrams > 0
+    ? input.dyeGrams : 1;
   const decision = decideDyeDeveloper({
     serviceType: input.serviceType,
     hairHistory,
