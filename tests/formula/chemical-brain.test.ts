@@ -388,6 +388,17 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK" && item.detail.includes("12/00") && item.detail.includes("12"))).toBe(true);
   });
 
+  it("keeps an explicit /00 target at 100% without a separate Natural component", () => {
+    const result = deriveChemicalBrain({
+      currentHairColor: "7/3", targetColor: "6/00", greyPercentage: 80, porosity: "NORMAL",
+      greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true,
+    });
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["6/00", 1, 1]]);
+    expect(result.trace.some((item) => item.rule === "GREY_NATURAL_FALLBACK")).toBe(false);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("keeps a whole natural level as one merged /00 component under full coverage", () => {
     const result = deriveChemicalBrain({ currentHairColor: "7/3", targetColor: "7", greyPercentage: 30, porosity: "NORMAL", greyCoverageStrategy: "FULL_COVERAGE" });
     expect(result.formula?.map((part) => [part.code, part.fraction.numerator, part.fraction.denominator])).toEqual([["7/00", 1, 1]]);
