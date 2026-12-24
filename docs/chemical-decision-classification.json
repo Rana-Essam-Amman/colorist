@@ -1587,7 +1587,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "resolveNaturalTargetGreyPlan\\\\(targetLevel|applyNaturalTargetGreyRule\\\\(exactFormula",
+      "contextPattern": "resolveNaturalTargetGreyPlan\\(targetLevel|applyNaturalTargetGreyRule\\(exactFormula",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved and reclassified B: exact Natural /0 targets retain their selected code; the shared Natural-target plan validates only the same-level basis required by the grey band. Any genuinely unavailable required code is blocked with NOT IN CATALOG.",
@@ -1599,7 +1599,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "resolveNaturalTargetGreyPlan\\\\(preflightTarget\\\\.whole",
+      "contextPattern": "resolveNaturalTargetGreyPlan\\(preflightTarget\\.whole",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved and reclassified B: whole numeric Natural targets are preflighted as the plain same-level /0 target, then the shared per-level plan validates /00 only as the 71-100 basis (with the specified /0 fallback).",
@@ -1611,7 +1611,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "const missingCodes = \\\\[lowerCode, upperCode\\\\]",
+      "contextPattern": "const missingCodes = \\[lowerCode, upperCode\\]",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved and reclassified B: fractional Natural targets preflight adjacent plain Natural /0 codes and validate each level's band-specific basis using the same plan used by output; missing required codes remain fail-closed.",
@@ -1623,7 +1623,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "Selected shade code \\\\$\\\\{chosenCode\\\\} is missing from the catalog",
+      "contextPattern": "Selected shade code \\$\\{chosenCode\\} is missing from the catalog",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved and reclassified B: whole numeric Natural targets now select the catalogued same-level /0 code; /00 is added only as a separate 71-100 basis. The remaining missing-code check is an intentional catalog block.",
@@ -1635,7 +1635,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "const missing = \\\\[lowerCode, upperCode\\\\]",
+      "contextPattern": "const missing = \\[lowerCode, upperCode\\]",
       "priority": 10,
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "Resolved and reclassified B: fractional Natural targets interpolate adjacent plain /0 codes, apply the grey plan per level, and merge duplicate codes. The output guard blocks only genuinely unavailable required shades.",
