@@ -17,8 +17,73 @@ import {
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
+import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js";
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
+
+function applyEmployeeDyeDeveloperSelection(
+  result: EmployeeInputResult,
+  values: EmployeeInputValues,
+  currentLevel: number | null,
+  targetLevel: number,
+  dyeGrams: number | null,
+): EmployeeInputResult {
+  if (!result.formula) return result;
+  const decision = decideEmployeeDyeDeveloper({
+    serviceType: values.serviceType,
+    hairHistory: values.hairHistory,
+    currentLevel,
+    targetLevel,
+    ash: 0,
+    beige: 0,
+    greyPercentage: values.greyPercentage,
+    greyStrategy: values.greyCoverageStrategy,
+    stubbornGrey: values.stubbornGrey,
+    hairTexture: "UNKNOWN",
+    hairResistance: "UNKNOWN",
+    porosity: values.porosity,
+    hairCondition: values.hairCondition,
+    dyeGrams,
+  });
+  const chemicalTrace = [
+    ...(result.chemicalTrace ?? []),
+    ...decision.reasonCodes.map((rule) => ({ rule, detail: `DYE developer decision status=${decision.status}.` })),
+    ...decision.warningCodes.map((rule) => ({ rule, detail: "DYE developer policy warning." })),
+    { rule: "DEVELOPER_RATIO", detail: String(decision.developerRatio ?? "NONE") },
+    { rule: "DEVELOPER_GRAMS_PROVISIONAL", detail: String(decision.developerGramsProvisional ?? "NONE") },
+    { rule: "DEVELOPER_GRAMS_CONFIRMED", detail: "null" },
+    { rule: "APPROVED_FOR_FORMULA_EXECUTION", detail: "false" },
+    ...decision.trace.map((detail, index) => ({ rule: `DYE_DEVELOPER_TRACE_${index + 1}`, detail })),
+  ];
+  if (decision.status !== "selected" || decision.developerVolume === null ||
+      decision.processingWindowMinutes === null || decision.checkAtMinutes === null) {
+    return {
+      ...result,
+      status: decision.status === "assessment" ? "NEEDS_HIGH_LIFT_ASSESSMENT" : "BLOCKED - NO VALID DERIVATION",
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      oxidantVolume: null,
+      processingTimeMin: null,
+      processingTimeMax: null,
+      processingCheckpointMinutes: null,
+      explanation: [...result.explanation, ...decision.reasonCodes],
+      chemicalTrace,
+      approvedForFormulaExecution: false,
+    };
+  }
+  return {
+    ...result,
+    oxidantGrams: decision.developerGramsProvisional,
+    oxidantVolume: decision.developerVolume,
+    processingTimeMin: decision.processingWindowMinutes.min,
+    processingTimeMax: decision.processingWindowMinutes.max,
+    processingCheckpointMinutes: decision.checkAtMinutes,
+    chemicalTrace,
+    approvedForFormulaExecution: false,
+  };
+}
+
 
 export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL" | "TONE_ON_TONE_STRANDS" | "ZERO_ZERO_COLOUR_REMOVAL";
@@ -47,77 +112,6 @@ export interface EmployeeInputValues {
   hairCondition?: EmployeeHairCondition;
   correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
   zeroZeroUse?: EmployeeZeroZeroUse | undefined;
-}
-
-
-function applyEmployeeOxidantSelection(
-  result: EmployeeInputResult,
-  hairHistory: EmployeeHairHistory,
-  currentLevel: number | null,
-  targetLevel: number,
-  greyPercentage: number,
-  stubbornGrey: boolean,
-  greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING" | undefined,
-  hairCondition: EmployeeHairCondition,
-): EmployeeInputResult {
-  const greyDistributionLevel: 0 | 1 | 2 = greyPercentage <= 0 ? 0
-    : greyPercentage <= 40 ? greyCoverageStrategy === "FULL_COVERAGE" || stubbornGrey ? 1 : 0
-      : greyPercentage <= 70 ? greyCoverageStrategy === "FULL_COVERAGE" ? 2 : 1 : 2;
-  if (!result.formula || result.mixingRatio !== "1:1" || currentLevel === null) {
-    return { ...result, stubbornGrey, greyDistributionLevel };
-  }
-
-  const levelDifference = targetLevel - currentLevel;
-  let oxidantVolume: 10 | 20 | 30;
-  let processingTimeMin: number;
-  let processingTimeMax: number;
-
-  if (hairHistory === "PREVIOUSLY_LIGHTENED") {
-    oxidantVolume = 10;
-    processingTimeMin = 20;
-    processingTimeMax = 20;
-  } else if (hairHistory === "PREVIOUSLY_COLORED") {
-    if (greyPercentage > 0) {
-      oxidantVolume = 20;
-      processingTimeMin = 35;
-      processingTimeMax = 40;
-    } else {
-      oxidantVolume = 10;
-      processingTimeMin = 20;
-      processingTimeMax = 20;
-    }
-  } else if (levelDifference > 2 && levelDifference <= 3) {
-    oxidantVolume = 30;
-    processingTimeMin = 40;
-    processingTimeMax = 45;
-  } else if ((levelDifference > 1 && levelDifference <= 2) || levelDifference === 1) {
-    oxidantVolume = 20;
-    processingTimeMin = 35;
-    processingTimeMax = 40;
-  } else if (levelDifference > 0 && levelDifference < 1 && greyPercentage === 0) {
-    oxidantVolume = 10;
-    processingTimeMin = 20;
-    processingTimeMax = 20;
-  } else if ((levelDifference > 0 && levelDifference < 1) || greyPercentage > 0) {
-    oxidantVolume = 20;
-    processingTimeMin = 35;
-    processingTimeMax = 40;
-  } else {
-    oxidantVolume = 10;
-    processingTimeMin = 20;
-    processingTimeMax = 20;
-  }
-
-  if (stubbornGrey && greyPercentage > 0 && oxidantVolume < 20) {
-    oxidantVolume = 20;
-    processingTimeMin = 35;
-    processingTimeMax = 40;
-  }
-  const originalCheckpoint = stubbornGrey && greyPercentage > 0 ? processingTimeMax : processingTimeMin;
-  const processingCheckpointMinutes = hairCondition !== "HEALTHY" && originalCheckpoint === processingTimeMax
-    ? processingTimeMin : originalCheckpoint;
-  return { ...result, oxidantVolume, processingTimeMin, processingTimeMax, processingCheckpointMinutes, stubbornGrey, greyDistributionLevel };
-
 }
 
 
@@ -960,7 +954,7 @@ function deriveEmployeeInputBase(
       stubbornGrey: values.stubbornGrey === true,
     });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeDyeDeveloperSelection(presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
   }
@@ -1005,7 +999,7 @@ function deriveEmployeeInputBase(
     stubbornGrey: values.stubbornGrey === true,
   });
     return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeOxidantSelection(presentEmployeeInputResult(result, suffix, totalWeight), values.hairHistory, currentLevel, targetNumber, greyPercentage, values.stubbornGrey === true, values.greyCoverageStrategy, hairCondition), hairCondition),
+      addHairConditionWarning(applyEmployeeDyeDeveloperSelection(presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight), hairCondition),
       values, currentLevel, targetNumber, totalWeight,
     );
 }
