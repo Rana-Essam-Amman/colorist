@@ -456,7 +456,7 @@ describe("existing diagnosis to Moda input bridge", () => {
   });
 
   it("blocks Natural target level 2 when neither same-level /00 nor /0 exists", () => {
-    const result = calculateFormula({ ...base, targetShade: "2", targetLevel: 2, greyPercent: 80, greyCoverageBand: "71-100" });
+    const result = calculateFormula({ ...base, currentLevelRoots: 2.5, currentLevelLengths: 2.5, targetShade: "2", targetLevel: 2, greyPercent: 80, greyCoverageBand: "71-100" });
     expect(result.status).toBe("BLOCKED");
     expect(result.colorParts).toEqual([]);
     expect(result.warnings.some(warning => warning.includes("2/00") && warning.includes("2"))).toBe(true);
