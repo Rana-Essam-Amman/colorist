@@ -438,6 +438,10 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     { targetColor: "6.5/0", greyPercentage: 50, expected: [["6", 30], ["7", 30]] },
     { targetColor: "6.5/0", greyPercentage: 80, expected: [["6", 15], ["7", 15], ["6/00", 15], ["7/00", 15]] },
     { targetColor: "4.5/0", greyPercentage: 80, expected: [["4", 30], ["5", 15], ["5/00", 15]] },
+    { targetColor: "6.5/00", greyPercentage: 30, expected: [["6/00", 30], ["7/00", 30]] },
+    { targetColor: "6.5/00", greyPercentage: 50, expected: [["6/00", 30], ["7/00", 30]] },
+    { targetColor: "6.5/00", greyPercentage: 80, expected: [["6/00", 30], ["7/00", 30]] },
+
 
   ] as const;
 
