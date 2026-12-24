@@ -16,7 +16,7 @@ function input(overrides: Partial<ShadowDyeDeveloperInput> = {}): ShadowDyeDevel
     hairTexture: "unknown",
     hairResistance: "unknown",
     porosity: "UNKNOWN",
-    hairCondition: "UNKNOWN",
+    hairCondition: undefined,
     dyeGrams: 60,
     ...overrides,
   };
