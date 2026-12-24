@@ -136,9 +136,10 @@ export function decideEmployeeDyeDeveloper(
       : "Employee mapping: no dye grams were supplied; internal 1g decision basis only, exposed provisional grams remain null.",
     "Employee mapping: confirmed developer grams remain null and formula execution remains closed.",
   ];
+  const { developerGrams, ...decisionWithoutGrams } = decision;
   return {
-    ...decision,
-    developerGramsProvisional: hasDyeGrams ? decision.developerGrams : null,
+    ...decisionWithoutGrams,
+    developerGramsProvisional: hasDyeGrams ? developerGrams : null,
     developerGramsConfirmed: null,
     trace,
     approvedForFormulaExecution: false,
