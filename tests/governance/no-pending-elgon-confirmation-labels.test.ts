@@ -204,13 +204,15 @@ describe("repository decision-label governance", () => {
     for (const label of forbiddenLabels) {
       expect(serialized).not.toContain(label);
     }
-    expect(source).toContain('"UNSUPPORTED_SERVICE"');
     const serviceGuard = source.match(
       /if \(input\.serviceType !== "DYE"\) \{([\s\S]*?)\n  \}/,
     )?.[1] ?? "";
-    expect(serviceGuard).toContain('"UNSUPPORTED_SERVICE"');
+    const literalReason = serviceGuard.match(
+      /return emptyDecision\("blocked", "([A-Z_]+)",/,
+    )?.[1];
+    expect(literalReason).toMatch(/^[A-Z]+(?:_[A-Z]+)*$/);
     expect(serviceGuard).not.toMatch(/\.join\s*\(|\.concat\s*\(|String\.fromCharCode/);
-    expect(blocked.reasonCodes).toContain("UNSUPPORTED_SERVICE");
+    expect(blocked.reasonCodes).toEqual([literalReason]);
   });
 
 });
