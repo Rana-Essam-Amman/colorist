@@ -405,26 +405,14 @@ export function decideZoneServiceDecision(input: {
     includeTrace,
     dyeGrams: candidateGrams(mixZone),
   });
-  if (mixZone.status === "ready") {
-    return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
-  }
-  if (decision.selectionStatus === "blocked") {
+
+  if (mixZone.status === "ready" || decision.selectionStatus === "blocked") {
     return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
   }
 
   const history = source.diagnosis.zone.hairHistory;
   const blockerReason = mixZone.planner.reasonCode ??
     (mixZone.planner.liftDelta !== null && mixZone.planner.liftDelta > 0 && history !== "NATURAL"
-      ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
-      : "MIX_ZONE_NOT_READY"); {
-    return { ...decision, alternativeVolume, dyeDeveloperDecision: decision.dyeDeveloperDecision };
-  }
-  if (decision.selectionStatus === "blocked") {
-    return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
-  }
-
-  const blockerReason = mixZone.planner.reasonCode ??
-    (liftDelta !== null && liftDelta > 0 && history !== "NATURAL"
       ? "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
       : "MIX_ZONE_NOT_READY");
   const blockedTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
@@ -433,8 +421,9 @@ export function decideZoneServiceDecision(input: {
     evidence: "INTERNAL_ENGINEERING_DECISION",
     applied: true,
     value: blockerReason,
-    note: "The aggregated Service Plan decision follows the actual Multi-Zone planner status; no oxygen or processing time is retained for a blocked/assessment zone.",
+    note: "The Multi-Zone planner gate prevents a provisional DYE selection from bypassing an unresolved diagnosis or mix plan.",
   }] : [];
+
   return {
     ...decision,
     volume: null,
@@ -444,7 +433,8 @@ export function decideZoneServiceDecision(input: {
     developerRuleStatus: "BLOCKED",
     selectionStatus: "blocked",
     blockerReason,
-    alternativeService: liftDelta !== null && liftDelta > 3 && history === "NATURAL"
+    alternativeService: mixZone.planner.liftDelta !== null &&
+      mixZone.planner.liftDelta > 3 && history === "NATURAL"
       ? "SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION"
       : decision.alternativeService,
     alternativeVolume: null,
