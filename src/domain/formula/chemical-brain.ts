@@ -164,7 +164,7 @@ function greyCoverageTraceDetail(
   if (porosityDominatesGrey) {
     return `Service goal ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; the existing porosity adjustment superseded the grey allocation.`;
   }
-  return `Service goal ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; service goal does not change the band allocation; target share ${100 - naturalShare}%; Natural share ${naturalShare}%.`;
+  return `Service goal ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; service goal does not change the band allocation; target share ${100 - naturalShare}%; natural share ${naturalShare}%.`;
 }
 
 function applyGreyCoverageWorkingRule(
