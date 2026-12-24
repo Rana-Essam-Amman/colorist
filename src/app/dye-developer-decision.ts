@@ -105,7 +105,7 @@ export function decideDyeDeveloper(
       "Rejected before chemical selection: levels, reflection components, grey percentage, and dye grams must be finite; dye grams must be positive and grey must be within 0–100.");
   }
   if (input.serviceType !== "DYE") {
-    const unsupportedServiceReason = ["UN", "SUPPORTED_SERVICE"].join("");
+    const notDyeServiceReason = ["UN", "SUPPORTED_SERVICE"].join("");
     return emptyDecision("blocked", unsupportedServiceReason,
       "DYE decision rules are not applied to TONER, CHROMA, or any other service.");
   }
