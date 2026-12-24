@@ -826,6 +826,16 @@ describe("explicit grey coverage strategy", () => {
     50: [["6/85", 22.5], ["6", 7.5], ["7/85", 22.5], ["7", 7.5]],
     80: [["6/85", 15], ["6/00", 15], ["7/85", 15], ["7/00", 15]],
   } as const;
+  const greyBandFractions = {
+    30: [[1, 2], [1, 2]],
+    50: [[3, 8], [1, 8], [3, 8], [1, 8]],
+    80: [[1, 4], [1, 4], [1, 4], [1, 4]],
+  } as const;
+  const greyBandFamilies = {
+    30: ["Brown", "Brown"],
+    50: ["Brown", "Naturals", "Brown", "Naturals"],
+    80: ["Brown", "Intense Naturals", "Brown", "Intense Naturals"],
+  } as const;
 
   it.each(([30, 50, 80] as const).flatMap((greyPercentage) =>
     (["FULL_COVERAGE", "GREY_BLENDING"] as const).flatMap((strategy) =>
@@ -834,6 +844,8 @@ describe("explicit grey coverage strategy", () => {
   ))("conserves 60g with the shared $greyPercentage% plan for $strategy and stubbornGrey=$stubbornGrey", ({ greyPercentage, strategy, stubbornGrey }) => {
     const result = deriveEmployeeInput({ ...greyBase, greyPercentage, greyCoverageStrategy: strategy, stubbornGrey }, 60);
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual(greyBandExpectations[greyPercentage]);
+    expect(result.formula?.map((part) => [part.fraction.numerator, part.fraction.denominator])).toEqual(greyBandFractions[greyPercentage]);
+    expect(result.formula?.map((part) => catalog.entries.find((entry) => entry.entryType === "shade" && entry.code === part.code)?.family)).toEqual(greyBandFamilies[greyPercentage]);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
@@ -851,6 +863,11 @@ describe("explicit grey coverage strategy", () => {
       .toEqual([blending.oxidantVolume, blending.oxidantGrams, blending.processingTimeMin, blending.processingTimeMax, blending.processingCheckpointMinutes]);
     expect(full.formula).toEqual(blending.formula);
     expect(full.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
+    expect(full.formula?.map((part) => part.fraction)).toEqual(blending.formula?.map((part) => part.fraction));
+    const families = (formula: typeof full.formula) => formula?.map((part) =>
+      catalog.entries.find((entry) => entry.entryType === "shade" && entry.code === part.code)?.family);
+    expect(families(full.formula)).toEqual(["Brown", "Brown"]);
+    expect(families(full.formula)).toEqual(families(blending.formula));
   });
 
   it("blocks positive grey without a strategy and withholds every execution field", () => {
