@@ -262,7 +262,7 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
     expect(result.trace.some((item) => item.rule === "LEVEL_DISTANCE")).toBe(false);
   });
 
-  it("checks required intensive-natural catalog codes before the level-distance gate", () => {
+  it("allows same-level /0 fallback before the independent repigmentation assessment", () => {
     const result = deriveChemicalBrain({
       currentHairColor: "7/3",
       targetColor: "4.5/85",
@@ -270,10 +270,9 @@ describe("Chemical Brain: catalog-bounded fractional derivation", () => {
       porosity: "NORMAL",
       greyCoverageStrategy: "GREY_BLENDING",
     });
-    expect(result.status).toBe("NOT IN CATALOG");
+    expect(result.status).toBe("NEEDS REPIGMENTATION ASSESSMENT");
     expect(result.formula).toBeNull();
-    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(true);
-    expect(result.trace.some((item) => item.rule === "LEVEL_DISTANCE")).toBe(false);
+    expect(result.trace.some((item) => item.rule === "OUTPUT_CATALOG_CHECK")).toBe(false);
   });
 
   it("blocks an undefined porosity and grey natural-stacking interaction", () => {
