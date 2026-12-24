@@ -1655,7 +1655,7 @@
     },
     {
       "id": "clarification-natural-target-plan-catalog-blocked",
-      "filePattern": "^src/domain/formula/clarification\\\\.ts$",
+      "filePattern": "^src/domain/formula/clarification\\.ts$",
       "terms": [
         "missing"
       ],
