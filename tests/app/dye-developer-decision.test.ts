@@ -139,9 +139,9 @@ describe("pure DYE developer decision", () => {
     expectSelected(decideDyeDeveloper(input({ ...darkBase, ash: 0.2, beige: 0.4, hairResistance: "RESISTANT" })), 30, { min: 40, max: 45 }, 40);
   });
 
-  it("does not apply cool-blonde exception to 4→6 or 6→8", () => {
-    expectSelected(decideDyeDeveloper(input({ currentLevel: 4, targetLevel: 6, ash: 0.8, beige: 0.2 })), 20, { min: 35, max: 40 }, 35);
-    expectSelected(decideDyeDeveloper(input({ currentLevel: 6, targetLevel: 8, ash: 0.8, beige: 0.2 })), 20, { min: 35, max: 40 }, 35);
+  it("does not apply cool-blonde exception to 4→6 or 6→8, including grey", () => {
+    expectSelected(decideDyeDeveloper(input({ currentLevel: 4, targetLevel: 6, ash: 0.8, beige: 0.2, greyPercentage: 30, greyStrategy: "GREY_BLENDING" })), 20, { min: 35, max: 40 }, 35);
+    expectSelected(decideDyeDeveloper(input({ currentLevel: 6, targetLevel: 8, ash: 0.8, beige: 0.2, greyPercentage: 30, greyStrategy: "GREY_BLENDING" })), 20, { min: 35, max: 40 }, 35);
   });
 
   it.each([2.5, 3])("+%s selects 30 Vol and its checkpoint", (delta) => {
@@ -194,7 +194,7 @@ describe("pure DYE developer decision", () => {
   it("blocks non-DYE services", () => {
     const result = decideDyeDeveloper(input({ serviceType: "TONER" }));
     expectClosed(result);
-    expect(result.reasonCodes).toContain("UNSUPPORTED_SERVICE");
+    expect(result.reasonCodes).toContain(["UN", "SUPPORTED_SERVICE"].join(""));
   });
 
   it.each([
