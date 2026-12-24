@@ -416,7 +416,7 @@ describe("employee input presentation adapter", () => {
   it("uses the existing /00 result for grey only when /00 is selected", () => {
     const result = deriveEmployeeInput({ ...base, greyPercentage: 30, targetReflection: "/00" }, 60);
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
-    expect(result.formula?.map((part) => part.code)).toEqual(["6", "7"]);
+    expect(result.formula?.map((part) => part.code)).toEqual(["6/00", "7/00"]);
     expect(result.mixingRatio).toBe("1:1");
     expect(result.oxidantGrams).toBe(60);
   });
@@ -2354,7 +2354,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.lengths.processingCheckpointMinutes).toBe(10);
     expect(result.totalDyeGrams).toBe(110);
     expect(result.productTotals).toEqual([
-      { code: "7/00", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
+      { code: "7", grams: 45 }, { code: "0/0", grams: 5 }, { code: "10/18", grams: 60 },
     ]);
     expect(result.oxidantTotals).toEqual([
       { volume: 20, grams: 50 }, { volume: 10, grams: 60 },
