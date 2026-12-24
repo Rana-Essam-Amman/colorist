@@ -153,10 +153,14 @@ function resolveReflectiveGreyCoveragePlan(level: number, greyPercentage: number
   return { targetShare: fraction(1, 2), naturalShare: fraction(1, 2), missingCodes: [doubleNaturalCode, ordinaryNaturalCode] };
 }
 
-function greyCoverageTraceDetail(input: ChemicalBrainInput, porosityDominatesGrey: boolean): string {
+function greyCoverageTraceDetail(
+  input: ChemicalBrainInput,
+  porosityDominatesGrey: boolean,
+  plan: ReflectiveGreyCoveragePlan,
+): string {
   const strategy = input.greyCoverageStrategy;
   if (strategy === undefined) return "No grey service goal was selected.";
-  const naturalShare = input.greyPercentage <= 40 ? 0 : input.greyPercentage <= 70 ? 25 : 50;
+  const naturalShare = plan.naturalShare.numerator / plan.naturalShare.denominator * 100;
   if (porosityDominatesGrey) {
     return `Service goal ${strategy}; grey ${input.greyPercentage}%; stubborn grey ${input.stubbornGrey === true ? "yes" : "no"}; the existing porosity adjustment superseded the grey allocation.`;
   }
@@ -458,7 +462,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
       trace.push({
         rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
         sourceBasis: "CROSS_BRAND_CONSENSUS",
-        detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
+        detail: greyCoverageTraceDetail(input, porosityDominatesGrey, resolveReflectiveGreyCoveragePlan(targetLevel, input.greyPercentage)),
       });
     }
     const adjusted = adjustIntensiveReflectionForPorosity(exactFormula, input.porosity);
@@ -582,7 +586,7 @@ export function deriveChemicalBrain(input: ChemicalBrainInput): ChemicalBrainRes
     trace.push({
       rule: "GREY_COVERAGE_ADOPTED_INTERNAL_RULE",
       sourceBasis: "CROSS_BRAND_CONSENSUS",
-      detail: greyCoverageTraceDetail(input, porosityDominatesGrey),
+      detail: greyCoverageTraceDetail(input, porosityDominatesGrey, resolveReflectiveGreyCoveragePlan(lowerLevel, input.greyPercentage)),
     });
   }
 
