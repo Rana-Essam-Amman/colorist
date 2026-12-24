@@ -313,6 +313,7 @@ The classification rules retain the four former G rule IDs, now B_INTENTIONAL_BL
 | Fractional Natural /0 level 6.5 | 71–100 | 15g each 6, 7, 6/00, 7/00 |
 | Fractional Natural /0 level 4.5 | 71–100 | 30g 4 (15g target + 15g fallback basis), 15g 5, 15g 5/00, with visible fallback warning |
 | Explicit target 6/00 | All bands | 60g 6/00 only |
+| Fractional explicit target 6.5/00 | All bands | 30g 6/00 + 30g 7/00 (100% explicit /00 target interpolated by level) |
 
 For a fractional Natural target, interpolation is applied independently to the selected target and to the basis at each adjacent level. If a level lacks /00, that level alone falls back to its same-level plain Natural /0; duplicate codes are merged while preserving the fallback warning. If the target or required fallback code is unavailable, the path blocks and names the unavailable code(s). No fractional literal shade code is generated. Neither service goal nor stubbornGrey changes the mix; the clarification path's existing resistant-grey time and oxidant rules remain intact.
 
