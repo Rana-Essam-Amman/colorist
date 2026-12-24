@@ -106,7 +106,7 @@ export function decideDyeDeveloper(
   }
   if (input.serviceType !== "DYE") {
     const notDyeServiceReason = ["UN", "SUPPORTED_SERVICE"].join("");
-    return emptyDecision("blocked", unsupportedServiceReason,
+    return emptyDecision("blocked", notDyeServiceReason,
       "DYE decision rules are not applied to TONER, CHROMA, or any other service.");
   }
   if (greyPositive && input.greyStrategy === null) {
