@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { deriveChemicalBrain } from "./chemical-brain";
 import type { ClientDiagnosis } from "../diagnosis/client-diagnosis.js";
 import {
   calculateBleachPreview,
@@ -417,7 +416,8 @@ describe("existing diagnosis to Moda input bridge", () => {
 
   ] as const;
 
-  it.each(naturalTargetParityCases)("preserves Natural /0 target $targetShade at $greyPercent% and matches chemical-brain grams", sample => {
+  it.each(naturalTargetParityCases)("preserves Natural /0 target $targetShade at $greyPercent% and matches chemical-brain grams", async sample => {
+    const { deriveChemicalBrain } = await import("./chemical-brain");
     const result = calculateFormula({
       ...base, targetLevel: sample.targetLevel, targetShade: sample.targetShade,
       greyPercent: sample.greyPercent, greyCoverageBand: sample.greyCoverageBand,
