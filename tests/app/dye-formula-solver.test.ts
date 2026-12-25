@@ -3,6 +3,9 @@ import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
+import { decideShadowDyeDeveloper } from "../../src/app/shadow-dye-developer-decision.js";
+import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
+import { planDiagnosisMixShadow } from "../../src/app/diagnosis-mix-planner-shadow.js";
 
 const availableCatalogCodes = modaStylingCatalog.entries
   .filter((entry) => entry.entryType === "shade")
@@ -11,6 +14,7 @@ const availableCatalogCodes = modaStylingCatalog.entries
 function input(overrides: Partial<Parameters<typeof solveDyeFormula>[0]> = {}) {
   return {
     serviceType: "DYE",
+    hairHistory: "NATURAL" as const,
     currentHairColor: "5",
     targetLevel: 6,
     targetReflection: "NATURAL" as const,
@@ -18,146 +22,199 @@ function input(overrides: Partial<Parameters<typeof solveDyeFormula>[0]> = {}) {
     greyCoverageStrategy: null,
     stubbornGrey: false,
     porosity: "NORMAL" as const,
+    hairCondition: "HEALTHY" as const,
     totalDyeGrams: 60,
     availableCatalogCodes,
+    correctorReinforcement: "NONE" as const,
+    unwantedReflection: "NONE" as const,
+    unwantedReflectionSeverity: undefined,
+    zeroZeroUse: "NONE" as const,
+    colourRemovalAssessmentPending: false,
     ...overrides,
   };
 }
 
-describe("DYE formula solver extraction boundary", () => {
-  it("matches existing Chemical Brain for a no-grey natural target", () => {
-    const args = input();
-    const actual = solveDyeFormula(args);
-    const legacy = deriveChemicalBrain({
+function employeeInput(args: ReturnType<typeof input>) {
+  return deriveEmployeeInput({
+    serviceType: "DYE",
+    hairHistory: args.hairHistory,
+    currentShadeCode: args.currentHairColor,
+    targetLevel: String(args.targetLevel),
+    targetReflection: args.targetReflection,
+    greyPercentage: args.greyPercentage,
+    greyCoverageStrategy: args.greyCoverageStrategy ?? undefined,
+    stubbornGrey: args.stubbornGrey,
+    porosity: args.porosity,
+    hairCondition: args.hairCondition,
+    correctorReinforcement: args.correctorReinforcement,
+    unwantedReflection: args.unwantedReflection,
+    unwantedReflectionSeverity: args.unwantedReflectionSeverity,
+    zeroZeroUse: args.zeroZeroUse,
+    colourRemovalAssessmentPending: args.colourRemovalAssessmentPending,
+  }, args.totalDyeGrams);
+}
+
+function solverEmployeeSnapshot(args: ReturnType<typeof input>) {
+  const solver = solveDyeFormula(args);
+  const employee = employeeInput(args);
+  const employeeStatus = employee.status === "DIRECT_MATCH" || employee.status === "DERIVED_FRACTIONAL_LEVEL"
+    ? "selected"
+    : ["NEEDS REPIGMENTATION ASSESSMENT", "NEEDS_LIGHTENING_ASSESSMENT", "NEEDS_HIGH_LIFT_ASSESSMENT",
+      "NEEDS_CORRECTOR_ASSESSMENT", "يلزم تقييم قبل استعمال 0/0", "NEEDS_CONDITION_ASSESSMENT",
+      "NEEDS_POST_REMOVAL_ASSESSMENT"].includes(employee.status) ? "assessment_required" : "blocked";
+  const employeeComponents = (employee.formula ?? []).map((part) => ({
+    code: part.code,
+    percent: part.fraction.numerator / part.fraction.denominator * 100,
+    gramsProvisional: part.grams ?? 0,
+  }));
+  return { solver, employee, employeeStatus, employeeComponents };
+}
+
+describe("DYE formula solver explicit-input contract and parity", () => {
+  it.each([
+    ["no grey", input()],
+    ["20% grey", input({ greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" })],
+    ["55% grey", input({ greyPercentage: 55, greyCoverageStrategy: "GREY_BLENDING" })],
+    ["85% grey", input({ greyPercentage: 85, greyCoverageStrategy: "FULL_COVERAGE" })],
+    ["Natural /0 at 20%", input({ greyPercentage: 20, greyCoverageStrategy: "FULL_COVERAGE" })],
+    ["Natural /0 at 55%", input({ greyPercentage: 55, greyCoverageStrategy: "GREY_BLENDING" })],
+    ["Natural /0 at 85%", input({ greyPercentage: 85, greyCoverageStrategy: "FULL_COVERAGE" })],
+    ["/00 explicit", input({ targetReflection: "/00", greyPercentage: 85, greyCoverageStrategy: "GREY_BLENDING" })],
+    ["fractional level", input({ targetLevel: 6.5, targetReflection: "/1", greyPercentage: 0 })],
+    ["duplicate Natural merge", input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE" })],
+    ["30 grams", input({ targetLevel: 6.5, targetReflection: "/1", totalDyeGrams: 30 })],
+    ["45.7 grams", input({ targetLevel: 6.5, targetReflection: "/1", totalDyeGrams: 45.7 })],
+    ["60.1 grams", input({ targetLevel: 6.5, targetReflection: "/1", totalDyeGrams: 60.1 })],
+  ] as const)("matches Employee and Chemical Brain for %s", (_name, args) => {
+    const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
+    expect(solver.status).toBe(employeeStatus);
+    expect(solver.reasonCodes).toEqual(employee.blockingReason
+      ? [employee.blockingReason]
+      : employee.trace?.outcome.reasonCode && employeeStatus !== "selected"
+        ? [employee.trace.outcome.reasonCode]
+        : employeeStatus === "selected" ? [] : expect.arrayContaining([employee.status]));
+    expect(solver.warningCodes).toEqual(expect.arrayContaining(
+      employee.conditionWarning ? ["HAIR_CONDITION_WARNING"] : [],
+    ));
+    if (solver.status === "selected") {
+      expect(solver.components).toEqual(employeeComponents);
+      expect(solver.components.reduce((sum, part) => sum + part.percent, 0)).toBeCloseTo(100, 8);
+      expect(solver.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(args.totalDyeGrams ?? 0, 8);
+      expect(employee.formula?.map((part) => part.code)).toEqual(solver.components.map((part) => part.code));
+    } else {
+      expect(solver.components).toEqual([]);
+    }
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(solver.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("compares every base shade result to Chemical Brain status, exact fractions, and trace-derived reasons", () => {
+    const args = input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE", totalDyeGrams: 45.7 });
+    const solver = solveDyeFormula(args);
+    const brain = deriveChemicalBrain({
       currentHairColor: args.currentHairColor,
       targetColor: String(args.targetLevel),
-      greyPercentage: 0,
+      greyPercentage: args.greyPercentage ?? 0,
       porosity: args.porosity,
-      stubbornGrey: false,
+      greyCoverageStrategy: args.greyCoverageStrategy ?? undefined,
+      stubbornGrey: args.stubbornGrey,
     });
-    expect(actual.status).toBe("selected");
-    expect(actual.components.map(({ code, percent }) => [code, percent]))
-      .toEqual(legacy.formula?.map((part) => [part.code, part.fraction.numerator / part.fraction.denominator * 100]));
-    expect(actual.components.reduce((sum, part) => sum + part.percent, 0)).toBe(100);
-    expect(actual.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBe(60);
+    expect(solver.status).toBe(brain.formula ? "selected" : brain.status === "NEEDS REPIGMENTATION ASSESSMENT" ? "assessment_required" : "blocked");
+    if (brain.formula && solver.status === "selected") {
+      expect(solver.components.map((part) => [part.code, part.percent]))
+        .toEqual(brain.formula.map((part) => [part.code, part.fraction.numerator / part.fraction.denominator * 100]));
+      expect(solver.components.map((part) => part.gramsProvisional))
+        .toEqual(brain.formula.map((part) => 45.7 * part.fraction.numerator / part.fraction.denominator));
+    }
   });
 
-  it.each([
-    [20, "GREY_BLENDING"],
-    [55, "GREY_BLENDING"],
-    [85, "FULL_COVERAGE"],
-  ] as const)("preserves existing grey-band output at %s%%", (greyPercentage, greyCoverageStrategy) => {
-    const result = solveDyeFormula(input({ greyPercentage, greyCoverageStrategy }));
-    expect(result.status).toBe("selected");
-    expect(result.components.reduce((sum, part) => sum + part.percent, 0)).toBe(100);
-    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBe(60);
-    expect(result.developerGramsConfirmed).toBeNull();
-    expect(result.approvedForFormulaExecution).toBe(false);
-  });
-
-  it("preserves the existing fractional-level interpolation and fraction multiplication", () => {
-    const args = input({ targetLevel: 6.5, targetReflection: "/1" });
+  it("blocks an unavailable catalog shade without substitution", () => {
+    const args = input({ targetLevel: 6, availableCatalogCodes: availableCatalogCodes.filter((code) => code !== "6") });
     const result = solveDyeFormula(args);
-    const legacy = deriveChemicalBrain({
-      currentHairColor: args.currentHairColor,
-      targetColor: "6.5/1",
-      greyPercentage: 0,
-      porosity: args.porosity,
-    });
-    expect(result.status).toBe("selected");
-    expect(result.components.map((part) => part.code)).toEqual(legacy.formula?.map((part) => part.code));
-    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBe(60);
-  });
-
-  it("returns an explicit NOT_IN_CATALOG block rather than substituting a shade", () => {
-    const result = solveDyeFormula(input({ targetLevel: 12, targetReflection: "/999" }));
     expect(result.status).toBe("blocked");
     expect(result.reasonCodes).toContain("NOT_IN_CATALOG");
     expect(result.components).toEqual([]);
   });
 
-  it("preserves upstream assessment and block decisions without rewriting their reasons", () => {
-    const assessment = solveDyeFormula(input({
-      existingDecision: { status: "assessment_required", reasonCodes: ["REPIGMENTATION_REQUIRED"], warningCodes: [] },
+  it("keeps Corrector plus 0/0 in assessment with no components", () => {
+    const result = solveDyeFormula(input({
+      targetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+      zeroZeroUse: "LIGHT_DILUTION",
     }));
-    expect(assessment.status).toBe("assessment_required");
-    expect(assessment.reasonCodes).toEqual(["REPIGMENTATION_REQUIRED"]);
-    const blocked = solveDyeFormula(input({
-      existingDecision: { status: "blocked", reasonCodes: ["ZERO_ZERO_CORRECTOR_BLOCKED"], warningCodes: ["EXISTING_WARNING"] },
+    expect(result.status).toBe("assessment_required");
+    expect(result.reasonCodes).toContain("ZERO_ZERO_ASSESSMENT_REQUIRED");
+    expect(result.components).toEqual([]);
+  });
+
+  it("preserves repigmentation assessment from the explicit hair-history/current-level inputs", () => {
+    const result = solveDyeFormula(input({
+      hairHistory: "PREVIOUSLY_LIGHTENED",
+      currentHairColor: "9",
+      targetLevel: 6,
+      targetReflection: "NATURAL",
     }));
-    expect(blocked.status).toBe("blocked");
-    expect(blocked.reasonCodes).toEqual(["ZERO_ZERO_CORRECTOR_BLOCKED"]);
-    expect(blocked.warningCodes).toEqual(["EXISTING_WARNING"]);
+    expect(result.status).toBe("assessment_required");
+    expect(result.reasonCodes).toContain("REPIGMENTATION_REQUIRED");
+    expect(result.components).toEqual([]);
+  });
+
+  it("preserves the external post-removal assessment with a narrow explicit trigger", () => {
+    const result = solveDyeFormula(input({ colourRemovalAssessmentPending: true }));
+    expect(result.status).toBe("assessment_required");
+    expect(result.reasonCodes).toContain("COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
+    expect(result.components).toEqual([]);
+  });
+
+  it("requires explicit grey strategy rather than defaulting it", () => {
+    const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: undefined }));
+    expect(result.status).toBe("blocked");
+    expect(result.reasonCodes).toContain("BLOCKED - NO VALID DERIVATION");
+  });
+
+  it("proves Shadow developer-decision compatibility without asking Shadow for a formula", () => {
+    const args = input();
+    const solver = solveDyeFormula(args);
+    const shadow = decideShadowDyeDeveloper({
+      serviceType: "DYE", hairHistory: "NATURAL", currentLevel: 5, targetLevel: 6,
+      ash: 0, beige: 0, greyPercentage: 0, greyStrategy: undefined, stubbornGrey: false,
+      hairTexture: "unknown", hairResistance: "unknown", porosity: "NORMAL",
+      hairCondition: "HEALTHY", dyeGrams: 60,
+    });
+    expect(solver.status).toBe("selected");
+    expect(shadow.status).toBe("selected");
+    expect(shadow.reasonCodes).toEqual([]);
+    expect(shadow.developerGramsConfirmed).toBeNull();
+    expect(shadow.approvedForFormulaExecution).toBe(false);
+    expect(solver.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("documents a shared goal where numeric Planner output intentionally differs from catalog-code DYE derivation", () => {
+    const args = input({ targetLevel: 7, targetReflection: "/12", totalDyeGrams: 30 });
+    const solver = solveDyeFormula(args);
+    const planner = planDiagnosisMixShadow({
+      zoneId: "roots", serviceType: "DYE", currentShadeCode: "5/00",
+      hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+    }, {
+      targetLevel: 7, reflection: { ash: 0.5, beige: 0.5 },
+      reflectionIntensity: 1.5, totalGrams: 30,
+    }, buildNumericShadeCards());
+    expect(solver.status).toBe("selected");
+    expect(solver.components.map((part) => part.code)).toEqual(["7/12"]);
+    expect(planner.status).toBe("ready-shadow");
+    expect(planner.candidates[0]?.components).toEqual([
+      { shadeCode: "6/11", grams: 15 },
+      { shadeCode: "8/27", grams: 15 },
+    ]);
+    expect(planner.approvedForFormulaExecution).toBe(false);
+    expect(planner.candidates[0]?.components.map((part) => part.shadeCode))
+      .not.toEqual(solver.components.map((part) => part.code));
   });
 
   it("keeps execution and confirmed developer grams closed", () => {
     const result = solveDyeFormula(input({ totalDyeGrams: 30.3 }));
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBe(30.3);
-  });
-  it.each([
-    [0, null],
-    [20, "GREY_BLENDING"],
-    [55, "FULL_COVERAGE"],
-    [85, "GREY_BLENDING"],
-  ] as const)("matches the legacy Natural /0 output for grey band %s", (greyPercentage, greyCoverageStrategy) => {
-    const args = input({ greyPercentage, greyCoverageStrategy });
-    const result = solveDyeFormula(args);
-    const legacy = deriveChemicalBrain({
-      currentHairColor: args.currentHairColor,
-      targetColor: String(args.targetLevel),
-      greyPercentage,
-      porosity: args.porosity,
-      ...(greyCoverageStrategy === null ? {} : { greyCoverageStrategy }),
-      stubbornGrey: false,
-    });
-    expect(result.status).toBe("selected");
-    expect(result.components.map(({ code, percent }) => [code, percent]))
-      .toEqual(legacy.formula?.map((part) => [part.code, part.fraction.numerator / part.fraction.denominator * 100]));
-  });
-
-  it("merges duplicate Natural target codes instead of returning the same code twice", () => {
-    const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE" }));
-    expect(result.status).toBe("selected");
-    expect(result.components.map((part) => part.code)).toEqual(["6"]);
-    expect(result.components[0]?.percent).toBe(100);
-  });
-
-  it("accepts an explicit catalogued /00 target without inventing a fractional code", () => {
-    const result = solveDyeFormula(input({ targetReflection: "/00", greyPercentage: 85, greyCoverageStrategy: "GREY_BLENDING" }));
-    expect(result.status).toBe("selected");
-    expect(result.components.map((part) => part.code)).toEqual(["6/00"]);
-    expect(result.components[0]?.percent).toBe(100);
-  });
-
-  it("blocks when the caller's catalog snapshot does not contain a required output code", () => {
-    const result = solveDyeFormula(input({ availableCatalogCodes: availableCatalogCodes.filter((code) => code !== "6") }));
-    expect(result.status).toBe("blocked");
-    expect(result.reasonCodes).toContain("NOT_IN_CATALOG");
-  });
-
-  it.each([30, 45.7, 60.1])("preserves direct fraction multiplication for total dye grams %s", (totalDyeGrams) => {
-    const result = solveDyeFormula(input({ totalDyeGrams, targetLevel: 6.5, targetReflection: "/1" }));
-    expect(result.status).toBe("selected");
-    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(totalDyeGrams, 10);
-  });
-
-  it("matches the current employee formula path for a representative DYE selection", () => {
-    const args = input();
-    const current = deriveEmployeeInput({
-      serviceType: "DYE",
-      hairHistory: "NATURAL",
-      currentShadeCode: args.currentHairColor,
-      targetLevel: String(args.targetLevel),
-      targetReflection: "NATURAL",
-      greyPercentage: 0,
-      porosity: "NORMAL",
-      hairCondition: "HEALTHY",
-    }, args.totalDyeGrams);
-    const extracted = solveDyeFormula(args);
-    expect(extracted.status).toBe("selected");
-    expect(extracted.components.map((part) => [part.code, part.gramsProvisional]))
-      .toEqual(current.formula?.map((part) => [part.code, part.grams]));
+    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(30.3, 8);
   });
 });

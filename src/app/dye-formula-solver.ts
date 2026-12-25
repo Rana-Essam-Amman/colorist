@@ -1,31 +1,31 @@
 import {
-  deriveChemicalBrain,
-  type ChemicalBrainInput,
-  type ChemicalBrainResult,
-  type HairPorosity,
-} from "../domain/formula/chemical-brain.js";
+  deriveEmployeeInput,
+  type EmployeeInputValues,
+} from "./employee-input-model.js";
+import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 
 export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "blocked";
 
 export interface DyeFormulaSolverInput {
   serviceType: string | null | undefined;
+  hairHistory: EmployeeInputValues["hairHistory"];
   currentHairColor: string;
   targetLevel: number;
-  /** "NATURAL" preserves the current whole-level /0 target convention; otherwise use an exact suffix such as "/7". */
+  /** "NATURAL" preserves the employee path's whole-level /0 convention; otherwise an exact reflection suffix. */
   targetReflection: "NATURAL" | `/${string}`;
   greyPercentage: number | null;
-  greyCoverageStrategy: "FULL_COVERAGE" | "GREY_BLENDING" | null | undefined;
+  greyCoverageStrategy: EmployeeInputValues["greyCoverageStrategy"];
   stubbornGrey: boolean | undefined;
   porosity: HairPorosity;
+  hairCondition: EmployeeInputValues["hairCondition"];
   totalDyeGrams: number | null;
-  /** Snapshot of catalog shade codes available to this invocation. */
   availableCatalogCodes: readonly string[];
-  /** Existing upstream gates are passed through, not recomputed or defaulted by this extraction. */
-  existingDecision?: {
-    status: "ready" | "assessment_required" | "blocked";
-    reasonCodes: readonly string[];
-    warningCodes: readonly string[];
-  };
+  /** Existing employee DYE decision inputs, now explicit and typed. */
+  correctorReinforcement: EmployeeInputValues["correctorReinforcement"];
+  unwantedReflection: EmployeeInputValues["unwantedReflection"];
+  unwantedReflectionSeverity: EmployeeInputValues["unwantedReflectionSeverity"];
+  zeroZeroUse: EmployeeInputValues["zeroZeroUse"];
+  colourRemovalAssessmentPending: boolean | undefined;
 }
 
 export interface DyeFormulaSolverComponent {
@@ -44,107 +44,112 @@ export interface DyeFormulaSolverResult {
   approvedForFormulaExecution: false;
 }
 
+const CORRECTOR_CODES = new Set(["BLUE", "VIOLET", "RED", "ANTI-RED", "ORANGE"]);
+
 function closed(
   status: "assessment_required" | "blocked",
   reasonCodes: string[],
   warningCodes: string[] = [],
 ): DyeFormulaSolverResult {
   return {
-    status,
-    components: [],
-    totalDyeGramsProvisional: null,
-    reasonCodes,
-    warningCodes,
-    developerGramsConfirmed: null,
-    approvedForFormulaExecution: false,
+    status, components: [], totalDyeGramsProvisional: null,
+    reasonCodes: [...new Set(reasonCodes)], warningCodes: [...new Set(warningCodes)],
+    developerGramsConfirmed: null, approvedForFormulaExecution: false,
   };
 }
 
-function targetColor(input: DyeFormulaSolverInput): string {
-  return input.targetReflection === "NATURAL"
-    ? String(input.targetLevel)
-    : `${input.targetLevel}${input.targetReflection}`;
+function employeeStatus(status: string): DyeFormulaSolverStatus {
+  if (status === "DIRECT_MATCH" || status === "DERIVED_FRACTIONAL_LEVEL") return "selected";
+  if (status === "NEEDS REPIGMENTATION ASSESSMENT" ||
+      status === "READY_WITH_REPIGMENTATION_PLAN" ||
+      status === "NEEDS_LIGHTENING ASSESSMENT" ||
+      status === "NEEDS_HIGH_LIFT_ASSESSMENT" ||
+      status === "NEEDS_CORRECTOR_ASSESSMENT" ||
+      status === "يلزم تقييم قبل استعمال 0/0" ||
+      status === "NEEDS_CONDITION_ASSESSMENT" ||
+      status === "NEEDS_POST_REMOVAL_ASSESSMENT") return "assessment_required";
+  return "blocked";
 }
 
-function brainReasonCodes(result: ChemicalBrainResult): string[] {
-  const codes: string[] = result.trace.map((entry) => entry.rule).filter((rule) =>
-    rule === "GREY_STRATEGY_REQUIRED" ||
-    rule === "REPIGMENTATION_ASSESSMENT_REQUIRED" ||
-    rule === "OUTPUT_CATALOG_CHECK" ||
-    rule === "FRACTIONAL_LEVEL_CATALOG_CHECK" ||
-    rule === "POROSITY_GREY_INTERACTION",
-  );
-  if (result.status === "NOT IN CATALOG") codes.push("NOT_IN_CATALOG");
-  if (result.status === "NEEDS REPIGMENTATION ASSESSMENT") codes.push("REPIGMENTATION_REQUIRED");
-  if (result.status === "BLOCKED - NO VALID DERIVATION" && codes.length === 0) codes.push("NO_VALID_DERIVATION");
-  return [...new Set(codes)];
+function employeeReason(status: string, traceReason: string | null, blockingReason?: string): string[] {
+  const reason = blockingReason ?? traceReason;
+  if (reason) return [reason];
+  if (status === "NEEDS REPIGMENTATION ASSESSMENT") return ["REPIGMENTATION_REQUIRED"];
+  if (status === "NEEDS_CORRECTOR_ASSESSMENT") return ["CORRECTOR_ASSESSMENT_REQUIRED"];
+  if (status === "يلزم تقييم قبل استعمال 0/0") return ["ZERO_ZERO_ASSESSMENT_REQUIRED"];
+  if (status === "NEEDS_POST_REMOVAL_ASSESSMENT") return ["COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"];
+  if (status === "NOT IN CATALOG") return ["NOT_IN_CATALOG"];
+  if (status === "BLOCKED - NO VALID DERIVATION") return ["NO_VALID_DERIVATION"];
+  return status === "DIRECT_MATCH" || status === "DERIVED_FRACTIONAL_LEVEL" ? [] : [status];
 }
 
 /**
- * Pure extraction boundary for the existing catalog-bound DYE shade derivation.
- * It delegates all shade selection, fractional interpolation, grey allocation,
- * natural merging, fallback, and porosity behavior to the established Chemical Brain.
- * It does not connect to employee or Shadow paths and never opens execution.
+ * Pure DYE formula boundary. All existing Employee gates are driven by their
+ * original typed inputs; no opaque precomputed decision object is accepted.
+ * Employee remains the source of truth for current Corrector/0/0/repigmentation
+ * sequencing and Chemical Brain remains the shade-derivation engine.
  */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
   if (input.serviceType !== "DYE") return closed("blocked", ["SERVICE_TYPE_NOT_DYE"]);
-  if (input.existingDecision?.status === "blocked") {
-    return closed("blocked", [...input.existingDecision.reasonCodes], [...input.existingDecision.warningCodes]);
-  }
-  if (input.existingDecision?.status === "assessment_required") {
-    return closed("assessment_required", [...input.existingDecision.reasonCodes], [...input.existingDecision.warningCodes]);
-  }
-  if (input.greyPercentage === null || !Number.isFinite(input.greyPercentage)) {
-    return closed("assessment_required", ["GREY_PERCENTAGE_REQUIRED"]);
-  }
   if (input.totalDyeGrams === null || !Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0) {
     return closed("blocked", ["INVALID_DYE_GRAMS"]);
   }
 
-  const brainInput: ChemicalBrainInput = {
-    currentHairColor: input.currentHairColor,
-    targetColor: targetColor(input),
+  const targetReflection = input.targetReflection;
+  const employeeValues: EmployeeInputValues = {
+    serviceType: "DYE",
+    hairHistory: input.hairHistory,
+    currentShadeCode: input.currentHairColor,
+    targetLevel: String(input.targetLevel),
+    targetReflection,
     greyPercentage: input.greyPercentage,
     porosity: input.porosity,
-    ...(input.greyCoverageStrategy === undefined || input.greyCoverageStrategy === null
-      ? {}
-      : { greyCoverageStrategy: input.greyCoverageStrategy }),
-    stubbornGrey: input.stubbornGrey === true,
+    stubbornGrey: input.stubbornGrey,
+    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
+    hairCondition: input.hairCondition,
+    correctorReinforcement: input.correctorReinforcement,
+    unwantedReflection: input.unwantedReflection,
+    unwantedReflectionSeverity: input.unwantedReflectionSeverity,
+    zeroZeroUse: input.zeroZeroUse ?? "NONE",
+    colourRemovalAssessmentPending: input.colourRemovalAssessmentPending,
   };
-  const brain = deriveChemicalBrain(brainInput);
-  const reasons = [...input.existingDecision?.reasonCodes ?? [], ...brainReasonCodes(brain)];
-  const warnings = [...input.existingDecision?.warningCodes ?? []];
-  for (const entry of brain.trace) {
-    if (entry.rule === "GREY_NATURAL_FALLBACK") warnings.push("GREY_NATURAL_FALLBACK");
+  const employee = deriveEmployeeInput(employeeValues, input.totalDyeGrams);
+  const status = employeeStatus(employee.status);
+  const reasonCodes = employeeReason(
+    employee.status,
+    employee.trace?.outcome.reasonCode ?? null,
+    employee.blockingReason,
+  );
+  const warningCodes = [
+    ...(employee.trace?.chemicalRules.some((entry) => entry.rule === "GREY_NATURAL_FALLBACK")
+      ? ["GREY_NATURAL_FALLBACK"] : []),
+    ...(employee.conditionWarning ? ["HAIR_CONDITION_WARNING"] : []),
+  ];
+
+  if (status !== "selected" || employee.formula === null) {
+    return closed(status === "assessment_required" ? "assessment_required" : "blocked", reasonCodes, warningCodes);
   }
 
-  if (brain.status === "NEEDS REPIGMENTATION ASSESSMENT") {
-    return closed("assessment_required", reasons.length ? reasons : ["REPIGMENTATION_REQUIRED"], [...new Set(warnings)]);
-  }
-  if (brain.status === "NOT IN CATALOG" || brain.status === "BLOCKED - NO VALID DERIVATION" || brain.formula === null) {
-    return closed("blocked", reasons.length ? reasons : ["NO_VALID_DERIVATION"], [...new Set(warnings)]);
-  }
+  const unavailable = employee.formula.filter((part) =>
+    !CORRECTOR_CODES.has(part.code) && part.code !== "0/0" &&
+    !input.availableCatalogCodes.includes(part.code));
+  if (unavailable.length > 0) return closed("blocked", [...reasonCodes, "NOT_IN_CATALOG"], warningCodes);
 
-  const unavailable = brain.formula.filter((component) => !input.availableCatalogCodes.includes(component.code));
-  if (unavailable.length > 0) {
-    return closed("blocked", [...new Set([...reasons, "NOT_IN_CATALOG"])], [...new Set(warnings)]);
+  const components = employee.formula.map((part) => ({
+    code: part.code,
+    percent: part.fraction.numerator / part.fraction.denominator * 100,
+    gramsProvisional: part.grams ?? 0,
+  }));
+  const componentTotal = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
+  if (Math.abs(componentTotal - input.totalDyeGrams) > 0.000001) {
+    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], warningCodes);
   }
-
-  const components = brain.formula.map((component) => {
-    const percent = component.fraction.numerator / component.fraction.denominator * 100;
-    return {
-      code: component.code,
-      percent,
-      // Deliberately mirrors the current exact fraction multiplication; no new rounding policy is introduced.
-      gramsProvisional: input.totalDyeGrams as number * component.fraction.numerator / component.fraction.denominator,
-    };
-  });
   return {
     status: "selected",
     components,
     totalDyeGramsProvisional: input.totalDyeGrams,
-    reasonCodes: reasons,
-    warningCodes: [...new Set(warnings)],
+    reasonCodes,
+    warningCodes: [...new Set(warningCodes)],
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
   };
