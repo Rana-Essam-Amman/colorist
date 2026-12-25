@@ -13,7 +13,7 @@ export type DyeFormulaAdjustmentHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAM
 export type DyeFormulaAdjustmentZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
 export type DyeFormulaAdjustmentReinforcement = "NONE" | "LIGHT" | "STRONG";
 export interface DyeFormulaAdjustmentContext {
-  serviceType?: string;
+  serviceType?: string | undefined;
   hairHistory: "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
   currentShadeCode: string;
   targetLevel: string;
