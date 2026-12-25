@@ -14,7 +14,7 @@ export interface DyeFormulaSolverInput {
   /** "NATURAL" preserves the employee path's whole-level /0 convention; otherwise an exact reflection suffix. */
   targetReflection: "NATURAL" | `/${string}`;
   greyPercentage: number | null;
-  greyCoverageStrategy: EmployeeInputValues["greyCoverageStrategy"];
+  greyCoverageStrategy: EmployeeInputValues["greyCoverageStrategy"] | null;
   stubbornGrey: boolean | undefined;
   porosity: HairPorosity;
   hairCondition: EmployeeInputValues["hairCondition"];
@@ -104,14 +104,15 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     targetReflection,
     greyPercentage: input.greyPercentage,
     porosity: input.porosity,
-    stubbornGrey: input.stubbornGrey,
-    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
-    hairCondition: input.hairCondition,
+    ...(input.stubbornGrey === undefined ? {} : { stubbornGrey: input.stubbornGrey }),
+    ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
+    ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
     correctorReinforcement: input.correctorReinforcement,
     unwantedReflection: input.unwantedReflection,
     unwantedReflectionSeverity: input.unwantedReflectionSeverity,
     zeroZeroUse: input.zeroZeroUse ?? "NONE",
-    colourRemovalAssessmentPending: input.colourRemovalAssessmentPending,
+    ...(input.colourRemovalAssessmentPending === undefined
+      ? {} : { colourRemovalAssessmentPending: input.colourRemovalAssessmentPending }),
   };
   const employee = deriveEmployeeInput(employeeValues, input.totalDyeGrams);
   const status = employeeStatus(employee.status);

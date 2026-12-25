@@ -42,15 +42,16 @@ function employeeInput(args: ReturnType<typeof input>) {
     targetLevel: String(args.targetLevel),
     targetReflection: args.targetReflection,
     greyPercentage: args.greyPercentage,
-    greyCoverageStrategy: args.greyCoverageStrategy ?? undefined,
-    stubbornGrey: args.stubbornGrey,
+    ...(args.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: args.greyCoverageStrategy }),
+    ...(args.stubbornGrey === undefined ? {} : { stubbornGrey: args.stubbornGrey }),
     porosity: args.porosity,
-    hairCondition: args.hairCondition,
+    ...(args.hairCondition === undefined ? {} : { hairCondition: args.hairCondition }),
     correctorReinforcement: args.correctorReinforcement,
     unwantedReflection: args.unwantedReflection,
     unwantedReflectionSeverity: args.unwantedReflectionSeverity,
     zeroZeroUse: args.zeroZeroUse,
-    colourRemovalAssessmentPending: args.colourRemovalAssessmentPending,
+    ...(args.colourRemovalAssessmentPending === undefined
+      ? {} : { colourRemovalAssessmentPending: args.colourRemovalAssessmentPending }),
   }, args.totalDyeGrams);
 }
 
@@ -116,8 +117,8 @@ describe("DYE formula solver explicit-input contract and parity", () => {
       targetColor: String(args.targetLevel),
       greyPercentage: args.greyPercentage ?? 0,
       porosity: args.porosity,
-      greyCoverageStrategy: args.greyCoverageStrategy ?? undefined,
-      stubbornGrey: args.stubbornGrey,
+      ...(args.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: args.greyCoverageStrategy }),
+      stubbornGrey: args.stubbornGrey === true,
     });
     expect(solver.status).toBe(brain.formula ? "selected" : brain.status === "NEEDS REPIGMENTATION ASSESSMENT" ? "assessment_required" : "blocked");
     if (brain.formula && solver.status === "selected") {
