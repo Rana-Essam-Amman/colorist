@@ -42,9 +42,9 @@ describe("DYE formula solver extraction boundary", () => {
   });
 
   it.each([
-    [20, "GREY_BLENDING", ["6"]],
-    [55, "GREY_BLENDING", ["6", "6"]],
-    [85, "FULL_COVERAGE", ["6", "6"]],
+    [20, "GREY_BLENDING"],
+    [55, "GREY_BLENDING"],
+    [85, "FULL_COVERAGE"],
   ] as const)("preserves existing grey-band output at %s%%", (greyPercentage, greyCoverageStrategy) => {
     const result = solveDyeFormula(input({ greyPercentage, greyCoverageStrategy }));
     expect(result.status).toBe("selected");
