@@ -1255,7 +1255,7 @@ function buildEmployeeInputTrace(
 function normalizeEmployeeServiceValues(
   values: EmployeeInputValues,
 ): EmployeeInputValues {
-  const serviceType = values.serviceType === undefined ? undefined : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType;
+  const serviceType = values.serviceType;
   if (serviceType === "TONER" || serviceType === "CHROMA") {
     return {
       ...values, greyCoverageStrategy: undefined, stubbornGrey: false,
@@ -1331,7 +1331,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
-      explanation: ["GREY_STRATEGY_REQUIRED: اختاري تغطية كاملة أو دمج الشيب قبل تحديد الأكسجين."],
+      explanation: ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."],
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }

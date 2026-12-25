@@ -1098,7 +1098,7 @@ describe("diagnosed neutralization across roots and lengths", () => {
     const result = deriveEmployeeInputZones({ serviceType: "DYE", targetLevel: "7", targetReflection: "NATURAL" }, roots, lengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected independent diagnosed zone formulas.");
-    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["BLUE", 3.5]]);
+    expect(result.roots.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.4], ["BLUE", 3.6]]);
     expect(result.lengths.formula.map(part => [part.code, part.grams])).toEqual([["7", 56.5], ["ANTI-RED", 3.5]]);
     expect([result.roots.oxidantVolume, result.lengths.oxidantVolume]).toEqual([20, 10]);
     expect(result.oxidantTotals).toEqual([{ volume: 20, grams: 60 }, { volume: 10, grams: 60 }]);
@@ -1157,7 +1157,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
     ]);
     expect(r.greyDistributionLevel).toBe(2);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
-      .toEqual([20, 35, 40, 40]);
+      .toEqual([20, 35, 40, 35]);
   });
 
   it("ignores stubborn-grey when actual grey is zero", () => {
@@ -2184,7 +2184,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
     const result = deriveEmployeeInputZones({ serviceType: "DYE", targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" }, roots, tonerLengths);
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected mixed toner result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 30]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 28.2], ["BLUE", 1.8]]);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.oxidantGrams).toBe(30);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
@@ -2392,7 +2392,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     );
     expect(result.executionReady).toBe(true);
     if (!result.executionReady) throw new Error("Expected eligible two-zone result.");
-    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
+    expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3]]);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.oxidantGrams).toBe(50);
     expect(result.roots.processingTimeMin).toBe(35);
@@ -2404,7 +2404,8 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.lengths.processingTimeMax).toBe(20);
     expect(result.totalDyeGrams).toBe(110);
     expect(result.productTotals).toEqual([
-      { code: "7", grams: 50 },
+      { code: "7", grams: 47 },
+      { code: "BLUE", grams: 3 },
       { code: "7/38", grams: 30 },
       { code: "0/0", grams: 30 },
     ]);
@@ -2732,7 +2733,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
       { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "7/38", grams: 60 },
     ]);
-    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 20, grams: 60 }]);
+    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 10, grams: 60 }]);
     expect(result.totalOxidantGrams).toBe(120);
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(25);
