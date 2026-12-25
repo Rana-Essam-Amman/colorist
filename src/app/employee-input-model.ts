@@ -652,9 +652,7 @@ function deriveEmployeeInputBase(
       stubbornGrey: values.stubbornGrey === true,
     });
     adjustmentState.baseDyeResultReady = true;
-    return applyEmployeeDyeDeveloperSelection(
-      presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight,
-    );
+    return presentEmployeeInputResult(result, suffix, totalWeight);
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -685,9 +683,7 @@ function deriveEmployeeInputBase(
     stubbornGrey: values.stubbornGrey === true,
   });
     adjustmentState.baseDyeResultReady = true;
-    return applyEmployeeDyeDeveloperSelection(
-      presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight,
-    );
+    return presentEmployeeInputResult(result, suffix, totalWeight);
 }
 
 

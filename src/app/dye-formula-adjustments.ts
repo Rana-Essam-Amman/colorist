@@ -524,16 +524,27 @@ export function applyDyeFormulaAdjustments(
   applyDeveloperSelection: (result: EmployeeInputResult) => EmployeeInputResult,
 ): EmployeeInputResult {
   let base = result;
+  const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
   if (values.serviceType === "DYE") {
     if (applyBaseDyeAdjustments) {
-      base = addHairConditionWarning(base, values.hairCondition ?? "HEALTHY");
+      if (!Number.isInteger(targetLevel) && !base.formula && base.status === "NOT IN CATALOG" &&
+          selectedReflection && values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
+          !hasSelectedCorrectorReinforcement(values)) {
+        const reflection = values.unwantedReflection;
+        if (reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") {
+          const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
+          if (family === "REINFORCES") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+          if (family === "UNVERIFIED") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
+        }
+      }
+      base = applyDeveloperSelection(base);
+      const hairCondition = values.hairCondition === undefined ? "HEALTHY" : values.hairCondition;
+      base = addHairConditionWarning(base, hairCondition);
       base = applyAutomaticCorrectors(base, values, currentLevel, targetLevel, totalWeight);
     }
     base = applyDeveloperSelection(base);
   }
-
-  const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
   if (values.serviceType === "DYE" && !Number.isInteger(targetLevel) && !base.formula &&
       base.status === "NOT IN CATALOG" && selectedReflection && values.greyPercentage === 0 &&
       values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
