@@ -77,7 +77,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
     stubbornGrey: input.stubbornGrey === true,
   });
-  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams);
+  const base = presentEmployeeInputResult(brain, suffix, null);
   const context: DyeFormulaAdjustmentContext = {
     serviceType: input.serviceType ?? undefined,
     hairHistory: input.hairHistory,
@@ -107,7 +107,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ? adjusted.formula.map((part) => ({
         code: part.code,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
-        gramsProvisional: part.grams ?? 0,
+        gramsProvisional: totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
       }))
     : [];
   const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
