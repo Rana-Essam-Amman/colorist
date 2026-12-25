@@ -67,7 +67,7 @@ function targetColor(input: DyeFormulaSolverInput): string {
 }
 
 function brainReasonCodes(result: ChemicalBrainResult): string[] {
-  const codes = result.trace.map((entry) => entry.rule).filter((rule) =>
+  const codes: string[] = result.trace.map((entry) => entry.rule).filter((rule) =>
     rule === "GREY_STRATEGY_REQUIRED" ||
     rule === "REPIGMENTATION_ASSESSMENT_REQUIRED" ||
     rule === "OUTPUT_CATALOG_CHECK" ||
