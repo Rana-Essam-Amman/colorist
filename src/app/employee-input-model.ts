@@ -1297,7 +1297,7 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  if (values.serviceType === "LEVEL_12") {
+  if (values.targetLevel === "12") {
     if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
       return blockedZoneResult("أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط.");
     }
