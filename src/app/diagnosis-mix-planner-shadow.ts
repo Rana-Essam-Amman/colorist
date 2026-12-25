@@ -327,7 +327,7 @@ export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, 
   if (!zone.currentShadeCode.trim()) return noCompare("CURRENT_SHADE_CODE_MISSING");
   if (zone.greyPercentage === null) return noCompare("GREY_PERCENTAGE_MISSING");
   const legacyValues: EmployeeInputValues = {
-    serviceType: zone.serviceType ?? "DYE", hairHistory: zone.hairHistory,
+    serviceType: zone.serviceType, hairHistory: zone.hairHistory,
     currentShadeCode: zone.currentShadeCode, targetLevel: String(target.targetLevel),
     targetReflection: target.legacyTargetReflection, greyPercentage: zone.greyPercentage,
     porosity: zone.porosity,

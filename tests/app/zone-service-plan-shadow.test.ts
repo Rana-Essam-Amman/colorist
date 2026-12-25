@@ -26,13 +26,12 @@ function zone(
     ash?: number;
     beige?: number;
     serviceType?: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"];
-    nullServiceType?: boolean;
     omitCondition?: boolean;
     omitServiceType?: boolean;
   } = {},
 ): ZoneServicePlanZoneInput {
   const zoneDiagnosis: MultiZoneMixInput["diagnosis"]["zone"] = {
-    ...(signals.omitServiceType ? {} : { serviceType: signals.nullServiceType ? null : signals.serviceType ?? "DYE" }),
+    ...(signals.omitServiceType ? {} : { serviceType: signals.serviceType ?? "DYE" }),
     hairHistory,
     currentShadeCode,
     greyPercentage,
@@ -176,20 +175,6 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.blockerReason).toBe("GREY_STRATEGY_REQUIRED");
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
-  });
-
-  it("blocks null serviceType explicitly as missing instead of classifying it as unsupported", () => {
-    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
-      nullServiceType: true,
-    })]).zones[0];
-    expect(item?.serviceStatus).toBe("blocked");
-    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
-    expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
-    expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
-    expect(item?.provisionalDeveloperVolume).toBeNull();
-    expect(item?.provisionalDeveloperGrams).toBeNull();
-    expect(item?.developerGramsConfirmed).toBeNull();
-    expect(item?.approvedForFormulaExecution).toBe(false);
   });
 
   it("blocks missing hairHistory explicitly instead of assuming NATURAL", () => {

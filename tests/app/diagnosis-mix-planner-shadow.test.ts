@@ -400,6 +400,16 @@ describe("diagnosis mix planner shadow", () => {
     expect(compared.currentFormulaPath.reason).toBe("PLANNER_HAS_NO_CANDIDATE");
     expect(compared.differences.totalGramDifference).toBeNull();
   });
+  it("does not infer DYE when comparing a zone with missing serviceType", () => {
+    const compared = compareDiagnosisMixWithCurrentPath(
+      zone({ serviceType: undefined }),
+      target({ legacyTargetReflection: "/1" }),
+      cards,
+    );
+    expect(compared.currentFormulaPath.status).toBe("COMPARED");
+    expect(compared.currentFormulaPath.resultStatus).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(compared.currentFormulaPath.components).toEqual([]);
+  });
   it("compares against the current formula path only when its legacy reflection selector is explicit", () => {
     const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
     expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
