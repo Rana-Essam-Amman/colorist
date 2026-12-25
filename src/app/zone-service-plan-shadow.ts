@@ -314,7 +314,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
   const serviceType = diagnosis.zone.serviceType;
 
   if (serviceType !== "DYE") {
-    const missingServiceType = serviceType === undefined;
+    const missingServiceType = serviceType === null || serviceType === undefined;
     const reason = missingServiceType ? "SERVICE_TYPE_REQUIRED" : "UNSUPPORTED_SERVICE";
     const missingServiceDecision = missingServiceType ? decideShadowDyeDeveloper({
       serviceType,
