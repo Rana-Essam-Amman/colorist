@@ -60,7 +60,11 @@ describe("Zone Formula Sheet Shadow", () => {
     expect(fixture).toBeDefined();
     if (fixture === undefined) return;
 
-    const { mixPlan, servicePlan, sheet } = build(fixture.zones);
+    const explicitDyeZones = fixture.zones.map((zone) => ({
+      ...zone,
+      diagnosis: { ...zone.diagnosis, zone: { ...zone.diagnosis.zone, serviceType: "DYE" as const } },
+    }));
+    const { mixPlan, servicePlan, sheet } = build(explicitDyeZones);
     expect(sheet.sheetStatus).toBe("assessment_required");
     expect(sheet.zoneIdentityValid).toBe(true);
     expect(sheet.zones.map((item) => item.zoneId)).toEqual(["roots", "mids", "ends"]);
