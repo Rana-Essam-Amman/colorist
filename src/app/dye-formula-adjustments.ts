@@ -77,7 +77,101 @@ function applySelectedCorrectorReinforcement(
   targetLevel: number,
   totalWeight: number | null,
   hairCondition: DyeFormulaAdjustmentHairCondition,
-  anticipatedComponents: Array<{ code: string; grams: number }
+  anticipatedComponents: Array<{ code: string; grams: number }> = [],
+): EmployeeInputResult {
+  const reinforcement = values.correctorReinforcement;
+  if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
+  const code = selectedCorrectorCode(values.targetReflection);
+  if (result.status !== "DIRECT_MATCH" && result.status !== "DERIVED_FRACTIONAL_LEVEL") return result;
+  if (totalWeight === null || !Number.isFinite(totalWeight) || totalWeight <= 0) return result;
+  if (values.greyPercentage !== 0) {
+    return correctorReinforcementAssessment("تقوية الانعكاس مع الشيب ممكن تضعف التغطية؛ يلزم تقييم مصحح.");
+  }
+  if (!code) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (!catalogHasCorrector(code)) {
+    return correctorReinforcementAssessment("ما في مصحح مناسب لتقوية هالانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (values.serviceType !== "DYE" ||
+      !Number.isFinite(targetLevel) || targetLevel < 4 || targetLevel > 10) {
+    return correctorReinforcementAssessment("مستوى الهدف خارج نطاق تقوية الانعكاس؛ يلزم تقييم مصحح.");
+  }
+  if (result.repigmentationStep !== undefined || !result.formula ||
+      result.mixingRatio !== "1:1" || result.oxidantGrams === null ||
+      result.formula.some((part) => part.grams === null)) return result;
+  const restrictedPorosity = values.porosity === "HIGH";
+  const restrictedCondition = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED" || hairCondition === "CLEARLY_DAMAGED";
+  if (reinforcement === "STRONG" && restrictedPorosity) {
+    return correctorReinforcementAssessment("المسامية عالية؛ التقوية القوية محجوبة وتحتاج تقييم مصحح.");
+  }
+  if (reinforcement === "STRONG" && restrictedCondition) {
+    return correctorReinforcementAssessment("حالة الشعر لا تتحمل التقوية القوية؛ يلزم تقييم مصحح.");
+  }
+  const dose = intensifyCorrectorDose({
+    targetLevel, strength: reinforcement, weight: totalWeight,
+    highPorosity: restrictedPorosity,
+    dryOrSlightlyDamaged: hairCondition === "DRY_OR_SLIGHTLY_DAMAGED",
+    code,
+  });
+  const roundedCorrectorGrams = Number((dose?.totalGrams ?? 0).toFixed(6));
+  if (roundedCorrectorGrams <= 0 || roundedCorrectorGrams > totalWeight * 0.1) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد جرعة تقوية صالحة؛ يلزم تقييم مصحح.");
+  }
+  const finalCorrectors = anticipatedComponents.map((component) => ({ ...component }));
+  const sameCodeIndex = finalCorrectors.findIndex((component) => component.code === code);
+  if (sameCodeIndex >= 0) {
+    const existing = finalCorrectors[sameCodeIndex];
+    if (existing) finalCorrectors[sameCodeIndex] = { code, grams: Math.max(existing.grams, roundedCorrectorGrams) };
+  } else {
+    finalCorrectors.push({ code, grams: roundedCorrectorGrams });
+  }
+  const finalCorrectorTotal = Number(finalCorrectors.reduce((sum, component) => sum + component.grams, 0).toFixed(6));
+  if (finalCorrectorTotal > totalWeight * 0.1) {
+    const attemptedComponents = finalCorrectors.map((component) => `${component.code} ${component.grams}g`).join(" + ");
+    const ceilingGrams = Number((totalWeight * 0.1).toFixed(6));
+    return correctorReinforcementAssessment(
+      "مجموع المصححات سيتجاوز 6غ لكل 60غ؛ التقوية محجوبة وتحتاج تقييم مصحح مع الحفاظ على خطة الرفع المتوقع.",
+      [{ rule: "CORRECTOR_TOTAL_CEILING", detail: `${attemptedComponents} = ${finalCorrectorTotal}g; ceiling ${ceilingGrams}g` }],
+    );
+  }
+  const targetGrams = Number((totalWeight - finalCorrectorTotal).toFixed(6));
+  const originalFormula = result.formula.filter((part) =>
+    part.code !== "BLUE" && part.code !== "VIOLET" && part.code !== "RED" &&
+    part.code !== "ANTI-RED" && part.code !== "ORANGE" && part.code !== "0/0");
+  const originalTotal = originalFormula.reduce((sum, part) => sum + (part.grams ?? 0), 0);
+  if (targetGrams <= 0 || originalTotal <= 0) {
+    return correctorReinforcementAssessment("ما قدرنا نحدد خلطة تقوية مناسبة؛ يلزم تقييم مصحح.");
+  }
+  const scaledGrams = originalFormula.map((part) =>
+    Number(((part.grams ?? 0) * targetGrams / originalTotal).toFixed(6)));
+  const scaledTotal = scaledGrams.reduce((sum, grams) => sum + grams, 0);
+  const roundingDifference = Number((targetGrams - scaledTotal).toFixed(6));
+  const largestComponentIndex = scaledGrams.reduce((largestIndex, grams, index, all) =>
+    grams > (all[largestIndex] ?? 0) ? index : largestIndex, 0);
+  const targetFormula = originalFormula.map((part, index) => {
+    const grams = Number(((scaledGrams[index] ?? 0) +
+      (index === largestComponentIndex ? roundingDifference : 0)).toFixed(6));
+    return {
+      ...part,
+      fraction: { numerator: Math.round(grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      grams,
+    };
+  });
+  return {
+    ...result,
+    formula: [...targetFormula, ...finalCorrectors.map((component) => ({
+      code: component.code,
+      fraction: { numerator: Math.round(component.grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      grams: component.grams,
+      explanation: anticipatedComponents.some((anticipated) => anticipated.code === component.code)
+        ? "مصحح من خطة الرفع المتوقع؛ اختيرت الجرعة الأكبر دون جمع."
+        : "مكوّن تقوية الانعكاس.",
+    }))],
+    explanation: [...result.explanation, `قوّينا الانعكاس بـ${code}`],
+    approvedForFormulaExecution: false,
+  };
+}
 
 function unwantedReflectionAssessment(message: string): EmployeeInputResult {
   return { status: "NEEDS_CORRECTOR_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
@@ -297,6 +391,13 @@ function applyAutomaticCorrectors(
     ],
     approvedForFormulaExecution: false,
   };
+}
+
+
+function conditionAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS_CONDITION_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation: [explanation], approvedForFormulaExecution: false, blockingReason: "HAIR_CONDITION_REQUIRES_ASSESSMENT" };
 }
 
 function zeroZeroAssessmentResult(message: string): EmployeeInputResult {
