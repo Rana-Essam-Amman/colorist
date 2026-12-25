@@ -1164,7 +1164,7 @@ function buildEmployeeInputTrace(
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
 ): import("./employee-input-result.js").EmployeeInputTrace {
   const serviceType = values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? values.serviceType
-    : values.serviceType === undefined ? "UNKNOWN" : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType;
+    : values.targetLevel === "12" ? "LEVEL_12" : values.serviceType ?? "UNKNOWN";
   const components = result.formula?.flatMap((part) =>
     typeof part.grams === "number" ? [{ code: part.code, grams: part.grams }] : []) ?? [];
   const hasMix = result.formula !== null && components.length === result.formula.length;
@@ -1190,7 +1190,7 @@ function buildEmployeeInputTrace(
       greyCoverageStrategy: values.greyCoverageStrategy ?? null,
       targetLevel: values.targetLevel,
       targetReflection: values.targetReflection,
-      hairCondition: serviceType === "DYE" ? values.hairCondition ?? "UNKNOWN" : values.hairCondition ?? "HEALTHY",
+      hairCondition: values.hairCondition ?? "HEALTHY",
       porosity: values.porosity,
       colourWeight: totalWeight,
       stubbornGrey: values.stubbornGrey === true,
