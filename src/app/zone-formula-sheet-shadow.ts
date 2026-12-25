@@ -56,7 +56,7 @@ export interface ZoneFormulaSheetZone {
     greyPercentage: number | null;
     greyCoverageStrategy: MultiZoneMixInput["diagnosis"]["zone"]["greyCoverageStrategy"] | null;
     hairHistory: MultiZoneMixInput["diagnosis"]["zone"]["hairHistory"];
-    serviceType: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"] | "DYE";
+    serviceType: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"];
   };
   components: ZoneFormulaSheetComponent[];
   totalDyeGrams: number | null;
@@ -213,7 +213,7 @@ function sourceFor(
       greyPercentage: source.diagnosis.zone.greyPercentage ?? null,
       greyCoverageStrategy: source.diagnosis.zone.greyCoverageStrategy ?? null,
       hairHistory: source.diagnosis.zone.hairHistory,
-      serviceType: source.diagnosis.zone.serviceType ?? "DYE",
+      serviceType: source.diagnosis.zone.serviceType,
     },
     components,
     totalDyeGrams,
