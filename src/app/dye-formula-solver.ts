@@ -87,7 +87,7 @@ function brainReasonCodes(result: ChemicalBrainResult): string[] {
  * It does not connect to employee or Shadow paths and never opens execution.
  */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
-  if (input.serviceType !== "DYE") return closed("blocked", ["UNSUPPORTED_SERVICE"]);
+  if (input.serviceType !== "DYE") return closed("blocked", ["SERVICE_TYPE_NOT_DYE"]);
   if (input.existingDecision?.status === "blocked") {
     return closed("blocked", [...input.existingDecision.reasonCodes], [...input.existingDecision.warningCodes]);
   }
