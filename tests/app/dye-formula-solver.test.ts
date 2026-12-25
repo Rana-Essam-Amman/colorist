@@ -71,6 +71,27 @@ function solverEmployeeSnapshot(args: ReturnType<typeof input>) {
   return { solver, employee, employeeStatus, employeeComponents };
 }
 
+function expectedEmployeeReasonCodes(employee: ReturnType<typeof employeeInput>): string[] {
+  if (employee.blockingReason) return [employee.blockingReason];
+  if (employee.status === "NEEDS REPIGMENTATION ASSESSMENT") return ["REPIGMENTATION_REQUIRED"];
+  if (employee.status === "NEEDS_CORRECTOR_ASSESSMENT") return ["CORRECTOR_ASSESSMENT_REQUIRED"];
+  if (employee.status === "يلزم تقييم قبل استعمال 0/0") return ["ZERO_ZERO_ASSESSMENT_REQUIRED"];
+  if (employee.status === "NEEDS_POST_REMOVAL_ASSESSMENT") return ["COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"];
+  if (employee.status === "NEEDS_CONDITION_ASSESSMENT") return ["CONDITION_ASSESSMENT_REQUIRED"];
+  if (employee.status === "NOT IN CATALOG") return ["NOT_IN_CATALOG"];
+  if (employee.status === "BLOCKED - NO VALID DERIVATION") return ["NO_VALID_DERIVATION"];
+  if (employee.status === "DIRECT_MATCH" || employee.status === "DERIVED_FRACTIONAL_LEVEL") return [];
+  return employee.trace?.outcome.reasonCode ? [employee.trace.outcome.reasonCode] : [employee.status];
+}
+
+function expectedEmployeeWarningCodes(employee: ReturnType<typeof employeeInput>): string[] {
+  return [
+    ...(employee.trace?.chemicalRules.some((entry) => entry.rule === "GREY_NATURAL_FALLBACK")
+      ? ["GREY_NATURAL_FALLBACK"] : []),
+    ...(employee.conditionWarning ? ["HAIR_CONDITION_WARNING"] : []),
+  ];
+}
+
 describe("DYE formula solver explicit-input contract and parity", () => {
   it.each([
     ["no grey", input()],
@@ -89,14 +110,9 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   ] as const)("matches Employee and Chemical Brain for %s", (_name, args) => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
     expect(solver.status).toBe(employeeStatus);
-    expect(solver.reasonCodes).toEqual(employee.blockingReason
-      ? [employee.blockingReason]
-      : employee.trace?.outcome.reasonCode && employeeStatus !== "selected"
-        ? [employee.trace.outcome.reasonCode]
-        : employeeStatus === "selected" ? [] : expect.arrayContaining([employee.status]));
-    expect(solver.warningCodes).toEqual(expect.arrayContaining(
-      employee.conditionWarning ? ["HAIR_CONDITION_WARNING"] : [],
-    ));
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+    expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
     if (solver.status === "selected") {
       expect(solver.components).toEqual(employeeComponents);
       expect(solver.components.reduce((sum, part) => sum + part.percent, 0)).toBeCloseTo(100, 8);
@@ -105,6 +121,26 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     } else {
       expect(solver.components).toEqual([]);
     }
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(solver.approvedForFormulaExecution).toBe(false);
+  });
+
+  it.each([
+    ["Corrector + 0/0", input({
+      targetReflection: "/55", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
+    })],
+    ["repigmentation", input({
+      hairHistory: "PREVIOUSLY_LIGHTENED", currentHairColor: "9", targetLevel: 6,
+    })],
+    ["post-removal assessment", input({ colourRemovalAssessmentPending: true })],
+  ] as const)("matches Employee status, components, reasons, warnings, and totals for %s", (_name, args) => {
+    const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
+    expect(solver.status).toBe(employeeStatus);
+    expect(solver.components).toEqual(employeeComponents);
+    expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+    expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
     expect(solver.developerGramsConfirmed).toBeNull();
     expect(solver.approvedForFormulaExecution).toBe(false);
   });
