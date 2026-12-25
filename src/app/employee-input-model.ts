@@ -1,6 +1,6 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
-import { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily } from "./dye-formula-adjustments.js";
+import { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment } from "./dye-formula-adjustments.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
