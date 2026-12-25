@@ -2264,7 +2264,7 @@ describe("mixed roots dye and lengths toner or Chroma", () => {
 
   it("blocks mixed toner completely when lengths are elastic or breaking", () => {
     const result = deriveEmployeeInputZones(
-      { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
+      { serviceType: "DYE", targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
       roots,
       { ...tonerLengths, hairCondition: "ELASTIC_OR_BREAKING" },
     );
@@ -2370,7 +2370,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     ["with reflection reinforcement", { hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7", targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", hairCondition: "HEALTHY", stubbornGrey: true, correctorReinforcement: "LIGHT", zeroZeroUse: "RESISTANT_GREY" }, "ما بنجمع 0/0 مع تقوية الانعكاس اليدوية بنفس المنطقة."],
   ];
   it.each(resistantGreyBlockCases)("blocks resistant-grey assistance %s without execution details", (_label, values, message) => {
-    const result = deriveEmployeeInput(values, 50);
+    const result = deriveEmployeeInput({ serviceType: "DYE", ...values }, 50);
     expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(result.explanation).toContain(message);
     expect(result.formula).toBeNull();
@@ -2384,7 +2384,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
   it("dilutes lengths only and keeps roots and grouped oxygen totals independent", () => {
     const result = deriveEmployeeInputZones(
-      { targetLevel: "7", targetReflection: "NATURAL", lengthsTargetLevel: "7", lengthsTargetReflection: "/38" },
+      { serviceType: "DYE", targetLevel: "7", targetReflection: "NATURAL", lengthsTargetLevel: "7", lengthsTargetReflection: "/38" },
       { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 0, porosity: "NORMAL", weight: 50, hairCondition: "HEALTHY" },
       { hairHistory: "NATURAL", currentShadeCode: "7", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY", zeroZeroUse: "STRONG_DILUTION" },
     );
@@ -2413,7 +2413,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
 
   it("keeps resistant-grey roots separate from toner lengths in a mixed service", () => {
     const result = deriveEmployeeInputZones(
-      { targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
+      { serviceType: "DYE", targetLevel: "7", targetReflection: "NATURAL", lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18" },
       { hairHistory: "NATURAL", currentShadeCode: "6", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", weight: 50, stubbornGrey: true, hairCondition: "HEALTHY", zeroZeroUse: "RESISTANT_GREY" },
       { hairHistory: "PREVIOUSLY_LIGHTENED", unwantedReflection: "NONE", currentShadeCode: "9", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" },
     );
@@ -2838,7 +2838,7 @@ describe("employee 0/0 lightening enhancement blocking matrix", () => {
     expect(result.processingCheckpointMinutes).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
     const zones = deriveEmployeeInputZones(
-      { targetLevel: values.targetLevel, targetReflection: values.targetReflection },
+      { serviceType: "DYE", targetLevel: values.targetLevel, targetReflection: values.targetReflection },
       {
         hairHistory: values.hairHistory, currentShadeCode: values.currentShadeCode,
         greyPercentage: values.greyPercentage, porosity: values.porosity, weight: 60,
