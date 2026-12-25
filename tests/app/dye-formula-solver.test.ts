@@ -218,7 +218,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   });
 
   it("requires explicit grey strategy rather than defaulting it", () => {
-    const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: undefined }));
+    const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: null }));
     expect(result.status).toBe("blocked");
     expect(result.reasonCodes).toContain("NO_VALID_DERIVATION");
   });
