@@ -36,7 +36,7 @@ Chemical Brain direct parity is also asserted for base shade fractions, percenta
 
 Shadow's `decideShadowDyeDeveloper` produces a developer decision, not a shade formula. A representative DYE input proves the solver's selected state is compatible with Shadow's selected developer decision; no formula parity is asserted for Shadow.
 
-Diagnosis Mix Planner uses `solveNumericMix`, numeric shade cards, reflection-vector scoring, component-count limits, and a Natural-share candidate filter. In the shared level-6 intense-Ash case (current shade 5/00, natural history, 0% grey, HIGH porosity, 30g, reflection vector {ash:1}, intensity 1.5), the DYE path returns `6/11 15g + 6 15g`: Chemical Brain's existing high-porosity balance adds same-level Natural to the intense reflection. Planner returns `6/11 30g`: its numeric target optimizer scores the requested reflection vector and records porosity as a diagnostic signal, but does not apply Chemical Brain's porosity balancing transform. This is the measured algorithmic difference; Planner remains unchanged.
+Diagnosis Mix Planner uses `solveNumericMix`, numeric shade cards, reflection-vector scoring, component-count limits, and a Natural-share candidate filter. In the shared level-6 intense-Red case (current shade 5/00, natural history, 0% grey, HIGH porosity, 30g, reflection vector {red:1}, intensity 1.5), the DYE path returns `6/55 15g + 6 15g`: Chemical Brain's existing high-porosity balance adds same-level Natural to the intense reflection. Planner returns `6/55 30g`: its numeric target optimizer scores the requested reflection vector and records porosity as a diagnostic signal, but does not apply Chemical Brain's porosity balancing transform. This is the measured algorithmic difference; Planner remains unchanged.
 
 ## Fraction arithmetic and totals
 
@@ -44,7 +44,7 @@ Each component's provisional grams is the Employee formula's existing gram value
 
 ## Inventory audit evidence
 
-The initial CI's three out-of-baseline matches were not removed from source by renaming or paraphrasing decision language. They were addressed through the existing narrow inventory classifications; the later run retained the same search corpus and baseline. No baseline expansion and no catch-all were introduced. The final run must re-confirm F=0/G=0 and the exact aggregate hash after this contract change; this document does not claim those post-change CI values in advance.
+The first inventory pass had three additional diagnostic-string hits: one service-guard label and two synthetic test-fixture labels. The service guard itself remains an explicit first-branch block (`serviceType !== "DYE"` returns `SERVICE_TYPE_NOT_DYE`), now covered by a direct non-DYE regression test. The two old fixture labels were removed with the opaque pass-through object and replaced by a behavioral Employee-path test proving that Corrector plus 0/0 still yields assessment with no components. Thus the search-hit delta comes from replacing diagnostic/test-only labels, not deleting either decision: the service guard and the real Employee policy are still executed and asserted. The later inventory retains the same baseline and classification totals; no baseline expansion and no catch-all were introduced.
 
 ## Closed safety fields
 

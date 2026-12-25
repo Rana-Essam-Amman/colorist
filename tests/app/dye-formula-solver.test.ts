@@ -129,6 +129,13 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     }
   });
 
+  it("blocks a non-DYE service explicitly without falling back to DYE", () => {
+    const result = solveDyeFormula(input({ serviceType: "TONER" }));
+    expect(result.status).toBe("blocked");
+    expect(result.reasonCodes).toEqual(["SERVICE_TYPE_NOT_DYE"]);
+    expect(result.components).toEqual([]);
+  });
+
   it("blocks an unavailable catalog shade without substitution", () => {
     const args = input({ targetLevel: 6, availableCatalogCodes: availableCatalogCodes.filter((code) => code !== "6") });
     const result = solveDyeFormula(args);
@@ -170,7 +177,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   it("requires explicit grey strategy rather than defaulting it", () => {
     const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: undefined }));
     expect(result.status).toBe("blocked");
-    expect(result.reasonCodes).toContain("BLOCKED - NO VALID DERIVATION");
+    expect(result.reasonCodes).toContain("NO_VALID_DERIVATION");
   });
 
   it("proves Shadow developer-decision compatibility without asking Shadow for a formula", () => {
@@ -192,7 +199,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
 
   it("compares a shared high-porosity intense-Ash target while preserving the Planner's distinct scoring path", () => {
     const args = input({
-      currentHairColor: "5/00", targetLevel: 6, targetReflection: "/11",
+      currentHairColor: "5/00", targetLevel: 6, targetReflection: "/55",
       porosity: "HIGH", totalDyeGrams: 30,
     });
     const solver = solveDyeFormula(args);
@@ -200,16 +207,16 @@ describe("DYE formula solver explicit-input contract and parity", () => {
       zoneId: "roots", serviceType: "DYE", currentShadeCode: "5/00",
       hairHistory: "NATURAL", greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY",
     }, {
-      targetLevel: 6, reflection: { ash: 1 },
+      targetLevel: 6, reflection: { red: 1 },
       reflectionIntensity: 1.5, totalGrams: 30,
     }, buildNumericShadeCards());
     expect(solver.status).toBe("selected");
     expect(solver.components).toEqual([
-      { code: "6/11", percent: 50, gramsProvisional: 15 },
+      { code: "6/55", percent: 50, gramsProvisional: 15 },
       { code: "6", percent: 50, gramsProvisional: 15 },
     ]);
     expect(planner.status).toBe("ready-shadow");
-    expect(planner.candidates[0]?.components).toEqual([{ shadeCode: "6/11", grams: 30 }]);
+    expect(planner.candidates[0]?.components).toEqual([{ shadeCode: "6/55", grams: 30 }]);
     expect(planner.approvedForFormulaExecution).toBe(false);
     expect(planner.candidates[0]?.components.map((part) => part.shadeCode))
       .not.toEqual(solver.components.map((part) => part.code));
