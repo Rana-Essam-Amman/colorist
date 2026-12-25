@@ -65,11 +65,13 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
       currentLevel !== null && input.targetLevel > currentLevel) {
     return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
   }
+  // Employee's existing pipeline evaluates the 0/0 combination gate after Corrector
+  // preflight, so a combined selection preserves the employee-visible 0/0 reason.
+  if (input.zeroZeroUse !== "NONE") return stop("assessment_required", "ZERO_ZERO_ASSESSMENT_REQUIRED");
   if (input.correctorReinforcement !== "NONE" ||
       (input.unwantedReflection !== undefined && input.unwantedReflection !== "NONE")) {
     return stop("assessment_required", "CORRECTOR_ASSESSMENT_REQUIRED");
   }
-  if (input.zeroZeroUse !== "NONE") return stop("assessment_required", "ZERO_ZERO_ASSESSMENT_REQUIRED");
   const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
   const whole = Number.isInteger(input.targetLevel);
   const codes = whole ? [`${input.targetLevel}${suffix}`] :
