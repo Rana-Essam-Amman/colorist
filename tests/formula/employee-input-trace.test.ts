@@ -508,7 +508,7 @@ describe("employee formula trace contract", () => {
 
   it("aggregates different Vol into separate numeric oxygen totals and independent vessels", () => {
     const result = deriveEmployeeInputZones({ serviceType: "DYE",
-      targetLevel: "6", targetReflection: "NATURAL",
+      targetLevel: "7", targetReflection: "NATURAL",
       lengthsServiceType: "TONER", lengthsTargetLevel: "10", lengthsTargetReflection: "/18",
     }, zone({ hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0,
       weight: 60, porosity: "NORMAL" }),

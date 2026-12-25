@@ -800,9 +800,9 @@ describe("employee input presentation adapter", () => {
 
   it.each([
     {
-      name: "natural 7/3 to 6.5/85 with 30% grey",
-      values: { ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 30 },
-      volume: 20, min: 35, max: 40,
+      name: "natural 7/3 to 6.5/85 with 30% grey blending and no escalation factor",
+      values: { ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: false },
+      volume: 10, min: 20, max: 20,
     },
     {
       name: "natural 4/3 to 7/85",
@@ -820,9 +820,9 @@ describe("employee input presentation adapter", () => {
       volume: 10, min: 20, max: 20,
     },
     {
-      name: "natural 6/3 to 7/85",
+      name: "natural 6/3 to 7/85 with +1 lift and no escalation factor",
       values: { ...base, currentShadeCode: "6/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 0 },
-      volume: 20, min: 35, max: 40,
+      volume: 10, min: 20, max: 20,
     },
     {
       name: "natural 7/3 to 7/85",
@@ -835,9 +835,9 @@ describe("employee input presentation adapter", () => {
       volume: 10, min: 20, max: 20,
     },
     {
-      name: "previously colored 8/3 to 7/85 with 50% grey",
-      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50 } satisfies EmployeeInputValues,
-      volume: 20, min: 35, max: 40,
+      name: "previously colored 8/3 to 7/85 with 50% grey blending and no escalation factor",
+      values: { ...base, hairHistory: "PREVIOUSLY_COLORED", unwantedReflection: "NONE", currentShadeCode: "8/3", targetLevel: "7", targetReflection: "/85", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: false } satisfies EmployeeInputValues,
+      volume: 10, min: 20, max: 20,
     },
     {
       name: "previously lightened 9/3 to 8/3",
@@ -939,11 +939,13 @@ describe("explicit grey coverage strategy", () => {
     expect(withoutTrace(stale)).toEqual(withoutTrace(clean));
   });
 
-  it("keeps oxidant, processing window and checkpoint identical across grey strategies", () => {
+  it("applies only the Full Coverage escalation factor while keeping grey-blending at the default", () => {
     const full = deriveEmployeeInput({ serviceType: "DYE", ...greyBase, greyPercentage: 30, greyCoverageStrategy: "FULL_COVERAGE" }, 60);
     const blending = deriveEmployeeInput({ serviceType: "DYE", ...greyBase, greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" }, 60);
     expect([full.oxidantVolume, full.oxidantGrams, full.processingTimeMin, full.processingTimeMax, full.processingCheckpointMinutes])
-      .toEqual([blending.oxidantVolume, blending.oxidantGrams, blending.processingTimeMin, blending.processingTimeMax, blending.processingCheckpointMinutes]);
+      .toEqual([20, 60, 35, 40, 35]);
+    expect([blending.oxidantVolume, blending.oxidantGrams, blending.processingTimeMin, blending.processingTimeMax, blending.processingCheckpointMinutes])
+      .toEqual([10, 60, 20, 20, 15]);
     expect(full.formula).toEqual(blending.formula);
     expect(full.formula?.map((part) => [part.code, part.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
     expect(full.formula?.map((part) => part.fraction)).toEqual(blending.formula?.map((part) => part.fraction));
@@ -1011,8 +1013,8 @@ describe("employee roots and lengths mode", () => {
       region({currentShadeCode:"7/3",greyPercentage:30,weight:30}),
       region({hairHistory:"PREVIOUSLY_COLORED",currentShadeCode:"8/3",greyPercentage:50,weight:60}));
     expect(r.executionReady).toBe(true);
-    expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([20,20]);
-    expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([35,35]);
+    expect([r.roots!.oxidantVolume,r.lengths!.oxidantVolume]).toEqual([10,10]);
+    expect([r.roots!.processingTimeMin,r.lengths!.processingTimeMin]).toEqual([20,20]);
     expect([r.startOrder,r.staggerMinutes,r.applicationInstruction]).toEqual(["TOGETHER",0,"بلشي بالجذور والأطوال مع بعض بنفس الوقت."]);
   });
 
@@ -1206,9 +1208,9 @@ it("uses the stubborn-grey checkpoint for roots-first stagger while lengths rema
   expect(r.roots!.formula.map((p) => [p.code, p.grams])).toEqual(ordinaryRoots.formula?.map((p) => [p.code, p.grams]));
   expect(r.lengths!.formula.map((p) => [p.code, p.grams])).toEqual([["6/85", 30], ["7/85", 30]]);
   expect([r.roots!.oxidantVolume, r.roots!.processingTimeMin, r.roots!.processingTimeMax,
-    r.roots!.processingCheckpointMinutes]).toEqual([20, 35, 40, 40]);
+    r.roots!.processingCheckpointMinutes]).toEqual([20, 35, 40, 35]);
   expect([r.lengths!.oxidantVolume, r.lengths!.processingTimeMin, r.lengths!.processingTimeMax,
-    r.lengths!.processingCheckpointMinutes]).toEqual([10, 20, 20, 20]);
+    r.lengths!.processingCheckpointMinutes]).toEqual([10, 20, 20, 15]);
   expect([r.startOrder, r.staggerMinutes]).toEqual(["ROOTS_FIRST", 20]);
   expect(r.applicationInstruction).toContain("بعد 20 دقيقة");
 });
@@ -2635,7 +2637,7 @@ describe("employee 0/0 lightening enhancement", () => {
       ...dyed, currentShadeCode: "4", targetLevel: "7", targetReflection: "NATURAL",
       zeroZeroUse: "LIGHTENING_ENHANCEMENT",
     }, 60);
-    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.status).toBe("NEEDS_CONDITION_ASSESSMENT");
     expect(result.explanation).toEqual(["ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم."]);
     expect(result.formula).toBeNull();
     expect(result.oxidantGrams).toBeNull();

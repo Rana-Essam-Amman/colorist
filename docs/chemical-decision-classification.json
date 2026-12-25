@@ -1907,6 +1907,18 @@
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "These employee-path regression tests verify SERVICE_TYPE_REQUIRED, HISTORY_REQUIRED and GREY_STRATEGY_REQUIRED blocks without DYE/NATURAL fallbacks.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shadow-zone-missing-service-decision-classification",
+      "filePattern": "^src/app/zone-service-plan-shadow[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reasons: \\[reason\\], dyeDeveloperDecision: missingServiceDecision",
+      "priority": 20,
+      "category": "B_INTENTIONAL_BLOCKED",
+      "rationale": "This exact Shadow zone return carries the SERVICE_TYPE_REQUIRED decision produced when serviceType is absent; the decision is an intentional blocked result, not an unresolved chemical signal.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [

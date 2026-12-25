@@ -335,6 +335,12 @@ function deriveLevel12UltraBlonde(
   currentLevel: number | null,
   targetCode: string,
 ): EmployeeInputResult {
+  if (!level12EligibleReflectionSuffixes.some((suffix) => targetCode === `12${suffix}`)) {
+    return { status: "NOT IN CATALOG", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null, explanation: [`انعكاس مستوى 12 غير مؤهل في كتالوج Ultra Blondes: ${targetCode}.`],
+      approvedForFormulaExecution: false };
+  }
   if (!values.hairHistory) {
     return { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
@@ -367,12 +373,6 @@ function deriveLevel12UltraBlonde(
   }
   if (values.porosity !== "LOW" && values.porosity !== "NORMAL") {
     return highLiftAssessmentResult("اختيار المسامية غير مؤهل لمسار مستوى 12؛ يلزم تقييم تفتيح.");
-  }
-  if (!level12EligibleReflectionSuffixes.some((suffix) => targetCode === `12${suffix}`)) {
-    return { status: "NOT IN CATALOG", formula: null, mixingRatio: null,
-      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
-      processingCheckpointMinutes: null, explanation: [`انعكاس مستوى 12 غير مؤهل في كتالوج Ultra Blondes: ${targetCode}.`],
-      approvedForFormulaExecution: false };
   }
   const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
   return addHairConditionWarning({
@@ -1076,7 +1076,7 @@ function applyEmployeeZeroZero(
   const diagnosedReflectionSelected = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
     values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
   if (lighteningEnhancement && diagnosedReflectionSelected) {
-    return blocked("ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم.");
+    return conditionAssessmentResult("ما بنجمع تصحيح الانعكاس المشخّص مع تقوية التفتيح بـ0/0 بنفس الخلطة؛ يلزم تقييم.");
   }
   if (lighteningEnhancement) {
     if (values.hairHistory !== "NATURAL") return blocked("تقوية التفتيح مخصصة للشعر الطبيعي فقط؛ التاريخ التجميلي أو التفتيح السابق يحتاج تقييم قبل أي خلطة.");
@@ -1297,7 +1297,7 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
-  if (values.targetLevel === "12") {
+  if (values.serviceType === "DYE" && values.targetLevel === "12") {
     if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
       return blockedZoneResult("أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط.");
     }
@@ -1350,7 +1350,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const derivedBase = deriveEmployeeInputBase(values, totalWeight);
-  const base = !derivedBase.formula && values.serviceType === "DYE"
+  const base = values.serviceType === "DYE"
     ? applyEmployeeDyeDeveloperSelection(
       derivedBase, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
     )
