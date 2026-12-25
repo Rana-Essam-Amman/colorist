@@ -24,7 +24,7 @@ export interface DyeFormulaGateInput {
   unwantedReflectionSeverity: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
   zeroZeroUse: DyeFormulaZeroZeroUse;
   colourRemovalAssessmentPending: boolean | undefined;
-  totalDyeGrams: number | null;
+  totalDyeGrams?: number | null;
   availableCatalogCodes: readonly string[];
 }
 export interface DyeFormulaGateDecision {
