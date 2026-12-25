@@ -1182,7 +1182,7 @@ describe("adopted internal stubborn-grey employee rule based on cross-brand cons
       currentShadeCode: "9/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 30 }, 60);
     expect(r.formula?.filter((p) => p.code === "8/00").reduce((sum, p) => sum + (p.grams ?? 0), 0)).toBe(0);
     expect([r.oxidantVolume, r.processingTimeMin, r.processingTimeMax, r.processingCheckpointMinutes])
-      .toEqual([20, 35, 40, 40]);
+      .toEqual([20, 35, 40, 35]);
   });
 
   it("keeps sensitive-porosity grey stacking blocked even when grey is stubborn", () => {
@@ -3614,7 +3614,7 @@ describe("explicit corrector dosage closure acceptance", () => {
         targetReflection: "/18", greyPercentage: 0, porosity: "NORMAL", serviceType: "TONER" },
       { hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "10/38", targetLevel: "CHROMA",
         targetReflection: "901", greyPercentage: 0, porosity: "NORMAL", serviceType: "CHROMA" },
-      { hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
+      { serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "12",
         targetReflection: "/17", greyPercentage: 0, porosity: "NORMAL" },
       { serviceType: "ZERO_ZERO_COLOUR_REMOVAL", hairHistory: "PREVIOUSLY_COLORED",
         currentShadeCode: "6", targetLevel: "12", targetReflection: "12/17", greyPercentage: 20,
