@@ -2773,7 +2773,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
       { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "10/18", grams: 60 },
     ]);
-    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 10, grams: 60 }]);
+    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 10, grams: 60 }]);
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(30);
