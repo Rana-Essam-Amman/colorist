@@ -82,10 +82,10 @@ describe("DYE formula solver extraction boundary", () => {
     expect(assessment.status).toBe("assessment_required");
     expect(assessment.reasonCodes).toEqual(["REPIGMENTATION_REQUIRED"]);
     const blocked = solveDyeFormula(input({
-      existingDecision: { status: "blocked", reasonCodes: ["ZERO_ZERO_CORRECTOR_CONFLICT"], warningCodes: ["EXISTING_WARNING"] },
+      existingDecision: { status: "blocked", reasonCodes: ["ZERO_ZERO_CORRECTOR_BLOCKED"], warningCodes: ["EXISTING_WARNING"] },
     }));
     expect(blocked.status).toBe("blocked");
-    expect(blocked.reasonCodes).toEqual(["ZERO_ZERO_CORRECTOR_CONFLICT"]);
+    expect(blocked.reasonCodes).toEqual(["ZERO_ZERO_CORRECTOR_BLOCKED"]);
     expect(blocked.warningCodes).toEqual(["EXISTING_WARNING"]);
   });
 
