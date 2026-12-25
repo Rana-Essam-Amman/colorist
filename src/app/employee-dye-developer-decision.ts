@@ -59,7 +59,8 @@ function mapHistory(value: string | undefined): DyeHairHistory | null {
 }
 
 function mapCondition(value: EmployeeDyeDeveloperInput["hairCondition"]): DyeHairCondition {
-  if (value === "HEALTHY") return "HEALTHY";
+  // Employee contract: omitted hairCondition historically means HEALTHY.
+  if (value === undefined || value === "HEALTHY") return "HEALTHY";
   if (value === "DRY_OR_SLIGHTLY_DAMAGED") return "WEAK";
   if (value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") return "CLEARLY_DAMAGED";
   return "UNKNOWN";
@@ -134,6 +135,7 @@ export function decideEmployeeDyeDeveloper(
     hasDyeGrams
       ? "Employee mapping: existing provisional dye grams are passed 1:1 as the developer-gram basis."
       : "Employee mapping: no dye grams were supplied; internal 1g decision basis only, exposed provisional grams remain null.",
+    "Employee mapping: omitted hairCondition preserves the employee-model HEALTHY default; the pure policy still receives UNKNOWN only when explicitly supplied.",
     "Employee mapping: confirmed developer grams remain null and formula execution remains closed.",
   ];
   const { developerGrams, ...decisionWithoutGrams } = decision;
