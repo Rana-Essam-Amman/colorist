@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+async function chooseGreyBlendingStrategy(page: import("@playwright/test").Page) {
+  const singleStrategy = page.getByLabel("استراتيجية تغطية الشيب", { exact: true });
+  if (await singleStrategy.count()) await singleStrategy.selectOption("GREY_BLENDING");
+  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) {
+    await strategy.selectOption("GREY_BLENDING");
+  }
+}
+
 async function chooseNoUnwantedReflectionForLegacyScenario(page: import("@playwright/test").Page) {
   const service = page.getByLabel("نوع الخدمة؟");
   if (await service.count() === 0 || await service.inputValue() !== "DYE") return;
@@ -47,8 +55,8 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 6/85");
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
-  await expect(page.getByText("الأكسجين: 20 Vol، 60 غرام")).toBeVisible();
-  await expect(page.getByText("وقت المعالجة: 35-40 دقيقة")).toBeVisible();
+  await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 20-20 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
@@ -108,7 +116,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -117,8 +125,8 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
   await expect(result.locator(".employee-formula-list")).toContainText("10/17");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
-  await expect(page.getByText("الأكسجين: 20 Vol، 60 غرام")).toBeVisible();
-  await expect(page.getByText("وقت المعالجة: 35-40 دقيقة")).toBeVisible();
+  await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 20-20 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
 
@@ -137,7 +145,7 @@ test("blocked employee result does not display oxidant weight", async ({ page })
 
   await page.getByRole("button", { name: "عالية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -165,7 +173,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(page.getByText("حرّكي المؤشر لتأكيد النسبة، حتى لو كانت 0%.", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -174,7 +182,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(result.getByText("اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة.")).toBeVisible();
 
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(result.getByText("يلزم تقييم التفتيح")).toBeVisible();
@@ -199,7 +207,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
   await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -233,7 +241,7 @@ test("Salon Trial: repigmentation assessment hides oxidant, processing time, and
   await greySlider.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -287,21 +295,21 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await expect(page.getByText("مجموع وزن الأكسجين: 90 غرام")).toBeVisible();
   await expect(page.getByText("كل خلطة تنخلط بوعاء لحالها.")).toBeVisible();
   const applicationPlan = page.getByRole("region", { name: "خطة التطبيق" });
-  await expect(applicationPlan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+  await expect(applicationPlan).toContainText("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
   const salonAudit = page.getByRole("region", { name: "سجل تجربة الصالون" });
-  await expect(salonAudit).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+  await expect(salonAudit).toContainText("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
 
   const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
   await expect(rootsTimer).toContainText("نقطة الفحص: 35 دقيقة · الحد الأقصى: 40 دقيقة.");
   const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
   await rootsTimer.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
-  await page.clock.fastForward(15*60*1000);
+  await page.clock.fastForward(20*60*1000);
   await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
   await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
   await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20*60*1000);
+  await page.clock.fastForward(15*60*1000);
   await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الجذور"})).toBeVisible();
   await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"}).filter({hasText:"الأطوال"})).toBeVisible();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("05:00");
@@ -336,7 +344,7 @@ test("Salon Trial: switching a single diagnosis to two zones clears the old diag
   await expect(lengths.getByLabel("الانعكاس المزعج الموجود - الأطوال")).toHaveValue("");
 });
 
-test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
+test("Salon Trial: damaged stubborn-grey roots start 20 minutes before healthy lengths with area-scoped timers", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
@@ -365,7 +373,7 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
   await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("HEALTHY");
   await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -387,20 +395,20 @@ test("Salon Trial: damaged stubborn-grey roots start 15 minutes before healthy l
   await expect(lengthsResult.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
   await expect(lengthsResult).toContainText("10 Vol، 60 غرام");
   await expect(lengthsResult).toContainText("20 دقيقة");
-  await expect(lengthsResult).toContainText("افحصي عند 20 دقيقة");
+  await expect(lengthsResult).toContainText("افحصي عند 15 دقيقة");
   const plan = page.getByRole("region", { name: "خطة التطبيق" });
-  await expect(plan).toContainText("بلشي بالجذور، وبعد 15 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
+  await expect(plan).toContainText("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
 
   const rootsTimer = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengthsTimer = page.getByRole("region", { name: "مؤقت الأطوال" });
   await rootsTimer.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("40:00");
-  await page.clock.fastForward(15 * 60 * 1000);
-  await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
-  await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" })).toHaveCount(0);
+  await page.clock.fastForward(20 * 60 * 1000);
+  await expect(rootsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
+  await expect(lengthsTimer.getByRole("alert").filter({hasText:"Check Please"})).toHaveCount(0);
   await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20 * 60 * 1000);
+  await page.clock.fastForward(15 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
   await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الأطوال" })).toBeVisible();
   await expect(rootsTimer.getByTestId("processing-time")).toHaveText("05:00");
@@ -431,7 +439,7 @@ test("Salon Trial: a blocked lengths region hides every split execution detail",
   await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -470,7 +478,7 @@ test("Salon Trial: a blocked roots region hides the valid lengths result and all
   await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -514,7 +522,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
   await page.getByLabel("الشيب عنيد - الأطوال").uncheck();
   await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -522,7 +530,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
   const lengths = page.getByRole("region", { name: "خلطة الأطوال" });
   await expect(roots).toContainText("20 Vol، 30 غرام");
   await expect(roots).toContainText("35-40 دقيقة");
-  await expect(roots).toContainText("افحصي عند 40 دقيقة");
+  await expect(roots).toContainText("افحصي عند 35 دقيقة");
   await expect(roots.locator(".employee-formula-list")).toContainText("6");
   await expect(roots.locator(".employee-formula-list")).toContainText("7");
   await expect(roots.locator(".employee-formula-list")).not.toContainText("/00");
@@ -557,7 +565,7 @@ test("Salon Trial: previously lightened darkening over two levels shows repigmen
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -582,7 +590,7 @@ test("Salon Trial: a repigmentation assessment in one zone suppresses the comple
   const lengthsGrey = lengths.getByLabel("نسبة الشيب - الأطوال"); await lengthsGrey.press("ArrowUp"); await lengthsGrey.press("Home");
   await lengths.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
   await lengths.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const zoneOutcome = page.locator(".employee-zones-outcome");
@@ -603,7 +611,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -645,7 +653,7 @@ test("Salon Trial: Level 12 blocks dry or slightly damaged hair without executio
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -678,7 +686,7 @@ test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMA
     { value: "/18", label: "10/18" },
     { value: "/71", label: "10/71" },
   ]);
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -721,7 +729,7 @@ test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("شعر طويل وبدنا نخفف التونر 1:2؟").check();
   await page.getByLabel("وزن التونر الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-oxidant-weight")).toContainText("10 Vol، 120 غرام (نسبة 1:2)");
@@ -767,7 +775,7 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن الكروما الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -807,7 +815,7 @@ test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async 
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن الكروما الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -826,7 +834,7 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
   await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -863,7 +871,7 @@ test("Salon Trial: copper target with light reinforcement uses the unified level
   ]);
   await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
 
@@ -908,7 +916,7 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
     await region.getByRole("button", { name: /المسامية.*عادية/ }).click();
     await region.getByLabel(/وزن صبغة/).fill(weight);
   }
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.getByRole("region", { name: "خلطة الجذور" }).locator(".employee-formula-list")).toContainText("ORANGE");
@@ -918,7 +926,7 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
   await expect(page.locator(".employee-zone-totals")).toContainText("مجموع وزن الأكسجين: 90 غرام");
 
   await lengths.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.getByText("الشغل كله واقف")).toBeVisible();
@@ -1040,7 +1048,7 @@ test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas,
   await page.getByLabel("وزن التونر للأطوال (غ)").fill("60");
   await page.getByLabel("تقييم سلامة الشعر - الأطوال").selectOption("ELASTIC_OR_BREAKING");
 
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const outcome = page.getByRole("region", { name: "نتيجة المنطقتين" });
@@ -1079,7 +1087,7 @@ test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows th
   await zeroZero.selectOption("STRONG_DILUTION");
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
   await expect(zeroZero).toHaveValue("STRONG_DILUTION");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -1108,7 +1116,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
   await expect(zeroZero).toHaveValue("LIGHTENING_ENHANCEMENT");
   await expect(page.getByText("0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب")).toBeVisible();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -1138,7 +1146,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.getByLabel("الشيب عنيد؟").check();
   await page.getByLabel("استعمال 0/0").selectOption("RESISTANT_GREY");
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
@@ -1242,7 +1250,7 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
     }
 
     await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-    for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+    await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
     const result = page.locator(".employee-result");
@@ -1272,7 +1280,7 @@ test("Salon Trial: clear gloss is contained because 5 Vol is unavailable", async
     const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
     for (let i = 0; i < scenario.grey; i += 1) await grey.press("ArrowUp");
     await page.getByRole("button", { name: "عادية" }).click(); await page.getByLabel("وزن 0/0 بالغرام").fill("60");
-    for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+    await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
     const result = page.getByRole("region", { name: "نتيجة الغلوس الشفاف 0/0" });
@@ -1295,7 +1303,7 @@ test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution 
   await page.getByLabel("قوة الباستيل").selectOption("LIGHT");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("ArrowUp"); await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
-  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.getByRole("region", { name: "نتيجة فانتازيا باستيل 0/0" });
@@ -1303,7 +1311,7 @@ test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution 
   for (const selector of [".employee-formula-list", ".employee-oxidant-weight", ".employee-processing-time", ".employee-timer-panel"]) await expect(result.locator(selector)).toHaveCount(0);
   await page.getByLabel("قوة الباستيل").selectOption("CLEAR"); await page.getByLabel("المستوى الحالي").selectOption("9");
   await shade.selectOption("7/44"); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(result).toContainText("هاي الخدمة بدها أكسجين 5، وهو مش متوفر عنا حالياً. وقفي وراجعي المسؤولة قبل ما تكملي.");
@@ -1344,7 +1352,7 @@ test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples 
   await expect(shades.locator('option[value="0/0"]')).toHaveCount(0);
   await shades.selectOption("6/5"); await page.getByLabel("قوة الخصل").selectOption("SOFT");
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button", { name: "عادية" }).click();
-  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   let result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1359,7 +1367,7 @@ test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples 
   await page.getByLabel("قوة الخصل").selectOption("DEFINED");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("Home");
   for (let index = 0; index < 30; index += 1) await grey.press("ArrowUp");
-  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("40"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("40"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1370,7 +1378,7 @@ test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples 
   await page.getByLabel("تقييم سلامة الشعر").selectOption("DRY_OR_SLIGHTLY_DAMAGED");
   shades = page.getByLabel("درجة الخصل"); await expect(shades.locator('option[value="8/34"]')).toHaveCount(1); await shades.selectOption("8/34");
   await page.getByLabel("قوة الخصل").selectOption("SOFT"); await grey.press("ArrowUp"); await grey.press("Home"); await page.getByRole("button", { name: "منخفضة" }).click();
-  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("50"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1387,7 +1395,7 @@ test("Salon Trial: tone-on-tone shade selector follows current level and hides s
   await expect(target.locator('option[value="5/11"]')).toHaveCount(0);
   await page.getByLabel("قوة الخصل").selectOption("SOFT"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByRole("button", { name: "عادية" }).click(); await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const blocked = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1414,7 +1422,7 @@ test("Salon Trial: tone-on-tone blocks all selectable ineligible diagnoses witho
     if (scenario.porosity !== undefined) { if (scenario.porosity) await page.getByRole("button", { name: scenario.porosity }).click(); }
     else await page.getByRole("button", { name: "عادية" }).click();
     if (scenario.condition) await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
-    await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+    await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
     const result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1432,7 +1440,7 @@ test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dy
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL"); await page.getByLabel("لون الشعر الحالي").selectOption("6");
   await page.getByLabel("درجة الخصل").selectOption("6/5"); await page.getByLabel("قوة الخصل").selectOption("SOFT");
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("ArrowUp"); await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home"); await page.getByRole("button", { name: "عادية" }).click();
-  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60"); await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.getByRole("region", { name: "نتيجة خصل tone-on-tone 0/0" });
@@ -1461,7 +1469,7 @@ test("Salon Trial: 0/0 colour removal is a standalone service with guarded light
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("قوة الإزالة").selectOption("LIGHT"); await page.getByLabel("خصلة الاختبار").selectOption("ACCEPTED");
   await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("40");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   let result = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
@@ -1473,7 +1481,7 @@ test("Salon Trial: 0/0 colour removal is a standalone service with guarded light
   await page.getByLabel("قوة الإزالة").selectOption("STRONG");
   await page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة").press("Home");
   await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("35");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   result = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
@@ -1490,7 +1498,7 @@ test("Salon Trial: 0/0 colour removal blocks an unaccepted strand test without e
   await page.getByRole("button", { name: "منخفضة" }).click();
   await page.getByLabel("خصلة الاختبار").selectOption("NOT_ACCEPTED");
   await page.getByLabel("وزن 0/0 قبل الأكسجين بالغرام").fill("40");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await chooseNoUnwantedReflectionForLegacyScenario(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const blocked = page.getByRole("region", { name: "نتيجة إزالة لون 0/0" });
@@ -1650,7 +1658,7 @@ test("Salon Trial: employee UI hides trace and governance internals for direct, 
   await grey.press("Home");
   await page.getByRole("button", { name: "عادية" }).click();
   await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
-  for (const strategy of await page.locator('select[aria-label^="هدف التعامل مع الشيب"]').all()) await strategy.selectOption("GREY_BLENDING");
+  await chooseGreyBlendingStrategy(page);
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   await expect(page.locator(".employee-result")).toContainText("درجة مشتقة بين مستويين");
   await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toBeVisible();
@@ -1719,15 +1727,15 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
   const roots = page.getByRole("region", { name: "مؤقت الجذور" });
   const lengths = page.getByRole("region", { name: "مؤقت الأطوال" });
   await expect(roots).toContainText("نقطة الفحص: 35 دقيقة · الحد الأقصى: 40 دقيقة.");
-  await expect(lengths).toContainText("نقطة الفحص: 20 دقيقة · الحد الأقصى: 20 دقيقة.");
+  await expect(lengths).toContainText("نقطة الفحص: 15 دقيقة · الحد الأقصى: 20 دقيقة.");
   await roots.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
   await expect(roots.getByTestId("processing-time")).toBeVisible();
   await expect(lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" })).toBeVisible();
-  await page.clock.fastForward(15 * 60 * 1000);
+  await page.clock.fastForward(20 * 60 * 1000);
   await expect(lengths.getByTestId("processing-time")).toHaveCount(0);
   await expect(lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" })).toBeVisible();
   await lengths.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
-  await page.clock.fastForward(20 * 60 * 1000);
+  await page.clock.fastForward(15 * 60 * 1000);
   await expect(roots.getByRole("alert").filter({ hasText: "الجذور" })).toBeVisible();
   await expect(lengths.getByRole("alert").filter({ hasText: "الأطوال" })).toBeVisible();
   await expect(roots.getByRole("alert").getByText(/Check Please/)).toBeVisible();

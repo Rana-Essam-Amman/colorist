@@ -1149,7 +1149,7 @@ function applyEmployeeZeroZero(
   const baseSalonNote = resistantGrey
     ? "0/0 للمساعدة على اختراق الشيب العنيد، دون وعد بتغطية كاملة."
     : "النتيجة بتكون أخف وأفتح من الدرجة المختارة، بدون تحديد درجة رقمية.";
-  const oxidantGrams = totalWeight;
+  const oxidantGrams = Number((originalTargetGrams + zeroZeroGrams * 2).toFixed(1));
   const salonNote = lighteningEnhancement
     ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب، دون وعد بدرجة إضافية أو نتيجة مضمونة."
     : baseSalonNote;
@@ -1316,6 +1316,16 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
+  if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
+    return {
+      status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
+      approvedForFormulaExecution: false,
+      blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+    };
+  }
   if (values.serviceType === "DYE" && !values.hairHistory) {
     return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
@@ -1334,16 +1344,6 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       explanation: ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."],
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
-  }
-  if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
-    return {
-      status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
-      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
-      processingTimeMax: null, processingCheckpointMinutes: null,
-      explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
-      approvedForFormulaExecution: false,
-      blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
-    };
   }
   if (values.greyPercentage === null && values.serviceType !== "TONER" && values.serviceType !== "CHROMA") {
     return blockedZoneResult("نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة.");
