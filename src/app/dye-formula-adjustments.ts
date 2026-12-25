@@ -20,12 +20,12 @@ export interface DyeFormulaAdjustmentContext {
   targetReflection: string;
   greyPercentage: number | null;
   porosity: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN";
-  hairCondition?: DyeFormulaAdjustmentHairCondition;
-  correctorReinforcement?: DyeFormulaAdjustmentReinforcement;
-  unwantedReflection?: UnwantedReflection;
-  unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG";
-  stubbornGrey?: boolean;
-  zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse;
+  hairCondition?: DyeFormulaAdjustmentHairCondition | undefined;
+  correctorReinforcement?: DyeFormulaAdjustmentReinforcement | undefined;
+  unwantedReflection?: UnwantedReflection | undefined;
+  unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
+  stubbornGrey?: boolean | undefined;
+  zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse | undefined;
 }
 
 function addHairConditionWarning(result: EmployeeInputResult, hairCondition: DyeFormulaAdjustmentHairCondition): EmployeeInputResult {
@@ -509,4 +509,4 @@ function applyEmployeeZeroZero(
   return { ...result, formula, oxidantGrams, salonNote,
     explanation: [...result.explanation, salonNote], approvedForFormulaExecution: false };
 }
-export { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily };
+export { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment };
