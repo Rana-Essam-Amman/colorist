@@ -2693,6 +2693,9 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(result.processingTimeMin).toBeNull();
     expect(result.processingTimeMax).toBeNull();
     expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.trace?.outcome.reasonCode).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.trace?.mix).toBeNull();
+    expect(result.trace?.timer).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
