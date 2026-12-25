@@ -27,7 +27,7 @@ async function chooseNoUnwantedReflectionForLegacyScenario(page: import("@playwr
 }
 
 
-test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks at 35 and finishes at 40 minutes", async ({ page }) => {
+test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks at 15 and finishes at 20 minutes", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
@@ -72,9 +72,9 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
 
   await page.getByRole("button", { name: "تم وضع الصبغة" }).click();
   await expect(audit.getByText(/بدأ المؤقت/)).toBeVisible();
-  await expect(page.getByTestId("processing-time")).toHaveText("40:00");
+  await expect(page.getByTestId("processing-time")).toHaveText("20:00");
 
-  await page.clock.fastForward(35 * 60 * 1000);
+  await page.clock.fastForward(15 * 60 * 1000);
   await expect(page.getByRole("alert").getByText(/Check Please/)).toBeVisible();
   await expect(page.getByTestId("processing-time")).toHaveText("05:00");
   await expect(audit.getByText(/Check Please/)).toBeVisible();
@@ -536,7 +536,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
   await expect(roots.locator(".employee-formula-list")).not.toContainText("/00");
   await expect(lengths).toContainText("10 Vol، 60 غرام");
   await expect(lengths).toContainText("20 دقيقة");
-  await expect(lengths).toContainText("افحصي عند 20 دقيقة");
+  await expect(lengths).toContainText("افحصي عند 15 دقيقة");
   const plan = page.getByRole("region", { name: "خطة التطبيق" });
   await expect(plan).toContainText("بلشي بالجذور، وبعد 20 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
 
@@ -550,7 +550,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
 
   await lengthsTimer.getByRole("button", { name: "تم وضع الصبغة - الأطوال" }).click();
   await expect(lengthsTimer.getByTestId("processing-time")).toHaveText("20:00");
-  await page.clock.fastForward(20 * 60 * 1000);
+  await page.clock.fastForward(15 * 60 * 1000);
   await expect(rootsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الجذور" })).toBeVisible();
   await expect(lengthsTimer.getByRole("alert").filter({ hasText: "Check Please" }).filter({ hasText: "الأطوال" })).toBeVisible();
 });

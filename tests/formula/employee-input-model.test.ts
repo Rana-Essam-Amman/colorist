@@ -1430,7 +1430,9 @@ describe("employee toner service", () => {
     const result = deriveEmployeeInput(tonerBase, 60);
     expect(result.status).toBe("DIRECT_MATCH");
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["10/18", 60]]);
-    expect(result.oxidantGrams).toBe(60);
+    const zeroZeroGrams = result.formula?.find((part) => part.code === "0/0")?.grams ?? 0;
+    const originalDyeGrams = result.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0) ?? 0;
+    expect(result.oxidantGrams).toBe(originalDyeGrams + zeroZeroGrams * 2);
     expect(result.oxidantVolume).toBe(10);
     expect(result.mixingRatio).toBe("1:1");
     expect(result.processingTimeMin).toBe(20);
@@ -2305,7 +2307,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
     expect(result.formula?.filter((part) => part.code !== "0/0").map((part) => part.grams))
       .toEqual(original.formula?.map((part) => Number(((part.grams ?? 0) * expectedOriginal / 60).toFixed(1))));
-    expect(result.oxidantGrams).toBe(60);
+    expect(result.oxidantGrams).toBe(expectedOriginal + expectedZeroZero * 2);
     expect(result.oxidantVolume).toBe(original.oxidantVolume);
     expect([result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
       .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
@@ -2313,7 +2315,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expectWeightConservation(result, 60);
   });
 
-  it("adds 5g 0/0 to the existing stubborn-grey mix without changing its oxygen or timer", () => {
+  it("adds 5g 0/0 to the existing stubborn-grey mix and recalculates oxygen at 1:2", () => {
     const original = deriveEmployeeInput({ serviceType: "DYE",
       hairHistory: "NATURAL", currentShadeCode: "6", targetLevel: "7",
       targetReflection: "NATURAL", greyPercentage: 50, greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL",
@@ -2328,7 +2330,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 45], ["0/0", 5]]);
     expect(result.formula?.filter((part) => part.code !== "0/0").reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(45);
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(50);
-    expect(result.oxidantGrams).toBe(50);
+    expect(result.oxidantGrams).toBe(55);
     expect(result.oxidantVolume).toBe(original.oxidantVolume);
     expect([result.processingTimeMin, result.processingTimeMax, result.processingCheckpointMinutes])
       .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
@@ -2399,7 +2401,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expect(result.roots.processingTimeMax).toBe(40);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/38", 30], ["0/0", 30]]);
     expect(result.lengths.oxidantVolume).toBe(10);
-    expect(result.lengths.oxidantGrams).toBe(60);
+    expect(result.lengths.oxidantGrams).toBe(90);
     expect(result.lengths.processingTimeMin).toBe(20);
     expect(result.lengths.processingTimeMax).toBe(20);
     expect(result.totalDyeGrams).toBe(110);
@@ -2428,7 +2430,7 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     }, 50);
     expect(originalRoots.formula?.map((part) => [part.code, part.grams])).toEqual([["7", 50]]);
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 45], ["0/0", 5]]);
-    expect(result.roots.oxidantGrams).toBe(50);
+    expect(result.roots.oxidantGrams).toBe(55);
     expect(result.roots.oxidantVolume).toBe(20);
     expect(result.roots.processingTimeMin).toBe(35);
     expect(result.roots.processingTimeMax).toBe(40);
@@ -2512,7 +2514,7 @@ describe("employee 0/0 lightening enhancement", () => {
     const originalCorrector = original.formula?.find((part) => part.code === expectedCorrector);
     const scaledCorrector = scaledOriginal.find((part) => part.code === expectedCorrector);
     expect(scaledCorrector?.grams).toBeCloseTo((originalCorrector?.grams ?? 0) * 5 / 6, 1);
-    expect(enhanced.oxidantGrams).toBe(60);
+    expect(enhanced.oxidantGrams).toBe(70);
     expect(enhanced.oxidantVolume).toBe(original.oxidantVolume);
     expect([enhanced.processingTimeMin, enhanced.processingTimeMax, enhanced.processingCheckpointMinutes])
       .toEqual([original.processingTimeMin, original.processingTimeMax, original.processingCheckpointMinutes]);
@@ -2543,7 +2545,7 @@ describe("employee 0/0 lightening enhancement", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 
-  it("scales 5/0 to 7/38 lightening enhancement to 50g original plus 10g 0/0 and 60g developer", () => {
+  it("scales 5/0 to 7/38 lightening enhancement to 50g original plus 10g 0/0 and 70g developer", () => {
     const original = deriveEmployeeInput({ serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY" }, 60);
     const enhanced = deriveEmployeeInput({ serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5", targetLevel: "7", targetReflection: "/38", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", zeroZeroUse: "LIGHTENING_ENHANCEMENT" }, 60);
     expect(original.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(60);
@@ -2721,7 +2723,7 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
     expectScaledOriginal(rootOriginal, result.roots, 60);
     expect(result.roots.formula.map((part) => [part.code, part.grams])).toEqual([["7", 47], ["BLUE", 3], ["0/0", 10]]);
     expect(result.roots.formula.filter((part) => part.code === "BLUE")).toHaveLength(1);
-    expect(result.roots.oxidantGrams).toBe(60);
+    expect(result.roots.oxidantGrams).toBe(70);
     expect(result.roots.oxidantVolume).toBe(30);
     expect([result.roots.processingTimeMin, result.roots.processingTimeMax, result.roots.processingCheckpointMinutes]).toEqual([40, 45, 40]);
     expect(result.lengths.formula.map((part) => [part.code, part.grams])).toEqual([["7/38", 60]]);
@@ -2733,8 +2735,8 @@ describe("employee 0/0 lightening enhancement zone acceptance", () => {
       { code: "7", grams: 47 }, { code: "BLUE", grams: 3 }, { code: "0/0", grams: 10 },
       { code: "7/38", grams: 60 },
     ]);
-    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 60 }, { volume: 10, grams: 60 }]);
-    expect(result.totalOxidantGrams).toBe(120);
+    expect(result.oxidantTotals).toEqual([{ volume: 30, grams: 70 }, { volume: 10, grams: 60 }]);
+    expect(result.totalOxidantGrams).toBe(130);
     expect(result.startOrder).toBe("ROOTS_FIRST");
     expect(result.staggerMinutes).toBe(25);
     expect(result.applicationInstruction).toBe("بلشي بالجذور، وبعد 25 دقيقة حطي الأطوال، حتى توصلوا لنقطة الفحص مع بعض.");
