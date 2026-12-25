@@ -272,3 +272,31 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(30.3, 8);
   });
 });
+
+ 
+describe("Employee DYE adjustment orchestration", () => {
+  it("routes the Employee pipeline through the shared adjustment orchestrator", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const source = await readFile(new URL("../../src/app/employee-input-model.ts", import.meta.url), "utf8");
+    expect(source).toContain("applyDyeFormulaAdjustments(");
+    expect(source).not.toContain("applyAutomaticCorrectors(");
+    expect(source).not.toContain("applyDiagnosedNeutralization(");
+    expect(source).not.toContain("applyEmployeeZeroZero(");
+  });
+
+  it("preserves the selected corrector adjustment result", () => {
+    const result = employeeInput(input({ targetReflection: "/55", correctorReinforcement: "LIGHT" }));
+    expect(result.formula).not.toBeNull();
+    expect(result.formula?.some((part) => part.code === "RED")).toBe(true);
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeCloseTo(60, 6);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("preserves the optional 0/0 dilution result", () => {
+    const result = employeeInput(input({ zeroZeroUse: "LIGHT_DILUTION" }));
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula?.find((part) => part.code === "0/0")?.grams).toBe(12);
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBeCloseTo(60, 6);
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+});

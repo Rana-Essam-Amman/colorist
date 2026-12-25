@@ -1,6 +1,6 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
-import { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment } from "./dye-formula-adjustments.js";
+import { addHairConditionWarning, applyDyeFormulaAdjustments } from "./dye-formula-adjustments.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
@@ -10,7 +10,6 @@ import {
   catalogHasShade,
   catalogHasTonerShade,
   catalogHasChromaShade,
-  catalogHasCorrector,
   chromaShadeCodes,
   catalogShadeLevel,
   targetReflectionOptionsForLevel,
@@ -525,6 +524,7 @@ function deriveZeroZeroColourRemovalResult(values: EmployeeInputValues, totalWei
 function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
+  adjustmentState: { baseDyeResultReady: boolean },
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType !== "TONER" && values.serviceType !== "CHROMA" && values.greyPercentage === null) {
@@ -651,27 +651,15 @@ function deriveEmployeeInputBase(
       greyCoverageStrategy: values.greyCoverageStrategy,
       stubbornGrey: values.stubbornGrey === true,
     });
-    return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeDyeDeveloperSelection(presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight), hairCondition),
-      values, currentLevel, targetNumber, totalWeight,
+    adjustmentState.baseDyeResultReady = true;
+    return applyEmployeeDyeDeveloperSelection(
+      presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight,
     );
   }
 
   const lowerLevel = Math.floor(targetNumber);
   const expectedCodes = [`${lowerLevel}${suffix}`, `${lowerLevel + 1}${suffix}`];
   if (!expectedCodes.every(catalogHasShade)) {
-    const reflection = values.unwantedReflection;
-    if ((reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") &&
-        values.greyPercentage === 0 && values.unwantedReflectionSeverity &&
-        !hasSelectedCorrectorReinforcement(values)) {
-      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
-      if (family === "REINFORCES") {
-        return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
-      }
-      if (family === "UNVERIFIED") {
-        return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
-      }
-    }
     return {
       status: "NOT IN CATALOG", formula: null,
       mixingRatio: null, oxidantGrams: null,
@@ -696,9 +684,9 @@ function deriveEmployeeInputBase(
     greyCoverageStrategy: values.greyCoverageStrategy,
     stubbornGrey: values.stubbornGrey === true,
   });
-    return applyAutomaticCorrectors(
-      addHairConditionWarning(applyEmployeeDyeDeveloperSelection(presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight), hairCondition),
-      values, currentLevel, targetNumber, totalWeight,
+    adjustmentState.baseDyeResultReady = true;
+    return applyEmployeeDyeDeveloperSelection(
+      presentEmployeeInputResult(result, suffix, totalWeight), values, currentLevel, targetNumber, totalWeight,
     );
 }
 
@@ -902,52 +890,19 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  const derivedBase = deriveEmployeeInputBase(values, totalWeight);
-  const base = values.serviceType === "DYE"
-    ? applyEmployeeDyeDeveloperSelection(
-      derivedBase, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
-    )
-    : derivedBase;
-  const hasAnticipatedCorrector = base.formula?.some((part) => catalogHasCorrector(part.code)) ?? false;
-  const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
-  const allowDiagnosedZeroZero = hasDiagnosedReflection && !hasAnticipatedCorrector;
-  // Preserve every pre-existing domain barrier and its salon-facing reason.
-  // The preflight may allow the diagnosed-corrector path only when the base formula
-  // contains no anticipated corrector; automatic lift plans remain independently blocked.
-  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight, allowDiagnosedZeroZero);
-  if (!base.formula) {
-    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
-    if (selectedReflection && base.status === "NOT IN CATALOG" && values.greyPercentage === 0 &&
-        values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
-      const reflection = values.unwantedReflection;
-      if (reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") {
-        const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
-        if (family === "REINFORCES") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
-        if (family === "UNVERIFIED") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
-      }
-    }
-    if (selectedReflection && hasSelectedCorrectorReinforcement(values) && base.status === "NEEDS_CORRECTOR_ASSESSMENT") {
-      return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
-    }
-    return existingZeroZeroResult;
-  }
-  if (!existingZeroZeroResult.formula) return existingZeroZeroResult;
-  const dyeService = values.serviceType === "DYE";
-  if (dyeService && values.targetLevel !== "12") {
-    const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
-    if (processed && values.unwantedReflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
-    if (values.unwantedReflection === "UNKNOWN") return unwantedReflectionAssessment("الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة.");
-    const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
-      values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
-    if (selectedReflection && !values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
-    if (selectedReflection && values.greyPercentage !== null && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
-    if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
-  }
-  const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
-  if (!diagnosed.formula) return diagnosed;
-  return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero);
+  const adjustmentState = { baseDyeResultReady: false };
+  const derivedBase = deriveEmployeeInputBase(values, totalWeight, adjustmentState);
+  return applyDyeFormulaAdjustments(
+    derivedBase,
+    values,
+    catalogShadeLevel(values.currentShadeCode),
+    Number(values.targetLevel),
+    totalWeight,
+    adjustmentState.baseDyeResultReady,
+    (result) => applyEmployeeDyeDeveloperSelection(
+      result, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
+    ),
+  );
 }
 
 

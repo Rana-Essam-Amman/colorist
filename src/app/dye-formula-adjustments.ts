@@ -509,4 +509,75 @@ function applyEmployeeZeroZero(
   return { ...result, formula, oxidantGrams, salonNote,
     explanation: [...result.explanation, salonNote], approvedForFormulaExecution: false };
 }
+
+/**
+ * Applies the Employee DYE adjustment sequence in its established order.
+ * The selector callback keeps Employee presentation policy outside this module.
+ */
+export function applyDyeFormulaAdjustments(
+  result: EmployeeInputResult,
+  values: DyeFormulaAdjustmentContext,
+  currentLevel: number | null,
+  targetLevel: number,
+  totalWeight: number | null,
+  applyBaseDyeAdjustments: boolean,
+  applyDeveloperSelection: (result: EmployeeInputResult) => EmployeeInputResult,
+): EmployeeInputResult {
+  let base = result;
+  if (values.serviceType === "DYE") {
+    if (applyBaseDyeAdjustments) {
+      base = addHairConditionWarning(base, values.hairCondition ?? "HEALTHY");
+      base = applyAutomaticCorrectors(base, values, currentLevel, targetLevel, totalWeight);
+    }
+    base = applyDeveloperSelection(base);
+  }
+
+  const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+  if (values.serviceType === "DYE" && !Number.isInteger(targetLevel) && !base.formula &&
+      base.status === "NOT IN CATALOG" && selectedReflection && values.greyPercentage === 0 &&
+      values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
+    const reflection = values.unwantedReflection;
+    if (reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") {
+      const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
+      if (family === "REINFORCES") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+      if (family === "UNVERIFIED") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
+    }
+  }
+
+  const hasAnticipatedCorrector = base.formula?.some((part) => catalogHasCorrector(part.code)) ?? false;
+  const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
+    values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
+  const allowDiagnosedZeroZero = hasDiagnosedReflection && !hasAnticipatedCorrector;
+  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight, allowDiagnosedZeroZero);
+  if (!base.formula) {
+    if (selectedReflection && base.status === "NOT IN CATALOG" && values.greyPercentage === 0 &&
+        values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
+      const reflection = values.unwantedReflection;
+      if (reflection === "RED" || reflection === "ORANGE" || reflection === "YELLOW" || reflection === "GREEN") {
+        const family = targetReflectionFamily(values.targetLevel, values.targetReflection, reflection);
+        if (family === "REINFORCES") return unwantedReflectionAssessment("الدرجة المختارة بتقوي نفس الانعكاس المزعج؛ راجعي اختيار الدرجة.");
+        if (family === "UNVERIFIED") return unwantedReflectionAssessment("تعذر إثبات عائلة الدرجة من الكتالوج؛ يلزم تقييم قبل الخلطة.");
+      }
+    }
+    if (selectedReflection && hasSelectedCorrectorReinforcement(values) && base.status === "NEEDS_CORRECTOR_ASSESSMENT") {
+      return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
+    }
+    return existingZeroZeroResult;
+  }
+  if (!existingZeroZeroResult.formula) return existingZeroZeroResult;
+
+  if (values.serviceType === "DYE" && values.targetLevel !== "12") {
+    const processed = values.hairHistory === "PREVIOUSLY_COLORED" || values.hairHistory === "PREVIOUSLY_LIGHTENED";
+    if (processed && values.unwantedReflection === undefined) return unwantedReflectionAssessment("حددي الانعكاس المزعج الموجود قبل الخلطة.");
+    if (values.unwantedReflection === "UNKNOWN") return unwantedReflectionAssessment("الانعكاس الموجود مش واضح؛ وقفي وراجعي المسؤولة قبل الخلطة.");
+    if (selectedReflection && !values.unwantedReflectionSeverity) return unwantedReflectionAssessment("حددي قديش الانعكاس واضح قبل الخلطة.");
+    if (selectedReflection && values.greyPercentage !== null && values.greyPercentage > 0) return unwantedReflectionAssessment("تصحيح الانعكاس مع الشيب بده تقييم قبل الخلطة.");
+    if (selectedReflection && hasSelectedCorrectorReinforcement(values)) return unwantedReflectionAssessment("اختاري تصحيح انعكاس أو تقوية لون، مش الاثنين بنفس الخلطة.");
+  }
+  const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
+  if (!diagnosed.formula) return diagnosed;
+  return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero);
+}
+
 export { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment };
