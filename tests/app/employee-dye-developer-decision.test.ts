@@ -63,7 +63,7 @@ describe("employee DYE developer adapter", () => {
     for (const change of [
       { hairTexture: "FINE" as const },
       { greyPercentage: 50, greyStrategy: "FULL_COVERAGE" as const },
-      { greyPercentage: 10, stubbornGrey: true },
+      { greyPercentage: 10, greyStrategy: "GREY_BLENDING" as const, stubbornGrey: true },
       { porosity: "HIGH" as const },
     ]) {
       expect(decideEmployeeDyeDeveloper({ ...base, currentLevel: 5, targetLevel: 7, ash: 3, beige: 1, ...change }))
