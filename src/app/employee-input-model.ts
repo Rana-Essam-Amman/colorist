@@ -1263,7 +1263,7 @@ function normalizeEmployeeServiceValues(
       correctorReinforcement: undefined, zeroZeroUse: "NONE",
     };
   }
-  if (serviceType === "LEVEL_12") {
+  if (serviceType === "DYE" && values.targetLevel === "12") {
     return {
       ...values, stubbornGrey: false, unwantedReflection: undefined,
       unwantedReflectionSeverity: undefined, correctorReinforcement: undefined, zeroZeroUse: "NONE",
