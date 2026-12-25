@@ -1568,12 +1568,14 @@ export function deriveEmployeeInputZones(
   roots: EmployeeInputZoneValues,
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
-  const rootServiceType = target.serviceType;
+  const rootServiceType = target.serviceType ?? roots.serviceType;
   const rootsResult = deriveEmployeeZone("الجذور", {
     ...roots, serviceType: rootServiceType,
     ...(rootServiceType === "DYE" && target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}),
   }, target.targetLevel, target.targetReflection);
-  const lengthsServiceType = rootServiceType === "DYE" ? target.lengthsServiceType : rootServiceType;
+  const lengthsServiceType = rootServiceType === "DYE"
+    ? target.lengthsServiceType ?? lengths.serviceType ?? rootServiceType
+    : rootServiceType ?? target.lengthsServiceType ?? lengths.serviceType;
   const lengthsResult = deriveEmployeeZone("الأطوال", {
     ...lengths, serviceType: lengthsServiceType,
     ...(rootServiceType === "DYE" && lengthsServiceType === "DYE" && target.correctorReinforcement
