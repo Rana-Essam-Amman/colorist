@@ -52,7 +52,7 @@ function employeeInput(args: ReturnType<typeof input>) {
     zeroZeroUse: args.zeroZeroUse,
     ...(args.colourRemovalAssessmentPending === undefined
       ? {} : { colourRemovalAssessmentPending: args.colourRemovalAssessmentPending }),
-  }, args.totalDyeGrams);
+  }, args.totalDyeGrams ?? null);
 }
 
 function solverEmployeeSnapshot(args: ReturnType<typeof input>) {
@@ -96,12 +96,14 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   it("keeps the formula solver independent from the employee input model", async () => {
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
-    expect(source).not.toMatch(/from [\"'][^\\"']*employee-input-model/);
+    expect(source).toContain('from "./dye-formula-adjustments.js"');
+    expect(source).not.toMatch(/from ["'][^\\"']*employee-input-model/);
     expect(source).not.toContain("deriveEmployeeInput");
   });
 
   it.each([
     ["no grey", input()],
+    ["explicit Natural /0", input({ targetReflection: "/0" })],
     ["20% grey", input({ greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" })],
     ["55% grey", input({ greyPercentage: 55, greyCoverageStrategy: "GREY_BLENDING" })],
     ["85% grey", input({ greyPercentage: 85, greyCoverageStrategy: "FULL_COVERAGE" })],
@@ -170,6 +172,39 @@ describe("DYE formula solver explicit-input contract and parity", () => {
       expect(solver.components.map((part) => part.gramsProvisional))
         .toEqual(brain.formula.map((part) => 45.7 * part.fraction.numerator / part.fraction.denominator));
     }
+  });
+
+  it("uses the shared adjustment orchestrator and reports one hair-condition warning", () => {
+    const args = input({ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" });
+    const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
+    expect(solver.status).toBe(employeeStatus);
+    expect(solver.components).toEqual(employeeComponents);
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes.filter((code) => code === "HAIR_CONDITION_WARNING")).toHaveLength(1);
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["zero", 0],
+    ["negative", -1],
+  ] as const)("blocks %s totalDyeGrams before deriving components", (_label, totalDyeGrams) => {
+    const result = solveDyeFormula(input({ totalDyeGrams }));
+    expect(result.status).toBe("blocked");
+    expect(result.reasonCodes).toEqual(["INVALID_DYE_GRAMS"]);
+    expect(result.components).toEqual([]);
+    expect(result.totalDyeGramsProvisional).toBeNull();
+  });
+
+  it("keeps Corrector and 0/0 independently behind their existing 2B assessment gates", () => {
+    const corrector = solveDyeFormula(input({ correctorReinforcement: "LIGHT" }));
+    const zeroZero = solveDyeFormula(input({ zeroZeroUse: "LIGHT_DILUTION" }));
+    expect(corrector.status).toBe("assessment_required");
+    expect(corrector.reasonCodes).toEqual(["CORRECTOR_ASSESSMENT_REQUIRED"]);
+    expect(corrector.components).toEqual([]);
+    expect(zeroZero.status).toBe("assessment_required");
+    expect(zeroZero.reasonCodes).toEqual(["ZERO_ZERO_ASSESSMENT_REQUIRED"]);
+    expect(zeroZero.components).toEqual([]);
   });
 
   it("blocks a non-DYE service explicitly without falling back to DYE", () => {
