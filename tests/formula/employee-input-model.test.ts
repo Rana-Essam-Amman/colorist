@@ -2339,6 +2339,36 @@ describe("employee 0/0 dilution and resistant-grey assistance", () => {
     expectWeightConservation(result, 50);
   });
 
+  it("preserves the Resistant Grey corrector/0-0 assessment reason and emits no mix, oxygen or timer", () => {
+    const result = deriveEmployeeInput({
+      serviceType: "DYE",
+      hairHistory: "NATURAL",
+      currentShadeCode: "4",
+      targetLevel: "7",
+      targetReflection: "NATURAL",
+      greyPercentage: 50,
+      greyCoverageStrategy: "GREY_BLENDING",
+      porosity: "NORMAL",
+      stubbornGrey: true,
+      hairCondition: "HEALTHY",
+      zeroZeroUse: "RESISTANT_GREY",
+    }, 50);
+
+    expect(result.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.trace?.outcome.reasonCode).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(result.explanation).toContain("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
+    expect(result.formula).toBeNull();
+    expect(result.mixingRatio).toBeNull();
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.oxidantGrams).toBeNull();
+    expect(result.processingTimeMin).toBeNull();
+    expect(result.processingTimeMax).toBeNull();
+    expect(result.processingCheckpointMinutes).toBeNull();
+    expect(result.trace?.mix).toBeNull();
+    expect(result.trace?.timer).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("keeps omitted and explicit بدون selections exactly identical", () => {
     const omitted = deriveEmployeeInput(dilutionBase, 60);
     const explicit = deriveEmployeeInput({ serviceType: "DYE", ...dilutionBase, zeroZeroUse: "NONE" }, 60);

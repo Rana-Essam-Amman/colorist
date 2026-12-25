@@ -28,10 +28,11 @@ function zone(
     serviceType?: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"];
     omitCondition?: boolean;
     omitServiceType?: boolean;
+    nullServiceType?: boolean;
   } = {},
 ): ZoneServicePlanZoneInput {
-  const zoneDiagnosis: MultiZoneMixInput["diagnosis"]["zone"] = {
-    ...(signals.omitServiceType ? {} : { serviceType: signals.serviceType ?? "DYE" }),
+  const zoneDiagnosis = ({
+    ...(signals.omitServiceType ? {} : { serviceType: signals.nullServiceType ? null : signals.serviceType ?? "DYE" }),
     hairHistory,
     currentShadeCode,
     greyPercentage,
@@ -41,7 +42,7 @@ function zone(
     ...(signals.stubbornGrey === undefined ? {} : { stubbornGrey: signals.stubbornGrey }),
     ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
     ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
-  };
+  } as unknown) as MultiZoneMixInput["diagnosis"]["zone"];
   return {
     zoneId,
     totalGrams: 20,
@@ -195,6 +196,26 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.provisionalDyeDeveloperDecision?.provisional).toBe(true);
     expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks runtime-null serviceType as SERVICE_TYPE_REQUIRED without provisional chemistry", () => {
+    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      nullServiceType: true,
+    })]).zones[0];
+    expect(item?.serviceStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
+    expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
+    expect(item?.developerVolume).toBeNull();
+    expect(item?.developerGrams).toBeNull();
+    expect(item?.processingMinutes).toBeNull();
+    expect(item?.checkAtMinutes).toBeNull();
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
     expect(item?.developerGramsConfirmed).toBeNull();
     expect(item?.approvedForFormulaExecution).toBe(false);
   });

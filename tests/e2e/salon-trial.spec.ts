@@ -56,6 +56,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
   await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
+  // Equal internal bounds [20,20] render once as "20 دقيقة"; the window itself is unchanged.
   await expect(page.getByText("وقت المعالجة: 20 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 

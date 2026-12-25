@@ -1919,6 +1919,18 @@
       "category": "B_INTENTIONAL_BLOCKED",
       "rationale": "This exact Shadow zone return carries the SERVICE_TYPE_REQUIRED decision produced when serviceType is absent; the decision is an intentional blocked result, not an unresolved chemical signal.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "diagnosis-mix-planner-missing-service-type-test-description",
+      "filePattern": "^tests/app/diagnosis-mix-planner-shadow[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "does not infer DYE when comparing a zone with missing serviceType",
+      "priority": 10,
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "This exact regression-test title documents the no-DYE-fallback guard when serviceType is absent. It is test metadata, not a new chemical decision or unresolved chemical signal.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [

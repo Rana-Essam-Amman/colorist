@@ -306,6 +306,12 @@ export interface DiagnosisMixComparison {
     reason: string | null;
     resultStatus: string | null;
     components: Array<{ code: string; grams: number }>;
+    mixingRatio: "1:1" | "1:2" | null;
+    oxidantVolume: 10 | 20 | 30 | 40 | null;
+    oxidantGrams: number | null;
+    processingTimeMin: number | null;
+    processingTimeMax: number | null;
+    processingCheckpointMinutes: number | null;
   };
   differences: {
     differingShadeCodes: string[];
@@ -320,7 +326,9 @@ export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, 
   const first = planner.candidates[0];
   const noCompare = (reason: string): DiagnosisMixComparison => ({
     zoneId: zone.zoneId, planner,
-    currentFormulaPath: { status: "NOT_RUN", reason, resultStatus: null, components: [] },
+    currentFormulaPath: { status: "NOT_RUN", reason, resultStatus: null, components: [],
+      mixingRatio: null, oxidantVolume: null, oxidantGrams: null,
+      processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null },
     differences: { differingShadeCodes: [], sharedCodeGramDifferences: [], totalGramDifference: null },
   });
   if (!target.legacyTargetReflection) return noCompare("LEGACY_TARGET_REFLECTION_NOT_SUPPLIED");
@@ -347,6 +355,9 @@ export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, 
         status: "COMPARED",
         reason: !first ? "PLANNER_HAS_NO_CANDIDATE" : "CURRENT_PATH_RETURNED_NO_FORMULA",
         resultStatus: legacy.status, components: legacyComponents,
+        mixingRatio: legacy.mixingRatio, oxidantVolume: legacy.oxidantVolume, oxidantGrams: legacy.oxidantGrams,
+        processingTimeMin: legacy.processingTimeMin, processingTimeMax: legacy.processingTimeMax,
+        processingCheckpointMinutes: legacy.processingCheckpointMinutes,
       },
       differences: { differingShadeCodes: [], sharedCodeGramDifferences: [], totalGramDifference: null },
     };
@@ -367,7 +378,10 @@ export function compareDiagnosisMixWithCurrentPath(zone: DiagnosisMixZoneInput, 
   const currentTotal = legacyComponents.reduce((sum, component) => sum + component.grams, 0);
   return {
     zoneId: zone.zoneId, planner,
-    currentFormulaPath: { status: "COMPARED", reason: null, resultStatus: legacy.status, components: legacyComponents },
+    currentFormulaPath: { status: "COMPARED", reason: null, resultStatus: legacy.status, components: legacyComponents,
+      mixingRatio: legacy.mixingRatio, oxidantVolume: legacy.oxidantVolume, oxidantGrams: legacy.oxidantGrams,
+      processingTimeMin: legacy.processingTimeMin, processingTimeMax: legacy.processingTimeMax,
+      processingCheckpointMinutes: legacy.processingCheckpointMinutes },
     differences: {
       differingShadeCodes, sharedCodeGramDifferences,
       totalGramDifference: Number((plannerTotal - currentTotal).toFixed(6)),
