@@ -106,21 +106,21 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   {
     ruleId: "LEGACY-DYE-OXIDANT-SELECTION",
     sourceFile: "src/app/employee-input-model.ts:53-119",
-    evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
-    scope: "DYE only; requires formula, 1:1 mix ratio and known current level",
+    evidence: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    scope: "Historical DYE selector retained for audit only; no executable runtime path.",
     values: { previouslyLightened: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredNoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, previouslyColoredWithGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLift1to2: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, naturalLiftAbove2To3: { volume: 30, minutes: [40, 45], checkpoint: "processingTimeMin (40)" }, naturalLiftAbove3To4VirginHealthyOnly: { volume: null, minutes: null, checkpoint: null, note: "No legacy branch; AWR-017 only" }, naturalDepositLessThan1NoGrey: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, partialLiftBelow1OrAnyGrey: { volume: 20, minutes: [35, 40], checkpoint: "processingTimeMin (35)" }, otherOrDepositDefault: { volume: 10, minutes: [20, 20], checkpoint: "processingTimeMin (20)" }, stubbornGreyOverride: { when: "stubbornGrey && greyPercentage > 0 && volume < 20", volume: 20, minutes: [35, 40], checkpoint: "processingTimeMax (40)" }, nonHealthyCheckpointAdjustment: "when hairCondition !== HEALTHY and original checkpoint equals max, use min" },
-    status: "LEGACY_INTERNAL_PROVISIONAL_ONLY",
-    gap: "Legacy branch is not source-linked to Elgon manufacturer instructions or a formal AWR; never treated as confirmed."
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    gap: "Deprecated historical inventory only. The employee DYE runtime no longer contains this selector and calls the pure dye-developer-decision adapter; this entry is not executable."
   },
 
   {
     ruleId: "LEGACY-DYE-OXIDANT-SELECTION",
     sourceFile: "src/app/employee-input-model.ts",
-    evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
-    scope: "DYE",
+    evidence: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    scope: "Historical DYE selector retained for audit only; no executable runtime path.",
     values: "PREVIOUSLY_LIGHTENED: 10 Vol / 20 min; PREVIOUSLY_COLORED: 10 Vol / 20 min without grey, 20 Vol / 35-40 min with grey; natural lift 1-2: 20 Vol / 35-40 min; natural lift >2-3: 30 Vol / 40-45 min; deposit/other: 10 Vol / 20 min; stubborn grey can raise below-20 to 20 Vol / 35-40 min.",
-    status: "NOT_APPLIED",
-    gap: "No attached Elgon manufacturer source, AWR rule ID, documented evidence class, or priority/tie-breaker is attached to this selection function. Existing code alone is not proof of an approved Elgon rule.",
+    status: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
+    gap: "Deprecated historical inventory only. This former selector is retained for audit history, not runtime execution; the active DYE decision is delegated to dye-developer-decision.ts through the employee adapter.",
   },
   {
     ruleId: "AWR-017",
@@ -233,7 +233,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
   {
     ruleId: "ZERO-ZERO-REMOVAL-LEGACY",
     sourceFile: "src/app/employee-input-model.ts",
-    evidence: "UNCLASSIFIED_LEGACY_IMPLEMENTATION",
+    evidence: "DEPRECATED_HISTORICAL_NOT_EXECUTABLE",
     scope: "ZERO_ZERO_COLOUR_REMOVAL only",
     values: "LIGHT: 20 Vol, 1:2, check 15 min, max 25 min; STRONG: 30 Vol, 1:2, check 10 min, max 20 min.",
     status: "NOT_APPLIED",
@@ -311,10 +311,27 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
 } {
   const { zone, source, includeTrace = true, dyeGrams } = input;
   const diagnosis = source.diagnosis;
-  const serviceType = diagnosis.zone.serviceType ?? "DYE";
+  const serviceType = diagnosis.zone.serviceType;
 
   if (serviceType !== "DYE") {
-    const reason = "UNSUPPORTED_SERVICE";
+    const missingServiceType = serviceType == null;
+    const reason = missingServiceType ? "SERVICE_TYPE_REQUIRED" : "UNSUPPORTED_SERVICE";
+    const missingServiceDecision = missingServiceType ? decideShadowDyeDeveloper({
+      serviceType,
+      hairHistory: diagnosis.zone.hairHistory,
+      currentLevel: zone.planner.currentLevel,
+      targetLevel: diagnosis.target.targetLevel,
+      ash: diagnosis.target.reflection.ash ?? 0,
+      beige: diagnosis.target.reflection.beige ?? 0,
+      greyPercentage: diagnosis.zone.greyPercentage,
+      greyStrategy: diagnosis.zone.greyCoverageStrategy,
+      stubbornGrey: diagnosis.zone.stubbornGrey,
+      hairTexture: diagnosis.zone.hairTexture,
+      hairResistance: diagnosis.zone.hairResistance,
+      porosity: diagnosis.zone.porosity,
+      hairCondition: diagnosis.zone.hairCondition,
+      dyeGrams,
+    }) : null;
     return {
       volume: null, minutes: null, checkpoint: null,
       status: "BLOCKED", developerRuleStatus: "BLOCKED",
@@ -325,9 +342,11 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
         sourceFile: "src/app/shadow-dye-developer-decision.ts",
         evidence: "INTERNAL_ENGINEERING_DECISION",
         applied: false, value: reason,
-        note: "Non-DYE service bypasses the DYE decision adapter; TONER, CHROMA and other service decisions remain outside this path.",
+        note: missingServiceType
+          ? "Missing serviceType blocks Shadow; no DYE fallback is permitted."
+          : "Non-DYE service bypasses the DYE decision adapter; TONER, CHROMA and other service decisions remain outside this path.",
       }] : [],
-      reasons: [reason], dyeDeveloperDecision: null,
+      reasons: [reason], dyeDeveloperDecision: missingServiceDecision,
     };
   }
 
@@ -482,7 +501,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
     };
     const provisional = decideZoneServiceDecision({ mixZone, source });
-    const serviceType = source.diagnosis.zone.serviceType ?? "DYE";
+    const serviceType = source.diagnosis.zone.serviceType;
     const dyeDecision = provisional.dyeDeveloperDecision;
     if (mixZone.status !== "ready" || serviceType !== "DYE" || dyeDecision?.status !== "selected") {
       const reason = provisional.blockerReason ??

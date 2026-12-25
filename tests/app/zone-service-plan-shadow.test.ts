@@ -6,6 +6,7 @@ import {
 import {
   decideZoneServiceDecision,
   planZoneServicesShadow,
+  ZONE_SERVICE_RULE_INVENTORY,
   type ZoneServicePlanZoneInput,
 } from "../../src/app/zone-service-plan-shadow.js";
 
@@ -27,10 +28,11 @@ function zone(
     serviceType?: MultiZoneMixInput["diagnosis"]["zone"]["serviceType"];
     omitCondition?: boolean;
     omitServiceType?: boolean;
+    nullServiceType?: boolean;
   } = {},
 ): ZoneServicePlanZoneInput {
-  const zoneDiagnosis: MultiZoneMixInput["diagnosis"]["zone"] = {
-    ...(signals.omitServiceType ? {} : { serviceType: signals.serviceType ?? "DYE" }),
+  const zoneDiagnosis = ({
+    ...(signals.omitServiceType ? {} : { serviceType: signals.nullServiceType ? null : signals.serviceType ?? "DYE" }),
     hairHistory,
     currentShadeCode,
     greyPercentage,
@@ -40,7 +42,7 @@ function zone(
     ...(signals.stubbornGrey === undefined ? {} : { stubbornGrey: signals.stubbornGrey }),
     ...(signals.hairTexture === undefined ? {} : { hairTexture: signals.hairTexture }),
     ...(signals.hairResistance === undefined ? {} : { hairResistance: signals.hairResistance }),
-  };
+  } as unknown) as MultiZoneMixInput["diagnosis"]["zone"];
   return {
     zoneId,
     totalGrams: 20,
@@ -76,6 +78,16 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
     }
   }
 }
+
+describe("historical DYE selector inventory", () => {
+  it("retains the former employee selector only as deprecated, non-executable history", () => {
+    const legacy = ZONE_SERVICE_RULE_INVENTORY.filter((entry) => entry.ruleId === "LEGACY-DYE-OXIDANT-SELECTION");
+    expect(legacy).toHaveLength(2);
+    expect(legacy.every((entry) => entry.status === "DEPRECATED_HISTORICAL_NOT_EXECUTABLE")).toBe(true);
+    expect(legacy.every((entry) => entry.evidence === "DEPRECATED_HISTORICAL_NOT_EXECUTABLE")).toBe(true);
+    expect(legacy.every((entry) => entry.gap.includes("Deprecated historical inventory only"))).toBe(true);
+  });
+});
 
 describe("Zone Service Plan Shadow DYE adapter integration", () => {
   it("uses the pure DYE decision for same-level no-grey: 10 Vol, 20 minutes, check 15", () => {
@@ -171,6 +183,41 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.serviceStatus).toBe("blocked");
     expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("HISTORY_REQUIRED");
     expect(item?.provisionalDeveloperVolume).toBeNull();
+  });
+
+  it("blocks missing serviceType explicitly instead of assuming DYE", () => {
+    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      omitServiceType: true,
+    })]).zones[0];
+    expect(item?.serviceStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
+    expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.provisional).toBe(true);
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("blocks runtime-null serviceType as SERVICE_TYPE_REQUIRED without provisional chemistry", () => {
+    const item = evaluate([zone("roots", "5/00", 6, "NATURAL", 0, undefined, {
+      nullServiceType: true,
+    })]).zones[0];
+    expect(item?.serviceStatus).toBe("blocked");
+    expect(item?.blockerReason).toBe("SERVICE_TYPE_REQUIRED");
+    expect(item?.provisionalDyeDeveloperDecision?.status).toBe("blocked");
+    expect(item?.provisionalDyeDeveloperDecision?.reasonCodes).toContain("SERVICE_TYPE_REQUIRED");
+    expect(item?.developerVolume).toBeNull();
+    expect(item?.developerGrams).toBeNull();
+    expect(item?.processingMinutes).toBeNull();
+    expect(item?.checkAtMinutes).toBeNull();
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
   });
 
   it("maps absent texture, resistance, porosity and condition to UNKNOWN", () => {

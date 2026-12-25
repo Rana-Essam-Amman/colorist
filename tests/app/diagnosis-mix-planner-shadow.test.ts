@@ -13,7 +13,7 @@ import {
 const cards = buildNumericShadeCards();
 function zone(overrides: Partial<DiagnosisMixZoneInput> = {}): DiagnosisMixZoneInput {
   return {
-    zoneId: "roots", currentShadeCode: "5/00",
+    zoneId: "roots", serviceType: "DYE", currentShadeCode: "5/00",
     hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY", ...overrides,
   };
 }
@@ -385,6 +385,11 @@ describe("diagnosis mix planner shadow", () => {
     );
     expect(compared.currentFormulaPath.status).toBe("COMPARED");
     expect(compared.currentFormulaPath.components).toEqual([{ code: "6/1", grams: 30 }]);
+    expect(compared.currentFormulaPath.mixingRatio).toBe("1:1");
+    expect(compared.currentFormulaPath.oxidantVolume).toBe(10);
+    expect(compared.currentFormulaPath.oxidantGrams).toBe(30);
+    expect([compared.currentFormulaPath.processingTimeMin, compared.currentFormulaPath.processingTimeMax,
+      compared.currentFormulaPath.processingCheckpointMinutes]).toEqual([20, 20, 15]);
     expect(compared.planner.candidates[0]?.components).toEqual([{ shadeCode: "6/1", grams: 30 }]);
     expect(compared.differences.differingShadeCodes).toEqual([]);
     expect(compared.differences.totalGramDifference).toBe(0);
@@ -400,6 +405,16 @@ describe("diagnosis mix planner shadow", () => {
     expect(compared.currentFormulaPath.reason).toBe("PLANNER_HAS_NO_CANDIDATE");
     expect(compared.differences.totalGramDifference).toBeNull();
   });
+  it("does not infer DYE when comparing a zone with missing serviceType", () => {
+    const compared = compareDiagnosisMixWithCurrentPath(
+      zone({ serviceType: undefined }),
+      target({ legacyTargetReflection: "/1" }),
+      cards,
+    );
+    expect(compared.currentFormulaPath.status).toBe("COMPARED");
+    expect(compared.currentFormulaPath.resultStatus).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(compared.currentFormulaPath.components).toEqual([]);
+  });
   it("compares against the current formula path only when its legacy reflection selector is explicit", () => {
     const notCompared = compareDiagnosisMixWithCurrentPath(zone(), target(), cards);
     expect(notCompared.currentFormulaPath.status).toBe("NOT_RUN");
@@ -407,6 +422,9 @@ describe("diagnosis mix planner shadow", () => {
     const compared = compareDiagnosisMixWithCurrentPath(zone(), target({ legacyTargetReflection: "/12" }), cards);
     expect(compared.currentFormulaPath.status).toBe("COMPARED");
     expect(compared.currentFormulaPath.resultStatus).toBe("NOT IN CATALOG");
+    expect(compared.currentFormulaPath.components).toEqual([]);
+    expect(compared.currentFormulaPath.oxidantVolume).toBeNull();
+    expect(compared.currentFormulaPath.oxidantGrams).toBeNull();
   });
   it("locks the nine acceptance scenarios to their observed numeric outcomes", () => {
     const scenarios: Array<{ name: string; input: DiagnosisMixZoneInput; goal: DiagnosisMixTarget }> = [
