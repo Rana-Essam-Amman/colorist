@@ -1,0 +1,81 @@
+import { catalogHasOrdinaryEmployeeShade, catalogHasShade, catalogShadeLevel } from "./employee-input-catalog.js";
+import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+
+export type DyeFormulaHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+export type DyeFormulaHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
+export type DyeFormulaGreyStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
+export type DyeFormulaCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
+export type DyeFormulaZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
+export type DyeFormulaReflection = "NATURAL" | `/${string}`;
+
+/** Explicit, employee-independent inputs consumed by the DYE formula boundary. */
+export interface DyeFormulaGateInput {
+  serviceType: string | null | undefined;
+  hairHistory: DyeFormulaHairHistory;
+  currentHairColor: string;
+  targetLevel: number;
+  targetReflection: DyeFormulaReflection;
+  greyPercentage: number | null;
+  greyCoverageStrategy: DyeFormulaGreyStrategy | null;
+  porosity: HairPorosity;
+  hairCondition: DyeFormulaHairCondition | undefined;
+  correctorReinforcement: DyeFormulaCorrectorReinforcement;
+  unwantedReflection: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined;
+  unwantedReflectionSeverity: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
+  zeroZeroUse: DyeFormulaZeroZeroUse;
+  colourRemovalAssessmentPending: boolean | undefined;
+  totalDyeGrams: number | null;
+  availableCatalogCodes: readonly string[];
+}
+export interface DyeFormulaGateDecision {
+  status: "continue" | "assessment_required" | "blocked";
+  reasonCodes: string[];
+  warningCodes: string[];
+}
+
+/**
+ * Narrow DYE-only preflight. Employee rendering, oxygen selection, trace and timers
+ * remain outside this module. This first extraction deliberately does not normalize
+ * employee inputs or supply defaults to the solver.
+ */
+export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaGateDecision {
+  const stop = (status: DyeFormulaGateDecision["status"], reason: string): DyeFormulaGateDecision =>
+    ({ status, reasonCodes: [reason], warningCodes: [] });
+  if (input.serviceType !== "DYE") return stop("blocked", "SERVICE_TYPE_NOT_DYE");
+  if (input.colourRemovalAssessmentPending === true) return stop("assessment_required", "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
+  if (input.greyPercentage === null || !Number.isFinite(input.greyPercentage) ||
+      input.greyPercentage < 0 || input.greyPercentage > 100) return stop("blocked", "NO_VALID_DERIVATION");
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy == null) return stop("blocked", "NO_VALID_DERIVATION");
+  if (!input.hairHistory) return stop("blocked", "NO_VALID_DERIVATION");
+  if (!input.currentHairColor || !catalogHasShade(input.currentHairColor) ||
+      !Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
+      (input.targetLevel > 10 && input.targetLevel !== 12)) return stop("blocked", "NO_VALID_DERIVATION");
+  if (input.totalDyeGrams === null || !Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0) {
+    return stop("blocked", "INVALID_DYE_GRAMS");
+  }
+  const currentLevel = catalogShadeLevel(input.currentHairColor);
+  if (input.hairCondition === "ELASTIC_OR_BREAKING") return stop("assessment_required", "CONDITION_ASSESSMENT_REQUIRED");
+  if (input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
+      input.targetLevel > currentLevel && input.targetLevel !== 12) {
+    return stop("assessment_required", "CONDITION_ASSESSMENT_REQUIRED");
+  }
+  if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
+      currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
+  if ((input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
+      currentLevel !== null && input.targetLevel > currentLevel) {
+    return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+  }
+  if (input.correctorReinforcement !== "NONE" ||
+      (input.unwantedReflection !== undefined && input.unwantedReflection !== "NONE")) {
+    return stop("assessment_required", "CORRECTOR_ASSESSMENT_REQUIRED");
+  }
+  if (input.zeroZeroUse !== "NONE") return stop("assessment_required", "ZERO_ZERO_ASSESSMENT_REQUIRED");
+  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
+  const whole = Number.isInteger(input.targetLevel);
+  const codes = whole ? [`${input.targetLevel}${suffix}`] :
+    [`${Math.floor(input.targetLevel)}${suffix}`, `${Math.floor(input.targetLevel) + 1}${suffix}`];
+  if (whole && !catalogHasOrdinaryEmployeeShade(codes[0] ?? "")) return stop("blocked", "NOT_IN_CATALOG");
+  if (!whole && !codes.every(catalogHasShade)) return stop("blocked", "NOT_IN_CATALOG");
+  if (codes.some((code) => !input.availableCatalogCodes.includes(code))) return stop("blocked", "NOT_IN_CATALOG");
+  return { status: "continue", reasonCodes: [], warningCodes: [] };
+}

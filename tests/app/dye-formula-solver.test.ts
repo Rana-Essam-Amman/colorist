@@ -93,6 +93,13 @@ function expectedEmployeeWarningCodes(employee: ReturnType<typeof employeeInput>
 }
 
 describe("DYE formula solver explicit-input contract and parity", () => {
+  it("keeps the formula solver independent from the employee input model", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const source = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/from [\"'][^\\"']*employee-input-model/);
+    expect(source).not.toContain("deriveEmployeeInput");
+  });
+
   it.each([
     ["no grey", input()],
     ["20% grey", input({ greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" })],
