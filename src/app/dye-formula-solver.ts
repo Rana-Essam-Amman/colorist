@@ -72,14 +72,15 @@ function employeeStatus(status: string): DyeFormulaSolverStatus {
 }
 
 function employeeReason(status: string, traceReason: string | null, blockingReason?: string): string[] {
-  const reason = blockingReason ?? traceReason;
-  if (reason) return [reason];
+  if (blockingReason) return [blockingReason];
   if (status === "NEEDS REPIGMENTATION ASSESSMENT") return ["REPIGMENTATION_REQUIRED"];
   if (status === "NEEDS_CORRECTOR_ASSESSMENT") return ["CORRECTOR_ASSESSMENT_REQUIRED"];
   if (status === "يلزم تقييم قبل استعمال 0/0") return ["ZERO_ZERO_ASSESSMENT_REQUIRED"];
   if (status === "NEEDS_POST_REMOVAL_ASSESSMENT") return ["COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"];
+  if (status === "NEEDS_CONDITION_ASSESSMENT") return ["CONDITION_ASSESSMENT_REQUIRED"];
   if (status === "NOT IN CATALOG") return ["NOT_IN_CATALOG"];
   if (status === "BLOCKED - NO VALID DERIVATION") return ["NO_VALID_DERIVATION"];
+  if (traceReason) return [traceReason];
   return status === "DIRECT_MATCH" || status === "DERIVED_FRACTIONAL_LEVEL" ? [] : [status];
 }
 

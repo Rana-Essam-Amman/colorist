@@ -13,7 +13,7 @@ Base: `0ed1f51aa7823cb3f178427b23af1dbc0911efb0`.
 
 ## Status and component mapping
 
-The solver calls the existing Employee DYE orchestration with those explicit inputs, which in turn calls Chemical Brain and the existing Corrector/0/0 policies. It maps `DIRECT_MATCH` and `DERIVED_FRACTIONAL_LEVEL` to `selected`; existing repigmentation, high-lift, corrector, condition, 0/0, and post-removal assessment statuses to `assessment_required`; catalog and invalid derivations to `blocked`. Existing formula fractions and grams are surfaced without a new chemistry policy. Missing catalog codes remain blocked; no shade substitution is performed.
+The solver calls the existing Employee DYE orchestration with those explicit inputs, which in turn calls Chemical Brain and the existing Corrector/0/0 policies. It maps `DIRECT_MATCH` and `DERIVED_FRACTIONAL_LEVEL` to `selected`; existing repigmentation, high-lift, corrector, condition, 0/0, and post-removal assessment statuses to `assessment_required`; catalog and invalid derivations to `blocked`. Existing formula fractions and grams are surfaced without a new chemistry policy. Unavailable catalog codes remain blocked; no shade substitution is performed.
 
 ## Parity matrix
 
@@ -36,7 +36,7 @@ Chemical Brain direct parity is also asserted for base shade fractions, percenta
 
 Shadow's `decideShadowDyeDeveloper` produces a developer decision, not a shade formula. A representative DYE input proves the solver's selected state is compatible with Shadow's selected developer decision; no formula parity is asserted for Shadow.
 
-Diagnosis Mix Planner uses `solveNumericMix`, numeric shade cards, reflection-vector scoring, component-count limits, and a Natural-share candidate filter. For the shared target level 7, Ash/Beige reflection vector (0.5/0.5), intensity 1.5, and 30g, the catalog-code Employee/Chemical-Brain path selects the exact catalog code `7/12`; the numeric Planner's established candidate is `6/11 15g + 8/27 15g`. This is an intentional algorithmic difference: exact code selection versus scored numeric candidate search. Planner remains unchanged.
+Diagnosis Mix Planner uses `solveNumericMix`, numeric shade cards, reflection-vector scoring, component-count limits, and a Natural-share candidate filter. In the shared level-6 intense-Ash case (current shade 5/00, natural history, 0% grey, HIGH porosity, 30g, reflection vector {ash:1}, intensity 1.5), the DYE path returns `6/11 15g + 6 15g`: Chemical Brain's existing high-porosity balance adds same-level Natural to the intense reflection. Planner returns `6/11 30g`: its numeric target optimizer scores the requested reflection vector and records porosity as a diagnostic signal, but does not apply Chemical Brain's porosity balancing transform. This is the measured algorithmic difference; Planner remains unchanged.
 
 ## Fraction arithmetic and totals
 
@@ -44,7 +44,7 @@ Each component's provisional grams is the Employee formula's existing gram value
 
 ## Inventory audit evidence
 
-The first CI's three unsupported/conflict findings were not fixed by deleting or renaming decision language. The current CI inventory still reports the same `totalSearchHits=1010`, `totalClassifiedHits=274`, `unclassifiedHits=736`, and exact baseline 736. The three earlier findings were resolved by the precise rule classifications already present in the audit rule set, while the later run's search corpus and hit count remained unchanged. No baseline expansion and no catch-all were introduced. The final run is required to re-confirm F=0/G=0 and exact aggregate hash after this contract change; this document does not claim those post-change CI values in advance.
+The initial CI's three out-of-baseline matches were not removed from source by renaming or paraphrasing decision language. They were addressed through the existing narrow inventory classifications; the later run retained the same search corpus and baseline. No baseline expansion and no catch-all were introduced. The final run must re-confirm F=0/G=0 and the exact aggregate hash after this contract change; this document does not claim those post-change CI values in advance.
 
 ## Closed safety fields
 

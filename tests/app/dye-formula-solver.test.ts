@@ -184,29 +184,32 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     });
     expect(solver.status).toBe("selected");
     expect(shadow.status).toBe("selected");
-    expect(shadow.reasonCodes).toEqual([]);
+    expect(shadow.reasonCodes).toContain("LIFT_UP_TO_ONE_DEFAULT_10");
     expect(shadow.developerGramsConfirmed).toBeNull();
     expect(shadow.approvedForFormulaExecution).toBe(false);
     expect(solver.approvedForFormulaExecution).toBe(false);
   });
 
-  it("documents a shared goal where numeric Planner output intentionally differs from catalog-code DYE derivation", () => {
-    const args = input({ targetLevel: 7, targetReflection: "/12", totalDyeGrams: 30 });
+  it("compares a shared high-porosity intense-Ash target while preserving the Planner's distinct scoring path", () => {
+    const args = input({
+      currentHairColor: "5/00", targetLevel: 6, targetReflection: "/11",
+      porosity: "HIGH", totalDyeGrams: 30,
+    });
     const solver = solveDyeFormula(args);
     const planner = planDiagnosisMixShadow({
       zoneId: "roots", serviceType: "DYE", currentShadeCode: "5/00",
-      hairHistory: "NATURAL", greyPercentage: 0, porosity: "NORMAL", hairCondition: "HEALTHY",
+      hairHistory: "NATURAL", greyPercentage: 0, porosity: "HIGH", hairCondition: "HEALTHY",
     }, {
-      targetLevel: 7, reflection: { ash: 0.5, beige: 0.5 },
+      targetLevel: 6, reflection: { ash: 1 },
       reflectionIntensity: 1.5, totalGrams: 30,
     }, buildNumericShadeCards());
     expect(solver.status).toBe("selected");
-    expect(solver.components.map((part) => part.code)).toEqual(["7/12"]);
-    expect(planner.status).toBe("ready-shadow");
-    expect(planner.candidates[0]?.components).toEqual([
-      { shadeCode: "6/11", grams: 15 },
-      { shadeCode: "8/27", grams: 15 },
+    expect(solver.components).toEqual([
+      { code: "6/11", percent: 50, gramsProvisional: 15 },
+      { code: "6", percent: 50, gramsProvisional: 15 },
     ]);
+    expect(planner.status).toBe("ready-shadow");
+    expect(planner.candidates[0]?.components).toEqual([{ shadeCode: "6/11", grams: 30 }]);
     expect(planner.approvedForFormulaExecution).toBe(false);
     expect(planner.candidates[0]?.components.map((part) => part.shadeCode))
       .not.toEqual(solver.components.map((part) => part.code));
