@@ -50,9 +50,7 @@ function applyEmployeeDyeDeveloperSelection(
   if (values.serviceType && values.serviceType !== "DYE") {
     return { ...result, ...displayMetadata };
   }
-  if (!result.formula && !forceDecision &&
-      !["NEEDS LIGHTENING ASSESSMENT", "NEEDS_CONDITION_ASSESSMENT",
-        "NEEDS_HIGH_LIFT_ASSESSMENT", "NEEDS REPIGMENTATION ASSESSMENT"].includes(result.status)) {
+  if (!result.formula && !forceDecision) {
     return { ...result, ...displayMetadata };
   }
   const decision = decideEmployeeDyeDeveloper({
