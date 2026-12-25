@@ -20,7 +20,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.aggregateHashMismatch).toBe(false);
  expect(summary.candidateAggregateHash).toBe(baseline.aggregateHash);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
  expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
- expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(170);
+ expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(171);
  expect(summary.ruleHitCounts["work-order-missing-rule-provenance-blocks"]).toBe(5);
  expect(summary.ruleHitCounts["work-order-structural-missing-fields"]).toBe(9);
  expect(summary.ruleHitCounts["experimental-missing-formula-inputs-blocked"]).toBe(4);
