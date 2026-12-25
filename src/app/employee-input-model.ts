@@ -104,7 +104,7 @@ function applyEmployeeDyeDeveloperSelection(
       processingTimeMin: null,
       processingTimeMax: null,
       processingCheckpointMinutes: null,
-      explanation: [...result.explanation, ...decision.reasonCodes],
+      explanation: result.explanation,
       chemicalTrace,
       approvedForFormulaExecution: false,
     };
@@ -356,6 +356,9 @@ function deriveLevel12UltraBlonde(
       blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" };
   }
   const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hairCondition === "ELASTIC_OR_BREAKING") {
+    return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  }
   if (hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
     return conditionAssessmentResult("شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة.");
   }
