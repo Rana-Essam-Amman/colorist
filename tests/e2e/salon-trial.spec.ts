@@ -56,7 +56,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await expect(result.locator(".employee-formula-list")).toContainText("1/2 · 7/85");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText(["30 غ", "30 غ"]);
   await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
-  await expect(page.getByText("وقت المعالجة: 20-20 دقيقة")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 20 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 
   const audit = page.getByTestId("salon-trial-audit");
@@ -126,7 +126,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
   await expect(result.locator(".employee-formula-list")).toContainText("10/17");
   await expect(result.locator(".employee-formula-list li strong")).toHaveText("60 غ");
   await expect(page.getByText("الأكسجين: 10 Vol، 60 غرام")).toBeVisible();
-  await expect(page.getByText("وقت المعالجة: 20-20 دقيقة")).toBeVisible();
+  await expect(page.getByText("وقت المعالجة: 20 دقيقة")).toBeVisible();
   await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
 });
 
@@ -1151,7 +1151,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
   await page.getByRole("button", { name: "عرض النتيجة" }).click();
   const result = page.locator(".employee-result");
   await expect(result).toContainText("يلزم تقييم قبل استعمال 0/0");
-  await expect(result).toContainText("ما في خلطة صبغة أصلية مكتملة نقدر نعدّلها بأمان؛ يلزم تقييم.");
+  await expect(result).toContainText("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   await expect(result.locator(".employee-formula-list")).toHaveCount(0);
   await expect(page.locator(".employee-oxidant-weight")).toHaveCount(0);
   await expect(page.locator(".employee-input-view .employee-processing-time")).toHaveCount(0);
