@@ -50,9 +50,6 @@ function applyEmployeeDyeDeveloperSelection(
   if (values.serviceType && values.serviceType !== "DYE") {
     return { ...result, ...displayMetadata };
   }
-  if (!result.formula && !forceDecision) {
-    return { ...result, ...displayMetadata };
-  }
   const decision = decideEmployeeDyeDeveloper({
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
@@ -84,6 +81,9 @@ function applyEmployeeDyeDeveloperSelection(
     { rule: "APPROVED_FOR_FORMULA_EXECUTION", detail: "false" },
     ...decision.trace.map((detail, index) => ({ rule: `DYE_DEVELOPER_TRACE_${index + 1}`, detail })),
   ];
+  if (!result.formula && !forceDecision) {
+    return { ...result, ...displayMetadata, chemicalTrace };
+  }
   if (decision.status !== "selected" || decision.developerVolume === null ||
       decision.processingWindowMinutes === null || decision.checkAtMinutes === null) {
     return {
