@@ -10,7 +10,7 @@ const dye: EmployeeInputValues = {
 };
 
 const zone = (overrides: Partial<EmployeeInputZoneValues> = {}): EmployeeInputZoneValues => ({
-  hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0, porosity: "NORMAL",
+  serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0, porosity: "NORMAL",
   weight: 30, hairCondition: "HEALTHY", ...overrides,
 });
 
