@@ -1297,6 +1297,13 @@ function createEmployeeInputTrace(
 }
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.serviceType === "LEVEL_12") {
+    if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
+      return blockedZoneResult("أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط.");
+    }
+    const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
+    return deriveLevel12UltraBlonde(values, totalWeight, catalogShadeLevel(values.currentShadeCode), `12${suffix}`);
+  }
   if (!values.serviceType) {
     return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
@@ -1311,7 +1318,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
-      explanation: ["HISTORY_REQUIRED: حددي تاريخ الشعر قبل اختيار أكسجين الصبغة."],
+      explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
