@@ -801,7 +801,7 @@ describe("employee input presentation adapter", () => {
   it.each([
     {
       name: "natural 7/3 to 6.5/85 with 30% grey blending and no escalation factor",
-      values: { ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING", stubbornGrey: false },
+      values: { ...base, currentShadeCode: "7/3", targetLevel: "6.5", targetReflection: "/85", greyPercentage: 30, greyCoverageStrategy: "GREY_BLENDING" as const, stubbornGrey: false },
       volume: 10, min: 20, max: 20,
     },
     {
