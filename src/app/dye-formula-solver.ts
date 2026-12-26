@@ -15,6 +15,8 @@ export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
   totalDyeGramsProvisional: number | null;
+  formula: DyeFormulaAdjustmentResult["formula"];
+  employeeStatus: DyeFormulaAdjustmentResult["status"];
   repigmentationStep: DyeFormulaAdjustmentResult["repigmentationStep"];
   totalProcessingMinutes: DyeFormulaAdjustmentResult["totalProcessingMinutes"];
   mixingRatio: DyeFormulaAdjustmentResult["mixingRatio"];
@@ -35,6 +37,18 @@ export interface DyeFormulaSolverResult {
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
+function employeeStatusForClosedReason(reason: string | undefined): DyeFormulaAdjustmentResult["status"] {
+  if (reason === "REPIGMENTATION_REQUIRED") return "NEEDS REPIGMENTATION ASSESSMENT";
+  if (reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED") return "NEEDS LIGHTENING ASSESSMENT";
+  if (reason === "NEEDS_HIGH_LIFT_ASSESSMENT") return "NEEDS_HIGH_LIFT_ASSESSMENT";
+  if (reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT") return "NEEDS_CONDITION_ASSESSMENT";
+  if (reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED") return "NEEDS_POST_REMOVAL_ASSESSMENT";
+  if (reason === "CORRECTOR_ASSESSMENT_REQUIRED") return "NEEDS_CORRECTOR_ASSESSMENT";
+  if (reason === "ZERO_ZERO_ASSESSMENT_REQUIRED") return "يلزم تقييم قبل استعمال 0/0";
+  if (reason === "NOT_IN_CATALOG") return "NOT IN CATALOG";
+  return "BLOCKED - NO VALID DERIVATION";
+}
+
 function closed(
   status: "assessment_required" | "blocked",
   reasonCodes: string[],
@@ -94,6 +108,8 @@ function closed(
     status,
     components: [],
     totalDyeGramsProvisional: null,
+    formula: null,
+    employeeStatus: employeeStatusForClosedReason(reason),
     repigmentationStep: undefined,
     totalProcessingMinutes: undefined,
     mixingRatio: null,
@@ -237,6 +253,8 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     status,
     components,
     totalDyeGramsProvisional: status === "selected" ? totalDyeGrams : null,
+    formula: adjusted.formula,
+    employeeStatus: adjusted.status,
     repigmentationStep: adjusted.repigmentationStep,
     totalProcessingMinutes: adjusted.totalProcessingMinutes,
     mixingRatio: adjusted.mixingRatio,
