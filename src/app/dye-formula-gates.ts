@@ -14,7 +14,7 @@ export interface DyeFormulaGateInput {
   hairHistory: DyeFormulaHairHistory;
   currentHairColor: string;
   targetLevel: number;
-  targetReflection: DyeFormulaReflection;
+  targetReflection: string;
   greyPercentage: number | null;
   stubbornGrey?: boolean | undefined;
   greyCoverageStrategy: DyeFormulaGreyStrategy | null;
