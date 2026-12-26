@@ -1,30 +1,10 @@
 import { catalogShadeLevel } from "./employee-input-catalog.js";
 import type { EmployeeInputResult, EmployeeInputTrace } from "./employee-input-result.js";
-
-interface EmployeeInputTraceSource {
-  serviceType?: string | undefined;
-  hairHistory: string;
-  currentShadeCode: string;
-  targetLevel: string;
-  targetReflection: string;
-  greyPercentage: number | null;
-  porosity: string;
-  unwantedReflection?: string | undefined;
-  unwantedReflectionSeverity?: string | undefined;
-  greyCoverageStrategy?: string | undefined;
-  hairCondition?: string | undefined;
-  stubbornGrey?: boolean | undefined;
-  correctorReinforcement?: string | undefined;
-  zeroZeroUse?: string | undefined;
-  longHairDilution?: boolean | undefined;
-  zeroZeroRemovalStrength?: string | undefined;
-  strandTestAccepted?: boolean | undefined;
-  colourRemovalAssessmentPending?: boolean | undefined;
-}
+import type { EmployeeInputValues } from "./employee-input-values.js";
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
-export function buildEmployeeInputTrace<TValues extends EmployeeInputTraceSource>(
-  values: TValues,
+export function buildEmployeeInputTrace(
+  values: EmployeeInputValues,
   totalWeight: number | null,
   result: EmployeeInputResult,
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
@@ -117,8 +97,8 @@ export function buildEmployeeInputTrace<TValues extends EmployeeInputTraceSource
   };
 }
 
-export function createEmployeeInputTrace<TValues extends EmployeeInputTraceSource>(
-  values: TValues,
+export function createEmployeeInputTrace(
+  values: EmployeeInputValues,
   totalWeight: number | null,
   result: EmployeeInputResult,
   zone: "الجذور" | "الأطوال" | "مفردة" = "مفردة",
