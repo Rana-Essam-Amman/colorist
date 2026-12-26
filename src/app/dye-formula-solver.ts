@@ -43,11 +43,27 @@ function closed(
   input?: DyeFormulaSolverInput,
 ): DyeFormulaSolverResult {
   const reason = reasonCodes[0];
+  const targetCode = input === undefined ? "" :
+    `${input.targetLevel}${input.targetReflection === "NATURAL" ? "/0" : input.targetReflection}`;
   const explanation = reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
     ? ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."]
     : reason === "NEEDS_HIGH_LIFT_ASSESSMENT"
       ? ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
-      : [];
+      : reason === "NOT_IN_CATALOG"
+        ? [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
+        : reason === "REPIGMENTATION_REQUIRED"
+          ? ["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]
+          : reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+            ? ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."]
+            : reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT"
+              ? input?.hairCondition === "ELASTIC_OR_BREAKING"
+                ? ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]
+                : input?.targetLevel === 12 && input.hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
+                  ? ["شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة."]
+                  : input?.targetLevel === 12 && input.hairCondition === "CLEARLY_DAMAGED"
+                    ? ["وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل أي تفتيح."]
+                    : ["وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح."]
+              : [];
   const blockingReason: DyeFormulaAdjustmentResult["blockingReason"] =
     reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
     reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
@@ -68,8 +84,8 @@ function closed(
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    stubbornGrey: input === undefined ? undefined : input.stubbornGrey === true,
-    greyDistributionLevel: input === undefined ? undefined : employeeGreyDistributionLevel({
+    stubbornGrey: status !== "blocked" || input === undefined ? undefined : input.stubbornGrey === true,
+    greyDistributionLevel: status !== "blocked" || input === undefined ? undefined : employeeGreyDistributionLevel({
       serviceType: "DYE",
       hairHistory: input.hairHistory,
       greyPercentage: input.greyPercentage,
