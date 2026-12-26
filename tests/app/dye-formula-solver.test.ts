@@ -154,6 +154,56 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(solver.approvedForFormulaExecution).toBe(false);
   });
 
+  it.each([
+    ["anticipated corrector", input({ currentHairColor: "4", targetLevel: 6, targetReflection: "/1" })],
+    ["manual corrector reinforcement", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
+    ["diagnosed neutralization LIGHT", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "LIGHT" })],
+    ["diagnosed neutralization MEDIUM", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
+    ["diagnosed neutralization STRONG", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "STRONG" })],
+    ["conflicting corrector and diagnosed reflection", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
+    ["0/0 NONE valid", input({ zeroZeroUse: "NONE" })],
+    ["0/0 NONE rejected by condition", input({ zeroZeroUse: "NONE", hairCondition: "CLEARLY_DAMAGED" })],
+    ["LIGHT_DILUTION valid", input({ zeroZeroUse: "LIGHT_DILUTION" })],
+    ["LIGHT_DILUTION rejected with grey", input({ zeroZeroUse: "LIGHT_DILUTION", greyPercentage: 20, greyCoverageStrategy: "GREY_BLENDING" })],
+    ["STRONG_DILUTION valid", input({ zeroZeroUse: "STRONG_DILUTION" })],
+    ["STRONG_DILUTION rejected at high porosity", input({ zeroZeroUse: "STRONG_DILUTION", porosity: "HIGH" })],
+    ["RESISTANT_GREY valid", input({ zeroZeroUse: "RESISTANT_GREY", greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: true })],
+    ["RESISTANT_GREY rejected without stubborn-grey selector", input({ zeroZeroUse: "RESISTANT_GREY", greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE", stubbornGrey: false })],
+    ["LIGHTENING_ENHANCEMENT valid", input({ currentHairColor: "5", targetLevel: 7, targetReflection: "/1", zeroZeroUse: "LIGHTENING_ENHANCEMENT" })],
+    ["LIGHTENING_ENHANCEMENT rejected for processed hair", input({ currentHairColor: "5", targetLevel: 7, targetReflection: "/1", hairHistory: "PREVIOUSLY_COLORED", zeroZeroUse: "LIGHTENING_ENHANCEMENT" })],
+    ["Corrector + 0/0 combination", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" })],
+    ["Level 12 + 0/0 exception", input({ currentHairColor: "10", targetLevel: 12, targetReflection: "/1", zeroZeroUse: "LIGHT_DILUTION" })],
+    ["repigmentation + 0/0", input({ hairHistory: "PREVIOUSLY_LIGHTENED", currentHairColor: "9", targetLevel: 6, zeroZeroUse: "LIGHT_DILUTION" })],
+    ["post-removal + 0/0", input({ colourRemovalAssessmentPending: true, zeroZeroUse: "LIGHT_DILUTION" })],
+    ["condition assessment + 0/0", input({ hairCondition: "CLEARLY_DAMAGED", zeroZeroUse: "LIGHT_DILUTION" })],
+    ["unhealthy hair with actual formula", input({ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" })],
+    ["corrector at 30g", input({ currentHairColor: "4", targetLevel: 6, targetReflection: "/1", totalDyeGrams: 30 })],
+    ["corrector at 45.7g", input({ currentHairColor: "4", targetLevel: 6, targetReflection: "/1", totalDyeGrams: 45.7 })],
+    ["corrector at 60.1g", input({ currentHairColor: "4", targetLevel: 6, targetReflection: "/1", totalDyeGrams: 60.1 })],
+    ["0/0 at 30g", input({ zeroZeroUse: "LIGHT_DILUTION", totalDyeGrams: 30 })],
+    ["0/0 at 45.7g", input({ zeroZeroUse: "LIGHT_DILUTION", totalDyeGrams: 45.7 })],
+    ["0/0 at 60.1g", input({ zeroZeroUse: "LIGHT_DILUTION", totalDyeGrams: 60.1 })],
+  ] as const)("matches Employee after shared Corrector/0/0 orchestration for %s", (_name, args) => {
+    const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
+    expect(solver.status).toBe(employeeStatus);
+    expect(solver.components).toEqual(employeeComponents);
+    expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+    expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(solver.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("uses diagnosed-neutralization severity as an actual policy input", () => {
+    const cases = (["LIGHT", "MEDIUM", "STRONG"] as const).map((severity) =>
+      solveDyeFormula(input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: severity })));
+    expect(cases.every((result) => result.status === "selected")).toBe(true);
+    const correctorGrams = cases.map((result) =>
+      result.components.find((part) => part.code === "BLUE")?.gramsProvisional ?? null);
+    expect(new Set(correctorGrams).size).toBeGreaterThan(1);
+  });
+
   it("compares every base shade result to Chemical Brain status, exact fractions, and trace-derived reasons", () => {
     const args = input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE", totalDyeGrams: 45.7 });
     const solver = solveDyeFormula(args);
@@ -196,15 +246,12 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(result.totalDyeGramsProvisional).toBeNull();
   });
 
-  it("keeps Corrector and 0/0 independently behind their existing 2B assessment gates", () => {
-    const corrector = solveDyeFormula(input({ correctorReinforcement: "LIGHT" }));
-    const zeroZero = solveDyeFormula(input({ zeroZeroUse: "LIGHT_DILUTION" }));
-    expect(corrector.status).toBe("assessment_required");
-    expect(corrector.reasonCodes).toEqual(["CORRECTOR_ASSESSMENT_REQUIRED"]);
-    expect(corrector.components).toEqual([]);
-    expect(zeroZero.status).toBe("assessment_required");
-    expect(zeroZero.reasonCodes).toEqual(["ZERO_ZERO_ASSESSMENT_REQUIRED"]);
-    expect(zeroZero.components).toEqual([]);
+  it("does not preflight-block Corrector or 0/0 solely because either selector is present", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const source = await readFile(new URL("../../src/app/dye-formula-gates.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/zeroZeroUse\s*!==\s*"NONE"/);
+    expect(source).not.toMatch(/correctorReinforcement\s*!==\s*"NONE"/);
+    expect(source).not.toMatch(/unwantedReflection\s*!==\s*"NONE"/);
   });
 
   it("blocks a non-DYE service explicitly without falling back to DYE", () => {
