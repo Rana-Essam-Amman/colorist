@@ -25,7 +25,6 @@ export interface DyeFormulaGateInput {
   unwantedReflectionSeverity: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
   zeroZeroUse: DyeFormulaZeroZeroUse;
   colourRemovalAssessmentPending: boolean | undefined;
-  totalDyeGrams?: number | null | undefined;
   availableCatalogCodes: readonly string[];
 }
 export interface DyeFormulaGateDecision {
@@ -51,10 +50,6 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
   if (!input.currentHairColor || !catalogHasShade(input.currentHairColor) ||
       !Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
       (input.targetLevel > 10 && input.targetLevel !== 12)) return stop("blocked", "NO_VALID_DERIVATION");
-  if (input.totalDyeGrams === null || input.totalDyeGrams === undefined ||
-      !Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0) {
-    return stop("blocked", "INVALID_DYE_GRAMS");
-  }
   const currentLevel = catalogShadeLevel(input.currentHairColor);
   if (input.hairCondition === "ELASTIC_OR_BREAKING") return stop("assessment_required", "CONDITION_ASSESSMENT_REQUIRED");
   if (input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
