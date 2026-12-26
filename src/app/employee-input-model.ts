@@ -13,13 +13,14 @@ import {
 import { type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { adaptEmployeeDyeFormula } from "./employee-dye-adapter.js";
+import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
 import type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
 export type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
-export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
+export type EmployeeInputBlockingReason = DyeFormulaBlockingReason;
 
 function tonerAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,

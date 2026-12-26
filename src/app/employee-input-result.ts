@@ -5,7 +5,7 @@ import {
   type ChemicalBrainResult,
 } from "../domain/formula/chemical-brain.js";
 import { catalogHasShade } from "./employee-input-catalog.js";
-import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
+import type { EmployeeInputBlockingReason } from "./employee-input-model.js";
 
 export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
@@ -136,7 +136,7 @@ export function employeeInputAuditLabel(line: string): string {
     .trim();
 }
 
-export type EmployeeInputBlockingReason = DyeFormulaBlockingReason;
+export type { EmployeeInputBlockingReason };
 
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;
