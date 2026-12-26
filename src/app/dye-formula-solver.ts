@@ -83,9 +83,19 @@ function closed(
             : reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
               ? ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."]
               : reason === "NEEDS_HIGH_LIFT_ASSESSMENT"
-                ? ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
-                : reason === "NOT_IN_CATALOG"
-                  ? [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
+                ? input?.targetLevel === 12 && input.greyPercentage !== 0
+                  ? ["مستوى 12 في هذا المسار يتطلب شيب 0%؛ يلزم تقييم تفتيح قبل أي تركيبة."]
+                  : input?.targetLevel === 12 && input.porosity === "HIGH"
+                    ? ["المسامية العالية محجوبة في مسار مستوى 12 وتحتاج تقييم تفتيح."]
+                    : input?.targetLevel === 12 && input.porosity !== "LOW" && input.porosity !== "NORMAL"
+                      ? ["اختيار المسامية غير مؤهل لمسار مستوى 12؛ يلزم تقييم تفتيح."]
+                      : ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
+                : reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+                  ? ["التفتيح المطلوب أكثر من 3 درجات، خارج قدرة الدرجات العادية في هذا المسار."]
+                  : reason === "NOT_IN_CATALOG"
+                    ? input?.targetLevel === 12
+                      ? [`انعكاس مستوى 12 غير مؤهل في كتالوج Ultra Blondes: ${targetCode}.`]
+                      : [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
                   : reason === "REPIGMENTATION_REQUIRED"
                     ? ["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]
                     : reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
@@ -109,12 +119,40 @@ function closed(
       : undefined;
   const includeGreyMetadata = input !== undefined &&
     input.targetLevel !== 12 && input.colourRemovalAssessmentPending !== true;
+  let employeeStatus = employeeStatusForClosedReason(reason);
+  let finalChemicalTrace = chemicalTrace;
+  const needsEmployeePreflightTrace = input !== undefined && reason === "NO_VALID_DERIVATION" &&
+    (!input.hairHistory || (input.greyPercentage !== null && input.greyPercentage > 0 && input.greyCoverageStrategy == null));
+  if (input !== undefined && needsEmployeePreflightTrace) {
+    const traced = applyEmployeeDyeDeveloperSelection({
+      status: employeeStatus,
+      formula: null,
+      mixingRatio: null,
+      oxidantGrams: null,
+      oxidantVolume: null,
+      processingTimeMin: null,
+      processingTimeMax: null,
+      processingCheckpointMinutes: null,
+      explanation,
+      approvedForFormulaExecution: false,
+    }, {
+      serviceType: "DYE",
+      hairHistory: input.hairHistory,
+      greyPercentage: input.greyPercentage,
+      ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
+      stubbornGrey: input.stubbornGrey === true,
+      porosity: input.porosity,
+      ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
+    }, catalogShadeLevel(input.currentHairColor), input.targetLevel, input.totalDyeGrams ?? null, true, true);
+    employeeStatus = traced.status;
+    finalChemicalTrace = traced.chemicalTrace ?? chemicalTrace;
+  }
   return {
     status,
     components: [],
     totalDyeGramsProvisional: null,
     formula: null,
-    employeeStatus: employeeStatusForClosedReason(reason),
+    employeeStatus,
     repigmentationStep: undefined,
     totalProcessingMinutes: undefined,
     mixingRatio: null,
@@ -138,7 +176,7 @@ function closed(
     conditionWarning: undefined,
     reasonCodes: [...new Set(reasonCodes)],
     warningCodes: [...new Set(warningCodes)],
-    chemicalTrace,
+    chemicalTrace: finalChemicalTrace,
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
   };
@@ -180,8 +218,8 @@ function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
 /** Independent DYE formula derivation. Employee presentation and trace remain outside this boundary. */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
   const totalDyeGrams = input.totalDyeGrams ?? null;
-  if (input.totalDyeGrams !== null && input.totalDyeGrams !== undefined &&
-      (!Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0)) {
+  if (input.totalDyeGrams === undefined ||
+      (input.totalDyeGrams !== null && (!Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0))) {
     return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
 
@@ -275,7 +313,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       input.targetLevel,
       totalDyeGrams,
       false,
-      false,
+      true,
     ),
     false,
   );

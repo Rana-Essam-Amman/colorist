@@ -56,7 +56,7 @@ describe("employee DYE adapter", () => {
     ["repigmentation", values({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9", targetLevel: "6" })],
     ["unhealthy hair", values({ hairCondition: "DRY_OR_SLIGHTLY_DAMAGED" })],
     ["post-removal assessment", values({ colourRemovalAssessmentPending: true })],
-    ["missing history", values({ hairHistory: "" })],
+    ["empty hair history", values({ hairHistory: "" })],
     ["Level 12", values({ currentShadeCode: "6", targetLevel: "12", targetReflection: "/0" })],
   ])("maps solver decision without changing employee fields: %s", (_name, employee) => {
     const grams = 60;
