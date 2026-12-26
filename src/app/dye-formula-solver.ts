@@ -88,10 +88,7 @@ function closed(
     reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
       ? reason
       : undefined;
-  const includeGreyMetadata =
-    (reason === "NO_VALID_DERIVATION" && input !== undefined &&
-      (input.greyPercentage === null || !input.hairHistory ||
-        (input.greyPercentage > 0 && input.greyCoverageStrategy == null))) ||
+  const includeGreyMetadata = status === "blocked" ||
     reason === "REPIGMENTATION_REQUIRED" ||
     reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT";
   return {
