@@ -668,6 +668,7 @@ export function applyDyeFormulaAdjustments(
     applyDeveloperSelection,
     requireDeveloperSelection,
   );
+  if (values.serviceType !== "DYE") return adjusted;
   const greyDistributionLevel = employeeGreyDistributionLevel({
     hairHistory: values.hairHistory,
     greyPercentage: values.greyPercentage,
