@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { adaptEmployeeDyeFormula } from "../../src/app/employee-dye-adapter.js";
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
+import { deriveEmployeeInput, deriveEmployeeInputZones } from "../../src/app/employee-input-model.js";
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 
 const availableCatalogCodes = modaStylingCatalog.entries
@@ -98,6 +99,118 @@ describe("employee DYE adapter", () => {
     expect(adapted.formula?.every((part) => part.grams === null)).toBe(true);
     expect(adapted.oxidantGrams).toBeNull();
     expect(adapted.approvedForFormulaExecution).toBe(false);
+  });
+
+  it.each([
+    {
+      name: "previously coloured lift",
+      employee: values({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", targetLevel: "7.25", targetReflection: "/3", unwantedReflection: "NONE" }),
+      status: "NEEDS LIGHTENING ASSESSMENT",
+      reasonCodes: ["PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"],
+      blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
+      explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+    },
+    {
+      name: "previously lightened lift",
+      employee: values({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "10", targetReflection: "/17", unwantedReflection: "NONE" }),
+      status: "NEEDS LIGHTENING ASSESSMENT",
+      reasonCodes: ["PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"],
+      blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED",
+      explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+    },
+    {
+      name: "whole target absent from catalog",
+      employee: values({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", targetLevel: "8", targetReflection: "/85", unwantedReflection: "NONE" }),
+      status: "NOT IN CATALOG",
+      reasonCodes: ["NOT_IN_CATALOG"],
+      blockingReason: undefined,
+      explanation: ["كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: 8/85."],
+    },
+    {
+      name: "fractional 7.5/85 missing upper catalog code",
+      employee: values({ currentShadeCode: "6/3", targetLevel: "7.5", targetReflection: "/85" }),
+      status: "NOT IN CATALOG",
+      reasonCodes: ["NOT_IN_CATALOG"],
+      blockingReason: undefined,
+      explanation: ["أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: 7/85 و8/85."],
+    },
+    {
+      name: "0/0 lightening enhancement four-level lift",
+      employee: values({ currentShadeCode: "4", targetLevel: "8", targetReflection: "NATURAL", greyCoverageStrategy: "GREY_BLENDING", zeroZeroUse: "LIGHTENING_ENHANCEMENT" }),
+      status: "يلزم تقييم قبل استعمال 0/0",
+      reasonCodes: ["ZERO_ZERO_ASSESSMENT_REQUIRED"],
+      blockingReason: undefined,
+      explanation: ["الهدف يتجاوز نطاق تقوية التفتيح؛ لا تتجاوزي فرق ثلاثة مستويات."],
+    },
+  ])("preserves Base employee output for $name across solver and adapter", ({ employee, status, reasonCodes, blockingReason, explanation }) => {
+    const solver = solveDyeFormula(solverInput(employee, 60));
+    const adapted = adaptEmployeeDyeFormula(employee, 60);
+    const employeeResult = deriveEmployeeInput(employee, 60);
+
+    for (const result of [adapted, employeeResult]) {
+      expect(result.status).toBe(status);
+      expect(result.blockingReason).toBe(blockingReason);
+      expect(result.explanation).toEqual(explanation);
+      expect(result.salonNote).toBeUndefined();
+      expect(result.formula).toBeNull();
+      expect(result.mixingRatio).toBeNull();
+      expect(result.oxidantGrams).toBeNull();
+      expect(result.oxidantVolume).toBeNull();
+      expect(result.processingTimeMin).toBeNull();
+      expect(result.processingTimeMax).toBeNull();
+      expect(result.processingCheckpointMinutes).toBeNull();
+      expect(result.approvedForFormulaExecution).toBe(false);
+    }
+    expect(solver.employeeStatus).toBe(status);
+    expect(solver.reasonCodes).toEqual(reasonCodes);
+    expect(solver.blockingReason).toBe(blockingReason);
+    expect(solver.explanation).toEqual(explanation);
+    expect(solver.salonNote).toBeUndefined();
+    expect(solver.formula).toBeNull();
+    expect(solver.mixingRatio).toBeNull();
+    expect(solver.oxidantGramsProvisional).toBeNull();
+    expect(solver.oxidantVolume).toBeNull();
+    expect(solver.processingTimeMin).toBeNull();
+    expect(solver.processingTimeMax).toBeNull();
+    expect(solver.processingCheckpointMinutes).toBeNull();
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(solver.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("keeps the mixed lengths zone blocked by the same Base lift decision", () => {
+    const zones = deriveEmployeeInputZones(
+      { serviceType: "DYE", targetLevel: "6.5", targetReflection: "/85" },
+      { hairHistory: "NATURAL", currentShadeCode: "5/3", greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY" },
+      { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", greyPercentage: 0, porosity: "NORMAL", weight: 60, hairCondition: "HEALTHY" },
+    );
+    expect(zones.executionReady).toBe(false);
+    expect(zones.blockedZones).toMatchObject([{
+      zone: "الأطوال",
+      status: "NEEDS LIGHTENING ASSESSMENT",
+      explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+    }]);
+    expect(zones.roots).toBeNull();
+    expect(zones.lengths).toBeNull();
+    expect(zones.totalDyeGrams).toBeNull();
+    expect(zones.totalOxidantGrams).toBeNull();
+    expect(zones.startOrder).toBeNull();
+    expect(zones.staggerMinutes).toBeNull();
+    expect(zones.applicationInstruction).toBeNull();
+  });
+
+  it("keeps blockingReason owned by one shared type and never synthesizes it in the adapter", async () => {
+    const adapter = await readFile(new URL("../../src/app/employee-dye-adapter.ts", import.meta.url), "utf8");
+    const resultTypes = await readFile(new URL("../../src/app/employee-input-result.ts", import.meta.url), "utf8");
+    const adjustments = await readFile(new URL("../../src/app/dye-formula-adjustments.ts", import.meta.url), "utf8");
+    const solver = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
+    expect(resultTypes).toContain("export type EmployeeInputBlockingReason");
+    expect(adjustments).toContain('import type { EmployeeInputBlockingReason } from "./employee-input-result.js"');
+    expect(adjustments).not.toMatch(/blockingReason\?:\s*"/);
+    expect(adapter).toContain("decision.blockingReason");
+    expect(adapter).not.toContain("reasonCodes");
+    expect(adapter).not.toContain("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    expect(adapter).not.toContain("الصبغة ما بتفتح لون موجود");
+    expect(solver).toContain("blockingReason: adjusted.blockingReason");
   });
 
   it("keeps the employee model as a caller only and leaves Shadow independent", async () => {

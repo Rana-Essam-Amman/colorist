@@ -152,7 +152,7 @@ export interface EmployeeInputResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: EmployeeInputBlockingReason;
+  blockingReason?: EmployeeInputBlockingReason | undefined;
   conditionWarning?: string;
   salonNote?: string;
   trace?: EmployeeInputTrace;
