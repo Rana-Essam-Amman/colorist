@@ -44,26 +44,42 @@ function closed(
 ): DyeFormulaSolverResult {
   const reason = reasonCodes[0];
   const targetCode = input === undefined ? "" :
-    `${input.targetLevel}${input.targetReflection === "NATURAL" ? "/0" : input.targetReflection}`;
-  const explanation = reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
-    ? ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."]
-    : reason === "NEEDS_HIGH_LIFT_ASSESSMENT"
-      ? ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
-      : reason === "NOT_IN_CATALOG"
-        ? [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
-        : reason === "REPIGMENTATION_REQUIRED"
-          ? ["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]
-          : reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
-            ? ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."]
-            : reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT"
-              ? input?.hairCondition === "ELASTIC_OR_BREAKING"
-                ? ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]
-                : input?.targetLevel === 12 && input.hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
-                  ? ["شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة."]
-                  : input?.targetLevel === 12 && input.hairCondition === "CLEARLY_DAMAGED"
-                    ? ["وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل أي تفتيح."]
-                    : ["وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح."]
-              : [];
+    `${input.targetLevel}${input.targetReflection === "NATURAL" ? "" : input.targetReflection}`;
+  const invalidTargetLevel = input !== undefined &&
+    (!Number.isFinite(input.targetLevel) ||
+      (Number.isInteger(input.targetLevel)
+        ? input.targetLevel < 1 || (input.targetLevel > 10 && input.targetLevel !== 12)
+        : !Number.isInteger(input.targetLevel * 4) || input.targetLevel <= 1 || input.targetLevel >= 10));
+  const explanation = reason === "INVALID_DYE_GRAMS"
+    ? ["أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط."]
+    : reason === "NO_VALID_DERIVATION" && input !== undefined && !input.hairHistory
+      ? ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."]
+      : reason === "NO_VALID_DERIVATION" && input !== undefined &&
+          input.greyPercentage !== null && input.greyPercentage > 0 && input.greyCoverageStrategy == null
+        ? ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]
+        : reason === "NO_VALID_DERIVATION" && input?.greyPercentage === null
+          ? ["نسبة الشيب غير معروفة؛ أكملي التشخيص قبل اشتقاق الصبغة."]
+          : reason === "NO_VALID_DERIVATION" && invalidTargetLevel
+            ? ["اختاري مستوى صحيحاً من 1 إلى 12 أو مستوى كسرياً صالحاً بزيادات الربع ضمن النطاق المتاح."]
+            : reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
+              ? ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."]
+              : reason === "NEEDS_HIGH_LIFT_ASSESSMENT"
+                ? ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
+                : reason === "NOT_IN_CATALOG"
+                  ? [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
+                  : reason === "REPIGMENTATION_REQUIRED"
+                    ? ["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]
+                    : reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+                      ? ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."]
+                      : reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT"
+                        ? input?.hairCondition === "ELASTIC_OR_BREAKING"
+                          ? ["وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة."]
+                          : input?.targetLevel === 12 && input.hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
+                            ? ["شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة."]
+                            : input?.targetLevel === 12 && input.hairCondition === "CLEARLY_DAMAGED"
+                              ? ["وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل أي تفتيح."]
+                              : ["وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح."]
+                        : [];
   const blockingReason: DyeFormulaAdjustmentResult["blockingReason"] =
     reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
     reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
@@ -72,7 +88,10 @@ function closed(
     reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
       ? reason
       : undefined;
-  const includeGreyMetadata = status === "blocked" ||
+  const includeGreyMetadata =
+    (reason === "NO_VALID_DERIVATION" && input !== undefined &&
+      (input.greyPercentage === null || !input.hairHistory ||
+        (input.greyPercentage > 0 && input.greyCoverageStrategy == null))) ||
     reason === "REPIGMENTATION_REQUIRED" ||
     reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT";
   return {
