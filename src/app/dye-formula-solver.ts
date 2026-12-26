@@ -95,7 +95,9 @@ function closed(
                   : reason === "NOT_IN_CATALOG"
                     ? input?.targetLevel === 12
                       ? [`انعكاس مستوى 12 غير مؤهل في كتالوج Ultra Blondes: ${targetCode}.`]
-                      : [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
+                      : input !== undefined && !Number.isInteger(input.targetLevel)
+                        ? [`أكواد الانعكاس المختار غير متوفرة معاً في المستوى المطلوب: ${Math.floor(input.targetLevel)}${input.targetReflection === "NATURAL" ? "" : input.targetReflection} و${Math.floor(input.targetLevel) + 1}${input.targetReflection === "NATURAL" ? "" : input.targetReflection}.`]
+                        : [`كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: ${targetCode}.`]
                   : reason === "REPIGMENTATION_REQUIRED"
                     ? ["النزول أكثر من درجتين على شعر مفتّح بده تقييم إعادة تصبغ قبل أي خلطة."]
                     : reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
