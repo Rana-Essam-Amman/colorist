@@ -40,6 +40,7 @@ function closed(
   reasonCodes: string[],
   warningCodes: string[] = [],
   chemicalTrace: DyeFormulaChemicalTrace = [],
+  input?: DyeFormulaSolverInput,
 ): DyeFormulaSolverResult {
   const reason = reasonCodes[0];
   const explanation = reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
@@ -119,11 +120,11 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
   const totalDyeGrams = input.totalDyeGrams;
   if (totalDyeGrams === null || totalDyeGrams === undefined ||
       !Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0) {
-    return closed("blocked", ["INVALID_DYE_GRAMS"]);
+    return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
 
   const gates = evaluateDyeFormulaGates(input);
-  if (gates.status !== "continue") return closed(gates.status, gates.reasonCodes, gates.warningCodes);
+  if (gates.status !== "continue") return closed(gates.status, gates.reasonCodes, gates.warningCodes, [], input);
 
   const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
   const targetColor = `${input.targetLevel}${suffix}`;
@@ -188,7 +189,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     : [];
   const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
   if (status === "selected" && Math.abs(total - totalDyeGrams) > 0.000001) {
-    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? []);
+    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? [], input);
   }
   return {
     status,
