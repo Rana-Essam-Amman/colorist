@@ -88,9 +88,7 @@ function closed(
     reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
       ? reason
       : undefined;
-  const includeGreyMetadata = status === "blocked" ||
-    reason === "REPIGMENTATION_REQUIRED" ||
-    reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT";
+  const includeGreyMetadata = input !== undefined;
   return {
     status,
     components: [],
