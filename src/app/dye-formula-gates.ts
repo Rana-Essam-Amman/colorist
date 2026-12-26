@@ -20,10 +20,10 @@ export interface DyeFormulaGateInput {
   greyCoverageStrategy?: DyeFormulaGreyStrategy | null | undefined;
   porosity: HairPorosity;
   hairCondition: DyeFormulaHairCondition | undefined;
-  correctorReinforcement: DyeFormulaCorrectorReinforcement;
+  correctorReinforcement?: DyeFormulaCorrectorReinforcement | undefined;
   unwantedReflection: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined;
   unwantedReflectionSeverity: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
-  zeroZeroUse: DyeFormulaZeroZeroUse;
+  zeroZeroUse?: DyeFormulaZeroZeroUse | undefined;
   colourRemovalAssessmentPending: boolean | undefined;
   availableCatalogCodes: readonly string[];
 }
