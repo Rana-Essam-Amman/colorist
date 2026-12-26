@@ -2,13 +2,13 @@ import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js
 import type { EmployeeInputResult } from "./employee-input-result.js";
 import type { EmployeeInputValues } from "./employee-input-values.js";
 
-type EmployeeDeveloperSelectionValues = Pick<
+export type EmployeeDeveloperSelectionValues = Pick<
   EmployeeInputValues,
   "serviceType" | "hairHistory" | "greyPercentage" | "greyCoverageStrategy" |
   "stubbornGrey" | "porosity" | "hairCondition"
 >;
 
-function employeeGreyDistributionLevel(
+export function employeeGreyDistributionLevel(
   values: EmployeeDeveloperSelectionValues,
 ): 0 | 1 | 2 | undefined {
   const greyPercentage = values.greyPercentage;
