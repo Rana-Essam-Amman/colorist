@@ -92,13 +92,49 @@ function expectedEmployeeWarningCodes(employee: ReturnType<typeof employeeInput>
   ];
 }
 
+function expectSolverDecisionFieldParity(
+  solver: ReturnType<typeof solveDyeFormula>,
+  employee: ReturnType<typeof employeeInput>,
+) {
+  expect(solver.repigmentationStep).toEqual(employee.repigmentationStep);
+  expect(solver.totalProcessingMinutes).toBe(employee.totalProcessingMinutes);
+  expect(solver.mixingRatio).toBe(employee.mixingRatio);
+  expect(solver.oxidantGramsProvisional).toBe(employee.oxidantGrams);
+  expect(solver.oxidantVolume).toBe(employee.oxidantVolume);
+  expect(solver.processingTimeMin).toBe(employee.processingTimeMin);
+  expect(solver.processingTimeMax).toBe(employee.processingTimeMax);
+  expect(solver.processingCheckpointMinutes).toBe(employee.processingCheckpointMinutes);
+  expect(solver.stubbornGrey).toBe(employee.stubbornGrey);
+  expect(solver.greyDistributionLevel).toBe(employee.greyDistributionLevel);
+  expect(solver.explanation).toEqual(employee.explanation);
+  expect(solver.salonNote).toBe(employee.salonNote);
+  expect(solver.blockingReason).toBe(employee.blockingReason);
+  expect(solver.conditionWarning).toBe(employee.conditionWarning);
+  expect(solver.developerGramsConfirmed).toBeNull();
+  expect(solver.approvedForFormulaExecution).toBe(false);
+}
+
 describe("DYE formula solver explicit-input contract and parity", () => {
+  it.each([
+    ["invalid dye weight", input({ totalDyeGrams: 0 })],
+    ["unavailable reflection code", input({ targetReflection: "/99" })],
+    ["unknown grey percentage", input({ greyPercentage: null })],
+    ["unset grey strategy", input({ greyPercentage: 55, greyCoverageStrategy: null })],
+    ["unset hair history", input({ hairHistory: "" })],
+    ["invalid target level", input({ targetLevel: 0 })],
+  ] as const)("matches Employee decision fields for preflight %s", (_name, args) => {
+    const { solver, employee } = solverEmployeeSnapshot(args);
+    expectSolverDecisionFieldParity(solver, employee);
+  });
+
   it("keeps the formula solver independent from the employee input model", async () => {
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
     expect(source).toContain('from "./dye-formula-adjustments.js"');
     expect(source).toContain("chemicalTrace: adjusted.chemicalTrace ?? []");
     const adjustments = await readFile(new URL("../../src/app/dye-formula-adjustments.ts", import.meta.url), "utf8");
+    const trace = await readFile(new URL("../../src/app/employee-input-trace.ts", import.meta.url), "utf8");
+    expect(trace).not.toMatch(/from ["'][^"']*employee-input-model/);
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-result/);
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-model/);
     expect(source).not.toMatch(/from ["'][^\\"']*employee-input-model/);
@@ -139,8 +175,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     } else {
       expect(solver.components).toEqual([]);
     }
-    expect(solver.developerGramsConfirmed).toBeNull();
-    expect(solver.approvedForFormulaExecution).toBe(false);
+    expectSolverDecisionFieldParity(solver, employee);
   });
 
   it.each([
@@ -159,8 +194,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
     expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
-    expect(solver.developerGramsConfirmed).toBeNull();
-    expect(solver.approvedForFormulaExecution).toBe(false);
+    expectSolverDecisionFieldParity(solver, employee);
   });
 
   it.each([
@@ -207,8 +241,31 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
     expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
-    expect(solver.developerGramsConfirmed).toBeNull();
-    expect(solver.approvedForFormulaExecution).toBe(false);
+    expectSolverDecisionFieldParity(solver, employee);
+  });
+
+  it("passes the existing employee oxidant volume, processing window, and checkpoint without recalculation", () => {
+    const cases = [
+      input({ currentHairColor: "5", targetLevel: 6 }),
+      input({ currentHairColor: "5", targetLevel: 7 }),
+      input({ currentHairColor: "5", targetLevel: 8 }),
+    ];
+    const decisions = cases.map((args) => {
+      const solver = solveDyeFormula(args);
+      const employee = employeeInput(args);
+      expectSolverDecisionFieldParity(solver, employee);
+      return {
+        volume: solver.oxidantVolume,
+        min: solver.processingTimeMin,
+        max: solver.processingTimeMax,
+        checkpoint: solver.processingCheckpointMinutes,
+      };
+    });
+    expect(decisions).toEqual([
+      { volume: 10, min: 20, max: 20, checkpoint: 15 },
+      { volume: 20, min: 35, max: 40, checkpoint: 35 },
+      { volume: 30, min: 40, max: 45, checkpoint: 40 },
+    ]);
   });
 
   it("preserves the shared anticipated/diagnosed corrector non-stacking decision", () => {
