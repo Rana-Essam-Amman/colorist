@@ -150,7 +150,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     unwantedReflection: input.unwantedReflection,
     unwantedReflectionSeverity: input.unwantedReflectionSeverity,
     stubbornGrey: input.stubbornGrey,
-    greyCoverageStrategy: input.greyCoverageStrategy,
+    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
     zeroZeroUse: input.zeroZeroUse,
   };
   const selectionValues: EmployeeDeveloperSelectionValues = {
