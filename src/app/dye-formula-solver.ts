@@ -200,7 +200,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     return {
       status: "selected",
       employeeStatus: "DIRECT_MATCH",
-      components: [{ code: targetColor, percent: 100, gramsProvisional: totalDyeGrams }],
+      components: [{ code: targetColor, percent: 100, gramsProvisional: totalDyeGrams ?? 0 }],
       totalDyeGramsProvisional: totalDyeGrams,
       formula,
       repigmentationStep: undefined,
