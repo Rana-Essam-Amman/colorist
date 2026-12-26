@@ -668,18 +668,18 @@ export function applyDyeFormulaAdjustments(
     applyDeveloperSelection,
     requireDeveloperSelection,
   );
+  const greyDistributionLevel = employeeGreyDistributionLevel({
+    hairHistory: values.hairHistory,
+    greyPercentage: values.greyPercentage,
+    greyCoverageStrategy: values.greyCoverageStrategy,
+    stubbornGrey: values.stubbornGrey,
+    porosity: values.porosity,
+    hairCondition: values.hairCondition,
+  });
   return {
     ...adjusted,
     stubbornGrey: values.stubbornGrey === true,
-    greyDistributionLevel: employeeGreyDistributionLevel({
-      serviceType: values.serviceType,
-      hairHistory: values.hairHistory,
-      greyPercentage: values.greyPercentage,
-      greyCoverageStrategy: values.greyCoverageStrategy,
-      stubbornGrey: values.stubbornGrey,
-      porosity: values.porosity,
-      hairCondition: values.hairCondition,
-    }),
+    ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
   };
 }
 
