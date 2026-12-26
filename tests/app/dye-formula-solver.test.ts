@@ -118,7 +118,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     ["60.1 grams", input({ targetLevel: 6.5, targetReflection: "/1", totalDyeGrams: 60.1 })],
   ] as const)("matches Employee and Chemical Brain for %s", (_name, args) => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
-    expect(solver.status).toBe(employeeStatus);
+    expect(solver.status, JSON.stringify({ solver, employee })).toBe(employeeStatus);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
     expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
