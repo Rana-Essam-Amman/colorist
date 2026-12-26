@@ -10,21 +10,21 @@ export type DyeFormulaReflection = "NATURAL" | `/${string}`;
 
 /** Explicit, employee-independent inputs consumed by the DYE formula boundary. */
 export interface DyeFormulaGateInput {
-  serviceType?: string | null | undefined;
+  serviceType: string | null | undefined;
   hairHistory: DyeFormulaHairHistory;
   currentHairColor: string;
   targetLevel: number;
-  targetReflection: string;
+  targetReflection: DyeFormulaReflection;
   greyPercentage: number | null;
   stubbornGrey?: boolean | undefined;
-  greyCoverageStrategy?: DyeFormulaGreyStrategy | null | undefined;
+  greyCoverageStrategy: DyeFormulaGreyStrategy | null;
   porosity: HairPorosity;
-  hairCondition?: DyeFormulaHairCondition | undefined;
-  correctorReinforcement?: DyeFormulaCorrectorReinforcement | undefined;
-  unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined;
-  unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
-  zeroZeroUse?: DyeFormulaZeroZeroUse | undefined;
-  colourRemovalAssessmentPending?: boolean | undefined;
+  hairCondition: DyeFormulaHairCondition | undefined;
+  correctorReinforcement: DyeFormulaCorrectorReinforcement;
+  unwantedReflection: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined;
+  unwantedReflectionSeverity: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
+  zeroZeroUse: DyeFormulaZeroZeroUse;
+  colourRemovalAssessmentPending: boolean | undefined;
   availableCatalogCodes: readonly string[];
 }
 export interface DyeFormulaGateDecision {
@@ -43,58 +43,16 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
     ({ status, reasonCodes: [reason], warningCodes: [] });
   if (input.serviceType !== "DYE") return stop("blocked", "SERVICE_TYPE_NOT_DYE");
   if (input.colourRemovalAssessmentPending === true) return stop("assessment_required", "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED");
-  const wholeTarget = Number.isInteger(input.targetLevel);
-  const validQuarterTarget = Number.isFinite(input.targetLevel) &&
-    Number.isInteger(input.targetLevel * 4) && !wholeTarget &&
-    input.targetLevel > 1 && input.targetLevel < 10;
-  if (!Number.isFinite(input.targetLevel) ||
-      (wholeTarget ? input.targetLevel < 1 || (input.targetLevel > 10 && input.targetLevel !== 12) : !validQuarterTarget)) {
-    return stop("blocked", "NO_VALID_DERIVATION");
-  }
-  const currentLevel = catalogShadeLevel(input.currentHairColor);
-  const zeroZeroMode = input.zeroZeroUse ?? "NONE";
-  const zeroZeroSelected = zeroZeroMode !== "NONE";
-  if (input.targetLevel === 12) {
-    const level12Code = `${input.targetLevel}${input.targetReflection === "NATURAL" ? "" : input.targetReflection}`;
-    if (!catalogHasOrdinaryEmployeeShade(level12Code) || !input.availableCatalogCodes.includes(level12Code)) {
-      return stop("blocked", "NOT_IN_CATALOG");
-    }
-  }
+  if (input.greyPercentage === null || !Number.isFinite(input.greyPercentage) ||
+      input.greyPercentage < 0 || input.greyPercentage > 100) return stop("blocked", "NO_VALID_DERIVATION");
+  if (input.greyPercentage > 0 && input.greyCoverageStrategy == null) return stop("blocked", "NO_VALID_DERIVATION");
   if (!input.hairHistory) return stop("blocked", "NO_VALID_DERIVATION");
-  if (input.targetLevel !== 12) {
-    if (!zeroZeroSelected && input.hairCondition === "ELASTIC_OR_BREAKING") {
-      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
-    }
-    if (!zeroZeroSelected && input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
-        input.targetLevel > currentLevel) {
-      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
-    }
-    if (input.greyPercentage === null || !Number.isFinite(input.greyPercentage) ||
-        input.greyPercentage < 0 || input.greyPercentage > 100) return stop("blocked", "NO_VALID_DERIVATION");
-    if (input.greyPercentage > 0 && input.greyCoverageStrategy == null) return stop("blocked", "NO_VALID_DERIVATION");
-    if (!input.currentHairColor || !catalogHasShade(input.currentHairColor)) return stop("blocked", "NO_VALID_DERIVATION");
-  }
-
-  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
-  const whole = Number.isInteger(input.targetLevel);
-  const codes = whole ? [`${input.targetLevel}${suffix}`] :
-    [`${Math.floor(input.targetLevel)}${suffix}`, `${Math.floor(input.targetLevel) + 1}${suffix}`];
-  const diagnosedFractionalFamilyNeedsAdjustment = !whole &&
-    input.greyPercentage === 0 &&
-    (input.unwantedReflection === "RED" || input.unwantedReflection === "ORANGE" ||
-      input.unwantedReflection === "YELLOW" || input.unwantedReflection === "GREEN") &&
-    input.unwantedReflectionSeverity !== undefined &&
-    input.correctorReinforcement !== "LIGHT" && input.correctorReinforcement !== "STRONG";
-  if (whole && (!catalogHasOrdinaryEmployeeShade(codes[0] ?? "") ||
-      !input.availableCatalogCodes.includes(codes[0] ?? ""))) {
-    return stop("blocked", "NOT_IN_CATALOG");
-  }
-  if (!whole && (!codes.every(catalogHasShade) ||
-      codes.some((code) => !input.availableCatalogCodes.includes(code))) &&
-      !diagnosedFractionalFamilyNeedsAdjustment) {
-    return stop("blocked", "NOT_IN_CATALOG");
-  }
-
+  if (!input.currentHairColor || !catalogHasShade(input.currentHairColor) ||
+      !Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
+      (input.targetLevel > 10 && input.targetLevel !== 12)) return stop("blocked", "NO_VALID_DERIVATION");
+  const currentLevel = catalogShadeLevel(input.currentHairColor);
+  const zeroZeroMode = input.zeroZeroUse;
+  const zeroZeroSelected = zeroZeroMode !== "NONE";
   if (input.targetLevel === 12) {
     if (input.hairHistory !== "NATURAL") {
       return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
@@ -107,20 +65,27 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
       return stop("assessment_required", "NEEDS_HIGH_LIFT_ASSESSMENT");
     }
   } else {
+    if (input.hairCondition === "ELASTIC_OR_BREAKING") {
+      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    }
+    if (!zeroZeroSelected && input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
+        input.targetLevel > currentLevel) {
+      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    }
     if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
-        currentLevel - input.targetLevel > 2) {
-      return stop("assessment_required", "REPIGMENTATION_REQUIRED");
-    }
-    if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
-        input.hairHistory === "NATURAL" && currentLevel !== null &&
-        input.targetLevel - currentLevel > 3) {
-      return stop("assessment_required", "NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
-    }
+        currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
     if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
         (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
         currentLevel !== null && input.targetLevel > currentLevel) {
       return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     }
   }
+  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
+  const whole = Number.isInteger(input.targetLevel);
+  const codes = whole ? [`${input.targetLevel}${suffix}`] :
+    [`${Math.floor(input.targetLevel)}${suffix}`, `${Math.floor(input.targetLevel) + 1}${suffix}`];
+  if (whole && !catalogHasOrdinaryEmployeeShade(codes[0] ?? "")) return stop("blocked", "NOT_IN_CATALOG");
+  if (!whole && !codes.every(catalogHasShade)) return stop("blocked", "NOT_IN_CATALOG");
+  if (codes.some((code) => !input.availableCatalogCodes.includes(code))) return stop("blocked", "NOT_IN_CATALOG");
   return { status: "continue", reasonCodes: [], warningCodes: [] };
 }
