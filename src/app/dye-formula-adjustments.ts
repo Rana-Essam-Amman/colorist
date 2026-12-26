@@ -671,8 +671,8 @@ export function applyDyeFormulaAdjustments(
   const greyDistributionLevel = employeeGreyDistributionLevel({
     hairHistory: values.hairHistory,
     greyPercentage: values.greyPercentage,
-    greyCoverageStrategy: values.greyCoverageStrategy,
-    stubbornGrey: values.stubbornGrey,
+    ...(values.greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy: values.greyCoverageStrategy }),
+    ...(values.stubbornGrey === undefined ? {} : { stubbornGrey: values.stubbornGrey }),
     porosity: values.porosity,
     ...(values.hairCondition === undefined ? {} : { hairCondition: values.hairCondition }),
   });
