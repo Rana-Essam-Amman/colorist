@@ -117,12 +117,10 @@ function expectSolverDecisionFieldParity(
 describe("DYE formula solver explicit-input contract and parity", () => {
   it.each([
     ["invalid dye weight", input({ totalDyeGrams: 0 })],
-    ["unavailable natural shade", input({
-      availableCatalogCodes: availableCatalogCodes.filter((code) => code !== "6"),
-    })],
+    ["unavailable reflection code", input({ targetReflection: "/99" })],
     ["unknown grey percentage", input({ greyPercentage: null })],
-    ["missing grey strategy", input({ greyPercentage: 55, greyCoverageStrategy: null })],
-    ["missing hair history", input({ hairHistory: "" })],
+    ["unset grey strategy", input({ greyPercentage: 55, greyCoverageStrategy: null })],
+    ["unset hair history", input({ hairHistory: "" })],
     ["invalid target level", input({ targetLevel: 0 })],
   ] as const)("matches Employee decision fields for preflight %s", (_name, args) => {
     const { solver, employee } = solverEmployeeSnapshot(args);
