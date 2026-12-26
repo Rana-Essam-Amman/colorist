@@ -1106,7 +1106,7 @@
     },
     {
       "id": "employee-hair-condition-default-fallback",
-      "filePattern": "^src/app/employee-input-model\\.ts$",
+      "filePattern": "^src/app/(employee-input-model|dye-formula-adjustments)\\.ts$",
       "terms": [
         "haircondition ?? \"healthy\""
       ],
