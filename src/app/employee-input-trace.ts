@@ -2,24 +2,24 @@ import { catalogShadeLevel } from "./employee-input-catalog.js";
 import type { EmployeeInputResult, EmployeeInputTrace } from "./employee-input-result.js";
 
 interface EmployeeInputTraceSource {
-  serviceType?: string;
+  serviceType?: string | undefined;
   hairHistory: string;
   currentShadeCode: string;
   targetLevel: string;
   targetReflection: string;
   greyPercentage: number | null;
   porosity: string;
-  unwantedReflection?: string;
-  unwantedReflectionSeverity?: string;
-  greyCoverageStrategy?: string;
-  hairCondition?: string;
-  stubbornGrey?: boolean;
-  correctorReinforcement?: string;
-  zeroZeroUse?: string;
-  longHairDilution?: boolean;
-  zeroZeroRemovalStrength?: string;
-  strandTestAccepted?: boolean;
-  colourRemovalAssessmentPending?: boolean;
+  unwantedReflection?: string | undefined;
+  unwantedReflectionSeverity?: string | undefined;
+  greyCoverageStrategy?: string | undefined;
+  hairCondition?: string | undefined;
+  stubbornGrey?: boolean | undefined;
+  correctorReinforcement?: string | undefined;
+  zeroZeroUse?: string | undefined;
+  longHairDilution?: boolean | undefined;
+  zeroZeroRemovalStrength?: string | undefined;
+  strandTestAccepted?: boolean | undefined;
+  colourRemovalAssessmentPending?: boolean | undefined;
 }
 
 /** Applies the optional 0/0 adjustment only after the existing dye formula is fully derived. */
