@@ -2,6 +2,7 @@ import { deriveChemicalBrain } from "../domain/formula/chemical-brain.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { presentEmployeeInputResult } from "./employee-input-result.js";
 import { catalogShadeLevel } from "./employee-input-catalog.js";
+import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult, type DyeFormulaChemicalTrace } from "./dye-formula-adjustments.js";
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
 
@@ -14,16 +15,65 @@ export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
   totalDyeGramsProvisional: number | null;
+  repigmentationStep: DyeFormulaAdjustmentResult["repigmentationStep"];
+  totalProcessingMinutes: DyeFormulaAdjustmentResult["totalProcessingMinutes"];
+  mixingRatio: DyeFormulaAdjustmentResult["mixingRatio"];
+  oxidantGramsProvisional: DyeFormulaAdjustmentResult["oxidantGrams"];
+  oxidantVolume: DyeFormulaAdjustmentResult["oxidantVolume"];
+  processingTimeMin: DyeFormulaAdjustmentResult["processingTimeMin"];
+  processingTimeMax: DyeFormulaAdjustmentResult["processingTimeMax"];
+  processingCheckpointMinutes: DyeFormulaAdjustmentResult["processingCheckpointMinutes"];
+  stubbornGrey: DyeFormulaAdjustmentResult["stubbornGrey"];
+  greyDistributionLevel: DyeFormulaAdjustmentResult["greyDistributionLevel"];
+  explanation: DyeFormulaAdjustmentResult["explanation"];
+  salonNote: DyeFormulaAdjustmentResult["salonNote"];
+  blockingReason: DyeFormulaAdjustmentResult["blockingReason"];
+  conditionWarning: DyeFormulaAdjustmentResult["conditionWarning"];
   reasonCodes: string[];
   warningCodes: string[];
   chemicalTrace: DyeFormulaChemicalTrace;
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
-function closed(status: "assessment_required" | "blocked", reasonCodes: string[], warningCodes: string[] = [], chemicalTrace: DyeFormulaChemicalTrace = []): DyeFormulaSolverResult {
-  return { status, components: [], totalDyeGramsProvisional: null,
-    reasonCodes: [...new Set(reasonCodes)], warningCodes: [...new Set(warningCodes)], chemicalTrace,
-    developerGramsConfirmed: null, approvedForFormulaExecution: false };
+function closed(
+  status: "assessment_required" | "blocked",
+  reasonCodes: string[],
+  warningCodes: string[] = [],
+  chemicalTrace: DyeFormulaChemicalTrace = [],
+): DyeFormulaSolverResult {
+  const reason = reasonCodes[0];
+  const blockingReason: DyeFormulaAdjustmentResult["blockingReason"] =
+    reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+    reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
+    reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT" ||
+    reason === "UNAVAILABLE_OXIDANT_VOLUME" ||
+    reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
+      ? reason
+      : undefined;
+  return {
+    status,
+    components: [],
+    totalDyeGramsProvisional: null,
+    repigmentationStep: undefined,
+    totalProcessingMinutes: undefined,
+    mixingRatio: null,
+    oxidantGramsProvisional: null,
+    oxidantVolume: null,
+    processingTimeMin: null,
+    processingTimeMax: null,
+    processingCheckpointMinutes: null,
+    stubbornGrey: undefined,
+    greyDistributionLevel: undefined,
+    explanation: [],
+    salonNote: undefined,
+    blockingReason,
+    conditionWarning: undefined,
+    reasonCodes: [...new Set(reasonCodes)],
+    warningCodes: [...new Set(warningCodes)],
+    chemicalTrace,
+    developerGramsConfirmed: null,
+    approvedForFormulaExecution: false,
+  };
 }
 
 function solverStatus(result: DyeFormulaAdjustmentResult): DyeFormulaSolverStatus {
@@ -59,7 +109,7 @@ function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
   ];
 }
 
-/** Independent DYE formula derivation. Oxygen, employee presentation and trace are adapters outside this boundary. */
+/** Independent DYE formula derivation. Employee presentation and trace remain outside this boundary. */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
   const totalDyeGrams = input.totalDyeGrams;
   if (totalDyeGrams === null || totalDyeGrams === undefined ||
@@ -82,7 +132,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
   });
   const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams);
   const context: DyeFormulaAdjustmentContext = {
-    serviceType: input.serviceType ?? undefined,
+    serviceType: "DYE",
     hairHistory: input.hairHistory,
     currentShadeCode: input.currentHairColor,
     targetLevel: String(input.targetLevel),
@@ -96,6 +146,15 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     stubbornGrey: input.stubbornGrey,
     zeroZeroUse: input.zeroZeroUse,
   };
+  const selectionValues = {
+    serviceType: "DYE" as const,
+    hairHistory: input.hairHistory,
+    greyPercentage: input.greyPercentage,
+    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
+    stubbornGrey: input.stubbornGrey,
+    porosity: input.porosity,
+    hairCondition: input.hairCondition,
+  };
   const adjusted = applyDyeFormulaAdjustments(
     base,
     context,
@@ -103,7 +162,15 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     input.targetLevel,
     totalDyeGrams,
     true,
-    (result) => result,
+    (result) => applyEmployeeDyeDeveloperSelection(
+      result,
+      selectionValues,
+      catalogShadeLevel(input.currentHairColor),
+      input.targetLevel,
+      totalDyeGrams,
+      false,
+      false,
+    ),
     false,
   );
   const status = solverStatus(adjusted);
@@ -122,6 +189,20 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     status,
     components,
     totalDyeGramsProvisional: status === "selected" ? totalDyeGrams : null,
+    repigmentationStep: adjusted.repigmentationStep,
+    totalProcessingMinutes: adjusted.totalProcessingMinutes,
+    mixingRatio: adjusted.mixingRatio,
+    oxidantGramsProvisional: adjusted.oxidantGrams,
+    oxidantVolume: adjusted.oxidantVolume,
+    processingTimeMin: adjusted.processingTimeMin,
+    processingTimeMax: adjusted.processingTimeMax,
+    processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
+    stubbornGrey: adjusted.stubbornGrey,
+    greyDistributionLevel: adjusted.greyDistributionLevel,
+    explanation: adjusted.explanation,
+    salonNote: adjusted.salonNote,
+    blockingReason: adjusted.blockingReason,
+    conditionWarning: adjusted.conditionWarning,
     reasonCodes: solverReasonCodes(adjusted),
     warningCodes: solverWarningCodes(adjusted),
     chemicalTrace: adjusted.chemicalTrace ?? [],
