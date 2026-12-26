@@ -357,16 +357,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight, true);
   }
-  if (values.serviceType === "DYE") {
-    const result = adaptEmployeeDyeFormula(values, totalWeight);
-    return Number(values.targetLevel) === 12 ? result : applyEmployeeDyeDeveloperSelection(
-      result,
-      values,
-      catalogShadeLevel(values.currentShadeCode),
-      Number(values.targetLevel),
-      totalWeight,
-    );
-  }
+  if (values.serviceType === "DYE") return adaptEmployeeDyeFormula(values, totalWeight);
   if (values.colourRemovalAssessmentPending === true && values.serviceType !== "ZERO_ZERO_COLOUR_REMOVAL") {
     return {
       status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
