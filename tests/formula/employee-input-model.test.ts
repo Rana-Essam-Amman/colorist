@@ -35,6 +35,25 @@ function expectWeightConservation(
 }
 
 describe("employee input DYE developer decision integration", () => {
+  it("keeps confirmed developer grams null and execution disabled for formula, assessment and blocked outcomes", () => {
+    const formula = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
+    const assessment = deriveEmployeeInput({
+      serviceType: "DYE", hairHistory: "PREVIOUSLY_COLORED",
+      currentShadeCode: "5/3", targetLevel: "7", targetReflection: "NATURAL",
+      greyPercentage: 0, porosity: "NORMAL",
+    }, 60);
+    const blocked = deriveEmployeeInput({ ...base, serviceType: undefined }, 60);
+
+    for (const result of [formula, assessment, blocked]) {
+      expect(result.trace?.chemicalRules.some((entry) =>
+        entry.rule === "DEVELOPER_GRAMS_CONFIRMED" && entry.detail === "null"
+      )).toBe(true);
+      expect(result.approvedForFormulaExecution).toBe(false);
+    }
+    expect(formula.formula).not.toBeNull();
+    expect(assessment.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(blocked.status).toBe("BLOCKED - NO VALID DERIVATION");
+  });
   it("uses the pure DYE adapter for employee volume, timing and checkpoint", () => {
     const result = deriveEmployeeInput({ ...base, currentShadeCode: "5/3", targetLevel: "5", targetReflection: "NATURAL" }, 60);
     expect(result.oxidantVolume).toBe(10);
