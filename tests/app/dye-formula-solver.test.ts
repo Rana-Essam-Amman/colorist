@@ -223,7 +223,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const { solver, employee } = solverEmployeeSnapshot(args);
     expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     const ceilingTrace = employee.chemicalTrace?.find((entry) => entry.rule === "CORRECTOR_TOTAL_CEILING");
-    expect(ceilingTrace?.detail).toContain("7.8g");
+    expect(ceilingTrace?.detail, JSON.stringify(employee)).toContain("7.8g");
     expect(ceilingTrace?.detail).toContain("ceiling 6g");
     expect(solver.status).toBe("assessment_required");
     expect(solver.components).toEqual([]);
