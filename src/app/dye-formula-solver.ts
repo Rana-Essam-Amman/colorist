@@ -79,7 +79,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
     stubbornGrey: input.stubbornGrey === true,
   });
-  const base = presentEmployeeInputResult(brain, suffix, null);
+  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams);
   const context: DyeFormulaAdjustmentContext = {
     serviceType: input.serviceType ?? undefined,
     hairHistory: input.hairHistory,
