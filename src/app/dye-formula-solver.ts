@@ -10,11 +10,13 @@ export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "block
 export interface DyeFormulaSolverInput extends DyeFormulaGateInput {
   totalDyeGrams: number | null | undefined;
 }
-export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number; }
+export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number | null; }
 export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
   totalDyeGramsProvisional: number | null;
+  formula: DyeFormulaAdjustmentResult["formula"];
+  employeeStatus: DyeFormulaAdjustmentResult["status"];
   repigmentationStep: DyeFormulaAdjustmentResult["repigmentationStep"];
   totalProcessingMinutes: DyeFormulaAdjustmentResult["totalProcessingMinutes"];
   mixingRatio: DyeFormulaAdjustmentResult["mixingRatio"];
@@ -35,6 +37,23 @@ export interface DyeFormulaSolverResult {
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
+function employeeStatusForClosedReason(reason: string): DyeFormulaAdjustmentResult["status"] {
+  if (reason === "REPIGMENTATION_REQUIRED") return "NEEDS REPIGMENTATION ASSESSMENT";
+  if (reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+      reason === "PREVIOUS_COLOR_CANNOT_BE_LIFTED" ||
+      reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
+      reason === "LIFT_ABOVE_THREE_REQUIRES_SEPARATE_SERVICE") return "NEEDS LIGHTENING ASSESSMENT";
+  if (reason === "NEEDS_HIGH_LIFT_ASSESSMENT") return "NEEDS_HIGH_LIFT_ASSESSMENT";
+  if (reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT" ||
+      reason === "HAIR_CONDITION_ASSESSMENT_REQUIRED" ||
+      reason === "CONDITION_ASSESSMENT_REQUIRED") return "NEEDS_CONDITION_ASSESSMENT";
+  if (reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED") return "NEEDS_POST_REMOVAL_ASSESSMENT";
+  if (reason === "CORRECTOR_ASSESSMENT_REQUIRED") return "NEEDS_CORRECTOR_ASSESSMENT";
+  if (reason === "ZERO_ZERO_ASSESSMENT_REQUIRED") return "يلزم تقييم قبل استعمال 0/0";
+  if (reason === "NOT_IN_CATALOG") return "NOT IN CATALOG";
+  return "BLOCKED - NO VALID DERIVATION";
+}
+
 function closed(
   status: "assessment_required" | "blocked",
   reasonCodes: string[],
@@ -94,6 +113,8 @@ function closed(
     status,
     components: [],
     totalDyeGramsProvisional: null,
+    formula: null,
+    employeeStatus: employeeStatusForClosedReason(reason),
     repigmentationStep: undefined,
     totalProcessingMinutes: undefined,
     mixingRatio: null,
@@ -108,7 +129,7 @@ function closed(
       hairHistory: input.hairHistory,
       greyPercentage: input.greyPercentage,
       ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
-      stubbornGrey: input.stubbornGrey === true,
+      stubbornGrey: input.stubbornGrey,
       porosity: input.porosity,
     }) ?? 0,
     explanation,
@@ -124,7 +145,7 @@ function closed(
 }
 
 function solverStatus(result: DyeFormulaAdjustmentResult): DyeFormulaSolverStatus {
-  if (result.status === "DIRECT_MATCH" || result.status === "DERIVED_FRACTIONAL_LEVEL") return "selected";
+  if (result.status === "DIRECT_MATCH" || result.status === "DERIVED_FRACTIONAL_LEVEL" || result.status === "READY_WITH_REPIGMENTATION_PLAN") return "selected";
   if (result.status === "NEEDS REPIGMENTATION ASSESSMENT" ||
       result.status === "NEEDS LIGHTENING ASSESSMENT" ||
       result.status === "NEEDS_HIGH_LIFT_ASSESSMENT" ||
@@ -158,9 +179,9 @@ function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
 
 /** Independent DYE formula derivation. Employee presentation and trace remain outside this boundary. */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
-  const totalDyeGrams = input.totalDyeGrams;
-  if (totalDyeGrams === null || totalDyeGrams === undefined ||
-      !Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0) {
+  const totalDyeGrams = input.totalDyeGrams ?? null;
+  if (input.totalDyeGrams !== null && input.totalDyeGrams !== undefined &&
+      (!Number.isFinite(input.totalDyeGrams) || input.totalDyeGrams <= 0)) {
     return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
 
@@ -169,6 +190,43 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
 
   const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
   const targetColor = `${input.targetLevel}${suffix}`;
+  if (input.targetLevel === 12) {
+    const formula: DyeFormulaAdjustmentResult["formula"] = [{
+      code: targetColor,
+      fraction: { numerator: 1, denominator: 1 },
+      grams: totalDyeGrams,
+      explanation: "مكوّن واحد من كود Ultra Blondes المختار.",
+    }];
+    return {
+      status: "selected",
+      employeeStatus: "DIRECT_MATCH",
+      components: [{ code: targetColor, percent: 100, gramsProvisional: totalDyeGrams }],
+      totalDyeGramsProvisional: totalDyeGrams,
+      formula,
+      repigmentationStep: undefined,
+      totalProcessingMinutes: undefined,
+      mixingRatio: "1:2",
+      oxidantGramsProvisional: totalDyeGrams === null ? null : totalDyeGrams * 2,
+      oxidantVolume: 40,
+      processingTimeMin: 45,
+      processingTimeMax: 60,
+      processingCheckpointMinutes: 45,
+      stubbornGrey: undefined,
+      greyDistributionLevel: undefined,
+      explanation: [
+        "بروتوكول الخلط والأكسجين والوقت: OFFICIAL_ELGON_CATALOG.",
+        "قواعد الأهلية: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS.",
+      ],
+      salonNote: undefined,
+      blockingReason: undefined,
+      conditionWarning: undefined,
+      reasonCodes: [],
+      warningCodes: [],
+      chemicalTrace: [],
+      developerGramsConfirmed: null,
+      approvedForFormulaExecution: false,
+    };
+  }
   const brain = deriveChemicalBrain({
     currentHairColor: input.currentHairColor,
     targetColor,
@@ -191,7 +249,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     unwantedReflection: input.unwantedReflection,
     unwantedReflectionSeverity: input.unwantedReflectionSeverity,
     stubbornGrey: input.stubbornGrey,
-    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
+    greyCoverageStrategy: input.greyCoverageStrategy,
     zeroZeroUse: input.zeroZeroUse,
   };
   const selectionValues: EmployeeDeveloperSelectionValues = {
@@ -226,17 +284,19 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ? adjusted.formula.map((part) => ({
         code: part.code,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
-        gramsProvisional: part.grams ?? totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
+        gramsProvisional: part.grams,
       }))
     : [];
-  const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
-  if (status === "selected" && Math.abs(total - totalDyeGrams) > 0.000001) {
+  const total = components.reduce((sum, part) => sum + (part.gramsProvisional ?? 0), 0);
+  if (status === "selected" && totalDyeGrams !== null && Math.abs(total - totalDyeGrams) > 0.000001) {
     return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? [], input);
   }
   return {
     status,
     components,
     totalDyeGramsProvisional: status === "selected" ? totalDyeGrams : null,
+    formula: adjusted.formula,
+    employeeStatus: adjusted.status,
     repigmentationStep: adjusted.repigmentationStep,
     totalProcessingMinutes: adjusted.totalProcessingMinutes,
     mixingRatio: adjusted.mixingRatio,
