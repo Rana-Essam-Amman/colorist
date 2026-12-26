@@ -2,7 +2,7 @@ import { deriveChemicalBrain } from "../domain/formula/chemical-brain.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { presentEmployeeInputResult } from "./employee-input-result.js";
 import { catalogShadeLevel } from "./employee-input-catalog.js";
-import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
+import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult, type DyeFormulaChemicalTrace } from "./dye-formula-adjustments.js";
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
 
 export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "blocked";
@@ -16,12 +16,13 @@ export interface DyeFormulaSolverResult {
   totalDyeGramsProvisional: number | null;
   reasonCodes: string[];
   warningCodes: string[];
+  chemicalTrace: DyeFormulaChemicalTrace;
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
-function closed(status: "assessment_required" | "blocked", reasonCodes: string[], warningCodes: string[] = []): DyeFormulaSolverResult {
+function closed(status: "assessment_required" | "blocked", reasonCodes: string[], warningCodes: string[] = [], chemicalTrace: DyeFormulaChemicalTrace = []): DyeFormulaSolverResult {
   return { status, components: [], totalDyeGramsProvisional: null,
-    reasonCodes: [...new Set(reasonCodes)], warningCodes: [...new Set(warningCodes)],
+    reasonCodes: [...new Set(reasonCodes)], warningCodes: [...new Set(warningCodes)], chemicalTrace,
     developerGramsConfirmed: null, approvedForFormulaExecution: false };
 }
 
@@ -115,7 +116,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     : [];
   const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
   if (status === "selected" && Math.abs(total - totalDyeGrams) > 0.000001) {
-    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"]);
+    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? []);
   }
   return {
     status,
@@ -123,6 +124,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     totalDyeGramsProvisional: status === "selected" ? totalDyeGrams : null,
     reasonCodes: solverReasonCodes(adjusted),
     warningCodes: solverWarningCodes(adjusted),
+    chemicalTrace: adjusted.chemicalTrace ?? [],
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
   };

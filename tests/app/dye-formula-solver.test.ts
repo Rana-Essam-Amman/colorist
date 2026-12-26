@@ -97,6 +97,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
     expect(source).toContain('from "./dye-formula-adjustments.js"');
+    expect(source).toContain("chemicalTrace: adjusted.chemicalTrace ?? []");
     const adjustments = await readFile(new URL("../../src/app/dye-formula-adjustments.ts", import.meta.url), "utf8");
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-result/);
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-model/);
@@ -122,6 +123,11 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   ] as const)("matches Employee and Chemical Brain for %s", (_name, args) => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
     expect(solver.status, JSON.stringify({ solver, employee })).toBe(employeeStatus);
+    const employeeChemicalRules = employee.trace?.chemicalRules ?? [];
+    const developerTraceStart = employeeChemicalRules.findIndex((entry) => entry.rule === "DYE_DEVELOPER_STATUS");
+    const employeeAdjustmentTrace = developerTraceStart < 0 ? employeeChemicalRules : employeeChemicalRules.slice(0, developerTraceStart);
+    expect(solver.chemicalTrace).toEqual(employeeAdjustmentTrace);
+    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(solver.chemicalTrace);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
     expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);

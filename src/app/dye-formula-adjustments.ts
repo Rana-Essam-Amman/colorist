@@ -36,6 +36,8 @@ export interface DyeFormulaAdjustmentRepigmentationStep {
   processingCheckpointMinutes: 20;
 }
 
+export type DyeFormulaChemicalTrace = Array<{ rule: string; detail: string }>;
+
 export interface DyeFormulaAdjustmentResult {
   status: DyeFormulaAdjustmentStatus;
   repigmentationStep?: DyeFormulaAdjustmentRepigmentationStep;
@@ -54,7 +56,7 @@ export interface DyeFormulaAdjustmentResult {
   blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
   conditionWarning?: string;
   salonNote?: string;
-  chemicalTrace?: Array<{ rule: string; detail: string }>;
+  chemicalTrace?: DyeFormulaChemicalTrace;
 }
 
 export type DyeFormulaAdjustmentHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
