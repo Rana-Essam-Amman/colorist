@@ -413,6 +413,7 @@ function applyEmployeeZeroZero(
   values: DyeFormulaAdjustmentContext,
   totalWeight: number | null,
   allowDiagnosedCorrector = false,
+  requireDeveloperSelection = true,
 ): EmployeeInputResult {
   const use = values.zeroZeroUse ?? "NONE";
   if (use === "NONE" || values.serviceType !== "DYE") return result;
@@ -473,9 +474,12 @@ function applyEmployeeZeroZero(
   if (blocksAutomaticCorrectorCoexistence && ((containsCorrector && !allowDiagnosedCorrector) || automaticCorrectorRequired)) {
     return blocked("الخلطة الأصلية تحتوي على مصحح مطلوب؛ ما بنجمعه مع 0/0 بهالخدمة. يلزم تقييم الخلطة.");
   }
-  if (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
-      result.processingTimeMin === null || result.processingTimeMax === null ||
-      result.processingCheckpointMinutes === null) return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
+  if (requireDeveloperSelection &&
+      (result.mixingRatio !== "1:1" || result.oxidantGrams === null || result.oxidantVolume === null ||
+       result.processingTimeMin === null || result.processingTimeMax === null ||
+       result.processingCheckpointMinutes === null)) {
+    return blocked("بيانات خلطة الصبغة الأصلية مش مكتملة؛ ما بنقدر نضيف 0/0.");
+  }
 
   const percentage = resistantGrey ? 10 : use === "LIGHT_DILUTION" ? 20 : lighteningEnhancement ? (100 / 6) : 50;
   const zeroZeroGrams = Number((totalWeight * percentage / 100).toFixed(1));
@@ -522,6 +526,7 @@ export function applyDyeFormulaAdjustments(
   totalWeight: number | null,
   applyBaseDyeAdjustments: boolean,
   applyDeveloperSelection: (result: EmployeeInputResult) => EmployeeInputResult,
+  requireDeveloperSelection = true,
 ): EmployeeInputResult {
   let base = result;
   const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
@@ -560,7 +565,7 @@ export function applyDyeFormulaAdjustments(
   const hasDiagnosedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
     values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
   const allowDiagnosedZeroZero = hasDiagnosedReflection && !hasAnticipatedCorrector;
-  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight, allowDiagnosedZeroZero);
+  const existingZeroZeroResult = applyEmployeeZeroZero(base, values, totalWeight, allowDiagnosedZeroZero, requireDeveloperSelection);
   if (!base.formula) {
     if (selectedReflection && base.status === "NOT IN CATALOG" && values.greyPercentage === 0 &&
         values.unwantedReflectionSeverity && !hasSelectedCorrectorReinforcement(values)) {
@@ -588,7 +593,7 @@ export function applyDyeFormulaAdjustments(
   }
   const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
   if (!diagnosed.formula) return diagnosed;
-  return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero);
+  return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero, requireDeveloperSelection);
 }
 
 export { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment };
