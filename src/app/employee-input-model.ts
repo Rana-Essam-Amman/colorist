@@ -1,6 +1,6 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
-import { addHairConditionWarning, applyDyeFormulaAdjustments } from "./dye-formula-adjustments.js";
+import { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import {
   deriveChemicalBrain,
   type HairPorosity,
@@ -895,8 +895,8 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
     Number(values.targetLevel),
     totalWeight,
     adjustmentState.baseDyeResultReady,
-    (result) => applyEmployeeDyeDeveloperSelection(
-      result, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
+    (result: DyeFormulaAdjustmentResult) => applyEmployeeDyeDeveloperSelection(
+      { ...result }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
     ),
   );
 }

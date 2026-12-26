@@ -1,8 +1,8 @@
 import { deriveChemicalBrain } from "../domain/formula/chemical-brain.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
-import { presentEmployeeInputResult, type EmployeeInputResult } from "./employee-input-result.js";
+import { presentEmployeeInputResult } from "./employee-input-result.js";
 import { catalogShadeLevel } from "./employee-input-catalog.js";
-import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext } from "./dye-formula-adjustments.js";
+import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
 
 export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "blocked";
@@ -25,7 +25,7 @@ function closed(status: "assessment_required" | "blocked", reasonCodes: string[]
     developerGramsConfirmed: null, approvedForFormulaExecution: false };
 }
 
-function solverStatus(result: EmployeeInputResult): DyeFormulaSolverStatus {
+function solverStatus(result: DyeFormulaAdjustmentResult): DyeFormulaSolverStatus {
   if (result.status === "DIRECT_MATCH" || result.status === "DERIVED_FRACTIONAL_LEVEL") return "selected";
   if (result.status === "NEEDS REPIGMENTATION ASSESSMENT" ||
       result.status === "NEEDS LIGHTENING ASSESSMENT" ||
@@ -37,7 +37,7 @@ function solverStatus(result: EmployeeInputResult): DyeFormulaSolverStatus {
   return "blocked";
 }
 
-function solverReasonCodes(result: EmployeeInputResult): string[] {
+function solverReasonCodes(result: DyeFormulaAdjustmentResult): string[] {
   if (result.blockingReason) return [result.blockingReason];
   if (result.status === "NEEDS REPIGMENTATION ASSESSMENT") return ["REPIGMENTATION_REQUIRED"];
   if (result.status === "NEEDS_CORRECTOR_ASSESSMENT") return ["CORRECTOR_ASSESSMENT_REQUIRED"];
@@ -50,7 +50,7 @@ function solverReasonCodes(result: EmployeeInputResult): string[] {
   return [result.status];
 }
 
-function solverWarningCodes(result: EmployeeInputResult): string[] {
+function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
   return [
     ...(result.chemicalTrace?.some((entry) => entry.rule === "GREY_NATURAL_FALLBACK")
       ? ["GREY_NATURAL_FALLBACK"] : []),
