@@ -429,6 +429,17 @@ function deriveEmployeeZoneCore(
       approvedForFormulaExecution: false,
     }, values, catalogShadeLevel(values.currentShadeCode), Number(targetLevel), values.weight, true);
   }
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  const currentLevel = catalogShadeLevel(values.currentShadeCode);
+  const numericTargetLevel = Number(targetLevel);
+  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
+    ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
+    : values.serviceType === "CHROMA"
+      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
+      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  if (values.serviceType !== "TONER" && numericTargetLevel !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
+  }
   if (values.serviceType === "DYE") {
     return deriveEmployeeInput({
       serviceType: values.serviceType,
@@ -451,14 +462,6 @@ function deriveEmployeeZoneCore(
       ...(values.colourRemovalAssessmentPending === undefined ? {} : { colourRemovalAssessmentPending: values.colourRemovalAssessmentPending }),
     }, values.weight);
   }
-  const hairCondition = values.hairCondition ?? "HEALTHY";
-  const currentLevel = catalogShadeLevel(values.currentShadeCode);
-  const numericTargetLevel = Number(targetLevel);
-  if (hairCondition === "ELASTIC_OR_BREAKING") return conditionAssessmentResult(values.serviceType === "TONER"
-    ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل التونر."
-    : values.serviceType === "CHROMA"
-      ? "وقفي، الشعر مطاطي أو بيقطع وبده تقييم حالة قبل الكروما."
-      : "وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
   if (values.serviceType === "CHROMA") {
     if (!chromaShadeCodes.includes(targetReflection) || !catalogHasChromaShade(targetReflection)) {
       return { status: "NOT IN CATALOG", formula: null, mixingRatio: null, oxidantGrams: null,
@@ -475,9 +478,6 @@ function deriveEmployeeZoneCore(
         processingCheckpointMinutes: null, explanation: [`كود التونر غير موجود ضمن أكواد عائلة Toners المؤهلة: ${tonerCode}.`],
         approvedForFormulaExecution: false };
     }
-  }
-  if (values.serviceType !== "TONER" && numericTargetLevel !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
-    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
   if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
