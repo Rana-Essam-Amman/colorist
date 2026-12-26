@@ -51,16 +51,33 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
       !Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
       (input.targetLevel > 10 && input.targetLevel !== 12)) return stop("blocked", "NO_VALID_DERIVATION");
   const currentLevel = catalogShadeLevel(input.currentHairColor);
-  if (input.hairCondition === "ELASTIC_OR_BREAKING") return stop("assessment_required", "CONDITION_ASSESSMENT_REQUIRED");
-  if (input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
-      input.targetLevel > currentLevel && input.targetLevel !== 12) {
-    return stop("assessment_required", "CONDITION_ASSESSMENT_REQUIRED");
-  }
-  if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
-      currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
-  if ((input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
-      currentLevel !== null && input.targetLevel > currentLevel) {
-    return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+  const zeroZeroSelected = input.zeroZeroUse !== "NONE";
+  if (input.targetLevel === 12) {
+    if (input.hairHistory !== "NATURAL") {
+      return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    }
+    if (input.hairCondition !== undefined && input.hairCondition !== "HEALTHY") {
+      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    }
+    if (currentLevel === null || currentLevel < 6 || currentLevel > 8 ||
+        input.greyPercentage !== 0 || (input.porosity !== "LOW" && input.porosity !== "NORMAL")) {
+      return stop("assessment_required", "NEEDS_HIGH_LIFT_ASSESSMENT");
+    }
+  } else {
+    if (input.hairCondition === "ELASTIC_OR_BREAKING") {
+      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    }
+    if (!zeroZeroSelected && input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
+        input.targetLevel > currentLevel) {
+      return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    }
+    if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
+        currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
+    if (input.zeroZeroUse !== "LIGHTENING_ENHANCEMENT" &&
+        (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
+        currentLevel !== null && input.targetLevel > currentLevel) {
+      return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
+    }
   }
   const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
   const whole = Number.isInteger(input.targetLevel);
