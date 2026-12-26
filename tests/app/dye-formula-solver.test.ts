@@ -197,6 +197,38 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(solver.approvedForFormulaExecution).toBe(false);
   });
 
+  it("preserves the shared anticipated/diagnosed corrector non-stacking decision", () => {
+    const args = input({
+      currentHairColor: "3",
+      targetLevel: 5,
+      targetReflection: "/1",
+      unwantedReflection: "RED",
+      unwantedReflectionSeverity: "STRONG",
+    });
+    const { solver, employee } = solverEmployeeSnapshot(args);
+    expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(solver.status).toBe("assessment_required");
+    expect(solver.components).toEqual([]);
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+  });
+
+  it("preserves the shared six-gram corrector ceiling assessment", () => {
+    const args = input({
+      currentHairColor: "3",
+      targetLevel: 5,
+      targetReflection: "/1",
+      correctorReinforcement: "STRONG",
+    });
+    const { solver, employee } = solverEmployeeSnapshot(args);
+    expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(employee.chemicalTrace?.some((entry) => entry.rule === "CORRECTOR_TOTAL_CEILING")).toBe(true);
+    expect(solver.status).toBe("assessment_required");
+    expect(solver.components).toEqual([]);
+    expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
+    expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+  });
+
   it("uses diagnosed-neutralization severity as an actual policy input", () => {
     const cases = (["LIGHT", "MEDIUM", "STRONG"] as const).map((severity) =>
       solveDyeFormula(input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: severity })));
