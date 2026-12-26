@@ -2,7 +2,7 @@ import { deriveChemicalBrain } from "../domain/formula/chemical-brain.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import { presentEmployeeInputResult } from "./employee-input-result.js";
 import { catalogShadeLevel } from "./employee-input-catalog.js";
-import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
+import { applyEmployeeDyeDeveloperSelection, employeeGreyDistributionLevel, type EmployeeDeveloperSelectionValues } from "./employee-dye-developer-selection.js";
 import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult, type DyeFormulaChemicalTrace } from "./dye-formula-adjustments.js";
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
 
@@ -42,6 +42,11 @@ function closed(
   chemicalTrace: DyeFormulaChemicalTrace = [],
 ): DyeFormulaSolverResult {
   const reason = reasonCodes[0];
+  const explanation = reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
+    ? ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."]
+    : reason === "NEEDS_HIGH_LIFT_ASSESSMENT"
+      ? ["المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح."]
+      : [];
   const blockingReason: DyeFormulaAdjustmentResult["blockingReason"] =
     reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
     reason === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ||
@@ -64,7 +69,7 @@ function closed(
     processingCheckpointMinutes: null,
     stubbornGrey: undefined,
     greyDistributionLevel: undefined,
-    explanation: [],
+    explanation,
     salonNote: undefined,
     blockingReason,
     conditionWarning: undefined,
@@ -146,6 +151,15 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     stubbornGrey: input.stubbornGrey,
     zeroZeroUse: input.zeroZeroUse,
   };
+  const selectionValues: EmployeeDeveloperSelectionValues = {
+    serviceType: "DYE",
+    hairHistory: input.hairHistory,
+    greyPercentage: input.greyPercentage,
+    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
+    ...(input.stubbornGrey === undefined ? {} : { stubbornGrey: input.stubbornGrey }),
+    porosity: input.porosity,
+    ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
+  };
   const adjusted = applyDyeFormulaAdjustments(
     base,
     context,
@@ -155,15 +169,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     true,
     (result) => applyEmployeeDyeDeveloperSelection(
       result,
-      {
-        serviceType: "DYE",
-        hairHistory: input.hairHistory,
-        greyPercentage: input.greyPercentage,
-        greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
-        ...(input.stubbornGrey === undefined ? {} : { stubbornGrey: input.stubbornGrey }),
-        porosity: input.porosity,
-        ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
-      },
+      selectionValues,
       catalogShadeLevel(input.currentHairColor),
       input.targetLevel,
       totalDyeGrams,
@@ -196,8 +202,8 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
-    stubbornGrey: adjusted.stubbornGrey,
-    greyDistributionLevel: adjusted.greyDistributionLevel,
+    stubbornGrey: adjusted.stubbornGrey ?? (selectionValues.stubbornGrey === true),
+    greyDistributionLevel: adjusted.greyDistributionLevel ?? employeeGreyDistributionLevel(selectionValues),
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
     blockingReason: adjusted.blockingReason,
