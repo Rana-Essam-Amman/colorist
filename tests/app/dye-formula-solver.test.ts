@@ -185,7 +185,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   });
 
   it.each([
-    ["missing", undefined],
+    ["omitted", undefined],
     ["zero", 0],
     ["negative", -1],
   ] as const)("blocks %s totalDyeGrams before deriving components", (_label, totalDyeGrams) => {
