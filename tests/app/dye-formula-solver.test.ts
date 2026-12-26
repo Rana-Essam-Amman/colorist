@@ -162,7 +162,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     ["diagnosed neutralization STRONG", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "STRONG" })],
     ["combined corrector and diagnosed reflection", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
     ["anticipated and diagnosed corrector overlap", input({ currentHairColor: "3", targetLevel: 5, targetReflection: "/1", unwantedReflection: "RED", unwantedReflectionSeverity: "STRONG" })],
-    ["manual corrector reaches shared six-gram ceiling", input({ currentHairColor: "3", targetLevel: 5, targetReflection: "/5", correctorReinforcement: "STRONG" })],
+    ["manual corrector reaches shared six-gram ceiling", input({ currentHairColor: "4", targetLevel: 6, targetReflection: "/57", correctorReinforcement: "STRONG" })],
     ["0/0 NONE valid", input({ zeroZeroUse: "NONE" })],
     ["0/0 NONE rejected by condition", input({ zeroZeroUse: "NONE", hairCondition: "CLEARLY_DAMAGED" })],
     ["LIGHT_DILUTION valid", input({ zeroZeroUse: "LIGHT_DILUTION" })],
@@ -215,15 +215,15 @@ describe("DYE formula solver explicit-input contract and parity", () => {
 
   it("preserves the shared six-gram corrector ceiling assessment", () => {
     const args = input({
-      currentHairColor: "3",
-      targetLevel: 5,
-      targetReflection: "/5",
+      currentHairColor: "4",
+      targetLevel: 6,
+      targetReflection: "/57",
       correctorReinforcement: "STRONG",
     });
     const { solver, employee } = solverEmployeeSnapshot(args);
     expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
     const ceilingTrace = employee.chemicalTrace?.find((entry) => entry.rule === "CORRECTOR_TOTAL_CEILING");
-    expect(ceilingTrace?.detail).toContain("7g");
+    expect(ceilingTrace?.detail).toContain("7.8g");
     expect(ceilingTrace?.detail).toContain("ceiling 6g");
     expect(solver.status).toBe("assessment_required");
     expect(solver.components).toEqual([]);
