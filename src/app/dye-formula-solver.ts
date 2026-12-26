@@ -121,8 +121,10 @@ function closed(
     input.targetLevel !== 12 && input.colourRemovalAssessmentPending !== true;
   let employeeStatus = employeeStatusForClosedReason(reason);
   let finalChemicalTrace = chemicalTrace;
-  const needsEmployeePreflightTrace = input !== undefined && reason === "NO_VALID_DERIVATION" &&
-    (!input.hairHistory || (input.greyPercentage !== null && input.greyPercentage > 0 && input.greyCoverageStrategy == null));
+  const needsEmployeePreflightTrace = input !== undefined &&
+    (reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
+      (reason === "NO_VALID_DERIVATION" &&
+        (!input.hairHistory || (input.greyPercentage !== null && input.greyPercentage > 0 && input.greyCoverageStrategy == null))));
   if (input !== undefined && needsEmployeePreflightTrace) {
     const traced = applyEmployeeDyeDeveloperSelection({
       status: employeeStatus,
@@ -134,6 +136,7 @@ function closed(
       processingTimeMax: null,
       processingCheckpointMinutes: null,
       explanation,
+      blockingReason,
       approvedForFormulaExecution: false,
     }, {
       serviceType: "DYE",

@@ -85,7 +85,7 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
   if (!whole && (!codes.every(catalogHasShade) ||
       codes.some((code) => !input.availableCatalogCodes.includes(code))) &&
       !diagnosedFractionalFamilyNeedsAdjustment) {
-    return stop("blocked", "NO_VALID_DERIVATION");
+    return stop("blocked", "NOT_IN_CATALOG");
   }
 
   if (input.targetLevel === 12) {
@@ -107,13 +107,19 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
         input.targetLevel > currentLevel) {
       return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
     }
-    if (input.hairHistory === "NATURAL" && currentLevel !== null &&
-        input.targetLevel - currentLevel > 3) {
-      return stop("assessment_required", "NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
-    }
     if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
         currentLevel - input.targetLevel > 2) {
       return stop("assessment_required", "REPIGMENTATION_REQUIRED");
+    }
+    if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
+        input.hairHistory === "NATURAL" && currentLevel !== null &&
+        input.targetLevel - currentLevel > 3) {
+      return stop("assessment_required", "NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
+    }
+    if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
+        (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
+        currentLevel !== null && input.targetLevel > currentLevel) {
+      return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
     }
   }
   return { status: "continue", reasonCodes: [], warningCodes: [] };
