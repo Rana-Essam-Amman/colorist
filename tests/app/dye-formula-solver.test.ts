@@ -222,13 +222,17 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     });
     const { solver, employee } = solverEmployeeSnapshot(args);
     expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
-    const ceilingTrace = employee.chemicalTrace?.find((entry) => entry.rule === "CORRECTOR_TOTAL_CEILING");
-    expect(ceilingTrace?.detail, JSON.stringify(employee)).toContain("7.8g");
+    const ceilingTrace = employee.trace?.chemicalRules.find((entry) => entry.rule === "CORRECTOR_TOTAL_CEILING");
+    expect(ceilingTrace?.detail).toContain("BLUE 4.8g + RED 3g = 7.8g");
     expect(ceilingTrace?.detail).toContain("ceiling 6g");
+    expect(employee.formula).toBeNull();
     expect(solver.status).toBe("assessment_required");
     expect(solver.components).toEqual([]);
+    expect(solver.totalDyeGramsProvisional).toBeNull();
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(solver.approvedForFormulaExecution).toBe(false);
   });
 
   it("uses diagnosed-neutralization severity as an actual policy input", () => {
