@@ -89,16 +89,17 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
   if (input.greyPercentage > 0 && input.greyCoverageStrategy == null) {
     return stop("blocked", "NO_VALID_DERIVATION");
   }
-  if (input.hairCondition === "ELASTIC_OR_BREAKING") {
+  if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" && zeroZeroMode !== "RESISTANT_GREY" && input.hairCondition === "ELASTIC_OR_BREAKING") {
     return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
   }
-  if (input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
+  if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" && zeroZeroMode !== "RESISTANT_GREY" && input.hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null &&
       input.targetLevel > currentLevel) {
     return stop("assessment_required", "HAIR_CONDITION_REQUIRES_ASSESSMENT");
   }
   if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
       currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
-  if ((input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
+  if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
+      (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
       currentLevel !== null && input.targetLevel > currentLevel) {
     return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
   }
