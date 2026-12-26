@@ -103,13 +103,14 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     totalDyeGrams,
     true,
     (result) => result,
+    false,
   );
   const status = solverStatus(adjusted);
   const components = status === "selected" && adjusted.formula
     ? adjusted.formula.map((part) => ({
         code: part.code,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
-        gramsProvisional: totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
+        gramsProvisional: part.grams ?? totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
       }))
     : [];
   const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
