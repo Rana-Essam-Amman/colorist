@@ -1,9 +1,7 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
-import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import {
   deriveChemicalBrain,
-  type HairPorosity,
 } from "../domain/formula/chemical-brain.js";
 import {
   catalogHasOrdinaryEmployeeShade,
@@ -19,6 +17,8 @@ import {
 import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
+import type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
+export type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
@@ -125,35 +125,7 @@ function applyEmployeeDyeDeveloperSelection(
 }
 
 
-export type EmployeeHairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
-export type EmployeeServiceType = "DYE" | "TONER" | "CHROMA" | "CLEAR_GLOSS" | "FANTASY_PASTEL" | "TONE_ON_TONE_STRANDS" | "ZERO_ZERO_COLOUR_REMOVAL";
-export type EmployeeZeroZeroRemovalStrength = "LIGHT" | "STRONG";
-export type EmployeeHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
-export type EmployeeCorrectorReinforcement = "NONE" | "LIGHT" | "STRONG";
-export type EmployeeZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
 export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
-
-export interface EmployeeInputValues {
-  zeroZeroRemovalStrength?: EmployeeZeroZeroRemovalStrength;
-  strandTestAccepted?: boolean;
-  colourRemovalAssessmentPending?: boolean;
-  serviceType?: EmployeeServiceType | undefined;
-  longHairDilution?: boolean;
-  hairHistory: EmployeeHairHistory;
-  currentShadeCode: string;
-  targetLevel: string;
-  targetReflection: string;
-  greyPercentage: number | null;
-  porosity: HairPorosity;
-  stubbornGrey?: boolean;
-  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
-  unwantedReflection?: UnwantedReflection | undefined;
-  unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined;
-  hairCondition?: EmployeeHairCondition;
-  correctorReinforcement?: EmployeeCorrectorReinforcement | undefined;
-  zeroZeroUse?: EmployeeZeroZeroUse | undefined;
-}
-
 
 function tonerAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
