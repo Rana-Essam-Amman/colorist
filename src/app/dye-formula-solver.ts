@@ -189,51 +189,12 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
   };
   const currentLevel = catalogShadeLevel(input.currentHairColor);
-  const closeWithTrace = (
-    status: "assessment_required" | "blocked",
-    reasons: string[],
-    warnings: string[] = [],
-    trace: DyeFormulaChemicalTrace = [],
-  ): DyeFormulaSolverResult => {
-    const result = closed(status, reasons, warnings, trace, input);
-    const employeeResult = {
-      status: result.employeeStatus,
-      formula: result.formula,
-      mixingRatio: result.mixingRatio,
-      oxidantGrams: result.oxidantGramsProvisional,
-      oxidantVolume: result.oxidantVolume,
-      processingTimeMin: result.processingTimeMin,
-      processingTimeMax: result.processingTimeMax,
-      processingCheckpointMinutes: result.processingCheckpointMinutes,
-      explanation: result.explanation,
-      approvedForFormulaExecution: false as const,
-      ...(result.repigmentationStep === undefined ? {} : { repigmentationStep: result.repigmentationStep }),
-      ...(result.totalProcessingMinutes === undefined ? {} : { totalProcessingMinutes: result.totalProcessingMinutes }),
-      ...(result.stubbornGrey === undefined ? {} : { stubbornGrey: result.stubbornGrey }),
-      ...(result.greyDistributionLevel === undefined ? {} : { greyDistributionLevel: result.greyDistributionLevel }),
-      ...(result.blockingReason === undefined ? {} : { blockingReason: result.blockingReason }),
-      ...(result.conditionWarning === undefined ? {} : { conditionWarning: result.conditionWarning }),
-      ...(result.salonNote === undefined ? {} : { salonNote: result.salonNote }),
-      chemicalTrace: result.chemicalTrace,
-    };
-    const traced = applyEmployeeDyeDeveloperSelection(
-      employeeResult,
-      selectionValues,
-      currentLevel,
-      input.targetLevel,
-      totalDyeGrams,
-      false,
-      true,
-    );
-    return { ...result, chemicalTrace: traced.chemicalTrace ?? [] };
-  };
-
-  if (totalDyeGrams !== null && (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0)) {
-    return closeWithTrace("blocked", ["INVALID_DYE_GRAMS"]);
+  if (input.totalDyeGrams === undefined || (totalDyeGrams !== null && (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0))) {
+    return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
 
   const gates = evaluateDyeFormulaGates(input);
-  if (gates.status !== "continue") return closeWithTrace(gates.status, gates.reasonCodes, gates.warningCodes);
+  if (gates.status !== "continue") return closed(gates.status, gates.reasonCodes, gates.warningCodes, [], input);
 
   const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
   const targetColor = `${input.targetLevel}${suffix}`;
@@ -314,7 +275,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       input.targetLevel,
       totalDyeGrams,
       false,
-      true,
+      false,
     ),
     false,
   );
@@ -330,7 +291,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     : [];
   const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
   if (status === "selected" && totalDyeGrams !== null && Math.abs(total - totalDyeGrams) > 0.000001) {
-    return closeWithTrace("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? []);
+    return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? [], input);
   }
   return {
     status,
