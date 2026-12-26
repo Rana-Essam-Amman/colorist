@@ -9,6 +9,8 @@ interface EmployeeInputTraceSource {
   targetReflection: string;
   greyPercentage: number | null;
   porosity: string;
+  unwantedReflection?: string;
+  unwantedReflectionSeverity?: string;
   greyCoverageStrategy?: string;
   hairCondition?: string;
   stubbornGrey?: boolean;
