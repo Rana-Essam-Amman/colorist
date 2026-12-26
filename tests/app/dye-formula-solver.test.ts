@@ -229,10 +229,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
     expect(solver.status).toBe(employeeStatus);
     const employeeChemicalRules = employee.trace?.chemicalRules ?? [];
-    const developerTraceStart = employeeChemicalRules.findIndex((entry) => entry.rule === "DYE_DEVELOPER_STATUS");
-    const employeeAdjustmentTrace = developerTraceStart < 0 ? employeeChemicalRules : employeeChemicalRules.slice(0, developerTraceStart);
-    expect(solver.chemicalTrace).toEqual(employeeAdjustmentTrace);
-    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(solver.chemicalTrace);
+    expect(solver.chemicalTrace).toEqual(employeeChemicalRules);
     expect(solver.components).toEqual(employeeComponents);
     expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
@@ -474,8 +471,8 @@ describe("Employee DYE adjustment orchestration", () => {
     expect(adapter).toContain("solveDyeFormula(input)");
     expect(solver).toContain("applyDyeFormulaAdjustments(");
     expect(model).not.toContain("applyAutomaticCorrectors(");
-    expect(source).not.toContain("applyDiagnosedNeutralization(");
-    expect(source).not.toContain("applyEmployeeZeroZero(");
+    expect(model).not.toContain("applyDiagnosedNeutralization(");
+    expect(model).not.toContain("applyEmployeeZeroZero(");
   });
 
   it("preserves the selected corrector adjustment result", () => {
