@@ -194,15 +194,19 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     reasons: string[],
     warnings: string[] = [],
     trace: DyeFormulaChemicalTrace = [],
-  ): DyeFormulaSolverResult => applyEmployeeDyeDeveloperSelection(
-    closed(status, reasons, warnings, trace, input),
-    selectionValues,
-    currentLevel,
-    input.targetLevel,
-    totalDyeGrams,
-    false,
-    true,
-  ) as DyeFormulaSolverResult;
+  ): DyeFormulaSolverResult => {
+    const result = closed(status, reasons, warnings, trace, input);
+    const traced = applyEmployeeDyeDeveloperSelection(
+      result,
+      selectionValues,
+      currentLevel,
+      input.targetLevel,
+      totalDyeGrams,
+      false,
+      true,
+    );
+    return { ...result, chemicalTrace: traced.chemicalTrace ?? [] };
+  };
 
   if (totalDyeGrams !== null && (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0)) {
     return closeWithTrace("blocked", ["INVALID_DYE_GRAMS"]);
