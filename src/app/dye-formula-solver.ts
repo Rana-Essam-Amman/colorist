@@ -88,7 +88,8 @@ function closed(
     reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
       ? reason
       : undefined;
-  const includeGreyMetadata = input !== undefined;
+  const includeGreyMetadata = input !== undefined &&
+    input.targetLevel !== 12 && input.colourRemovalAssessmentPending !== true;
   return {
     status,
     components: [],
@@ -244,8 +245,8 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
-    stubbornGrey: adjusted.stubbornGrey,
-    greyDistributionLevel: adjusted.greyDistributionLevel,
+    stubbornGrey: input.targetLevel === 12 ? undefined : adjusted.stubbornGrey,
+    greyDistributionLevel: input.targetLevel === 12 ? undefined : adjusted.greyDistributionLevel,
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
     blockingReason: adjusted.blockingReason,
