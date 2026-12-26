@@ -10,7 +10,7 @@ export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "block
 export interface DyeFormulaSolverInput extends DyeFormulaGateInput {
   totalDyeGrams: number | null | undefined;
 }
-export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number | null; }
+export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number; }
 export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
@@ -37,7 +37,7 @@ export interface DyeFormulaSolverResult {
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
-function employeeStatusForClosedReason(reason: string): DyeFormulaAdjustmentResult["status"] {
+function employeeStatusForClosedReason(reason: string | undefined): DyeFormulaAdjustmentResult["status"] {
   if (reason === "REPIGMENTATION_REQUIRED") return "NEEDS REPIGMENTATION ASSESSMENT";
   if (reason === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" ||
       reason === "PREVIOUS_COLOR_CANNOT_BE_LIFTED" ||
@@ -129,7 +129,7 @@ function closed(
       hairHistory: input.hairHistory,
       greyPercentage: input.greyPercentage,
       ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
-      stubbornGrey: input.stubbornGrey,
+      stubbornGrey: input.stubbornGrey === true,
       porosity: input.porosity,
     }) ?? 0,
     explanation,
@@ -249,7 +249,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     unwantedReflection: input.unwantedReflection,
     unwantedReflectionSeverity: input.unwantedReflectionSeverity,
     stubbornGrey: input.stubbornGrey,
-    greyCoverageStrategy: input.greyCoverageStrategy,
+    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
     zeroZeroUse: input.zeroZeroUse,
   };
   const selectionValues: EmployeeDeveloperSelectionValues = {
@@ -284,7 +284,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ? adjusted.formula.map((part) => ({
         code: part.code,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
-        gramsProvisional: part.grams,
+        gramsProvisional: part.grams ?? 0,
       }))
     : [];
   const total = components.reduce((sum, part) => sum + (part.gramsProvisional ?? 0), 0);

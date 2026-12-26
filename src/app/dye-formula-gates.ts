@@ -10,21 +10,21 @@ export type DyeFormulaReflection = "NATURAL" | `/${string}`;
 
 /** Explicit, employee-independent inputs consumed by the DYE formula boundary. */
 export interface DyeFormulaGateInput {
-  serviceType?: string | null;
+  serviceType?: string | null | undefined;
   hairHistory: DyeFormulaHairHistory;
   currentHairColor: string;
   targetLevel: number;
   targetReflection: string;
   greyPercentage: number | null;
   stubbornGrey?: boolean | undefined;
-  greyCoverageStrategy?: DyeFormulaGreyStrategy | null;
+  greyCoverageStrategy?: DyeFormulaGreyStrategy | null | undefined;
   porosity: HairPorosity;
-  hairCondition?: DyeFormulaHairCondition;
-  correctorReinforcement?: DyeFormulaCorrectorReinforcement;
-  unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN";
-  unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG";
-  zeroZeroUse?: DyeFormulaZeroZeroUse;
-  colourRemovalAssessmentPending?: boolean;
+  hairCondition?: DyeFormulaHairCondition | undefined;
+  correctorReinforcement?: DyeFormulaCorrectorReinforcement | undefined;
+  unwantedReflection?: "NONE" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "UNKNOWN" | undefined;
+  unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
+  zeroZeroUse?: DyeFormulaZeroZeroUse | undefined;
+  colourRemovalAssessmentPending?: boolean | undefined;
   availableCatalogCodes: readonly string[];
 }
 export interface DyeFormulaGateDecision {
