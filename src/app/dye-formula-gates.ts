@@ -17,7 +17,7 @@ export interface DyeFormulaGateInput {
   targetReflection: string;
   greyPercentage: number | null;
   stubbornGrey?: boolean | undefined;
-  greyCoverageStrategy: DyeFormulaGreyStrategy | null;
+  greyCoverageStrategy?: DyeFormulaGreyStrategy | null | undefined;
   porosity: HairPorosity;
   hairCondition: DyeFormulaHairCondition | undefined;
   correctorReinforcement: DyeFormulaCorrectorReinforcement;
