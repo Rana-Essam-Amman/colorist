@@ -162,7 +162,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     ["diagnosed neutralization STRONG", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "STRONG" })],
     ["combined corrector and diagnosed reflection", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
     ["anticipated and diagnosed corrector overlap", input({ currentHairColor: "3", targetLevel: 5, targetReflection: "/1", unwantedReflection: "RED", unwantedReflectionSeverity: "STRONG" })],
-    ["manual corrector reaches shared six-gram ceiling", input({ currentHairColor: "3", targetLevel: 5, targetReflection: "/1", correctorReinforcement: "STRONG" })],
+    ["manual corrector reaches shared six-gram ceiling", input({ currentHairColor: "3", targetLevel: 5, targetReflection: "/2", correctorReinforcement: "STRONG" })],
     ["0/0 NONE valid", input({ zeroZeroUse: "NONE" })],
     ["0/0 NONE rejected by condition", input({ zeroZeroUse: "NONE", hairCondition: "CLEARLY_DAMAGED" })],
     ["LIGHT_DILUTION valid", input({ zeroZeroUse: "LIGHT_DILUTION" })],
@@ -217,7 +217,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const args = input({
       currentHairColor: "3",
       targetLevel: 5,
-      targetReflection: "/1",
+      targetReflection: "/2",
       correctorReinforcement: "STRONG",
     });
     const { solver, employee } = solverEmployeeSnapshot(args);
