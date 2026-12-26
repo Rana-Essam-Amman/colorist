@@ -9,6 +9,7 @@ import {
 } from "../domain/formula/corrector-policy.js";
 
 import type { ChemicalBrainComponent } from "../domain/formula/chemical-brain.js";
+import { employeeGreyDistributionLevel } from "./employee-dye-developer-selection.js";
 
 export type DyeFormulaAdjustmentStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
@@ -75,6 +76,7 @@ export interface DyeFormulaAdjustmentContext {
   unwantedReflection?: UnwantedReflection | undefined;
   unwantedReflectionSeverity?: "LIGHT" | "MEDIUM" | "STRONG" | undefined;
   stubbornGrey?: boolean | undefined;
+  greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined;
   zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse | undefined;
 }
 
@@ -568,7 +570,7 @@ function applyEmployeeZeroZero(
  * Applies the Employee DYE adjustment sequence in its established order.
  * The selector callback keeps Employee presentation policy outside this module.
  */
-export function applyDyeFormulaAdjustments(
+function applyDyeFormulaAdjustmentsInternal(
   result: DyeFormulaAdjustmentResult,
   values: DyeFormulaAdjustmentContext,
   currentLevel: number | null,
@@ -644,6 +646,41 @@ export function applyDyeFormulaAdjustments(
   const diagnosed = applyDiagnosedNeutralization(base, values, totalWeight);
   if (!diagnosed.formula) return diagnosed;
   return applyEmployeeZeroZero(diagnosed, values, totalWeight, allowDiagnosedZeroZero, requireDeveloperSelection);
+}
+
+export function applyDyeFormulaAdjustments(
+  result: DyeFormulaAdjustmentResult,
+  values: DyeFormulaAdjustmentContext,
+  currentLevel: number | null,
+  targetLevel: number,
+  totalWeight: number | null,
+  applyBaseDyeAdjustments: boolean,
+  applyDeveloperSelection: (result: DyeFormulaAdjustmentResult) => DyeFormulaAdjustmentResult,
+  requireDeveloperSelection = true,
+): DyeFormulaAdjustmentResult {
+  const adjusted = applyDyeFormulaAdjustmentsInternal(
+    result,
+    values,
+    currentLevel,
+    targetLevel,
+    totalWeight,
+    applyBaseDyeAdjustments,
+    applyDeveloperSelection,
+    requireDeveloperSelection,
+  );
+  return {
+    ...adjusted,
+    stubbornGrey: values.stubbornGrey === true,
+    greyDistributionLevel: employeeGreyDistributionLevel({
+      serviceType: values.serviceType,
+      hairHistory: values.hairHistory,
+      greyPercentage: values.greyPercentage,
+      greyCoverageStrategy: values.greyCoverageStrategy,
+      stubbornGrey: values.stubbornGrey,
+      porosity: values.porosity,
+      hairCondition: values.hairCondition,
+    }),
+  };
 }
 
 export { addHairConditionWarning, applyAutomaticCorrectors, applyDiagnosedNeutralization, applyEmployeeZeroZero, hasSelectedCorrectorReinforcement, targetReflectionFamily, unwantedReflectionAssessment };
