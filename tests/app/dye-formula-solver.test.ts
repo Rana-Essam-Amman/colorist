@@ -197,6 +197,11 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   ] as const)("matches Employee after shared Corrector/0/0 orchestration for %s", (_name, args) => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
     expect(solver.status).toBe(employeeStatus);
+    const employeeChemicalRules = employee.trace?.chemicalRules ?? [];
+    const developerTraceStart = employeeChemicalRules.findIndex((entry) => entry.rule === "DYE_DEVELOPER_STATUS");
+    const employeeAdjustmentTrace = developerTraceStart < 0 ? employeeChemicalRules : employeeChemicalRules.slice(0, developerTraceStart);
+    expect(solver.chemicalTrace).toEqual(employeeAdjustmentTrace);
+    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(solver.chemicalTrace);
     expect(solver.components).toEqual(employeeComponents);
     expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
