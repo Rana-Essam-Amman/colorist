@@ -136,7 +136,7 @@ function closed(
       processingTimeMax: null,
       processingCheckpointMinutes: null,
       explanation,
-      blockingReason,
+      ...(blockingReason === undefined ? {} : { blockingReason }),
       approvedForFormulaExecution: false,
     }, {
       serviceType: "DYE",
