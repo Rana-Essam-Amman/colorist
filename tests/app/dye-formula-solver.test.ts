@@ -144,7 +144,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     ["post-removal assessment", input({ colourRemovalAssessmentPending: true })],
   ] as const)("matches Employee status, components, reasons, warnings, and totals for %s", (_name, args) => {
     const { solver, employee, employeeStatus, employeeComponents } = solverEmployeeSnapshot(args);
-    expect(solver.status).toBe(employeeStatus);
+    expect(solver.status, JSON.stringify({ solver, employee })).toBe(employeeStatus);
     expect(solver.components).toEqual(employeeComponents);
     expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
@@ -160,7 +160,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     ["diagnosed neutralization LIGHT", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "LIGHT" })],
     ["diagnosed neutralization MEDIUM", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
     ["diagnosed neutralization STRONG", input({ targetReflection: "/1", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "STRONG" })],
-    ["conflicting corrector and diagnosed reflection", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
+    ["combined corrector and diagnosed reflection", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" })],
     ["0/0 NONE valid", input({ zeroZeroUse: "NONE" })],
     ["0/0 NONE rejected by condition", input({ zeroZeroUse: "NONE", hairCondition: "CLEARLY_DAMAGED" })],
     ["LIGHT_DILUTION valid", input({ zeroZeroUse: "LIGHT_DILUTION" })],
