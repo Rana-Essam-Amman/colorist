@@ -121,6 +121,8 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(source).toContain('from "./dye-formula-adjustments.js"');
     expect(source).toContain("chemicalTrace: adjusted.chemicalTrace ?? []");
     const adjustments = await readFile(new URL("../../src/app/dye-formula-adjustments.ts", import.meta.url), "utf8");
+    const trace = await readFile(new URL("../../src/app/employee-input-trace.ts", import.meta.url), "utf8");
+    expect(trace).not.toMatch(/from ["'][^"']*employee-input-model/);
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-result/);
     expect(adjustments).not.toMatch(/from ["'][^"']*employee-input-model/);
     expect(source).not.toMatch(/from ["'][^\\"']*employee-input-model/);
