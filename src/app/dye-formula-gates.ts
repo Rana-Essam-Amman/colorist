@@ -51,7 +51,8 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
       !Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
       (input.targetLevel > 10 && input.targetLevel !== 12)) return stop("blocked", "NO_VALID_DERIVATION");
   const currentLevel = catalogShadeLevel(input.currentHairColor);
-  const zeroZeroSelected = input.zeroZeroUse !== "NONE";
+  const zeroZeroMode = input.zeroZeroUse;
+  const zeroZeroSelected = zeroZeroMode !== "NONE";
   if (input.targetLevel === 12) {
     if (input.hairHistory !== "NATURAL") {
       return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
@@ -73,7 +74,7 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
     }
     if (input.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel !== null &&
         currentLevel - input.targetLevel > 2) return stop("assessment_required", "REPIGMENTATION_REQUIRED");
-    if (input.zeroZeroUse !== "LIGHTENING_ENHANCEMENT" &&
+    if (zeroZeroMode !== "LIGHTENING_ENHANCEMENT" &&
         (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED") &&
         currentLevel !== null && input.targetLevel > currentLevel) {
       return stop("assessment_required", "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
