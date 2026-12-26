@@ -6,7 +6,9 @@ import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext } from "./
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
 
 export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "blocked";
-export interface DyeFormulaSolverInput extends DyeFormulaGateInput {}
+export interface DyeFormulaSolverInput extends DyeFormulaGateInput {
+  totalDyeGrams: number | null | undefined;
+}
 export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number; }
 export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
