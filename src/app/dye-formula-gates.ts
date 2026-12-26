@@ -64,6 +64,11 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
   const whole = Number.isInteger(input.targetLevel);
   const codes = whole ? [`${input.targetLevel}${suffix}`] :
     [`${Math.floor(input.targetLevel)}${suffix}`, `${Math.floor(input.targetLevel) + 1}${suffix}`];
+  const diagnosedFractionalFamilyNeedsAdjustment = !whole && input.greyPercentage === 0 &&
+    (input.unwantedReflection === "RED" || input.unwantedReflection === "ORANGE" ||
+      input.unwantedReflection === "YELLOW" || input.unwantedReflection === "GREEN") &&
+    input.unwantedReflectionSeverity !== undefined &&
+    input.correctorReinforcement !== "LIGHT" && input.correctorReinforcement !== "STRONG";
   if (input.targetLevel === 12) {
     const eligibleCode = level12EligibleReflectionSuffixes.some((eligibleSuffix) => suffix === eligibleSuffix);
     if (!eligibleCode || !input.availableCatalogCodes.includes(codes[0] ?? "")) {
@@ -73,8 +78,13 @@ export function evaluateDyeFormulaGates(input: DyeFormulaGateInput): DyeFormulaG
   } else {
     if (!input.hairHistory) return stop("blocked", "NO_VALID_DERIVATION");
     if (whole && !catalogHasOrdinaryEmployeeShade(codes[0] ?? "")) return stop("blocked", "NOT_IN_CATALOG");
-    if (!whole && !codes.every(catalogHasShade)) return stop("blocked", "NOT_IN_CATALOG");
-    if (codes.some((code) => !input.availableCatalogCodes.includes(code))) return stop("blocked", "NOT_IN_CATALOG");
+    if (!whole && !codes.every(catalogHasShade) && !diagnosedFractionalFamilyNeedsAdjustment) {
+      return stop("blocked", "NOT_IN_CATALOG");
+    }
+    if (!diagnosedFractionalFamilyNeedsAdjustment &&
+        codes.some((code) => !input.availableCatalogCodes.includes(code))) {
+      return stop("blocked", "NOT_IN_CATALOG");
+    }
   }
 
   const currentLevel = catalogShadeLevel(input.currentHairColor);
