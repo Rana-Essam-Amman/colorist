@@ -275,7 +275,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       input.targetLevel,
       totalDyeGrams,
       false,
-      false,
+      true,
     ),
     false,
   );
