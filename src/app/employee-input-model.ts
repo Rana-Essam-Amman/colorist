@@ -382,7 +382,21 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
   const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
-  return createEmployeeInputTrace(normalizedValues, totalWeight, result);
+  const tracedResult = result.formula === null && Number(normalizedValues.targetLevel) !== 12
+    ? applyEmployeeDyeDeveloperSelection(
+        result,
+        normalizedValues,
+        catalogShadeLevel(normalizedValues.currentShadeCode),
+        Number(normalizedValues.targetLevel),
+        totalWeight,
+        false,
+        true,
+      )
+    : result;
+  return createEmployeeInputTrace(normalizedValues, totalWeight, {
+    ...result,
+    chemicalTrace: tracedResult.chemicalTrace ?? result.chemicalTrace,
+  });
 }
 
 export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
