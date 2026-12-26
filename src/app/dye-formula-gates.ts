@@ -27,6 +27,13 @@ export interface DyeFormulaGateInput {
   colourRemovalAssessmentPending: boolean | undefined;
   availableCatalogCodes: readonly string[];
 }
+export type DyeFormulaBlockingReason =
+  | "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED"
+  | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS"
+  | "HAIR_CONDITION_REQUIRES_ASSESSMENT"
+  | "UNAVAILABLE_OXIDANT_VOLUME"
+  | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
+
 export interface DyeFormulaGateDecision {
   status: "continue" | "assessment_required" | "blocked";
   reasonCodes: string[];

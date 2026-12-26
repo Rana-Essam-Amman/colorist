@@ -5,6 +5,7 @@ import {
   type ChemicalBrainResult,
 } from "../domain/formula/chemical-brain.js";
 import { catalogHasShade } from "./employee-input-catalog.js";
+import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
 
 export type EmployeeInputStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
@@ -135,7 +136,7 @@ export function employeeInputAuditLabel(line: string): string {
     .trim();
 }
 
-export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
+export type EmployeeInputBlockingReason = DyeFormulaBlockingReason;
 
 export interface EmployeeInputResult {
   status: EmployeeInputStatus;

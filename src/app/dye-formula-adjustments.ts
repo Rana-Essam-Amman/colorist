@@ -10,7 +10,7 @@ import {
 
 import type { ChemicalBrainComponent } from "../domain/formula/chemical-brain.js";
 import { employeeGreyDistributionLevel } from "./employee-dye-developer-selection.js";
-import type { EmployeeInputBlockingReason } from "./employee-input-result.js";
+import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
 
 export type DyeFormulaAdjustmentStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
@@ -55,7 +55,7 @@ export interface DyeFormulaAdjustmentResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: EmployeeInputBlockingReason | undefined;
+  blockingReason?: DyeFormulaBlockingReason | undefined;
   conditionWarning?: string;
   salonNote?: string;
   chemicalTrace?: DyeFormulaChemicalTrace;
