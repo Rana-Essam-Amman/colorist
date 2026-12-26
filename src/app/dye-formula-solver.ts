@@ -72,6 +72,9 @@ function closed(
     reason === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"
       ? reason
       : undefined;
+  const includeGreyMetadata = status === "blocked" ||
+    reason === "REPIGMENTATION_REQUIRED" ||
+    reason === "HAIR_CONDITION_REQUIRES_ASSESSMENT";
   return {
     status,
     components: [],
@@ -84,8 +87,8 @@ function closed(
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    stubbornGrey: status !== "blocked" || input === undefined ? undefined : input.stubbornGrey === true,
-    greyDistributionLevel: status !== "blocked" || input === undefined ? undefined : employeeGreyDistributionLevel({
+    stubbornGrey: !includeGreyMetadata || input === undefined ? undefined : input.stubbornGrey === true,
+    greyDistributionLevel: !includeGreyMetadata || input === undefined ? undefined : employeeGreyDistributionLevel({
       serviceType: "DYE",
       hairHistory: input.hairHistory,
       greyPercentage: input.greyPercentage,
