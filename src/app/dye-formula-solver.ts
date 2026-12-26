@@ -146,15 +146,6 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     stubbornGrey: input.stubbornGrey,
     zeroZeroUse: input.zeroZeroUse,
   };
-  const selectionValues = {
-    serviceType: "DYE" as const,
-    hairHistory: input.hairHistory,
-    greyPercentage: input.greyPercentage,
-    greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
-    stubbornGrey: input.stubbornGrey,
-    porosity: input.porosity,
-    hairCondition: input.hairCondition,
-  };
   const adjusted = applyDyeFormulaAdjustments(
     base,
     context,
@@ -164,7 +155,15 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     true,
     (result) => applyEmployeeDyeDeveloperSelection(
       result,
-      selectionValues,
+      {
+        serviceType: "DYE",
+        hairHistory: input.hairHistory,
+        greyPercentage: input.greyPercentage,
+        greyCoverageStrategy: input.greyCoverageStrategy ?? undefined,
+        stubbornGrey: input.stubbornGrey,
+        porosity: input.porosity,
+        hairCondition: input.hairCondition,
+      },
       catalogShadeLevel(input.currentHairColor),
       input.targetLevel,
       totalDyeGrams,
