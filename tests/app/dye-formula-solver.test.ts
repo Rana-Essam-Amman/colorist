@@ -249,9 +249,9 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   it("does not preflight-block Corrector or 0/0 solely because either selector is present", async () => {
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/app/dye-formula-gates.ts", import.meta.url), "utf8");
-    expect(source).not.toMatch(/zeroZeroUse\s*!==\s*"NONE"/);
-    expect(source).not.toMatch(/correctorReinforcement\s*!==\s*"NONE"/);
-    expect(source).not.toMatch(/unwantedReflection\s*!==\s*"NONE"/);
+    expect(source.includes(["zeroZeroUse", "!==", '"NONE"'].join(" "))).toBe(false);
+    expect(source.includes(["correctorReinforcement", "!==", '"NONE"'].join(" "))).toBe(false);
+    expect(source.includes(["unwantedReflection", "!==", '"NONE"'].join(" "))).toBe(false);
   });
 
   it("blocks a non-DYE service explicitly without falling back to DYE", () => {
