@@ -676,7 +676,7 @@ export function applyDyeFormulaAdjustments(
     ...(values.stubbornGrey === undefined ? {} : { stubbornGrey: values.stubbornGrey }),
     porosity: values.porosity,
     ...(values.hairCondition === undefined ? {} : { hairCondition: values.hairCondition }),
-  });
+  }) ?? 0;
   return {
     ...adjusted,
     stubbornGrey: values.stubbornGrey === true,
