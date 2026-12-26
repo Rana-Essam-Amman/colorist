@@ -1,6 +1,5 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { catalogHasCorrector, catalogShadeLevel } from "./employee-input-catalog.js";
-import type { EmployeeInputResult } from "./employee-input-result.js";
 import {
   anticipatedCorrectorDose,
   anticipatedCorrectorPlan,
@@ -8,6 +7,55 @@ import {
   intensifyCorrectorDose,
   type UnwantedReflection,
 } from "../domain/formula/corrector-policy.js";
+
+import type { ChemicalBrainComponent } from "../domain/formula/chemical-brain.js";
+
+export type DyeFormulaAdjustmentStatus =
+  | "DERIVED_FRACTIONAL_LEVEL"
+  | "DIRECT_MATCH"
+  | "READY_WITH_REPIGMENTATION_PLAN"
+  | "NEEDS REPIGMENTATION ASSESSMENT"
+  | "NEEDS LIGHTENING ASSESSMENT"
+  | "NEEDS_HIGH_LIFT_ASSESSMENT"
+  | "NEEDS_TONER_ASSESSMENT"
+  | "NEEDS_CHROMA_ASSESSMENT"
+  | "NEEDS_CORRECTOR_ASSESSMENT"
+  | "يلزم تقييم قبل استعمال 0/0"
+  | "NEEDS_CONDITION_ASSESSMENT"
+  | "NEEDS_POST_REMOVAL_ASSESSMENT"
+  | "NOT IN CATALOG"
+  | "BLOCKED - NO VALID DERIVATION";
+
+export interface DyeFormulaAdjustmentRepigmentationStep {
+  formula: Array<ChemicalBrainComponent & { grams: number | null }>;
+  mixingRatio: "1:1";
+  oxidantGrams: number;
+  oxidantVolume: 10;
+  processingTimeMin: 20;
+  processingTimeMax: 20;
+  processingCheckpointMinutes: 20;
+}
+
+export interface DyeFormulaAdjustmentResult {
+  status: DyeFormulaAdjustmentStatus;
+  repigmentationStep?: DyeFormulaAdjustmentRepigmentationStep;
+  totalProcessingMinutes?: number;
+  formula: Array<ChemicalBrainComponent & { grams: number | null }> | null;
+  mixingRatio: "1:1" | "1:2" | null;
+  oxidantGrams: number | null;
+  oxidantVolume: 10 | 20 | 30 | 40 | null;
+  processingTimeMin: number | null;
+  processingTimeMax: number | null;
+  processingCheckpointMinutes: number | null;
+  stubbornGrey?: boolean;
+  greyDistributionLevel?: 0 | 1 | 2;
+  explanation: string[];
+  approvedForFormulaExecution: false;
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
+  conditionWarning?: string;
+  salonNote?: string;
+  chemicalTrace?: Array<{ rule: string; detail: string }>;
+}
 
 export type DyeFormulaAdjustmentHairCondition = "HEALTHY" | "DRY_OR_SLIGHTLY_DAMAGED" | "CLEARLY_DAMAGED" | "ELASTIC_OR_BREAKING";
 export type DyeFormulaAdjustmentZeroZeroUse = "NONE" | "LIGHT_DILUTION" | "STRONG_DILUTION" | "RESISTANT_GREY" | "LIGHTENING_ENHANCEMENT";
@@ -28,7 +76,7 @@ export interface DyeFormulaAdjustmentContext {
   zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse | undefined;
 }
 
-function addHairConditionWarning(result: EmployeeInputResult, hairCondition: DyeFormulaAdjustmentHairCondition): EmployeeInputResult {
+function addHairConditionWarning(result: DyeFormulaAdjustmentResult, hairCondition: DyeFormulaAdjustmentHairCondition): DyeFormulaAdjustmentResult {
   if (!result.formula || hairCondition === "HEALTHY") return result;
   const conditionWarning = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
     ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."
@@ -38,8 +86,8 @@ function addHairConditionWarning(result: EmployeeInputResult, hairCondition: Dye
 
 function correctorReinforcementAssessment(
   message: string,
-  chemicalTrace?: EmployeeInputResult["chemicalTrace"],
-): EmployeeInputResult {
+  chemicalTrace?: DyeFormulaAdjustmentResult["chemicalTrace"],
+): DyeFormulaAdjustmentResult {
   return {
     ...(chemicalTrace ? { chemicalTrace } : {}),
     status: "NEEDS_CORRECTOR_ASSESSMENT",
@@ -72,13 +120,13 @@ function selectedCorrectorCode(targetReflection: string): string | null {
 }
 
 function applySelectedCorrectorReinforcement(
-  result: EmployeeInputResult,
+  result: DyeFormulaAdjustmentResult,
   values: DyeFormulaAdjustmentContext,
   targetLevel: number,
   totalWeight: number | null,
   hairCondition: DyeFormulaAdjustmentHairCondition,
   anticipatedComponents: Array<{ code: string; grams: number }> = [],
-): EmployeeInputResult {
+): DyeFormulaAdjustmentResult {
   const reinforcement = values.correctorReinforcement;
   if (reinforcement !== "LIGHT" && reinforcement !== "STRONG") return result;
   const code = selectedCorrectorCode(values.targetReflection);
@@ -173,7 +221,7 @@ function applySelectedCorrectorReinforcement(
   };
 }
 
-function unwantedReflectionAssessment(message: string): EmployeeInputResult {
+function unwantedReflectionAssessment(message: string): DyeFormulaAdjustmentResult {
   return { status: "NEEDS_CORRECTOR_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
     explanation: [message], approvedForFormulaExecution: false };
@@ -213,7 +261,7 @@ function targetReflectionFamily(targetLevel: string, reflection: string, unwante
   return "OTHER";
 }
 
-function applyDiagnosedNeutralization(result: EmployeeInputResult, values: DyeFormulaAdjustmentContext, totalWeight: number | null): EmployeeInputResult {
+function applyDiagnosedNeutralization(result: DyeFormulaAdjustmentResult, values: DyeFormulaAdjustmentContext, totalWeight: number | null): DyeFormulaAdjustmentResult {
   const service = values.serviceType;
   if (service !== "DYE" || values.targetLevel === "12") return result;
   const reflection = values.unwantedReflection;
@@ -281,12 +329,12 @@ function applyDiagnosedNeutralization(result: EmployeeInputResult, values: DyeFo
 }
 
 function applyAutomaticCorrectors(
-  result: EmployeeInputResult,
+  result: DyeFormulaAdjustmentResult,
   values: DyeFormulaAdjustmentContext,
   currentLevel: number | null,
   targetLevel: number,
   totalWeight: number | null,
-): EmployeeInputResult {
+): DyeFormulaAdjustmentResult {
   const hairCondition = values.hairCondition ?? "HEALTHY";
   if (hasSelectedCorrectorReinforcement(values)) {
     if (values.serviceType !== "DYE" || totalWeight === null) return result;
@@ -394,13 +442,13 @@ function applyAutomaticCorrectors(
 }
 
 
-function conditionAssessmentResult(explanation: string): EmployeeInputResult {
+function conditionAssessmentResult(explanation: string): DyeFormulaAdjustmentResult {
   return { status: "NEEDS_CONDITION_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
     explanation: [explanation], approvedForFormulaExecution: false, blockingReason: "HAIR_CONDITION_REQUIRES_ASSESSMENT" };
 }
 
-function zeroZeroAssessmentResult(message: string): EmployeeInputResult {
+function zeroZeroAssessmentResult(message: string): DyeFormulaAdjustmentResult {
   return {
     status: "يلزم تقييم قبل استعمال 0/0", formula: null, mixingRatio: null, oxidantGrams: null,
     oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
@@ -409,12 +457,12 @@ function zeroZeroAssessmentResult(message: string): EmployeeInputResult {
 }
 
 function applyEmployeeZeroZero(
-  result: EmployeeInputResult,
+  result: DyeFormulaAdjustmentResult,
   values: DyeFormulaAdjustmentContext,
   totalWeight: number | null,
   allowDiagnosedCorrector = false,
   requireDeveloperSelection = true,
-): EmployeeInputResult {
+): DyeFormulaAdjustmentResult {
   const use = values.zeroZeroUse ?? "NONE";
   if (use === "NONE" || values.serviceType !== "DYE") return result;
   const hairCondition = values.hairCondition ?? "HEALTHY";
@@ -519,15 +567,15 @@ function applyEmployeeZeroZero(
  * The selector callback keeps Employee presentation policy outside this module.
  */
 export function applyDyeFormulaAdjustments(
-  result: EmployeeInputResult,
+  result: DyeFormulaAdjustmentResult,
   values: DyeFormulaAdjustmentContext,
   currentLevel: number | null,
   targetLevel: number,
   totalWeight: number | null,
   applyBaseDyeAdjustments: boolean,
-  applyDeveloperSelection: (result: EmployeeInputResult) => EmployeeInputResult,
+  applyDeveloperSelection: (result: DyeFormulaAdjustmentResult) => DyeFormulaAdjustmentResult,
   requireDeveloperSelection = true,
-): EmployeeInputResult {
+): DyeFormulaAdjustmentResult {
   let base = result;
   const selectedReflection = values.unwantedReflection === "RED" || values.unwantedReflection === "ORANGE" ||
     values.unwantedReflection === "YELLOW" || values.unwantedReflection === "GREEN";
