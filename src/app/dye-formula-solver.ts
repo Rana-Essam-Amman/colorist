@@ -196,8 +196,28 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     trace: DyeFormulaChemicalTrace = [],
   ): DyeFormulaSolverResult => {
     const result = closed(status, reasons, warnings, trace, input);
+    const employeeResult = {
+      status: result.employeeStatus,
+      formula: result.formula,
+      mixingRatio: result.mixingRatio,
+      oxidantGrams: result.oxidantGramsProvisional,
+      oxidantVolume: result.oxidantVolume,
+      processingTimeMin: result.processingTimeMin,
+      processingTimeMax: result.processingTimeMax,
+      processingCheckpointMinutes: result.processingCheckpointMinutes,
+      explanation: result.explanation,
+      approvedForFormulaExecution: false as const,
+      ...(result.repigmentationStep === undefined ? {} : { repigmentationStep: result.repigmentationStep }),
+      ...(result.totalProcessingMinutes === undefined ? {} : { totalProcessingMinutes: result.totalProcessingMinutes }),
+      ...(result.stubbornGrey === undefined ? {} : { stubbornGrey: result.stubbornGrey }),
+      ...(result.greyDistributionLevel === undefined ? {} : { greyDistributionLevel: result.greyDistributionLevel }),
+      ...(result.blockingReason === undefined ? {} : { blockingReason: result.blockingReason }),
+      ...(result.conditionWarning === undefined ? {} : { conditionWarning: result.conditionWarning }),
+      ...(result.salonNote === undefined ? {} : { salonNote: result.salonNote }),
+      chemicalTrace: result.chemicalTrace,
+    };
     const traced = applyEmployeeDyeDeveloperSelection(
-      result,
+      employeeResult,
       selectionValues,
       currentLevel,
       input.targetLevel,
