@@ -170,7 +170,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     if (solver.status === "selected") {
       expect(solver.components).toEqual(employeeComponents);
       expect(solver.components.reduce((sum, part) => sum + part.percent, 0)).toBeCloseTo(100, 8);
-      expect(solver.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(args.totalDyeGrams ?? 0, 8);
+      expect(solver.components.reduce((sum, part) => sum + (part.gramsProvisional ?? 0), 0)).toBeCloseTo(args.totalDyeGrams ?? 0, 8);
       expect(employee.formula?.map((part) => part.code)).toEqual(solver.components.map((part) => part.code));
     } else {
       expect(solver.components).toEqual([]);
@@ -346,15 +346,76 @@ describe("DYE formula solver explicit-input contract and parity", () => {
   });
 
   it.each([
-    ["omitted", undefined],
+    ["null", null],
+    ["undefined", undefined],
+  ] as const)("derives the same selected formula without %s totalDyeGrams", (_label, totalDyeGrams) => {
+    const weighted = solveDyeFormula(input({ totalDyeGrams: 60 }));
+    const absent = solveDyeFormula(input({ totalDyeGrams }));
+    expect(absent.status).toBe(weighted.status);
+    expect(absent.components.map(({ code, percent }) => ({ code, percent })))
+      .toEqual(weighted.components.map(({ code, percent }) => ({ code, percent })));
+    expect(absent.components.every((part) => part.gramsProvisional === null)).toBe(true);
+    expect(absent.totalDyeGramsProvisional).toBeNull();
+    expect(absent.oxidantGramsProvisional).toBeNull();
+    expect(absent.mixingRatio).toBe(weighted.mixingRatio);
+    expect(absent.oxidantVolume).toBe(weighted.oxidantVolume);
+    expect(absent.processingTimeMin).toBe(weighted.processingTimeMin);
+    expect(absent.processingTimeMax).toBe(weighted.processingTimeMax);
+    expect(absent.processingCheckpointMinutes).toBe(weighted.processingCheckpointMinutes);
+    expect(absent.reasonCodes).toEqual(weighted.reasonCodes);
+    expect(absent.warningCodes).toEqual(weighted.warningCodes);
+    expect(absent.developerGramsConfirmed).toBeNull();
+    expect(absent.approvedForFormulaExecution).toBe(false);
+  });
+
+  it.each([
     ["zero", 0],
     ["negative", -1],
-  ] as const)("blocks %s totalDyeGrams before deriving components", (_label, totalDyeGrams) => {
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+  ] as const)("blocks invalid %s totalDyeGrams", (_label, totalDyeGrams) => {
     const result = solveDyeFormula(input({ totalDyeGrams }));
     expect(result.status).toBe("blocked");
     expect(result.reasonCodes).toEqual(["INVALID_DYE_GRAMS"]);
     expect(result.components).toEqual([]);
     expect(result.totalDyeGramsProvisional).toBeNull();
+  });
+
+  it.each([
+    ["grey", input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE" })],
+    ["Corrector", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
+    ["0/0", input({ zeroZeroUse: "LIGHT_DILUTION" })],
+  ] as const)("keeps %s derivation independent of absent weight", (_label, args) => {
+    const weighted = solveDyeFormula(args);
+    const absent = solveDyeFormula({ ...args, totalDyeGrams: undefined });
+    expect(absent.status).toBe(weighted.status);
+    expect(absent.components.map(({ code, percent }) => ({ code, percent })))
+      .toEqual(weighted.components.map(({ code, percent }) => ({ code, percent })));
+    expect(absent.components.every((part) => part.gramsProvisional === null)).toBe(true);
+  });
+
+  it.each([
+    ["assessment", input({ colourRemovalAssessmentPending: true })],
+    ["blocked", input({ greyPercentage: 55, greyCoverageStrategy: null })],
+  ] as const)("preserves %s priority when weight is absent", (_label, args) => {
+    const weighted = solveDyeFormula(args);
+    const absent = solveDyeFormula({ ...args, totalDyeGrams: null });
+    expect(absent.status).toBe(weighted.status);
+    expect(absent.reasonCodes).toEqual(weighted.reasonCodes);
+    expect(absent.explanation).toEqual(weighted.explanation);
+    expect(absent.components).toEqual([]);
+  });
+
+  it("passes 120g through as provisional oxidant grams at 1:1", () => {
+    const result = solveDyeFormula(input({ totalDyeGrams: 120 }));
+    expect(result.status).toBe("selected");
+    expect(result.mixingRatio).toBe("1:1");
+    expect(result.oxidantGramsProvisional).toBe(120);
+  });
+
+  it("preserves omitted stubbornGrey as an omitted solver result field", () => {
+    const result = solveDyeFormula(input({ stubbornGrey: undefined }));
+    expect(Object.prototype.hasOwnProperty.call(result, "stubbornGrey")).toBe(false);
   });
 
   it("does not preflight-block Corrector or 0/0 solely because either selector is present", async () => {
@@ -461,7 +522,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const result = solveDyeFormula(input({ totalDyeGrams: 30.3 }));
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
-    expect(result.components.reduce((sum, part) => sum + part.gramsProvisional, 0)).toBeCloseTo(30.3, 8);
+    expect(result.components.reduce((sum, part) => sum + (part.gramsProvisional ?? 0), 0)).toBeCloseTo(30.3, 8);
   });
 });
 
