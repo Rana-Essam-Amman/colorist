@@ -664,10 +664,11 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 }
 
 
-export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null | undefined): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
-  const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
-  return createEmployeeInputTrace(normalizedValues, totalWeight, result);
+  const normalizedTotalWeight = totalWeight ?? null;
+  const result = deriveEmployeeInputCore(normalizedValues, normalizedTotalWeight);
+  return createEmployeeInputTrace(normalizedValues, normalizedTotalWeight, result);
 }
 
 export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
