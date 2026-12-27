@@ -603,7 +603,8 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(result.status).toBe("selected");
     expect(zeroZero?.fraction).toEqual({ numerator: 1, denominator: 6 });
     expect(zeroZero?.percent).toBeCloseTo(100 / 6, 12);
-    expect(zeroZero?.fraction.numerator / zeroZero.fraction.denominator).not.toBe(
+    if (zeroZero === undefined) return;
+    expect(zeroZero.fraction.numerator / zeroZero.fraction.denominator).not.toBe(
       Math.round(zeroZero.percent * 1000) / 100_000,
     );
   });
