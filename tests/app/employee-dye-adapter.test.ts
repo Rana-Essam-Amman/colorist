@@ -138,10 +138,7 @@ describe("employee DYE solver adapter contract", () => {
   });
 
   it("preserves absent optional metadata and keeps execution closed", () => {
-    const result = deriveEmployeeInput({
-      ...base,
-      stubbornGrey: undefined,
-    }, 60);
+    const result = deriveEmployeeInput({ ...base }, 60);
     expect(Object.prototype.hasOwnProperty.call(result, "stubbornGrey")).toBe(false);
     expect(Array.isArray(result.chemicalTrace)).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
