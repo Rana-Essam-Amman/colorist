@@ -18,6 +18,7 @@ export interface DyeFormulaSolverResult {
   repigmentationStep: DyeFormulaAdjustmentResult["repigmentationStep"];
   totalProcessingMinutes: DyeFormulaAdjustmentResult["totalProcessingMinutes"];
   mixingRatio: DyeFormulaAdjustmentResult["mixingRatio"];
+  developerRatio: number | null;
   oxidantGramsProvisional: DyeFormulaAdjustmentResult["oxidantGrams"];
   oxidantVolume: DyeFormulaAdjustmentResult["oxidantVolume"];
   processingTimeMin: DyeFormulaAdjustmentResult["processingTimeMin"];
@@ -97,6 +98,7 @@ function closed(
     repigmentationStep: undefined,
     totalProcessingMinutes: undefined,
     mixingRatio: null,
+    developerRatio: null,
     oxidantGramsProvisional: null,
     oxidantVolume: null,
     processingTimeMin: null,
@@ -219,7 +221,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       input.targetLevel,
       formulaFractionBasis,
       false,
-      false,
+      true,
     ),
     false,
   );
@@ -250,6 +252,12 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     mixingRatio: adjusted.mixingRatio ?? (status === "selected" && totalDyeGrams == null &&
       adjusted.formula?.every((part) => part.code !== "0/0" && catalogShadeLevel(part.code) !== 12)
       ? "1:1" : null),
+    developerRatio: (() => {
+      const ratio = adjusted.chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail;
+      if (ratio === undefined || ratio === "NONE") return null;
+      const parsed = Number(ratio);
+      return Number.isFinite(parsed) ? parsed : null;
+    })(),
     oxidantGramsProvisional: totalDyeGrams == null ? null : adjusted.oxidantGrams,
     oxidantVolume: adjusted.oxidantVolume,
     processingTimeMin: adjusted.processingTimeMin,
