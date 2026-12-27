@@ -10,7 +10,6 @@ import {
 
 import type { ChemicalBrainComponent } from "../domain/formula/chemical-brain.js";
 import { employeeGreyDistributionLevel } from "./employee-dye-developer-selection.js";
-import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
 
 export type DyeFormulaAdjustmentStatus =
   | "DERIVED_FRACTIONAL_LEVEL"
@@ -55,7 +54,7 @@ export interface DyeFormulaAdjustmentResult {
   greyDistributionLevel?: 0 | 1 | 2;
   explanation: string[];
   approvedForFormulaExecution: false;
-  blockingReason?: DyeFormulaBlockingReason | undefined;
+  blockingReason?: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "UNAVAILABLE_OXIDANT_VOLUME" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED" | undefined;
   conditionWarning?: string;
   salonNote?: string;
   chemicalTrace?: DyeFormulaChemicalTrace;
