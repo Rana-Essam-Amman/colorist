@@ -23,7 +23,7 @@ export interface DyeFormulaSolverResult {
   processingTimeMin: DyeFormulaAdjustmentResult["processingTimeMin"];
   processingTimeMax: DyeFormulaAdjustmentResult["processingTimeMax"];
   processingCheckpointMinutes: DyeFormulaAdjustmentResult["processingCheckpointMinutes"];
-  stubbornGrey?: DyeFormulaAdjustmentResult["stubbornGrey"];
+  stubbornGrey: DyeFormulaAdjustmentResult["stubbornGrey"];
   greyDistributionLevel: DyeFormulaAdjustmentResult["greyDistributionLevel"];
   explanation: DyeFormulaAdjustmentResult["explanation"];
   salonNote: DyeFormulaAdjustmentResult["salonNote"];
@@ -102,8 +102,7 @@ function closed(
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    ...(!includeGreyMetadata || input === undefined || input.stubbornGrey === undefined
-      ? {} : { stubbornGrey: input.stubbornGrey }),
+    stubbornGrey: !includeGreyMetadata || input === undefined ? undefined : input.stubbornGrey,
     greyDistributionLevel: !includeGreyMetadata || input === undefined ? undefined : employeeGreyDistributionLevel({
       serviceType: "DYE",
       hairHistory: input.hairHistory,
@@ -252,8 +251,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
-    ...(input.targetLevel === 12 || input.stubbornGrey === undefined
-      ? {} : { stubbornGrey: adjusted.stubbornGrey }),
+    stubbornGrey: input.targetLevel === 12 ? undefined : adjusted.stubbornGrey,
     ...(input.targetLevel === 12 ? {} : { greyDistributionLevel: adjusted.greyDistributionLevel }),
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
