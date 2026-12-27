@@ -1,7 +1,7 @@
 import { deriveChemicalBrain } from "../domain/formula/chemical-brain.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
-import { presentEmployeeInputResult } from "./employee-input-result.js";
-import { catalogShadeLevel } from "./employee-input-catalog.js";
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { catalogHasShade, catalogShadeLevel } from "./employee-input-catalog.js";
 import { applyEmployeeDyeDeveloperSelection, employeeGreyDistributionLevel, type EmployeeDeveloperSelectionValues } from "./employee-dye-developer-selection.js";
 import { applyDyeFormulaAdjustments, type DyeFormulaAdjustmentContext, type DyeFormulaAdjustmentResult, type DyeFormulaChemicalTrace } from "./dye-formula-adjustments.js";
 import { evaluateDyeFormulaGates, type DyeFormulaGateInput } from "./dye-formula-gates.js";
@@ -40,7 +40,83 @@ export interface DyeFormulaSolverResult {
   chemicalTrace: DyeFormulaChemicalTrace;
   developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
+  employeeStatus: DyeFormulaAdjustmentResult["status"];
 }
+const catalogEntriesByCode = new Map(modaStylingCatalog.entries.map((entry) => [entry.code, entry]));
+
+function supportsOrdinaryModaOneToOne(code: string): boolean {
+  const entry = catalogEntriesByCode.get(code);
+  const levelMatch = /^(\\d{1,2})(?:\\/|$)/.exec(code);
+  const level = levelMatch ? Number(levelMatch[1]) : null;
+  return code !== "0/0" && level !== 12 && entry?.entryType === "shade" && entry.family !== "Chroma";
+}
+
+function employeeStatusForReason(reason: string): DyeFormulaAdjustmentResult["status"] {
+  switch (reason) {
+    case "REPIGMENTATION_REQUIRED": return "NEEDS REPIGMENTATION ASSESSMENT";
+    case "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED":
+    case "NATURAL_LIFT_EXCEEDS_THREE_LEVELS": return "NEEDS LIGHTENING ASSESSMENT";
+    case "NEEDS_HIGH_LIFT_ASSESSMENT": return "NEEDS_HIGH_LIFT_ASSESSMENT";
+    case "CORRECTOR_ASSESSMENT_REQUIRED": return "NEEDS_CORRECTOR_ASSESSMENT";
+    case "ZERO_ZERO_ASSESSMENT_REQUIRED": return "يلزم تقييم قبل استعمال 0/0";
+    case "HAIR_CONDITION_REQUIRES_ASSESSMENT": return "NEEDS_CONDITION_ASSESSMENT";
+    case "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED": return "NEEDS_POST_REMOVAL_ASSESSMENT";
+    case "NOT_IN_CATALOG": return "NOT IN CATALOG";
+    default: return "BLOCKED - NO VALID DERIVATION";
+  }
+}
+
+function presentSolverBase(
+  result: ReturnType<typeof deriveChemicalBrain>,
+  requestedSuffix: string,
+  totalWeight: number | null,
+): DyeFormulaAdjustmentResult {
+  const chemicalTrace = result.trace.map(({ rule, detail }) => ({ rule, detail }));
+  const blocked = (status: DyeFormulaAdjustmentResult["status"], explanation: string[]): DyeFormulaAdjustmentResult => ({
+    status, formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
+    processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+    explanation, approvedForFormulaExecution: false, chemicalTrace,
+  });
+  if (result.trace.some((item) => item.rule === "GREY_STRATEGY_REQUIRED")) {
+    return blocked("BLOCKED - NO VALID DERIVATION", ["اختاري تغطية كاملة أو دمج الشيب قبل الخلطة."]);
+  }
+  if (!result.formula) return blocked(result.status, result.explanation);
+  if (result.formula.some((component) => {
+    const slash = component.code.indexOf("/");
+    const suffix = slash === -1 ? "" : component.code.slice(slash);
+    return suffix !== requestedSuffix && suffix !== "" && suffix !== "/00";
+  })) {
+    return blocked("BLOCKED - NO VALID DERIVATION", [
+      "المحرك الحالي لم يشتق الانعكاس الذي اخترتِه. لا يمكن عرض مكونات بدرجة انعكاس مختلفة على أنها خلطة صحيحة.",
+      "يلزم تطوير واعتماد دعم مزج الانعكاسات قبل عرض هذه التركيبة.",
+    ]);
+  }
+  if (!result.formula.every((component) => catalogHasShade(component.code))) {
+    return blocked("NOT IN CATALOG", ["يوجد مكوّن ناتج غير موجود في كتالوج Moda&Styling."]);
+  }
+  const fractionTotal = result.formula.reduce((sum, component) =>
+    sum + component.fraction.numerator / component.fraction.denominator, 0);
+  if (Math.abs(fractionTotal - 1) > 0.000001) {
+    return blocked("BLOCKED - NO VALID DERIVATION", [
+      "مجموع كسور المكونات لا يساوي الوزن الكلي؛ لن يتم تحويلها إلى غرامات.",
+    ]);
+  }
+  const ordinaryOnly = result.formula.every((component) => supportsOrdinaryModaOneToOne(component.code));
+  const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+  return {
+    status: result.status,
+    formula: result.formula.map((component) => ({
+      ...component,
+      grams: validWeight ? totalWeight * component.fraction.numerator / component.fraction.denominator : null,
+    })),
+    mixingRatio: ordinaryOnly && validWeight ? "1:1" : null,
+    oxidantGrams: ordinaryOnly && validWeight ? totalWeight : null,
+    oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: result.explanation,
+    approvedForFormulaExecution: false, chemicalTrace,
+  };
+}
+
 function closed(
   status: "assessment_required" | "blocked",
   reasonCodes: string[],
@@ -108,15 +184,16 @@ function closed(
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    stubbornGrey: !includeGreyMetadata || input === undefined ? undefined : input.stubbornGrey === true,
+    stubbornGrey: !includeGreyMetadata || input === undefined || input.stubbornGrey === undefined
+      ? undefined : input.stubbornGrey,
     greyDistributionLevel: !includeGreyMetadata || input === undefined ? undefined : employeeGreyDistributionLevel({
       serviceType: "DYE",
       hairHistory: input.hairHistory,
       greyPercentage: input.greyPercentage,
       ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
-      stubbornGrey: input.stubbornGrey === true,
+      ...(input.stubbornGrey === undefined ? {} : { stubbornGrey: input.stubbornGrey }),
       porosity: input.porosity,
-    }) ?? 0,
+    }),
     explanation,
     salonNote: undefined,
     blockingReason,
@@ -126,6 +203,7 @@ function closed(
     chemicalTrace,
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
+    employeeStatus: employeeStatusForReason(reason),
   };
 }
 
@@ -183,7 +261,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
     stubbornGrey: input.stubbornGrey === true,
   });
-  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams);
+  const base = presentSolverBase(brain, suffix, totalDyeGrams);
   const context: DyeFormulaAdjustmentContext = {
     serviceType: "DYE",
     hairHistory: input.hairHistory,
@@ -209,6 +287,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     porosity: input.porosity,
     ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
   };
+  let developerSelectionCalls = 0;
   const adjusted = applyDyeFormulaAdjustments(
     base,
     context,
@@ -216,15 +295,18 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     input.targetLevel,
     totalDyeGrams,
     true,
-    (result) => applyEmployeeDyeDeveloperSelection(
-      result,
-      selectionValues,
-      catalogShadeLevel(input.currentHairColor),
-      input.targetLevel,
-      totalDyeGrams,
-      false,
-      false,
-    ),
+    (result) => {
+      developerSelectionCalls += 1;
+      return applyEmployeeDyeDeveloperSelection(
+        result,
+        selectionValues,
+        catalogShadeLevel(input.currentHairColor),
+        input.targetLevel,
+        totalDyeGrams,
+        false,
+        developerSelectionCalls === 2,
+      );
+    },
     false,
   );
   const status = solverStatus(adjusted);
@@ -265,5 +347,6 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     chemicalTrace: adjusted.chemicalTrace ?? [],
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
+    employeeStatus: adjusted.status,
   };
 }
