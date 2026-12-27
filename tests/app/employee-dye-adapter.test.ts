@@ -41,7 +41,7 @@ function solverInput(employee: EmployeeInputValues, totalDyeGrams: number | null
     targetReflection: option.value,
     greyPercentage: employee.greyPercentage,
     stubbornGrey: employee.stubbornGrey,
-    greyCoverageStrategy: employee.greyCoverageStrategy,
+    greyCoverageStrategy: employee.greyCoverageStrategy ?? null,
     porosity: employee.porosity,
     hairCondition: employee.hairCondition,
     correctorReinforcement: employee.correctorReinforcement,
