@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { deriveEmployeeInput, type EmployeeInputValues } from "../../src/app/employee-input-model.js";
+import { buildEmployeeDyeSolverInput, deriveEmployeeDyeAdapter } from "../../src/app/employee-dye-adapter.js";
+import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 
 const base: EmployeeInputValues = {
   serviceType: "DYE",
@@ -145,4 +148,38 @@ describe("employee DYE solver adapter contract", () => {
     expect(Array.isArray(result.trace?.chemicalRules)).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
+  it("builds the complete solver input through the one canonical builder used by the adapter", () => {
+    const codes = modaStylingCatalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code);
+    const values = { ...base, correctorReinforcement: undefined, unwantedReflection: undefined, unwantedReflectionSeverity: undefined, zeroZeroUse: undefined };
+    const built = buildEmployeeDyeSolverInput(values, null, codes);
+    expect(built).toEqual({
+      serviceType: "DYE", hairHistory: "NATURAL", currentHairColor: "5/3", targetLevel: 5,
+      targetReflection: "NATURAL", greyPercentage: 0, stubbornGrey: undefined,
+      greyCoverageStrategy: "GREY_BLENDING", porosity: "NORMAL", hairCondition: undefined,
+      correctorReinforcement: "NONE", unwantedReflection: undefined,
+      unwantedReflectionSeverity: undefined, zeroZeroUse: "NONE",
+      colourRemovalAssessmentPending: undefined, availableCatalogCodes: codes, totalDyeGrams: null,
+    });
+    const adapter = deriveEmployeeDyeAdapter(values, null, codes);
+    expect(adapter).toEqual(deriveEmployeeInput(values, null));
+    expect(solveDyeFormula(built).components.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })))
+      .toEqual(adapter.formula?.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })));
+  });
+
+  it.each(["LIGHT", "STRONG"] as const)(
+    "compares every INTENSIFY component fraction and explanation for %s with and without weight",
+    (reinforcement) => {
+      const codes = modaStylingCatalog.entries.filter((entry) => entry.entryType === "shade").map((entry) => entry.code);
+      const values = { ...base, correctorReinforcement: reinforcement };
+      for (const weight of [60, undefined]) {
+        const built = buildEmployeeDyeSolverInput(values, weight, codes);
+        const solver = solveDyeFormula(built);
+        const employee = deriveEmployeeDyeAdapter(values, weight, codes);
+        expect(solver.status).toBe("selected");
+        expect(solver.components.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })))
+          .toEqual(employee.formula?.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })));
+      }
+    },
+  );
+
 });
