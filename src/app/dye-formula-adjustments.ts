@@ -81,7 +81,7 @@ export interface DyeFormulaAdjustmentContext {
   zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse | undefined;
 }
 
-export function addHairConditionWarning<T extends { formula: Array<ChemicalBrainComponent & { grams: number | null }> | null; conditionWarning?: string }>(result: T, hairCondition: DyeFormulaAdjustmentHairCondition): T {
+function addHairConditionWarning<T extends { formula: Array<ChemicalBrainComponent & { grams: number | null }> | null; conditionWarning?: string }>(result: T, hairCondition: DyeFormulaAdjustmentHairCondition): T {
   if (!result.formula || hairCondition === "HEALTHY") return result;
   const conditionWarning = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
     ? "تنبيه: الشعر جاف أو تالف شوي؛ راقبي تحمّله أثناء الخدمة."

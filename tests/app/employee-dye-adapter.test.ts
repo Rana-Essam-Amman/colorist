@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { adaptEmployeeDyeFormula } from "../../src/app/employee-dye-adapter.js";
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
+import type { DyeFormulaReflection } from "../../src/app/dye-formula-gates.js";
+import { targetReflectionOptionsForLevel } from "../../src/app/employee-input-catalog.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones } from "../../src/app/employee-input-model.js";
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 
@@ -23,13 +25,20 @@ function values(overrides: Partial<EmployeeInputValues> = {}): EmployeeInputValu
   };
 }
 
+function isDyeFormulaReflection(value: string): value is DyeFormulaReflection {
+  return value === "NATURAL" || /^\\/\\d+$/.test(value);
+}
+
 function solverInput(employee: EmployeeInputValues, totalDyeGrams: number | null) {
+  const option = targetReflectionOptionsForLevel(employee.targetLevel)
+    .find((candidate) => candidate.value === employee.targetReflection);
+  if (!option || !isDyeFormulaReflection(option.value)) throw new Error("Employee fixture target reflection is not valid for its level.");
   return {
-    serviceType: employee.serviceType,
+    serviceType: employee.serviceType ?? "DYE",
     hairHistory: employee.hairHistory,
     currentHairColor: employee.currentShadeCode,
     targetLevel: Number(employee.targetLevel),
-    targetReflection: employee.targetReflection,
+    targetReflection: option.value,
     greyPercentage: employee.greyPercentage,
     stubbornGrey: employee.stubbornGrey,
     greyCoverageStrategy: employee.greyCoverageStrategy,
@@ -63,8 +72,20 @@ describe("employee DYE adapter", () => {
     const grams = 60;
     const solver = solveDyeFormula(solverInput(employee, grams));
     const adapted = adaptEmployeeDyeFormula(employee, grams);
-    expect(adapted.status).toBe(solver.employeeStatus);
-    expect(adapted.formula).toEqual(solver.formula);
+    const expectedStatus = solver.status === "selected"
+      ? Number.isInteger(Number(employee.targetLevel)) ? "DIRECT_MATCH" : "DERIVED_FRACTIONAL_LEVEL"
+      : solver.reasonCodes[0] === "REPIGMENTATION_REQUIRED" ? "NEEDS REPIGMENTATION ASSESSMENT"
+        : solver.reasonCodes[0] === "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" || solver.reasonCodes[0] === "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" ? "NEEDS LIGHTENING ASSESSMENT"
+          : solver.reasonCodes[0] === "NEEDS_HIGH_LIFT_ASSESSMENT" ? "NEEDS_HIGH_LIFT_ASSESSMENT"
+            : solver.reasonCodes[0] === "CORRECTOR_ASSESSMENT_REQUIRED" ? "NEEDS_CORRECTOR_ASSESSMENT"
+              : solver.reasonCodes[0] === "ZERO_ZERO_ASSESSMENT_REQUIRED" ? "يلزم تقييم قبل استعمال 0/0"
+                : solver.reasonCodes[0] === "HAIR_CONDITION_REQUIRES_ASSESSMENT" ? "NEEDS_CONDITION_ASSESSMENT"
+                  : solver.reasonCodes[0] === "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED" ? "NEEDS_POST_REMOVAL_ASSESSMENT"
+                    : solver.reasonCodes[0] === "NOT_IN_CATALOG" ? "NOT IN CATALOG" : "BLOCKED - NO VALID DERIVATION";
+    expect(adapted.status).toBe(expectedStatus);
+    expect(adapted.formula).toEqual(solver.status === "selected" ? solver.components.map((part) => ({
+      code: part.code, fraction: part.fraction, explanation: part.explanation, grams: part.gramsProvisional,
+    })) : null);
     expect(adapted.repigmentationStep).toEqual(solver.repigmentationStep);
     expect(adapted.totalProcessingMinutes).toBe(solver.totalProcessingMinutes);
     expect(adapted.mixingRatio).toBe(solver.mixingRatio);
@@ -161,12 +182,12 @@ describe("employee DYE adapter", () => {
       expect(result.processingCheckpointMinutes).toBeNull();
       expect(result.approvedForFormulaExecution).toBe(false);
     }
-    expect(solver.employeeStatus).toBe(status);
+    expect(solver.status).toBe(status === "يلزم تقييم قبل استعمال 0/0" ? "assessment_required" : "blocked");
     expect(solver.reasonCodes).toEqual(reasonCodes);
     expect(solver.blockingReason).toBe(blockingReason);
     expect(solver.explanation).toEqual(explanation);
     expect(solver.salonNote).toBeUndefined();
-    expect(solver.formula).toBeNull();
+    expect(solver.components).toEqual([]);
     expect(solver.mixingRatio).toBeNull();
     expect(solver.oxidantGramsProvisional).toBeNull();
     expect(solver.oxidantVolume).toBeNull();

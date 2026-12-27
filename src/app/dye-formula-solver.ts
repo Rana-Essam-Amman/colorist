@@ -164,7 +164,7 @@ function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
 
 /** Independent DYE formula derivation. Employee presentation and trace remain outside this boundary. */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
-  const totalDyeGrams = input.totalDyeGrams;
+  const totalDyeGrams = input.totalDyeGrams ?? null;
   if (totalDyeGrams !== null && totalDyeGrams !== undefined &&
       (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0)) {
     return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
