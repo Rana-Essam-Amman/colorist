@@ -56,6 +56,7 @@ describe("employee DYE solver adapter contract", () => {
     expect(result.processingTimeMax).toBe(20);
     expect(result.processingCheckpointMinutes).toBe(15);
     expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.developerGramsConfirmed).toBeNull();
     expect(result.trace?.chemicalRules).toContainEqual({ rule: "DEVELOPER_GRAMS_CONFIRMED", detail: "null" });
   });
 
