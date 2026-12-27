@@ -88,8 +88,8 @@ function greatestCommonDivisor(left: number, right: number): number {
 }
 
 function ratioFraction(partGrams: number, totalGrams: number): { numerator: number; denominator: number } {
-  const numerator = Math.round(partGrams / totalGrams * 1_000_000);
-  const denominator = 1_000_000;
+  const numerator = Math.round(partGrams * 1_000_000);
+  const denominator = Math.round(totalGrams * 1_000_000);
   const divisor = greatestCommonDivisor(numerator, denominator);
   return { numerator: numerator / divisor, denominator: denominator / divisor };
 }
@@ -441,10 +441,7 @@ function applyAutomaticCorrectors(
     const grams = correctorWeights[index] ?? 0;
     return grams > 0 ? [{
       code,
-      fraction: {
-        numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000,
-        denominator: 1000,
-      },
+      fraction: ratioFraction(grams, totalWeight),
       grams,
       explanation: "مصحح لتقوية الانعكاس المختار.",
     }] : [];
@@ -563,7 +560,7 @@ function applyEmployeeZeroZero(
   const largestIndex = scaled.reduce((largest, grams, index, all) => grams > (all[largest] ?? 0) ? index : largest, 0);
   const formula = result.formula.map((part, index) => {
     const grams = (scaled[index] ?? 0) + (index === largestIndex ? roundingDifference : 0);
-    return { ...part, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 }, grams };
+    return { ...part, fraction: ratioFraction(grams, totalWeight), grams };
   });
   formula.push({
     code: "0/0",
