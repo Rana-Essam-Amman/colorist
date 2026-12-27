@@ -518,9 +518,12 @@ function deriveEmployeeInputBase(
       totalWeight,
       modaStylingCatalog.entries.map((entry) => entry.code),
     );
+    const employeeResult = applyEmployeeDyeDeveloperSelection(
+      result, values, currentLevel, targetNumber, totalWeight,
+    );
     adjustmentState.baseDyeResultReady = true;
     adjustmentState.solverCompleted = true;
-    return result;
+    return employeeResult;
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -547,9 +550,12 @@ function deriveEmployeeInputBase(
     totalWeight,
     modaStylingCatalog.entries.map((entry) => entry.code),
   );
+  const employeeResult = applyEmployeeDyeDeveloperSelection(
+    result, values, currentLevel, targetNumber, totalWeight,
+  );
   adjustmentState.baseDyeResultReady = true;
   adjustmentState.solverCompleted = true;
-  return result;
+  return employeeResult;
 }
 
 
