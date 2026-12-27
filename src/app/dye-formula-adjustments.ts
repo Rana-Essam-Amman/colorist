@@ -9,7 +9,7 @@ import {
 } from "../domain/formula/corrector-policy.js";
 
 import type { ChemicalBrainComponent } from "../domain/formula/chemical-brain.js";
-import type { EmployeeInputBlockingReason } from "./employee-input-result.js";
+import type { EmployeeInputBlockingReason } from "./employee-input-contracts.js";
 import { employeeGreyDistributionLevel } from "./employee-dye-developer-selection.js";
 
 export type DyeFormulaAdjustmentStatus =
