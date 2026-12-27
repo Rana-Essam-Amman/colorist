@@ -58,6 +58,22 @@ export function deriveEmployeeDyeAdapter(
     totalDyeGrams,
   };
   const solved = solveDyeFormula(input);
+  const developerTrace = [
+    { rule: "DEVELOPER_GRAMS_CONFIRMED", detail: String(solved.developerGramsConfirmed) },
+    { rule: "APPROVED_FOR_FORMULA_EXECUTION", detail: String(solved.approvedForFormulaExecution) },
+    ...(solved.mixingRatio === null ? [] : [{
+      rule: "DEVELOPER_RATIO",
+      detail: solved.mixingRatio === "1:1" ? "1" : "2",
+    }]),
+    ...(solved.oxidantGramsProvisional === null ? [] : [{
+      rule: "DEVELOPER_GRAMS_PROVISIONAL",
+      detail: String(solved.oxidantGramsProvisional),
+    }]),
+    ...(solved.status === "selected" ? [
+      { rule: "DYE_DEVELOPER_STATUS", detail: "selected" },
+      { rule: "DYE_DEVELOPER_PROVISIONAL", detail: "true" },
+    ] : []),
+  ];
   const formula = solved.status === "selected"
     ? solved.components.map((component) => ({
         ...component,
@@ -79,9 +95,10 @@ export function deriveEmployeeDyeAdapter(
     ...(solved.greyDistributionLevel === undefined ? {} : { greyDistributionLevel: solved.greyDistributionLevel }),
     explanation: solved.explanation,
     approvedForFormulaExecution: false,
+    developerGramsConfirmed: solved.developerGramsConfirmed,
     ...(solved.blockingReason === undefined ? {} : { blockingReason: solved.blockingReason }),
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
-    ...(solved.chemicalTrace === undefined ? {} : { chemicalTrace: solved.chemicalTrace }),
+    chemicalTrace: [...solved.chemicalTrace, ...developerTrace],
   };
 }
