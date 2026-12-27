@@ -163,6 +163,8 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0)) {
     return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
+  // Use a normalized 100-part fraction basis only inside derivation; never expose it as dye grams.
+  const formulaFractionBasis = totalDyeGrams ?? 100;
 
   const gates = evaluateDyeFormulaGates(input);
   if (gates.status !== "continue") return closed(gates.status, gates.reasonCodes, gates.warningCodes, [], input);
@@ -177,7 +179,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
     stubbornGrey: input.stubbornGrey === true,
   });
-  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams ?? null);
+  const base = presentEmployeeInputResult(brain, suffix, formulaFractionBasis);
   const context: DyeFormulaAdjustmentContext = {
     serviceType: "DYE",
     hairHistory: input.hairHistory,
@@ -208,14 +210,14 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     context,
     catalogShadeLevel(input.currentHairColor),
     input.targetLevel,
-    totalDyeGrams ?? null,
+    formulaFractionBasis,
     true,
     (result) => applyEmployeeDyeDeveloperSelection(
       result,
       selectionValues,
       catalogShadeLevel(input.currentHairColor),
       input.targetLevel,
-      totalDyeGrams ?? null,
+      formulaFractionBasis,
       false,
       false,
     ),
@@ -246,12 +248,13 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     mixingRatio: adjusted.mixingRatio ?? (status === "selected" && totalDyeGrams == null &&
       adjusted.formula?.every((part) => part.code !== "0/0" && catalogShadeLevel(part.code) !== 12)
       ? "1:1" : null),
-    oxidantGramsProvisional: adjusted.oxidantGrams,
+    oxidantGramsProvisional: totalDyeGrams == null ? null : adjusted.oxidantGrams,
     oxidantVolume: adjusted.oxidantVolume,
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
-    stubbornGrey: input.targetLevel === 12 ? undefined : adjusted.stubbornGrey,
+    stubbornGrey: input.targetLevel === 12 || input.stubbornGrey === undefined
+      ? undefined : adjusted.stubbornGrey,
     greyDistributionLevel: input.targetLevel === 12 ? undefined : adjusted.greyDistributionLevel,
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
