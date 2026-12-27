@@ -60,10 +60,8 @@ export function deriveEmployeeDyeAdapter(
   const solved = solveDyeFormula(input);
   const formula = solved.status === "selected"
     ? solved.components.map((component) => ({
-        code: component.code,
-        fraction: component.fraction,
+        ...component,
         grams: component.gramsProvisional,
-        explanation: component.explanation,
       }))
     : null;
   return {
@@ -84,6 +82,6 @@ export function deriveEmployeeDyeAdapter(
     ...(solved.blockingReason === undefined ? {} : { blockingReason: solved.blockingReason }),
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
-    chemicalTrace: solved.chemicalTrace,
+    ...(solved.chemicalTrace === undefined ? {} : { chemicalTrace: solved.chemicalTrace }),
   };
 }
