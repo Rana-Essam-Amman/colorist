@@ -26,7 +26,7 @@ function values(overrides: Partial<EmployeeInputValues> = {}): EmployeeInputValu
 }
 
 function isDyeFormulaReflection(value: string): value is DyeFormulaReflection {
-  return value === "NATURAL" || /^\\/\\d+$/.test(value);
+  return value === "NATURAL" || /^\/\d+$/.test(value);
 }
 
 function solverInput(employee: EmployeeInputValues, totalDyeGrams: number | null) {
