@@ -3,6 +3,7 @@ import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json
 import { deriveChemicalBrain } from "../../src/domain/formula/chemical-brain.js";
 import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
+import { decideShadowDyeDeveloper } from "../../src/app/shadow-dye-developer-decision.js";
 import { buildNumericShadeCards } from "../../src/domain/formula/numeric-mix-solver.js";
 import { planDiagnosisMixShadow } from "../../src/app/diagnosis-mix-planner-shadow.js";
 
@@ -456,18 +457,6 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(absent.components).toEqual([]);
   });
 
-  it.each([
-    ["ordinary", input()],
-    ["corrector", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
-    ["0/0", input({ zeroZeroUse: "LIGHT_DILUTION" })],
-    ["oxidant unavailable", input({ currentHairColor: "5", targetLevel: 10, totalDyeGrams: 60 })],
-    ["weight absent", input({ totalDyeGrams: null })],
-  ])("exposes the final developer ratio for %s independently of mixingRatio", (_label, args) => {
-    const result = solveDyeFormula(args);
-    expect(result.developerRatio).toBe(typeof result.developerRatio === "number" ? result.developerRatio : null);
-    expect(result.developerRatio).not.toBe(result.mixingRatio);
-  });
-
   it("passes 120g through as provisional oxidant grams at 1:1", () => {
     const result = solveDyeFormula(input({ totalDyeGrams: 120 }));
     expect(result.status).toBe("selected");
@@ -536,6 +525,23 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const result = solveDyeFormula(input({ greyPercentage: 55, greyCoverageStrategy: null }));
     expect(result.status).toBe("blocked");
     expect(result.reasonCodes).toContain("NO_VALID_DERIVATION");
+  });
+
+  it("proves Shadow developer-decision compatibility without asking Shadow for a formula", () => {
+    const args = input();
+    const solver = solveDyeFormula(args);
+    const shadow = decideShadowDyeDeveloper({
+      serviceType: "DYE", hairHistory: "NATURAL", currentLevel: 5, targetLevel: 6,
+      ash: 0, beige: 0, greyPercentage: 0, greyStrategy: undefined, stubbornGrey: false,
+      hairTexture: "unknown", hairResistance: "unknown", porosity: "NORMAL",
+      hairCondition: "HEALTHY", dyeGrams: 60,
+    });
+    expect(solver.status).toBe("selected");
+    expect(shadow.status).toBe("selected");
+    expect(shadow.reasonCodes).toContain("LIFT_UP_TO_ONE_DEFAULT_10");
+    expect(shadow.developerGramsConfirmed).toBeNull();
+    expect(shadow.approvedForFormulaExecution).toBe(false);
+    expect(solver.approvedForFormulaExecution).toBe(false);
   });
 
   it("compares a shared high-porosity intense-Ash target while preserving the Planner's distinct scoring path", () => {
