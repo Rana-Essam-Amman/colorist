@@ -11,7 +11,7 @@ import {
   level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
-import { type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
+import { type EmployeeInputBlockingReason, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { adaptEmployeeDyeFormula } from "./employee-dye-adapter.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
@@ -20,7 +20,7 @@ export type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHai
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
-export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
+export type { EmployeeInputBlockingReason };
 
 function tonerAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
@@ -472,9 +472,9 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
       )
     : result;
   const chemicalTrace = tracedResult.chemicalTrace ?? result.chemicalTrace;
-  if (!chemicalTrace) return createEmployeeInputTrace(normalizedValues, totalWeight, result);
+  if (!chemicalTrace) return createEmployeeInputTrace(normalizedValues, totalWeight, tracedResult);
   return createEmployeeInputTrace(normalizedValues, totalWeight, {
-    ...result,
+    ...tracedResult,
     ...(chemicalTrace ? { chemicalTrace } : {}),
   });
 }

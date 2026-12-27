@@ -1,6 +1,7 @@
 import { decideEmployeeDyeDeveloper } from "./employee-dye-developer-decision.js";
 import type { EmployeeInputResult } from "./employee-input-result.js";
 import type { EmployeeInputValues } from "./employee-input-values.js";
+import type { DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 
 export type EmployeeDeveloperSelectionValues = Pick<
   EmployeeInputValues,
@@ -26,15 +27,17 @@ export function employeeGreyDistributionLevel(
  * The decision policy remains in employee-dye-developer-decision; this adapter
  * only maps its existing output fields onto the shared result contract.
  */
+export function applyEmployeeDyeDeveloperSelection(result: EmployeeInputResult, values: EmployeeDeveloperSelectionValues, currentLevel: number | null, targetLevel: number, dyeGrams: number | null, forceDecision?: boolean, includeDeveloperTrace?: boolean): EmployeeInputResult;
+export function applyEmployeeDyeDeveloperSelection(result: DyeFormulaAdjustmentResult, values: EmployeeDeveloperSelectionValues, currentLevel: number | null, targetLevel: number, dyeGrams: number | null, forceDecision?: boolean, includeDeveloperTrace?: boolean): DyeFormulaAdjustmentResult;
 export function applyEmployeeDyeDeveloperSelection(
-  result: EmployeeInputResult,
+  result: EmployeeInputResult | DyeFormulaAdjustmentResult,
   values: EmployeeDeveloperSelectionValues,
   currentLevel: number | null,
   targetLevel: number,
   dyeGrams: number | null,
   forceDecision = false,
   includeDeveloperTrace = true,
-): EmployeeInputResult {
+): EmployeeInputResult | DyeFormulaAdjustmentResult {
   const greyDistributionLevel = employeeGreyDistributionLevel(values);
   const displayMetadata = {
     stubbornGrey: values.stubbornGrey === true,
