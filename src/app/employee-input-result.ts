@@ -65,6 +65,7 @@ export interface EmployeeInputTrace {
     repigmentation: { components: Array<{ code: string; grams: number }>; totalColourGrams: number; oxidantVolume: number; oxidantGrams: number; mixingRatio: string; processingTimeMin: number; processingTimeMax: number; checkpointMinutes: number } | null;
     oxidantVolume: number | null;
     oxidantGrams: number | null;
+  developerGramsConfirmed?: null;
     mixingRatio: string | null;
     processingTimeMin: number | null;
     processingTimeMax: number | null;
