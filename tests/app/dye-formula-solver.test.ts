@@ -559,8 +559,20 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     }, buildNumericShadeCards());
     expect(solver.status).toBe("selected");
     expect(solver.components).toEqual([
-      { code: "6/55", percent: 50, gramsProvisional: 15 },
-      { code: "6", percent: 50, gramsProvisional: 15 },
+      {
+        code: "6/55",
+        fraction: { numerator: 1, denominator: 2 },
+        explanation: "High porosity can increase pigment uptake and deposit intensity. Reduce the intense reflection by blending it with the same-level natural shade.",
+        percent: 50,
+        gramsProvisional: 15,
+      },
+      {
+        code: "6",
+        fraction: { numerator: 1, denominator: 2 },
+        explanation: "The natural component reduces intense pigment concentration and helps limit excessive deposit on highly porous hair.",
+        percent: 50,
+        gramsProvisional: 15,
+      },
     ]);
     expect(planner.status).toBe("ready-shadow");
     expect(planner.candidates[0]?.components).toEqual([{ shadeCode: "6/55", grams: 30 }]);
