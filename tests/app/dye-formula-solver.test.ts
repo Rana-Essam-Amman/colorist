@@ -362,6 +362,27 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(absent.processingTimeMin).toBe(weighted.processingTimeMin);
     expect(absent.processingTimeMax).toBe(weighted.processingTimeMax);
     expect(absent.processingCheckpointMinutes).toBe(weighted.processingCheckpointMinutes);
+    expect({
+      repigmentationStep: absent.repigmentationStep,
+      totalProcessingMinutes: absent.totalProcessingMinutes,
+      stubbornGrey: absent.stubbornGrey,
+      greyDistributionLevel: absent.greyDistributionLevel,
+      explanation: absent.explanation,
+      salonNote: absent.salonNote,
+      blockingReason: absent.blockingReason,
+      conditionWarning: absent.conditionWarning,
+      chemicalTrace: absent.chemicalTrace,
+    }).toEqual({
+      repigmentationStep: weighted.repigmentationStep,
+      totalProcessingMinutes: weighted.totalProcessingMinutes,
+      stubbornGrey: weighted.stubbornGrey,
+      greyDistributionLevel: weighted.greyDistributionLevel,
+      explanation: weighted.explanation,
+      salonNote: weighted.salonNote,
+      blockingReason: weighted.blockingReason,
+      conditionWarning: weighted.conditionWarning,
+      chemicalTrace: weighted.chemicalTrace,
+    });
     expect(absent.reasonCodes).toEqual(weighted.reasonCodes);
     expect(absent.warningCodes).toEqual(weighted.warningCodes);
     expect(absent.developerGramsConfirmed).toBeNull();
@@ -392,6 +413,34 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     expect(absent.components.map(({ code, percent }) => ({ code, percent })))
       .toEqual(weighted.components.map(({ code, percent }) => ({ code, percent })));
     expect(absent.components.every((part) => part.gramsProvisional === null)).toBe(true);
+    expect(absent.totalDyeGramsProvisional).toBeNull();
+    expect(absent.oxidantGramsProvisional).toBeNull();
+    expect(absent.mixingRatio).toBe(weighted.mixingRatio);
+    expect(absent.oxidantVolume).toBe(weighted.oxidantVolume);
+    expect(absent.processingTimeMin).toBe(weighted.processingTimeMin);
+    expect(absent.processingTimeMax).toBe(weighted.processingTimeMax);
+    expect(absent.processingCheckpointMinutes).toBe(weighted.processingCheckpointMinutes);
+    expect({
+      repigmentationStep: absent.repigmentationStep,
+      totalProcessingMinutes: absent.totalProcessingMinutes,
+      stubbornGrey: absent.stubbornGrey,
+      greyDistributionLevel: absent.greyDistributionLevel,
+      explanation: absent.explanation,
+      salonNote: absent.salonNote,
+      blockingReason: absent.blockingReason,
+      conditionWarning: absent.conditionWarning,
+      chemicalTrace: absent.chemicalTrace,
+    }).toEqual({
+      repigmentationStep: weighted.repigmentationStep,
+      totalProcessingMinutes: weighted.totalProcessingMinutes,
+      stubbornGrey: weighted.stubbornGrey,
+      greyDistributionLevel: weighted.greyDistributionLevel,
+      explanation: weighted.explanation,
+      salonNote: weighted.salonNote,
+      blockingReason: weighted.blockingReason,
+      conditionWarning: weighted.conditionWarning,
+      chemicalTrace: weighted.chemicalTrace,
+    });
   });
 
   it.each([
