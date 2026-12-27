@@ -8,19 +8,19 @@ import {
   catalogHasChromaShade,
   chromaShadeCodes,
   catalogShadeLevel,
+  level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
 import { type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { adaptEmployeeDyeFormula } from "./employee-dye-adapter.js";
-import type { DyeFormulaBlockingReason } from "./dye-formula-gates.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
 import type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
 export type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
 
 export type { EmployeeInputExecutableResult, EmployeeInputResult, EmployeeInputStatus, EmployeeInputZonesResult, EmployeeRepigmentationStep } from "./employee-input-result.js";
 
-export type EmployeeInputBlockingReason = DyeFormulaBlockingReason;
+export type EmployeeInputBlockingReason = "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" | "NATURAL_LIFT_EXCEEDS_THREE_LEVELS" | "HAIR_CONDITION_REQUIRES_ASSESSMENT" | "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED";
 
 function tonerAssessmentResult(explanation: string): EmployeeInputResult {
   return { status: "NEEDS_TONER_ASSESSMENT", formula: null, mixingRatio: null, oxidantGrams: null,
@@ -348,7 +348,85 @@ function traceForZone(
 }
 
 
+function highLiftAssessmentResult(explanation: string): EmployeeInputResult {
+  return { status: "NEEDS_HIGH_LIFT_ASSESSMENT", formula: null, mixingRatio: null,
+    oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+    processingCheckpointMinutes: null, explanation: [explanation], approvedForFormulaExecution: false };
+}
+
+function deriveLevel12UltraBlonde(
+  values: EmployeeInputValues,
+  totalWeight: number | null,
+  currentLevel: number | null,
+  targetCode: string,
+): EmployeeInputResult {
+  if (!level12EligibleReflectionSuffixes.some((suffix) => targetCode === `12${suffix}`)) {
+    return { status: "NOT IN CATALOG", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null, explanation: [`انعكاس مستوى 12 غير مؤهل في كتالوج Ultra Blondes: ${targetCode}.`],
+      approvedForFormulaExecution: false };
+  }
+  if (!values.hairHistory) {
+    return { status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null, explanation: ["اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة."],
+      approvedForFormulaExecution: false };
+  }
+  if (values.hairHistory !== "NATURAL") {
+    return { status: "NEEDS LIGHTENING ASSESSMENT", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null, processingTimeMax: null,
+      processingCheckpointMinutes: null,
+      explanation: ["الصبغة ما بتفتح لون موجود. بدها تقييم تفتيح قبل التركيبة."],
+      approvedForFormulaExecution: false,
+      blockingReason: "PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED" };
+  }
+  const hairCondition = values.hairCondition ?? "HEALTHY";
+  if (hairCondition === "ELASTIC_OR_BREAKING") {
+    return conditionAssessmentResult("وقفي، الشعر مطاطي أو بيقطع وبده تقييم وعلاج قبل الصبغة.");
+  }
+  if (hairCondition === "DRY_OR_SLIGHTLY_DAMAGED") {
+    return conditionAssessmentResult("شعر جاف أو متضرر شوي ما بنفع لمستوى 12. وقفي وراجعي المسؤولة.");
+  }
+  if (hairCondition === "CLEARLY_DAMAGED") {
+    return conditionAssessmentResult("وقفي، الشعر تالف بوضوح ويحتاج تقييم حالة قبل أي تفتيح.");
+  }
+  if (currentLevel === null || currentLevel < 6 || currentLevel > 8) {
+    return highLiftAssessmentResult("المستوى الحالي خارج نطاق تقييم الهاي لفت الداخلي لهذا المسار؛ يلزم تقييم تفتيح.");
+  }
+  if (values.greyPercentage !== 0) {
+    return highLiftAssessmentResult("مستوى 12 في هذا المسار يتطلب شيب 0%؛ يلزم تقييم تفتيح قبل أي تركيبة.");
+  }
+  if (values.porosity === "HIGH") {
+    return highLiftAssessmentResult("المسامية العالية محجوبة في مسار مستوى 12 وتحتاج تقييم تفتيح.");
+  }
+  if (values.porosity !== "LOW" && values.porosity !== "NORMAL") {
+    return highLiftAssessmentResult("اختيار المسامية غير مؤهل لمسار مستوى 12؛ يلزم تقييم تفتيح.");
+  }
+  const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
+  return addHairConditionWarning({
+    status: "DIRECT_MATCH",
+    formula: [{ code: targetCode, fraction: { numerator: 1, denominator: 1 },
+      grams: validWeight ? totalWeight : null, explanation: "مكوّن واحد من كود Ultra Blondes المختار." }],
+    mixingRatio: "1:2",
+    oxidantGrams: validWeight ? totalWeight * 2 : null,
+    oxidantVolume: 40,
+    processingTimeMin: 45,
+    processingTimeMax: 60,
+    processingCheckpointMinutes: 45,
+    explanation: ["بروتوكول الخلط والأكسجين والوقت: OFFICIAL_ELGON_CATALOG.",
+      "قواعد الأهلية: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS."],
+    approvedForFormulaExecution: false,
+  }, hairCondition);
+}
+
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+  if (values.serviceType === "DYE" && values.targetLevel === "12") {
+    if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
+      return blockedZoneResult("أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط.");
+    }
+    const suffix = values.targetReflection === "NATURAL" ? "" : values.targetReflection;
+    return deriveLevel12UltraBlonde(values, totalWeight, catalogShadeLevel(values.currentShadeCode), `12${suffix}`);
+  }
   if (!values.serviceType) {
     return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
@@ -394,6 +472,7 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
       )
     : result;
   const chemicalTrace = tracedResult.chemicalTrace ?? result.chemicalTrace;
+  if (!chemicalTrace) return createEmployeeInputTrace(normalizedValues, totalWeight, result);
   return createEmployeeInputTrace(normalizedValues, totalWeight, {
     ...result,
     ...(chemicalTrace ? { chemicalTrace } : {}),
