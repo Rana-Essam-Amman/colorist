@@ -1,10 +1,8 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import { deriveEmployeeDyeAdapter } from "./employee-dye-adapter.js";
 import { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
-import {
-  deriveChemicalBrain,
-} from "../domain/formula/chemical-brain.js";
 import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
@@ -16,7 +14,7 @@ import {
   level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
-import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
+import { type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
 import type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
@@ -396,7 +394,7 @@ function deriveZeroZeroColourRemovalResult(values: EmployeeInputValues, totalWei
 function deriveEmployeeInputBase(
   values: EmployeeInputValues,
   totalWeight: number | null,
-  adjustmentState: { baseDyeResultReady: boolean },
+  adjustmentState: { baseDyeResultReady: boolean; solverCompleted: boolean },
 ): EmployeeInputResult {
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType !== "TONER" && values.serviceType !== "CHROMA" && values.greyPercentage === null) {
@@ -515,16 +513,17 @@ function deriveEmployeeInputBase(
     }
     const blockedForLightening = lighteningBlock(targetNumber);
     if (blockedForLightening) return blockedForLightening;
-    const result = deriveChemicalBrain({
-      currentHairColor: values.currentShadeCode,
-      targetColor: targetCode,
-      greyPercentage,
-      porosity: values.porosity,
-      greyCoverageStrategy: values.greyCoverageStrategy,
-      stubbornGrey: values.stubbornGrey === true,
-    });
+    const result = deriveEmployeeDyeAdapter(
+      values,
+      totalWeight,
+      modaStylingCatalog.entries.map((entry) => entry.code),
+    );
+    const employeeResult = applyEmployeeDyeDeveloperSelection(
+      result, values, currentLevel, targetNumber, totalWeight,
+    );
     adjustmentState.baseDyeResultReady = true;
-    return presentEmployeeInputResult(result, suffix, totalWeight);
+    adjustmentState.solverCompleted = true;
+    return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace ?? result.chemicalTrace ?? [] };
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -546,16 +545,17 @@ function deriveEmployeeInputBase(
   }
   const blockedForLightening = lighteningBlock(targetNumber);
   if (blockedForLightening) return blockedForLightening;
-  const result = deriveChemicalBrain({
-    currentHairColor: values.currentShadeCode,
-    targetColor: suffix ? `${values.targetLevel}${suffix}` : values.targetLevel,
-    greyPercentage,
-    porosity: values.porosity,
-    greyCoverageStrategy: values.greyCoverageStrategy,
-    stubbornGrey: values.stubbornGrey === true,
-  });
-    adjustmentState.baseDyeResultReady = true;
-    return presentEmployeeInputResult(result, suffix, totalWeight);
+  const result = deriveEmployeeDyeAdapter(
+    values,
+    totalWeight,
+    modaStylingCatalog.entries.map((entry) => entry.code),
+  );
+  const employeeResult = applyEmployeeDyeDeveloperSelection(
+    result, values, currentLevel, targetNumber, totalWeight,
+  );
+  adjustmentState.baseDyeResultReady = true;
+  adjustmentState.solverCompleted = true;
+  return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace ?? result.chemicalTrace ?? [] };
 }
 
 
@@ -654,8 +654,9 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "CLEAR_GLOSS") return deriveClearGlossResult(values, totalWeight);
   if (values.serviceType === "TONE_ON_TONE_STRANDS") return deriveToneOnToneStrandsResult(values, totalWeight);
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
-  const adjustmentState = { baseDyeResultReady: false };
+  const adjustmentState = { baseDyeResultReady: false, solverCompleted: false };
   const derivedBase = deriveEmployeeInputBase(values, totalWeight, adjustmentState);
+  if (adjustmentState.solverCompleted) return derivedBase;
   return applyDyeFormulaAdjustments(
     derivedBase,
     values,
@@ -670,8 +671,9 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 }
 
 
-export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+export function deriveEmployeeInput(values: EmployeeInputValues, weight: number | null | undefined): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
+  const totalWeight = weight ?? null;
   const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
   return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
