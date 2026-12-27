@@ -650,15 +650,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const adjustmentState = { baseDyeResultReady: false, solverCompleted: false };
   const derivedBase = deriveEmployeeInputBase(values, totalWeight, adjustmentState);
-  if (adjustmentState.solverCompleted) {
-    return applyEmployeeDyeDeveloperSelection(
-      { ...derivedBase },
-      values,
-      catalogShadeLevel(values.currentShadeCode),
-      Number(values.targetLevel),
-      totalWeight,
-    );
-  }
+  if (adjustmentState.solverCompleted) return derivedBase;
   return applyDyeFormulaAdjustments(
     derivedBase,
     values,
