@@ -31,7 +31,7 @@ describe("employee input trace module boundary", () => {
   it("is the trace builder used by the employee input model", async () => {
     const source = await readFile(new URL("../../src/app/employee-input-model.ts", import.meta.url), "utf8");
     expect(source).toContain('import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";');
-    expect(source).toContain("createEmployeeInputTrace(normalizedValues, totalWeight, result)");
+    expect(source).toContain("createEmployeeInputTrace(normalizedValues, totalWeight, tracedResult)");
     expect(source).toContain("buildEmployeeInputTrace(values, weight, result, zone)");
   });
 });
