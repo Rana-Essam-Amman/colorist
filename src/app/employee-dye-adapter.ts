@@ -11,7 +11,7 @@ const availableCatalogCodes = modaStylingCatalog.entries
   .map((entry) => entry.code);
 
 function isDyeFormulaReflection(value: string): value is DyeFormulaReflection {
-  return value === "NATURAL" || /^\\/\\d+$/.test(value);
+  return value === "NATURAL" || /^\/\d+$/.test(value);
 }
 
 function employeeStatus(decision: DyeFormulaSolverResult, targetLevel: number): EmployeeInputResult["status"] {
