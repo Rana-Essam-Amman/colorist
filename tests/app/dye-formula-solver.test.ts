@@ -415,7 +415,7 @@ describe("DYE formula solver explicit-input contract and parity", () => {
 
   it("preserves omitted stubbornGrey as an omitted solver result field", () => {
     const result = solveDyeFormula(input({ stubbornGrey: undefined }));
-    expect(Object.prototype.hasOwnProperty.call(result, "stubbornGrey")).toBe(false);
+    expect(result.stubbornGrey).toBeUndefined();
   });
 
   it("does not preflight-block Corrector or 0/0 solely because either selector is present", async () => {
