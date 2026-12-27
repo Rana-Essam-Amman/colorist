@@ -650,7 +650,15 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   if (values.serviceType === "ZERO_ZERO_COLOUR_REMOVAL") return deriveZeroZeroColourRemovalResult(values, totalWeight);
   const adjustmentState = { baseDyeResultReady: false, solverCompleted: false };
   const derivedBase = deriveEmployeeInputBase(values, totalWeight, adjustmentState);
-  if (adjustmentState.solverCompleted) return derivedBase;
+  if (adjustmentState.solverCompleted) {
+    return applyEmployeeDyeDeveloperSelection(
+      { ...derivedBase },
+      values,
+      catalogShadeLevel(values.currentShadeCode),
+      Number(values.targetLevel),
+      totalWeight,
+    );
+  }
   return applyDyeFormulaAdjustments(
     derivedBase,
     values,
@@ -665,11 +673,11 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 }
 
 
-export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null | undefined): EmployeeInputResult {
+export function deriveEmployeeInput(values: EmployeeInputValues, weight: number | null | undefined): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
-  const normalizedTotalWeight = totalWeight ?? null;
-  const result = deriveEmployeeInputCore(normalizedValues, normalizedTotalWeight);
-  return createEmployeeInputTrace(normalizedValues, normalizedTotalWeight, result);
+  const totalWeight = weight ?? null;
+  const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
+  return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
 
 export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInputZoneValues, "weight"> & Pick<EmployeeInputValues, "targetLevel" | "targetReflection">);
