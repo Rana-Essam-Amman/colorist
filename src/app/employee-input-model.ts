@@ -1,6 +1,7 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
+import { deriveEmployeeDyeAdapter } from "./employee-dye-adapter.js";
 import { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import {
   catalogHasOrdinaryEmployeeShade,
