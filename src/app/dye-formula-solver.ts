@@ -10,7 +10,7 @@ export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "block
 export interface DyeFormulaSolverInput extends DyeFormulaGateInput {
   totalDyeGrams: number | null | undefined;
 }
-export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number | null; }
+export interface DyeFormulaSolverComponent { code: string; fraction: { numerator: number; denominator: number }; explanation: string; percent: number; gramsProvisional: number | null; }
 export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
@@ -227,6 +227,8 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
   const components = status === "selected" && adjusted.formula
     ? adjusted.formula.map((part) => ({
         code: part.code,
+        fraction: part.fraction,
+        explanation: part.explanation,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
         gramsProvisional: totalDyeGrams === null || totalDyeGrams === undefined
           ? null

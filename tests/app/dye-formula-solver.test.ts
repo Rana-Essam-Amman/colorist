@@ -65,6 +65,8 @@ function solverEmployeeSnapshot(args: ReturnType<typeof input>) {
       "NEEDS_POST_REMOVAL_ASSESSMENT"].includes(employee.status) ? "assessment_required" : "blocked";
   const employeeComponents = (employee.formula ?? []).map((part) => ({
     code: part.code,
+    fraction: part.fraction,
+    explanation: part.explanation,
     percent: part.fraction.numerator / part.fraction.denominator * 100,
     gramsProvisional: part.grams ?? 0,
   }));
@@ -557,14 +559,122 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     }, buildNumericShadeCards());
     expect(solver.status).toBe("selected");
     expect(solver.components).toEqual([
-      { code: "6/55", percent: 50, gramsProvisional: 15 },
-      { code: "6", percent: 50, gramsProvisional: 15 },
+      {
+        code: "6/55",
+        fraction: { numerator: 1, denominator: 2 },
+        explanation: "High porosity can increase pigment uptake and deposit intensity. Reduce the intense reflection by blending it with the same-level natural shade.",
+        percent: 50,
+        gramsProvisional: 15,
+      },
+      {
+        code: "6",
+        fraction: { numerator: 1, denominator: 2 },
+        explanation: "The natural component reduces intense pigment concentration and helps limit excessive deposit on highly porous hair.",
+        percent: 50,
+        gramsProvisional: 15,
+      },
     ]);
     expect(planner.status).toBe("ready-shadow");
     expect(planner.candidates[0]?.components).toEqual([{ shadeCode: "6/55", grams: 30 }]);
     expect(planner.approvedForFormulaExecution).toBe(false);
     expect(planner.candidates[0]?.components.map((part) => part.shadeCode))
       .not.toEqual(solver.components.map((part) => part.code));
+  });
+
+  it("preserves Employee Base component fractions and explanations across the formula roles", () => {
+    const cases = [
+      ["simple", input()],
+      ["grey Natural", input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE" })],
+      ["corrector", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
+      ["0/0", input({ zeroZeroUse: "LIGHT_DILUTION" })],
+    ] as const;
+
+    for (const [label, args] of cases) {
+      const { solver, employee } = solverEmployeeSnapshot(args);
+      expect(solver.status, label).toBe("selected");
+      expect(solver.components.map(({ code, fraction, explanation, percent }) =>
+        ({ code, fraction, explanation, percent }))).toEqual(
+        (employee.formula ?? []).map((part) => ({
+          code: part.code,
+          fraction: part.fraction,
+          explanation: part.explanation,
+          percent: part.fraction.numerator / part.fraction.denominator * 100,
+        })),
+      );
+      expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code));
+    }
+  });
+
+  it("preserves exact one-sixth fractions when percent is repeating", () => {
+    const result = solveDyeFormula(input({
+      currentHairColor: "4",
+      targetLevel: 6,
+      zeroZeroUse: "LIGHTENING_ENHANCEMENT",
+    }));
+    const zeroZero = result.components.find((part) => part.code === "0/0");
+    expect(result.status).toBe("selected");
+    expect(zeroZero?.fraction).toEqual({ numerator: 1, denominator: 6 });
+    expect(zeroZero?.percent).toBeCloseTo(100 / 6, 12);
+    if (zeroZero === undefined) return;
+    expect(zeroZero.fraction.numerator / zeroZero.fraction.denominator).not.toBe(
+      Math.round(zeroZero.percent * 1000) / 100_000,
+    );
+  });
+
+  it("returns positive-denominator, reduced integer fractions summing exactly to one", () => {
+    const cases = [
+      input(),
+      input({ greyPercentage: 55, greyCoverageStrategy: "FULL_COVERAGE" }),
+      input({ targetReflection: "/55", correctorReinforcement: "LIGHT" }),
+      input({ zeroZeroUse: "LIGHT_DILUTION" }),
+      input({ currentHairColor: "4", targetLevel: 6, zeroZeroUse: "LIGHTENING_ENHANCEMENT" }),
+    ];
+    for (const args of cases) {
+      const result = solveDyeFormula(args);
+      if (result.status !== "selected") continue;
+      expect(result.components.reduce((sum, part) =>
+        sum + part.fraction.numerator / part.fraction.denominator, 0)).toBe(1);
+      for (const part of result.components) {
+        expect(Number.isInteger(part.fraction.numerator)).toBe(true);
+        expect(Number.isInteger(part.fraction.denominator)).toBe(true);
+        expect(part.fraction.denominator).toBeGreaterThan(0);
+        let left = Math.abs(part.fraction.numerator);
+        let right = Math.abs(part.fraction.denominator);
+        while (right !== 0) [left, right] = [right, left % right];
+        expect(left).toBe(1);
+      }
+    }
+  });
+
+  it.each([
+    ["null", null],
+    ["undefined", undefined],
+  ] as const)("keeps fraction and explanation unchanged with %s weight", (_label, totalDyeGrams) => {
+    const weighted = solveDyeFormula(input({ totalDyeGrams: 60 }));
+    const absent = solveDyeFormula(input({ totalDyeGrams }));
+    expect(absent.components.map(({ code, fraction, explanation, percent }) =>
+      ({ code, fraction, explanation, percent }))).toEqual(
+      weighted.components.map(({ code, fraction, explanation, percent }) =>
+        ({ code, fraction, explanation, percent })),
+    );
+    expect(absent.components.every((part) => part.gramsProvisional === null)).toBe(true);
+  });
+
+  it("keeps repigmentation step components identical to the Employee Base source", () => {
+    const args = input({
+      hairHistory: "PREVIOUSLY_LIGHTENED",
+      currentHairColor: "9",
+      targetLevel: 6,
+      targetReflection: "NATURAL",
+    });
+    const solver = solveDyeFormula(args);
+    const employee = employeeInput(args);
+    expect(solver.status).toBe("assessment_required");
+    expect(solver.repigmentationStep?.formula.map(({ code, fraction, explanation }) =>
+      ({ code, fraction, explanation }))).toEqual(
+      employee.repigmentationStep?.formula.map(({ code, fraction, explanation }) =>
+        ({ code, fraction, explanation })),
+    );
   });
 
   it("keeps execution and confirmed developer grams closed", () => {
