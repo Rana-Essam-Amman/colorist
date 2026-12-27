@@ -23,7 +23,7 @@ export interface DyeFormulaSolverResult {
   processingTimeMin: DyeFormulaAdjustmentResult["processingTimeMin"];
   processingTimeMax: DyeFormulaAdjustmentResult["processingTimeMax"];
   processingCheckpointMinutes: DyeFormulaAdjustmentResult["processingCheckpointMinutes"];
-  stubbornGrey: DyeFormulaAdjustmentResult["stubbornGrey"];
+  stubbornGrey?: DyeFormulaAdjustmentResult["stubbornGrey"];
   greyDistributionLevel: DyeFormulaAdjustmentResult["greyDistributionLevel"];
   explanation: DyeFormulaAdjustmentResult["explanation"];
   salonNote: DyeFormulaAdjustmentResult["salonNote"];
@@ -178,7 +178,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ...(input.greyCoverageStrategy == null ? {} : { greyCoverageStrategy: input.greyCoverageStrategy }),
     stubbornGrey: input.stubbornGrey === true,
   });
-  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams);
+  const base = presentEmployeeInputResult(brain, suffix, totalDyeGrams ?? null);
   const context: DyeFormulaAdjustmentContext = {
     serviceType: "DYE",
     hairHistory: input.hairHistory,
@@ -209,14 +209,14 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     context,
     catalogShadeLevel(input.currentHairColor),
     input.targetLevel,
-    totalDyeGrams,
+    totalDyeGrams ?? null,
     true,
     (result) => applyEmployeeDyeDeveloperSelection(
       result,
       selectionValues,
       catalogShadeLevel(input.currentHairColor),
       input.targetLevel,
-      totalDyeGrams,
+      totalDyeGrams ?? null,
       false,
       false,
     ),
