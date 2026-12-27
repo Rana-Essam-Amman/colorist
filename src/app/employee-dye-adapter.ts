@@ -26,19 +26,19 @@ function employeeStatus(result: DyeFormulaSolverResult, values: EmployeeInputVal
   return "BLOCKED - NO VALID DERIVATION";
 }
 
-/** The single canonical builder for the exact DYE solver input consumed by Employee and Shadow. */
-export function buildEmployeeDyeSolverInput(
+/** Maps the solver contract to the employee result contract without making a second decision. */
+export function deriveEmployeeDyeAdapter(
   values: EmployeeInputValues,
   totalDyeGrams: number | null | undefined,
   availableCatalogCodes: readonly string[],
-): DyeFormulaSolverInput {
+): EmployeeInputResult {
   const targetReflection = values.targetReflection === "NATURAL"
     ? "NATURAL"
     : isReflectionSuffix(values.targetReflection) ? values.targetReflection : null;
   if (targetReflection === null) {
     throw new Error("Employee DYE adapter requires a prevalidated target reflection.");
   }
-  return {
+  const input: DyeFormulaSolverInput = {
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
     currentHairColor: values.currentShadeCode,
@@ -59,26 +59,13 @@ export function buildEmployeeDyeSolverInput(
     availableCatalogCodes,
     totalDyeGrams,
   };
-}
-
-/** Maps the solver contract to the employee result contract without making a second decision. */
-export function deriveEmployeeDyeAdapter(
-  values: EmployeeInputValues,
-  totalDyeGrams: number | null | undefined,
-  availableCatalogCodes: readonly string[],
-): EmployeeInputResult {
-  const input = buildEmployeeDyeSolverInput(values, totalDyeGrams, availableCatalogCodes);
   const solved = solveDyeFormula(input);
   const formula = solved.status === "selected"
-    ? solved.components.map((component) => ({ ...component, grams: component.gramsProvisional }))
+    ? solved.components.map((component) => ({
+        ...component,
+        grams: component.gramsProvisional,
+      }))
     : null;
-  const employeeChemicalTrace = solved.chemicalTrace.filter((entry) =>
-    !entry.rule.startsWith("DYE_DEVELOPER_") &&
-    entry.rule !== "DEVELOPER_RATIO" &&
-    entry.rule !== "DEVELOPER_GRAMS_PROVISIONAL" &&
-    entry.rule !== "DEVELOPER_GRAMS_CONFIRMED" &&
-    entry.rule !== "APPROVED_FOR_FORMULA_EXECUTION"
-  );
   return {
     status: employeeStatus(solved, values),
     formula,
@@ -98,6 +85,6 @@ export function deriveEmployeeDyeAdapter(
     ...(solved.blockingReason === undefined ? {} : { blockingReason: solved.blockingReason }),
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
-    chemicalTrace: employeeChemicalTrace,
+    chemicalTrace: solved.chemicalTrace,
   };
 }
