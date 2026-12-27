@@ -71,7 +71,7 @@ export function deriveEmployeeDyeAdapter(
     formula,
     ...(solved.repigmentationStep === undefined ? {} : { repigmentationStep: solved.repigmentationStep }),
     ...(solved.totalProcessingMinutes === undefined ? {} : { totalProcessingMinutes: solved.totalProcessingMinutes }),
-    mixingRatio: solved.mixingRatio,
+    mixingRatio: totalDyeGrams === null || totalDyeGrams === undefined ? null : solved.mixingRatio,
     oxidantGrams: solved.oxidantGramsProvisional,
     oxidantVolume: solved.oxidantVolume,
     processingTimeMin: solved.processingTimeMin,
