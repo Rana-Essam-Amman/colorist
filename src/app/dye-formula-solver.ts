@@ -203,7 +203,7 @@ function closed(
     chemicalTrace,
     developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
-    employeeStatus: employeeStatusForReason(reason),
+    employeeStatus: employeeStatusForReason(reason ?? ""),
   };
 }
 
