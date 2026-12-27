@@ -127,7 +127,7 @@ describe("employee DYE adapter", () => {
       explanation: ["كود الهدف الصحيح غير متوفر كدرجة عادية مؤهلة في كتالوج Moda&Styling: 8/85."],
     },
     {
-      name: "fractional 7.5/85 missing upper catalog code",
+      name: "fractional 7.5/85 absent upper catalog code",
       employee: values({ currentShadeCode: "6/3", targetLevel: "7.5", targetReflection: "/85" }),
       status: "NOT IN CATALOG",
       reasonCodes: ["NOT_IN_CATALOG"],
