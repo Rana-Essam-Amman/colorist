@@ -80,6 +80,25 @@ export interface DyeFormulaAdjustmentContext {
   zeroZeroUse?: DyeFormulaAdjustmentZeroZeroUse | undefined;
 }
 
+function greatestCommonDivisor(left: number, right: number): number {
+  let a = Math.abs(left);
+  let b = Math.abs(right);
+  while (b !== 0) [a, b] = [b, a % b];
+  return a || 1;
+}
+
+function ratioFraction(partGrams: number, totalGrams: number): { numerator: number; denominator: number } {
+  const numerator = Math.round(partGrams / totalGrams * 1_000_000);
+  const denominator = 1_000_000;
+  const divisor = greatestCommonDivisor(numerator, denominator);
+  return { numerator: numerator / divisor, denominator: denominator / divisor };
+}
+
+function reduceFraction(value: { numerator: number; denominator: number }): { numerator: number; denominator: number } {
+  const divisor = greatestCommonDivisor(value.numerator, value.denominator);
+  return { numerator: value.numerator / divisor, denominator: value.denominator / divisor };
+}
+
 function addHairConditionWarning(result: DyeFormulaAdjustmentResult, hairCondition: DyeFormulaAdjustmentHairCondition): DyeFormulaAdjustmentResult {
   if (!result.formula || hairCondition === "HEALTHY") return result;
   const conditionWarning = hairCondition === "DRY_OR_SLIGHTLY_DAMAGED"
@@ -206,7 +225,7 @@ function applySelectedCorrectorReinforcement(
       (index === largestComponentIndex ? roundingDifference : 0)).toFixed(6));
     return {
       ...part,
-      fraction: { numerator: Math.round(grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      fraction: ratioFraction(grams, totalWeight),
       grams,
     };
   });
@@ -214,7 +233,7 @@ function applySelectedCorrectorReinforcement(
     ...result,
     formula: [...targetFormula, ...finalCorrectors.map((component) => ({
       code: component.code,
-      fraction: { numerator: Math.round(component.grams * 1_000_000), denominator: Math.round(totalWeight * 1_000_000) },
+      fraction: ratioFraction(component.grams, totalWeight),
       grams: component.grams,
       explanation: anticipatedComponents.some((anticipated) => anticipated.code === component.code)
         ? "مصحح من خطة الرفع المتوقع؛ اختيرت الجرعة الأكبر دون جمع."
@@ -318,16 +337,16 @@ function applyDiagnosedNeutralization(result: DyeFormulaAdjustmentResult, values
   const largest = scaled.reduce((best, grams, index, all) => grams > (all[best] ?? 0) ? index : best, 0);
   const formula = formulaWithoutCorrectors.map((part, index) => {
     const grams = (scaled[index] ?? 0) + (index === largest ? difference : 0);
-    return { ...part, grams, fraction: { numerator: Math.round(grams / totalWeight * 1_000_000), denominator: 1_000_000 } };
+    return { ...part, grams, fraction: ratioFraction(grams, totalWeight) };
   });
-  formula.push({ code: decision.code, fraction: { numerator: Math.round(correctorGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
+  formula.push({ code: decision.code, fraction: ratioFraction(correctorGrams, totalWeight),
     grams: correctorGrams, explanation: "مصحح لتحييد انعكاس مزعج تم تشخيصه." });
   const fractionTotalNumerator = formula.reduce((sum, part) => sum + part.fraction.numerator, 0);
   const fractionDifference = 1_000_000 - fractionTotalNumerator;
   const largestFractionIndex = formula.reduce((best, part, index, all) =>
     (part.grams ?? 0) > (all[best]?.grams ?? 0) ? index : best, 0);
   const normalizedFormula = formula.map((part, index) => index === largestFractionIndex
-    ? { ...part, fraction: { ...part.fraction, numerator: part.fraction.numerator + fractionDifference } }
+    ? { ...part, fraction: reduceFraction({ ...part.fraction, numerator: part.fraction.numerator + fractionDifference }) }
     : part);
   return { ...result, formula: normalizedFormula, explanation: [...result.explanation, "تمت إضافة مصحح لتحييد الانعكاس المشخّص."], approvedForFormulaExecution: false };
 }
@@ -412,10 +431,7 @@ function applyAutomaticCorrectors(
     allocatedGrams += grams;
     return {
       ...part,
-      fraction: {
-        numerator: Math.round((grams / totalWeight) * 1_000_000) / 1000,
-        denominator: 1000,
-      },
+      fraction: ratioFraction(grams, totalWeight),
       grams,
     };
   });
@@ -551,7 +567,7 @@ function applyEmployeeZeroZero(
   });
   formula.push({
     code: "0/0",
-    fraction: { numerator: Math.round(zeroZeroGrams / totalWeight * 1_000_000), denominator: 1_000_000 },
+    fraction: ratioFraction(zeroZeroGrams, totalWeight),
     grams: zeroZeroGrams,
     explanation: resistantGrey ? "0/0 للمساعدة على اختراق الشيب العنيد." : lighteningEnhancement ? "0/0 لتقوية التفتيح وتخفيف الدفء غير المرغوب." : "0/0 لتخفيف اللون.",
   });
