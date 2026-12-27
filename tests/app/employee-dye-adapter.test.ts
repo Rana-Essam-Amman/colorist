@@ -125,7 +125,7 @@ describe("employee DYE solver adapter contract", () => {
     }
   });
 
-  it("does not default a missing serviceType to DYE", () => {
+  it("does not default an unspecified serviceType to DYE", () => {
     const result = deriveEmployeeInput({ ...base, serviceType: undefined }, 60);
     expect(result.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(result.formula).toBeNull();
@@ -139,8 +139,9 @@ describe("employee DYE solver adapter contract", () => {
 
   it("preserves absent optional metadata and keeps execution closed", () => {
     const result = deriveEmployeeInput({ ...base }, 60);
-    expect(Object.prototype.hasOwnProperty.call(result, "stubbornGrey")).toBe(false);
-    expect(Array.isArray(result.chemicalTrace)).toBe(true);
+    expect(result.stubbornGrey).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(result, "chemicalTrace")).toBe(false);
+    expect(Array.isArray(result.trace?.chemicalRules)).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 });
