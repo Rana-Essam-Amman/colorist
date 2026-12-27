@@ -523,7 +523,7 @@ function deriveEmployeeInputBase(
     );
     adjustmentState.baseDyeResultReady = true;
     adjustmentState.solverCompleted = true;
-    return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace };
+    return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace ?? result.chemicalTrace ?? [] };
   }
 
   const lowerLevel = Math.floor(targetNumber);
@@ -555,7 +555,7 @@ function deriveEmployeeInputBase(
   );
   adjustmentState.baseDyeResultReady = true;
   adjustmentState.solverCompleted = true;
-  return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace };
+  return { ...employeeResult, ...result, chemicalTrace: employeeResult.chemicalTrace ?? result.chemicalTrace ?? [] };
 }
 
 
