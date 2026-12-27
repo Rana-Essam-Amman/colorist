@@ -252,7 +252,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
     stubbornGrey: input.targetLevel === 12 ? undefined : adjusted.stubbornGrey,
-    ...(input.targetLevel === 12 ? {} : { greyDistributionLevel: adjusted.greyDistributionLevel }),
+    greyDistributionLevel: input.targetLevel === 12 ? undefined : adjusted.greyDistributionLevel,
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
     blockingReason: adjusted.blockingReason,
