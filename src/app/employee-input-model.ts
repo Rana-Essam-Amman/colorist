@@ -3,9 +3,6 @@ import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/f
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 impimport { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import {
-  deriveChemicalBrain,
-} from "../domain/formula/chemical-brain.js";
-import {
   catalogHasOrdinaryEmployeeShade,
   catalogHasShade,
   catalogHasTonerShade,
@@ -16,7 +13,7 @@ import {
   level12EligibleReflectionSuffixes,
   tonerShadeCodes,
 } from "./employee-input-catalog.js";
-import { presentEmployeeInputResult, type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
+import { type EmployeeInputExecutableResult, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-result.js";
 import { applyEmployeeDyeDeveloperSelection } from "./employee-dye-developer-selection.js";
 import { buildEmployeeInputTrace, createEmployeeInputTrace } from "./employee-input-trace.js";
 import type { EmployeeCorrectorReinforcement, EmployeeHairCondition, EmployeeHairHistory, EmployeeInputValues, EmployeeServiceType, EmployeeZeroZeroRemovalStrength, EmployeeZeroZeroUse } from "./employee-input-values.js";
