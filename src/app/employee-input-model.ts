@@ -393,9 +393,10 @@ export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: nu
         true,
       )
     : result;
+  const chemicalTrace = tracedResult.chemicalTrace ?? result.chemicalTrace;
   return createEmployeeInputTrace(normalizedValues, totalWeight, {
     ...result,
-    chemicalTrace: tracedResult.chemicalTrace ?? result.chemicalTrace,
+    ...(chemicalTrace ? { chemicalTrace } : {}),
   });
 }
 
