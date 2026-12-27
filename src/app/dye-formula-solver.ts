@@ -46,7 +46,7 @@ const catalogEntriesByCode = new Map(modaStylingCatalog.entries.map((entry) => [
 
 function supportsOrdinaryModaOneToOne(code: string): boolean {
   const entry = catalogEntriesByCode.get(code);
-  const levelMatch = /^(\\d{1,2})(?:\\/|$)/.exec(code);
+  const levelMatch = /^(\d{1,2})(?:\/|$)/.exec(code);
   const level = levelMatch ? Number(levelMatch[1]) : null;
   return code !== "0/0" && level !== 12 && entry?.entryType === "shade" && entry.family !== "Chroma";
 }
