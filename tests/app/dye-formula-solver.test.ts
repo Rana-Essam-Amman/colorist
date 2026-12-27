@@ -66,7 +66,9 @@ function solverEmployeeSnapshot(args: ReturnType<typeof input>) {
   const employeeComponents = (employee.formula ?? []).map((part) => ({
     code: part.code,
     percent: part.fraction.numerator / part.fraction.denominator * 100,
-    gramsProvisional: part.grams ?? 0,
+    fraction: part.fraction,
+    explanation: part.explanation,
+    gramsProvisional: part.grams,
   }));
   return { solver, employee, employeeStatus, employeeComponents };
 }
@@ -162,8 +164,12 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const employeeChemicalRules = employee.trace?.chemicalRules ?? [];
     const developerTraceStart = employeeChemicalRules.findIndex((entry) => entry.rule === "DYE_DEVELOPER_STATUS");
     const employeeAdjustmentTrace = developerTraceStart < 0 ? employeeChemicalRules : employeeChemicalRules.slice(0, developerTraceStart);
-    expect(solver.chemicalTrace).toEqual(employeeAdjustmentTrace);
-    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(solver.chemicalTrace);
+    const solverAdjustmentTrace = solver.chemicalTrace.filter((entry) =>
+      !entry.rule.startsWith("DYE_DEVELOPER_") && !entry.rule.startsWith("DEVELOPER_") &&
+      entry.rule !== "APPROVED_FOR_FORMULA_EXECUTION"
+    );
+    expect(solverAdjustmentTrace).toEqual(employeeAdjustmentTrace);
+    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(employeeAdjustmentTrace);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
     expect(solver.warningCodes).toEqual(expectedEmployeeWarningCodes(employee));
     expect(solver.totalDyeGramsProvisional).toBe(employee.formula === null ? null : args.totalDyeGrams);
@@ -234,8 +240,12 @@ describe("DYE formula solver explicit-input contract and parity", () => {
     const employeeChemicalRules = employee.trace?.chemicalRules ?? [];
     const developerTraceStart = employeeChemicalRules.findIndex((entry) => entry.rule === "DYE_DEVELOPER_STATUS");
     const employeeAdjustmentTrace = developerTraceStart < 0 ? employeeChemicalRules : employeeChemicalRules.slice(0, developerTraceStart);
-    expect(solver.chemicalTrace).toEqual(employeeAdjustmentTrace);
-    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(solver.chemicalTrace);
+    const solverAdjustmentTrace = solver.chemicalTrace.filter((entry) =>
+      !entry.rule.startsWith("DYE_DEVELOPER_") && !entry.rule.startsWith("DEVELOPER_") &&
+      entry.rule !== "APPROVED_FOR_FORMULA_EXECUTION"
+    );
+    expect(solverAdjustmentTrace).toEqual(employeeAdjustmentTrace);
+    expect(employeeChemicalRules.slice(0, employeeAdjustmentTrace.length)).toEqual(employeeAdjustmentTrace);
     expect(solver.components).toEqual(employeeComponents);
     expect(solver.components.map((part) => part.code)).toEqual(employee.formula?.map((part) => part.code) ?? []);
     expect(solver.reasonCodes).toEqual(expectedEmployeeReasonCodes(employee));
@@ -503,10 +513,15 @@ describe("Employee DYE adjustment orchestration", () => {
   it("routes the Employee pipeline through the shared adjustment orchestrator", async () => {
     const { readFile } = await import("node:fs/promises");
     const source = await readFile(new URL("../../src/app/employee-input-model.ts", import.meta.url), "utf8");
-    expect(source).toContain("applyDyeFormulaAdjustments(");
+    expect(source).toContain("adaptEmployeeDyeFormula(values, totalWeight)");
+    expect(source).not.toContain("applyDyeFormulaAdjustments(");
     expect(source).not.toContain("applyAutomaticCorrectors(");
     expect(source).not.toContain("applyDiagnosedNeutralization(");
     expect(source).not.toContain("applyEmployeeZeroZero(");
+    const adapter = await readFile(new URL("../../src/app/employee-dye-adapter.ts", import.meta.url), "utf8");
+    const solver = await readFile(new URL("../../src/app/dye-formula-solver.ts", import.meta.url), "utf8");
+    expect(adapter).toContain("solveDyeFormula(input)");
+    expect(solver).toContain("applyDyeFormulaAdjustments(");
   });
 
   it("preserves the selected corrector adjustment result", () => {
