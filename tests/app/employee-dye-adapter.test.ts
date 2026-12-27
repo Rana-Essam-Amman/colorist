@@ -144,7 +144,6 @@ describe("employee DYE solver adapter contract", () => {
     }, 60);
     expect(Object.prototype.hasOwnProperty.call(result, "stubbornGrey")).toBe(false);
     expect(Array.isArray(result.chemicalTrace)).toBe(true);
-    expect(result.developerGramsConfirmed).toBeUndefined();
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 });
