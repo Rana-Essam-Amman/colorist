@@ -10,7 +10,7 @@ export type DyeFormulaSolverStatus = "selected" | "assessment_required" | "block
 export interface DyeFormulaSolverInput extends DyeFormulaGateInput {
   totalDyeGrams: number | null | undefined;
 }
-export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number; }
+export interface DyeFormulaSolverComponent { code: string; percent: number; gramsProvisional: number | null; }
 export interface DyeFormulaSolverResult {
   status: DyeFormulaSolverStatus;
   components: DyeFormulaSolverComponent[];
@@ -102,7 +102,8 @@ function closed(
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
-    stubbornGrey: !includeGreyMetadata || input === undefined ? undefined : input.stubbornGrey === true,
+    ...(!includeGreyMetadata || input === undefined || input.stubbornGrey === undefined
+      ? {} : { stubbornGrey: input.stubbornGrey }),
     greyDistributionLevel: !includeGreyMetadata || input === undefined ? undefined : employeeGreyDistributionLevel({
       serviceType: "DYE",
       hairHistory: input.hairHistory,
@@ -159,8 +160,8 @@ function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
 /** Independent DYE formula derivation. Employee presentation and trace remain outside this boundary. */
 export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverResult {
   const totalDyeGrams = input.totalDyeGrams;
-  if (totalDyeGrams === null || totalDyeGrams === undefined ||
-      !Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0) {
+  if (totalDyeGrams !== null && totalDyeGrams !== undefined &&
+      (!Number.isFinite(totalDyeGrams) || totalDyeGrams <= 0)) {
     return closed("blocked", ["INVALID_DYE_GRAMS"], [], [], input);
   }
 
@@ -226,27 +227,34 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     ? adjusted.formula.map((part) => ({
         code: part.code,
         percent: part.fraction.numerator / part.fraction.denominator * 100,
-        gramsProvisional: part.grams ?? totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
+        gramsProvisional: totalDyeGrams === null || totalDyeGrams === undefined
+          ? null
+          : part.grams ?? totalDyeGrams * part.fraction.numerator / part.fraction.denominator,
       }))
     : [];
-  const total = components.reduce((sum, part) => sum + part.gramsProvisional, 0);
-  if (status === "selected" && Math.abs(total - totalDyeGrams) > 0.000001) {
+  const total = components.reduce((sum, part) => sum + (part.gramsProvisional ?? 0), 0);
+  if (status === "selected" && totalDyeGrams !== null && totalDyeGrams !== undefined &&
+      Math.abs(total - totalDyeGrams) > 0.000001) {
     return closed("blocked", ["DYE_COMPONENT_TOTAL_MISMATCH"], [], adjusted.chemicalTrace ?? [], input);
   }
   return {
     status,
     components,
-    totalDyeGramsProvisional: status === "selected" ? totalDyeGrams : null,
+    totalDyeGramsProvisional: status === "selected" && totalDyeGrams !== null && totalDyeGrams !== undefined
+      ? totalDyeGrams : null,
     repigmentationStep: adjusted.repigmentationStep,
     totalProcessingMinutes: adjusted.totalProcessingMinutes,
-    mixingRatio: adjusted.mixingRatio,
+    mixingRatio: adjusted.mixingRatio ?? (status === "selected" && totalDyeGrams == null &&
+      adjusted.formula?.every((part) => part.code !== "0/0" && catalogShadeLevel(part.code) !== 12)
+      ? "1:1" : null),
     oxidantGramsProvisional: adjusted.oxidantGrams,
     oxidantVolume: adjusted.oxidantVolume,
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
-    stubbornGrey: input.targetLevel === 12 ? undefined : adjusted.stubbornGrey,
-    greyDistributionLevel: input.targetLevel === 12 ? undefined : adjusted.greyDistributionLevel,
+    ...(input.targetLevel === 12 || input.stubbornGrey === undefined
+      ? {} : { stubbornGrey: adjusted.stubbornGrey }),
+    ...(input.targetLevel === 12 ? {} : { greyDistributionLevel: adjusted.greyDistributionLevel }),
     explanation: adjusted.explanation,
     salonNote: adjusted.salonNote,
     blockingReason: adjusted.blockingReason,
