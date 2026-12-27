@@ -2,6 +2,10 @@ import { solveDyeFormula, type DyeFormulaSolverInput, type DyeFormulaSolverResul
 import type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
 import type { EmployeeInputValues } from "./employee-input-values.js";
 
+function isReflectionSuffix(value: string): value is `/${string}` {
+  return value.startsWith("/");
+}
+
 function employeeStatus(result: DyeFormulaSolverResult, values: EmployeeInputValues): EmployeeInputStatus {
   if (result.status === "selected") {
     return result.repigmentationStep
@@ -28,12 +32,18 @@ export function deriveEmployeeDyeAdapter(
   totalDyeGrams: number | null | undefined,
   availableCatalogCodes: readonly string[],
 ): EmployeeInputResult {
+  const targetReflection = values.targetReflection === "NATURAL"
+    ? "NATURAL"
+    : isReflectionSuffix(values.targetReflection) ? values.targetReflection : null;
+  if (targetReflection === null) {
+    throw new Error("Employee DYE adapter requires a prevalidated target reflection.");
+  }
   const input: DyeFormulaSolverInput = {
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
     currentHairColor: values.currentShadeCode,
     targetLevel: Number(values.targetLevel),
-    targetReflection: values.targetReflection as DyeFormulaSolverInput["targetReflection"],
+    targetReflection,
     greyPercentage: values.greyPercentage,
     stubbornGrey: values.stubbornGrey,
     greyCoverageStrategy: values.greyCoverageStrategy ?? null,
