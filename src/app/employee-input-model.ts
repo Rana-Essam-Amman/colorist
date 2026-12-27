@@ -460,7 +460,8 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 export function deriveEmployeeInput(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
   const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
-  const tracedResult = result.formula === null && Number(normalizedValues.targetLevel) !== 12
+  const tracedResult = normalizedValues.serviceType !== "DYE" &&
+    result.formula === null && Number(normalizedValues.targetLevel) !== 12
     ? applyEmployeeDyeDeveloperSelection(
         result,
         normalizedValues,
