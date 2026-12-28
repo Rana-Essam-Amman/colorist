@@ -604,6 +604,16 @@ function traceForZone(
 
 function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null, serviceSolver?: DyeFormulaSolver): EmployeeInputResult {
   if (values.serviceType === "DYE" && values.serviceIntent != null) {
+    if (values.colourRemovalAssessmentPending === true) {
+      return {
+        status: "NEEDS_POST_REMOVAL_ASSESSMENT", formula: null, mixingRatio: null,
+        oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+        processingTimeMax: null, processingCheckpointMinutes: null,
+        explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
+        approvedForFormulaExecution: false,
+        blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+      };
+    }
     return deriveEmployeeDyeLiftLowlightAdapter(
       values, totalWeight, modaStylingCatalog.entries.map((entry) => entry.code), serviceSolver,
     );
