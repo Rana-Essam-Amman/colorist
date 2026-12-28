@@ -121,6 +121,20 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
     };
   }
 
+  if (values.hairHistory !== "NATURAL" && values.hairHistory !== "PREVIOUSLY_COLORED" &&
+      values.hairHistory !== "PREVIOUSLY_LIGHTENED") {
+    return {
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["تاريخ الشعر غير معروف؛ حددي ما إذا كان طبيعياً أو مصبوغاً أو مفتّحاً سابقاً قبل التوجيه."],
+      approvedForFormulaExecution: false, developerGramsConfirmed: null,
+      serviceDecisionStatus: "assessment_required",
+      serviceDecisionReasonCodes: ["HAIR_HISTORY_UNKNOWN"],
+      serviceDecisionNextStep: "استكملي تاريخ المعالجات الكيميائية للشعر قبل متابعة الخدمة.",
+    };
+  }
+
   const targetReflection = values.targetReflection === "NATURAL"
     ? "NATURAL"
     : /^\/[0-9]+$/.test(values.targetReflection) ? values.targetReflection as `/${string}` : null;
