@@ -206,7 +206,7 @@ export default function EmployeeInputFields({
   </>; }
   function sharedTargetFields() {
     const targetScope = serviceType === "DYE" && lengthsServiceType !== "DYE" ? "للجذور" : "للمنطقتين";
-    return <>{serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة\n      <select aria-label="نية خدمة الصبغة" value={serviceIntent ?? ""} onChange={(event) => onServiceIntent(event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined)}>\n        <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>\n      </select>\n    </label>}{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
+    return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب {targetScope}</legend><div className="employee-target-pair">
         <label>المستوى المطلوب {targetScope}
           <select aria-label={`المستوى المطلوب ${targetScope}`} value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
@@ -332,7 +332,12 @@ export default function EmployeeInputFields({
         <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
       </select>
     </label>}
-    {mode === "SINGLE" && serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة\n      <select aria-label="نية خدمة الصبغة" value={serviceIntent ?? ""} onChange={(event) => onServiceIntent(event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined)}>\n        <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>\n      </select>\n    </label>}\n    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : serviceType === "TONE_ON_TONE_STRANDS" ? toneOnToneFields() : serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? zeroZeroRemovalFields() : <>
+    {mode === "SINGLE" && serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة
+      <select aria-label="نية خدمة الصبغة" value={serviceIntent ?? ""} onChange={(event) => onServiceIntent(event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined)}>
+        <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>
+      </select>
+    </label>}
+    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : serviceType === "TONE_ON_TONE_STRANDS" ? toneOnToneFields() : serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? zeroZeroRemovalFields() : <>
       <label className="employee-input-field">تاريخ الشعر
         <select value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
