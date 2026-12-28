@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import {
   planMultiZoneMixShadow,
   type MultiZoneMixInput,
@@ -29,6 +31,8 @@ function zone(
     omitCondition?: boolean;
     omitServiceType?: boolean;
     nullServiceType?: boolean;
+    serviceIntent?: string;
+    serviceSolverInput?: ZoneServicePlanZoneInput["serviceSolverInput"];
   } = {},
 ): ZoneServicePlanZoneInput {
   const zoneDiagnosis = ({
@@ -46,6 +50,8 @@ function zone(
   return {
     zoneId,
     totalGrams: 20,
+    serviceIntent: signals.serviceIntent ?? "DYE_STANDARD",
+    ...(signals.serviceSolverInput === undefined ? {} : { serviceSolverInput: signals.serviceSolverInput }),
     diagnosis: {
       zone: zoneDiagnosis,
       target: {
@@ -54,6 +60,38 @@ function zone(
         reflectionIntensity: 1.5,
       },
     },
+  };
+}
+
+const catalogCodes = modaStylingCatalog.entries
+  .filter((entry) => entry.entryType === "shade")
+  .map((entry) => entry.code);
+
+function liftLowlightSolverInput(input: {
+  hairHistory: "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
+  currentHairColor: string;
+  targetLevel: number;
+  targetReflection?: "NATURAL" | `/${string}`;
+  totalDyeGrams?: number | null;
+}): NonNullable<ZoneServicePlanZoneInput["serviceSolverInput"]> {
+  return {
+    serviceType: "DYE",
+    hairHistory: input.hairHistory,
+    currentHairColor: input.currentHairColor,
+    targetLevel: input.targetLevel,
+    targetReflection: input.targetReflection ?? "NATURAL",
+    greyPercentage: 0,
+    stubbornGrey: false,
+    greyCoverageStrategy: null,
+    porosity: "NORMAL",
+    hairCondition: "HEALTHY",
+    correctorReinforcement: "NONE",
+    unwantedReflection: "NONE",
+    unwantedReflectionSeverity: undefined,
+    zeroZeroUse: "NONE",
+    colourRemovalAssessmentPending: false,
+    availableCatalogCodes: catalogCodes,
+    totalDyeGrams: input.totalDyeGrams ?? 20,
   };
 }
 
@@ -255,6 +293,113 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
     expect(item?.alternativeService).toBe("SEPARATE_LIGHTENING_OR_HIGH_LIFT_REQUIRES_EXPLICIT_SALON_DECISION");
+  });
+
+  it("integrates natural lighter DYE through the service gate and reuses its solver result", () => {
+    const source = {
+      ...zone("natural-lift", "5/00", 6, "NATURAL", 0, undefined, {
+        serviceIntent: "DYE_LIFT_LOWLIGHT",
+        serviceSolverInput: liftLowlightSolverInput({
+          hairHistory: "NATURAL", currentHairColor: "5/00", targetLevel: 6,
+        }),
+        ash: 0, beige: 0,
+      }),
+    };
+    const result = evaluate([source]);
+    const item = result.zones[0];
+    const expected = solveDyeFormula(source.serviceSolverInput!);
+    expect(item?.serviceDecisionStatus).toBe("solver_routed");
+    expect(item?.serviceFormulaComponents).toEqual(expected.components);
+    expect(item?.serviceDecisionReasonCodes).toEqual(expected.reasonCodes);
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("returns consultation in the plan for previously-coloured lift without Developer or timer", () => {
+    const result = evaluate([zone("coloured-lift", "6/3", 8, "PREVIOUSLY_COLORED", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: liftLowlightSolverInput({
+        hairHistory: "PREVIOUSLY_COLORED", currentHairColor: "6/3", targetLevel: 8,
+      }),
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("consultation_required");
+    expect(item?.serviceDecisionReasonCodes).toContain("DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR");
+    expect(item?.serviceFormulaComponents).toBeNull();
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(item?.provisionalDeveloperVolume).toBeNull();
+    expect(item?.provisionalDeveloperGrams).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("preserves order and zone identity for mixed natural and previously-coloured zones", () => {
+    const natural = zone("roots-natural", "5/00", 6, "NATURAL", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: liftLowlightSolverInput({
+        hairHistory: "NATURAL", currentHairColor: "5/00", targetLevel: 6,
+      }),
+      ash: 0, beige: 0,
+    });
+    const coloured = zone("lengths-coloured", "6/3", 8, "PREVIOUSLY_COLORED", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: liftLowlightSolverInput({
+        hairHistory: "PREVIOUSLY_COLORED", currentHairColor: "6/3", targetLevel: 8,
+      }),
+    });
+    const result = evaluate([natural, coloured]);
+    expect(result.zones.map((item) => item.zoneId)).toEqual(["roots-natural", "lengths-coloured"]);
+    expect(result.zones.map((item) => item.serviceDecisionStatus)).toEqual(["solver_routed", "consultation_required"]);
+    expect(result.zones[1]?.serviceFormulaComponents).toBeNull();
+    expect(result.zones[1]?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.zones.every((item) => item.approvedForFormulaExecution === false)).toBe(true);
+  });
+
+  it("requires assessment when lift lowlight hair history is absent", () => {
+    const result = evaluate([zone("unknown-history", "5/00", 6, "", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: liftLowlightSolverInput({
+        hairHistory: "", currentHairColor: "5/00", targetLevel: 6,
+      }),
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("assessment_required");
+    expect(item?.serviceDecisionReasonCodes).toContain("HAIR_HISTORY_UNKNOWN");
+    expect(item?.serviceFormulaComponents).toBeNull();
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+  });
+
+  it("preserves NOT_IN_CATALOG for 8/85 on previously-coloured hair before lift consultation", () => {
+    const result = evaluate([zone("uncatalogued-target", "6/3", 8, "PREVIOUSLY_COLORED", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: liftLowlightSolverInput({
+        hairHistory: "PREVIOUSLY_COLORED", currentHairColor: "6/3",
+        targetLevel: 8, targetReflection: "/85",
+      }),
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("blocked");
+    expect(item?.serviceDecisionReasonCodes).toContain("NOT_IN_CATALOG");
+    expect(item?.serviceFormulaComponents).toBeNull();
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+  });
+
+  it("keeps non-DYE service intent not applicable with explicit safety fields", () => {
+    const result = evaluate([zone("toner-zone", "5/00", 6, "NATURAL", 0, undefined, {
+      serviceType: "TONER",
+      serviceIntent: "TONER",
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("not_applicable");
+    expect(item?.serviceDecisionReasonCodes).toEqual([]);
+    expect(item?.developerGramsConfirmed).toBeNull();
+    expect(item?.approvedForFormulaExecution).toBe(false);
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
   });
 
   it("preserves 1:1 provisional grams, null confirmed grams, trace and execution gate", () => {
