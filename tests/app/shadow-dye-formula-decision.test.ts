@@ -51,13 +51,13 @@ const parityCases: Array<[string, EmployeeInputValues, number | null | undefined
   ["8/85 on previously colored hair", employeeValues({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "8", targetReflection: "/85" }), 60],
   ["high-lift assessment", employeeValues({ currentShadeCode: "5", targetLevel: "12", targetReflection: "/1", greyPercentage: 0 }), 60],
   ["hair-condition assessment", employeeValues({ currentShadeCode: "5", targetLevel: "6", hairCondition: "CLEARLY_DAMAGED" }), 60],
-  ["missing weight null", employeeValues(), null],
-  ["missing weight undefined", employeeValues(), undefined],
+  ["absent weight null", employeeValues(), null],
+  ["absent weight undefined", employeeValues(), undefined],
   ["weight 120", employeeValues(), 120],
   ["invalid weight", employeeValues(), 0],
-  ["missing serviceType", employeeValues({ serviceType: undefined }), 60],
-  ["missing hair history", employeeValues({ hairHistory: "" }), 60],
-  ["missing grey percentage", employeeValues({ greyPercentage: null }), 60],
+  ["absent serviceType", employeeValues({ serviceType: undefined }), 60],
+  ["absent hair history", employeeValues({ hairHistory: "" }), 60],
+  ["absent grey percentage", employeeValues({ greyPercentage: null }), 60],
 ];
 
 describe("independent Shadow DYE Formula parity", () => {
