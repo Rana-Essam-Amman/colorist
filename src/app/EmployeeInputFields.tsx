@@ -332,7 +332,7 @@ export default function EmployeeInputFields({
         <option value="SINGLE">الشعر كله حالة وحدة</option><option value="ROOTS_LENGTHS">الجذور غير الأطوال</option>
       </select>
     </label>}
-    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : serviceType === "TONE_ON_TONE_STRANDS" ? toneOnToneFields() : serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? zeroZeroRemovalFields() : <>
+    {mode === "SINGLE" && serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة\n      <select aria-label="نية خدمة الصبغة" value={serviceIntent ?? ""} onChange={(event) => onServiceIntent(event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined)}>\n        <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>\n      </select>\n    </label>}\n    {mode === "SINGLE" ? (serviceType === "CLEAR_GLOSS" ? clearGlossFields() : serviceType === "FANTASY_PASTEL" ? fantasyPastelFields() : serviceType === "TONE_ON_TONE_STRANDS" ? toneOnToneFields() : serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? zeroZeroRemovalFields() : <>
       <label className="employee-input-field">تاريخ الشعر
         <select value={hairHistory} onChange={(event) => { if (isHairHistory(event.target.value)) onHairHistory(event.target.value); }} required>
           <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
