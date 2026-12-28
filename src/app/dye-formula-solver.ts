@@ -151,10 +151,15 @@ function solverReasonCodes(result: DyeFormulaAdjustmentResult): string[] {
 }
 
 function finalDeveloperRatio(chemicalTrace: DyeFormulaChemicalTrace | undefined): number | null {
-  const detail = chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail;
-  if (detail === undefined || detail === "NONE") return null;
-  const ratio = Number(detail);
-  return Number.isFinite(ratio) && ratio > 0 ? ratio : null;
+  if (chemicalTrace === undefined) return null;
+  for (let index = chemicalTrace.length - 1; index >= 0; index -= 1) {
+    const entry = chemicalTrace[index];
+    if (entry?.rule !== "DEVELOPER_RATIO") continue;
+    if (entry.detail === "NONE") return null;
+    const ratio = Number(entry.detail);
+    return Number.isFinite(ratio) && ratio > 0 ? ratio : null;
+  }
+  return null;
 }
 
 function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
@@ -214,6 +219,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     porosity: input.porosity,
     ...(input.hairCondition === undefined ? {} : { hairCondition: input.hairCondition }),
   };
+  let developerRatio: number | null = null;
   const adjusted = applyDyeFormulaAdjustments(
     base,
     context,
@@ -221,15 +227,19 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
     input.targetLevel,
     formulaFractionBasis,
     true,
-    (result) => applyEmployeeDyeDeveloperSelection(
-      result,
-      selectionValues,
-      catalogShadeLevel(input.currentHairColor),
-      input.targetLevel,
-      formulaFractionBasis,
-      false,
-      false,
-    ),
+    (result) => {
+      const selected = applyEmployeeDyeDeveloperSelection(
+        result,
+        selectionValues,
+        catalogShadeLevel(input.currentHairColor),
+        input.targetLevel,
+        formulaFractionBasis,
+        false,
+        true,
+      );
+      developerRatio = finalDeveloperRatio(selected.chemicalTrace);
+      return { ...selected, chemicalTrace: result.chemicalTrace ?? [] };
+    },
     false,
   );
   const status = solverStatus(adjusted);
@@ -261,7 +271,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       ? "1:1" : null),
     oxidantGramsProvisional: totalDyeGrams == null ? null : adjusted.oxidantGrams,
     oxidantVolume: adjusted.oxidantVolume,
-    developerRatio: finalDeveloperRatio(adjusted.chemicalTrace),
+    developerRatio,
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
