@@ -1,5 +1,8 @@
 import type { MultiZoneMixInput, MultiZoneMixPlan, MultiZoneZoneResult } from "./multi-zone-mix-planner-shadow.js";
+import { catalogShadeLevel } from "./employee-input-catalog.js";
 import { decideShadowDyeDeveloper, type ShadowDyeDeveloperDecision } from "./shadow-dye-developer-decision.js";
+import { decideShadowDyeLiftLowlightService, type DyeFormulaSolver, type ShadowServiceDecisionInput } from "./shadow-dye-lift-lowlight-service-decision.js";
+import type { DyeFormulaSolverResult } from "./dye-formula-solver.js";
 
 export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
 export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
@@ -18,11 +21,16 @@ export type ZoneServicePlanZoneInput = Omit<MultiZoneMixInput, "diagnosis"> & {
   diagnosis: Omit<MultiZoneMixInput["diagnosis"], "zone"> & {
     zone: ZoneServiceDiagnosisZone;
   };
+  /** Explicit salon intent; lift/lowlight requires a canonical solver input and never infers it. */
+  serviceIntent?: string | null;
+  serviceSolverInput?: ShadowServiceDecisionInput["solverInput"];
 };
 
 export interface ZoneServicePlanInput {
   mixPlan: MultiZoneMixPlan;
   zones: readonly ZoneServicePlanZoneInput[];
+  /** Optional internal seam for deterministic plan-level solver invocation tests. */
+  serviceSolver?: DyeFormulaSolver;
 }
 
 export interface ZoneServiceRuleTrace {
@@ -52,6 +60,11 @@ export interface ZoneServiceZoneResult {
   provisionalDeveloperRatio: 1 | null;
   developerGramsConfirmed: null;
   provisionalDyeDeveloperDecision: ShadowDyeDeveloperDecision | null;
+  serviceDecisionStatus: "not_applicable" | "assessment_required" | "blocked" | "consultation_required" | "solver_routed";
+  serviceDecisionReasonCodes: string[];
+  serviceDecisionNextStep: string | null;
+  serviceFormulaComponents: DyeFormulaSolverResult["components"] | null;
+  serviceSolverResult: DyeFormulaSolverResult | null;
   developerSelectionStatus: ZoneServiceDeveloperSelectionStatus;
   blockerReason: string | null;
   alternativeService: string | null;
@@ -77,6 +90,7 @@ export interface ZoneServicePlan {
   provisionalReadyZoneCount: number;
   provisionalDeveloperGramsTotal: number;
   provisionalDyeGramsTotal: number;
+  developerGramsConfirmed: null;
   approvedForFormulaExecution: false;
 }
 
@@ -279,6 +293,7 @@ export const ZONE_SERVICE_RULE_INVENTORY = [
 
 interface ProvisionalSelection {
   volume: ZoneServiceDeveloperVolume | null;
+  developerRatio: 1 | null;
   minutes: number | { min: number; max: number } | null;
   checkpoint: number | null;
   status: "CROSS_BRAND_CONSENSUS" | "LEGACY_INTERNAL" | "ADOPTED_INTERNAL_RULE" | "DYE_DECISION" | "BLOCKED" | "CONFLICT" | "MISSING";
@@ -304,6 +319,13 @@ export interface ZoneOxygenDecisionInput {
 export interface ZoneServiceDecision extends ProvisionalSelection {
   alternativeVolume: ZoneServiceDeveloperVolume | null;
   dyeDeveloperDecision: ShadowDyeDeveloperDecision | null;
+  serviceDecisionStatus: "not_applicable" | "assessment_required" | "blocked" | "consultation_required" | "solver_routed";
+  serviceDecisionReasonCodes: string[];
+  serviceDecisionNextStep: string | null;
+  serviceFormulaComponents: DyeFormulaSolverResult["components"] | null;
+  serviceSolverResult: DyeFormulaSolverResult | null;
+  developerGramsConfirmed: null;
+  approvedForFormulaExecution: false;
 }
 
 export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSelection & {
@@ -333,7 +355,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
       dyeGrams,
     }) : null;
     return {
-      volume: null, minutes: null, checkpoint: null,
+      volume: null, developerRatio: null, minutes: null, checkpoint: null,
       status: "BLOCKED", developerRuleStatus: "BLOCKED",
       selectionStatus: "blocked", blockerReason: reason,
       alternativeService: null, processingRuleStatus: "BLOCKED",
@@ -391,6 +413,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
 
   return {
     volume: decision.developerVolume,
+    developerRatio: decision.developerRatio,
     minutes: decision.processingWindowMinutes,
     checkpoint: decision.checkAtMinutes,
     status: selected ? "DYE_DECISION" : "BLOCKED",
@@ -412,49 +435,151 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
  * with the actual Multi-Zone planner result; callers must not synthesize status
  * or blocker reasons from liftDelta.
  */
+const reflectionAxisByDigit: Readonly<Record<string, string>> = {
+  "0": "natural", "1": "ash", "2": "beige", "3": "gold", "4": "copper",
+  "5": "red", "6": "mahogany", "7": "violet", "8": "brown", "9": "olive",
+};
+function validateServiceSolverInput(input: NonNullable<ShadowServiceDecisionInput["solverInput"]>, source: Pick<ZoneServicePlanZoneInput, "diagnosis">, mixZone: MultiZoneZoneResult): string | null {
+  if (input.targetLevel == null || input.targetReflection == null) return "SERVICE_SOLVER_INPUT_MISMATCH";
+  const diagnosis = source.diagnosis;
+  if (input.hairHistory !== diagnosis.zone.hairHistory ||
+      input.currentHairColor !== diagnosis.zone.currentShadeCode ||
+      input.targetLevel !== diagnosis.target.targetLevel ||
+      catalogShadeLevel(input.currentHairColor) !== mixZone.planner.currentLevel) return "SERVICE_SOLVER_INPUT_MISMATCH";
+  const legacyReflection = diagnosis.target.legacyTargetReflection;
+  if (legacyReflection !== undefined && (legacyReflection || "NATURAL") !== input.targetReflection) return "SERVICE_SOLVER_INPUT_MISMATCH";
+  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection.slice(1);
+  const expectedAxes = [...new Set(suffix.split("").map((digit) => reflectionAxisByDigit[digit]))]
+    .filter((axis): axis is string => axis !== undefined && axis !== "natural").sort();
+  if (suffix.split("").some((digit) => reflectionAxisByDigit[digit] === undefined)) return "SERVICE_SOLVER_INPUT_MISMATCH";
+  const actualAxes = Object.entries(diagnosis.target.reflection)
+    .filter(([axis, value]) => axis !== "natural" && typeof value === "number" && value > 0)
+    .map(([axis]) => axis).sort();
+  return expectedAxes.length === actualAxes.length && expectedAxes.every((axis, index) => axis === actualAxes[index])
+    ? null : "SERVICE_SOLVER_INPUT_MISMATCH";
+}
+function isZoneServiceDeveloperVolume(value: number | null): value is ZoneServiceDeveloperVolume {
+  return value === 10 || value === 20 || value === 30 || value === 40;
+}
+function selectionFromSolver(result: DyeFormulaSolverResult): ProvisionalSelection {
+  const selected = result.status === "selected";
+  const volume = isZoneServiceDeveloperVolume(result.oxidantVolume) ? result.oxidantVolume : null;
+  const minutes = typeof result.processingTimeMin === "number" && typeof result.processingTimeMax === "number"
+    ? { min: result.processingTimeMin, max: result.processingTimeMax } : null;
+  const reason = result.reasonCodes[0] ?? "DYE_SOLVER_REQUIRES_ASSESSMENT";
+  return {
+    volume, developerRatio: result.developerRatio === 1 ? 1 : null, minutes,
+    checkpoint: result.processingCheckpointMinutes,
+    status: selected ? "DYE_DECISION" : "BLOCKED",
+    developerRuleStatus: selected ? "DYE_DECISION" : "BLOCKED",
+    selectionStatus: selected ? "selected" : "blocked",
+    blockerReason: selected ? null : reason, alternativeService: null,
+    processingRuleStatus: selected ? "DYE_DECISION" : "BLOCKED",
+    checkRuleStatus: selected ? "DYE_DECISION" : "BLOCKED",
+    trace: [{
+      ruleId: "DYE-FORMULA-SOLVER", sourceFile: "src/app/dye-formula-solver.ts",
+      evidence: "INTERNAL_ENGINEERING_DECISION", applied: selected,
+      value: JSON.stringify({
+        status: result.status, developerVolume: result.oxidantVolume, developerRatio: result.developerRatio,
+        developerGramsProvisional: result.oxidantGramsProvisional,
+        processingTimeMin: result.processingTimeMin, processingTimeMax: result.processingTimeMax,
+        processingCheckpointMinutes: result.processingCheckpointMinutes, reasonCodes: result.reasonCodes,
+        warningCodes: result.warningCodes, developerGramsConfirmed: null, approvedForFormulaExecution: false,
+      }),
+      note: result.explanation.join(" | ") || "Canonical DYE solver result retained as provisional service evidence.",
+    }],
+    reasons: [...result.reasonCodes, ...result.warningCodes],
+  };
+}
+/** Only explicit DYE_LIFT_LOWLIGHT intent enters the new gate; all other intents retain legacy routing. */
+/**
+ * Only explicit DYE_LIFT_LOWLIGHT intent enters the new gate; all other intents
+ * retain the existing Shadow service adapter and trace.
+ */
 export function decideZoneServiceDecision(input: {
   mixZone: MultiZoneZoneResult;
-  source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
+  source: Pick<ZoneServicePlanZoneInput, "diagnosis" | "serviceIntent" | "serviceSolverInput">;
   includeTrace?: boolean;
+  solver?: DyeFormulaSolver;
 }): ZoneServiceDecision {
-  const { mixZone, source, includeTrace = true } = input;
-  const decision = decideZoneOxygen({
-    zone: { planner: mixZone.planner },
-    source,
-    includeTrace,
-    dyeGrams: candidateGrams(mixZone),
-  });
+  const { mixZone, source, includeTrace = true, solver } = input;
+  const safety = {
+    serviceSolverResult: null as DyeFormulaSolverResult | null,
+    developerGramsConfirmed: null as null,
+    approvedForFormulaExecution: false as const,
+  };
 
-  if (mixZone.status === "ready" || decision.selectionStatus === "blocked") {
-    return { ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision };
+  // Preserve the established TONER/CHROMA/unsupported-service guard and trace.
+  if (source.diagnosis.zone.serviceType !== "DYE") {
+    const decision = decideZoneOxygen({
+      zone: { planner: mixZone.planner }, source, includeTrace, dyeGrams: candidateGrams(mixZone),
+    });
+    return {
+      ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision,
+      serviceDecisionStatus: "not_applicable", serviceDecisionReasonCodes: [],
+      serviceDecisionNextStep: null, serviceFormulaComponents: null, ...safety,
+    };
   }
 
-  const blockerReason = mixZone.planner.reasonCode ?? "MIX_ZONE_NOT_READY";
-  const blockedTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
-    ruleId: "SERVICE-PLAN-ELIGIBILITY-GATE",
-    sourceFile: "src/app/zone-service-plan-shadow.ts",
-    evidence: "INTERNAL_ENGINEERING_DECISION",
-    applied: true,
-    value: blockerReason,
-    note: "The Multi-Zone planner gate prevents a provisional DYE selection from bypassing an unresolved diagnosis or mix plan.",
-  }] : [];
+  const explicitLiftLowlight = source.serviceIntent === "DYE_LIFT_LOWLIGHT";
+  const serviceDecision = decideShadowDyeLiftLowlightService({
+    intent: explicitLiftLowlight ? "DYE_LIFT_LOWLIGHT" : "NOT_DYE",
+    ...(source.serviceSolverInput === undefined ? {} : { solverInput: source.serviceSolverInput }),
+    zoneId: mixZone.zoneId,
+    validateSolverInput: (solverInput) => validateServiceSolverInput(solverInput, source, mixZone),
+  }, solver);
 
+  if (serviceDecision.status === "solver_routed") {
+    const solverResult = serviceDecision.solverResult;
+    const selection = selectionFromSolver(solverResult);
+    const routedStatus = solverResult.status === "selected" ? "solver_routed"
+      : solverResult.status === "blocked" ? "blocked" : "assessment_required";
+    const mixReason = mixZone.status === "ready" ? null : mixZone.planner.reasonCode ?? "MIX_ZONE_NOT_READY";
+    return {
+      ...selection,
+      ...(mixReason === null ? {} : {
+        blockerReason: selection.blockerReason ?? mixReason,
+        reasons: [...new Set([...selection.reasons, mixReason])],
+      }),
+      alternativeVolume: null, dyeDeveloperDecision: null, serviceDecisionStatus: routedStatus,
+      serviceDecisionReasonCodes: [...solverResult.reasonCodes],
+      serviceDecisionNextStep: solverResult.status === "selected" ? null : solverResult.explanation.join(" "),
+      serviceFormulaComponents: solverResult.status === "selected" ? solverResult.components : null,
+      serviceSolverResult: solverResult,
+      developerGramsConfirmed: null,
+      approvedForFormulaExecution: false,
+    };
+  }
+
+  if (serviceDecision.status !== "not_applicable") {
+    const gateReason = serviceDecision.reasonCodes[0] ?? "SERVICE_DECISION_REQUIRES_ASSESSMENT";
+    const gateTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
+      ruleId: "DYE-LIFT-LOWLIGHT-SERVICE-GATE",
+      sourceFile: "src/app/shadow-dye-lift-lowlight-service-decision.ts",
+      evidence: "INTERNAL_ENGINEERING_DECISION",
+      applied: true,
+      value: JSON.stringify({ status: serviceDecision.status, reasonCodes: serviceDecision.reasonCodes }),
+      note: serviceDecision.nextStep,
+    }] : [];
+    return {
+      volume: null, developerRatio: null, minutes: null, checkpoint: null,
+      status: "BLOCKED", developerRuleStatus: "BLOCKED", selectionStatus: "blocked",
+      blockerReason: gateReason, alternativeService: null, processingRuleStatus: "BLOCKED",
+      checkRuleStatus: "BLOCKED", trace: gateTrace, reasons: [...serviceDecision.reasonCodes],
+      alternativeVolume: null, dyeDeveloperDecision: null, serviceDecisionStatus: serviceDecision.status,
+      serviceDecisionReasonCodes: [...serviceDecision.reasonCodes], serviceDecisionNextStep: serviceDecision.nextStep,
+      serviceFormulaComponents: null, ...safety,
+    };
+  }
+
+  // Absent intent, DYE_STANDARD and generic DYE remain on the old DYE decision path.
+  const decision = decideZoneOxygen({
+    zone: { planner: mixZone.planner }, source, includeTrace, dyeGrams: candidateGrams(mixZone),
+  });
   return {
-    ...decision,
-    volume: null,
-    minutes: null,
-    checkpoint: null,
-    status: "BLOCKED",
-    developerRuleStatus: "BLOCKED",
-    selectionStatus: "blocked",
-    blockerReason,
-    alternativeService: decision.alternativeService,
-    alternativeVolume: null,
-    dyeDeveloperDecision: decision.dyeDeveloperDecision,
-    processingRuleStatus: "BLOCKED",
-    checkRuleStatus: "BLOCKED",
-    trace: [...decision.trace.map((item) => ({ ...item, applied: false })), ...blockedTrace],
-    reasons: [...new Set([...decision.reasons, blockerReason])],
+    ...decision, alternativeVolume: null, dyeDeveloperDecision: decision.dyeDeveloperDecision,
+    serviceDecisionStatus: "not_applicable", serviceDecisionReasonCodes: [],
+    serviceDecisionNextStep: null, serviceFormulaComponents: null, ...safety,
   };
 }
 
@@ -478,7 +603,8 @@ function mapMixStatus(status: MultiZoneZoneResult["status"]): ZoneServiceStatus 
 
 /**
  * Adds service-level evidence gates to an already-computed Multi-Zone plan.
- * It never invokes Diagnosis Planner, Multi-Zone Planner, or the numeric solver.
+ * It never invokes Diagnosis Planner, Multi-Zone Planner, or the numeric mix solver.
+ * The explicit DYE lift/lowlight intent may invoke its canonical DYE formula solver once.
  */
 export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneServicePlan {
   if (input.mixPlan.approvedForFormulaExecution !== false) {
@@ -498,63 +624,64 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       sourceFile: "src/app/multi-zone-mix-planner-shadow.ts",
       evidence: "INTERNAL_ENGINEERING_DECISION",
       applied: true,
-      note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
+      note: "Reuses supplied zone result and chosen candidate; no diagnosis or numeric mix-planner rerun.",
     };
-    const provisional = decideZoneServiceDecision({ mixZone, source });
+    const provisional = decideZoneServiceDecision({
+      mixZone, source,
+      ...(input.serviceSolver === undefined ? {} : { solver: input.serviceSolver }),
+    });
     const serviceType = source.diagnosis.zone.serviceType;
     const dyeDecision = provisional.dyeDeveloperDecision;
-    if (mixZone.status !== "ready" || serviceType !== "DYE" || dyeDecision?.status !== "selected") {
-      const reason = provisional.blockerReason ??
-        (mixZone.status !== "ready" ? (mixZone.reasonCode ?? "MIX_ZONE_NOT_READY") : "UNSUPPORTED_SERVICE");
-      const serviceStatus: ZoneServiceStatus = serviceType !== "DYE" || dyeDecision?.status === "blocked" || mixZone.status === "blocked"
-        ? "blocked" : "assessment";
-      return {
-        zoneId: mixZone.zoneId, mixStatus: mixZone.status,
-        serviceStatus,
-        candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: null, developerVolume: null, developerGrams: null,
-        processingMinutes: null, checkAtMinutes: null,
-        provisionalDeveloperVolume: null, provisionalDeveloperGrams: null,
-        provisionalDeveloperRatio: dyeDecision?.developerRatio ?? null, developerGramsConfirmed: null,
-        provisionalDyeDeveloperDecision: dyeDecision,
-        developerSelectionStatus: provisional.selectionStatus,
-        blockerReason: provisional.blockerReason ?? reason,
-        alternativeService: provisional.alternativeService,
-        provisionalProcessingMinutes: null, provisionalCheckAtMinutes: null,
-        provisionalRuleStatus: provisional.status, provisionalDeveloperRuleStatus: provisional.developerRuleStatus, provisionalProcessingRuleStatus: provisional.processingRuleStatus, provisionalCheckRuleStatus: provisional.checkRuleStatus, provisionalRuleTrace: provisional.trace,
-        assessmentReasons: [...provisional.reasons, ...(provisional.reasons.includes(reason) ? [] : [reason])],
-        bleachAssessmentRequired: bleachAssessmentRequired(mixZone),
-        reasons: [...provisional.reasons, ...(provisional.reasons.includes(reason) ? [] : [reason])],
-        ruleTrace: [baseTrace, ...provisional.trace],
-        approvedForFormulaExecution: false,
-      };
-    }
-
-    const provisionalGrams = dyeDecision.developerGramsProvisional;
+    const solverSelected = provisional.serviceSolverResult?.status === "selected";
+    const mixReady = mixZone.status === "ready";
+    const legacySelected = mixReady && dyeDecision?.status === "selected";
+    const hasSelectedService = solverSelected || legacySelected;
+    const gateClosed = provisional.serviceDecisionStatus === "blocked" ||
+      provisional.serviceDecisionStatus === "assessment_required" ||
+      provisional.serviceDecisionStatus === "consultation_required";
+    const serviceStatus: ZoneServiceStatus = serviceType !== "DYE" || gateClosed ||
+      provisional.selectionStatus === "blocked" || mixZone.status === "blocked" ? "blocked" : "assessment";
+    const provisionalDeveloperVolume = solverSelected ? provisional.volume
+      : mixReady ? dyeDecision?.developerVolume ?? null : null;
+    const provisionalDeveloperGrams = solverSelected ? provisional.serviceSolverResult?.oxidantGramsProvisional ?? null
+      : mixReady ? dyeDecision?.developerGramsProvisional ?? null : null;
+    const provisionalDeveloperRatio = solverSelected ? provisional.developerRatio
+      : mixReady ? dyeDecision?.developerRatio ?? null : null;
+    const provisionalProcessingMinutes = solverSelected ? provisional.minutes
+      : mixReady ? dyeDecision?.processingWindowMinutes ?? null : null;
+    const provisionalCheckAtMinutes = solverSelected ? provisional.checkpoint
+      : mixReady ? dyeDecision?.checkAtMinutes ?? null : null;
+    const blockerReason = provisional.blockerReason ?? (mixReady ? null : mixZone.planner.reasonCode ?? "MIX_ZONE_NOT_READY");
     const assessmentReasons = [...provisional.reasons];
+    if (!mixReady && blockerReason !== null && !assessmentReasons.includes(blockerReason)) assessmentReasons.push(blockerReason);
+    const legacySuppressed = !mixReady && !solverSelected;
+    const provisionalRuleTrace = legacySuppressed
+      ? provisional.trace.map((trace) => ({ ...trace, applied: false }))
+      : provisional.trace;
+    if (legacySuppressed && !assessmentReasons.includes("MIX_ZONE_NOT_READY") && mixZone.planner.reasonCode === null) {
+      assessmentReasons.push("MIX_ZONE_NOT_READY");
+    }
     return {
-      zoneId: mixZone.zoneId, mixStatus: mixZone.status, serviceStatus: "assessment",
-      candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: provisional.alternativeVolume, developerVolume: null, developerGrams: null,
+      zoneId: mixZone.zoneId, mixStatus: mixZone.status, serviceStatus,
+      candidateDyeGrams: dyeGrams, alternativeDeveloperVolume: null, developerVolume: null, developerGrams: null,
       processingMinutes: null, checkAtMinutes: null,
-      provisionalDeveloperVolume: provisional.volume,
-      provisionalDeveloperGrams: provisionalGrams,
-      provisionalDeveloperRatio: dyeDecision.developerRatio,
-      developerGramsConfirmed: null,
-      provisionalDyeDeveloperDecision: dyeDecision,
-      developerSelectionStatus: provisional.selectionStatus,
-      blockerReason: provisional.blockerReason,
-      alternativeService: provisional.alternativeService,
-      provisionalProcessingMinutes: dyeDecision.processingWindowMinutes,
-      provisionalCheckAtMinutes: dyeDecision.checkAtMinutes,
-      provisionalRuleStatus: provisional.status,
-      provisionalDeveloperRuleStatus: provisional.developerRuleStatus,
-      provisionalProcessingRuleStatus: provisional.processingRuleStatus,
-      provisionalCheckRuleStatus: provisional.checkRuleStatus,
-      provisionalRuleTrace: provisional.trace,
-      assessmentReasons,
-      bleachAssessmentRequired: bleachAssessmentRequired(mixZone),
-      reasons: [...assessmentReasons, ...dyeDecision.warningCodes],
-      ruleTrace: [baseTrace, ...provisional.trace],
-      approvedForFormulaExecution: false,
+      provisionalDeveloperVolume, provisionalDeveloperGrams, provisionalDeveloperRatio,
+      developerGramsConfirmed: null, provisionalDyeDeveloperDecision: dyeDecision,
+      serviceDecisionStatus: provisional.serviceDecisionStatus,
+      serviceDecisionReasonCodes: provisional.serviceDecisionReasonCodes,
+      serviceDecisionNextStep: provisional.serviceDecisionNextStep,
+      serviceFormulaComponents: provisional.serviceFormulaComponents,
+      serviceSolverResult: provisional.serviceSolverResult,
+      developerSelectionStatus: hasSelectedService ? "selected" : legacySuppressed ? "blocked" : provisional.selectionStatus,
+      blockerReason, alternativeService: provisional.alternativeService,
+      provisionalProcessingMinutes, provisionalCheckAtMinutes,
+      provisionalRuleStatus: legacySuppressed ? "BLOCKED" : provisional.status,
+      provisionalDeveloperRuleStatus: legacySuppressed ? "BLOCKED" : provisional.developerRuleStatus,
+      provisionalProcessingRuleStatus: legacySuppressed ? "BLOCKED" : provisional.processingRuleStatus,
+      provisionalCheckRuleStatus: legacySuppressed ? "BLOCKED" : provisional.checkRuleStatus,
+      provisionalRuleTrace, assessmentReasons,
+      bleachAssessmentRequired: bleachAssessmentRequired(mixZone), reasons: assessmentReasons,
+      ruleTrace: [baseTrace, ...provisionalRuleTrace], approvedForFormulaExecution: false,
     };
   });
   const ready = zones.filter((zone) => zone.serviceStatus === "ready");
@@ -587,6 +714,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
     provisionalReadyZoneCount: zones.filter((zone) => zone.provisionalDeveloperVolume !== null && zone.provisionalDeveloperGrams !== null).length,
     provisionalDeveloperGramsTotal: zones.reduce((sum, zone) => sum + (zone.provisionalDeveloperGrams ?? 0), 0),
     provisionalDyeGramsTotal: zones.reduce((sum, zone) => sum + (zone.provisionalDeveloperVolume !== null ? zone.candidateDyeGrams ?? 0 : 0), 0),
+    developerGramsConfirmed: null,
     approvedForFormulaExecution: false,
   };
 }
