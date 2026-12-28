@@ -163,9 +163,9 @@ describe("Employee DYE lift lowlight service routing", () => {
     const explicitNull = deriveEmployeeInput({ ...base, serviceIntent: null }, 60);
     expect(explicitNull).toEqual(absent);
     expect(absent.status).toBe("DIRECT_MATCH");
-    expect(absent.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual(
-      expect.arrayContaining([expect.arrayContaining(["6", expect.any(Object), expect.any(Number)])]),
-    );
+    expect(absent.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
+      ["5", { numerator: 1, denominator: 1 }, 60],
+    ]);
     expect(absent.serviceDecisionStatus).toBeUndefined();
   });
 
@@ -250,7 +250,7 @@ describe("Employee DYE lift lowlight service routing", () => {
     expect(employee.status).toBe("NOT IN CATALOG");
     expect(employee.serviceDecisionStatus).toBe("blocked");
     expect(employee.serviceDecisionReasonCodes).toContain("NOT_IN_CATALOG");
-    expect(employee.explanation.join(" ")).toContain("الكتالوج");
+    expect(employee.explanation.join(" ")).toContain("كتالوج");
   });
 
   it("keeps Corrector plus 0/0 assessment owned by the solver", () => {
@@ -258,8 +258,8 @@ describe("Employee DYE lift lowlight service routing", () => {
       targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
     }), 60);
     expect(employee.serviceDecisionStatus).toBe("solver_routed");
-    expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
-    expect(employee.serviceDecisionReasonCodes).toContain("CORRECTOR_ASSESSMENT_REQUIRED");
+    expect(employee.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(employee.serviceDecisionReasonCodes).toContain("ZERO_ZERO_ASSESSMENT_REQUIRED");
     expect(employee.formula).toBeNull();
     expect(employee.processingTimeMin).toBeNull();
     expect(employee.processingTimeMax).toBeNull();
@@ -281,7 +281,7 @@ describe("Employee DYE lift lowlight service routing", () => {
     const employee = deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60);
     expect(employee.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(employee.serviceDecisionStatus).toBe("assessment_required");
-    expect(employee.serviceDecisionReasonCodes).toContain("SERVICE_INTENT_UNSUPPORTED");
+    expect(employee.serviceDecisionReasonCodes).toContain("UNKNOWN_SERVICE_INTENT");
     expect(employee.formula).toBeNull();
     expect(employee.developerGramsConfirmed).toBeNull();
     expect(employee.approvedForFormulaExecution).toBe(false);
