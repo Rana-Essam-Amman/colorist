@@ -30,7 +30,7 @@ export default function EmployeeInputFields({
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
-  serviceIntent?: "DYE_LIFT_LOWLIGHT"; onServiceIntent: (value: "DYE_LIFT_LOWLIGHT" | undefined) => void;
+  serviceIntent?: "DYE_LIFT_LOWLIGHT" | undefined; onServiceIntent: (value: "DYE_LIFT_LOWLIGHT" | undefined) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
