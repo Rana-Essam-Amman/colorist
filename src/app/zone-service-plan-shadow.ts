@@ -427,7 +427,7 @@ export function decideZoneOxygen(input: ZoneOxygenDecisionInput): ProvisionalSel
  */
 export function decideZoneServiceDecision(input: {
   mixZone: MultiZoneZoneResult;
-  source: Pick<ZoneServicePlanZoneInput, "diagnosis">;
+  source: Pick<ZoneServicePlanZoneInput, "diagnosis" | "serviceIntent" | "serviceSolverInput">;
   includeTrace?: boolean;
 }): ZoneServiceDecision {
   const { mixZone, source, includeTrace = true } = input;
