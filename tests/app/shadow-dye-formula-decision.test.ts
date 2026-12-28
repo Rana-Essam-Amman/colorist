@@ -137,8 +137,9 @@ describe("independent Shadow DYE Formula parity", () => {
     expect(solver.approvedForFormulaExecution).toBe(false);
     expect(shadow.approvedForFormulaExecution).toBe(false);
 
-    // Employee presentation also withholds the diagnostic Developer ratio after the 0/0 gate.
-    expect(employee.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_RATIO")).toBe(false);
+    // Employee trace retains ratio 1 as a pre-gate diagnostic, alongside the explicit unconfirmed state.
+    expect(employee.trace?.chemicalRules.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail).toBe("1");
+    expect(employee.trace?.chemicalRules.find((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED")?.detail).toBe("null");
     // Solver derives ratio 1 locally before the gate, but keeps selector trace out of chemicalTrace.
     expect(solver.chemicalTrace.some((entry) => entry.rule === "DEVELOPER_RATIO")).toBe(false);
     expect(shadow.chemicalTrace).toEqual(solver.chemicalTrace);
