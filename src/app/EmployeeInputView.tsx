@@ -217,9 +217,10 @@ export default function EmployeeInputView() {
       return;
     }
     if (colourRemovalAssessmentPending && postRemovalDiagnosisComplete) setColourRemovalAssessmentPending(false);
-    if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
+    const routedLiftLowlight = serviceType === "DYE" && serviceIntent === "DYE_LIFT_LOWLIGHT";
+    if (!routedLiftLowlight && (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
         ((fantasyPastel || toneOnTone) && (!targetLevel || !targetReflection)) || greyPercentage === null ||
-        (!standaloneService && porosity === "UNKNOWN")) {
+        (!standaloneService && porosity === "UNKNOWN"))) {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
