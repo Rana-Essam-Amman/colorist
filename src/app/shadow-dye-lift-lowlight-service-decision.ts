@@ -1,0 +1,151 @@
+import { catalogHasOrdinaryEmployeeShade, catalogHasShade, catalogShadeLevel } from "./employee-input-catalog.js";
+import { solveDyeFormula, type DyeFormulaSolverInput, type DyeFormulaSolverResult } from "./dye-formula-solver.js";
+
+export type ShadowServiceIntent = "DYE_LIFT_LOWLIGHT" | string;
+
+export interface ShadowServiceDecisionInput {
+  readonly intent: ShadowServiceIntent;
+  readonly solverInput: DyeFormulaSolverInput;
+  /** Opaque caller-owned zone identity; this decision does not fan out across zones. */
+  readonly zoneId?: string;
+}
+
+export type ShadowServiceDecision =
+  | {
+      readonly status: "not_applicable";
+      readonly reasonCodes: readonly [];
+      readonly zoneId?: string;
+      readonly formulaGenerationAllowed: false;
+      readonly executionAllowed: false;
+    }
+  | {
+      readonly status: "assessment_required" | "blocked" | "consultation_required";
+      readonly reasonCodes: readonly string[];
+      readonly nextStep: string;
+      readonly zoneId?: string;
+      readonly components: readonly [];
+      readonly developerRatio: null;
+      readonly developerGramsConfirmed: null;
+      readonly processingTimeMin: null;
+      readonly processingTimeMax: null;
+      readonly processingCheckpointMinutes: null;
+      readonly approvedForFormulaExecution: false;
+      readonly formulaGenerationAllowed: false;
+      readonly executionAllowed: false;
+    }
+  | {
+      readonly status: "solver_routed";
+      readonly reasonCodes: readonly [];
+      readonly solverResult: DyeFormulaSolverResult;
+      readonly zoneId?: string;
+      readonly developerGramsConfirmed: null;
+      readonly approvedForFormulaExecution: false;
+      readonly formulaGenerationAllowed: false;
+      readonly executionAllowed: false;
+    };
+
+export type DyeFormulaSolver = (input: DyeFormulaSolverInput) => DyeFormulaSolverResult;
+
+const closedDecision = (
+  status: "assessment_required" | "blocked" | "consultation_required",
+  reason: string,
+  nextStep: string,
+  zoneId: string | undefined,
+): ShadowServiceDecision => ({
+  status,
+  reasonCodes: [reason],
+  nextStep,
+  ...(zoneId === undefined ? {} : { zoneId }),
+  components: [],
+  developerRatio: null,
+  developerGramsConfirmed: null,
+  processingTimeMin: null,
+  processingTimeMax: null,
+  processingCheckpointMinutes: null,
+  approvedForFormulaExecution: false,
+  formulaGenerationAllowed: false,
+  executionAllowed: false,
+});
+
+function targetCatalogCodes(input: DyeFormulaSolverInput): string[] | null {
+  if (!Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
+      (input.targetLevel > 10 && input.targetLevel !== 12)) return null;
+  if (input.targetReflection !== "NATURAL" &&
+      (typeof input.targetReflection !== "string" || !/^\/[0-9]+$/.test(input.targetReflection))) return null;
+
+  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
+  if (Number.isInteger(input.targetLevel)) return [`${input.targetLevel}${suffix}`];
+  const lower = Math.floor(input.targetLevel);
+  return [`${lower}${suffix}`, `${lower + 1}${suffix}`];
+}
+
+function targetIsInCatalog(input: DyeFormulaSolverInput, codes: readonly string[]): boolean {
+  const ordinaryCatalogCheck = Number.isInteger(input.targetLevel)
+    ? codes.every(catalogHasOrdinaryEmployeeShade)
+    : codes.every(catalogHasShade);
+  return ordinaryCatalogCheck && codes.every((code) => input.availableCatalogCodes.includes(code));
+}
+
+/**
+ * Shadow-first service intent gate for DYE lift/lowlight. It decides routing only;
+ * the canonical DYE solver remains authoritative for all formula and chemical rules.
+ */
+export function decideShadowDyeLiftLowlightService(
+  decisionInput: ShadowServiceDecisionInput,
+  solver: DyeFormulaSolver = solveDyeFormula,
+): ShadowServiceDecision {
+  const { intent, solverInput } = decisionInput;
+  const zoneId = decisionInput.zoneId;
+
+  if (intent !== "DYE_LIFT_LOWLIGHT") {
+    return {
+      status: "not_applicable",
+      reasonCodes: [],
+      ...(zoneId === undefined ? {} : { zoneId }),
+      formulaGenerationAllowed: false,
+      executionAllowed: false,
+    };
+  }
+
+  // Catalog validation intentionally precedes the artificial-colour lift guard.
+  const codes = targetCatalogCodes(solverInput);
+  if (codes === null) {
+    return closedDecision("assessment_required", "TARGET_LEVEL_OR_REFLECTION_INVALID",
+      "استكمالي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
+  }
+  if (!targetIsInCatalog(solverInput, codes)) {
+    return closedDecision("blocked", "NOT_IN_CATALOG",
+      "اختاري كود هدف موجوداً في كتالوج Elgon المعتمد قبل تقييم مسار الخدمة.", zoneId);
+  }
+
+  if (solverInput.hairHistory === "") {
+    return closedDecision("assessment_required", "HAIR_HISTORY_UNKNOWN",
+      "استكملي تاريخ المعالجات الكيميائية قبل توجيه الحالة إلى الحلّال.", zoneId);
+  }
+
+  const currentLevel = catalogShadeLevel(solverInput.currentHairColor);
+  if (currentLevel === null) {
+    return closedDecision("assessment_required", "CURRENT_LEVEL_UNRESOLVED",
+      "تحققي من مستوى اللون الحالي قبل تحديد اتجاه الخدمة.", zoneId);
+  }
+
+  if (solverInput.hairHistory === "PREVIOUSLY_COLORED" &&
+      solverInput.targetLevel > currentLevel) {
+    return closedDecision("consultation_required", "DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR",
+      "استشيري المختصة لتقييم مسار تفتيح منفصل أو اختيار هدف مساوٍ/أغمق؛ لا تُنشأ تركيبة بديلة هنا.", zoneId);
+  }
+
+  // Natural lift, equal/deeper targets, and previously-coloured equal/deeper targets
+  // are delegated unchanged to the canonical solver.
+  const solverResult = solver(solverInput);
+  return {
+    status: "solver_routed",
+    reasonCodes: [],
+    solverResult,
+    ...(zoneId === undefined ? {} : { zoneId }),
+    developerGramsConfirmed: null,
+    approvedForFormulaExecution: false,
+    formulaGenerationAllowed: false,
+    executionAllowed: false,
+  };
+}
