@@ -712,3 +712,39 @@ describe("Employee DYE adjustment orchestration", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
   });
 });
+
+describe("final adjusted DYE developer ratio", () => {
+  it.each([
+    ["ordinary formula", input()],
+    ["Corrector adjustment", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
+    ["0/0 adjustment", input({ zeroZeroUse: "LIGHT_DILUTION" })],
+    ["Corrector plus 0/0", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" })],
+    ["missing weight null", input({ totalDyeGrams: null })],
+    ["missing weight undefined", input({ totalDyeGrams: undefined })],
+  ] as const)("exposes the numeric post-adjustment developer ratio for %s", (_label, args) => {
+    const result = solveDyeFormula(args);
+    expect(result.status).toBe("selected");
+    expect(result.developerRatio).toBe(1);
+    expect(result.chemicalTrace).toContainEqual({ rule: "DEVELOPER_RATIO", detail: "1" });
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("does not invent a Developer ratio when the solver blocks before final Developer selection", () => {
+    const result = solveDyeFormula(input({
+      hairHistory: "PREVIOUSLY_COLORED",
+      currentHairColor: "6",
+      targetLevel: 7,
+    }));
+    expect(result.status).toBe("assessment_required");
+    expect(result.oxidantVolume).toBeNull();
+    expect(result.developerRatio).toBeNull();
+  });
+
+  it("keeps invalid-weight rejection ahead of Developer selection", () => {
+    const result = solveDyeFormula(input({ totalDyeGrams: 0 }));
+    expect(result.status).toBe("blocked");
+    expect(result.reasonCodes).toEqual(["INVALID_DYE_GRAMS"]);
+    expect(result.developerRatio).toBeNull();
+  });
+});
