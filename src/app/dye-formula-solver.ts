@@ -20,6 +20,7 @@ export interface DyeFormulaSolverResult {
   mixingRatio: DyeFormulaAdjustmentResult["mixingRatio"];
   oxidantGramsProvisional: DyeFormulaAdjustmentResult["oxidantGrams"];
   oxidantVolume: DyeFormulaAdjustmentResult["oxidantVolume"];
+  developerRatio: number | null;
   processingTimeMin: DyeFormulaAdjustmentResult["processingTimeMin"];
   processingTimeMax: DyeFormulaAdjustmentResult["processingTimeMax"];
   processingCheckpointMinutes: DyeFormulaAdjustmentResult["processingCheckpointMinutes"];
@@ -99,6 +100,7 @@ function closed(
     mixingRatio: null,
     oxidantGramsProvisional: null,
     oxidantVolume: null,
+    developerRatio: null,
     processingTimeMin: null,
     processingTimeMax: null,
     processingCheckpointMinutes: null,
@@ -146,6 +148,13 @@ function solverReasonCodes(result: DyeFormulaAdjustmentResult): string[] {
   if (result.status === "BLOCKED - NO VALID DERIVATION") return ["NO_VALID_DERIVATION"];
   if (result.status === "DIRECT_MATCH" || result.status === "DERIVED_FRACTIONAL_LEVEL") return [];
   return [result.status];
+}
+
+function finalDeveloperRatio(chemicalTrace: DyeFormulaChemicalTrace | undefined): number | null {
+  const detail = chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail;
+  if (detail === undefined || detail === "NONE") return null;
+  const ratio = Number(detail);
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : null;
 }
 
 function solverWarningCodes(result: DyeFormulaAdjustmentResult): string[] {
@@ -252,6 +261,7 @@ export function solveDyeFormula(input: DyeFormulaSolverInput): DyeFormulaSolverR
       ? "1:1" : null),
     oxidantGramsProvisional: totalDyeGrams == null ? null : adjusted.oxidantGrams,
     oxidantVolume: adjusted.oxidantVolume,
+    developerRatio: finalDeveloperRatio(adjusted.chemicalTrace),
     processingTimeMin: adjusted.processingTimeMin,
     processingTimeMax: adjusted.processingTimeMax,
     processingCheckpointMinutes: adjusted.processingCheckpointMinutes,
