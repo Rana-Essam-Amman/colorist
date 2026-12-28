@@ -470,6 +470,30 @@ export function decideZoneServiceDecision(input: {
       serviceFormulaComponents: null,
     };
   }
+  if (mixZone.status !== "ready") {
+    const reason = mixZone.planner.reasonCode ?? "MIX_ZONE_NOT_READY";
+    const eligibilityTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
+      ruleId: "SERVICE-PLAN-ELIGIBILITY-GATE",
+      sourceFile: "src/app/zone-service-plan-shadow.ts",
+      evidence: "INTERNAL_ENGINEERING_DECISION",
+      applied: true,
+      value: reason,
+      note: "The supplied zone is not ready; Developer selection and processing timing are not invoked.",
+    }] : [];
+    return {
+      volume: null, minutes: null, checkpoint: null,
+      status: "BLOCKED", developerRuleStatus: "BLOCKED",
+      selectionStatus: "blocked", blockerReason: reason,
+      alternativeService: null, processingRuleStatus: "BLOCKED",
+      checkRuleStatus: "BLOCKED", trace: eligibilityTrace, reasons: [reason],
+      alternativeVolume: null, dyeDeveloperDecision: null,
+      serviceDecisionStatus,
+      serviceDecisionReasonCodes,
+      serviceDecisionNextStep,
+      serviceFormulaComponents: null,
+    };
+  }
+
   const decision = decideZoneOxygen({
     zone: { planner: mixZone.planner },
     source,
