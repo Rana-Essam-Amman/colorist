@@ -441,8 +441,8 @@ export function decideZoneServiceDecision(input: {
     ? (serviceDecision.solverResult.status === "blocked" ? "blocked" : "assessment_required")
     : serviceDecision.status;
   const serviceDecisionReasonCodes = serviceDecision.status === "solver_routed"
-    ? serviceDecision.solverResult.reasonCodes
-    : serviceDecision.reasonCodes;
+    ? [...serviceDecision.solverResult.reasonCodes]
+    : [...serviceDecision.reasonCodes];
   const serviceDecisionNextStep = serviceDecision.status === "solver_routed"
     ? (serviceDecision.solverResult.status === "selected" ? null : serviceDecision.solverResult.explanation.join(" "))
     : serviceDecision.status === "not_applicable" ? null : serviceDecision.nextStep;
