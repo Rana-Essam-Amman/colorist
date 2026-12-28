@@ -19,6 +19,7 @@ export type EmployeeInputStatus =
   | "يلزم تقييم قبل استعمال 0/0"
   | "NEEDS_CONDITION_ASSESSMENT"
   | "NEEDS_POST_REMOVAL_ASSESSMENT"
+  | "NEEDS_SERVICE_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
@@ -157,6 +158,9 @@ export interface EmployeeInputResult {
   salonNote?: string;
   trace?: EmployeeInputTrace;
   chemicalTrace?: Array<{ rule: string; detail: string }>;
+  serviceDecisionStatus?: "not_applicable" | "assessment_required" | "blocked" | "consultation_required" | "solver_routed";
+  serviceDecisionReasonCodes?: string[];
+  serviceDecisionNextStep?: string | null;
 }
 
 function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeInputResult {
