@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
-import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
+import { solveDyeFormula, type DyeFormulaSolverInput } from "../../src/app/dye-formula-solver.js";
 import {
   planMultiZoneMixShadow,
   type MultiZoneMixInput,
