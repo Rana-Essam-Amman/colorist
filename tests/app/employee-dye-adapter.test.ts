@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
+import { buildEmployeeDyeSolverInput, deriveEmployeeDyeAdapter } from "../../src/app/employee-dye-adapter.js";
+import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import { deriveEmployeeInput, type EmployeeInputValues } from "../../src/app/employee-input-model.js";
 
 const base: EmployeeInputValues = {
@@ -144,5 +147,87 @@ describe("employee DYE solver adapter contract", () => {
     expect(Object.prototype.hasOwnProperty.call(result, "chemicalTrace")).toBe(false);
     expect(Array.isArray(result.trace?.chemicalRules)).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
+  });
+});
+
+describe("canonical employee DYE solver input builder", () => {
+  const catalogCodes = modaStylingCatalog.entries
+    .filter((entry) => entry.entryType === "shade")
+    .map((entry) => entry.code);
+
+  it("extracts the existing employee input mapping without changing defaults or conversions", () => {
+    const values: EmployeeInputValues = {
+      ...base,
+      serviceType: "DYE",
+      correctorReinforcement: "STRONG",
+      zeroZeroUse: "LIGHT_DILUTION",
+      unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM",
+      stubbornGrey: true,
+      hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+      colourRemovalAssessmentPending: false,
+    };
+    expect(buildEmployeeDyeSolverInput(values, 60, catalogCodes)).toEqual({
+      serviceType: "DYE",
+      hairHistory: "NATURAL",
+      currentHairColor: "5/3",
+      targetLevel: 5,
+      targetReflection: "NATURAL",
+      greyPercentage: 0,
+      stubbornGrey: true,
+      greyCoverageStrategy: "GREY_BLENDING",
+      porosity: "NORMAL",
+      hairCondition: "DRY_OR_SLIGHTLY_DAMAGED",
+      correctorReinforcement: "STRONG",
+      unwantedReflection: "ORANGE",
+      unwantedReflectionSeverity: "MEDIUM",
+      zeroZeroUse: "LIGHT_DILUTION",
+      colourRemovalAssessmentPending: false,
+      availableCatalogCodes: catalogCodes,
+      totalDyeGrams: 60,
+    });
+  });
+
+  it("preserves the existing no-weight rule that suppresses INTENSIFY selection", () => {
+    const values: EmployeeInputValues = {
+      ...base,
+      targetLevel: "6",
+      targetReflection: "/55",
+      correctorReinforcement: "STRONG",
+    };
+    expect(buildEmployeeDyeSolverInput(values, undefined, catalogCodes).correctorReinforcement).toBe("NONE");
+  });
+
+  it.each(["LIGHT", "STRONG"] as const)("keeps direct INTENSIFY components identical for %s", (strength) => {
+    const values: EmployeeInputValues = {
+      ...base,
+      targetLevel: "6",
+      targetReflection: "/55",
+      correctorReinforcement: strength,
+    };
+    const solverInput = buildEmployeeDyeSolverInput(values, 60, catalogCodes);
+    const solver = solveDyeFormula(solverInput);
+    const employee = deriveEmployeeDyeAdapter(values, 60, catalogCodes);
+    expect(solver.status).toBe("selected");
+    expect(employee.formula?.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })))
+      .toEqual(solver.components.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })));
+    expect(solver.components.some((part) => part.code === "RED")).toBe(true);
+  });
+
+  it("preserves component fractions and explanations without weight while leaving grams absent", () => {
+    const values: EmployeeInputValues = {
+      ...base,
+      targetLevel: "6",
+      targetReflection: "/55",
+      correctorReinforcement: "STRONG",
+    };
+    const solverInput = buildEmployeeDyeSolverInput(values, undefined, catalogCodes);
+    const solver = solveDyeFormula(solverInput);
+    const employee = deriveEmployeeDyeAdapter(values, undefined, catalogCodes);
+    expect(solver.status).toBe("selected");
+    expect(solver.components.every((part) => part.gramsProvisional === null)).toBe(true);
+    expect(employee.formula?.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })))
+      .toEqual(solver.components.map(({ code, fraction, explanation }) => ({ code, fraction, explanation })));
+    expect(solver.components.some((part) => part.code === "RED")).toBe(false);
   });
 });
