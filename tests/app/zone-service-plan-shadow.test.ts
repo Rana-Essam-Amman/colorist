@@ -105,6 +105,7 @@ function assertConfirmedValuesRemainClosed(result: ReturnType<typeof evaluate>) 
     expect(item.developerVolume).toBeNull();
     expect(item.developerGrams).toBeNull();
     expect(item.developerGramsConfirmed).toBeNull();
+    expect(item.approvedForFormulaExecution).toBe(false);
     expect(item.processingMinutes).toBeNull();
     expect(item.checkAtMinutes).toBeNull();
     expect(item.serviceStatus).not.toBe("ready");
@@ -370,6 +371,20 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     expect(item?.serviceDecisionReasonCodes).toContain("HAIR_HISTORY_UNKNOWN");
     expect(item?.serviceFormulaComponents).toBeNull();
     expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+  });
+
+  it("requires assessment when lift lowlight intent lacks explicit solver inputs", () => {
+    const result = evaluate([zone("missing-service-inputs", "5/00", 6, "NATURAL", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("assessment_required");
+    expect(item?.serviceDecisionReasonCodes).toContain("SERVICE_DECISION_INPUTS_REQUIRED");
+    expect(item?.serviceFormulaComponents).toBeNull();
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(item?.provisionalDeveloperVolume).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
     expect(item?.provisionalCheckAtMinutes).toBeNull();
   });
