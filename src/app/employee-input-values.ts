@@ -14,7 +14,7 @@ export interface EmployeeInputValues {
   colourRemovalAssessmentPending?: boolean;
   serviceType?: EmployeeServiceType | undefined;
   /** Explicit DYE service intent; absent/null preserves the legacy Employee path. */
-  serviceIntent?: string | null;
+  serviceIntent?: string | null | undefined;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
