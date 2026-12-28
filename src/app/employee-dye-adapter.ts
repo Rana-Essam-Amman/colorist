@@ -116,7 +116,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
       explanation: ["قيمة نية الخدمة غير معروفة؛ اختاري نية معتمدة قبل اشتقاق التركيبة."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       serviceDecisionStatus: "assessment_required",
-      serviceDecisionReasonCodes: ["SERVICE_INTENT_UNSUPPORTED"],
+      serviceDecisionReasonCodes: ["UNKNOWN_SERVICE_INTENT"],
       serviceDecisionNextStep: "اختاري نية خدمة DYE معتمدة أو اتركي الحقل دون اختيار للعودة إلى المسار القديم.",
     };
   }
