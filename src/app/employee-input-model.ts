@@ -1,7 +1,8 @@
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
-import { deriveEmployeeDyeAdapter } from "./employee-dye-adapter.js";
+import { deriveEmployeeDyeAdapter, deriveEmployeeDyeLiftLowlightAdapter } from "./employee-dye-adapter.js";
+import type { DyeFormulaSolver } from "./shadow-dye-lift-lowlight-service-decision.js";
 import { addHairConditionWarning, applyDyeFormulaAdjustments, type DyeFormulaAdjustmentResult } from "./dye-formula-adjustments.js";
 import {
   catalogHasOrdinaryEmployeeShade,
@@ -601,7 +602,12 @@ function traceForZone(
 }
 
 
-function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null): EmployeeInputResult {
+function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: number | null, serviceSolver?: DyeFormulaSolver): EmployeeInputResult {
+  if (values.serviceType === "DYE" && values.serviceIntent != null) {
+    return deriveEmployeeDyeLiftLowlightAdapter(
+      values, totalWeight, modaStylingCatalog.entries.map((entry) => entry.code), serviceSolver,
+    );
+  }
   if (values.serviceType === "DYE" && values.targetLevel === "12") {
     if (totalWeight !== null && (!Number.isFinite(totalWeight) || totalWeight <= 0)) {
       return blockedZoneResult("أدخلي وزناً كلياً موجباً، أو اتركي الحقل فارغاً لعرض الكسور فقط.");
@@ -671,10 +677,10 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
 }
 
 
-export function deriveEmployeeInput(values: EmployeeInputValues, weight: number | null | undefined): EmployeeInputResult {
+export function deriveEmployeeInput(values: EmployeeInputValues, weight: number | null | undefined, serviceSolver?: DyeFormulaSolver): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues(values);
   const totalWeight = weight ?? null;
-  const result = deriveEmployeeInputCore(normalizedValues, totalWeight);
+  const result = deriveEmployeeInputCore(normalizedValues, totalWeight, serviceSolver);
   return createEmployeeInputTrace(normalizedValues, totalWeight, result);
 }
 
