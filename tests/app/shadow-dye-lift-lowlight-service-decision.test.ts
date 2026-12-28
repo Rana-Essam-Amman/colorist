@@ -59,7 +59,7 @@ describe("Shadow DYE lift lowlight service decision", () => {
   it.each([
     ["same level", { currentShadeCode: "5", targetLevel: "5" }],
     ["darker level", { currentShadeCode: "5", targetLevel: "4" }],
-  ])("routes natural hair with an equal or darker target (%s) to ordinary DYE", (_label, overrides) => {
+  ] as const)("routes natural hair with an equal or darker target (%s) to ordinary DYE", (_label, overrides) => {
     const result = decideShadowDyeLiftLowlightService(decisionInput(overrides));
     expect(result.status).toBe("solver_routed");
   });
@@ -87,7 +87,7 @@ describe("Shadow DYE lift lowlight service decision", () => {
   it.each([
     ["same level", { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "6" }],
     ["darker level", { hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "5" }],
-  ])("does not broadly block previously-coloured hair at an equal or darker target (%s)", (_label, overrides) => {
+  ] as const)("does not broadly block previously-coloured hair at an equal or darker target (%s)", (_label, overrides) => {
     const result = decideShadowDyeLiftLowlightService(decisionInput(overrides));
     expect(result.status).toBe("solver_routed");
   });
