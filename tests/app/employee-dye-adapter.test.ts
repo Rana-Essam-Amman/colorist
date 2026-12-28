@@ -240,6 +240,17 @@ describe("Employee DYE lift lowlight service routing", () => {
     }
   });
 
+  it("assesses an unrecognized hair history without invoking the solver", () => {
+    let calls = 0;
+    const employee = deriveEmployeeInput(routed({ hairHistory: "UNRECOGNIZED" as EmployeeInputValues["hairHistory"] }), 60,
+      (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(0);
+    expect(employee.serviceDecisionStatus).toBe("assessment_required");
+    expect(employee.serviceDecisionReasonCodes).toContain("HAIR_HISTORY_UNKNOWN");
+    expect(employee.formula).toBeNull();
+    expect(employee.approvedForFormulaExecution).toBe(false);
+  });
+
   it("keeps 8/85 NOT IN CATALOG ahead of the previous-colour consultation", () => {
     let calls = 0;
     const employee = deriveEmployeeInput(routed({
