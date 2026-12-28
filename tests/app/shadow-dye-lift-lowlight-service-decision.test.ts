@@ -181,6 +181,17 @@ describe("Shadow DYE lift lowlight service decision", () => {
     expect(result.solverResult.approvedForFormulaExecution).toBe(false);
   });
 
+  it("keeps an invalid weight blocked by the canonical solver", () => {
+    const result = decideShadowDyeLiftLowlightService(decisionInput({}, 0));
+    expect(result.status).toBe("solver_routed");
+    if (result.status !== "solver_routed") return;
+    expect(result.solverResult.status).toBe("blocked");
+    expect(result.solverResult.reasonCodes).toContain("INVALID_DYE_GRAMS");
+    expect(result.solverResult.components).toEqual([]);
+    expect(result.solverResult.developerGramsConfirmed).toBeNull();
+    expect(result.solverResult.approvedForFormulaExecution).toBe(false);
+  });
+
   it("leaves non-DYE service intents not applicable without invoking solver", () => {
     const solver = vi.fn(solveDyeFormula);
     const result = decideShadowDyeLiftLowlightService(decisionInput({}, 60, "TONER"), solver);
