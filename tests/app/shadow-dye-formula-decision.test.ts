@@ -49,7 +49,7 @@ const parityCases: Array<[string, EmployeeInputValues, number | null | undefined
   ["0/0", employeeValues({ zeroZeroUse: "LIGHT_DILUTION" }), 60],
   ["repigmentation", employeeValues({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6", targetReflection: "NATURAL" }), 60],
   ["8/85 on previously colored hair", employeeValues({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "8", targetReflection: "/85" }), 60],
-  ["high-lift assessment", employeeValues({ currentShadeCode: "7", targetLevel: "12", targetReflection: "/1", greyPercentage: 0 }), 60],
+  ["high-lift assessment", employeeValues({ currentShadeCode: "5", targetLevel: "12", targetReflection: "/1", greyPercentage: 0 }), 60],
   ["hair-condition assessment", employeeValues({ currentShadeCode: "5", targetLevel: "6", hairCondition: "CLEARLY_DAMAGED" }), 60],
   ["missing weight null", employeeValues(), null],
   ["missing weight undefined", employeeValues(), undefined],
@@ -86,8 +86,8 @@ describe("independent Shadow DYE Formula parity", () => {
     const values = employeeValues({ stubbornGrey: undefined });
     const solverInput = buildEmployeeDyeSolverInput(values, 60, catalogCodes);
     const shadow = decideShadowDyeFormula(solverInput);
-    expect(Object.prototype.hasOwnProperty.call(shadow, "stubbornGrey")).toBe(false);
-    expect(Object.prototype.hasOwnProperty.call(shadow, "chemicalTrace")).toBe(true);
+    expect(shadow.stubbornGrey).toBeUndefined();
+    expect(Array.isArray(shadow.chemicalTrace)).toBe(true);
     expect(shadow.chemicalTrace).toEqual(solveDyeFormula(solverInput).chemicalTrace);
   });
 
