@@ -26,19 +26,19 @@ function employeeStatus(result: DyeFormulaSolverResult, values: EmployeeInputVal
   return "BLOCKED - NO VALID DERIVATION";
 }
 
-/** Maps the solver contract to the employee result contract without making a second decision. */
-export function deriveEmployeeDyeAdapter(
+/** Builds the canonical solver input without changing employee validation or defaults. */
+export function buildEmployeeDyeSolverInput(
   values: EmployeeInputValues,
   totalDyeGrams: number | null | undefined,
   availableCatalogCodes: readonly string[],
-): EmployeeInputResult {
+): DyeFormulaSolverInput {
   const targetReflection = values.targetReflection === "NATURAL"
     ? "NATURAL"
     : isReflectionSuffix(values.targetReflection) ? values.targetReflection : null;
   if (targetReflection === null) {
     throw new Error("Employee DYE adapter requires a prevalidated target reflection.");
   }
-  const input: DyeFormulaSolverInput = {
+  return {
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
     currentHairColor: values.currentShadeCode,
@@ -59,6 +59,15 @@ export function deriveEmployeeDyeAdapter(
     availableCatalogCodes,
     totalDyeGrams,
   };
+}
+
+/** Maps the solver contract to the employee result contract without making a second decision. */
+export function deriveEmployeeDyeAdapter(
+  values: EmployeeInputValues,
+  totalDyeGrams: number | null | undefined,
+  availableCatalogCodes: readonly string[],
+): EmployeeInputResult {
+  const input = buildEmployeeDyeSolverInput(values, totalDyeGrams, availableCatalogCodes);
   const solved = solveDyeFormula(input);
   const formula = solved.status === "selected"
     ? solved.components.map((component) => ({
