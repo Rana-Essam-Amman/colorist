@@ -31,7 +31,7 @@ function zone(
     omitCondition?: boolean;
     omitServiceType?: boolean;
     nullServiceType?: boolean;
-    serviceIntent?: string;
+    serviceIntent?: string | null;
     serviceSolverInput?: ZoneServicePlanZoneInput["serviceSolverInput"];
   } = {},
 ): ZoneServicePlanZoneInput {
@@ -50,7 +50,7 @@ function zone(
   return {
     zoneId,
     totalGrams: 20,
-    serviceIntent: signals.serviceIntent ?? "DYE_STANDARD",
+    serviceIntent: signals.serviceIntent === null ? null : signals.serviceIntent ?? "DYE_STANDARD",
     ...(signals.serviceSolverInput === undefined ? {} : { serviceSolverInput: signals.serviceSolverInput }),
     diagnosis: {
       zone: zoneDiagnosis,
@@ -368,6 +368,19 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
     const item = result.zones[0];
     expect(item?.serviceDecisionStatus).toBe("assessment_required");
     expect(item?.serviceDecisionReasonCodes).toContain("HAIR_HISTORY_UNKNOWN");
+    expect(item?.serviceFormulaComponents).toBeNull();
+    expect(item?.provisionalDyeDeveloperDecision).toBeNull();
+    expect(item?.provisionalProcessingMinutes).toBeNull();
+    expect(item?.provisionalCheckAtMinutes).toBeNull();
+  });
+
+  it("requires assessment when DYE service intent is absent", () => {
+    const result = evaluate([zone("missing-intent", "5/00", 6, "NATURAL", 0, undefined, {
+      serviceIntent: null,
+    })]);
+    const item = result.zones[0];
+    expect(item?.serviceDecisionStatus).toBe("assessment_required");
+    expect(item?.serviceDecisionReasonCodes).toContain("SERVICE_INTENT_REQUIRED");
     expect(item?.serviceFormulaComponents).toBeNull();
     expect(item?.provisionalDyeDeveloperDecision).toBeNull();
     expect(item?.provisionalProcessingMinutes).toBeNull();
