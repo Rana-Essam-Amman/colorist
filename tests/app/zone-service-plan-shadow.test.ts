@@ -297,18 +297,17 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
   });
 
   it("integrates natural lighter DYE through the service gate and reuses its solver result", () => {
-    const source = {
-      ...zone("natural-lift", "5/00", 6, "NATURAL", 0, undefined, {
-        serviceIntent: "DYE_LIFT_LOWLIGHT",
-        serviceSolverInput: liftLowlightSolverInput({
-          hairHistory: "NATURAL", currentHairColor: "5/00", targetLevel: 6,
-        }),
-        ash: 0, beige: 0,
-      }),
-    };
+    const solverInput = liftLowlightSolverInput({
+      hairHistory: "NATURAL", currentHairColor: "5/00", targetLevel: 6,
+    });
+    const source = zone("natural-lift", "5/00", 6, "NATURAL", 0, undefined, {
+      serviceIntent: "DYE_LIFT_LOWLIGHT",
+      serviceSolverInput: solverInput,
+      ash: 0, beige: 0,
+    });
     const result = evaluate([source]);
     const item = result.zones[0];
-    const expected = solveDyeFormula(source.serviceSolverInput!);
+    const expected = solveDyeFormula(solverInput);
     expect(item?.serviceDecisionStatus).toBe("solver_routed");
     expect(item?.serviceFormulaComponents).toEqual(expected.components);
     expect(item?.serviceDecisionReasonCodes).toEqual(expected.reasonCodes);
