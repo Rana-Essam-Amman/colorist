@@ -83,7 +83,8 @@ describe("independent Shadow DYE Formula parity", () => {
   });
 
   it("omits optional stubbornGrey and chemicalTrace fields when the solver contract omits them", () => {
-    const values = employeeValues({ stubbornGrey: undefined });
+    const values = employeeValues();
+    delete values.stubbornGrey;
     const solverInput = buildEmployeeDyeSolverInput(values, 60, catalogCodes);
     const shadow = decideShadowDyeFormula(solverInput);
     expect(shadow.stubbornGrey).toBeUndefined();
