@@ -150,6 +150,144 @@ describe("employee DYE solver adapter contract", () => {
   });
 });
 
+
+describe("Employee DYE lift lowlight service routing", () => {
+  const routed = (overrides: Partial<EmployeeInputValues> = {}): EmployeeInputValues => ({
+    ...base, serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5/3",
+    targetLevel: "6", targetReflection: "NATURAL", greyPercentage: 0,
+    porosity: "NORMAL", serviceIntent: "DYE_LIFT_LOWLIGHT", ...overrides,
+  });
+
+  it("keeps the legacy Employee result unchanged when serviceIntent is absent or null", () => {
+    const absent = deriveEmployeeInput({ ...base }, 60);
+    const explicitNull = deriveEmployeeInput({ ...base, serviceIntent: null }, 60);
+    expect(explicitNull).toEqual(absent);
+    expect(absent.status).toBe("DIRECT_MATCH");
+    expect(absent.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual(
+      expect.arrayContaining([expect.arrayContaining(["6", expect.any(Object), expect.any(Number)])]),
+    );
+    expect(absent.serviceDecisionStatus).toBeUndefined();
+  });
+
+  it("routes natural lighter DYE through the canonical solver exactly once", () => {
+    const values = routed();
+    const codes = modaStylingCatalog.entries.map((entry) => entry.code);
+    const direct = solveDyeFormula(buildEmployeeDyeSolverInput(values, 60, codes));
+    let calls = 0;
+    const spy = (input: Parameters<typeof solveDyeFormula>[0]) => { calls += 1; return solveDyeFormula(input); };
+    const employee = deriveEmployeeInput(values, 60, spy);
+    expect(calls).toBe(1);
+    expect(employee.serviceDecisionStatus).toBe("solver_routed");
+    expect(employee.serviceDecisionReasonCodes).toEqual(direct.reasonCodes);
+    expect(employee.formula?.map(({ code, fraction, explanation, grams }) => ({ code, fraction, explanation, grams })))
+      .toEqual(direct.components.map(({ code, fraction, explanation, gramsProvisional }) => ({
+        code, fraction, explanation, grams: gramsProvisional,
+      })));
+    expect(employee.oxidantVolume).toBe(direct.oxidantVolume);
+    expect(employee.oxidantGrams).toBe(direct.oxidantGramsProvisional);
+    expect(employee.processingTimeMin).toBe(direct.processingTimeMin);
+    expect(employee.processingTimeMax).toBe(direct.processingTimeMax);
+    expect(employee.processingCheckpointMinutes).toBe(direct.processingCheckpointMinutes);
+    expect(employee.developerGramsConfirmed).toBeNull();
+    expect(employee.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("consults on previously-coloured lift without invoking the solver or exposing formula chemistry", () => {
+    let calls = 0;
+    const employee = deriveEmployeeInput(routed({
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "7",
+    }), 60, (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(0);
+    expect(employee.status).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(employee.explanation.join(" ")).toContain("الصبغة لا");
+    expect(employee.serviceDecisionStatus).toBe("consultation_required");
+    expect(employee.serviceDecisionReasonCodes).toContain("DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR");
+    expect(employee.serviceDecisionNextStep).toContain("تقييم مسار تفتيح");
+    expect(employee.formula).toBeNull();
+    expect([employee.oxidantVolume, employee.oxidantGrams, employee.processingTimeMin,
+      employee.processingTimeMax, employee.processingCheckpointMinutes]).toEqual([null, null, null, null, null]);
+    expect(employee.developerGramsConfirmed).toBeNull();
+    expect(employee.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("routes previously-coloured equal and darker targets to the solver", () => {
+    for (const targetLevel of ["6", "5"]) {
+      let calls = 0;
+      const employee = deriveEmployeeInput(routed({
+        hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel,
+      }), 60, (input) => { calls += 1; return solveDyeFormula(input); });
+      expect(calls).toBe(1);
+      expect(employee.serviceDecisionStatus).toBe("solver_routed");
+      expect(employee.serviceDecisionReasonCodes).not.toContain("DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR");
+    }
+  });
+
+  it("requires assessment for absent history, absent target and invalid target without invoking solver", () => {
+    const cases: EmployeeInputValues[] = [
+      routed({ hairHistory: "" }),
+      routed({ targetLevel: "", targetReflection: "" }),
+      routed({ targetLevel: "11", targetReflection: "NATURAL" }),
+    ];
+    for (const values of cases) {
+      let calls = 0;
+      const employee = deriveEmployeeInput(values, 60, (input) => { calls += 1; return solveDyeFormula(input); });
+      expect(calls).toBe(0);
+      expect(employee.serviceDecisionStatus).toBe("assessment_required");
+      expect(employee.formula).toBeNull();
+      expect(employee.oxidantVolume).toBeNull();
+      expect(employee.processingTimeMin).toBeNull();
+      expect(employee.approvedForFormulaExecution).toBe(false);
+    }
+  });
+
+  it("keeps 8/85 NOT IN CATALOG ahead of the previous-colour consultation", () => {
+    let calls = 0;
+    const employee = deriveEmployeeInput(routed({
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3",
+      targetLevel: "8", targetReflection: "/85",
+    }), 60, (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(0);
+    expect(employee.status).toBe("NOT IN CATALOG");
+    expect(employee.serviceDecisionStatus).toBe("blocked");
+    expect(employee.serviceDecisionReasonCodes).toContain("NOT_IN_CATALOG");
+    expect(employee.explanation.join(" ")).toContain("الكتالوج");
+  });
+
+  it("keeps Corrector plus 0/0 assessment owned by the solver", () => {
+    const employee = deriveEmployeeInput(routed({
+      targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
+    }), 60);
+    expect(employee.serviceDecisionStatus).toBe("solver_routed");
+    expect(employee.status).toBe("NEEDS_CORRECTOR_ASSESSMENT");
+    expect(employee.serviceDecisionReasonCodes).toContain("CORRECTOR_ASSESSMENT_REQUIRED");
+    expect(employee.formula).toBeNull();
+    expect(employee.processingTimeMin).toBeNull();
+    expect(employee.processingTimeMax).toBeNull();
+  });
+
+  it("preserves fractions and explanations without weight and blocks an invalid weight", () => {
+    const withoutWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), null);
+    expect(withoutWeight.formula).not.toBeNull();
+    expect(withoutWeight.formula?.every((part) => part.grams === null)).toBe(true);
+    expect(withoutWeight.formula?.every((part) => part.explanation.length > 0)).toBe(true);
+    const invalidWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), 0);
+    expect(invalidWeight.status).toBe("BLOCKED - NO VALID DERIVATION");
+    expect(invalidWeight.serviceDecisionStatus).toBe("solver_routed");
+    expect(invalidWeight.serviceDecisionReasonCodes).toContain("INVALID_DYE_GRAMS");
+    expect(invalidWeight.formula).toBeNull();
+  });
+
+  it("assesses an explicit unknown service intent instead of falling back to legacy DYE", () => {
+    const employee = deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60);
+    expect(employee.status).toBe("NEEDS_SERVICE_ASSESSMENT");
+    expect(employee.serviceDecisionStatus).toBe("assessment_required");
+    expect(employee.serviceDecisionReasonCodes).toContain("SERVICE_INTENT_UNSUPPORTED");
+    expect(employee.formula).toBeNull();
+    expect(employee.developerGramsConfirmed).toBeNull();
+    expect(employee.approvedForFormulaExecution).toBe(false);
+  });
+});
+
 describe("canonical employee DYE solver input builder", () => {
   const catalogCodes = modaStylingCatalog.entries
     .filter((entry) => entry.entryType === "shade")
