@@ -112,7 +112,7 @@ describe("Shadow DYE lift lowlight service decision", () => {
   it.each([
     ["absent target", null],
     ["non-finite target", Number.NaN],
-    ["unsupported fractional target", 6.1],
+    ["non-quarter fractional target", 6.1],
   ] as const)("requires assessment for an absent or invalid target level (%s) without invoking solver", (_label, targetLevel) => {
     const solver = vi.fn(solveDyeFormula);
     const input = decisionInput();
