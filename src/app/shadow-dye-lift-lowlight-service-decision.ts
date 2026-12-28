@@ -13,7 +13,7 @@ export interface ShadowServiceDecisionInput {
   readonly zoneId?: string;
 }
 
-export type ShadowServiceDecision =
+type ShadowServiceDecision =
   | {
       readonly status: "not_applicable";
       readonly reasonCodes: readonly [];
