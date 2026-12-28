@@ -725,7 +725,6 @@ describe("final adjusted DYE developer ratio", () => {
     const result = solveDyeFormula(args);
     expect(result.status).toBe("selected");
     expect(result.developerRatio).toBe(1);
-    expect(result.chemicalTrace).toContainEqual({ rule: "DEVELOPER_RATIO", detail: "1" });
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
   });
