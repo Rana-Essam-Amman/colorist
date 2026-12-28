@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json";
 import { buildEmployeeDyeSolverInput, deriveEmployeeDyeAdapter } from "../../src/app/employee-dye-adapter.js";
+import { deriveEmployeeInput } from "../../src/app/employee-input-model.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import { decideShadowDyeFormula } from "../../src/app/shadow-dye-formula-decision.js";
@@ -46,6 +47,7 @@ const parityCases: Array<[string, EmployeeInputValues, number | null | undefined
   ["Corrector neutralization", employeeValues({ targetLevel: "6", targetReflection: "/55", unwantedReflection: "ORANGE", unwantedReflectionSeverity: "MEDIUM" }), 60],
   ["INTENSIFY LIGHT", employeeValues({ targetLevel: "6", targetReflection: "/55", correctorReinforcement: "LIGHT" }), 60],
   ["INTENSIFY STRONG", employeeValues({ targetLevel: "6", targetReflection: "/55", correctorReinforcement: "STRONG" }), 60],
+  ["Corrector plus 0/0", employeeValues({ targetLevel: "6", targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" }), 60],
   ["0/0", employeeValues({ zeroZeroUse: "LIGHT_DILUTION" }), 60],
   ["repigmentation", employeeValues({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6", targetReflection: "NATURAL" }), 60],
   ["8/85 on previously colored hair", employeeValues({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "8", targetReflection: "/85" }), 60],
@@ -80,6 +82,61 @@ describe("independent Shadow DYE Formula parity", () => {
     expect(employee.blockingReason).toBe(solver.blockingReason);
     expect(shadow.developerGramsConfirmed).toBeNull();
     expect(shadow.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("matches Employee, solver, and Shadow when Corrector plus 0/0 requires assessment", () => {
+    const values = employeeValues({
+      targetLevel: "6",
+      targetReflection: "/1",
+      correctorReinforcement: "LIGHT",
+      zeroZeroUse: "LIGHT_DILUTION",
+    });
+    const solverInput = buildEmployeeDyeSolverInput(values, 60, catalogCodes);
+    const employee = deriveEmployeeInput(values, 60);
+    const solver = solveDyeFormula(solverInput);
+    const shadow = decideShadowDyeFormula(solverInput);
+    const employeeDeveloperRatio = employee.chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail;
+
+    expect(employee.status).toBe("يلزم تقييم قبل استعمال 0/0");
+    expect(employee.trace?.outcome.reasonCode).toBe("ZERO_ZERO_ASSESSMENT_REQUIRED");
+    expect(solver.status).toBe("assessment_required");
+    expect(solver.reasonCodes).toEqual(["ZERO_ZERO_ASSESSMENT_REQUIRED"]);
+    expect(shadow).toEqual(solver);
+
+    expect(employee.formula).toBeNull();
+    expect(solver.components).toEqual([]);
+    expect(shadow.components).toEqual([]);
+    expect(employee.explanation).toEqual(solver.explanation);
+    expect(employee.oxidantVolume).toBeNull();
+    expect(employee.oxidantGrams).toBeNull();
+    expect(solver.oxidantVolume).toBeNull();
+    expect(solver.oxidantGramsProvisional).toBeNull();
+    expect(shadow.oxidantVolume).toBeNull();
+    expect(shadow.oxidantGramsProvisional).toBeNull();
+    expect(employee.processingTimeMin).toBeNull();
+    expect(employee.processingTimeMax).toBeNull();
+    expect(employee.processingCheckpointMinutes).toBeNull();
+    expect(solver.processingTimeMin).toBeNull();
+    expect(solver.processingTimeMax).toBeNull();
+    expect(solver.processingCheckpointMinutes).toBeNull();
+    expect(shadow.processingTimeMin).toBeNull();
+    expect(shadow.processingTimeMax).toBeNull();
+    expect(shadow.processingCheckpointMinutes).toBeNull();
+
+    // Ratio 1 is diagnostic: the Developer selector ran before the 0/0 coexistence gate.
+    expect(employeeDeveloperRatio).toBe("1");
+    expect(solver.developerRatio).toBe(1);
+    expect(shadow.developerRatio).toBe(1);
+    expect(employee.developerGramsConfirmed).toBeNull();
+    expect(solver.developerGramsConfirmed).toBeNull();
+    expect(shadow.developerGramsConfirmed).toBeNull();
+    expect(employee.approvedForFormulaExecution).toBe(false);
+    expect(solver.approvedForFormulaExecution).toBe(false);
+    expect(shadow.approvedForFormulaExecution).toBe(false);
+
+    // Solver chemicalTrace intentionally retains the formula-adjustment trace, not the Developer selector trace.
+    expect(solver.chemicalTrace.some((entry) => entry.rule === "DEVELOPER_RATIO")).toBe(false);
+    expect(shadow.chemicalTrace).toEqual(solver.chemicalTrace);
   });
 
   it("omits optional stubbornGrey and chemicalTrace fields when the solver contract omits them", () => {
