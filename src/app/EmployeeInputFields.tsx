@@ -20,7 +20,7 @@ export interface EmployeeRegionFormValues {
 }
 
 export default function EmployeeInputFields({
-  mode, onMode, serviceType, onServiceType, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, unwantedReflection, unwantedReflectionSeverity, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
+  mode, onMode, serviceType, onServiceType, serviceIntent, onServiceIntent, hairHistory, currentShade, targetLevel, targetReflection, greyPercentage, unwantedReflection, unwantedReflectionSeverity, greyCoverageStrategy, onGreyCoverageStrategy, porosity, weight, stubbornGrey, onStubbornGrey,
   hairCondition, onHairCondition, longHairDilution, onLongHairDilution, zeroZeroUse, onZeroZeroUse,
   correctorReinforcement, onCorrectorReinforcement, lengthsServiceType, onLengthsServiceType,
   zeroZeroRemovalStrength, onZeroZeroRemovalStrength, strandTestAccepted, onStrandTestAccepted,
@@ -30,6 +30,7 @@ export default function EmployeeInputFields({
 }: {
   mode: "SINGLE" | "ROOTS_LENGTHS"; onMode: (value: "SINGLE" | "ROOTS_LENGTHS") => void;
   serviceType: EmployeeServiceType; onServiceType: (value: EmployeeServiceType) => void;
+  serviceIntent?: "DYE_LIFT_LOWLIGHT"; onServiceIntent: (value: "DYE_LIFT_LOWLIGHT" | undefined) => void;
   hairHistory: HairHistory; currentShade: string; targetLevel: string; targetReflection: string;
   greyPercentage: number | null; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; onGreyCoverageStrategy: (value: "FULL_COVERAGE" | "GREY_BLENDING" | undefined) => void; porosity: HairPorosity; weight: string; stubbornGrey: boolean;
   hairCondition: EmployeeHairCondition; onHairCondition: (value: EmployeeHairCondition) => void;
@@ -205,7 +206,7 @@ export default function EmployeeInputFields({
   </>; }
   function sharedTargetFields() {
     const targetScope = serviceType === "DYE" && lengthsServiceType !== "DYE" ? "للجذور" : "للمنطقتين";
-    return <>{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
+    return <>{serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة\n      <select aria-label="نية خدمة الصبغة" value={serviceIntent ?? ""} onChange={(event) => onServiceIntent(event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined)}>\n        <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>\n      </select>\n    </label>}{serviceType === "TONER" ? tonerTargetField() : serviceType === "CHROMA" ? chromaTargetField() : <fieldset className="employee-input-field employee-target-field">
       <legend>اللون المطلوب {targetScope}</legend><div className="employee-target-pair">
         <label>المستوى المطلوب {targetScope}
           <select aria-label={`المستوى المطلوب ${targetScope}`} value={targetLevelOptions.includes(targetLevel) ? targetLevel : ""} onChange={(event) => {
