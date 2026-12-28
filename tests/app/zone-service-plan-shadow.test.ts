@@ -95,7 +95,7 @@ function liftLowlightSolverInput(input: {
   };
 }
 
-function evaluate(zones: readonly MultiZoneMixInput[]) {
+function evaluate(zones: readonly ZoneServicePlanZoneInput[]) {
   const mixPlan = planMultiZoneMixShadow(zones);
   return planZoneServicesShadow({ mixPlan, zones });
 }
