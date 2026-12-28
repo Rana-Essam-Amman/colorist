@@ -431,6 +431,30 @@ export function decideZoneServiceDecision(input: {
   includeTrace?: boolean;
 }): ZoneServiceDecision {
   const { mixZone, source, includeTrace = true } = input;
+  if (source.diagnosis.zone.serviceType === "DYE" &&
+      (typeof source.serviceIntent !== "string" || source.serviceIntent.trim().length === 0)) {
+    return {
+      volume: null, minutes: null, checkpoint: null,
+      status: "BLOCKED", developerRuleStatus: "BLOCKED",
+      selectionStatus: "blocked", blockerReason: "SERVICE_INTENT_REQUIRED",
+      alternativeService: null, processingRuleStatus: "BLOCKED",
+      checkRuleStatus: "BLOCKED",
+      trace: includeTrace ? [{
+        ruleId: "DYE-SERVICE-INTENT-GATE",
+        sourceFile: "src/app/zone-service-plan-shadow.ts",
+        evidence: "INTERNAL_ENGINEERING_DECISION",
+        applied: true,
+        value: "SERVICE_INTENT_REQUIRED",
+        note: "DYE service intent is absent; no intent or service path was inferred.",
+      }] : [],
+      reasons: ["SERVICE_INTENT_REQUIRED"],
+      alternativeVolume: null, dyeDeveloperDecision: null,
+      serviceDecisionStatus: "assessment_required",
+      serviceDecisionReasonCodes: ["SERVICE_INTENT_REQUIRED"],
+      serviceDecisionNextStep: "حددي نية خدمة DYE صراحة قبل توجيه المنطقة.",
+      serviceFormulaComponents: null,
+    };
+  }
   const serviceDecision = decideShadowDyeLiftLowlightService({
     intent: source.diagnosis.zone.serviceType === "DYE" ? source.serviceIntent : "NOT_DYE",
     solverInput: source.serviceSolverInput,
