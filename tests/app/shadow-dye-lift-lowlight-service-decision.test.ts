@@ -46,11 +46,12 @@ function decisionInput(
 
 describe("Shadow DYE lift lowlight service decision", () => {
   it("routes natural hair with a lighter catalog target and mirrors the canonical solver", () => {
-    const input = decisionInput();
+    const solverInput = buildEmployeeDyeSolverInput(values(), 60, catalogCodes);
+    const input: ShadowServiceDecisionInput = { intent: "DYE_LIFT_LOWLIGHT", solverInput, zoneId: "midLengths" };
     const result = decideShadowDyeLiftLowlightService(input);
     expect(result.status).toBe("solver_routed");
     if (result.status !== "solver_routed") return;
-    expect(result.solverResult).toEqual(solveDyeFormula(input.solverInput));
+    expect(result.solverResult).toEqual(solveDyeFormula(solverInput));
     expect(result.zoneId).toBe("midLengths");
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
