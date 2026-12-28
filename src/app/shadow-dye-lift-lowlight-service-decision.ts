@@ -150,7 +150,7 @@ export function decideShadowDyeLiftLowlightService(
   }
 
   if (solverInput.hairHistory === "PREVIOUSLY_COLORED" &&
-      solverInput.targetLevel > currentLevel) {
+      targetLevel > currentLevel) {
     return closedDecision("consultation_required", "DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR",
       "استشيري المختصة لتقييم مسار تفتيح منفصل أو اختيار هدف مساوٍ/أغمق؛ لا تُنشأ تركيبة بديلة هنا.", zoneId);
   }
