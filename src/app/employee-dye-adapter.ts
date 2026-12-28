@@ -170,7 +170,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
     status: employeeStatus(solved, values),
     formula: solved.status === "selected" ? solved.components.map((component) => ({
       code: component.code, fraction: component.fraction, explanation: component.explanation,
-      percent: component.percent, grams: component.gramsProvisional,
+      grams: component.gramsProvisional,
     })) : null,
     ...(solved.repigmentationStep === undefined ? {} : { repigmentationStep: solved.repigmentationStep }),
     ...(solved.totalProcessingMinutes === undefined ? {} : { totalProcessingMinutes: solved.totalProcessingMinutes }),
