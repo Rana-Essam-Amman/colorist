@@ -1807,9 +1807,9 @@ test("Salon Trial: Employee selects Lift/Lowlight for natural hair and sees a pr
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
-  await page.getByLabel("المستوى الحالي").selectOption("5/3");
-  await page.getByLabel(/المستوى المطلوب/).selectOption("6");
-  await page.getByLabel(/الانعكاس المطلوب/).selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await grey.press("ArrowUp");
   await grey.press("Home");
@@ -1834,9 +1834,9 @@ test("Salon Trial: Employee selects Lift/Lowlight for previously coloured lighte
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
-  await page.getByLabel("المستوى الحالي").selectOption("6/3");
-  await page.getByLabel(/المستوى المطلوب/).selectOption("7");
-  await page.getByLabel(/الانعكاس المطلوب/).selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await grey.press("ArrowUp");
   await grey.press("Home");
