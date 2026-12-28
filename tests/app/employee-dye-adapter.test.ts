@@ -158,9 +158,51 @@ describe("Employee DYE lift lowlight service routing", () => {
     porosity: "NORMAL", serviceIntent: "DYE_LIFT_LOWLIGHT", ...overrides,
   });
 
+
+  it("keeps explicit null developer confirmation and closed execution across Employee result branches", () => {
+    const results = [
+      deriveEmployeeInput({ ...base }, 60),
+      deriveEmployeeInput(routed(), 60),
+      deriveEmployeeInput(routed({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "7" }), 60),
+      deriveEmployeeInput(routed({ hairHistory: "" }), 60),
+      deriveEmployeeInput(routed({ targetLevel: "", targetReflection: "" }), 60),
+      deriveEmployeeInput(routed({ targetLevel: "11", targetReflection: "NATURAL" }), 60),
+      deriveEmployeeInput(routed({ hairHistory: "UNRECOGNIZED" as EmployeeInputValues["hairHistory"] }), 60),
+      deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60),
+      deriveEmployeeInput(routed({ hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel: "8", targetReflection: "/85" }), 60),
+      deriveEmployeeInput(routed({ targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" }), 60),
+      deriveEmployeeInput(routed({ targetReflection: "/55" }), null),
+      deriveEmployeeInput(routed({ targetReflection: "/55" }), 0),
+      deriveEmployeeInput({ ...routed(), colourRemovalAssessmentPending: true }, 60),
+      deriveEmployeeInput(routed({ hairHistory: "PREVIOUSLY_LIGHTENED", currentShadeCode: "9/3", targetLevel: "6.5", targetReflection: "/85" }), 60),
+      deriveEmployeeInput({ ...base, targetLevel: "12", targetReflection: "/17" }, 60),
+      deriveEmployeeInput(routed({ hairCondition: "ELASTIC_OR_BREAKING" }), 60),
+      deriveEmployeeInput({ ...base, serviceType: "TONER", hairHistory: "NATURAL", currentShadeCode: "7/3", targetLevel: "10", targetReflection: "10/18" }, 60),
+    ];
+    for (const result of results) {
+      expect(Object.prototype.hasOwnProperty.call(result, "developerGramsConfirmed")).toBe(true);
+      expect(result.developerGramsConfirmed).toBeNull();
+      expect(result.approvedForFormulaExecution).toBe(false);
+    }
+  });
+
+  it("keeps post-removal reassessment ahead of the lift lowlight solver", () => {
+    let calls = 0;
+    const result = deriveEmployeeInput({ ...routed(), colourRemovalAssessmentPending: true }, 60,
+      (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(0);
+    expect(result.status).toBe("NEEDS_POST_REMOVAL_ASSESSMENT");
+    expect(Object.prototype.hasOwnProperty.call(result, "developerGramsConfirmed")).toBe(true);
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("keeps the legacy Employee result unchanged when serviceIntent is absent or null", () => {
-    const absent = deriveEmployeeInput({ ...base }, 60);
-    const explicitNull = deriveEmployeeInput({ ...base, serviceIntent: null }, 60);
+    let legacySolverCalls = 0;
+    const legacySpy = (input: Parameters<typeof solveDyeFormula>[0]) => { legacySolverCalls += 1; return solveDyeFormula(input); };
+    const absent = deriveEmployeeInput({ ...base }, 60, legacySpy);
+    const explicitNull = deriveEmployeeInput({ ...base, serviceIntent: null }, 60, legacySpy);
+    expect(legacySolverCalls).toBe(0);
     expect(explicitNull).toEqual(absent);
     expect(absent.status).toBe("DIRECT_MATCH");
     expect(absent.formula?.map((part) => [part.code, part.fraction, part.grams])).toEqual([
@@ -265,9 +307,11 @@ describe("Employee DYE lift lowlight service routing", () => {
   });
 
   it("keeps Corrector plus 0/0 assessment owned by the solver", () => {
+    let calls = 0;
     const employee = deriveEmployeeInput(routed({
       targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
-    }), 60);
+    }), 60, (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(1);
     expect(employee.serviceDecisionStatus).toBe("assessment_required");
     expect(employee.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(employee.serviceDecisionReasonCodes).toContain("ZERO_ZERO_ASSESSMENT_REQUIRED");
@@ -277,11 +321,17 @@ describe("Employee DYE lift lowlight service routing", () => {
   });
 
   it("preserves fractions and explanations without weight and blocks an invalid weight", () => {
-    const withoutWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), null);
+    let absentWeightCalls = 0;
+    const withoutWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), null,
+      (input) => { absentWeightCalls += 1; return solveDyeFormula(input); });
+    expect(absentWeightCalls).toBe(1);
     expect(withoutWeight.formula).not.toBeNull();
     expect(withoutWeight.formula?.every((part) => part.grams === null)).toBe(true);
     expect(withoutWeight.formula?.every((part) => part.explanation.length > 0)).toBe(true);
-    const invalidWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), 0);
+    let invalidWeightCalls = 0;
+    const invalidWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), 0,
+      (input) => { invalidWeightCalls += 1; return solveDyeFormula(input); });
+    expect(invalidWeightCalls).toBe(1);
     expect(invalidWeight.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(invalidWeight.serviceDecisionStatus).toBe("blocked");
     expect(invalidWeight.serviceDecisionReasonCodes).toContain("INVALID_DYE_GRAMS");
@@ -289,7 +339,10 @@ describe("Employee DYE lift lowlight service routing", () => {
   });
 
   it("assesses an explicit unknown service intent instead of falling back to legacy DYE", () => {
-    const employee = deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60);
+    let calls = 0;
+    const employee = deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60,
+      (input) => { calls += 1; return solveDyeFormula(input); });
+    expect(calls).toBe(0);
     expect(employee.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(employee.serviceDecisionStatus).toBe("assessment_required");
     expect(employee.serviceDecisionReasonCodes).toContain("UNKNOWN_SERVICE_INTENT");

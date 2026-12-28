@@ -91,7 +91,7 @@ export function deriveEmployeeDyeAdapter(
     ...(solved.greyDistributionLevel === undefined ? {} : { greyDistributionLevel: solved.greyDistributionLevel }),
     explanation: solved.explanation,
     approvedForFormulaExecution: false,
-    developerGramsConfirmed: solved.developerGramsConfirmed,
+    developerGramsConfirmed: null,
     ...(solved.blockingReason === undefined ? {} : { blockingReason: solved.blockingReason }),
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),

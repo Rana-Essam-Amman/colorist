@@ -1800,3 +1800,62 @@ test("Salon Trial: same-zone dye stays blocked after removal until accepted stra
   await expect(page.getByRole("button", { name: "تم وضع الصبغة" })).toBeVisible();
   await expect(reassessed).toContainText("غير معتمدة للتنفيذ الكيميائي");
 });
+
+
+test("Salon Trial: Employee selects Lift/Lowlight for natural hair and sees a provisional solver formula", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result).toContainText("مطابقة مباشرة");
+  await expect(result.locator(".employee-formula-list li")).toHaveCount(1);
+  await expect(result.locator(".employee-formula-list")).toContainText("6");
+  await expect(result.getByText("غير معتمدة للتنفيذ الكيميائي")).toBeVisible();
+  const visibleText = await page.locator("body").innerText();
+  for (const token of ["EmployeeInputTrace", "DYE_APPLIED", "APPROVED_FOR_FORMULA_EXECUTION",
+    "chemicalRules", "ignoredInputs", "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
+    expect(visibleText).not.toContain(token);
+  }
+});
+
+test("Salon Trial: Employee selects Lift/Lowlight for previously coloured lighter target and sees consultation only", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
+  await page.getByLabel("المستوى الكسري").selectOption("7");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("NATURAL");
+  const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
+  await grey.press("ArrowUp");
+  await grey.press("Home");
+  await page.getByRole("button", { name: "عادية" }).click();
+  await page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام").fill("60");
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const result = page.locator(".employee-result");
+  await expect(result).toContainText("يلزم تقييم التفتيح");
+  await expect(result).toContainText("الصبغة لا ترفع صبغة سابقة.");
+  await expect(result).toContainText("استشيري المختصة لتقييم مسار تفتيح منفصل");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight",
+    ".employee-processing-time", ".employee-timer-panel", ".employee-repigmentation-plan"]) {
+    await expect(result.locator(selector)).toHaveCount(0);
+  }
+  const visibleText = await page.locator("body").innerText();
+  expect(visibleText).not.toContain("Developer");
+  for (const token of ["EmployeeInputTrace", "DYE_APPLIED", "APPROVED_FOR_FORMULA_EXECUTION",
+    "chemicalRules", "ignoredInputs", "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
+    expect(visibleText).not.toContain(token);
+  }
+});

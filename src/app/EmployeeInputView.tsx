@@ -226,6 +226,7 @@ export default function EmployeeInputView() {
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
         explanation: [!hairHistory ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة." : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
+        developerGramsConfirmed: null,
       };
       setResult(blocked); recordAudit("المدخلات", "مدخلات غير مكتملة؛ لم يبدأ اشتقاق الخلطة.");
       recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked)); recordAudit("الغرامات", "غير متاحة — لا يوجد اشتقاق صالح.");

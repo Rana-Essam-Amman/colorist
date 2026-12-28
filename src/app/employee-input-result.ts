@@ -65,7 +65,7 @@ export interface EmployeeInputTrace {
     repigmentation: { components: Array<{ code: string; grams: number }>; totalColourGrams: number; oxidantVolume: number; oxidantGrams: number; mixingRatio: string; processingTimeMin: number; processingTimeMax: number; checkpointMinutes: number } | null;
     oxidantVolume: number | null;
     oxidantGrams: number | null;
-  developerGramsConfirmed?: null;
+  developerGramsConfirmed: null;
     mixingRatio: string | null;
     processingTimeMin: number | null;
     processingTimeMax: number | null;
@@ -174,6 +174,7 @@ function blocked(status: EmployeeInputStatus, explanation: string[]): EmployeeIn
     processingCheckpointMinutes: null,
     explanation,
     approvedForFormulaExecution: false,
+    developerGramsConfirmed: null,
   };
 }
 
@@ -252,6 +253,7 @@ export function presentEmployeeInputResult(
     processingCheckpointMinutes: null,
     explanation: result.explanation,
     approvedForFormulaExecution: APPROVED_FOR_FORMULA_EXECUTION,
+    developerGramsConfirmed: null,
     chemicalTrace: result.trace.map(({ rule, detail }) => ({ rule, detail })),
   };
 }
