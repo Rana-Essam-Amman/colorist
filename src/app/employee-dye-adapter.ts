@@ -191,7 +191,8 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
     chemicalTrace: solved.chemicalTrace,
-    serviceDecisionStatus: "solver_routed",
+    serviceDecisionStatus: solved.status === "assessment_required" ? "assessment_required"
+      : solved.status === "blocked" ? "blocked" : "solver_routed",
     serviceDecisionReasonCodes: [...solved.reasonCodes],
     serviceDecisionNextStep: solved.status === "selected" ? null : solved.explanation[0] ?? "يلزم تقييم قبل متابعة الخدمة.",
   };
