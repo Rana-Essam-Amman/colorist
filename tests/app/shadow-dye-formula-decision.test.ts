@@ -93,17 +93,20 @@ describe("independent Shadow DYE Formula parity", () => {
     });
     const solverInput = buildEmployeeDyeSolverInput(values, 60, catalogCodes);
     const employee = deriveEmployeeInput(values, 60);
+    const employeeAdapter = deriveEmployeeDyeAdapter(values, 60, catalogCodes);
     const solver = solveDyeFormula(solverInput);
     const shadow = decideShadowDyeFormula(solverInput);
-    const employeeDeveloperRatio = employee.chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_RATIO")?.detail;
-
     expect(employee.status).toBe("يلزم تقييم قبل استعمال 0/0");
-    expect(employee.trace?.outcome.reasonCode).toBe("ZERO_ZERO_ASSESSMENT_REQUIRED");
+    expect(employee.trace?.outcome.status).toBe(employee.status);
+    expect(employee.trace?.outcome.reasonCode).toBe(employee.status);
+    expect(employeeAdapter.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(solver.status).toBe("assessment_required");
     expect(solver.reasonCodes).toEqual(["ZERO_ZERO_ASSESSMENT_REQUIRED"]);
     expect(shadow).toEqual(solver);
 
     expect(employee.formula).toBeNull();
+    expect(employeeAdapter.formula).toBeNull();
+    expect(employeeAdapter.chemicalTrace).toEqual(solver.chemicalTrace);
     expect(solver.components).toEqual([]);
     expect(shadow.components).toEqual([]);
     expect(employee.explanation).toEqual(solver.explanation);
@@ -124,19 +127,23 @@ describe("independent Shadow DYE Formula parity", () => {
     expect(shadow.processingCheckpointMinutes).toBeNull();
 
     // Ratio 1 is diagnostic: the Developer selector ran before the 0/0 coexistence gate.
-    expect(employeeDeveloperRatio).toBe("1");
     expect(solver.developerRatio).toBe(1);
     expect(shadow.developerRatio).toBe(1);
-    expect(employee.chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED")?.detail).toBe("null");
+    expect(employeeAdapter.developerGramsConfirmed).toBeNull();
     expect(solver.developerGramsConfirmed).toBeNull();
     expect(shadow.developerGramsConfirmed).toBeNull();
     expect(employee.approvedForFormulaExecution).toBe(false);
+    expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(solver.approvedForFormulaExecution).toBe(false);
     expect(shadow.approvedForFormulaExecution).toBe(false);
 
-    // Solver chemicalTrace intentionally retains the formula-adjustment trace, not the Developer selector trace.
+    // Employee presentation also withholds the diagnostic Developer ratio after the 0/0 gate.
+    expect(employee.trace?.chemicalRules.some((entry) => entry.rule === "DEVELOPER_RATIO")).toBe(false);
+    // Solver derives ratio 1 locally before the gate, but keeps selector trace out of chemicalTrace.
     expect(solver.chemicalTrace.some((entry) => entry.rule === "DEVELOPER_RATIO")).toBe(false);
     expect(shadow.chemicalTrace).toEqual(solver.chemicalTrace);
+    expect(employee.trace?.mix).toBeNull();
+    expect(employee.trace?.timer).toBeNull();
   });
 
   it("omits optional stubbornGrey and chemicalTrace fields when the solver contract omits them", () => {
