@@ -614,7 +614,10 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       applied: true,
       note: "Reuses supplied zone result and chosen candidate; no diagnosis or numeric mix-planner rerun.",
     };
-    const provisional = decideZoneServiceDecision({ mixZone, source, solver: input.serviceSolver });
+    const provisional = decideZoneServiceDecision({
+      mixZone, source,
+      ...(input.serviceSolver === undefined ? {} : { solver: input.serviceSolver }),
+    });
     const serviceType = source.diagnosis.zone.serviceType;
     const dyeDecision = provisional.dyeDeveloperDecision;
     const solverSelected = provisional.serviceSolverResult?.status === "selected";
