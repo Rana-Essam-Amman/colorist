@@ -18,6 +18,8 @@ export type ShadowServiceDecision =
       readonly status: "not_applicable";
       readonly reasonCodes: readonly [];
       readonly zoneId?: string;
+      readonly developerGramsConfirmed: null;
+      readonly approvedForFormulaExecution: false;
       readonly formulaGenerationAllowed: false;
       readonly executionAllowed: false;
     }
@@ -113,6 +115,8 @@ export function decideShadowDyeLiftLowlightService(
       status: "not_applicable",
       reasonCodes: [],
       ...(zoneId === undefined ? {} : { zoneId }),
+      developerGramsConfirmed: null,
+      approvedForFormulaExecution: false,
       formulaGenerationAllowed: false,
       executionAllowed: false,
     };
