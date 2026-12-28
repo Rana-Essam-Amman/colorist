@@ -198,6 +198,23 @@ describe("Shadow DYE lift lowlight service decision", () => {
     expect(result.status).toBe("not_applicable");
     expect(solver).not.toHaveBeenCalled();
     expect(result.zoneId).toBe("midLengths");
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
+  it("requires assessment when lift lowlight solver inputs are absent", () => {
+    const solver = vi.fn(solveDyeFormula);
+    const result = decideShadowDyeLiftLowlightService({
+      intent: "DYE_LIFT_LOWLIGHT",
+      solverInput: null,
+      zoneId: "midLengths",
+    }, solver);
+    expect(result.status).toBe("assessment_required");
+    expect(solver).not.toHaveBeenCalled();
+    if (result.status !== "assessment_required") return;
+    expect(result.reasonCodes).toContain("SERVICE_DECISION_INPUTS_REQUIRED");
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
   });
 
   it("does not change Employee adapter output or mutate its input", () => {
