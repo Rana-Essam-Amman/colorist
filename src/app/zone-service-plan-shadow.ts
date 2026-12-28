@@ -590,7 +590,8 @@ function mapMixStatus(status: MultiZoneZoneResult["status"]): ZoneServiceStatus 
 
 /**
  * Adds service-level evidence gates to an already-computed Multi-Zone plan.
- * It never invokes Diagnosis Planner, Multi-Zone Planner, or the numeric solver.
+ * It never invokes Diagnosis Planner, Multi-Zone Planner, or the numeric mix solver.
+ * The explicit DYE lift/lowlight intent may invoke its canonical DYE formula solver once.
  */
 export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneServicePlan {
   if (input.mixPlan.approvedForFormulaExecution !== false) {
@@ -610,7 +611,7 @@ export function planZoneServicesShadow(input: ZoneServicePlanInput): ZoneService
       sourceFile: "src/app/multi-zone-mix-planner-shadow.ts",
       evidence: "INTERNAL_ENGINEERING_DECISION",
       applied: true,
-      note: "Reuses supplied zone result and chosen candidate; no diagnosis or solver rerun.",
+      note: "Reuses supplied zone result and chosen candidate; no diagnosis or numeric mix-planner rerun.",
     };
     const provisional = decideZoneServiceDecision({ mixZone, source });
     const serviceType = source.diagnosis.zone.serviceType;
