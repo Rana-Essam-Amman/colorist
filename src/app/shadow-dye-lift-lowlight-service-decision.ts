@@ -70,20 +70,28 @@ const closedDecision = (
   executionAllowed: false,
 });
 
-function targetCatalogCodes(input: DyeFormulaSolverInput): string[] | null {
-  if (!Number.isFinite(input.targetLevel) || input.targetLevel < 1 ||
-      (input.targetLevel > 10 && input.targetLevel !== 12)) return null;
-  if (input.targetReflection !== "NATURAL" &&
-      (typeof input.targetReflection !== "string" || !/^\/[0-9]+$/.test(input.targetReflection))) return null;
+function targetCatalogCodes(
+  targetLevel: number,
+  targetReflection: NonNullable<DyeFormulaSolverInput["targetReflection"]>,
+): string[] | null {
+  if (!Number.isFinite(targetLevel) || targetLevel < 1 ||
+      (targetLevel > 10 && targetLevel !== 12) ||
+      (!Number.isInteger(targetLevel) &&
+        (!Number.isInteger(targetLevel * 4) || targetLevel <= 1 || targetLevel >= 10))) return null;
+  if (targetReflection !== "NATURAL" && !/^\\/[0-9]+$/.test(targetReflection)) return null;
 
-  const suffix = input.targetReflection === "NATURAL" ? "" : input.targetReflection;
-  if (Number.isInteger(input.targetLevel)) return [`${input.targetLevel}${suffix}`];
-  const lower = Math.floor(input.targetLevel);
+  const suffix = targetReflection === "NATURAL" ? "" : targetReflection;
+  if (Number.isInteger(targetLevel)) return [`${targetLevel}${suffix}`];
+  const lower = Math.floor(targetLevel);
   return [`${lower}${suffix}`, `${lower + 1}${suffix}`];
 }
 
-function targetIsInCatalog(input: DyeFormulaSolverInput, codes: readonly string[]): boolean {
-  const ordinaryCatalogCheck = Number.isInteger(input.targetLevel)
+function targetIsInCatalog(
+  input: Pick<DyeFormulaSolverInput, "availableCatalogCodes">,
+  codes: readonly string[],
+  targetLevel: number,
+): boolean {
+  const ordinaryCatalogCheck = Number.isInteger(targetLevel)
     ? codes.every(catalogHasOrdinaryEmployeeShade)
     : codes.every(catalogHasShade);
   return ordinaryCatalogCheck && codes.every((code) => input.availableCatalogCodes.includes(code));
