@@ -11,6 +11,8 @@ export interface ShadowServiceDecisionInput {
   }) | null;
   /** Opaque caller-owned zone identity; this decision does not fan out across zones. */
   readonly zoneId?: string;
+  /** Runs after catalog validation and before the canonical solver. */
+  readonly validateSolverInput?: (input: DyeFormulaSolverInput) => string | null;
 }
 
 type ShadowServiceDecision =
@@ -145,6 +147,12 @@ export function decideShadowDyeLiftLowlightService(
   if (!targetIsInCatalog(solverInput, codes, targetLevel)) {
     return closedDecision("blocked", "NOT_IN_CATALOG",
       "اختاري كود هدف موجوداً في كتالوج Elgon المعتمد قبل تقييم مسار الخدمة.", zoneId);
+  }
+
+  const inputMismatch = decisionInput.validateSolverInput?.(solverInput) ?? null;
+  if (inputMismatch !== null) {
+    return closedDecision("assessment_required", inputMismatch,
+      "مدخلات الخدمة لا تطابق التشخيص الحالي؛ أعيدي توحيد تاريخ الشعر والمستوى والهدف والانعكاس قبل الحلّال.", zoneId);
   }
 
   if (solverInput.hairHistory === "") {
