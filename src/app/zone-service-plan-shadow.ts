@@ -2,7 +2,7 @@ import type { MultiZoneMixInput, MultiZoneMixPlan, MultiZoneZoneResult } from ".
 import { catalogShadeLevel } from "./employee-input-catalog.js";
 import { decideShadowDyeDeveloper, type ShadowDyeDeveloperDecision } from "./shadow-dye-developer-decision.js";
 import { decideShadowDyeLiftLowlightService, type DyeFormulaSolver, type ShadowServiceDecisionInput } from "./shadow-dye-lift-lowlight-service-decision.js";
-import type { DyeFormulaSolverInput, DyeFormulaSolverResult } from "./dye-formula-solver.js";
+import type { DyeFormulaSolverResult } from "./dye-formula-solver.js";
 
 export type ZoneServiceStatus = "ready" | "assessment" | "blocked";
 export type ZoneServicePlanStatus = "all_ready" | "partial_ready" | "assessment_required" | "blocked";
@@ -439,7 +439,8 @@ const reflectionAxisByDigit: Readonly<Record<string, string>> = {
   "0": "natural", "1": "ash", "2": "beige", "3": "gold", "4": "copper",
   "5": "red", "6": "mahogany", "7": "violet", "8": "brown", "9": "olive",
 };
-function validateServiceSolverInput(input: DyeFormulaSolverInput, source: Pick<ZoneServicePlanZoneInput, "diagnosis">, mixZone: MultiZoneZoneResult): string | null {
+function validateServiceSolverInput(input: NonNullable<ShadowServiceDecisionInput["solverInput"]>, source: Pick<ZoneServicePlanZoneInput, "diagnosis">, mixZone: MultiZoneZoneResult): string | null {
+  if (input.targetLevel == null || input.targetReflection == null) return "SERVICE_SOLVER_INPUT_MISMATCH";
   const diagnosis = source.diagnosis;
   if (input.hairHistory !== diagnosis.zone.hairHistory ||
       input.currentHairColor !== diagnosis.zone.currentShadeCode ||

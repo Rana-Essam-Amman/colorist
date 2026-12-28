@@ -12,7 +12,7 @@ export interface ShadowServiceDecisionInput {
   /** Opaque caller-owned zone identity; this decision does not fan out across zones. */
   readonly zoneId?: string;
   /** Runs after catalog validation and before the canonical solver. */
-  readonly validateSolverInput?: (input: DyeFormulaSolverInput) => string | null;
+  readonly validateSolverInput?: (input: NonNullable<ShadowServiceDecisionInput["solverInput"]>) => string | null;
 }
 
 type ShadowServiceDecision =
