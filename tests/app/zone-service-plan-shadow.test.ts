@@ -73,7 +73,7 @@ function liftLowlightSolverInput(input: {
   targetLevel: number;
   targetReflection?: "NATURAL" | `/${string}`;
   totalDyeGrams?: number | null;
-}): NonNullable<ZoneServicePlanZoneInput["serviceSolverInput"]> {
+}): DyeFormulaSolverInput {
   return {
     serviceType: "DYE",
     hairHistory: input.hairHistory,
