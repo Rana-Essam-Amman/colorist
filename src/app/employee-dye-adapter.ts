@@ -1,6 +1,7 @@
 import { solveDyeFormula, type DyeFormulaSolverInput, type DyeFormulaSolverResult } from "./dye-formula-solver.js";
 import type { EmployeeInputResult, EmployeeInputStatus } from "./employee-input-result.js";
 import type { EmployeeInputValues } from "./employee-input-values.js";
+import { decideShadowDyeLiftLowlightService, type DyeFormulaSolver } from "./shadow-dye-lift-lowlight-service-decision.js";
 
 function isReflectionSuffix(value: string): value is `/${string}` {
   return value.startsWith("/");
@@ -95,5 +96,101 @@ export function deriveEmployeeDyeAdapter(
     ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
     ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
     chemicalTrace: solved.chemicalTrace,
+  };
+}
+
+
+/** Routes an explicit Employee lift/lowlight intent through the existing Shadow guard and canonical solver. */
+export function deriveEmployeeDyeLiftLowlightAdapter(
+  values: EmployeeInputValues,
+  totalDyeGrams: number | null | undefined,
+  availableCatalogCodes: readonly string[],
+  solver: DyeFormulaSolver = solveDyeFormula,
+): EmployeeInputResult {
+  const intent = values.serviceIntent;
+  if (intent !== "DYE_LIFT_LOWLIGHT") {
+    return {
+      status: "NEEDS_SERVICE_ASSESSMENT",
+      formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
+      processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["قيمة نية الخدمة غير معروفة؛ اختاري نية معتمدة قبل اشتقاق التركيبة."],
+      approvedForFormulaExecution: false, developerGramsConfirmed: null,
+      serviceDecisionStatus: "assessment_required",
+      serviceDecisionReasonCodes: ["SERVICE_INTENT_UNSUPPORTED"],
+      serviceDecisionNextStep: "اختاري نية خدمة DYE معتمدة أو اتركي الحقل دون اختيار للعودة إلى المسار القديم.",
+    };
+  }
+
+  const targetReflection = values.targetReflection === "NATURAL"
+    ? "NATURAL"
+    : /^\\/[0-9]+$/.test(values.targetReflection) ? values.targetReflection as `/${string}` : null;
+  const solverInput = targetReflection === null ? null : buildEmployeeDyeSolverInput({
+    ...values,
+    serviceType: "DYE",
+    targetReflection,
+  }, totalDyeGrams, availableCatalogCodes);
+  const decision = decideShadowDyeLiftLowlightService({
+    intent,
+    solverInput,
+  }, solver);
+
+  if (decision.status === "assessment_required" || decision.status === "blocked" ||
+      decision.status === "consultation_required") {
+    const status: EmployeeInputStatus = decision.reasonCodes.includes("NOT_IN_CATALOG")
+      ? "NOT IN CATALOG"
+      : decision.status === "consultation_required"
+        ? "NEEDS LIGHTENING ASSESSMENT"
+        : "NEEDS_SERVICE_ASSESSMENT";
+    return {
+      status, formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
+      processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: [decision.nextStep],
+      approvedForFormulaExecution: false, developerGramsConfirmed: null,
+      serviceDecisionStatus: decision.status,
+      serviceDecisionReasonCodes: [...decision.reasonCodes],
+      serviceDecisionNextStep: decision.nextStep,
+    };
+  }
+
+  if (decision.status !== "solver_routed") {
+    return {
+      status: "NEEDS_SERVICE_ASSESSMENT", formula: null, mixingRatio: null,
+      oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
+      processingTimeMax: null, processingCheckpointMinutes: null,
+      explanation: ["تعذر تحديد مسار الخدمة؛ يلزم استكمال التقييم."],
+      approvedForFormulaExecution: false, developerGramsConfirmed: null,
+      serviceDecisionStatus: "assessment_required",
+      serviceDecisionReasonCodes: ["SERVICE_DECISION_UNRESOLVED"],
+      serviceDecisionNextStep: "راجعي مدخلات الخدمة والتشخيص قبل المتابعة.",
+    };
+  }
+
+  const solved = decision.solverResult;
+  return {
+    status: employeeStatus(solved, values),
+    formula: solved.status === "selected" ? solved.components.map((component) => ({
+      code: component.code, fraction: component.fraction, explanation: component.explanation,
+      percent: component.percent, grams: component.gramsProvisional,
+    })) : null,
+    ...(solved.repigmentationStep === undefined ? {} : { repigmentationStep: solved.repigmentationStep }),
+    ...(solved.totalProcessingMinutes === undefined ? {} : { totalProcessingMinutes: solved.totalProcessingMinutes }),
+    mixingRatio: solved.mixingRatio,
+    oxidantGrams: solved.oxidantGramsProvisional,
+    oxidantVolume: solved.oxidantVolume,
+    processingTimeMin: solved.processingTimeMin,
+    processingTimeMax: solved.processingTimeMax,
+    processingCheckpointMinutes: solved.processingCheckpointMinutes,
+    ...(solved.stubbornGrey === undefined ? {} : { stubbornGrey: solved.stubbornGrey }),
+    ...(solved.greyDistributionLevel === undefined ? {} : { greyDistributionLevel: solved.greyDistributionLevel }),
+    explanation: solved.explanation,
+    approvedForFormulaExecution: false,
+    developerGramsConfirmed: null,
+    ...(solved.blockingReason === undefined ? {} : { blockingReason: solved.blockingReason }),
+    ...(solved.conditionWarning === undefined ? {} : { conditionWarning: solved.conditionWarning }),
+    ...(solved.salonNote === undefined ? {} : { salonNote: solved.salonNote }),
+    chemicalTrace: solved.chemicalTrace,
+    serviceDecisionStatus: "solver_routed",
+    serviceDecisionReasonCodes: [...solved.reasonCodes],
+    serviceDecisionNextStep: solved.status === "selected" ? null : solved.explanation[0] ?? "يلزم تقييم قبل متابعة الخدمة.",
   };
 }
