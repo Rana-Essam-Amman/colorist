@@ -110,7 +110,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
   const intent = values.serviceIntent;
   if (intent !== "DYE_LIFT_LOWLIGHT") {
     return {
-      status: "NEEDS_SERVICE_ASSESSMENT",
+      status: "BLOCKED - NO VALID DERIVATION",
       formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
       processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["قيمة نية الخدمة غير معروفة؛ اختاري نية معتمدة قبل اشتقاق التركيبة."],
@@ -140,7 +140,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
       ? "NOT IN CATALOG"
       : decision.status === "consultation_required"
         ? "NEEDS LIGHTENING ASSESSMENT"
-        : "NEEDS_SERVICE_ASSESSMENT";
+        : "BLOCKED - NO VALID DERIVATION";
     return {
       status, formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
       processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
@@ -156,7 +156,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
 
   if (decision.status !== "solver_routed") {
     return {
-      status: "NEEDS_SERVICE_ASSESSMENT", formula: null, mixingRatio: null,
+      status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
       oxidantGrams: null, oxidantVolume: null, processingTimeMin: null,
       processingTimeMax: null, processingCheckpointMinutes: null,
       explanation: ["تعذر تحديد مسار الخدمة؛ يلزم استكمال التقييم."],
