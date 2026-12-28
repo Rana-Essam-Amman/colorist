@@ -5,7 +5,10 @@ export type ShadowServiceIntent = "DYE_LIFT_LOWLIGHT" | string;
 
 export interface ShadowServiceDecisionInput {
   readonly intent: ShadowServiceIntent;
-  readonly solverInput: DyeFormulaSolverInput;
+  readonly solverInput: Omit<DyeFormulaSolverInput, "targetLevel" | "targetReflection"> & {
+    readonly targetLevel: number | null | undefined;
+    readonly targetReflection: DyeFormulaSolverInput["targetReflection"] | null | undefined;
+  };
   /** Opaque caller-owned zone identity; this decision does not fan out across zones. */
   readonly zoneId?: string;
 }
@@ -107,13 +110,22 @@ export function decideShadowDyeLiftLowlightService(
     };
   }
 
+  // Missing/invalid target input is assessed explicitly; no target default is inferred.
+  const targetLevel = solverInput.targetLevel;
+  const targetReflection = solverInput.targetReflection;
+  if (typeof targetLevel !== "number" || !Number.isFinite(targetLevel) || targetLevel < 1 ||
+      (targetLevel > 10 && targetLevel !== 12) || targetReflection == null) {
+    return closedDecision("assessment_required", "TARGET_LEVEL_OR_REFLECTION_INVALID",
+      "استكملي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
+  }
+
   // Catalog validation intentionally precedes the artificial-colour lift guard.
-  const codes = targetCatalogCodes(solverInput);
+  const codes = targetCatalogCodes(solverInput, targetLevel, targetReflection);
   if (codes === null) {
     return closedDecision("assessment_required", "TARGET_LEVEL_OR_REFLECTION_INVALID",
       "استكملي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
   }
-  if (!targetIsInCatalog(solverInput, codes)) {
+  if (!targetIsInCatalog(solverInput, codes, targetLevel)) {
     return closedDecision("blocked", "NOT_IN_CATALOG",
       "اختاري كود هدف موجوداً في كتالوج Elgon المعتمد قبل تقييم مسار الخدمة.", zoneId);
   }
@@ -137,7 +149,12 @@ export function decideShadowDyeLiftLowlightService(
 
   // Natural lift, equal/deeper targets, and previously-coloured equal/deeper targets
   // are delegated unchanged to the canonical solver.
-  const solverResult = solver(solverInput);
+  const canonicalSolverInput: DyeFormulaSolverInput = {
+    ...solverInput,
+    targetLevel,
+    targetReflection,
+  };
+  const solverResult = solver(canonicalSolverInput);
   return {
     status: "solver_routed",
     reasonCodes: [],
