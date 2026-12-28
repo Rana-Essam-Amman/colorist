@@ -5,10 +5,10 @@ export type ShadowServiceIntent = "DYE_LIFT_LOWLIGHT" | string;
 
 export interface ShadowServiceDecisionInput {
   readonly intent: ShadowServiceIntent;
-  readonly solverInput: Omit<DyeFormulaSolverInput, "targetLevel" | "targetReflection"> & {
+  readonly solverInput?: (Omit<DyeFormulaSolverInput, "targetLevel" | "targetReflection"> & {
     readonly targetLevel: number | null | undefined;
     readonly targetReflection: DyeFormulaSolverInput["targetReflection"] | null | undefined;
-  };
+  }) | null;
   /** Opaque caller-owned zone identity; this decision does not fan out across zones. */
   readonly zoneId?: string;
 }
@@ -120,6 +120,11 @@ export function decideShadowDyeLiftLowlightService(
       formulaGenerationAllowed: false,
       executionAllowed: false,
     };
+  }
+
+  if (solverInput == null) {
+    return closedDecision("assessment_required", "SERVICE_DECISION_INPUTS_REQUIRED",
+      "استكملي مدخلات قرار الخدمة قبل توجيه المنطقة إلى الحلّال.", zoneId);
   }
 
   // Absent/invalid target input is assessed explicitly; no target default is inferred.
