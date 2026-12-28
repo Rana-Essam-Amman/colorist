@@ -108,12 +108,15 @@ describe("Shadow DYE lift lowlight service decision", () => {
     expect(result.developerGramsConfirmed).toBeNull();
   });
 
-  it("requires assessment for an absent or invalid target level without invoking solver", () => {
+  it.each([
+    ["non-finite target", Number.NaN],
+    ["unsupported fractional target", 6.1],
+  ] as const)("requires assessment for an absent or invalid target level (%s) without invoking solver", (_label, targetLevel) => {
     const solver = vi.fn(solveDyeFormula);
     const input = decisionInput();
     const result = decideShadowDyeLiftLowlightService({
       ...input,
-      solverInput: { ...input.solverInput, targetLevel: Number.NaN },
+      solverInput: { ...input.solverInput, targetLevel },
     }, solver);
     expect(result.status).toBe("assessment_required");
     expect(solver).not.toHaveBeenCalled();
