@@ -432,10 +432,14 @@ export function decideZoneServiceDecision(input: {
 }): ZoneServiceDecision {
   const { mixZone, source, includeTrace = true } = input;
   const serviceDecision = decideShadowDyeLiftLowlightService({
-    intent: source.serviceIntent,
+    intent: source.diagnosis.zone.serviceType === "DYE" ? source.serviceIntent : "NOT_DYE",
     solverInput: source.serviceSolverInput,
     zoneId: mixZone.zoneId,
   });
+  const serviceDecisionStatus = serviceDecision.status === "solver_routed" &&
+      serviceDecision.solverResult.status !== "selected"
+    ? (serviceDecision.solverResult.status === "blocked" ? "blocked" : "assessment_required")
+    : serviceDecision.status;
   const serviceDecisionReasonCodes = serviceDecision.status === "solver_routed"
     ? serviceDecision.solverResult.reasonCodes
     : serviceDecision.reasonCodes;
@@ -444,9 +448,6 @@ export function decideZoneServiceDecision(input: {
     : serviceDecision.status === "not_applicable" ? null : serviceDecision.nextStep;
   if (serviceDecision.status !== "not_applicable" &&
       (serviceDecision.status !== "solver_routed" || serviceDecision.solverResult.status !== "selected")) {
-    const gateStatus = serviceDecision.status === "solver_routed"
-      ? (serviceDecision.solverResult.status === "blocked" ? "blocked" : "assessment_required")
-      : serviceDecision.status;
     const gateReason = serviceDecisionReasonCodes[0] ?? "SERVICE_DECISION_REQUIRES_ASSESSMENT";
     const gateTrace: ZoneServiceRuleTrace[] = includeTrace ? [{
       ruleId: "DYE-LIFT-LOWLIGHT-SERVICE-GATE",
@@ -463,7 +464,7 @@ export function decideZoneServiceDecision(input: {
       alternativeService: null, processingRuleStatus: "BLOCKED",
       checkRuleStatus: "BLOCKED", trace: gateTrace, reasons: serviceDecisionReasonCodes,
       alternativeVolume: null, dyeDeveloperDecision: null,
-      serviceDecisionStatus: serviceDecision.status,
+      serviceDecisionStatus,
       serviceDecisionReasonCodes,
       serviceDecisionNextStep,
       serviceFormulaComponents: null,
@@ -481,7 +482,7 @@ export function decideZoneServiceDecision(input: {
       ...decision,
       alternativeVolume: null,
       dyeDeveloperDecision: decision.dyeDeveloperDecision,
-      serviceDecisionStatus: serviceDecision.status,
+      serviceDecisionStatus,
       serviceDecisionReasonCodes,
       serviceDecisionNextStep,
       serviceFormulaComponents: serviceDecision.status === "solver_routed" ? serviceDecision.solverResult.components : null,
@@ -514,7 +515,7 @@ export function decideZoneServiceDecision(input: {
     checkRuleStatus: "BLOCKED",
     trace: [...decision.trace.map((item) => ({ ...item, applied: false })), ...blockedTrace],
     reasons: [...new Set([...decision.reasons, blockerReason])],
-    serviceDecisionStatus: serviceDecision.status,
+    serviceDecisionStatus,
     serviceDecisionReasonCodes,
     serviceDecisionNextStep,
     serviceFormulaComponents: serviceDecision.status === "solver_routed" ? serviceDecision.solverResult.components : null,
