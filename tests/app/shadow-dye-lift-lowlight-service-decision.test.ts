@@ -149,7 +149,7 @@ describe("Shadow DYE lift lowlight service decision", () => {
   });
 
   it("preserves component fractions and explanations without weight and leaves grams null", () => {
-    const input = decisionInput({ targetReflection: "/55" }, undefined);
+    const input = decisionInput({ targetReflection: "/55" }, null);
     const result = decideShadowDyeLiftLowlightService(input);
     expect(result.status).toBe("solver_routed");
     if (result.status !== "solver_routed") return;
