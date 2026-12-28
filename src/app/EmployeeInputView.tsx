@@ -154,6 +154,7 @@ export default function EmployeeInputView() {
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") next = "SINGLE";
+    if (next === "ROOTS_LENGTHS") setServiceIntent(undefined);
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, greyCoverageStrategy, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
       setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
