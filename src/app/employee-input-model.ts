@@ -243,7 +243,7 @@ function deriveLevel12UltraBlonde(
     return highLiftAssessmentResult("اختيار المسامية غير مؤهل لمسار مستوى 12؛ يلزم تقييم تفتيح.");
   }
   const validWeight = totalWeight !== null && Number.isFinite(totalWeight) && totalWeight > 0;
-  return addHairConditionWarning({
+  const level12Result = addHairConditionWarning({
     status: "DIRECT_MATCH",
     formula: [{ code: targetCode, fraction: { numerator: 1, denominator: 1 },
       grams: validWeight ? totalWeight : null, explanation: "مكوّن واحد من كود Ultra Blondes المختار." }],
@@ -255,8 +255,9 @@ function deriveLevel12UltraBlonde(
     processingCheckpointMinutes: 45,
     explanation: ["بروتوكول الخلط والأكسجين والوقت: OFFICIAL_ELGON_CATALOG.",
       "قواعد الأهلية: ADOPTED_INTERNAL_RULE؛ المصدر CROSS_BRAND_CONSENSUS."],
-    approvedForFormulaExecution: false, developerGramsConfirmed: null,
+    approvedForFormulaExecution: false,
   }, hairCondition);
+  return { ...level12Result, developerGramsConfirmed: null };
 }
 
 
@@ -678,7 +679,7 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
   const adjustmentState = { baseDyeResultReady: false, solverCompleted: false };
   const derivedBase = deriveEmployeeInputBase(values, totalWeight, adjustmentState);
   if (adjustmentState.solverCompleted) return derivedBase;
-  return applyDyeFormulaAdjustments(
+  const adjustedResult = applyDyeFormulaAdjustments(
     derivedBase,
     values,
     catalogShadeLevel(values.currentShadeCode),
@@ -686,9 +687,10 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
     totalWeight,
     adjustmentState.baseDyeResultReady,
     (result: DyeFormulaAdjustmentResult) => applyEmployeeDyeDeveloperSelection(
-      { ...result, developerGramsConfirmed: null }, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
+      result, values, catalogShadeLevel(values.currentShadeCode), Number(values.targetLevel), totalWeight,
     ),
   );
+  return { ...adjustedResult, developerGramsConfirmed: null };
 }
 
 
@@ -806,7 +808,7 @@ function deriveEmployeeZoneCore(
       result.processingTimeMax === null || result.processingCheckpointMinutes === null) {
     return blockedZoneResult(`لا تتوفر بيانات تنفيذ مكتملة لخلطة ${zoneName}؛ أوقفي العمل.`);
   }
-  return addHairConditionWarning(result, hairCondition);
+  return { ...addHairConditionWarning(result, hairCondition), developerGramsConfirmed: null };
 }
 
 function deriveEmployeeZone(
