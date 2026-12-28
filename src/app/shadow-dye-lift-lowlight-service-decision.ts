@@ -111,7 +111,7 @@ export function decideShadowDyeLiftLowlightService(
   const codes = targetCatalogCodes(solverInput);
   if (codes === null) {
     return closedDecision("assessment_required", "TARGET_LEVEL_OR_REFLECTION_INVALID",
-      "استكمالي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
+      "استكملي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
   }
   if (!targetIsInCatalog(solverInput, codes)) {
     return closedDecision("blocked", "NOT_IN_CATALOG",
