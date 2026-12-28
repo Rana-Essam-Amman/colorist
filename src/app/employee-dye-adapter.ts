@@ -123,7 +123,7 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
 
   const targetReflection = values.targetReflection === "NATURAL"
     ? "NATURAL"
-    : /^\\/[0-9]+$/.test(values.targetReflection) ? values.targetReflection as `/${string}` : null;
+    : /^\/[0-9]+$/.test(values.targetReflection) ? values.targetReflection as `/${string}` : null;
   const solverInput = targetReflection === null ? null : buildEmployeeDyeSolverInput({
     ...values,
     serviceType: "DYE",
@@ -144,7 +144,9 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
     return {
       status, formula: null, mixingRatio: null, oxidantGrams: null, oxidantVolume: null,
       processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
-      explanation: [decision.nextStep],
+      explanation: decision.status === "consultation_required"
+        ? ["الصبغة لا ترفع صبغة سابقة.", decision.nextStep]
+        : [decision.nextStep],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       serviceDecisionStatus: decision.status,
       serviceDecisionReasonCodes: [...decision.reasonCodes],
