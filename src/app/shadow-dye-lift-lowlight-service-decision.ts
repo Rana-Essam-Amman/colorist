@@ -78,7 +78,7 @@ function targetCatalogCodes(
       (targetLevel > 10 && targetLevel !== 12) ||
       (!Number.isInteger(targetLevel) &&
         (!Number.isInteger(targetLevel * 4) || targetLevel <= 1 || targetLevel >= 10))) return null;
-  if (targetReflection !== "NATURAL" && !/^\\/[0-9]+$/.test(targetReflection)) return null;
+  if (targetReflection !== "NATURAL" && !/^\/[0-9]+$/.test(targetReflection)) return null;
 
   const suffix = targetReflection === "NATURAL" ? "" : targetReflection;
   if (Number.isInteger(targetLevel)) return [`${targetLevel}${suffix}`];
