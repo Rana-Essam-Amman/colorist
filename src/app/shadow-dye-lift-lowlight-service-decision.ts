@@ -149,12 +149,6 @@ export function decideShadowDyeLiftLowlightService(
       "اختاري كود هدف موجوداً في كتالوج Elgon المعتمد قبل تقييم مسار الخدمة.", zoneId);
   }
 
-  const inputMismatch = decisionInput.validateSolverInput?.(solverInput) ?? null;
-  if (inputMismatch !== null) {
-    return closedDecision("assessment_required", inputMismatch,
-      "مدخلات الخدمة لا تطابق التشخيص الحالي؛ أعيدي توحيد تاريخ الشعر والمستوى والهدف والانعكاس قبل الحلّال.", zoneId);
-  }
-
   if (solverInput.hairHistory === "") {
     return closedDecision("assessment_required", "HAIR_HISTORY_UNKNOWN",
       "استكملي تاريخ المعالجات الكيميائية قبل توجيه الحالة إلى الحلّال.", zoneId);
@@ -170,6 +164,12 @@ export function decideShadowDyeLiftLowlightService(
       targetLevel > currentLevel) {
     return closedDecision("consultation_required", "DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR",
       "استشيري المختصة لتقييم مسار تفتيح منفصل أو اختيار هدف مساوٍ/أغمق؛ لا تُنشأ تركيبة بديلة هنا.", zoneId);
+  }
+
+  const inputMismatch = decisionInput.validateSolverInput?.(solverInput) ?? null;
+  if (inputMismatch !== null) {
+    return closedDecision("assessment_required", inputMismatch,
+      "مدخلات الخدمة لا تطابق التشخيص الحالي؛ أعيدي توحيد تاريخ الشعر والمستوى والهدف والانعكاس قبل الحلّال.", zoneId);
   }
 
   // Natural lift, equal/deeper targets, and previously-coloured equal/deeper targets

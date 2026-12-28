@@ -338,8 +338,12 @@ describe("Zone Service Plan Shadow DYE adapter integration", () => {
         serviceIntent: "DYE_LIFT_LOWLIGHT", serviceSolverInput: mismatch.input, ash: 0, beige: 0,
       });
       const item = evaluate([source], spy).zones[0];
-      expect(item?.serviceDecisionStatus, mismatch.label).toBe("assessment_required");
-      expect(item?.serviceDecisionReasonCodes, mismatch.label).toContain("SERVICE_SOLVER_INPUT_MISMATCH");
+      expect(item?.serviceDecisionStatus, mismatch.label).toBe(
+        mismatch.label === "hair history" ? "consultation_required" : "assessment_required",
+      );
+      if (mismatch.label !== "hair history") {
+        expect(item?.serviceDecisionReasonCodes, mismatch.label).toContain("SERVICE_SOLVER_INPUT_MISMATCH");
+      }
       expect(item?.serviceFormulaComponents, mismatch.label).toBeNull();
       expect(item?.provisionalDeveloperVolume, mismatch.label).toBeNull();
       expect(item?.provisionalProcessingMinutes, mismatch.label).toBeNull();
