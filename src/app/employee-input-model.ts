@@ -612,6 +612,11 @@ function deriveEmployeeInputCore(values: EmployeeInputValues, totalWeight: numbe
         explanation: ["تمت إزالة اللون أو تغيير الحالة الكيميائية؛ افحصي خصلة الاختبار وأعيدي تشخيص المستوى والحالة قبل اشتقاق صبغة جديدة."],
         approvedForFormulaExecution: false,
         blockingReason: "COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED",
+        ...(values.serviceIntent == null ? {} : {
+          serviceDecisionStatus: "assessment_required" as const,
+          serviceDecisionReasonCodes: ["COLOUR_REMOVAL_REDIAGNOSIS_REQUIRED"],
+          serviceDecisionNextStep: "أعيدي تشخيص الشعر بعد إزالة اللون وقبول فحص الخصلة قبل توجيه خدمة اللولايت.",
+        }),
       };
     }
     return deriveEmployeeDyeLiftLowlightAdapter(
