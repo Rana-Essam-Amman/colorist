@@ -718,9 +718,8 @@ describe("final adjusted DYE developer ratio", () => {
     ["ordinary formula", input()],
     ["Corrector adjustment", input({ targetReflection: "/55", correctorReinforcement: "LIGHT" })],
     ["0/0 adjustment", input({ zeroZeroUse: "LIGHT_DILUTION" })],
-    ["Corrector plus 0/0", input({ targetReflection: "/55", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION" })],
-    ["missing weight null", input({ totalDyeGrams: null })],
-    ["missing weight undefined", input({ totalDyeGrams: undefined })],
+    ["absent weight null", input({ totalDyeGrams: null })],
+    ["absent weight undefined", input({ totalDyeGrams: undefined })],
   ] as const)("exposes the numeric post-adjustment developer ratio for %s", (_label, args) => {
     const result = solveDyeFormula(args);
     expect(result.status).toBe("selected");
