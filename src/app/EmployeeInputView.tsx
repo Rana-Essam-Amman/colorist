@@ -115,6 +115,7 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
   const [serviceType, setServiceType] = useState<EmployeeServiceType>("DYE");
+  const [serviceIntent, setServiceIntent] = useState<"DYE_LIFT_LOWLIGHT" | undefined>(undefined);
   const [lengthsServiceType, setLengthsServiceType] = useState<"DYE" | "TONER" | "CHROMA">("DYE");
   const [lengthsTargetLevel, setLengthsTargetLevel] = useState("");
   const [lengthsTargetReflection, setLengthsTargetReflection] = useState("");
@@ -153,6 +154,7 @@ export default function EmployeeInputView() {
   }
   function changeMode(next: "SINGLE" | "ROOTS_LENGTHS") {
     if (serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL") next = "SINGLE";
+    if (next === "ROOTS_LENGTHS") setServiceIntent(undefined);
     if (next === "ROOTS_LENGTHS" && mode !== "ROOTS_LENGTHS") {
       const initial: EmployeeRegionFormValues = { hairHistory, currentShade, greyPercentage, greyCoverageStrategy, porosity, weight, stubbornGrey: stubbornGrey === true, hairCondition, longHairDilution, zeroZeroUse };
       setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
@@ -172,6 +174,7 @@ export default function EmployeeInputView() {
       setHairCondition("HEALTHY");
     }
     setServiceType(next);
+    if (next !== "DYE") setServiceIntent(undefined);
     setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
     setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
@@ -214,14 +217,16 @@ export default function EmployeeInputView() {
       return;
     }
     if (colourRemovalAssessmentPending && postRemovalDiagnosisComplete) setColourRemovalAssessmentPending(false);
-    if (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
+    const routedLiftLowlight = serviceType === "DYE" && serviceIntent === "DYE_LIFT_LOWLIGHT";
+    if (!routedLiftLowlight && (!hairHistory || !currentShade || (!standaloneService && (!targetLevel || !targetReflection)) ||
         ((fantasyPastel || toneOnTone) && (!targetLevel || !targetReflection)) || greyPercentage === null ||
-        (!standaloneService && porosity === "UNKNOWN")) {
+        (!standaloneService && porosity === "UNKNOWN"))) {
       const blocked: EmployeeInputResult = {
         status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null, oxidantGrams: null,
         oxidantVolume: null, processingTimeMin: null, processingTimeMax: null, processingCheckpointMinutes: null,
         explanation: [!hairHistory ? "اختيار تاريخ الشعر مطلوب قبل اشتقاق التركيبة." : "أكملي الحقول الأربعة وحددي المسامية ونسبة الشيب قبل طلب النتيجة."],
         approvedForFormulaExecution: false,
+        developerGramsConfirmed: null,
       };
       setResult(blocked); recordAudit("المدخلات", "مدخلات غير مكتملة؛ لم يبدأ اشتقاق الخلطة.");
       recordAudit("الخلطة المشتقة", describeSalonTrialFormula(blocked)); recordAudit("الغرامات", "غير متاحة — لا يوجد اشتقاق صالح.");
@@ -241,7 +246,7 @@ export default function EmployeeInputView() {
         `انعكاس/كود الهدف من الكتالوج: ${targetReflection}`, `تقوية الانعكاس: ${correctorReinforcement}`, `حالة الشعر: ${hairCondition}`, `الشيب: ${greyPercentage}%`, `الشيب العنيد: ${stubbornGrey ? "نعم" : "لا"}`, `المسامية: ${porosity}`,
         `الوزن المدخل: ${parsedWeight === null ? "غير محدد" : `${parsedWeight} غ`}`,
       ].join(" · ");
-    const derived = deriveEmployeeInput({ serviceType, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted, colourRemovalAssessmentPending: colourRemovalAssessmentPending && !postRemovalDiagnosisComplete }, parsedWeight);
+    const derived = deriveEmployeeInput({ serviceType, serviceIntent, longHairDilution, hairHistory, currentShadeCode: currentShade, targetLevel, targetReflection, greyPercentage, greyCoverageStrategy, unwantedReflection, unwantedReflectionSeverity, porosity, stubbornGrey, hairCondition, correctorReinforcement, zeroZeroUse, zeroZeroRemovalStrength, strandTestAccepted, colourRemovalAssessmentPending: colourRemovalAssessmentPending && !postRemovalDiagnosisComplete }, parsedWeight);
     setResult(derived); recordAudit("المدخلات", inputSummary); recordAudit("الخلطة المشتقة", describeSalonTrialFormula(derived));
     recordAudit("الغرامات", derived.formula ? derived.formula.map((part) => `${part.code}: ${part.grams === null ? "لم يُحوّل" : `${part.grams} غ`}`).join(" · ") : "غير متاحة — الاشتقاق محجوب؛ لم يتم تحويل الوزن إلى مكونات.");
   }
@@ -280,7 +285,7 @@ export default function EmployeeInputView() {
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
-    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType}
+    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); }}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} greyCoverageStrategy={greyCoverageStrategy} onGreyCoverageStrategy={(v) => clearSingleResult(setGreyCoverageStrategy, v)} unwantedReflection={unwantedReflection} unwantedReflectionSeverity={unwantedReflectionSeverity} onUnwantedReflection={(v) => clearSingleResult(setUnwantedReflection, v)} onUnwantedReflectionSeverity={(v) => clearSingleResult(setUnwantedReflectionSeverity, v)} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}

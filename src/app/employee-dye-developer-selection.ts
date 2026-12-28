@@ -26,8 +26,10 @@ export function employeeGreyDistributionLevel(
  * The decision policy remains in employee-dye-developer-decision; this adapter
  * only maps its existing output fields onto the shared result contract.
  */
+type EmployeeInputResultDraft = Omit<EmployeeInputResult, "developerGramsConfirmed"> & { developerGramsConfirmed?: null };
+
 export function applyEmployeeDyeDeveloperSelection(
-  result: EmployeeInputResult,
+  result: EmployeeInputResultDraft,
   values: EmployeeDeveloperSelectionValues,
   currentLevel: number | null,
   targetLevel: number,
@@ -35,13 +37,14 @@ export function applyEmployeeDyeDeveloperSelection(
   forceDecision = false,
   includeDeveloperTrace = true,
 ): EmployeeInputResult {
+  const employeeResult: EmployeeInputResult = { ...result, developerGramsConfirmed: null };
   const greyDistributionLevel = employeeGreyDistributionLevel(values);
   const displayMetadata = {
     stubbornGrey: values.stubbornGrey === true,
     ...(greyDistributionLevel === undefined ? {} : { greyDistributionLevel }),
   };
   if (values.serviceType && values.serviceType !== "DYE") {
-    return { ...result, ...displayMetadata };
+    return { ...employeeResult, ...displayMetadata };
   }
   const decision = decideEmployeeDyeDeveloper({
     serviceType: values.serviceType,
@@ -61,7 +64,7 @@ export function applyEmployeeDyeDeveloperSelection(
   });
   const chemicalTrace = includeDeveloperTrace
     ? [
-        ...(result.chemicalTrace ?? []),
+        ...(employeeResult.chemicalTrace ?? []),
         { rule: "DYE_DEVELOPER_STATUS", detail: decision.status },
         { rule: "DYE_DEVELOPER_PROVISIONAL", detail: "true" },
         ...decision.reasonCodes.flatMap((reason) => [
@@ -75,14 +78,14 @@ export function applyEmployeeDyeDeveloperSelection(
         { rule: "APPROVED_FOR_FORMULA_EXECUTION", detail: "false" },
         ...decision.trace.map((detail, index) => ({ rule: `DYE_DEVELOPER_TRACE_${index + 1}`, detail })),
       ]
-    : result.chemicalTrace ?? [];
-  if (!result.formula && !forceDecision) {
-    return { ...result, ...displayMetadata, chemicalTrace };
+    : employeeResult.chemicalTrace ?? [];
+  if (!employeeResult.formula && !forceDecision) {
+    return { ...employeeResult, ...displayMetadata, chemicalTrace };
   }
   if (decision.status !== "selected" || decision.developerVolume === null ||
       decision.processingWindowMinutes === null || decision.checkAtMinutes === null) {
     return {
-      ...result,
+      ...employeeResult,
       ...displayMetadata,
       status: decision.reasonCodes[0] === "HAIR_CONDITION_ASSESSMENT_REQUIRED"
         ? "NEEDS_CONDITION_ASSESSMENT"
@@ -99,14 +102,14 @@ export function applyEmployeeDyeDeveloperSelection(
       processingTimeMin: null,
       processingTimeMax: null,
       processingCheckpointMinutes: null,
-      explanation: result.explanation,
+      explanation: employeeResult.explanation,
       chemicalTrace,
       approvedForFormulaExecution: false,
     };
   }
-  if (!result.formula) return { ...result, ...displayMetadata, chemicalTrace };
+  if (!employeeResult.formula) return { ...employeeResult, ...displayMetadata, chemicalTrace };
   return {
-    ...result,
+    ...employeeResult,
     ...displayMetadata,
     oxidantGrams: decision.developerGramsProvisional,
     oxidantVolume: decision.developerVolume,
