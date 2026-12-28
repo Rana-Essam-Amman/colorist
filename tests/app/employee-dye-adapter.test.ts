@@ -279,7 +279,7 @@ describe("Employee DYE lift lowlight service routing", () => {
 
   it("assesses an explicit unknown service intent instead of falling back to legacy DYE", () => {
     const employee = deriveEmployeeInput({ ...routed(), serviceIntent: "UNKNOWN_INTENT" }, 60);
-    expect(employee.status).toBe("NEEDS_SERVICE_ASSESSMENT");
+    expect(employee.status).toBe("BLOCKED - NO VALID DERIVATION");
     expect(employee.serviceDecisionStatus).toBe("assessment_required");
     expect(employee.serviceDecisionReasonCodes).toContain("SERVICE_INTENT_UNSUPPORTED");
     expect(employee.formula).toBeNull();
