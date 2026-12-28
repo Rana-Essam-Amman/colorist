@@ -21,7 +21,7 @@ export type ZoneServicePlanZoneInput = Omit<MultiZoneMixInput, "diagnosis"> & {
     zone: ZoneServiceDiagnosisZone;
   };
   /** Explicit salon intent; lift/lowlight requires a canonical solver input and never infers it. */
-  serviceIntent: string;
+  serviceIntent: string | null | undefined;
   serviceSolverInput?: ShadowServiceDecisionInput["solverInput"];
 };
 
@@ -456,7 +456,7 @@ export function decideZoneServiceDecision(input: {
     };
   }
   const serviceDecision = decideShadowDyeLiftLowlightService({
-    intent: source.diagnosis.zone.serviceType === "DYE" ? source.serviceIntent : "NOT_DYE",
+    intent: source.diagnosis.zone.serviceType === "DYE" ? (source.serviceIntent ?? "") : "NOT_DYE",
     solverInput: source.serviceSolverInput,
     zoneId: mixZone.zoneId,
   });
