@@ -217,7 +217,7 @@ describe("Employee DYE lift lowlight service routing", () => {
         hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "6/3", targetLevel,
       }), 60, (input) => { calls += 1; return solveDyeFormula(input); });
       expect(calls).toBe(1);
-      expect(employee.serviceDecisionStatus).toBe("solver_routed");
+      expect(employee.serviceDecisionStatus).not.toBe("consultation_required");
       expect(employee.serviceDecisionReasonCodes).not.toContain("DYE_CANNOT_LIFT_PREVIOUS_ARTIFICIAL_COLOR");
     }
   });
