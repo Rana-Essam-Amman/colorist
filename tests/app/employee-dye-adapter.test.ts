@@ -257,7 +257,7 @@ describe("Employee DYE lift lowlight service routing", () => {
     const employee = deriveEmployeeInput(routed({
       targetReflection: "/1", correctorReinforcement: "LIGHT", zeroZeroUse: "LIGHT_DILUTION",
     }), 60);
-    expect(employee.serviceDecisionStatus).toBe("solver_routed");
+    expect(employee.serviceDecisionStatus).toBe("assessment_required");
     expect(employee.status).toBe("يلزم تقييم قبل استعمال 0/0");
     expect(employee.serviceDecisionReasonCodes).toContain("ZERO_ZERO_ASSESSMENT_REQUIRED");
     expect(employee.formula).toBeNull();
@@ -272,7 +272,7 @@ describe("Employee DYE lift lowlight service routing", () => {
     expect(withoutWeight.formula?.every((part) => part.explanation.length > 0)).toBe(true);
     const invalidWeight = deriveEmployeeInput(routed({ targetReflection: "/55" }), 0);
     expect(invalidWeight.status).toBe("BLOCKED - NO VALID DERIVATION");
-    expect(invalidWeight.serviceDecisionStatus).toBe("solver_routed");
+    expect(invalidWeight.serviceDecisionStatus).toBe("blocked");
     expect(invalidWeight.serviceDecisionReasonCodes).toContain("INVALID_DYE_GRAMS");
     expect(invalidWeight.formula).toBeNull();
   });
