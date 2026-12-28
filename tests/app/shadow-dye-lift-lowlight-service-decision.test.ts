@@ -32,11 +32,15 @@ function values(overrides: Partial<EmployeeInputValues> = {}): EmployeeInputValu
   };
 }
 
+type CompleteShadowServiceDecisionInput = Omit<ShadowServiceDecisionInput, "solverInput"> & {
+  solverInput: NonNullable<ShadowServiceDecisionInput["solverInput"]>;
+};
+
 function decisionInput(
   overrides: Partial<EmployeeInputValues> = {},
   weight: number | null | undefined = 60,
   intent = "DYE_LIFT_LOWLIGHT",
-): ShadowServiceDecisionInput {
+): CompleteShadowServiceDecisionInput {
   return {
     intent,
     solverInput: buildEmployeeDyeSolverInput(values(overrides), weight, catalogCodes),
