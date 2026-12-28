@@ -127,7 +127,7 @@ describe("independent Shadow DYE Formula parity", () => {
     expect(employeeDeveloperRatio).toBe("1");
     expect(solver.developerRatio).toBe(1);
     expect(shadow.developerRatio).toBe(1);
-    expect(employee.developerGramsConfirmed).toBeNull();
+    expect(employee.chemicalTrace?.find((entry) => entry.rule === "DEVELOPER_GRAMS_CONFIRMED")?.detail).toBe("null");
     expect(solver.developerGramsConfirmed).toBeNull();
     expect(shadow.developerGramsConfirmed).toBeNull();
     expect(employee.approvedForFormulaExecution).toBe(false);
