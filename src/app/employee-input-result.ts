@@ -19,7 +19,6 @@ export type EmployeeInputStatus =
   | "يلزم تقييم قبل استعمال 0/0"
   | "NEEDS_CONDITION_ASSESSMENT"
   | "NEEDS_POST_REMOVAL_ASSESSMENT"
-  | "NEEDS_SERVICE_ASSESSMENT"
   | "NOT IN CATALOG"
   | "BLOCKED - NO VALID DERIVATION";
 
