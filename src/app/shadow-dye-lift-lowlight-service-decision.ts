@@ -110,7 +110,7 @@ export function decideShadowDyeLiftLowlightService(
     };
   }
 
-  // Missing/invalid target input is assessed explicitly; no target default is inferred.
+  // Absent/invalid target input is assessed explicitly; no target default is inferred.
   const targetLevel = solverInput.targetLevel;
   const targetReflection = solverInput.targetReflection;
   if (typeof targetLevel !== "number" || !Number.isFinite(targetLevel) || targetLevel < 1 ||
@@ -120,7 +120,7 @@ export function decideShadowDyeLiftLowlightService(
   }
 
   // Catalog validation intentionally precedes the artificial-colour lift guard.
-  const codes = targetCatalogCodes(solverInput, targetLevel, targetReflection);
+  const codes = targetCatalogCodes(targetLevel, targetReflection);
   if (codes === null) {
     return closedDecision("assessment_required", "TARGET_LEVEL_OR_REFLECTION_INVALID",
       "استكملي تشخيص مستوى الهدف وانعكاسه دون افتراض قيمة بديلة.", zoneId);
