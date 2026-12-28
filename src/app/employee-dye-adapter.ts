@@ -67,12 +67,6 @@ export function deriveEmployeeDyeAdapter(
   totalDyeGrams: number | null | undefined,
   availableCatalogCodes: readonly string[],
 ): EmployeeInputResult {
-  const targetReflection = values.targetReflection === "NATURAL"
-    ? "NATURAL"
-    : isReflectionSuffix(values.targetReflection) ? values.targetReflection : null;
-  if (targetReflection === null) {
-    throw new Error("Employee DYE adapter requires a prevalidated target reflection.");
-  }
   const input = buildEmployeeDyeSolverInput(values, totalDyeGrams, availableCatalogCodes);
   const solved = solveDyeFormula(input);
   const formula = solved.status === "selected"
