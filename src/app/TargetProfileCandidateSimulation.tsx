@@ -6,6 +6,10 @@ import {
   type TargetSimulationDiagnosis,
 } from "./target-profile-candidate-ranking.js";
 
+function isSaturationBand(value: string): value is TargetProfile["saturation"] { return ["low", "medium-low", "medium", "high"].includes(value); }
+function isHairHistory(value: string): value is TargetSimulationDiagnosis["hairHistory"] { return ["NATURAL", "PREVIOUSLY_COLORED", "PREVIOUSLY_LIGHTENED"].includes(value); }
+function isPorosity(value: string): value is NonNullable<TargetSimulationDiagnosis["porosity"]> { return ["LOW", "NORMAL", "HIGH", "UNKNOWN"].includes(value); }
+
 function optionalNumber(value: string): number | undefined {
   if (value.trim() === "") return undefined;
   const parsed = Number(value);
@@ -90,7 +94,7 @@ export default function TargetProfileCandidateSimulation() {
           <input inputMode="numeric" value={muting} onChange={(event) => setMuting(event.target.value)} placeholder="مثال: 8" />
         </label>
         <label className="employee-input-field">نطاق التشبع
-          <select value={saturation} onChange={(event) => setSaturation(event.target.value as TargetProfile["saturation"])}>
+          <select value={saturation} onChange={(event) => { if (isSaturationBand(event.target.value)) setSaturation(event.target.value); }}>
             <option value="low">منخفض</option><option value="medium-low">متوسط منخفض</option>
             <option value="medium">متوسط</option><option value="high">مرتفع</option>
           </select>
@@ -105,7 +109,7 @@ export default function TargetProfileCandidateSimulation() {
           <input inputMode="decimal" value={currentLevel} onChange={(event) => setCurrentLevel(event.target.value)} placeholder="المستوى الحالي" />
         </label>
         <label className="employee-input-field">تاريخ الشعر
-          <select value={history} onChange={(event) => setHistory(event.target.value as TargetSimulationDiagnosis["hairHistory"])}>
+          <select value={history} onChange={(event) => { if (isHairHistory(event.target.value)) setHistory(event.target.value); }}>
             <option value="NATURAL">طبيعي غير مصبوغ</option>
             <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option>
             <option value="PREVIOUSLY_LIGHTENED">مفتّح سابقاً</option>
@@ -115,7 +119,7 @@ export default function TargetProfileCandidateSimulation() {
           <input inputMode="decimal" value={grey} onChange={(event) => setGrey(event.target.value)} placeholder="%" />
         </label>
         <label className="employee-input-field">المسامية
-          <select value={porosity} onChange={(event) => setPorosity(event.target.value as NonNullable<TargetSimulationDiagnosis["porosity"]>)}>
+          <select value={porosity} onChange={(event) => { if (isPorosity(event.target.value)) setPorosity(event.target.value); }}>
             <option value="UNKNOWN">غير معروفة</option><option value="LOW">منخفضة</option>
             <option value="NORMAL">طبيعية</option><option value="HIGH">عالية</option>
           </select>
