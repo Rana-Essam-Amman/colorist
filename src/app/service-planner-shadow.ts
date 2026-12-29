@@ -3,6 +3,7 @@ import type { TargetProfile, TargetZoneId } from "./target-profile-candidate-ran
 import { classifyDiagnosisMovement } from "./diagnosis-movement-classifier.js";
 
 export type ServicePattern = "GLOBAL" | "BALAYAGE" | "ROOT_MELT" | "LOWLIGHT" | "HIGHLIGHTS";
+export type GreyCoverageStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
 export type ServiceAction =
   | "DEPOSIT_ONLY"
   | "LIFT_AND_DEPOSIT"
@@ -18,6 +19,12 @@ export interface ServicePlannerZoneInput {
   targetProfile: TargetProfile;
   diagnosis: HairDiagnosisSnapshot;
   pattern: ServicePattern;
+  greyStrategy?: GreyCoverageStrategy;
+}
+export interface ServicePlannerZoneTargetInput {
+  targetProfile: TargetProfile;
+  diagnosis: HairDiagnosisSnapshot;
+  greyStrategy?: GreyCoverageStrategy;
 }
 export interface ServicePlannerStep {
   stepId: string;
@@ -72,22 +79,23 @@ function roleFor(zoneId: TargetZoneId, pattern: ServicePattern): ServiceRole {
 function diagnosisHistory(diagnosis: HairDiagnosisSnapshot) {
   return diagnosis.previousLightening === true ? "PREVIOUSLY_LIGHTENED" : diagnosis.dyeHistory;
 }
-function mapClassification(diagnosis: HairDiagnosisSnapshot, target: TargetProfile) {
+function mapClassification(diagnosis: HairDiagnosisSnapshot, target: TargetProfile, greyStrategy?: GreyCoverageStrategy) {
   return classifyDiagnosisMovement({
     currentLevel: diagnosis.currentLevel,
     targetLevel: target.targetLevel,
     hairHistory: diagnosisHistory(diagnosis),
     greyPercentage: diagnosis.greyPercentage,
+    ...(greyStrategy === undefined ? {} : { greyCoverageStrategy: greyStrategy }),
     porosity: diagnosis.porosity,
     ...(diagnosis.damage === null ? {} : { hairCondition: diagnosis.damage }),
   });
 }
 
-function buildZoneDecision(input: ServicePlannerZoneInput): ServicePlannerZoneDecision {
+function buildZoneDecision(input: ServicePlannerZoneInput, preserveLegacyGreyConsultation = false): ServicePlannerZoneDecision {
   const { diagnosis, targetProfile, pattern } = input;
   const zoneId = diagnosis.zoneId;
   const role = roleFor(zoneId, pattern);
-  const classification = mapClassification(diagnosis, targetProfile);
+  const classification = mapClassification(diagnosis, targetProfile, input.greyStrategy);
   const delta = classification.levelDelta;
   const history = diagnosisHistory(diagnosis);
   const highDamage = diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING";
@@ -126,7 +134,8 @@ function buildZoneDecision(input: ServicePlannerZoneInput): ServicePlannerZoneDe
     requiredConsultation = true;
     saferAlternative = "تأجيل التفتيح والاكتفاء بتقييم الحالة إلى حين ظهور نتيجة اختبار الخصلة.";
     confidence = Math.min(confidence, 0.3);
-  } else if (classification.reasonCode === "GREY_STRATEGY_REQUIRED") {
+  } else if (classification.reasonCode === "GREY_STRATEGY_REQUIRED" &&
+      !(diagnosis.greyPercentage !== null && diagnosis.greyPercentage > 50 && !preserveLegacyGreyConsultation)) {
     action = "CORRECTIVE_CONSULTATION";
     reasons.push("استراتيجية تغطية الشيب غير محددة؛ لا تُحسم نسبة Natural أو أي خلطة.");
     blockers.push("GREY_STRATEGY_REQUIRED");
@@ -193,8 +202,10 @@ function buildZoneDecision(input: ServicePlannerZoneInput): ServicePlannerZoneDe
 
   if (diagnosis.greyPercentage !== null && diagnosis.greyPercentage > 50) {
     reasons.push("نسبة الشيب مرتفعة؛ توجد مخاطرة تغطية تحتاج استراتيجية صريحة.");
-    if (!blockers.includes("GREY_STRATEGY_REQUIRED")) blockers.push("GREY_STRATEGY_REQUIRED");
-    requiredConsultation = true;
+    if (input.greyStrategy === undefined) {
+      if (!blockers.includes("GREY_STRATEGY_REQUIRED")) blockers.push("GREY_STRATEGY_REQUIRED");
+      requiredConsultation = true;
+    }
     evidence.push(policyEvidence("NATURAL_GREY_COVERAGE_RATIO", "DISPUTED", null));
     confidence = Math.min(confidence, 0.45);
   }
@@ -229,17 +240,13 @@ function buildZoneDecision(input: ServicePlannerZoneInput): ServicePlannerZoneDe
   };
 }
 
-/** Deterministic service classification only; no formula solver or Developer path is imported or invoked. */
-export function planServiceShadow(
-  targetProfile: TargetProfile,
-  hairDiagnosis: readonly HairDiagnosisSnapshot[],
-  pattern: ServicePattern,
-): ServicePlannerShadowResult {
-  const zoneOrder: readonly TargetZoneId[] = ["roots", "mid-lengths", "ends", "face-frame", "global"];
-  const orderedDiagnosis = [...hairDiagnosis].sort((left, right) =>
-    zoneOrder.indexOf(left.zoneId) - zoneOrder.indexOf(right.zoneId),
+const zoneOrder: readonly TargetZoneId[] = ["roots", "mid-lengths", "ends", "face-frame", "global"];
+
+function buildServicePlannerResult(inputs: readonly ServicePlannerZoneInput[], preserveLegacyGreyConsultation = false): ServicePlannerShadowResult {
+  const orderedInputs = [...inputs].sort((left, right) =>
+    zoneOrder.indexOf(left.diagnosis.zoneId) - zoneOrder.indexOf(right.diagnosis.zoneId),
   );
-  const zones = orderedDiagnosis.map((diagnosis) => buildZoneDecision({ targetProfile, diagnosis, pattern }));
+  const zones = orderedInputs.map((input) => buildZoneDecision(input, preserveLegacyGreyConsultation));
   const roleSequence = zones.map((zone) => zone.role);
   const requiredConsultation = zones.some((zone) => zone.requiredConsultation);
   const consultationReasons = zones.flatMap((zone) =>
@@ -252,13 +259,33 @@ export function planServiceShadow(
   const highestRisk = riskScore >= 3 ? "CRITICAL" : riskScore === 2 ? "HIGH" : riskScore === 1 ? "MEDIUM" : "LOW";
   const saferAlternative = zones.find((zone) => zone.saferAlternative !== null)?.saferAlternative ?? null;
   return {
-    zones,
-    roleSequence,
-    highestRisk,
-    requiredConsultation,
-    consultationReasons,
-    saferAlternative,
-    approvedForFormulaExecution: false,
-    developerGramsConfirmed: null,
+    zones, roleSequence, highestRisk, requiredConsultation, consultationReasons, saferAlternative,
+    approvedForFormulaExecution: false, developerGramsConfirmed: null,
   };
+}
+
+/** One deterministic plan; each supplied zone is classified against its own confirmed target. */
+export function planServiceForZoneTargetsShadow(
+  zoneInputs: readonly ServicePlannerZoneTargetInput[],
+  pattern: ServicePattern,
+): ServicePlannerShadowResult {
+  if (zoneInputs.length === 0) throw new Error("EMPTY_ZONE_INPUTS");
+  const seen = new Set<TargetZoneId>();
+  for (const input of zoneInputs) {
+    if (input.targetProfile.zoneId !== input.diagnosis.zoneId) throw new Error("ZONE_ID_MISMATCH");
+    if (seen.has(input.diagnosis.zoneId)) throw new Error("DUPLICATE_ZONE");
+    seen.add(input.diagnosis.zoneId);
+  }
+  return buildServicePlannerResult(zoneInputs.map((input) => ({ ...input, pattern })));
+}
+
+/** Backward-compatible shared-target entry point; preserves the original V0.4.7 behavior. */
+export function planServiceShadow(
+  targetProfile: TargetProfile,
+  hairDiagnosis: readonly HairDiagnosisSnapshot[],
+  pattern: ServicePattern,
+): ServicePlannerShadowResult {
+  return buildServicePlannerResult(hairDiagnosis.map((diagnosis) => ({
+    targetProfile, diagnosis, pattern,
+  })), true);
 }

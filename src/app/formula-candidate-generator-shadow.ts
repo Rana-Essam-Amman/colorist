@@ -7,7 +7,8 @@ import {
 import type { EvidenceProvenance, FormulaCandidateComponent, FormulaCandidateSnapshot, HairDiagnosisSnapshot } from "./inference-evidence-contracts.js";
 import type { ServicePlannerZoneDecision } from "./service-planner-shadow.js";
 
-export type GreyCoverageStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
+import type { GreyCoverageStrategy } from "./service-planner-shadow.js";
+export type { GreyCoverageStrategy } from "./service-planner-shadow.js";
 export type ShadowComponentRole = "MAIN" | "SUPPORT" | "MUTING" | "DILUTER" | "NATURAL";
 export type CandidateGeneratorStatus = "GENERATED" | "GENERATED_INCOMPLETE_FAMILY" | "BLOCKED" | "LIGHTENING_RESULT_REQUIRED" | "CONSULTATION_REQUIRED";
 export interface FormulaCandidateGeneratorInput {

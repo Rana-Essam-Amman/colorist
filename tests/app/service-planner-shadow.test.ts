@@ -5,7 +5,8 @@ import {
   type DiagnosisMixTarget,
   type DiagnosisMixZoneInput,
 } from "../../src/app/diagnosis-mix-planner-shadow.js";
-import { planServiceShadow, type ServicePattern } from "../../src/app/service-planner-shadow.js";
+import { planServiceForZoneTargetsShadow, planServiceShadow, type GreyCoverageStrategy, type ServicePattern } from "../../src/app/service-planner-shadow.js";
+import { generateFormulaCandidatesShadow, type GreyCoverageStrategy as GeneratorGreyCoverageStrategy } from "../../src/app/formula-candidate-generator-shadow.js";
 import type { HairDiagnosisSnapshot } from "../../src/app/inference-evidence-contracts.js";
 import type { TargetProfile } from "../../src/app/target-profile-candidate-ranking.js";
 
@@ -234,5 +235,156 @@ describe("V0.4.7 service planner Shadow", () => {
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.zones[0]?.developerVol).toBeNull();
+  });
+});
+
+function zoneTarget(zoneId: TargetProfile["zoneId"], targetLevel: number): TargetProfile {
+  return { ...target, zoneId, targetLevel, primaryReflection: 4 };
+}
+function zoneDiagnosis(zoneId: HairDiagnosisSnapshot["zoneId"], overrides: Partial<HairDiagnosisSnapshot> = {}): HairDiagnosisSnapshot {
+  return diagnosis({ zoneId, ...overrides });
+}
+function generatedFor(
+  targetProfile: TargetProfile,
+  hair: HairDiagnosisSnapshot,
+  serviceDecision: ReturnType<typeof planServiceForZoneTargetsShadow>["zones"][number] | undefined,
+  greyStrategy?: GreyCoverageStrategy,
+) {
+  if (serviceDecision === undefined) throw new Error("SERVICE_DECISION_ABSENT_IN_TEST");
+  return generateFormulaCandidatesShadow({
+    targetProfile, diagnosis: hair, serviceDecision,
+    ...(greyStrategy === undefined ? {} : { greyStrategy }),
+  });
+}
+
+describe("V0.4.7 independent per-zone targets and grey strategy", () => {
+  it("classifies each zone only against its own target and keeps canonical order", () => {
+    const result = planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("ends", 5), diagnosis: zoneDiagnosis("ends", { currentLevel: 8 }) },
+      { targetProfile: zoneTarget("roots", 6), diagnosis: zoneDiagnosis("roots", { currentLevel: 5 }) },
+    ], "BALAYAGE");
+    expect(result.zones.map((zone) => zone.zoneId)).toEqual(["roots", "ends"]);
+    expect(result.zones.map((zone) => zone.action)).toEqual(["LIFT_AND_DEPOSIT", "DEPOSIT_ONLY"]);
+    expect(result.roleSequence).toEqual(["ROOT_DEPTH", "END_LIGHTNESS"]);
+  });
+
+  it("classifies Root Melt roots at their own darker target while independently classifying ends", () => {
+    const result = planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("ends", 7), diagnosis: zoneDiagnosis("ends", { currentLevel: 5 }) },
+      { targetProfile: zoneTarget("roots", 5), diagnosis: zoneDiagnosis("roots", { currentLevel: 7 }) },
+    ], "ROOT_MELT");
+    expect(result.zones.map((zone) => zone.action)).toEqual(["DEEPEN_ROOT", "LIFT_AND_DEPOSIT"]);
+    expect(result.zones.map((zone) => zone.role)).toEqual(["ROOT_DEPTH", "END_LIGHTNESS"]);
+  });
+
+  it("keeps the complete Balayage role sequence with four distinct targets", () => {
+    const result = planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("face-frame", 6), diagnosis: zoneDiagnosis("face-frame", { currentLevel: 5 }) },
+      { targetProfile: zoneTarget("ends", 8), diagnosis: zoneDiagnosis("ends", { currentLevel: 5 }) },
+      { targetProfile: zoneTarget("mid-lengths", 7), diagnosis: zoneDiagnosis("mid-lengths", { currentLevel: 6 }) },
+      { targetProfile: zoneTarget("roots", 5), diagnosis: zoneDiagnosis("roots", { currentLevel: 7 }) },
+    ], "BALAYAGE");
+    expect(result.zones.map((zone) => zone.role)).toEqual([
+      "ROOT_DEPTH", "MID_BLEND", "END_LIGHTNESS", "FACE_FRAME",
+    ]);
+    expect(result.roleSequence).toEqual(["ROOT_DEPTH", "MID_BLEND", "END_LIGHTNESS", "FACE_FRAME"]);
+    expect(result.zones.map((zone) => zone.action)).toEqual([
+      "DEPOSIT_ONLY", "LIFT_AND_DEPOSIT", "LIGHTEN_AND_TONE", "LIFT_AND_DEPOSIT",
+    ]);
+  });
+
+  it("retains the shared-target legacy entry point and the generator type re-export", () => {
+    const legacy = planServiceShadow(target, [diagnosis({ zoneId: "roots" }), diagnosis({ zoneId: "ends" })], "GLOBAL");
+    expect(legacy.zones.map((zone) => zone.zoneId)).toEqual(["roots", "ends"]);
+    expect(legacy.zones.every((zone) => zone.action === "LIFT_AND_DEPOSIT")).toBe(true);
+    const compatible: GeneratorGreyCoverageStrategy = "FULL_COVERAGE";
+    expect(compatible).toBe("FULL_COVERAGE");
+  });
+
+  it("rejects mismatched zone IDs, duplicate zones and empty input explicitly", () => {
+    expect(() => planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("roots", 7), diagnosis: zoneDiagnosis("ends") },
+    ], "GLOBAL")).toThrow("ZONE_ID_MISMATCH");
+    expect(() => planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("roots", 7), diagnosis: zoneDiagnosis("roots") },
+      { targetProfile: zoneTarget("roots", 6), diagnosis: zoneDiagnosis("roots") },
+    ], "GLOBAL")).toThrow("DUPLICATE_ZONE");
+    expect(() => planServiceForZoneTargetsShadow([], "GLOBAL")).toThrow("EMPTY_ZONE_INPUTS");
+  });
+
+  it("accepts a single supplied zone without fabricating other zones", () => {
+    const result = planServiceForZoneTargetsShadow([
+      { targetProfile: zoneTarget("roots", 5), diagnosis: zoneDiagnosis("roots", { currentLevel: 7 }) },
+    ], "ROOT_MELT");
+    expect(result.zones).toHaveLength(1);
+    expect(result.zones[0]?.action).toBe("DEEPEN_ROOT");
+  });
+
+  it("keeps the high-grey unspecified-strategy blocker and lets the generator block with zero candidates", () => {
+    const profile = zoneTarget("roots", 7);
+    const hair = zoneDiagnosis("roots", { greyPercentage: 80 });
+    const plan = planServiceForZoneTargetsShadow([{ targetProfile: profile, diagnosis: hair }], "GLOBAL");
+    const generated = generatedFor(profile, hair, plan.zones[0]);
+    expect(plan.zones[0]?.blockers).toContain("GREY_STRATEGY_REQUIRED");
+    expect(plan.zones[0]?.requiredConsultation).toBe(true);
+    expect(generated.status).toBe("BLOCKED");
+    expect(generated.candidates).toHaveLength(0);
+  });
+
+  it("allows explicit FULL_COVERAGE through to an incomplete conditional Natural family", () => {
+    const profile = zoneTarget("roots", 7);
+    const hair = zoneDiagnosis("roots", { greyPercentage: 80 });
+    const plan = planServiceForZoneTargetsShadow([{
+      targetProfile: profile, diagnosis: hair, greyStrategy: "FULL_COVERAGE",
+    }], "GLOBAL");
+    const generated = generatedFor(profile, hair, plan.zones[0], "FULL_COVERAGE");
+    expect(plan.zones[0]?.blockers).not.toContain("GREY_STRATEGY_REQUIRED");
+    expect(plan.zones[0]?.requiredConsultation).toBe(false);
+    expect(generated.status).toBe("GENERATED_INCOMPLETE_FAMILY");
+    expect(generated.candidates.length).toBeGreaterThan(0);
+    expect(generated.candidates.every((candidate) =>
+      candidate.unresolvedComponents.some((component) =>
+        component.role === "NATURAL" && component.ratio === null &&
+        component.reason === "NATURAL_RATIO_DISPUTED",
+      ),
+    )).toBe(true);
+  });
+
+  it("preserves non-grey consultation blockers with explicit FULL_COVERAGE", () => {
+    const profile = zoneTarget("roots", 7);
+    const hair = zoneDiagnosis("roots", { greyPercentage: 80, damage: "CLEARLY_DAMAGED" });
+    const plan = planServiceForZoneTargetsShadow([{
+      targetProfile: profile, diagnosis: hair, greyStrategy: "FULL_COVERAGE",
+    }], "GLOBAL");
+    const generated = generatedFor(profile, hair, plan.zones[0], "FULL_COVERAGE");
+    expect(plan.zones[0]?.blockers).not.toContain("GREY_STRATEGY_REQUIRED");
+    expect(plan.zones[0]?.blockers).toContain("HAIR_CONDITION_REQUIRES_ASSESSMENT");
+    expect(plan.zones[0]?.requiredConsultation).toBe(true);
+    expect(generated.status).toBe("CONSULTATION_REQUIRED");
+    expect(generated.candidates).toHaveLength(0);
+  });
+
+  it("does not create a grey blocker when a strategy is supplied for low or absent grey", () => {
+    const profile = zoneTarget("roots", 7);
+    const lowHair = zoneDiagnosis("roots", { greyPercentage: 20 });
+    const low = planServiceForZoneTargetsShadow([{
+      targetProfile: profile, diagnosis: lowHair, greyStrategy: "FULL_COVERAGE",
+    }], "GLOBAL");
+    expect(low.zones[0]?.blockers).not.toContain("GREY_STRATEGY_REQUIRED");
+    expect(low.zones[0]?.requiredConsultation).toBe(false);
+    expect(low.zones[0]?.action).toBe("LIFT_AND_DEPOSIT");
+    const zero = planServiceForZoneTargetsShadow([{
+      targetProfile: profile, diagnosis: zoneDiagnosis("roots", { greyPercentage: 0 }),
+      greyStrategy: "GREY_BLENDING",
+    }], "GLOBAL");
+    expect(zero.zones[0]?.blockers).not.toContain("GREY_STRATEGY_REQUIRED");
+    expect(zero.zones[0]?.requiredConsultation).toBe(false);
+  });
+
+  it("keeps the legacy shared-target high-grey behavior unchanged without a strategy", () => {
+    const legacy = planServiceShadow(target, [diagnosis({ greyPercentage: 80 })], "GLOBAL");
+    expect(legacy.zones[0]?.action).toBe("CORRECTIVE_CONSULTATION");
+    expect(legacy.zones[0]?.blockers).toContain("GREY_STRATEGY_REQUIRED");
+    expect(legacy.zones[0]?.requiredConsultation).toBe(true);
   });
 });
