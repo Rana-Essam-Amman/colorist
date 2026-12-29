@@ -3,6 +3,7 @@ import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeIn
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
+import { deriveEmployeeMultiZoneInput, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import { employeeInputAuditLabel, employeeInputStatusLabel } from "./employee-input-result.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
@@ -141,11 +142,12 @@ export default function EmployeeInputView() {
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [zonesResult, setZonesResult] = useState<EmployeeInputZonesResult | null>(null);
+  const [multiZoneResult, setMultiZoneResult] = useState<EmployeeMultiZoneResult | null>(null);
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
     if (serviceType !== "CHROMA" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
-      setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
+      setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null); setMultiZoneResult(null);
     }
   }, [targetLevel, serviceType]);
 
@@ -160,7 +162,7 @@ export default function EmployeeInputView() {
       setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
       setRoots(initial); setLengths(emptyRegion);
     }
-    setMode(next); setResult(null); setZonesResult(null);
+    setMode(next); setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
     const completedRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL" &&
@@ -174,7 +176,11 @@ export default function EmployeeInputView() {
       setHairCondition("HEALTHY");
     }
     setServiceType(next);
-    if (next !== "DYE") setServiceIntent(undefined);
+    if (next !== "DYE") {
+      setServiceIntent(undefined);
+      setRoots((current) => ({ ...current, serviceIntent: undefined }));
+      setLengths((current) => ({ ...current, serviceIntent: undefined }));
+    }
     setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
     setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
@@ -183,11 +189,11 @@ export default function EmployeeInputView() {
     else if (next === "CHROMA") setTargetLevel("CHROMA");
     else setTargetLevel("");
     setTargetReflection("");
-    setResult(null); setZonesResult(null);
+    setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
     setLengthsServiceType(next);
-    if (next !== "DYE") setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
+    if (next !== "DYE") setLengths((current) => ({ ...current, serviceIntent: undefined, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "TONER") { setLengthsTargetLevel("10"); setLengthsTargetReflection("/105"); }
     else if (next === "CHROMA") { setLengthsTargetLevel("CHROMA"); setLengthsTargetReflection("901"); }
     else {
@@ -195,9 +201,10 @@ export default function EmployeeInputView() {
       setLengthsTargetLevel(targetLevel);
       setLengthsTargetReflection(options.some((option) => option.value === targetReflection) ? targetReflection : options[0]?.value ?? "");
     }
-    setZonesResult(null);
+    setZonesResult(null); setMultiZoneResult(null);
   }
   function calculateSingle() {
+    setZonesResult(null); setMultiZoneResult(null);
     const clearGloss = serviceType === "CLEAR_GLOSS";
     const fantasyPastel = serviceType === "FANTASY_PASTEL";
     const toneOnTone = serviceType === "TONE_ON_TONE_STRANDS";
@@ -252,28 +259,46 @@ export default function EmployeeInputView() {
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      greyCoverageStrategy: region.greyCoverageStrategy, unwantedReflection: region.unwantedReflection, unwantedReflectionSeverity: region.unwantedReflectionSeverity, porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, zeroZeroUse: region.zeroZeroUse, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      greyCoverageStrategy: region.greyCoverageStrategy, unwantedReflection: region.unwantedReflection, unwantedReflectionSeverity: region.unwantedReflectionSeverity,
+      porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution,
+      zeroZeroUse: region.zeroZeroUse, serviceIntent: region.serviceIntent, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
-    const derived = deriveEmployeeInputZones({
-      serviceType, targetLevel, targetReflection, lengthsServiceType,
-      lengthsTargetLevel: lengthsServiceType === "DYE" ? targetLevel : lengthsTargetLevel || targetLevel,
-      lengthsTargetReflection: lengthsServiceType === "DYE" ? targetReflection : lengthsTargetReflection || targetReflection,
-      correctorReinforcement,
-    }, toZoneValues(roots), toZoneValues(lengths));
-    setZonesResult(derived); setResult(null);
+    if (serviceType === "DYE" && lengthsServiceType === "DYE" &&
+        (roots.serviceIntent != null || lengths.serviceIntent != null)) {
+      const derived = deriveEmployeeMultiZoneInput([
+        { ...toZoneValues(roots), zoneId: "roots", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: roots.serviceIntent, correctorReinforcement },
+        { ...toZoneValues(lengths), zoneId: "mid-lengths", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: lengths.serviceIntent, correctorReinforcement },
+      ]);
+      setMultiZoneResult(derived); setZonesResult(null); setResult(null);
+      for (const zone of derived.zones) {
+        recordAudit(`قرار ${zone.label}`, `${zone.status} · ${zone.reason ?? ""} · ${zone.nextStep ?? ""}`);
+        if (zone.status === "solver_routed") {
+          recordAudit(`خلطة ${zone.label}`, zone.components?.map((part) => `${part.code}: ${part.grams === null ? "كسور فقط" : `${part.grams} غ`}`).join(" · ") ?? "غير متاحة");
+        }
+      }
+      recordAudit("مجاميع المناطق", `${derived.totals.status} · الصبغة: ${derived.totals.dyeGrams ?? "غير متاحة"} غ · Developer: ${derived.totals.developerGramsProvisional ?? "غير محسوب"} غ`);
+    } else {
+      const derived = deriveEmployeeInputZones({
+        serviceType, targetLevel, targetReflection, lengthsServiceType,
+        lengthsTargetLevel: lengthsServiceType === "DYE" ? targetLevel : lengthsTargetLevel || targetLevel,
+        lengthsTargetReflection: lengthsServiceType === "DYE" ? targetReflection : lengthsTargetReflection || targetReflection,
+        correctorReinforcement,
+      }, toZoneValues(roots), toZoneValues(lengths));
+      setZonesResult(derived); setMultiZoneResult(null); setResult(null);
+      if (derived.executionReady) {
+        recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
+        recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
+        recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
+      } else {
+        recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
+      }
+    }
     recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الحالة: ${roots.hairCondition} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
     recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الحالة: ${lengths.hairCondition} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
-    if (derived.executionReady) {
-      recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
-      recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
-      recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
-    } else {
-      recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
-    }
   }
   function clearSingleResult<T>(setter: (value: T) => void, value: T) {
-    setter(value); setResult(null); setZonesResult(null);
+    setter(value); setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function recordTimerStatus(event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     recordAudit("المؤقت", describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
@@ -285,7 +310,7 @@ export default function EmployeeInputView() {
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
-    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); }}
+    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); setMultiZoneResult(null); }}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} greyCoverageStrategy={greyCoverageStrategy} onGreyCoverageStrategy={(v) => clearSingleResult(setGreyCoverageStrategy, v)} unwantedReflection={unwantedReflection} unwantedReflectionSeverity={unwantedReflectionSeverity} onUnwantedReflection={(v) => clearSingleResult(setUnwantedReflection, v)} onUnwantedReflectionSeverity={(v) => clearSingleResult(setUnwantedReflectionSeverity, v)} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
@@ -301,8 +326,8 @@ export default function EmployeeInputView() {
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => { clearSingleResult(setGreyPercentage, v); if (v === 0) setGreyCoverageStrategy(undefined); }}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
-      roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); }}
-      onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
+      roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); setMultiZoneResult(null); }}
+      onLengths={(v) => { setLengths(v); setZonesResult(null); setMultiZoneResult(null); }} />
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
     {mode === "SINGLE" && serviceType === "FANTASY_PASTEL" && result && <section className="employee-result employee-fantasy-pastel-blocked" aria-label="نتيجة فانتازيا باستيل 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
@@ -353,6 +378,56 @@ export default function EmployeeInputView() {
               checkMessage={serviceType === "CHROMA" ? "الكروما - المنطقة" : result.mixingRatio === "1:2" ? "المنطقة" : "عند الحد الأدنى لوقت المعالجة"} startLabel={serviceType === "TONER" ? "انحط التونر" : serviceType === "CHROMA" ? "انحطت الكروما" : "تم وضع الصبغة"} autoResumeAfterCheck onStatusChange={recordTimerStatus} /></>}
       </section>}
     </>}
+
+    {mode === "ROOTS_LENGTHS" && multiZoneResult && <section className="employee-zones-outcome" aria-label="نتيجة الجذور والأطوال">
+      <h3>نتيجة الجذور والأطوال</h3>
+      <div className="employee-zone-results">
+        {multiZoneResult.zones.map((zone) => <section className="employee-zone-result-card" key={zone.zoneId} aria-label={`نتيجة ${zone.label}`}>
+          <h3>{zone.label}</h3>
+          {zone.status === "solver_routed" ? <>
+            {zone.components && <ul className="employee-formula-list">
+              {zone.components.map((part) => <li key={part.code}>
+                <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
+                <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+              </li>)}
+            </ul>}
+            {zone.repigmentation && <section aria-label={`إعادة التصبغ - ${zone.label}`}>
+              <h4>إعادة التصبغ</h4>
+              <ul className="employee-formula-list">
+                {zone.repigmentation.formula.map((part) => <li key={part.code}>
+                  <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
+                  <strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+                </li>)}
+              </ul>
+            </section>}
+            <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume === null ? "غير محدد" : `${zone.developerVolume} Vol`}
+              {zone.developerGramsProvisional === null ? " · الغرامات غير متاحة" : ` · ${zone.developerGramsProvisional.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}
+            </p>
+            {zone.timer && <section className="employee-timer-panel" aria-label={`مؤقت ${zone.label}`}>
+              <h4>مؤقت {zone.label}</h4>
+              <p>نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
+              <ProcessingTimer durationMinutes={zone.timer.processingTimeMax}
+                checkAfterMinutes={zone.timer.processingCheckpointMinutes}
+                checkMessage={zone.label}
+                startLabel={`تم وضع الصبغة - ${zone.label}`}
+                autoResumeAfterCheck
+                onStatusChange={(event) => recordZoneTimerStatus(zone.zoneId === "roots" ? "الجذور" : "الأطوال", event)} />
+            </section>}
+          </> : <section className="employee-zones-blocked" aria-live="polite">
+            <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
+            {zone.reason && <p>{employeeInputAuditLabel(zone.reason)}</p>}
+            {zone.nextStep && <p>{employeeInputAuditLabel(zone.nextStep)}</p>}
+          </section>}
+        </section>)}
+      </div>
+      <section className="employee-zone-totals" aria-label="مجاميع المناطق">
+        <p>حالة المجموع: {multiZoneResult.totals.status === "complete" ? "مكتمل" : multiZoneResult.totals.status === "partial" ? "جزئي" : "غير متاح"}.</p>
+        <p>مجموع وزن الصبغة للمناطق الموجهة والموزونة: {multiZoneResult.totals.dyeGrams === null ? "غير متاح" : `${multiZoneResult.totals.dyeGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}.</p>
+        <p>مجموع Developer المؤقت للمناطق الموجهة والموزونة: {multiZoneResult.totals.developerGramsProvisional === null ? "غير محسوب" : `${multiZoneResult.totals.developerGramsProvisional.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}.</p>
+        {multiZoneResult.totals.status !== "complete" && <p>المجموع جزئي أو غير متاح؛ المناطق الاستشارية أو المحجوبة أو التي لا تملك وزناً لا تدخل في الجمع.</p>}
+        <p>تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.</p>
+      </section>
+    </section>}
 
     {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
       {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">

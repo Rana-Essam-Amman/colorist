@@ -1859,3 +1859,57 @@ test("Salon Trial: Employee selects Lift/Lowlight for previously coloured lighte
     expect(visibleText).not.toContain(token);
   }
 });
+
+
+test("Salon Trial: independent roots Lift formula and previously coloured lengths consultation stay isolated", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
+  await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
+  await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
+
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("الانعكاس المزعج الموجود - الجذور").selectOption("NONE");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
+  await rootsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الجذور: عادية" }).click();
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+
+  await page.getByLabel("نية خدمة الصبغة - الأطوال").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("تاريخ الشعر - الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطوال").selectOption("6/3");
+  await page.getByLabel("الانعكاس المزعج الموجود - الأطوال").selectOption("NONE");
+  const lengthsGrey = page.getByLabel("نسبة الشيب - الأطوال");
+  await lengthsGrey.press("ArrowUp");
+  await lengthsGrey.press("Home");
+  await page.getByRole("button", { name: "المسامية - الأطوال: عادية" }).click();
+  await page.getByLabel("وزن صبغة الأطوال (غ)").fill("60");
+
+  await page.getByRole("button", { name: "عرض النتيجة" }).click();
+
+  const roots = page.getByRole("region", { name: "نتيجة الجذور" });
+  const lengths = page.getByRole("region", { name: "نتيجة منتصف الأطوال" });
+  await expect(roots.locator(".employee-formula-list")).toBeVisible();
+  await expect(roots.locator(".employee-oxidant-weight")).toContainText("Developer / الأكسجين");
+  await expect(roots.locator(".employee-timer-panel")).toHaveCount(1);
+  await expect(lengths).toContainText("تحتاج هذه المنطقة إلى استشارة");
+  await expect(lengths).toContainText("الصبغة لا ترفع صبغة سابقة.");
+  await expect(lengths).toContainText("استشيري");
+  for (const selector of [".employee-formula-list", ".employee-oxidant-weight",
+    ".employee-processing-time", ".employee-timer-panel", ".employee-repigmentation-plan"]) {
+    await expect(lengths.locator(selector)).toHaveCount(0);
+  }
+  await expect(page.getByText("حالة المجموع: جزئي.")).toBeVisible();
+  await expect(page.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /تصدير|طباعة/ })).toHaveCount(0);
+
+  const visibleText = await page.locator("body").innerText();
+  for (const token of ["EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
+    "APPROVED_FOR_FORMULA_EXECUTION", "chemicalRules", "ignoredInputs",
+    "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
+    expect(visibleText).not.toContain(token);
+  }
+});

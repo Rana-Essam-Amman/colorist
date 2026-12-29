@@ -146,6 +146,9 @@ export function deriveEmployeeDyeLiftLowlightAdapter(
   const decision = decideShadowDyeLiftLowlightService({
     intent,
     solverInput,
+    validateSolverInput: () => values.greyPercentage === null
+      ? "GREY_PERCENTAGE_REQUIRED"
+      : values.porosity === "UNKNOWN" ? "POROSITY_REQUIRED" : null,
   }, solver);
 
   if (decision.status === "assessment_required" || decision.status === "blocked" ||
