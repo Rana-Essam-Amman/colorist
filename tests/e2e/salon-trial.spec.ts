@@ -1988,3 +1988,24 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
     expect(visibleText).not.toContain(token);
   }
 });
+
+
+test("Salon Trial: disabled four-zone inputs stay private and retain their own values when re-enabled", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "المناطق الأربع" }).click();
+  const endsToggle = page.getByLabel("تفعيل الأطراف");
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
+  await expect(endsToggle).toBeChecked();
+  await endsToggle.uncheck();
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  await expect(outcome.getByRole("region", { name: "نتيجة الأطراف" })).toHaveCount(0);
+  await expect(outcome.getByRole("region", { name: "نتيجة الجذور" })).toBeVisible();
+  await expect(outcome.getByText("حالة المجموع: غير متاح.")).toBeVisible();
+  await endsToggle.check();
+  await expect(page.getByLabel("تاريخ الشعر - الأطراف")).toHaveValue("PREVIOUSLY_COLORED");
+  await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
+  await expect(page.getByRole("region", { name: "نتائج المناطق الأربع" }).getByRole("region", { name: "نتيجة الأطراف" })).toHaveCount(0);
+});
