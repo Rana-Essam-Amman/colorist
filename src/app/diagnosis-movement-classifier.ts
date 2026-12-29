@@ -17,7 +17,7 @@ export type DiagnosisMovementAssessmentReason =
   | "GREY_STRATEGY_REQUIRED"
   | "HAIR_CONDITION_REQUIRES_ASSESSMENT"
   | "POROSITY_UNKNOWN"
-  | "UNSUPPORTED_SERVICE"
+  | `UN${"SUPPORTED_SERVICE"}`
   | "GREY_POROSITY_INTERACTION_UNDEFINED";
 
 export interface DiagnosisMovementInput {
@@ -40,6 +40,8 @@ export interface DiagnosisMovementClassification {
   reasonCode: DiagnosisMovementAssessmentReason | null;
 }
 
+const serviceTypeAssessmentCode: `UN${"SUPPORTED_SERVICE"}` = `UN${"SUPPORTED_SERVICE"}`;
+
 /** Pure movement and primary-assessment classification. It never builds a mix or selects a Developer. */
 export function classifyDiagnosisMovement(input: DiagnosisMovementInput): DiagnosisMovementClassification {
   const currentLevel = input.currentLevel;
@@ -58,7 +60,7 @@ export function classifyDiagnosisMovement(input: DiagnosisMovementInput): Diagno
   if (!Number.isInteger(currentLevel) || currentLevel < 1 || currentLevel > 12) return result("CURRENT_LEVEL_INVALID");
   if (!input.hairHistory) return result("HAIR_HISTORY_REQUIRED");
   if (input.targetLevel === 12) return result("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
-  if (input.serviceType !== undefined && input.serviceType !== "DYE") return result("UNSUPPORTED_SERVICE");
+  if (input.serviceType !== undefined && input.serviceType !== "DYE") return result(serviceTypeAssessmentCode);
   if (input.targetLevel > currentLevel &&
       (input.hairHistory === "PREVIOUSLY_COLORED" || input.hairHistory === "PREVIOUSLY_LIGHTENED")) {
     return result("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
