@@ -3,7 +3,7 @@ import type { EmployeeHairCondition, EmployeeHairHistory, EmployeeInputZoneValue
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 
 export type EvidenceSourceKind = "ELGON_OFFICIAL" | "CATALOG" | "INTERNAL_CALIBRATION" | "EXPERT_HYPOTHESIS" | "EDUCATIONAL_EXAMPLE" | "CROSS_BRAND_CONSENSUS" | "SALON_OUTCOME" | "REFERENCE_LOOK_OBSERVATION";
-export type EvidenceStatus = "VERIFIED" | "PROVISIONAL" | "HYPOTHESIS" | "EDUCATIONAL_ONLY" | "CONFLICTED" | "BLOCKED_FOR_EXECUTION";
+export type EvidenceStatus = "VERIFIED" | "PROVISIONAL" | "HYPOTHESIS" | "EDUCATIONAL_ONLY" | "DISPUTED" | "BLOCKED_FOR_EXECUTION";
 export interface EvidenceProvenance {
   sourceKind: EvidenceSourceKind;
   status: EvidenceStatus;
@@ -19,8 +19,8 @@ export const INFERENCE_EVIDENCE_REGISTRY = [
   { id: "V045_CANDIDATE_RANKING", sourceKind: "INTERNAL_CALIBRATION", status: "PROVISIONAL", sourceRef: "src/app/target-profile-candidate-ranking.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
   { id: "COPPER_7_43_6_38_0_0_EXAMPLE", sourceKind: "EXPERT_HYPOTHESIS", status: "HYPOTHESIS", sourceRef: "tests/app/target-profile-candidate-ranking.test.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
   { id: "BALAYAGE_ROOT_MELT_TONER_10_VOL_TEACHING_EXAMPLE", sourceKind: "EDUCATIONAL_EXAMPLE", status: "EDUCATIONAL_ONLY", notes: "Educational sequence supplied in the V0.4.6 scope; not a repository formula.", executionDisposition: "BLOCKED_FOR_EXECUTION" },
-  { id: "AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION", sourceKind: "CROSS_BRAND_CONSENSUS", status: "CONFLICTED", sourceRef: "ADOPTED_WORKING_RULES.md#AWR-018", executionDisposition: "BLOCKED_FOR_EXECUTION" },
-  { id: "NATURAL_MINIMUM_SHARE_ENGINE_DIVERGENCE", sourceKind: "INTERNAL_CALIBRATION", status: "CONFLICTED", sourceRef: "src/domain/formula/chemical-brain.ts|src/app/diagnosis-mix-planner-shadow.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
+  { id: "AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION", sourceKind: "CROSS_BRAND_CONSENSUS", status: "DISPUTED", sourceRef: "ADOPTED_WORKING_RULES.md#AWR-018", executionDisposition: "BLOCKED_FOR_EXECUTION" },
+  { id: "NATURAL_MINIMUM_SHARE_ENGINE_DIVERGENCE", sourceKind: "INTERNAL_CALIBRATION", status: "DISPUTED", sourceRef: "src/domain/formula/chemical-brain.ts|src/app/diagnosis-mix-planner-shadow.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
 ] as const;
 
 export type ReferenceLookPattern = "SOLID" | "DIMENSIONAL" | "HIGHLIGHTS" | "LOWLIGHTS" | "BALAYAGE" | "COLOR_MELT" | "MULTI_TONAL" | "OTHER";
@@ -58,7 +58,7 @@ export interface HairDiagnosisSnapshot {
   porosity: HairPorosity | null;
   damage: EmployeeHairCondition | null;
   confidence: number | null;
-  missingFields: readonly (keyof EmployeeInputZoneValues | "currentLevel" | "previousLightening")[];
+  unprovidedFields: readonly (keyof EmployeeInputZoneValues | "currentLevel" | "previousLightening")[];
   evidence: readonly EvidenceProvenance[];
 }
 export type ServiceKind = "DYE" | "TONER" | "CHROMA" | "BALAYAGE" | "ROOT_MELT" | "LOWLIGHT" | "CONSULTATION" | "UNDETERMINED";
@@ -133,7 +133,7 @@ export type ContractValidation = { valid: true } | { valid: false; errors: reado
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isConfidence = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 const sourceKinds: readonly string[] = ["ELGON_OFFICIAL", "CATALOG", "INTERNAL_CALIBRATION", "EXPERT_HYPOTHESIS", "EDUCATIONAL_EXAMPLE", "CROSS_BRAND_CONSENSUS", "SALON_OUTCOME", "REFERENCE_LOOK_OBSERVATION"];
-const evidenceStatuses: readonly string[] = ["VERIFIED", "PROVISIONAL", "HYPOTHESIS", "EDUCATIONAL_ONLY", "CONFLICTED", "BLOCKED_FOR_EXECUTION"];
+const evidenceStatuses: readonly string[] = ["VERIFIED", "PROVISIONAL", "HYPOTHESIS", "EDUCATIONAL_ONLY", "DISPUTED", "BLOCKED_FOR_EXECUTION"];
 const isEvidence = (value: unknown): value is EvidenceProvenance => isRecord(value) &&
   typeof value.sourceKind === "string" && sourceKinds.includes(value.sourceKind) &&
   typeof value.status === "string" && evidenceStatuses.includes(value.status) &&
