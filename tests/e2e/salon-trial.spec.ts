@@ -1995,6 +1995,13 @@ test("Salon Trial: disabled four-zone inputs stay private and retain their own v
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
   await page.getByRole("button", { name: "المناطق الأربع" }).click();
   const endsToggle = page.getByLabel("تفعيل الأطراف");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("نوع الخدمة - الأطراف").selectOption("TONER");
+  await expect(page.getByLabel("نية خدمة الصبغة - الأطراف")).toHaveCount(0);
+  await page.getByLabel("نوع الخدمة - الأطراف").selectOption("DYE");
+  await expect(page.getByLabel("نية خدمة الصبغة - الأطراف")).toHaveValue("");
+  await expect(page.getByLabel("نية خدمة الصبغة - الجذور")).toHaveValue("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
   await expect(endsToggle).toBeChecked();
