@@ -1,0 +1,223 @@
+import { describe, expect, it } from "vitest";
+import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
+import type { DyeFormulaSolver, DyeFormulaSolverInput } from "../../src/app/shadow-dye-lift-lowlight-service-decision.js";
+import {
+  deriveEmployeeMultiZoneInput,
+  type EmployeeMultiZoneInput,
+} from "../../src/app/employee-input-multi-zone.js";
+
+function zone(overrides: Partial<EmployeeMultiZoneInput> = {}): EmployeeMultiZoneInput {
+  return {
+    zoneId: "roots",
+    serviceType: "DYE",
+    serviceIntent: "DYE_LIFT_LOWLIGHT",
+    hairHistory: "NATURAL",
+    currentShadeCode: "5/3",
+    targetLevel: "6.5",
+    targetReflection: "/85",
+    greyPercentage: 0,
+    porosity: "NORMAL",
+    weight: 30,
+    ...overrides,
+  };
+}
+
+function recordingSolver() {
+  const inputs: DyeFormulaSolverInput[] = [];
+  const solver: DyeFormulaSolver = (input) => {
+    inputs.push(input);
+    return solveDyeFormula(input);
+  };
+  return { inputs, solver };
+}
+
+describe("Employee independent multi-zone DYE routing", () => {
+  it("routes natural roots once while previously coloured lighter lengths remain consultation-only", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "roots" }),
+      zone({
+        zoneId: "ends",
+        hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "7/3",
+        targetLevel: "8",
+        targetReflection: "/3",
+        weight: 45,
+      }),
+    ], solver);
+
+    expect(result.zones.map((item) => [item.zoneId, item.status]))
+      .toEqual([["roots", "solver_routed"], ["ends", "consultation_required"]]);
+    expect(inputs).toHaveLength(1);
+    expect(result.zones[0].components).not.toBeNull();
+    expect(result.zones[1].components).toBeNull();
+    expect(result.zones[1].developerVolume).toBeNull();
+    expect(result.zones[1].developerGramsProvisional).toBeNull();
+    expect(result.zones[1].timer).toBeNull();
+    expect(result.zones[1].nextStep).toContain("استشيري");
+    expect(result.totals.status).toBe("partial");
+    expect(result.totals.dyeGrams).toBe(30);
+    expect(result.totals.includedZoneIds).toEqual(["roots"]);
+    expect(result.totals.excludedZoneIds).toEqual(["ends"]);
+  });
+
+  it("routes previously coloured mid-lengths when the target is equal or darker", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({
+        zoneId: "mid-lengths",
+        hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "7/3",
+        targetLevel: "6",
+        targetReflection: "/3",
+        weight: 40,
+      }),
+    ], solver);
+
+    expect(result.zones[0].status).toBe("solver_routed");
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0].currentHairColor).toBe("7/3");
+    expect(inputs[0].targetLevel).toBe(6);
+  });
+
+  it("returns assessment for an unknown history or absent target without calling the solver", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "face-frame", hairHistory: "" }),
+      zone({ zoneId: "mid-lengths", targetLevel: null, targetReflection: null }),
+    ], solver);
+
+    expect(result.zones.map((item) => item.status)).toEqual(["assessment_required", "assessment_required"]);
+    expect(result.zones.every((item) => item.components === null && item.developerVolume === null && item.timer === null)).toBe(true);
+    expect(inputs).toHaveLength(0);
+  });
+
+  it("assesses an unknown service intent only for its own zone", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "roots", serviceIntent: "UNRECOGNIZED_INTENT" }),
+      zone({ zoneId: "ends" }),
+    ], solver);
+
+    expect(result.zones.map((item) => item.status)).toEqual(["assessment_required", "solver_routed"]);
+    expect(inputs).toHaveLength(1);
+    expect(result.zones[0].components).toBeNull();
+    expect(result.zones[1].components).not.toBeNull();
+  });
+
+  it("blocks 8/85 as NOT IN CATALOG before previously-coloured lift consultation", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({
+        zoneId: "ends",
+        hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "7/3",
+        targetLevel: "8",
+        targetReflection: "/85",
+      }),
+    ], solver);
+
+    expect(result.zones[0].employeeStatus).toBe("NOT IN CATALOG");
+    expect(result.zones[0].status).toBe("blocked");
+    expect(inputs).toHaveLength(0);
+  });
+
+  it("passes corrector and 0/0 choices together through one solver call for one zone", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({
+        zoneId: "roots",
+        unwantedReflection: "RED",
+        correctorReinforcement: "STRONG",
+        zeroZeroUse: "LIGHT_DILUTION",
+      }),
+    ], solver);
+
+    expect(result.zones[0].status).toBe("solver_routed");
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0].unwantedReflection).toBe("RED");
+    expect(inputs[0].correctorReinforcement).toBe("STRONG");
+    expect(inputs[0].zeroZeroUse).toBe("LIGHT_DILUTION");
+  });
+
+  it("keeps fractions for a routed zone without weight and marks totals partial beside a weighted zone", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "roots", weight: null }),
+      zone({ zoneId: "ends", weight: 45 }),
+    ], solver);
+
+    expect(result.zones.map((item) => item.status)).toEqual(["solver_routed", "solver_routed"]);
+    expect(inputs).toHaveLength(2);
+    expect(result.zones[0].components).not.toBeNull();
+    expect(result.zones[0].components?.every((part) => part.grams === null)).toBe(true);
+    expect(result.zones[0].developerGramsProvisional).toBeNull();
+    expect(result.totals.status).toBe("partial");
+    expect(result.totals.dyeGrams).toBe(45);
+    expect(result.totals.includedZoneIds).toEqual(["ends"]);
+    expect(result.totals.excludedZoneIds).toEqual(["roots"]);
+  });
+
+  it("keeps each zone diagnosis, target, and weight independent", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "roots", currentShadeCode: "5/3", targetLevel: "6.5", targetReflection: "/85", weight: 30 }),
+      zone({ zoneId: "ends", currentShadeCode: "7/3", targetLevel: "6", targetReflection: "/3", weight: 45 }),
+    ], solver);
+
+    expect(inputs).toHaveLength(2);
+    expect(inputs.map((input) => [input.currentHairColor, input.targetLevel, input.totalDyeGrams]))
+      .toEqual([["5/3", 6.5, 30], ["7/3", 6, 45]]);
+    expect(result.zones.map((item) => item.components?.reduce((sum, part) => sum + (part.grams ?? 0), 0)))
+      .toEqual([30, 45]);
+    expect(result.totals.status).toBe("complete");
+    expect(result.totals.dyeGrams).toBe(75);
+  });
+
+  it("does not merge duplicate IDs, reports unknown IDs, omits absent zones, and preserves legal order", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "face-frame" }),
+      zone({ zoneId: "roots" }),
+      zone({ zoneId: "ends" }),
+      zone({ zoneId: "roots", targetLevel: "6", targetReflection: "/3" }),
+      zone({ zoneId: "side-panel" }),
+    ], solver);
+
+    expect(result.zones.map((item) => item.zoneId))
+      .toEqual(["roots", "roots", "ends", "face-frame", "side-panel"]);
+    expect(result.zones.filter((item) => item.zoneId === "roots").every((item) => item.status === "assessment_required")).toBe(true);
+    expect(result.zones.find((item) => item.zoneId === "side-panel")?.status).toBe("assessment_required");
+    expect(result.zones.some((item) => item.zoneId === "mid-lengths")).toBe(false);
+    expect(inputs).toHaveLength(3);
+  });
+
+  it("keeps execution closed on every zone and the aggregate", () => {
+    const result = deriveEmployeeMultiZoneInput([zone()]);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.formulaExecutionAllowed).toBe(false);
+    expect(result.totals.approvedForFormulaExecution).toBe(false);
+    expect(result.totals.developerGramsConfirmed).toBeNull();
+    expect(result.zones.every((item) =>
+      item.approvedForFormulaExecution === false && item.developerGramsConfirmed === null,
+    )).toBe(true);
+  });
+
+  it("preserves the legacy Employee path when serviceIntent is absent", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({
+        zoneId: "ends",
+        serviceIntent: undefined,
+        hairHistory: "PREVIOUSLY_COLORED",
+        currentShadeCode: "7/3",
+        targetLevel: "8",
+        targetReflection: "/3",
+      }),
+    ], solver);
+
+    expect(result.zones[0].employeeStatus).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(result.zones[0].status).toBe("assessment_required");
+    expect(inputs).toHaveLength(0);
+  });
+});
