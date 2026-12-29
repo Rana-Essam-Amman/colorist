@@ -90,6 +90,10 @@ function allocation(total: number, percentages: readonly [number, number, number
   return rounded;
 }
 
+function mainOnlyPercentages(): [number, number, number] {
+  return [100, 0, 0];
+}
+
 function percentagesFor(
   saturation: SaturationBand,
   mutingStrength?: number,
@@ -248,7 +252,7 @@ export function simulateTargetCandidates(
 
   const percentages = support
     ? percentagesFor(target.saturation, diagnosis.mutingStrength)
-    : [100, 0, 0] as [number, number, number];
+    : mainOnlyPercentages();
   const grams = allocation(diagnosis.dyeGrams, percentages);
   const mix: SimulationMixPart[] = [
     { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] ?? 0 },
