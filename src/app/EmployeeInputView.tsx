@@ -264,7 +264,8 @@ export default function EmployeeInputView() {
       zeroZeroUse: region.zeroZeroUse, serviceIntent: region.serviceIntent, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
-    if (serviceType === "DYE" && lengthsServiceType === "DYE") {
+    if (serviceType === "DYE" && lengthsServiceType === "DYE" &&
+        (roots.serviceIntent != null || lengths.serviceIntent != null)) {
       const derived = deriveEmployeeMultiZoneInput([
         { ...toZoneValues(roots), zoneId: "roots", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: roots.serviceIntent, correctorReinforcement },
         { ...toZoneValues(lengths), zoneId: "mid-lengths", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: lengths.serviceIntent, correctorReinforcement },
