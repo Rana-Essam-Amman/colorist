@@ -90,10 +90,12 @@ function allocation(total: number, percentages: readonly [number, number, number
   return rounded;
 }
 
+/** Temporary internal calibration only: low 60/25/15, medium-low 70/20/10, medium 75/20/5, high 85/15/0. */
 function mainOnlyPercentages(): [number, number, number] {
   return [100, 0, 0];
 }
 
+/** Muting strength 7–10 shifts up to 10 points Main→Support; 0–3 shifts up to 10 points Support→Main. */
 function percentagesFor(
   saturation: SaturationBand,
   mutingStrength?: number,
@@ -125,6 +127,7 @@ function incompleteDiagnosis(diagnosis: TargetSimulationDiagnosis): string[] {
   return incomplete;
 }
 
+/** Score weights: level proximity 20, primary 40, secondary 15, muting 15, saturation fit 10, lift feasibility 10; single-reflection saturation penalty 12. */
 function candidateScore(
   entry: CatalogEntry,
   target: TargetProfile,
@@ -185,12 +188,14 @@ function buildRankedCandidates(
         reasons,
       };
     })
+    // Deterministic tie-break: score descending, level distance ascending, then catalog code ascending.
     .sort((left, right) => right.score - left.score ||
       Math.abs(left.level - target.targetLevel) - Math.abs(right.level - target.targetLevel) ||
       left.code.localeCompare(right.code, "en"))
     .map((candidate, index) => ({ ...candidate, rank: index + 1 }));
 }
 
+/** Prefer a shade covering the most requested secondary/muting digits; then nearest lower level, then code order. */
 function bestSupport(target: TargetProfile): CatalogEntry | undefined {
   const wanted = [target.secondaryReflection, target.mutingReflection]
     .filter((value): value is number => value !== undefined);
