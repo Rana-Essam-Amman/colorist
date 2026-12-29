@@ -69,7 +69,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
       { stepId: "root", action: "DEEPEN_ROOT", role: "ROOT_DEPTH", zoneId: "roots", description: "Root depth role" },
     ] });
     const rootResult = generateFormulaCandidatesShadow({ targetProfile: profile, diagnosis: root, serviceDecision: rootDecision });
-    const endsResult = generateFormulaCandidatesShadow({ targetProfile: profile, diagnosis: ends, serviceDecision: endsZone });
+    const endsResult = generateFormulaCandidatesShadow({ targetProfile: { ...profile, zoneId: "ends" }, diagnosis: ends, serviceDecision: endsZone });
     expect(rootResult.action).toBe("DEEPEN_ROOT");
     expect(rootResult.status).toBe("GENERATED");
     expect(endsResult.action).toBe("LIGHTEN_AND_TONE");
