@@ -9,7 +9,7 @@ import type { ServicePlannerZoneDecision } from "./service-planner-shadow.js";
 
 export type GreyCoverageStrategy = "FULL_COVERAGE" | "GREY_BLENDING";
 export type ShadowComponentRole = "MAIN" | "SUPPORT" | "MUTING" | "DILUTER" | "NATURAL";
-export type CandidateGeneratorStatus = "GENERATED" | "BLOCKED" | "LIGHTENING_RESULT_REQUIRED" | "CONSULTATION_REQUIRED";
+export type CandidateGeneratorStatus = "GENERATED" | "GENERATED_INCOMPLETE_FAMILY" | "BLOCKED" | "LIGHTENING_RESULT_REQUIRED" | "CONSULTATION_REQUIRED";
 export interface FormulaCandidateGeneratorInput {
   targetProfile: TargetProfile;
   diagnosis: HairDiagnosisSnapshot;
@@ -17,8 +17,15 @@ export interface FormulaCandidateGeneratorInput {
   greyStrategy?: GreyCoverageStrategy;
 }
 export interface ShadowFormulaComponent extends FormulaCandidateComponent { shadowRole: ShadowComponentRole; }
+export interface UnresolvedShadowComponent {
+  role: "NATURAL";
+  ratio: null;
+  reason: "NATURAL_RATIO_DISPUTED";
+}
 export interface RankedFormulaCandidate extends FormulaCandidateSnapshot {
   components: readonly ShadowFormulaComponent[];
+  completionStatus: "COMPLETE" | "INCOMPLETE_CONDITIONAL_FAMILY";
+  unresolvedComponents: readonly UnresolvedShadowComponent[];
   rank: number;
   score: number;
   mainCode: string;
@@ -104,6 +111,7 @@ function makeCandidate(
   input: FormulaCandidateGeneratorInput, main: RankedShadeCandidate, parts: readonly CandidatePart[],
   template: string, acceptance: readonly string[], conditionalOnGreyStrategy: boolean,
   extraEvidence: readonly EvidenceProvenance[],
+  unresolvedNatural: boolean,
 ): RankedFormulaCandidate {
   const reasons = main.reasonDetails;
   return {
@@ -124,6 +132,10 @@ function makeCandidate(
     ],
     lossReasons: reasons.filter((reason) => reason.outcome === "negative"),
     evidence: [...input.diagnosis.evidence, ...input.serviceDecision.evidence, ...extraEvidence],
+    completionStatus: unresolvedNatural ? "INCOMPLETE_CONDITIONAL_FAMILY" : "COMPLETE",
+    unresolvedComponents: unresolvedNatural
+      ? [{ role: "NATURAL", ratio: null, reason: "NATURAL_RATIO_DISPUTED" }]
+      : [],
     rank: main.rank, score: main.score, mainCode: main.code, conditionalOnGreyStrategy,
   };
 }
@@ -221,12 +233,12 @@ function buildTonerDrafts(input: FormulaCandidateGeneratorInput): CandidateDraft
     left.main.code.localeCompare(right.main.code, "en")).slice(0, MAX_CANDIDATES);
 }
 function toCandidates(input: FormulaCandidateGeneratorInput, drafts: readonly CandidateDraft[],
-  extraEvidence: readonly EvidenceProvenance[]): RankedFormulaCandidate[] {
+  extraEvidence: readonly EvidenceProvenance[], unresolvedNatural: boolean): RankedFormulaCandidate[] {
   const confidence = Math.min(input.diagnosis.confidence ?? 0.35, input.serviceDecision.confidence);
   return drafts.map((draft) => makeCandidate(input, draft.main, draft.parts, draft.template,
     draft.acceptance, draft.conditionalOnGreyStrategy, [
       policyEvidence(draft.template, "PROVISIONAL", confidence), ...extraEvidence,
-    ]));
+    ], unresolvedNatural));
 }
 function result(
   input: FormulaCandidateGeneratorInput, status: CandidateGeneratorStatus,
@@ -309,7 +321,9 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
       greyRequired ? "DISPUTED" : "NOT_APPLICABLE",
       [...baseAssumptions, "لا يوجد انعكاس مطابق في الأكواد الفعلية؛ لم يتم اختراع كود بديل."]);
   }
-  const candidates = toCandidates(input, drafts, evidence);
+  const unresolvedNatural = greyRequired && input.greyStrategy !== undefined &&
+    ["DEPOSIT_ONLY", "DEEPEN_ROOT", "LOWLIGHT", "LIFT_AND_DEPOSIT"].includes(serviceDecision.action);
+  const candidates = toCandidates(input, drafts, evidence, unresolvedNatural);
   const allCodesValid = candidates.every((candidate) => candidate.components.every((component) => catalogCodes.has(component.code)));
   const allRatiosValid = candidates.every((candidate) =>
     candidate.components.reduce((sum, component) => sum + component.ratio, 0) === 100);
@@ -318,11 +332,11 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
       greyRequired ? "DISPUTED" : "NOT_APPLICABLE",
       [...baseAssumptions, "حُجبت المخرجات لعدم تحقق عضوية الكتالوج أو مجموع النسب 100."]);
   }
-  return result(input, "GENERATED", candidates, [], evidence, null, [],
+  return result(input, unresolvedNatural ? "GENERATED_INCOMPLETE_FAMILY" : "GENERATED", candidates, [], evidence, null, [],
     greyRequired ? "DISPUTED" : "NOT_APPLICABLE", [
       ...baseAssumptions, "المرشحون للمراجعة والاستشارة فقط؛ ليست تعليمات تطبيق.",
       ...(serviceDecision.action === "LIFT_AND_DEPOSIT" ? ["تعويض الانعكاس PROVISIONAL ويحتاج تحققاً مهنياً."] : []),
-      ...(greyRequired ? ["المرشحون مشروطون بالاستراتيجية؛ نسبة Natural النهائية محجوبة لأن دليلها DISPUTED."] : []),
+      ...(unresolvedNatural ? ["المعروض عائلة لون مشروطة وغير مكتملة؛ مكوّن Natural ونسبته لم يُحسما، لذلك التغطية الكاملة غير مؤكدة ولا يمثل الترتيب خلطة نهائية."] : []),
     ]);
 }
 export function generateFormulaCandidatesForZonesShadow(
