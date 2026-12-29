@@ -61,7 +61,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
   it("supports Balayage root DEEPEN_ROOT while ends await achieved lightening", () => {
     const root = diagnosis({ zoneId: "roots", currentLevel: 10 });
     const ends = diagnosis({ zoneId: "ends", currentLevel: 5 });
-    const profile = { ...target, targetLevel: 8, primaryReflection: 1, secondaryReflection: undefined };
+    const profile = { ...withoutSecondary(target), targetLevel: 8, primaryReflection: 1 };
     const plan = planServiceShadow(profile, [root, ends], "BALAYAGE");
     const endsZone = plan.zones.find((zone) => zone.zoneId === "ends");
     if (!endsZone) throw new Error("Expected ends decision.");
@@ -83,7 +83,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
       { sourceKind: "INTERNAL_CALIBRATION", status: "DISPUTED", version: "V0.4.7", confidence: 0.6,
         assumptions: ["10_VOL_MULTI_STEP_SERVICE_POLICY"] }] });
     const result = generateFormulaCandidatesShadow({
-      targetProfile: { ...target, primaryReflection: 1, secondaryReflection: undefined, saturation: "low" },
+      targetProfile: { ...withoutSecondary(target), primaryReflection: 1, saturation: "low" },
       diagnosis: hair, serviceDecision: service,
     });
     expect(result.status).toBe("GENERATED");
