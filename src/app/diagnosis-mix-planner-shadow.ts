@@ -218,9 +218,10 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     classification.reasonCode === "CURRENT_LEVEL_INVALID" ||
     classification.reasonCode === "HAIR_HISTORY_REQUIRED" ||
     classification.reasonCode === "TARGET_LEVEL_12_REQUIRES_ASSESSMENT";
-  if (zone.serviceType !== undefined && zone.serviceType !== "DYE" && !reasonPrecedingServiceGate) {
-    return assessment("UNSUPPORTED_SERVICE");
+  if (reasonPrecedingServiceGate && classification.reasonCode !== null) {
+    return assessment(classification.reasonCode);
   }
+  if (zone.serviceType !== undefined && zone.serviceType !== "DYE") return assessment("UNSUPPORTED_SERVICE");
   if (classification.reasonCode !== null) return assessment(classification.reasonCode);
 
   const solverTarget: NumericMixTarget = {
