@@ -2158,7 +2158,11 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("الانعكاس المزعج - الجذور").selectOption("NONE");
   await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+  await expect(page.getByLabel("عائلة اللون - الجذور")).toHaveValue("");
+  await expect(page.getByLabel("عائلة اللون - الأطراف")).toHaveValue("");
   await page.getByLabel("عائلة اللون - الجذور").selectOption("Golden::/3");
+  await expect(page.getByLabel("عائلة اللون - الأطراف")).toHaveValue("");
+  await expect(page.getByLabel("عائلة اللون - الجذور")).toHaveValue("Golden::/3");
   await expect(page.getByLabel("ملخص الهدف الرقمي الجذور")).toContainText("6/3");
   await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
   await expect(page.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("5/3");
@@ -2177,6 +2181,8 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("40");
   await page.getByLabel("عائلة اللون - الأطراف").selectOption("Ash::/1");
+  await expect(page.getByLabel("عائلة اللون - الجذور")).toHaveValue("Golden::/3");
+  await expect(page.getByLabel("عائلة اللون - الأطراف")).toHaveValue("Ash::/1");
   await expect(page.getByLabel("ملخص الهدف الرقمي الأطراف")).toContainText("8/1");
   await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("8");
   await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
@@ -2199,6 +2205,8 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await ends.getByRole("button", { name: /هدف أغمق بدرجة - الأطراف - 6\/1/ }).click();
   await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("6");
   await expect(page.getByLabel("انعكاس الهدف - الأطراف")).toHaveValue("/1");
+  await expect(page.getByLabel("عائلة اللون - الأطراف")).toHaveValue("Ash::/1");
+  await expect(page.getByLabel("عائلة اللون - الجذور")).toHaveValue("Golden::/3");
   await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
   await expect(page.getByLabel("ملخص الهدف الرقمي الجذور")).toContainText("6/3");
   await expect(ends).not.toContainText("استشارة");
