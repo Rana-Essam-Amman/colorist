@@ -811,7 +811,8 @@ function deriveEmployeeZoneCore(
   return { ...addHairConditionWarning(result, hairCondition), developerGramsConfirmed: null };
 }
 
-function deriveEmployeeZone(
+/** Canonical single-zone Employee derivation. The legacy roots/lengths API delegates here. */
+export function deriveEmployeeInputZone(
   zoneName: "الجذور" | "الأطوال",
   values: EmployeeInputZoneValues,
   targetLevel: string,
@@ -873,14 +874,14 @@ export function deriveEmployeeInputZones(
   lengths: EmployeeInputZoneValues,
 ): EmployeeInputZonesResult {
   const rootServiceType = target.serviceType ?? roots.serviceType;
-  const rootsResult = deriveEmployeeZone("الجذور", {
+  const rootsResult = deriveEmployeeInputZone("الجذور", {
     ...roots, serviceType: rootServiceType,
     ...(rootServiceType === "DYE" && target.correctorReinforcement ? { correctorReinforcement: target.correctorReinforcement } : {}),
   }, target.targetLevel, target.targetReflection);
   const lengthsServiceType = rootServiceType === "DYE"
     ? target.lengthsServiceType ?? lengths.serviceType ?? rootServiceType
     : rootServiceType ?? target.lengthsServiceType ?? lengths.serviceType;
-  const lengthsResult = deriveEmployeeZone("الأطوال", {
+  const lengthsResult = deriveEmployeeInputZone("الأطوال", {
     ...lengths, serviceType: lengthsServiceType,
     ...(rootServiceType === "DYE" && lengthsServiceType === "DYE" && target.correctorReinforcement
       ? { correctorReinforcement: target.correctorReinforcement } : {}),
