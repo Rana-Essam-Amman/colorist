@@ -3,6 +3,7 @@ import { inferFourZoneServiceShadow } from "../../src/app/four-zone-inference-or
 import type { HairDiagnosisSnapshot } from "../../src/app/inference-evidence-contracts.js";
 import { simulateTargetCandidates } from "../../src/app/target-profile-candidate-ranking.js";
 import type { TargetProfile } from "../../src/app/target-profile-candidate-ranking.js";
+import type { GreyCoverageStrategy } from "../../src/app/service-planner-shadow.js";
 function profile(zoneId: TargetProfile["zoneId"], targetLevel: number): TargetProfile {
   return { zoneId, targetLevel, primaryReflection: 4, secondaryReflection: 3, saturation: "medium", source: "EMPLOYEE_CONFIRMED" };
 }
@@ -11,7 +12,7 @@ function hair(zoneId: HairDiagnosisSnapshot["zoneId"], overrides: Partial<HairDi
     porosity: "NORMAL", damage: "HEALTHY", confidence: 0.9, unprovidedFields: [], evidence: [], ...overrides };
 }
 function zone(zoneId: TargetProfile["zoneId"], targetLevel: number,
-  diagnosis: Partial<HairDiagnosisSnapshot> = {}, greyStrategy?: "FULL_COVERAGE" | "GREY_BLENDING") {
+  diagnosis: Partial<HairDiagnosisSnapshot> = {}, greyStrategy?: GreyCoverageStrategy) {
   return { targetProfile: profile(zoneId, targetLevel), diagnosis: hair(zoneId, diagnosis),
     ...(greyStrategy === undefined ? {} : { greyStrategy }) };
 }
