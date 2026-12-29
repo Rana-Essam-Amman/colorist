@@ -86,7 +86,7 @@ export default function EmployeeFourZonePanel() {
         const zone = zones[id];
         const value = zone.values;
         const reflections = zone.serviceType === "TONER" ? tonerTargetOptions : zone.serviceType === "CHROMA" ? chromaTargetOptions : targetReflectionOptionsForLevel(zone.targetLevel);
-        const weightLabel = `وزن صبغة ${labels[id]} (غ)`;
+        const weightLabel = zone.serviceType === "TONER" ? `وزن التونر ${labels[id]} (غ)` : zone.serviceType === "CHROMA" ? `وزن الكروما ${labels[id]} (غ)` : `وزن صبغة ${labels[id]} (غ)`;
         return <fieldset className="employee-input-region-card" key={id} aria-label={`مدخلات ${labels[id]}`}>
           <legend>{labels[id]}</legend>
           <label className="employee-input-field">
@@ -210,14 +210,14 @@ export default function EmployeeFourZonePanel() {
           {zone.status === "solver_routed" ? <>
             {zone.components && <ul className="employee-formula-list">{zone.components.map((part) => <li key={part.code}>
               <div><b dir="ltr">{part.code}</b><span>{employeeInputAuditLabel(part.explanation)}</span></div>
-              <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+              <strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`} · {part.fraction.numerator}/{part.fraction.denominator}</strong>
             </li>)}</ul>}
             {zone.repigmentation && <ul className="employee-formula-list">{zone.repigmentation.formula.map((part) => <li key={part.code}>
               <div><b dir="ltr">{part.code}</b><span>{employeeInputAuditLabel(part.explanation)}</span></div><strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams} غ`}</strong>
             </li>)}</ul>}
-            <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume ?? "غير محدد"} Vol · {zone.developerGramsProvisional === null ? "الغرامات غير متاحة" : `${zone.developerGramsProvisional} غ`}</p>
+            <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume ?? "غير محدد"} Vol · {zone.developerGramsProvisional === null ? "الغرامات غير متاحة" : `${zone.developerGramsProvisional} غ`} · نسبة الخلط {zone.developerRatio ?? "غير محددة"}</p>
             {zone.timer && <section className="employee-timer-panel" aria-label={`مؤقت ${zone.label}`}>
-              <h4>مؤقت {zone.label}</h4><p>نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
+              <h4>مؤقت {zone.label}</h4><p>وقت المعالجة: {zone.timer.processingTimeMin === zone.timer.processingTimeMax ? `${zone.timer.processingTimeMax} دقيقة` : `${zone.timer.processingTimeMin}-${zone.timer.processingTimeMax} دقيقة`} · نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
               <ProcessingTimer durationMinutes={zone.timer.processingTimeMax} checkAfterMinutes={zone.timer.processingCheckpointMinutes}
                 checkMessage={zone.label} startLabel={`تم وضع الصبغة - ${zone.label}`} autoResumeAfterCheck
                 onStatusChange={(event) => recordTimer(zone.zoneId, event)} />
