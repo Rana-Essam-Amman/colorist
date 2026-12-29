@@ -148,8 +148,8 @@ function buildDyeDrafts(input: FormulaCandidateGeneratorInput, conditionalGrey: 
     if (!mainEntry) continue;
     const selectedSupport = support && support.code !== main.code ? support : undefined;
     const selectedMuting = !selectedSupport && muting && muting.code !== main.code ? muting : undefined;
-    if (selectedSupport && LOW_SATURATION.has(target.saturation) && diluterCatalogEntry) {
-      const ratios = candidatePercentages(target.saturation);
+    const ratios = candidatePercentages(target.saturation);
+    if (selectedSupport && ratios[2] > 0 && diluterCatalogEntry) {
       const parts = [
         makePart(mainEntry, "MAIN", ratios[0]),
         makePart(selectedSupport, "SUPPORT", ratios[1]),
