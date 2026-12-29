@@ -1972,7 +1972,6 @@ test("Salon Trial: independent roots Lift formula and previously coloured length
 test("Salon Trial: four-zone Employee UI keeps independent routing, consultation, assessment, totals and timers", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
-  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByRole("button", { name: "المناطق الأربع" }).click();
 
   const rootsToggle = page.getByLabel("تفعيل الجذور");
@@ -2071,4 +2070,72 @@ test("Salon Trial: disabled four-zone inputs stay private and retain their own v
   await expect(page.getByLabel("تاريخ الشعر - الأطراف")).toHaveValue("PREVIOUSLY_COLORED");
   await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
   await expect(page.getByRole("region", { name: "نتائج المناطق الأربع" }).getByRole("region", { name: "نتيجة الأطراف" })).toHaveCount(0);
+});
+
+
+test("Salon Trial: four-zone mode opens by default with roots and ends active only", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await expect(page.getByRole("button", { name: "المناطق الأربع" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("تفعيل الجذور")).toBeChecked();
+  await expect(page.getByLabel("تفعيل الأطراف")).toBeChecked();
+  await expect(page.getByLabel("تفعيل منتصف الأطوال")).not.toBeChecked();
+  await expect(page.getByLabel("تفعيل إطار الوجه")).not.toBeChecked();
+});
+
+test("Salon Trial: weightless routed zone keeps fractions and makes aggregate partial", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الجذور").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الجذور").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
+  await rootsGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الأطراف").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الأطراف (غ)").fill("25");
+  const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
+  await endsGrey.press("ArrowUp");
+  await endsGrey.press("Home");
+
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  const roots = outcome.getByRole("region", { name: "نتيجة الجذور" });
+  await expect(roots.locator(".employee-formula-list")).toContainText("كسور فقط — الوزن غير متاح");
+  await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
+  await expect(outcome.getByText("مجموع وزن الصبغة: 25 غ")).toBeVisible();
+});
+
+test("Salon Trial: each routed zone timer starts independently", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  for (const zone of ["الجذور", "الأطراف"]) {
+    await page.getByLabel("تاريخ الشعر - " + zone).selectOption("NATURAL");
+    await page.getByLabel("لون الشعر الحالي - " + zone).selectOption("5/3");
+    await page.getByLabel("المستوى الهدف - " + zone).selectOption("6.5");
+    await page.getByLabel("انعكاس الهدف - " + zone).selectOption("/85");
+    await page.getByLabel("نية خدمة الصبغة - " + zone).selectOption("DYE_LIFT_LOWLIGHT");
+    await page.getByLabel("المسامية - " + zone).selectOption("NORMAL");
+    await page.getByLabel("وزن صبغة " + zone + " (غ)").fill("25");
+    const grey = page.getByLabel("نسبة الشيب - " + zone);
+    await grey.press("ArrowUp");
+    await grey.press("Home");
+  }
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const roots = page.getByRole("region", { name: "نتيجة الجذور" });
+  const ends = page.getByRole("region", { name: "نتيجة الأطراف" });
+  await expect(roots.locator(".employee-timer-panel")).toHaveCount(1);
+  await expect(ends.locator(".employee-timer-panel")).toHaveCount(1);
+  await roots.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
+  await expect(roots.getByLabel("حالة مؤقت الجذور")).toHaveText("running");
+  await expect(ends.getByLabel("حالة مؤقت الأطراف")).toHaveText("لم يبدأ");
 });
