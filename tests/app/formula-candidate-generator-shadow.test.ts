@@ -30,9 +30,9 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
     expect(result.status).toBe("GENERATED");
     expect(result.candidates.length).toBeGreaterThan(0);
     expect(result.candidates.some((candidate) => candidate.components.some((part) =>
-      ["7/43", "8/34", "7/44", "6/41"].includes(part.code))).toBe(true);
+      ["7/43", "8/34", "7/44", "6/41"].includes(part.code)))).toBe(true);
     expect(result.candidates.every((candidate) => candidate.components.every((part) =>
-      catalog.entries.some((entry) => entry.code === part.code))).toBe(true);
+      catalog.entries.some((entry) => entry.code === part.code)))).toBe(true);
     expect(result.candidates.every((candidate) => candidate.components.reduce((sum, part) => sum + part.ratio, 0) === 100)).toBe(true);
   });
   it("blocks elevated-grey deposit without an explicit coverage strategy", () => {
@@ -54,7 +54,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
     expect(result.status).toBe("GENERATED");
     expect(result.naturalRatioStatus).toBe("DISPUTED");
     expect(result.candidates.every((candidate) => candidate.conditionalOnGreyStrategy)).toBe(true);
-    expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL")).toBe(true);
+    expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
     expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
   });
   it("supports Balayage root DEEPEN_ROOT while ends await achieved lightening", () => {
