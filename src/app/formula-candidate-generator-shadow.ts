@@ -227,7 +227,7 @@ function result(
 ): FormulaCandidateGeneratorZoneResult {
   const confidence = Math.min(input.diagnosis.confidence ?? 0.35, input.serviceDecision.confidence);
   return {
-    zoneId: input.targetProfile.zoneId, action: input.serviceDecision.action, status, candidates,
+    zoneId: input.diagnosis.zoneId, action: input.serviceDecision.action, status, candidates,
     blockReasons, excludedFamilySummary: excludedSummary(input.targetProfile), conditionalTonerCodes,
     requiredStage, naturalRatioStatus,
     evidence: [...input.diagnosis.evidence, ...input.serviceDecision.evidence, ...extraEvidence],
