@@ -62,10 +62,12 @@ export interface TargetCandidateSimulation {
   printAllowed: false;
 }
 
-const shadeEntries = catalog.entries.filter((entry) =>
-  entry.entryType === "shade" && typeof entry.depth === "number" &&
-  entry.family !== "Toners" && entry.family !== "Chroma" && entry.family !== "Ultra Blondes"
-);
+function isCandidateShade(entry: CatalogEntry): entry is CatalogEntry & { entryType: "shade"; depth: number } {
+  return entry.entryType === "shade" && typeof entry.depth === "number" &&
+    entry.family !== "Toners" && entry.family !== "Chroma" && entry.family !== "Ultra Blondes";
+}
+
+const shadeEntries = catalog.entries.filter(isCandidateShade);
 const diluterEntry = catalog.entries.find((entry) =>
   entry.entryType === "auxiliary_color_product" && entry.code === "0/0"
 );
@@ -80,12 +82,11 @@ function roundTenths(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-function allocation(total: number, percentages: readonly number[]): number[] {
+function allocation(total: number, percentages: readonly [number, number, number]): [number, number, number] {
   const raw = percentages.map((percentage) => total * percentage / 100);
-  const rounded = raw.map(roundTenths);
+  const rounded: [number, number, number] = [roundTenths(raw[0] ?? 0), roundTenths(raw[1] ?? 0), roundTenths(raw[2] ?? 0)];
   const remainder = roundTenths(total - rounded.reduce((sum, value) => sum + value, 0));
-  const mainIndex = 0;
-  rounded[mainIndex] = roundTenths(rounded[mainIndex]! + remainder);
+  rounded[0] = roundTenths((rounded[0] ?? 0) + remainder);
   return rounded;
 }
 
@@ -169,7 +170,7 @@ function buildRankedCandidates(
       const { score, reasons } = candidateScore(entry, target, diagnosis);
       return {
         code: entry.code,
-        level: entry.depth as number,
+        level: entry.depth,
         family: entry.family,
         reflections: reflectionDigits(entry.code),
         score,
@@ -247,17 +248,17 @@ export function simulateTargetCandidates(
   const percentages = percentagesFor(target.saturation, diagnosis.mutingStrength);
   const grams = allocation(diagnosis.dyeGrams, percentages);
   const mix: SimulationMixPart[] = [
-    { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0]! },
-    { role: "Support", code: support.code, percentage: percentages[1], grams: grams[1]! },
-    ...(percentages[2] > 0 ? [{ role: "Diluter" as const, code: diluterEntry.code, percentage: percentages[2], grams: grams[2]! }] : []),
+    { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] ?? 0 },
+    { role: "Support", code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 },
+    ...(percentages[2] > 0 ? [{ role: "Diluter" as const, code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 }] : []),
   ];
-  const greyKnown = diagnosis.greyPercentage !== undefined;
-  const developerDecision = greyKnown ? decideDyeDeveloper({
+  const greyPercentage = diagnosis.greyPercentage;
+  const developerDecision = greyPercentage === undefined ? null : decideDyeDeveloper({
     serviceType: "DYE",
     hairHistory: diagnosis.hairHistory,
     currentLevel: diagnosis.currentLevel,
     targetLevel: target.targetLevel,
-    greyPercentage: diagnosis.greyPercentage!,
+    greyPercentage,
     greyStrategy: diagnosis.greyStrategy ?? null,
     stubbornGrey: false,
     hairTexture: "UNKNOWN",
