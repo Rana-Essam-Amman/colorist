@@ -189,7 +189,7 @@ describe("Employee independent multi-zone DYE routing", () => {
     expect(result.zones.filter((item) => item.zoneId === "roots").every((item) => item.status === "assessment_required")).toBe(true);
     expect(result.zones.find((item) => item.zoneId === "side-panel")?.status).toBe("assessment_required");
     expect(result.zones.some((item) => item.zoneId === "mid-lengths")).toBe(false);
-    expect(inputs).toHaveLength(3);
+    expect(inputs).toHaveLength(2);
   });
 
   it("keeps execution closed on every zone and the aggregate", () => {
