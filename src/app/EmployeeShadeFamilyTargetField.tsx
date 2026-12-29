@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  employeeShadeFamilyOptions,
   employeeShadeFamilyOptionsForLevel,
   employeeTargetCatalogStatus,
 } from "./employee-input-catalog.js";
@@ -8,17 +9,22 @@ interface ReflectionOption { value: string; label: string; }
 
 export default function EmployeeShadeFamilyTargetField({
   targetLevel, targetReflection, reflectionOptions, familyLabel, reflectionLabel, onTargetReflection,
+  selectedFamily: selectedFamilyProp, onSelectedFamilyChange,
 }: {
   targetLevel: string;
   targetReflection: string;
+  selectedFamily?: string;
+  onSelectedFamilyChange?: (value: string) => void;
   reflectionOptions: readonly ReflectionOption[];
   familyLabel: string;
   reflectionLabel: string;
   onTargetReflection: (value: string) => void;
 }) {
-  const [selectedFamily, setSelectedFamily] = useState("");
+  const [localSelectedFamily, setLocalSelectedFamily] = useState("");
+  const selectedFamily = selectedFamilyProp ?? localSelectedFamily;
+  const setSelectedFamily = onSelectedFamilyChange ?? setLocalSelectedFamily;
   const familyOptions = employeeShadeFamilyOptionsForLevel(targetLevel);
-  const selectedFamilyOption = familyOptions.find((option) => option.value === selectedFamily);
+  const selectedFamilyOption = employeeShadeFamilyOptions.find((option) => option.value === selectedFamily);
   useEffect(() => {
     if (selectedFamily !== "" && selectedFamilyOption?.reflection !== targetReflection) setSelectedFamily("");
   }, [selectedFamily, targetLevel, targetReflection]);
