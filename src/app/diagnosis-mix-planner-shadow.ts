@@ -200,7 +200,6 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     porosity: zone.porosity,
     ...(target.reflection.red === undefined ? {} : { targetRed: target.reflection.red }),
     ...(target.reflection.copper === undefined ? {} : { targetCopper: target.reflection.copper }),
-    ...(zone.serviceType === undefined ? {} : { serviceType: zone.serviceType }),
     ...(zone.greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy: zone.greyCoverageStrategy }),
     ...(zone.hairCondition === undefined ? {} : { hairCondition: zone.hairCondition }),
   });
@@ -214,6 +213,14 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   ): DiagnosisMixPlan =>
     emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, minimumNaturalShare, target, gate);
 
+  const reasonPrecedingServiceGate =
+    classification.reasonCode === "CURRENT_LEVEL_UNKNOWN" ||
+    classification.reasonCode === "CURRENT_LEVEL_INVALID" ||
+    classification.reasonCode === "HAIR_HISTORY_REQUIRED" ||
+    classification.reasonCode === "TARGET_LEVEL_12_REQUIRES_ASSESSMENT";
+  if (zone.serviceType !== undefined && zone.serviceType !== "DYE" && !reasonPrecedingServiceGate) {
+    return assessment("UNSUPPORTED_SERVICE");
+  }
   if (classification.reasonCode !== null) return assessment(classification.reasonCode);
 
   const solverTarget: NumericMixTarget = {
