@@ -42,9 +42,9 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     expect(result.developer).toEqual({
       volume: 20, grams: 60, ratio: "1:1", timeMinutes: { min: 35, max: 40 },
     });
-    expect(result.missingInputs).toContain("مسامية الشعر غير معروفة");
-    expect(result.missingInputs).toContain("اختلاف مستويات المناطق غير موثق");
-    expect(result.missingInputs).not.toContain("نسبة الشيب غير معروفة");
+    expect(result.incompleteInputs).toContain("مسامية الشعر غير معروفة");
+    expect(result.incompleteInputs).toContain("اختلاف مستويات المناطق غير موثق");
+    expect(result.incompleteInputs).not.toContain("نسبة الشيب غير معروفة");
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.executionAllowed).toBe(false);
@@ -90,12 +90,12 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     expect(lightMute.mix?.map((part) => part.percentage)).toEqual([80, 10, 10]);
   });
 
-  it("keeps missing porosity or grey temporary and does not infer values", () => {
+  it("keeps unspecified porosity or grey temporary and does not infer values", () => {
     const noGrey = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, greyPercentage: undefined });
     const noPorosity = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, porosity: undefined });
-    expect(noGrey.missingInputs).toContain("نسبة الشيب غير معروفة");
+    expect(noGrey.incompleteInputs).toContain("نسبة الشيب غير معروفة");
     expect(noGrey.developer).toBeNull();
-    expect(noPorosity.missingInputs).toContain("مسامية الشعر غير معروفة");
+    expect(noPorosity.incompleteInputs).toContain("مسامية الشعر غير معروفة");
   });
 
   it("routes previously coloured hair with a lighter target to consultation, without bleach or a mix", () => {
