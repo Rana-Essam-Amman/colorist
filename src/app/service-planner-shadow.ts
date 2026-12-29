@@ -78,8 +78,8 @@ function mapClassification(diagnosis: HairDiagnosisSnapshot, target: TargetProfi
     targetLevel: target.targetLevel,
     hairHistory: diagnosisHistory(diagnosis),
     greyPercentage: diagnosis.greyPercentage,
-    hairCondition: diagnosis.damage ?? undefined,
     porosity: diagnosis.porosity,
+    ...(diagnosis.damage === null ? {} : { hairCondition: diagnosis.damage }),
   });
 }
 
