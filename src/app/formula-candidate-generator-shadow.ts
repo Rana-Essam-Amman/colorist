@@ -257,7 +257,7 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
   }
   const greyRequired = (diagnosis.greyPercentage !== null && diagnosis.greyPercentage > 50) ||
     serviceDecision.blockers.includes("GREY_STRATEGY_REQUIRED");
-  const greyMissing = greyRequired && input.greyStrategy === undefined;
+  const greyStrategyUnprovided = greyRequired && input.greyStrategy === undefined;
   const disputedGreyEvidence = greyRequired ? [policyEvidence("NATURAL_GREY_COVERAGE_RATIO", "DISPUTED", confidence)] : [];
   const baseAssumptions = [
     "قوالب النسب معايرة داخلية PROVISIONAL وليست قاعدة Elgon رسمية أو نتيجة مقاسة.",
@@ -275,7 +275,7 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
       matchingTonerCodes(targetProfile), greyRequired ? "DISPUTED" : "NOT_REQUIRED",
       [...baseAssumptions, "عائلة التونر مشروطة بمستوى التفتيح المحقق وليست مرشحاً نهائياً."]);
   }
-  if (greyMissing && ["DEPOSIT_ONLY", "DEEPEN_ROOT", "LOWLIGHT", "LIFT_AND_DEPOSIT"].includes(serviceDecision.action)) {
+  if (greyStrategyUnprovided && ["DEPOSIT_ONLY", "DEEPEN_ROOT", "LOWLIGHT", "LIFT_AND_DEPOSIT"].includes(serviceDecision.action)) {
     return result(input, "BLOCKED", [], ["GREY_STRATEGY_REQUIRED"], disputedGreyEvidence, null, [], "DISPUTED",
       [...baseAssumptions, "يلزم اختيار FULL_COVERAGE أو GREY_BLENDING صراحة؛ لم يتم افتراض نسبة Natural."]);
   }
@@ -298,7 +298,7 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
       evidence.push(policyEvidence("LIFT_AND_DEPOSIT_REFLECTION_COMPENSATION", "PROVISIONAL", confidence));
     }
   } else {
-    return result(input, "BLOCKED", [], ["UNSUPPORTED_SERVICE_ACTION"], evidence, null, [],
+    return result(input, "BLOCKED", [], ["SERVICE_ACTION_OUT_OF_SCOPE"], evidence, null, [],
       greyRequired ? "DISPUTED" : "NOT_APPLICABLE", [...baseAssumptions, "فعل الخدمة لا يملك بوابة توليد في V0.4.8."]);
   }
   if (drafts.length === 0) {
