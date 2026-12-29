@@ -55,6 +55,15 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     expect(result.printAllowed).toBe(false);
   });
 
+
+  it("preserves the six established golden candidate scores exactly", () => {
+    const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
+    const scores = new Map(result.rankedCandidates.map((candidate) => [candidate.code, candidate.score]));
+    expect(Object.fromEntries(["7/43", "8/34", "7/44", "6/41", "9/42", "6/4"].map((code) => [code, scores.get(code)]))).toEqual({
+      "7/43": 93, "8/34": 83, "7/44": 78, "6/41": 72, "9/42": 60, "6/4": 50,
+    });
+  });
+
   it("explains why 6/4 loses the 6.8 multi-reflection medium-low target", () => {
     const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
     const candidate = result.rankedCandidates.find((item) => item.code === "6/4");
@@ -140,7 +149,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
 
   it("preserves total dye grams after tenth-gram rounding", () => {
     const result = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, dyeGrams: 61 });
-    const total = result.mix?.reduce((sum, part) => sum + part.grams, 0) ?? 0;
+    const total = result.mix?.reduce((sum, part) => sum + (part.grams ?? 0), 0) ?? 0;
     expect(Number(total.toFixed(1))).toBe(61);
     expect(result.mix?.every((part) => part.grams !== null && Number.isInteger(part.grams * 10))).toBe(true);
   });

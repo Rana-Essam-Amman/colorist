@@ -265,7 +265,8 @@ function bestSupport(target: TargetProfile): CatalogEntry | undefined {
     .filter((entry) => {
       const digits = reflectionDigits(entry.code);
       return wanted.some((reflection) => digits.includes(reflection)) &&
-        typeof entry.depth === "number" && entry.depth <= Math.floor(target.targetLevel);
+        typeof entry.depth === "number" && entry.depth <= (TARGET_CANDIDATE_RANKING_POLICY.supportConstraint.maximumDepth === "FLOOR_TARGET_LEVEL"
+          ? Math.floor(target.targetLevel) : target.targetLevel);
     })
     .map((entry) => ({
       entry,

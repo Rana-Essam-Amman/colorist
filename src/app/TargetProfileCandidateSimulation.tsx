@@ -4,6 +4,7 @@ import {
   type TargetCandidateSimulation,
   type TargetProfile,
   type TargetSimulationDiagnosis,
+  isTargetZoneId,
   type TargetZoneId,
 } from "./target-profile-candidate-ranking.js";
 
@@ -85,7 +86,7 @@ export default function TargetProfileCandidateSimulation() {
       <fieldset>
         <legend>ملف الهدف المؤكد — محاكاة المنطقة الواحدة</legend>
         <label className="employee-input-field">المنطقة المستهدفة في محاكاة الهدف
-          <select value={zoneId} onChange={(event) => { if (["global", "roots", "mid-lengths", "ends", "face-frame"].includes(event.target.value)) setZoneId(event.target.value as TargetZoneId); }}>
+          <select value={zoneId} onChange={(event) => { if (isTargetZoneId(event.target.value)) setZoneId(event.target.value); }}>
             <option value="global">هدف عام</option><option value="roots">الجذور</option>
             <option value="mid-lengths">منتصف الأطوال</option><option value="ends">الأطراف</option>
             <option value="face-frame">إطار الوجه</option>
