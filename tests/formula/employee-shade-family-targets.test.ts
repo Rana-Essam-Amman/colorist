@@ -5,14 +5,17 @@ import type { DyeFormulaSolver } from "../../src/app/shadow-dye-lift-lowlight-se
 import {
   employeeConsultationTargetAlternatives,
   employeeShadeFamilyOptions,
+  employeeShadeFamilyOptionsForLevel,
   employeeTargetCatalogStatus,
 } from "../../src/app/employee-input-catalog.js";
 
 describe("Employee shade-family target mapping", () => {
   it("maps displayed families to explicit reflection codes from the catalog", () => {
-    expect(employeeShadeFamilyOptions.find((option) => option.value === "/85")?.label).toContain("85");
-    expect(employeeShadeFamilyOptions.find((option) => option.value === "/1")?.label).toContain("1");
-    expect(employeeShadeFamilyOptions.some((option) => option.value === "/999")).toBe(false);
+    expect(employeeShadeFamilyOptions.some((option) => option.family === "Brown" && option.reflection === "/85")).toBe(true);
+    expect(employeeShadeFamilyOptions.some((option) => option.family === "Ash" && option.reflection === "/1")).toBe(true);
+    expect(employeeShadeFamilyOptions.some((option) => option.reflection === "/999")).toBe(false);
+    expect(employeeShadeFamilyOptionsForLevel("8").some((option) => option.reflection === "/85")).toBe(false);
+    expect(employeeShadeFamilyOptionsForLevel("7").some((option) => option.family === "Brown" && option.reflection === "/85")).toBe(true);
   });
 
   it("distinguishes an exact catalog shade from a fractional target composed from catalog shades", () => {

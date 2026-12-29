@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
 import type { EmployeeServiceType } from "./employee-input-model.js";
-import { deriveEmployeeMultiZoneInput, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
+import { deriveEmployeeMultiZoneInput, replaceEmployeeMultiZoneResultZone, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
@@ -94,8 +94,12 @@ export default function EmployeeFourZonePanel() {
   }
   function applyConsultationAlternative(id: EmployeeMultiZoneId, targetLevel: string) {
     const nextZones: ZoneState = { ...zones, [id]: { ...zones[id], targetLevel } };
+    const nextInputs = inputsFor(nextZones);
+    const selectedInput = nextInputs.find((input) => input.zoneId === id);
+    if (!selectedInput || result === null) return;
     setZones(nextZones);
-    setResult(deriveEmployeeMultiZoneInput(inputsFor(nextZones)));
+    const replacement = deriveEmployeeMultiZoneInput([selectedInput]);
+    setResult(replaceEmployeeMultiZoneResultZone(result, replacement, nextInputs, id));
     setTimerStates({});
   }
   function consultationAlternativesFor(zoneId: string) {

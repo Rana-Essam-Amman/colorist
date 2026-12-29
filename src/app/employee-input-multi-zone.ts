@@ -158,6 +158,48 @@ function sumKnownGrams(values: Array<number | null | undefined>): { total: numbe
  * Derives each supplied Employee zone independently through the existing single-zone path.
  * It deliberately does not call either multi-zone Shadow planner.
  */
+
+/** Replace one re-derived zone while preserving every other zone result and recalculating totals. */
+export function replaceEmployeeMultiZoneResultZone(
+  previous: EmployeeMultiZoneResult,
+  replacement: EmployeeMultiZoneResult,
+  activeInputs: readonly EmployeeMultiZoneInput[],
+  zoneId: EmployeeMultiZoneId,
+): EmployeeMultiZoneResult {
+  const nextZone = replacement.zones.find((zone) => zone.zoneId === zoneId);
+  if (!nextZone) return previous;
+  const zones = previous.zones.map((zone) => zone.zoneId === zoneId ? nextZone : zone);
+  const weights = new Map(activeInputs.map((input) => [input.zoneId, input.weight ?? null]));
+  const included = zones.filter((zone) => {
+    const weight = weights.get(zone.zoneId);
+    return zone.status === "solver_routed" && weight !== null &&
+      weight !== undefined && Number.isFinite(weight) && weight > 0;
+  });
+  const excluded = zones.filter((zone) => !included.includes(zone));
+  const dyeParts = included.flatMap((zone) => [
+    ...(zone.components ?? []).map((part) => part.grams),
+    ...(zone.repigmentation?.formula ?? []).map((part) => part.grams),
+  ]);
+  const developerParts = included.map((zone) => zone.developerGramsProvisional);
+  const dyeSum = sumKnownGrams(dyeParts);
+  const developerSum = sumKnownGrams(developerParts);
+  const complete = zones.length > 0 && included.length === zones.length &&
+    dyeSum.complete && developerSum.complete;
+  return {
+    ...previous,
+    zones,
+    totals: {
+      status: included.length === 0 ? "unavailable" : complete ? "complete" : "partial",
+      dyeGrams: included.length === 0 ? null : dyeSum.total,
+      developerGramsProvisional: included.length === 0 ? null : developerSum.total,
+      includedZoneIds: included.map((zone) => zone.zoneId),
+      excludedZoneIds: excluded.map((zone) => zone.zoneId),
+      developerGramsConfirmed: null,
+      approvedForFormulaExecution: false,
+    },
+  };
+}
+
 export function deriveEmployeeMultiZoneInput(
   inputs: readonly EmployeeMultiZoneInput[],
   solver?: DyeFormulaSolver,

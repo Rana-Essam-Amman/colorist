@@ -172,6 +172,7 @@ export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
   return isOrdinaryEmployeeShade(code);
 }
 
+
 function isTargetReflection(value: string): boolean {
   if (value === "NATURAL") return true;
   if (!value.startsWith("/")) return false;
@@ -179,23 +180,39 @@ function isTargetReflection(value: string): boolean {
   return Number.isInteger(numeric) && numeric >= 0;
 }
 
-/** Family choices are derived only from ordinary DYE shades present in Moda & Styling. */
-const familyReflectionMap = new Map<string, Set<string>>();
-for (const entry of shades.filter((candidate) => isOrdinaryEmployeeShade(candidate.code))) {
-  const slash = entry.code.indexOf("/");
-  const reflection = slash === -1 ? "NATURAL" : entry.code.slice(slash);
-  const families = familyReflectionMap.get(reflection) ?? new Set<string>();
-  families.add(entry.family);
-  familyReflectionMap.set(reflection, families);
+export interface EmployeeShadeFamilyOption {
+  value: string;
+  family: string;
+  reflection: string;
+  label: string;
 }
 
-export const employeeShadeFamilyOptions = [...familyReflectionMap.entries()]
-  .sort(([left], [right]) => left.localeCompare(right, "en"))
-  .map(([value, families]) => {
-    const names = [...families].map((family) => familyLabels[family] ?? family).sort((a, b) => a.localeCompare(b, "ar"));
-    const code = value === "NATURAL" ? "طبيعي" : value.slice(1);
-    return { value, label: `${names.join(" / ")} · ${code}` };
+/** One option per real catalog family/reflection pair; a family with several codes stays explicit. */
+export const employeeShadeFamilyOptions: EmployeeShadeFamilyOption[] = [...new Map(
+  shades.filter((entry) => isOrdinaryEmployeeShade(entry.code)).map((entry) => {
+    const slash = entry.code.indexOf("/");
+    const reflection = slash === -1 ? "NATURAL" : entry.code.slice(slash);
+    return [`${entry.family}::${reflection}`, {
+      value: `${entry.family}::${reflection}`,
+      family: entry.family,
+      reflection,
+      label: `${familyLabels[entry.family] ?? entry.family} · ${reflection === "NATURAL" ? "طبيعي" : reflection.slice(1)}`,
+    }] as const;
+  }),
+).values()].sort((left, right) => left.label.localeCompare(right.label, "ar"));
+
+/** Restrict family choices to reflections that the existing target-level contract can route. */
+export function employeeShadeFamilyOptionsForLevel(targetLevel: string): EmployeeShadeFamilyOption[] {
+  const level = Number(targetLevel);
+  if (!Number.isFinite(level)) return employeeShadeFamilyOptions;
+  return employeeShadeFamilyOptions.filter((option) => {
+    const suffix = option.reflection === "NATURAL" ? "" : option.reflection;
+    if (Number.isInteger(level)) return catalogHasOrdinaryEmployeeShade(`${level}${suffix}`);
+    if (!Number.isInteger(level * 4) || level <= 1 || level >= 10) return false;
+    return [`${Math.floor(level)}${suffix}`, `${Math.floor(level) + 1}${suffix}`]
+      .every(catalogHasShade);
   });
+}
 
 export type EmployeeTargetCatalogStatus =
   | { status: "catalog_match"; codes: string[] }
@@ -203,7 +220,7 @@ export type EmployeeTargetCatalogStatus =
   | { status: "not_in_catalog"; codes: string[] }
   | { status: "unresolved"; codes: [] };
 
-/** Describes the current explicit target without changing the solver's catalog gate. */
+/** Mirrors the current solver's exact-code and fractional-component catalog contract. */
 export function employeeTargetCatalogStatus(targetLevel: string, targetReflection: string): EmployeeTargetCatalogStatus {
   const level = Number(targetLevel);
   if (!Number.isFinite(level) || !isTargetReflection(targetReflection)) {

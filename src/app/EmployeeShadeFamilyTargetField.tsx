@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  employeeShadeFamilyOptions,
+  employeeShadeFamilyOptionsForLevel,
   employeeTargetCatalogStatus,
 } from "./employee-input-catalog.js";
 
@@ -17,13 +17,15 @@ export default function EmployeeShadeFamilyTargetField({
   onTargetReflection: (value: string) => void;
 }) {
   const [selectedFamily, setSelectedFamily] = useState("");
+  const familyOptions = employeeShadeFamilyOptionsForLevel(targetLevel);
+  const selectedFamilyOption = familyOptions.find((option) => option.value === selectedFamily);
   useEffect(() => {
-    if (selectedFamily !== "" && selectedFamily !== targetReflection) setSelectedFamily("");
+    if (selectedFamily !== "" && selectedFamilyOption?.reflection !== targetReflection) setSelectedFamily("");
   }, [selectedFamily, targetReflection]);
 
   const options = [...reflectionOptions];
   if (targetReflection !== "" && !options.some((option) => option.value === targetReflection)) {
-    const family = employeeShadeFamilyOptions.find((option) => option.value === targetReflection);
+    const family = familyOptions.find((option) => option.reflection === targetReflection);
     options.push({ value: targetReflection, label: family?.label ?? targetReflection });
   }
   const targetCode = targetLevel && targetReflection
@@ -37,10 +39,10 @@ export default function EmployeeShadeFamilyTargetField({
         onChange={(event) => {
           const next = event.target.value;
           setSelectedFamily(next);
-          if (next !== "") onTargetReflection(next);
+          if (next !== "") onTargetReflection(familyOptions.find((option) => option.value === next)?.reflection ?? "");
         }}>
         <option value="">بدون اختيار عائلة — هدف يدوي</option>
-        {employeeShadeFamilyOptions.map((option) =>
+        {familyOptions.map((option) =>
           <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>
