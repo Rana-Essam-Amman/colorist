@@ -27,6 +27,7 @@ export interface RankedFormulaCandidate extends FormulaCandidateSnapshot {
 export interface FormulaCandidateGeneratorZoneResult {
   zoneId: TargetProfile["zoneId"];
   action: ServicePlannerZoneDecision["action"];
+  role: ServicePlannerZoneDecision["role"];
   status: CandidateGeneratorStatus;
   candidates: readonly RankedFormulaCandidate[];
   blockReasons: readonly string[];
@@ -227,7 +228,7 @@ function result(
 ): FormulaCandidateGeneratorZoneResult {
   const confidence = Math.min(input.diagnosis.confidence ?? 0.35, input.serviceDecision.confidence);
   return {
-    zoneId: input.diagnosis.zoneId, action: input.serviceDecision.action, status, candidates,
+    zoneId: input.diagnosis.zoneId, action: input.serviceDecision.action, role: input.serviceDecision.role, status, candidates,
     blockReasons, excludedFamilySummary: excludedSummary(input.targetProfile), conditionalTonerCodes,
     requiredStage, naturalRatioStatus,
     evidence: [...input.diagnosis.evidence, ...input.serviceDecision.evidence, ...extraEvidence],
