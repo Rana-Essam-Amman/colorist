@@ -106,7 +106,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
     const result = generate(diagnosis());
     expect(result.candidates.length).toBeGreaterThan(0);
     for (const candidate of result.candidates) {
-      expect(candidate.components.reduce((sum, part) => sum + part.ratio, 0).toBe(100);
+      expect(candidate.components.reduce((sum, part) => sum + part.ratio, 0)).toBe(100);
       expect(candidate.components.every((part) => part.grams === null)).toBe(true);
       expect(candidate.developerVol).toBeNull();
       expect(candidate.developerGrams).toBeNull();
