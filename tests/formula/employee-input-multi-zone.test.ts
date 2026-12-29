@@ -88,7 +88,7 @@ describe("Employee independent multi-zone DYE routing", () => {
     ], solver);
 
     expect(inputs).toHaveLength(1);
-    expect(zoneAt(result, 0).status).not.toBe("consultation_required");
+    expect(zoneAt(result, 0).status).toBe("assessment_required");
     expect(inputAt(inputs, 0).currentHairColor).toBe("7/3");
     expect(inputAt(inputs, 0).targetLevel).toBe(7);
   });
@@ -164,6 +164,9 @@ describe("Employee independent multi-zone DYE routing", () => {
     expect(inputs).toHaveLength(2);
     expect(zoneAt(result, 0).components).not.toBeNull();
     expect(zoneAt(result, 0).components?.every((part) => part.grams === null)).toBe(true);
+    expect(zoneAt(result, 0).components?.every((part) =>
+      part.fraction.numerator > 0 && part.fraction.denominator > 0 && part.explanation.trim().length > 0,
+    )).toBe(true);
     expect(zoneAt(result, 0).developerGramsProvisional).toBeNull();
     expect(result.totals.status).toBe("partial");
     expect(result.totals.dyeGrams).toBe(45);
