@@ -223,7 +223,8 @@ export function simulateTargetCandidates(
       !["low", "medium-low", "medium", "high"].includes(target.saturation) ||
       !Number.isFinite(diagnosis.currentLevel) || !Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0 ||
       (diagnosis.greyPercentage !== undefined && (!Number.isFinite(diagnosis.greyPercentage) || diagnosis.greyPercentage < 0 || diagnosis.greyPercentage > 100)) ||
-      (diagnosis.mutingStrength !== undefined && (!Number.isFinite(diagnosis.mutingStrength) || diagnosis.mutingStrength < 0 || diagnosis.mutingStrength > 10))) {
+      (diagnosis.mutingStrength !== undefined && (!Number.isFinite(diagnosis.mutingStrength) || diagnosis.mutingStrength < 0 || diagnosis.mutingStrength > 10)) ||
+      (diagnosis.zoneLevels !== undefined && diagnosis.zoneLevels.some((level) => !Number.isFinite(level) || level < 1 || level > 10))) {
     return {
       status: "BLOCKED", targetProfile: target, rankedCandidates: [], mix: null, developer: null,
       incompleteInputs: [], explanation: ["مدخلات الهدف أو التشخيص غير صالحة؛ لم يتم توليد مرشحين."],
@@ -294,6 +295,7 @@ export function simulateTargetCandidates(
     timeMinutes: developerDecision.processingWindowMinutes,
   } : null;
   const explanation = [
+    "المستوى الكسري هدف بصري مركّب وليس درجة كتالوج مستقلة.",
     "هذه محاكاة ترتيب تعليمية وليست وصفة تنفيذ أو قاعدة رسمية من Elgon.",
     "النسب ناتجة عن سياسة معايرة داخلية مؤقتة تتغير حسب التشبع وقوة التغبير.",
     ...(developer ? [`سياسة المطوّر الحالية: ${developer.volume} Vol بنسبة 1:1 ووقت ${developer.timeMinutes?.min}-${developer.timeMinutes?.max} دقيقة.`] : ["لم تُعرض توصية أكسجين أو وقت لأن مدخلات سياسة المطوّر غير مكتملة أو تتطلب تقييماً."]),
