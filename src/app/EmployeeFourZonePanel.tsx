@@ -98,6 +98,16 @@ export default function EmployeeFourZonePanel() {
     setResult(deriveEmployeeMultiZoneInput(inputsFor(nextZones)));
     setTimerStates({});
   }
+  function consultationAlternativesFor(zoneId: string) {
+    const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
+    if (!knownZoneId) return [];
+    const zone = zones[knownZoneId];
+    return employeeConsultationTargetAlternatives(zone.values.currentShade, zone.targetReflection);
+  }
+  function applyConsultationAlternativeFromResult(zoneId: string, targetLevel: string) {
+    const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
+    if (knownZoneId) applyConsultationAlternative(knownZoneId, targetLevel);
+  }
   function recordTimer(id: string, event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     setTimerStates((current) => ({ ...current, [id]: timerLabel(event.status) }));
   }
@@ -255,14 +265,12 @@ export default function EmployeeFourZonePanel() {
           </> : <section className="employee-zones-blocked">
             <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
             {zone.reason && <p>{employeeInputAuditLabel(zone.reason)}</p>}{zone.nextStep && <p>{employeeInputAuditLabel(zone.nextStep)}</p>}
-            {zone.status === "consultation_required" && employeeConsultationTargetAlternatives(
-              zones[zone.zoneId as EmployeeMultiZoneId]?.values.currentShade ?? "",
-              zones[zone.zoneId as EmployeeMultiZoneId]?.targetReflection ?? "",
-            ).map((alternative) => <button type="button" className="secondary-button"
-              key={alternative.targetLevel} aria-label={`${alternative.label} - ${zone.label} - ${alternative.code}`}
-              onClick={() => applyConsultationAlternative(zone.zoneId as EmployeeMultiZoneId, alternative.targetLevel)}>
-              {alternative.label} · {alternative.code}
-            </button>)}
+            {zone.status === "consultation_required" && consultationAlternativesFor(zone.zoneId).map((alternative) =>
+              <button type="button" className="secondary-button"
+                key={alternative.targetLevel} aria-label={`${alternative.label} - ${zone.label} - ${alternative.code}`}
+                onClick={() => applyConsultationAlternativeFromResult(zone.zoneId, alternative.targetLevel)}>
+                {alternative.label} · {alternative.code}
+              </button>)}
           </section>}
         </section>)}
       </div>

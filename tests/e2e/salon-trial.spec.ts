@@ -2154,7 +2154,9 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("عائلة اللون - الجذور").selectOption("/3");
   await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الجذور")).toContainText("6/3");
   await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
-  await page.getByLabel("نسبة الشيب - الجذور").fill("0");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("End");
+  await rootsGrey.press("Home");
   await page.getByLabel("الانعكاس المزعج - الجذور").selectOption("NONE");
   await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
@@ -2165,7 +2167,9 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("عائلة اللون - الأطراف").selectOption("/3");
   await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الأطراف")).toContainText("8/3");
   await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
-  await page.getByLabel("نسبة الشيب - الأطراف").fill("0");
+  const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
+  await endsGrey.press("End");
+  await endsGrey.press("Home");
   await page.getByLabel("الانعكاس المزعج - الأطراف").selectOption("NONE");
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("40");
