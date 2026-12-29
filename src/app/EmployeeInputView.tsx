@@ -373,6 +373,56 @@ export default function EmployeeInputView() {
       </section>}
     </>}
 
+    {mode === "ROOTS_LENGTHS" && multiZoneResult && <section className="employee-zones-outcome" aria-label="نتيجة الجذور والأطوال">
+      <h3>نتيجة الجذور والأطوال</h3>
+      <div className="employee-zone-results">
+        {multiZoneResult.zones.map((zone) => <section className="employee-zone-result-card" key={zone.zoneId} aria-label={`نتيجة ${zone.label}`}>
+          <h3>{zone.label}</h3>
+          {zone.status === "solver_routed" ? <>
+            {zone.components && <ul className="employee-formula-list">
+              {zone.components.map((part) => <li key={part.code}>
+                <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
+                <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+              </li>)}
+            </ul>}
+            {zone.repigmentation && <section aria-label={`إعادة التصبغ - ${zone.label}`}>
+              <h4>إعادة التصبغ</h4>
+              <ul className="employee-formula-list">
+                {zone.repigmentation.formula.map((part) => <li key={part.code}>
+                  <div><b dir="ltr">{part.code}</b><span>{employeeFacingExplanation(part.explanation)}</span></div>
+                  <strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+                </li>)}
+              </ul>
+            </section>}
+            <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume === null ? "غير محدد" : `${zone.developerVolume} Vol`}
+              {zone.developerGramsProvisional === null ? " · الغرامات غير متاحة" : ` · ${zone.developerGramsProvisional.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}
+            </p>
+            {zone.timer && <section className="employee-timer-panel" aria-label={`مؤقت ${zone.label}`}>
+              <h4>مؤقت {zone.label}</h4>
+              <p>نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
+              <ProcessingTimer durationMinutes={zone.timer.processingTimeMax}
+                checkAfterMinutes={zone.timer.processingCheckpointMinutes}
+                checkMessage={zone.label}
+                startLabel={`تم وضع الصبغة - ${zone.label}`}
+                autoResumeAfterCheck
+                onStatusChange={(event) => recordZoneTimerStatus(zone.zoneId === "roots" ? "الجذور" : "الأطوال", event)} />
+            </section>}
+          </> : <section className="employee-zones-blocked" aria-live="polite">
+            <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
+            {zone.reason && <p>{employeeInputAuditLabel(zone.reason)}</p>}
+            {zone.nextStep && <p>{employeeInputAuditLabel(zone.nextStep)}</p>}
+          </section>}
+        </section>)}
+      </div>
+      <section className="employee-zone-totals" aria-label="مجاميع المناطق">
+        <p>حالة المجموع: {multiZoneResult.totals.status === "complete" ? "مكتمل" : multiZoneResult.totals.status === "partial" ? "جزئي" : "غير متاح"}.</p>
+        <p>مجموع وزن الصبغة للمناطق الموجهة والموزونة: {multiZoneResult.totals.dyeGrams === null ? "غير متاح" : `${multiZoneResult.totals.dyeGrams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}.</p>
+        <p>مجموع Developer المؤقت للمناطق الموجهة والموزونة: {multiZoneResult.totals.developerGramsProvisional === null ? "غير محسوب" : `${multiZoneResult.totals.developerGramsProvisional.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}.</p>
+        {multiZoneResult.totals.status !== "complete" && <p>المجموع جزئي أو غير متاح؛ المناطق الاستشارية أو المحجوبة أو التي لا تملك وزناً لا تدخل في الجمع.</p>}
+        <p>تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.</p>
+      </section>
+    </section>}
+
     {mode === "ROOTS_LENGTHS" && zonesResult && <section className="employee-zones-outcome" aria-label="نتيجة المنطقتين">
       {!zonesResult.executionReady && <section className="employee-zones-blocked" aria-live="polite">
         <h3>الشغل كله واقف</h3>
