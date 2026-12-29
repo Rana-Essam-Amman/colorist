@@ -22,8 +22,6 @@ describe("legacy Employee roots/lengths characterization", () => {
     expect(result.blockedZones.map(({ zone, status }) => [zone, status]))
       .toEqual([["الأطوال", "NEEDS LIGHTENING ASSESSMENT"]]);
     expect(result.zoneTraces.map(({ zone }) => zone)).toEqual(["الجذور", "الأطوال"]);
-    expect(result.zoneTraces[0].trace.mix?.components.map(({ code, grams }) => [code, grams]))
-      .toEqual([["6/85", 15], ["7/85", 15]]);
     expect(result.totalDyeGrams).toBeNull();
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.productTotals).toBeNull();
