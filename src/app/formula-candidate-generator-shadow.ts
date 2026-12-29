@@ -273,10 +273,10 @@ export function generateFormulaCandidatesShadow(input: FormulaCandidateGenerator
       [...baseAssumptions, "يلزم اختيار FULL_COVERAGE أو GREY_BLENDING صراحة؛ لم يتم افتراض نسبة Natural."]);
   }
   const nonGreyBlockers = serviceDecision.blockers.filter((blocker) => blocker !== "GREY_STRATEGY_REQUIRED");
-  if (nonGreyBlockers.length > 0 || (serviceDecision.requiredConsultation && !greyRequired)) {
+  if (nonGreyBlockers.length > 0 || serviceDecision.requiredConsultation) {
     return result(input, "BLOCKED", [], [
       ...nonGreyBlockers,
-      ...(serviceDecision.requiredConsultation && !greyRequired ? ["SERVICE_CONSULTATION_REQUIRED"] : []),
+      ...(serviceDecision.requiredConsultation ? ["SERVICE_CONSULTATION_REQUIRED"] : []),
     ], disputedGreyEvidence, null, [], greyRequired ? "DISPUTED" : "NOT_REQUIRED",
     [...baseAssumptions, "توجد عوائق خدمة أو استشارة غير محلولة؛ لا يتم تجاوزها."]);
   }
