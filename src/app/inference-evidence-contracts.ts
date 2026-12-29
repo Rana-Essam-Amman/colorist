@@ -18,7 +18,7 @@ export interface EvidenceProvenance {
 export const INFERENCE_EVIDENCE_REGISTRY = [
   { id: "V045_CANDIDATE_RANKING", sourceKind: "INTERNAL_CALIBRATION", status: "PROVISIONAL", sourceRef: "src/app/target-profile-candidate-ranking.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
   { id: "COPPER_7_43_6_38_0_0_EXAMPLE", sourceKind: "EXPERT_HYPOTHESIS", status: "HYPOTHESIS", sourceRef: "tests/app/target-profile-candidate-ranking.test.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
-  { id: "BALAYAGE_ROOT_MELT_TONER_10_VOL_TEACHING_EXAMPLE", sourceKind: "EDUCATIONAL_EXAMPLE", status: "EDUCATIONAL_ONLY", sourceRef: "v046-educational-ledger", executionDisposition: "BLOCKED_FOR_EXECUTION" },
+  { id: "BALAYAGE_ROOT_MELT_TONER_10_VOL_TEACHING_EXAMPLE", sourceKind: "EDUCATIONAL_EXAMPLE", status: "EDUCATIONAL_ONLY", notes: "Educational sequence supplied in the V0.4.6 scope; not a repository formula.", executionDisposition: "BLOCKED_FOR_EXECUTION" },
   { id: "AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION", sourceKind: "CROSS_BRAND_CONSENSUS", status: "CONFLICTED", sourceRef: "ADOPTED_WORKING_RULES.md#AWR-018", executionDisposition: "BLOCKED_FOR_EXECUTION" },
   { id: "NATURAL_MINIMUM_SHARE_ENGINE_DIVERGENCE", sourceKind: "INTERNAL_CALIBRATION", status: "CONFLICTED", sourceRef: "src/domain/formula/chemical-brain.ts|src/app/diagnosis-mix-planner-shadow.ts", executionDisposition: "BLOCKED_FOR_EXECUTION" },
 ] as const;
@@ -113,7 +113,7 @@ export interface ActualOutcome {
   stylistRating: number | null;
   observedDeviation: string | null;
   executedFormulaReference: string | null;
-  evidence: readonly [EvidenceProvenance, ...EvidenceProvenance[]];
+  evidence: readonly [EvidenceProvenance & { sourceKind: "SALON_OUTCOME" }, ...(EvidenceProvenance & { sourceKind: "SALON_OUTCOME" })[]];
   calibrationPromotion: false;
 }
 export interface InferenceCase {
@@ -156,6 +156,10 @@ export function validateReferenceLookProfile(input: unknown): ContractValidation
     const hasRange = isRecord(range) && typeof range.min === "number" && typeof range.max === "number" && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min <= range.max;
     const hasDescriptor = typeof zone.levelDescriptor === "string" && zone.levelDescriptor.trim().length > 0;
     if (!hasRange && !hasDescriptor) errors.push("REFERENCE_ZONE_LEVEL_REQUIRED");
+    if (!["WARM", "NEUTRAL", "COOL", "MIXED", "UNKNOWN"].includes(String(zone.temperature))) errors.push("INVALID_REFERENCE_TEMPERATURE");
+    if (!["LOW", "MEDIUM", "HIGH", "VARIABLE", "UNKNOWN"].includes(String(zone.saturation))) errors.push("INVALID_REFERENCE_SATURATION");
+    if (!["LOW", "MEDIUM", "HIGH", "VARIABLE", "UNKNOWN"].includes(String(zone.contrast))) errors.push("INVALID_REFERENCE_CONTRAST");
+    if (!["WARM_LIGHT", "COOL_LIGHT", "MIXED_LIGHT", "NEUTRAL_LIGHT", "UNKNOWN"].includes(String(zone.lightingBias))) errors.push("INVALID_REFERENCE_LIGHTING_BIAS");
     if (!isConfidence(zone.labelConfidence)) errors.push("INVALID_LABEL_CONFIDENCE");
     if (!Array.isArray(zone.evidence) || zone.evidence.length === 0 || !zone.evidence.every(isEvidence)) errors.push("REFERENCE_ZONE_EVIDENCE_REQUIRED");
   }
@@ -167,6 +171,11 @@ export function validateEstimatedOutcome(input: unknown): ContractValidation {
   if (!isRecord(input)) return { valid: false, errors: ["ESTIMATED_OUTCOME_NOT_OBJECT"] };
   const errors: string[] = [];
   if (input.estimateKind !== "DIRECTIONAL_ESTIMATE") errors.push("ESTIMATE_MUST_BE_DIRECTIONAL");
+  const level = input.level;
+  if (!isRecord(level) || !["UP", "DOWN", "STABLE", "VARIABLE", "UNKNOWN"].includes(String(level.direction))) errors.push("ESTIMATE_LEVEL_DIRECTION_REQUIRED");
+  if (isRecord(level) && level.range !== null && (!isRecord(level.range) || typeof level.range.min !== "number" || typeof level.range.max !== "number" || !Number.isFinite(level.range.min) || !Number.isFinite(level.range.max) || level.range.min > level.range.max)) errors.push("INVALID_ESTIMATE_LEVEL_RANGE");
+  if (!["UP", "DOWN", "STABLE", "VARIABLE", "UNKNOWN"].includes(String(input.reflectDirection)) || !["UP", "DOWN", "STABLE", "VARIABLE", "UNKNOWN"].includes(String(input.temperatureDirection)) || !["UP", "DOWN", "STABLE", "VARIABLE", "UNKNOWN"].includes(String(input.saturationDirection))) errors.push("ESTIMATE_DIRECTIONS_REQUIRED");
+  if (typeof input.estimatorVersion !== "string" || input.estimatorVersion.length === 0) errors.push("ESTIMATOR_VERSION_REQUIRED");
   if (!isConfidence(input.confidence)) errors.push("ESTIMATE_CONFIDENCE_REQUIRED");
   if (!Array.isArray(input.assumptions) || input.assumptions.length === 0 || !input.assumptions.every((item) => typeof item === "string" && item.trim().length > 0)) errors.push("ESTIMATE_ASSUMPTIONS_REQUIRED");
   if (!Array.isArray(input.evidence) || input.evidence.length === 0 || !input.evidence.every(isEvidence)) errors.push("ESTIMATE_EVIDENCE_REQUIRED");
