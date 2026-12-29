@@ -2194,3 +2194,26 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await expect(page.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
   await expect(page.getByText(/Trace|Governance|approvedForFormulaExecution|formulaExecutionAllowed/i)).toHaveCount(0);
 });
+
+
+test("Salon Trial: single-zone family selection preserves the numeric target and manual override becomes custom", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
+
+  await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
+  await page.getByLabel("المستوى الكسري").selectOption("6");
+  await page.getByLabel("عائلة اللون").selectOption("/3");
+  await expect(page.getByLabel("الهدف الرقمي — الانعكاس من الكتالوج")).toContainText("6/3");
+  await expect(page.getByLabel("المستوى الكسري")).toHaveValue("6");
+  await expect(page.getByLabel("لون الشعر الحالي")).toHaveValue("5/3");
+  await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("NATURAL");
+
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/1");
+  await expect(page.getByLabel("الهدف الرقمي — الانعكاس من الكتالوج")).toContainText("6/1");
+  await expect(page.getByLabel("الهدف الرقمي — الانعكاس من الكتالوج")).toContainText("اختيار يدوي");
+  await page.getByLabel("عائلة اللون").selectOption("");
+  await expect(page.getByLabel("الانعكاس من الكتالوج")).toHaveValue("/1");
+  await expect(page.getByLabel("الهدف الرقمي — الانعكاس من الكتالوج")).toContainText("6/1");
+});
