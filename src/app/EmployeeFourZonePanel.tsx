@@ -14,12 +14,12 @@ const emptyValues = (): EmployeeRegionFormValues => ({
   stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
 });
 const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
-  roots: { enabled: true, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "mid-lengths": { enabled: false, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  ends: { enabled: true, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "face-frame": { enabled: false, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
 };
-type ZoneState = typeof initialZones;
+type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }>;
 
 function timerLabel(status: ProcessingTimerStatus): string {
   return status;
@@ -36,7 +36,7 @@ export default function EmployeeFourZonePanel() {
       zoneId, serviceType: zone.serviceType, serviceIntent: zone.serviceType === "DYE" ? value.serviceIntent : undefined,
       hairHistory: value.hairHistory, currentShadeCode: value.currentShade,
       targetLevel: zone.targetLevel || null, targetReflection: zone.targetReflection || null,
-      greyPercentage: value.greyPercentage, greyCoverageStrategy: value.greyCoverageStrategy,
+      greyPercentage: value.greyPercentage, greyCoverageStrategy: value.greyCoverageStrategy, correctorReinforcement: zone.correctorReinforcement,
       unwantedReflection: value.unwantedReflection, unwantedReflectionSeverity: value.unwantedReflectionSeverity,
       porosity: value.porosity, stubbornGrey: value.stubbornGrey, hairCondition: value.hairCondition,
       longHairDilution: value.longHairDilution, zeroZeroUse: value.zeroZeroUse,
@@ -132,12 +132,40 @@ export default function EmployeeFourZonePanel() {
               <input type="range" min="0" max="100" step="1" aria-label={`نسبة الشيب - ${labels[id]}`}
                 value={value.greyPercentage ?? 0} onChange={(event) => updateValues(id, { greyPercentage: Number(event.target.value) })} />
             </div>
+            {zone.serviceType === "DYE" && (value.greyPercentage ?? 0) > 0 && <label className="employee-input-field">هدف الشيب - {labels[id]}
+              <select aria-label={"هدف الشيب - " + labels[id]} value={value.greyCoverageStrategy ?? ""}
+                onChange={(event) => updateValues(id, { greyCoverageStrategy: event.target.value === "FULL_COVERAGE" || event.target.value === "GREY_BLENDING" ? event.target.value : undefined })}>
+                <option value="">اختاري هدف الشيب</option><option value="FULL_COVERAGE">تغطية الشيب</option><option value="GREY_BLENDING">دمج الشيب</option>
+              </select>
+            </label>}
             <label className="employee-input-field">الانعكاس المزعج - {labels[id]}
               <select aria-label={`الانعكاس المزعج - ${labels[id]}`} value={value.unwantedReflection ?? ""}
                 onChange={(event) => updateValues(id, { unwantedReflection: (event.target.value || undefined) as EmployeeRegionFormValues["unwantedReflection"], unwantedReflectionSeverity: undefined })}>
                 <option value="">غير محدد</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
               </select>
             </label>
+            {(value.unwantedReflection === "RED" || value.unwantedReflection === "ORANGE" || value.unwantedReflection === "YELLOW" || value.unwantedReflection === "GREEN") && <label className="employee-input-field">شدة الانعكاس - {labels[id]}
+              <select aria-label={"شدة الانعكاس - " + labels[id]} value={value.unwantedReflectionSeverity ?? ""}
+                onChange={(event) => updateValues(id, { unwantedReflectionSeverity: event.target.value === "LIGHT" || event.target.value === "MEDIUM" || event.target.value === "STRONG" ? event.target.value : undefined })}>
+                <option value="">اختاري الشدة</option><option value="LIGHT">خفيف</option><option value="MEDIUM">واضح</option><option value="STRONG">قوي</option>
+              </select>
+            </label>}
+            {zone.serviceType === "DYE" && <label className="employee-input-field">تقوية الانعكاس - {labels[id]}
+              <select aria-label={"تقوية الانعكاس - " + labels[id]} value={zone.correctorReinforcement}
+                onChange={(event) => updateZone(id, { correctorReinforcement: event.target.value === "LIGHT" || event.target.value === "STRONG" ? event.target.value : "NONE" })}>
+                <option value="NONE">لا</option><option value="LIGHT">خفيفة</option><option value="STRONG">قوية</option>
+              </select>
+            </label>}
+            {zone.serviceType === "DYE" && <label className="employee-input-field">استعمال 0/0 - {labels[id]}
+              <select aria-label={"استعمال 0/0 - " + labels[id]} value={value.zeroZeroUse}
+                onChange={(event) => updateValues(id, { zeroZeroUse: event.target.value as EmployeeRegionFormValues["zeroZeroUse"] })}>
+                <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option><option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">شيب عنيد</option><option value="LIGHTENING_ENHANCEMENT">تقوية تفتيح</option>
+              </select>
+            </label>}
+            {zone.serviceType === "TONER" && <label className="employee-input-field">تخفيف تونر 1:2 - {labels[id]}
+              <input type="checkbox" aria-label={"تخفيف تونر 1:2 - " + labels[id]} checked={value.longHairDilution}
+                onChange={(event) => updateValues(id, { longHairDilution: event.target.checked })} />
+            </label>}
             <label className="employee-input-field">المسامية - {labels[id]}
               <select aria-label={`المسامية - ${labels[id]}`} value={value.porosity}
                 onChange={(event) => updateValues(id, { porosity: event.target.value as EmployeeRegionFormValues["porosity"] })}>
