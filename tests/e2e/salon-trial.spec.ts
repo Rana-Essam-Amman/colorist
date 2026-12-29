@@ -171,7 +171,7 @@ test("Salon Trial: hair history is required and a colored lift blocks formula, o
   await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("7.25");
-  await page.getByLabel("الانعكاس من الكتالوج").selectOption("/3");
+  await page.getByLabel("الانعكاس من الكتالوج").selectOption("Golden::/3");
   await greySlider.press("ArrowUp");
   await greySlider.press("Home");
   await expect(page.getByText("نسبة الشيب: 0%", { exact: true })).toBeVisible();
@@ -1999,7 +1999,7 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
   await page.getByLabel("تاريخ الشعر - منتصف الأطوال").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - منتصف الأطوال").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - منتصف الأطوال").selectOption("7");
-  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("/3");
+  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("Golden::/3");
   await page.getByLabel("نية خدمة الصبغة - منتصف الأطوال").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("المسامية - منتصف الأطوال").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة منتصف الأطوال (غ)").fill("20");
@@ -2010,7 +2010,7 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
   await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
-  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/3");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("Golden::/3");
   await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("45");
@@ -2151,7 +2151,7 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
   await page.getByLabel("المستوى الهدف - الجذور").selectOption("6");
-  await page.getByLabel("عائلة اللون - الجذور").selectOption("/3");
+  await page.getByLabel("عائلة اللون - الجذور").selectOption("Golden::/3");
   await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الجذور")).toContainText("6/3");
   await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
   const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
@@ -2164,7 +2164,7 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
-  await page.getByLabel("عائلة اللون - الأطراف").selectOption("/3");
+  await page.getByLabel("عائلة اللون - الأطراف").selectOption("Golden::/3");
   await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الأطراف")).toContainText("8/3");
   await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
   const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
@@ -2204,7 +2204,7 @@ test("Salon Trial: single-zone family selection preserves the numeric target and
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
   await page.getByLabel("المستوى الكسري").selectOption("6");
-  await page.getByLabel("عائلة اللون").selectOption("/3");
+  await page.getByLabel("عائلة اللون").selectOption("Golden::/3");
   await expect(page.getByLabel("الهدف الرقمي — الانعكاس من الكتالوج")).toContainText("6/3");
   await expect(page.getByLabel("المستوى الكسري")).toHaveValue("6");
   await expect(page.getByLabel("لون الشعر الحالي")).toHaveValue("5/3");

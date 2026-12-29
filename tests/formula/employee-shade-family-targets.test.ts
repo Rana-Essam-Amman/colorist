@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveEmployeeMultiZoneInput, type EmployeeMultiZoneInput } from "../../src/app/employee-input-multi-zone.js";
+import { deriveEmployeeMultiZoneInput, replaceEmployeeMultiZoneResultZone, type EmployeeMultiZoneInput } from "../../src/app/employee-input-multi-zone.js";
 import { solveDyeFormula, type DyeFormulaSolverInput } from "../../src/app/dye-formula-solver.js";
 import type { DyeFormulaSolver } from "../../src/app/shadow-dye-lift-lowlight-service-decision.js";
 import {
@@ -41,11 +41,28 @@ describe("Employee shade-family target mapping", () => {
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")).toHaveLength(0);
     const darker = employeeConsultationTargetAlternatives("7/3", "/3").find((option) => option.label === "هدف أغمق بدرجة");
     expect(darker?.targetLevel).toBe("6");
-    const after = deriveEmployeeMultiZoneInput([roots, { ...ends, targetLevel: darker?.targetLevel }], solver);
+    const changedEnds = { ...ends, targetLevel: darker?.targetLevel };
+    const replacement = deriveEmployeeMultiZoneInput([changedEnds], solver);
+    const after = replaceEmployeeMultiZoneResultZone(before, replacement, [roots, changedEnds], "ends");
     expect(after.zones.find((zone) => zone.zoneId === "ends")?.status).not.toBe("consultation_required");
+    expect(after.zones.find((zone) => zone.zoneId === "roots")).toEqual(before.zones.find((zone) => zone.zoneId === "roots"));
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")).toHaveLength(1);
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")[0]?.targetLevel).toBe(6);
-    expect(solverInputs.filter((input) => input.currentHairColor === "5/3").every((input) => input.targetLevel === 6)).toBe(true);
+    expect(solverInputs.filter((input) => input.currentHairColor === "5/3")).toHaveLength(1);
+  });
+
+  it("rejects 8/85 before the previously-coloured lift consultation", () => {
+    const solverInputs: DyeFormulaSolverInput[] = [];
+    const solver: DyeFormulaSolver = (input) => { solverInputs.push(input); return solveDyeFormula(input); };
+    const result = deriveEmployeeMultiZoneInput([{
+      zoneId: "ends", serviceType: "DYE", serviceIntent: "DYE_LIFT_LOWLIGHT",
+      hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3",
+      targetLevel: "8", targetReflection: "/85", greyPercentage: 0,
+      porosity: "NORMAL", weight: 40,
+    }], solver);
+    expect(result.zones[0]?.employeeStatus).toBe("NOT IN CATALOG");
+    expect(result.zones[0]?.status).toBe("blocked");
+    expect(solverInputs).toHaveLength(0);
   });
 
   it("does not invent alternatives when the current level is unresolved", () => {
