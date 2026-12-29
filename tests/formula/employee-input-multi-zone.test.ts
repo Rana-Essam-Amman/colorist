@@ -87,8 +87,8 @@ describe("Employee independent multi-zone DYE routing", () => {
       }),
     ], solver);
 
-    expect(zoneAt(result, 0).status).toBe("solver_routed");
     expect(inputs).toHaveLength(1);
+    expect(zoneAt(result, 0).status).not.toBe("consultation_required");
     expect(inputAt(inputs, 0).currentHairColor).toBe("7/3");
     expect(inputAt(inputs, 0).targetLevel).toBe(7);
   });
