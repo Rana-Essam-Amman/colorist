@@ -227,6 +227,7 @@ export function simulateTargetCandidates(
   const rankedCandidates = buildRankedCandidates(target, diagnosis);
   const topMain = rankedCandidates[0];
   const support = bestSupport(target);
+  const supportRequired = target.secondaryReflection !== undefined || target.mutingReflection !== undefined;
   const liftNeeded = target.targetLevel > diagnosis.currentLevel;
   if (diagnosis.hairHistory !== "NATURAL" && liftNeeded) {
     return {
@@ -236,7 +237,7 @@ export function simulateTargetCandidates(
       executionAllowed: false, exportAllowed: false, printAllowed: false,
     };
   }
-  if (!topMain || !support || !diluterEntry) {
+  if (!topMain || (supportRequired && !support) || !diluterEntry) {
     return {
       status: "BLOCKED", targetProfile: target, rankedCandidates, mix: null, developer: null,
       missingInputs, explanation: ["لم تتوفر أدوار Main وSupport و0/0 Diluter من إدخالات الكتالوج المطلوبة؛ المحاكاة محجوبة."],
@@ -245,11 +246,13 @@ export function simulateTargetCandidates(
     };
   }
 
-  const percentages = percentagesFor(target.saturation, diagnosis.mutingStrength);
+  const percentages = support
+    ? percentagesFor(target.saturation, diagnosis.mutingStrength)
+    : [100, 0, 0] as [number, number, number];
   const grams = allocation(diagnosis.dyeGrams, percentages);
   const mix: SimulationMixPart[] = [
     { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] ?? 0 },
-    { role: "Support", code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 },
+    ...(support && percentages[1] > 0 ? [{ role: "Support" as const, code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 }] : []),
     ...(percentages[2] > 0 ? [{ role: "Diluter" as const, code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 }] : []),
   ];
   const greyPercentage = diagnosis.greyPercentage;
