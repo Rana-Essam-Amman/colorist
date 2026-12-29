@@ -91,8 +91,12 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
   });
 
   it("keeps unspecified porosity or grey temporary and does not infer values", () => {
-    const noGrey = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, greyPercentage: undefined });
-    const noPorosity = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, porosity: undefined });
+    const { greyPercentage: knownGrey, ...diagnosisWithoutGrey } = goldenDiagnosis;
+    const { porosity: knownPorosity, ...diagnosisWithoutPorosity } = goldenDiagnosis;
+    expect(knownGrey).toBe(0);
+    expect(knownPorosity).toBe("UNKNOWN");
+    const noGrey = simulateTargetCandidates(goldenTarget, diagnosisWithoutGrey);
+    const noPorosity = simulateTargetCandidates(goldenTarget, diagnosisWithoutPorosity);
     expect(noGrey.incompleteInputs).toContain("نسبة الشيب غير معروفة");
     expect(noGrey.developer).toBeNull();
     expect(noPorosity.incompleteInputs).toContain("مسامية الشعر غير معروفة");
