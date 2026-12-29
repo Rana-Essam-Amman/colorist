@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
+import EmployeeFourZonePanel from "./EmployeeFourZonePanel.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
@@ -115,6 +116,7 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
 
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
+  const [fourZones, setFourZones] = useState(false);
   const [serviceType, setServiceType] = useState<EmployeeServiceType>("DYE");
   const [serviceIntent, setServiceIntent] = useState<"DYE_LIFT_LOWLIGHT" | undefined>(undefined);
   const [lengthsServiceType, setLengthsServiceType] = useState<"DYE" | "TONER" | "CHROMA">("DYE");
@@ -310,6 +312,11 @@ export default function EmployeeInputView() {
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
+    <div className="employee-mode-switch" role="group" aria-label="نمط إدخال المناطق">
+      <button type="button" aria-pressed={!fourZones} onClick={() => setFourZones(false)}>النموذج الحالي</button>
+      <button type="button" aria-pressed={fourZones} onClick={() => setFourZones(true)}>المناطق الأربع</button>
+    </div>
+    {fourZones ? <EmployeeFourZonePanel /> : <>
     <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); setMultiZoneResult(null); }}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
@@ -477,6 +484,8 @@ export default function EmployeeInputView() {
       </>}
     </section>}
 
+    </>}
+    
     <section className="salon-trial-audit" data-testid="salon-trial-audit" aria-label="سجل تجربة الصالون">
       <div className="salon-trial-audit-heading"><h3>سجل تجربة الصالون</h3><span>جلسة محلية مؤقتة</span></div>
       <p>يسجل المدخلات والاشتقاق والغرامات وحالات المؤقت داخل هذه الجلسة فقط؛ لا يُرسل إلى الخادم ولا يُحفظ بعد إغلاق الصفحة.</p>
