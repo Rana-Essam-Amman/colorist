@@ -96,8 +96,8 @@ describe("Employee independent multi-zone DYE routing", () => {
   it("returns assessment for an unknown history or absent target without calling the solver", () => {
     const { inputs, solver } = recordingSolver();
     const result = deriveEmployeeMultiZoneInput([
-      zone({ zoneId: "face-frame", hairHistory: "" }),
-      zone({ zoneId: "mid-lengths", targetLevel: null, targetReflection: null }),
+      zone({ zoneId: "face-frame", hairHistory: "", weight: null }),
+      zone({ zoneId: "mid-lengths", targetLevel: null, targetReflection: null, weight: null }),
     ], solver);
 
     expect(result.zones.map((item) => item.status)).toEqual(["assessment_required", "assessment_required"]);
