@@ -141,8 +141,11 @@ function candidateScore(
   const levelPoints = Math.max(0, 20 - distance * 10);
   const saturationPenalty = (target.saturation === "low" || target.saturation === "medium-low") &&
     reflections.length === 1 ? 12 : 0;
-  const liftAllowed = diagnosis.hairHistory === "NATURAL" ||
-    target.targetLevel <= diagnosis.currentLevel;
+  const zoneLevels = diagnosis.zoneLevels && diagnosis.zoneLevels.length > 0
+    ? diagnosis.zoneLevels : [diagnosis.currentLevel];
+  const liftAllowed = zoneLevels.every((currentLevel) =>
+    target.targetLevel <= currentLevel ||
+    (diagnosis.hairHistory === "NATURAL" && target.targetLevel - currentLevel <= 3));
   const score = (hasPrimary ? 40 : 0) + (hasSecondary ? 15 : 0) +
     (hasMuting ? 15 : 0) + levelPoints + (saturationPenalty === 0 ? 10 : 0) +
     (liftAllowed ? 10 : 0) - saturationPenalty;
@@ -234,7 +237,9 @@ export function simulateTargetCandidates(
   const topMain = rankedCandidates[0];
   const support = bestSupport(target);
   const supportRequired = target.secondaryReflection !== undefined || target.mutingReflection !== undefined;
-  const liftNeeded = target.targetLevel > diagnosis.currentLevel;
+  const zoneLevels = diagnosis.zoneLevels && diagnosis.zoneLevels.length > 0
+    ? diagnosis.zoneLevels : [diagnosis.currentLevel];
+  const liftNeeded = zoneLevels.some((currentLevel) => target.targetLevel > currentLevel);
   if (diagnosis.hairHistory !== "NATURAL" && liftNeeded) {
     return {
       status: "CONSULTATION_REQUIRED", targetProfile: target, rankedCandidates, mix: null, developer: null,
@@ -266,10 +271,12 @@ export function simulateTargetCandidates(
     mix.push({ role: "Diluter", code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 });
   }
   const greyPercentage = diagnosis.greyPercentage;
-  const developerDecision = greyPercentage === undefined ? null : decideDyeDeveloper({
+  const zoneLevelsAgree = zoneLevels.every((level) => level === zoneLevels[0]);
+  const developerCurrentLevel = zoneLevels[0] ?? diagnosis.currentLevel;
+  const developerDecision = greyPercentage === undefined || !zoneLevelsAgree ? null : decideDyeDeveloper({
     serviceType: "DYE",
     hairHistory: diagnosis.hairHistory,
-    currentLevel: diagnosis.currentLevel,
+    currentLevel: developerCurrentLevel,
     targetLevel: target.targetLevel,
     greyPercentage,
     greyStrategy: diagnosis.greyStrategy ?? null,
@@ -291,6 +298,7 @@ export function simulateTargetCandidates(
     "النسب ناتجة عن سياسة معايرة داخلية مؤقتة تتغير حسب التشبع وقوة التغبير.",
     ...(developer ? [`سياسة المطوّر الحالية: ${developer.volume} Vol بنسبة 1:1 ووقت ${developer.timeMinutes?.min}-${developer.timeMinutes?.max} دقيقة.`] : ["لم تُعرض توصية أكسجين أو وقت لأن مدخلات سياسة المطوّر غير مكتملة أو تتطلب تقييماً."]),
     ...(incompleteInputs.length > 0 ? [`المحاكاة مؤقتة؛ المدخلات الناقصة: ${incompleteInputs.join("، ")}.`] : ["اكتملت مدخلات التشخيص المطلوبة لهذه المحاكاة، مع بقاء التنفيذ مغلقاً."]),
+    ...(!zoneLevelsAgree ? ["مستويات المناطق مختلفة؛ لم يُوحّد قرار الأكسجين والوقت بين المناطق."] : []),
   ];
   return {
     status: "SIMULATION_ONLY", targetProfile: target, rankedCandidates, mix, developer,
