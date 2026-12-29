@@ -106,11 +106,12 @@ export default function EmployeeFourZonePanel() {
     const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
     if (!knownZoneId) return [];
     const zone = zones[knownZoneId];
+    const zoneResult = result?.zones.find((candidate) => candidate.zoneId === knownZoneId);
     const currentLevel = catalogShadeLevel(zone.values.currentShade);
     const targetLevel = Number(zone.targetLevel);
     if (zone.serviceType !== "DYE" || zone.values.serviceIntent !== "DYE_LIFT_LOWLIGHT" ||
         zone.values.hairHistory !== "PREVIOUSLY_COLORED" ||
-        zone.reason !== "الصبغة لا ترفع صبغة سابقة." ||
+        zoneResult?.reason !== "الصبغة لا ترفع صبغة سابقة." ||
         currentLevel === null || !Number.isFinite(targetLevel) || targetLevel <= currentLevel) return [];
     return employeeConsultationTargetAlternatives(zone.values.currentShade, zone.targetReflection);
   }
