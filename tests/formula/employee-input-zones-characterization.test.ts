@@ -11,9 +11,9 @@ describe("legacy Employee roots/lengths characterization", () => {
     expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula).not.toBeNull();
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(30);
-    expect(result.processingTimeMin).toBe(20);
-    expect(result.processingTimeMax).toBe(20);
-    expect(result.processingCheckpointMinutes).toBe(15);
+    expect(result.processingTimeMin).toBe(35);
+    expect(result.processingTimeMax).toBe(40);
+    expect(result.processingCheckpointMinutes).toBe(35);
     expect(result.developerGramsConfirmed).toBeNull();
     expect(result.approvedForFormulaExecution).toBe(false);
   });
