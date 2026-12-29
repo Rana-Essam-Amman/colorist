@@ -57,7 +57,7 @@ export default function EmployeeShadeFamilyTargetField({
           <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>
-    <output className="employee-target-family-summary" aria-label={`الهدف الرقمي — ${reflectionLabel}`}>
+    <output className="employee-target-family-summary" aria-label={`الهدف الرقمي — ${familyLabel}`}>
       {targetCode === "" ? "الهدف الرقمي: غير مكتمل" : `الهدف الرقمي: ${targetCode}`}
       {" · "}
       {availability.status === "catalog_match" ? "درجة مطابقة موجودة في الكتالوج"
