@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
+import type { EmployeeServiceType } from "./employee-input-model.js";
 import { deriveEmployeeMultiZoneInput, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import ProcessingTimer from "./ProcessingTimer.js";
@@ -12,11 +13,11 @@ const emptyValues = (): EmployeeRegionFormValues => ({
   hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "",
   stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
 });
-const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
-  roots: { enabled: true, values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "mid-lengths": { enabled: false, values: emptyValues(), targetLevel: "", targetReflection: "" },
-  ends: { enabled: true, values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "face-frame": { enabled: false, values: emptyValues(), targetLevel: "", targetReflection: "" },
+const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
+  roots: { enabled: true, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "mid-lengths": { enabled: false, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  ends: { enabled: true, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "face-frame": { enabled: false, serviceType: "DYE", values: emptyValues(), targetLevel: "", targetReflection: "" },
 };
 type ZoneState = typeof initialZones;
 
@@ -32,7 +33,7 @@ export default function EmployeeFourZonePanel() {
     const zone = zones[zoneId];
     const value = zone.values;
     return {
-      zoneId, serviceType: "DYE" as const, serviceIntent: value.serviceIntent,
+      zoneId, serviceType: zone.serviceType, serviceIntent: zone.serviceType === "DYE" ? value.serviceIntent : undefined,
       hairHistory: value.hairHistory, currentShadeCode: value.currentShade,
       targetLevel: zone.targetLevel || null, targetReflection: zone.targetReflection || null,
       greyPercentage: value.greyPercentage, greyCoverageStrategy: value.greyCoverageStrategy,
@@ -56,7 +57,7 @@ export default function EmployeeFourZonePanel() {
     setResult(derived);
     setTimerStates({});
   }
-  function recordTimer(id: EmployeeMultiZoneId, event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
+  function recordTimer(id: string, event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     setTimerStates((current) => ({ ...current, [id]: timerLabel(event.status) }));
   }
 
@@ -66,7 +67,7 @@ export default function EmployeeFourZonePanel() {
       {EMPLOYEE_MULTI_ZONE_ORDER.map((id) => {
         const zone = zones[id];
         const value = zone.values;
-        const reflections = targetReflectionOptionsForLevel(zone.targetLevel);
+        const reflections = zone.serviceType === "TONER" ? tonerTargetOptions : zone.serviceType === "CHROMA" ? chromaTargetOptions : targetReflectionOptionsForLevel(zone.targetLevel);
         const weightLabel = `وزن صبغة ${labels[id]} (غ)`;
         return <fieldset className="employee-input-region-card" key={id} aria-label={`مدخلات ${labels[id]}`}>
           <legend>{labels[id]}</legend>
@@ -76,6 +77,16 @@ export default function EmployeeFourZonePanel() {
             تفعيل هذه المنطقة
           </label>
           {zone.enabled && <>
+            <label className="employee-input-field">نوع الخدمة - {labels[id]}
+              <select aria-label={`نوع الخدمة - ${labels[id]}`} value={zone.serviceType}
+                onChange={(event) => {
+                  const next = event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : "DYE";
+                  updateZone(id, { serviceType: next, targetLevel: next === "TONER" ? "10" : next === "CHROMA" ? "CHROMA" : "", targetReflection: "",
+                    values: { ...zone.values, serviceIntent: next === "DYE" ? zone.values.serviceIntent : undefined } });
+                }}>
+                <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما</option>
+              </select>
+            </label>
             <label className="employee-input-field">تاريخ الشعر - {labels[id]}
               <select aria-label={`تاريخ الشعر - ${labels[id]}`} value={value.hairHistory}
                 onChange={(event) => updateValues(id, { hairHistory: event.target.value as EmployeeRegionFormValues["hairHistory"] })}>
@@ -97,25 +108,25 @@ export default function EmployeeFourZonePanel() {
                 {currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
               </select>
             </label>
-            <label className="employee-input-field">المستوى الهدف - {labels[id]}
+            {zone.serviceType === "DYE" ? <label className="employee-input-field">المستوى الهدف - {labels[id]}
               <select aria-label={`المستوى الهدف - ${labels[id]}`} value={zone.targetLevel}
                 onChange={(event) => updateZone(id, { targetLevel: event.target.value,
                   targetReflection: targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "" })}>
                 <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
               </select>
-            </label>
+            </label> : <p className="employee-input-field">مستوى الخدمة: {zone.targetLevel}</p>}
             <label className="employee-input-field">انعكاس الهدف - {labels[id]}
               <select aria-label={`انعكاس الهدف - ${labels[id]}`} value={zone.targetReflection}
                 onChange={(event) => updateZone(id, { targetReflection: event.target.value })}>
                 <option value="">اختاري الانعكاس</option>{reflections.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
-            <label className="employee-input-field">نية خدمة الصبغة - {labels[id]}
+            {zone.serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة - {labels[id]}
               <select aria-label={`نية خدمة الصبغة - ${labels[id]}`} value={value.serviceIntent ?? ""}
                 onChange={(event) => updateValues(id, { serviceIntent: event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined })}>
                 <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>
               </select>
-            </label>
+            </label>}
             <div className="employee-input-field employee-grey-field">
               <label>نسبة الشيب - {labels[id]}</label><output>{value.greyPercentage === null ? "غير محددة" : `${value.greyPercentage}%`}</output>
               <input type="range" min="0" max="100" step="1" aria-label={`نسبة الشيب - ${labels[id]}`}
@@ -163,7 +174,7 @@ export default function EmployeeFourZonePanel() {
               <h4>مؤقت {zone.label}</h4><p>نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
               <ProcessingTimer durationMinutes={zone.timer.processingTimeMax} checkAfterMinutes={zone.timer.processingCheckpointMinutes}
                 checkMessage={zone.label} startLabel={`تم وضع الصبغة - ${zone.label}`} autoResumeAfterCheck
-                onStatusChange={(event) => recordTimer(zone.zoneId as EmployeeMultiZoneId, event)} />
+                onStatusChange={(event) => recordTimer(zone.zoneId, event)} />
               <output aria-label={`حالة مؤقت ${zone.label}`}>{timerStates[zone.zoneId] ?? "لم يبدأ"}</output>
             </section>}
           </> : <section className="employee-zones-blocked">
