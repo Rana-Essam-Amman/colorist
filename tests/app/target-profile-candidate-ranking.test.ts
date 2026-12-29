@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import catalog from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
+import {
+  simulateTargetCandidates,
+  type TargetProfile,
+  type TargetSimulationDiagnosis,
+} from "../../src/app/target-profile-candidate-ranking.js";
+
+const goldenTarget: TargetProfile = {
+  targetLevel: 6.8,
+  primaryReflection: 4,
+  secondaryReflection: 3,
+  mutingReflection: 8,
+  saturation: "medium-low",
+  source: "EMPLOYEE_CONFIRMED",
+};
+
+const goldenDiagnosis: TargetSimulationDiagnosis = {
+  currentLevel: 5,
+  hairHistory: "NATURAL",
+  greyPercentage: 0,
+  porosity: "UNKNOWN",
+  dyeGrams: 60,
+};
+
+describe("V0.4.5 target profile and candidate ranking simulation", () => {
+  it("uses only the current 101-entry Moda & Styling catalog and its exact role codes", () => {
+    expect(catalog.entries).toHaveLength(101);
+    for (const code of ["7/43", "6/38", "6/4", "0/0"]) {
+      expect(catalog.entries.some((entry) => entry.code === code)).toBe(true);
+    }
+  });
+
+  it("reproduces the golden 70/20/10 provisional simulation without opening execution", () => {
+    const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
+    expect(result.status).toBe("SIMULATION_ONLY");
+    expect(result.mix).toEqual([
+      { role: "Main", code: "7/43", percentage: 70, grams: 42 },
+      { role: "Support", code: "6/38", percentage: 20, grams: 12 },
+      { role: "Diluter", code: "0/0", percentage: 10, grams: 6 },
+    ]);
+    expect(result.developer).toEqual({
+      volume: 20, grams: 60, ratio: "1:1", timeMinutes: { min: 35, max: 40 },
+    });
+    expect(result.missingInputs).toContain("مسامية الشعر غير معروفة");
+    expect(result.missingInputs).toContain("اختلاف مستويات المناطق غير موثق");
+    expect(result.missingInputs).not.toContain("نسبة الشيب غير معروفة");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.executionAllowed).toBe(false);
+    expect(result.exportAllowed).toBe(false);
+    expect(result.printAllowed).toBe(false);
+  });
+
+  it("explains why 6/4 loses the 6.8 multi-reflection medium-low target", () => {
+    const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
+    const candidate = result.rankedCandidates.find((item) => item.code === "6/4");
+    expect(candidate).toBeDefined();
+    expect(candidate?.rank).toBeGreaterThan(1);
+    expect(candidate?.reasons).toEqual(expect.arrayContaining([
+      "مستواه 6 أغمق من الهدف البصري 6.8.",
+      "يغطي الانعكاس الأساسي 4.",
+      "لا يغطي الانعكاس الثاني 3.",
+      "لا يغطي التغبير 8.",
+      "تشبّع الانعكاس المفرد أعلى من نطاق الهدف في سياسة المعايرة المؤقتة.",
+    ]));
+  });
+
+  it("ranks 6/4 first when it is the confirmed level-6 high-saturation target", () => {
+    const result = simulateTargetCandidates({
+      targetLevel: 6,
+      primaryReflection: 4,
+      saturation: "high",
+      source: "EMPLOYEE_CONFIRMED",
+    }, { ...goldenDiagnosis, currentLevel: 6, porosity: "NORMAL", zoneLevels: [6] });
+    expect(result.rankedCandidates[0]?.code).toBe("6/4");
+    expect(result.mix?.[0]).toMatchObject({ role: "Main", code: "6/4", percentage: 100, grams: 60 });
+  });
+
+  it("changes calibrated percentages with saturation and muting strength", () => {
+    const low = simulateTargetCandidates({ ...goldenTarget, saturation: "low" }, goldenDiagnosis);
+    const medium = simulateTargetCandidates({ ...goldenTarget, saturation: "medium" }, goldenDiagnosis);
+    const high = simulateTargetCandidates({ ...goldenTarget, saturation: "high" }, goldenDiagnosis);
+    const strongMute = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, mutingStrength: 8 });
+    const lightMute = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, mutingStrength: 2 });
+    expect(low.mix?.map((part) => part.percentage)).toEqual([60, 25, 15]);
+    expect(medium.mix?.map((part) => part.percentage)).toEqual([75, 20, 5]);
+    expect(high.mix?.map((part) => part.percentage)).toEqual([85, 15]);
+    expect(strongMute.mix?.map((part) => part.percentage)).toEqual([60, 30, 10]);
+    expect(lightMute.mix?.map((part) => part.percentage)).toEqual([80, 10, 10]);
+  });
+
+  it("keeps missing porosity or grey temporary and does not infer values", () => {
+    const noGrey = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, greyPercentage: undefined });
+    const noPorosity = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, porosity: undefined });
+    expect(noGrey.missingInputs).toContain("نسبة الشيب غير معروفة");
+    expect(noGrey.developer).toBeNull();
+    expect(noPorosity.missingInputs).toContain("مسامية الشعر غير معروفة");
+  });
+
+  it("routes previously coloured hair with a lighter target to consultation, without bleach or a mix", () => {
+    const result = simulateTargetCandidates(goldenTarget, {
+      ...goldenDiagnosis, hairHistory: "PREVIOUSLY_COLORED",
+    });
+    expect(result.status).toBe("CONSULTATION_REQUIRED");
+    expect(result.mix).toBeNull();
+    expect(result.developer).toBeNull();
+    expect(result.explanation.join(" ")).not.toContain("بليتش");
+  });
+
+  it("never emits a code outside the catalog", () => {
+    const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
+    const catalogCodes = new Set(catalog.entries.map((entry) => entry.code));
+    for (const part of result.mix ?? []) expect(catalogCodes.has(part.code)).toBe(true);
+    for (const candidate of result.rankedCandidates) expect(catalogCodes.has(candidate.code)).toBe(true);
+  });
+
+  it("preserves total dye grams after tenth-gram rounding", () => {
+    const result = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, dyeGrams: 61 });
+    expect(result.mix?.reduce((sum, part) => sum + part.grams, 0)).toBe(61);
+  });
+
+  it("keeps target confirmation and simulation separate from execution permissions", () => {
+    const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
+    expect(result.targetProfile.source).toBe("EMPLOYEE_CONFIRMED");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.executionAllowed || result.exportAllowed || result.printAllowed).toBe(false);
+  });
+});
