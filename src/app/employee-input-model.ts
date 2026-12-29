@@ -812,6 +812,7 @@ function deriveEmployeeZoneCore(
     }
     return { ...addHairConditionWarning(result, hairCondition), developerGramsConfirmed: null };
   }
+  if (values.weight === null) return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
   if (result.formula.some((component) => component.grams === null) ||
       Math.abs(componentTotal - values.weight) > 0.000001) {
