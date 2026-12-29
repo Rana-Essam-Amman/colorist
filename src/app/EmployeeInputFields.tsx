@@ -2,6 +2,7 @@ import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLeve
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type { EmployeeHairCondition, EmployeeServiceType, EmployeeZeroZeroUse } from "./employee-input-model.js";
 import type { UnwantedReflection, UnwantedReflectionSeverity } from "../domain/formula/corrector-policy.js";
+import EmployeeShadeFamilyTargetField from "./EmployeeShadeFamilyTargetField.js";
 
 type HairHistory = "" | "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 const porosityOptions: Array<{ value: Exclude<HairPorosity, "UNKNOWN">; label: string }> = [
@@ -219,11 +220,9 @@ export default function EmployeeInputFields({
             <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
           </select>
         </label>
-        <label>الانعكاس المطلوب {targetScope}
-          <select aria-label={`الانعكاس المطلوب ${targetScope}`} value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
-            <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
+        <EmployeeShadeFamilyTargetField targetLevel={targetLevel} targetReflection={targetReflection}
+          reflectionOptions={reflectionOptions} familyLabel={`عائلة اللون ${targetScope}`}
+          reflectionLabel={`الانعكاس المطلوب ${targetScope}`} onTargetReflection={onTargetReflection} />
       </div>
     </fieldset>}{correctorReinforcementField()}</>;
   }
@@ -376,11 +375,9 @@ export default function EmployeeInputFields({
                 !targetReflectionOptionsForLevel(next).some((option) => option.value === targetReflection)) onTargetReflection("");
           }} required><option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}</select>
         </label>
-        <label>الانعكاس من الكتالوج
-          <select value={targetReflection} onChange={(event) => onTargetReflection(event.target.value)} required>
-            <option value="">اختاري الانعكاس</option>{reflectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
+        <EmployeeShadeFamilyTargetField targetLevel={targetLevel} targetReflection={targetReflection}
+          reflectionOptions={reflectionOptions} familyLabel="عائلة اللون"
+          reflectionLabel="الانعكاس من الكتالوج" onTargetReflection={onTargetReflection} />
       </div></fieldset>}
       {serviceType === "DYE" && targetLevel !== "12" && <fieldset className="employee-input-field"><legend>الانعكاس المزعج الموجود</legend>
         <select aria-label="الانعكاس المزعج الموجود" value={unwantedReflection ?? ""} onChange={(event) => {

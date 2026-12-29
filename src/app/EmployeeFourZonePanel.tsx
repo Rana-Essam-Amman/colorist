@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
+import { catalogShadeLevel, currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
 import type { EmployeeServiceType } from "./employee-input-model.js";
-import { deriveEmployeeMultiZoneInput, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
+import { deriveEmployeeMultiZoneInput, replaceEmployeeMultiZoneResultZone, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
 import { employeeInputAuditLabel } from "./employee-input-result.js";
+import EmployeeShadeFamilyTargetField from "./EmployeeShadeFamilyTargetField.js";
+import { employeeConsultationTargetAlternatives } from "./employee-input-catalog.js";
 
 const labels: Record<EmployeeMultiZoneId, string> = {
   roots: "الجذور", "mid-lengths": "منتصف الأطوال", ends: "الأطراف", "face-frame": "إطار الوجه",
@@ -14,13 +16,13 @@ const emptyValues = (): EmployeeRegionFormValues => ({
   hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "",
   stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
 });
-const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
-  roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }> = {
+  roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
+  "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
+  ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
+  "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
 };
-type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }>;
+type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }>;
 
 
 function parseHairHistory(value: string): EmployeeRegionFormValues["hairHistory"] {
@@ -70,10 +72,52 @@ export default function EmployeeFourZonePanel() {
     setZones((current) => ({ ...current, [id]: { ...current[id], values: { ...current[id].values, ...patch } } }));
     setResult(null);
   }
+  function inputsFor(source: ZoneState) {
+    return EMPLOYEE_MULTI_ZONE_ORDER.filter((id) => source[id].enabled).map((zoneId) => {
+      const zone = source[zoneId];
+      const value = zone.values;
+      return {
+        zoneId, serviceType: zone.serviceType, serviceIntent: zone.serviceType === "DYE" ? value.serviceIntent : undefined,
+        hairHistory: value.hairHistory, currentShadeCode: value.currentShade,
+        targetLevel: zone.targetLevel || null, targetReflection: zone.targetReflection || null,
+        greyPercentage: value.greyPercentage, greyCoverageStrategy: value.greyCoverageStrategy, correctorReinforcement: zone.correctorReinforcement,
+        unwantedReflection: value.unwantedReflection, unwantedReflectionSeverity: value.unwantedReflectionSeverity,
+        porosity: value.porosity, stubbornGrey: value.stubbornGrey, hairCondition: value.hairCondition,
+        longHairDilution: value.longHairDilution, zeroZeroUse: value.zeroZeroUse,
+        weight: value.weight.trim() === "" ? null : Number(value.weight),
+      };
+    });
+  }
   function calculate() {
-    const derived = deriveEmployeeMultiZoneInput(activeInputs);
-    setResult(derived);
+    setResult(deriveEmployeeMultiZoneInput(activeInputs));
     setTimerStates({});
+  }
+  function applyConsultationAlternative(id: EmployeeMultiZoneId, targetLevel: string) {
+    const nextZones: ZoneState = { ...zones, [id]: { ...zones[id], targetLevel } };
+    const nextInputs = inputsFor(nextZones);
+    const selectedInput = nextInputs.find((input) => input.zoneId === id);
+    if (!selectedInput || result === null) return;
+    setZones(nextZones);
+    const replacement = deriveEmployeeMultiZoneInput([selectedInput]);
+    setResult(replaceEmployeeMultiZoneResultZone(result, replacement, nextInputs, id));
+    setTimerStates({});
+  }
+  function consultationAlternativesFor(zoneId: string) {
+    const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
+    if (!knownZoneId) return [];
+    const zone = zones[knownZoneId];
+    const zoneResult = result?.zones.find((candidate) => candidate.zoneId === knownZoneId);
+    const currentLevel = catalogShadeLevel(zone.values.currentShade);
+    const targetLevel = Number(zone.targetLevel);
+    if (zone.serviceType !== "DYE" || zone.values.serviceIntent !== "DYE_LIFT_LOWLIGHT" ||
+        zone.values.hairHistory !== "PREVIOUSLY_COLORED" ||
+        zoneResult?.reason !== "الصبغة لا ترفع صبغة سابقة." ||
+        currentLevel === null || !Number.isFinite(targetLevel) || targetLevel <= currentLevel) return [];
+    return employeeConsultationTargetAlternatives(zone.values.currentShade, zone.targetReflection);
+  }
+  function applyConsultationAlternativeFromResult(zoneId: string, targetLevel: string) {
+    const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
+    if (knownZoneId) applyConsultationAlternative(knownZoneId, targetLevel);
   }
   function recordTimer(id: string, event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     setTimerStates((current) => ({ ...current, [id]: timerLabel(event.status) }));
@@ -99,7 +143,7 @@ export default function EmployeeFourZonePanel() {
               <select aria-label={`نوع الخدمة - ${labels[id]}`} value={zone.serviceType}
                 onChange={(event) => {
                   const next = event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : "DYE";
-                  updateZone(id, { serviceType: next, targetLevel: next === "TONER" ? "10" : next === "CHROMA" ? "CHROMA" : "", targetReflection: "",
+                  updateZone(id, { serviceType: next, targetLevel: next === "TONER" ? "10" : next === "CHROMA" ? "CHROMA" : "", targetReflection: "", targetShadeFamily: "",
                     values: { ...zone.values, serviceIntent: next === "DYE" ? zone.values.serviceIntent : undefined } });
                 }}>
                 <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما</option>
@@ -128,17 +172,28 @@ export default function EmployeeFourZonePanel() {
             </label>
             {zone.serviceType === "DYE" ? <label className="employee-input-field">المستوى الهدف - {labels[id]}
               <select aria-label={`المستوى الهدف - ${labels[id]}`} value={zone.targetLevel}
-                onChange={(event) => updateZone(id, { targetLevel: event.target.value,
-                  targetReflection: targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "" })}>
+                onChange={(event) => {
+                  const nextReflection = targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "";
+                  updateZone(id, { targetLevel: event.target.value, targetReflection: nextReflection,
+                    targetShadeFamily: nextReflection === zone.targetReflection ? zone.targetShadeFamily : "" });
+                }}>
                 <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
               </select>
             </label> : <p className="employee-input-field">مستوى الخدمة: {zone.targetLevel}</p>}
-            <label className="employee-input-field">انعكاس الهدف - {labels[id]}
+            {zone.serviceType === "DYE" ? <EmployeeShadeFamilyTargetField
+              targetLevel={zone.targetLevel} targetReflection={zone.targetReflection}
+              reflectionOptions={reflections}
+              familyLabel={`عائلة اللون - ${labels[id]}`}
+              reflectionLabel={`انعكاس الهدف - ${labels[id]}`}
+              onTargetReflection={(value) => updateZone(id, { targetReflection: value })}
+              selectedFamily={zone.targetShadeFamily}
+              onSelectedFamilyChange={(value) => updateZone(id, { targetShadeFamily: value })}
+            /> : <label className="employee-input-field">انعكاس الهدف - {labels[id]}
               <select aria-label={`انعكاس الهدف - ${labels[id]}`} value={zone.targetReflection}
                 onChange={(event) => updateZone(id, { targetReflection: event.target.value })}>
                 <option value="">اختاري الانعكاس</option>{reflections.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
-            </label>
+            </label>}
             {zone.serviceType === "DYE" && <label className="employee-input-field">نية خدمة الصبغة - {labels[id]}
               <select aria-label={`نية خدمة الصبغة - ${labels[id]}`} value={value.serviceIntent ?? ""}
                 onChange={(event) => updateValues(id, { serviceIntent: event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined })}>
@@ -226,6 +281,12 @@ export default function EmployeeFourZonePanel() {
           </> : <section className="employee-zones-blocked">
             <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
             {zone.reason && <p>{employeeInputAuditLabel(zone.reason)}</p>}{zone.nextStep && <p>{employeeInputAuditLabel(zone.nextStep)}</p>}
+            {zone.status === "consultation_required" && consultationAlternativesFor(zone.zoneId).map((alternative) =>
+              <button type="button" className="secondary-button"
+                key={alternative.targetLevel} aria-label={`${alternative.label} - ${zone.label} - ${alternative.code}`}
+                onClick={() => applyConsultationAlternativeFromResult(zone.zoneId, alternative.targetLevel)}>
+                {alternative.label} · {alternative.code}
+              </button>)}
           </section>}
         </section>)}
       </div>

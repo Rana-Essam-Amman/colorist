@@ -18,6 +18,7 @@ const familyLabels: Record<string, string> = {
   "Pearl": "لؤلؤي",
   "Golden Blondes": "أشقر ذهبي",
   "Golden Ash": "أشقر رمادي ذهبي",
+  "Sand": "رملي",
   "Golden": "ذهبي",
   "Brown": "بني",
   "Beige Brown": "بني بيج",
@@ -169,6 +170,94 @@ export function catalogShadeLevel(code: string): number | null {
 
 export function catalogHasOrdinaryEmployeeShade(code: string): boolean {
   return isOrdinaryEmployeeShade(code);
+}
+
+
+function isTargetReflection(value: string): boolean {
+  if (value === "NATURAL") return true;
+  if (!value.startsWith("/")) return false;
+  const numeric = Number(value.slice(1));
+  return Number.isInteger(numeric) && numeric >= 0;
+}
+
+export interface EmployeeShadeFamilyOption {
+  value: string;
+  family: string;
+  reflection: string;
+  label: string;
+}
+
+/** One option per real catalog family/reflection pair; a family with several codes stays explicit. */
+export const employeeShadeFamilyOptions: EmployeeShadeFamilyOption[] = [...new Map(
+  shades.filter((entry) => isOrdinaryEmployeeShade(entry.code)).map((entry) => {
+    const slash = entry.code.indexOf("/");
+    const reflection = slash === -1 ? "NATURAL" : entry.code.slice(slash);
+    return [`${entry.family}::${reflection}`, {
+      value: `${entry.family}::${reflection}`,
+      family: entry.family,
+      reflection,
+      label: `${familyLabels[entry.family] ?? entry.family} · ${reflection === "NATURAL" ? "بدون لاحقة" : reflection}`,
+    }] as const;
+  }),
+).values()].sort((left, right) => left.label.localeCompare(right.label, "ar"));
+
+/** Restrict family choices to reflections that the existing target-level contract can route. */
+export function employeeShadeFamilyOptionsForLevel(targetLevel: string): EmployeeShadeFamilyOption[] {
+  if (targetLevel.trim() === "") return [];
+  const level = Number(targetLevel);
+  if (!Number.isFinite(level)) return [];
+  return employeeShadeFamilyOptions.filter((option) => {
+    const suffix = option.reflection === "NATURAL" ? "" : option.reflection;
+    if (Number.isInteger(level)) return catalogHasOrdinaryEmployeeShade(`${level}${suffix}`);
+    if (!Number.isInteger(level * 4) || level <= 1 || level >= 10) return false;
+    const codes = [`${Math.floor(level)}${suffix}`, `${Math.floor(level) + 1}${suffix}`];
+    return codes.every((code) => shades.some((entry) =>
+      entry.code === code && entry.family === option.family && ordinaryEmployeeShadeFamilies.has(entry.family),
+    ));
+  });
+}
+
+export type EmployeeTargetCatalogStatus =
+  | { status: "catalog_match"; codes: string[] }
+  | { status: "derived_from_catalog"; codes: string[] }
+  | { status: "not_in_catalog"; codes: string[] }
+  | { status: "unresolved"; codes: [] };
+
+/** Mirrors the current solver's exact-code and fractional-component catalog contract. */
+export function employeeTargetCatalogStatus(targetLevel: string, targetReflection: string): EmployeeTargetCatalogStatus {
+  const level = Number(targetLevel);
+  if (!Number.isFinite(level) || !isTargetReflection(targetReflection)) {
+    return { status: "unresolved", codes: [] };
+  }
+  const suffix = targetReflection === "NATURAL" ? "" : targetReflection;
+  if (Number.isInteger(level)) {
+    const code = `${level}${suffix}`;
+    return catalogHasOrdinaryEmployeeShade(code)
+      ? { status: "catalog_match", codes: [code] }
+      : { status: "not_in_catalog", codes: [code] };
+  }
+  if (!Number.isInteger(level * 4) || level <= 1 || level >= 10) {
+    return { status: "unresolved", codes: [] };
+  }
+  const codes = [`${Math.floor(level)}${suffix}`, `${Math.floor(level) + 1}${suffix}`];
+  return codes.every(catalogHasShade)
+    ? { status: "derived_from_catalog", codes }
+    : { status: "not_in_catalog", codes };
+}
+
+/** Safe same-reflection consultation alternatives; no solver is called here. */
+export function employeeConsultationTargetAlternatives(currentShadeCode: string, targetReflection: string) {
+  const currentLevel = catalogShadeLevel(currentShadeCode);
+  if (currentLevel === null || !isTargetReflection(targetReflection)) return [];
+  const suffix = targetReflection === "NATURAL" ? "" : targetReflection;
+  return [
+    { targetLevel: String(currentLevel), label: "هدف مساوٍ للمستوى الحالي" },
+    { targetLevel: String(currentLevel - 1), label: "هدف أغمق بدرجة" },
+  ].filter((candidate) => {
+    const level = Number(candidate.targetLevel);
+    return targetLevelOptions.includes(candidate.targetLevel) &&
+      level >= 1 && catalogHasOrdinaryEmployeeShade(`${level}${suffix}`);
+  }).map((candidate) => ({ ...candidate, code: `${candidate.targetLevel}${suffix}` }));
 }
 
 
