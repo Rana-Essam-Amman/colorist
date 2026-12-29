@@ -75,7 +75,7 @@ const zoneLabels: Record<EmployeeMultiZoneId, string> = {
 };
 
 function isKnownZone(zoneId: string): zoneId is EmployeeMultiZoneId {
-  return (EMPLOYEE_MULTI_ZONE_ORDER as readonly string[]).includes(zoneId);
+  return EMPLOYEE_MULTI_ZONE_ORDER.some((knownZoneId) => knownZoneId === zoneId);
 }
 
 function assessmentZone(
@@ -120,10 +120,6 @@ function publicZoneResult(
 ): EmployeeMultiZoneResultZone {
   const status = zoneStatus(result);
   const routed = status === "solver_routed";
-  const hasTimer = routed &&
-    result.processingTimeMin !== null &&
-    result.processingTimeMax !== null &&
-    result.processingCheckpointMinutes !== null;
   return {
     zoneId,
     label: isKnownZone(zoneId) ? zoneLabels[zoneId] : zoneId,
@@ -134,11 +130,14 @@ function publicZoneResult(
     developerVolume: routed ? result.oxidantVolume : null,
     developerGramsProvisional: routed ? result.oxidantGrams : null,
     developerRatio: routed ? result.mixingRatio : null,
-    timer: hasTimer ? {
-      processingTimeMin: result.processingTimeMin as number,
-      processingTimeMax: result.processingTimeMax as number,
-      processingCheckpointMinutes: result.processingCheckpointMinutes as number,
-    } : null,
+    timer: routed && result.processingTimeMin !== null &&
+      result.processingTimeMax !== null && result.processingCheckpointMinutes !== null
+      ? {
+          processingTimeMin: result.processingTimeMin,
+          processingTimeMax: result.processingTimeMax,
+          processingCheckpointMinutes: result.processingCheckpointMinutes,
+        }
+      : null,
     reason: result.explanation[0] ?? null,
     nextStep: result.serviceDecisionNextStep ??
       (routed ? null : result.explanation[0] ?? "استكملي تشخيص هذه المنطقة قبل المتابعة."),
