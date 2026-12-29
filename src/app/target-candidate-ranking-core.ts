@@ -246,7 +246,9 @@ export function selectSupportShade(target: TargetProfile): CatalogEntry | undefi
 export function rankCatalogShadeCandidates(
   target: TargetProfile, diagnosis: TargetSimulationDiagnosis, entries: readonly CatalogEntry[],
 ): RankedShadeCandidate[] {
-  return entries.filter(isCatalogDepthShade).map((entry) => {
+  return entries.filter(isCatalogDepthShade)
+    .filter((entry) => parseReflectionDigits(entry.code).includes(target.primaryReflection))
+    .map((entry) => {
     const scored = scoreCandidate(entry, target, diagnosis);
     return {
       code: entry.code, level: entry.depth, family: entry.family,
