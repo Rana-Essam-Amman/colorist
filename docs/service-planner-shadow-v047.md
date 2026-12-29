@@ -38,7 +38,7 @@ The service planner imports only the pure classifier and the V0.4.5/V0.4.6 type 
 | Same-level reflection change on previously lightened hair | `TONE_ONLY` | 10 Vol policy remains `DISPUTED`; `developerVol = null`. |
 | Natural lift of one or two levels without primary blockers | `LIFT_AND_DEPOSIT` | Confidence reflects diagnosis completeness. |
 | Large lift | `LIGHTEN_AND_TONE` | AWR-018 and the dark-base/cool-blonde exception remain `DISPUTED`; no Developer decision. |
-| Prior colour/lightening blocks lift | `CORRECTIVE_CONSULTATION` or `STRAND_TEST_FIRST` | Damage, high porosity, or missing porosity favours strand testing. No lift guarantee. |
+| Prior colour/lightening blocks lift | `CORRECTIVE_CONSULTATION` or `STRAND_TEST_FIRST` | Damage, high porosity, or unprovided porosity favours strand testing. No lift guarantee. |
 | Damage or high porosity with lift | `STRAND_TEST_FIRST` | Consultation is required. |
 | Grey strategy absent | `CORRECTIVE_CONSULTATION` | Coverage risk is surfaced; no Natural share is selected. |
 | Porosity unknown or history unprovided | Lower confidence and assessment | Larger movement increases the need for strand test or consultation. |
@@ -60,7 +60,7 @@ The pattern supplies the intended service context; it does not override the diag
 
 ## Unprovided diagnosis
 
-Missing diagnosis fields are not inferred. An absent hair history or porosity reduces confidence and may require consultation or a strand test. Missing grey percentage or a missing coverage strategy is not treated as zero. The planner records blockers and requests the missing decision instead of calculating a replacement.
+Unprovided diagnosis fields are not inferred. An absent hair history or porosity reduces confidence and may require consultation or a strand test. An unprovided grey percentage or coverage strategy is not treated as zero. The planner records blockers and requests the unprovided decision instead of calculating a replacement.
 
 ## Disputed items
 
