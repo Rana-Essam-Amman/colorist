@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
+import { catalogShadeLevel, currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel, tonerTargetOptions, chromaTargetOptions } from "./employee-input-catalog.js";
 import type { EmployeeServiceType } from "./employee-input-model.js";
 import { deriveEmployeeMultiZoneInput, replaceEmployeeMultiZoneResultZone, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
@@ -16,13 +16,13 @@ const emptyValues = (): EmployeeRegionFormValues => ({
   hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "",
   stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
 });
-const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
-  roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }> = {
+  roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
   "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
   ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
   "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
 };
-type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }>;
+type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }>;
 
 
 function parseHairHistory(value: string): EmployeeRegionFormValues["hairHistory"] {
@@ -106,6 +106,12 @@ export default function EmployeeFourZonePanel() {
     const knownZoneId = EMPLOYEE_MULTI_ZONE_ORDER.find((candidate) => candidate === zoneId);
     if (!knownZoneId) return [];
     const zone = zones[knownZoneId];
+    const currentLevel = catalogShadeLevel(zone.values.currentShade);
+    const targetLevel = Number(zone.targetLevel);
+    if (zone.serviceType !== "DYE" || zone.values.serviceIntent !== "DYE_LIFT_LOWLIGHT" ||
+        zone.values.hairHistory !== "PREVIOUSLY_COLORED" ||
+        zone.reason !== "الصبغة لا ترفع صبغة سابقة." ||
+        currentLevel === null || !Number.isFinite(targetLevel) || targetLevel <= currentLevel) return [];
     return employeeConsultationTargetAlternatives(zone.values.currentShade, zone.targetReflection);
   }
   function applyConsultationAlternativeFromResult(zoneId: string, targetLevel: string) {
@@ -136,7 +142,7 @@ export default function EmployeeFourZonePanel() {
               <select aria-label={`نوع الخدمة - ${labels[id]}`} value={zone.serviceType}
                 onChange={(event) => {
                   const next = event.target.value === "TONER" ? "TONER" : event.target.value === "CHROMA" ? "CHROMA" : "DYE";
-                  updateZone(id, { serviceType: next, targetLevel: next === "TONER" ? "10" : next === "CHROMA" ? "CHROMA" : "", targetReflection: "",
+                  updateZone(id, { serviceType: next, targetLevel: next === "TONER" ? "10" : next === "CHROMA" ? "CHROMA" : "", targetReflection: "", targetShadeFamily: "",
                     values: { ...zone.values, serviceIntent: next === "DYE" ? zone.values.serviceIntent : undefined } });
                 }}>
                 <option value="DYE">صبغة</option><option value="TONER">تونر</option><option value="CHROMA">كروما</option>
@@ -165,8 +171,11 @@ export default function EmployeeFourZonePanel() {
             </label>
             {zone.serviceType === "DYE" ? <label className="employee-input-field">المستوى الهدف - {labels[id]}
               <select aria-label={`المستوى الهدف - ${labels[id]}`} value={zone.targetLevel}
-                onChange={(event) => updateZone(id, { targetLevel: event.target.value,
-                  targetReflection: targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "" })}>
+                onChange={(event) => {
+                  const nextReflection = targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "";
+                  updateZone(id, { targetLevel: event.target.value, targetReflection: nextReflection,
+                    targetShadeFamily: nextReflection === zone.targetReflection ? zone.targetShadeFamily : "" });
+                }}>
                 <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
               </select>
             </label> : <p className="employee-input-field">مستوى الخدمة: {zone.targetLevel}</p>}
@@ -176,6 +185,8 @@ export default function EmployeeFourZonePanel() {
               familyLabel={`عائلة اللون - ${labels[id]}`}
               reflectionLabel={`انعكاس الهدف - ${labels[id]}`}
               onTargetReflection={(value) => updateZone(id, { targetReflection: value })}
+              selectedFamily={zone.targetShadeFamily}
+              onSelectedFamilyChange={(value) => updateZone(id, { targetShadeFamily: value })}
             /> : <label className="employee-input-field">انعكاس الهدف - {labels[id]}
               <select aria-label={`انعكاس الهدف - ${labels[id]}`} value={zone.targetReflection}
                 onChange={(event) => updateZone(id, { targetReflection: event.target.value })}>
