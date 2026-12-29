@@ -198,6 +198,8 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     hairHistory: zone.hairHistory,
     greyPercentage: zone.greyPercentage,
     porosity: zone.porosity,
+    targetRed: target.reflection.red,
+    targetCopper: target.reflection.copper,
     ...(zone.serviceType === undefined ? {} : { serviceType: zone.serviceType }),
     ...(zone.greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy: zone.greyCoverageStrategy }),
     ...(zone.hairCondition === undefined ? {} : { hairCondition: zone.hairCondition }),
@@ -223,9 +225,6 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     maxComponentLevelDistance: target.maxComponentLevelDistance ?? 2,
     minNaturalComponentShare: minimumNaturalShare,
   };
-  const hasPorositySensitiveGreyInteraction = zone.greyPercentage > 0 && zone.porosity !== "NORMAL" &&
-    ((target.reflection.red ?? 0) > 0 || (target.reflection.copper ?? 0) > 0);
-  if (hasPorositySensitiveGreyInteraction) return assessment("GREY_POROSITY_INTERACTION_UNDEFINED");
 
   let candidates: NumericMixCandidate[];
   let threeComponentGate: DiagnosisMixThreeComponentGate | undefined;
