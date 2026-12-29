@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.example/schemas/application-plan.schema.json",
+  "title": "Colorist Application Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "diagnosisId",
+    "service",
+    "declaredZones",
+    "sections",
+    "steps",
+    "review"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "diagnosisId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1
+    },
+    "declaredZones": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "roots",
+          "midLengths",
+          "ends",
+          "selectedSections"
+        ]
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewerId",
+        "reviewedAt",
+        "sourceRuleIds"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "professionallyReviewed"
+          ]
+        },
+        "reviewerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "sourceRuleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order",
+        "headRegion",
+        "zone",
+        "technique",
+        "placement",
+        "density",
+        "geometry",
+        "formulaSlotId",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headRegion": {
+          "enum": [
+            "frontHairline",
+            "leftTemple",
+            "rightTemple",
+            "top",
+            "crown",
+            "leftSide",
+            "rightSide",
+            "back",
+            "nape"
+          ]
+        },
+        "zone": {
+          "enum": [
+            "roots",
+            "midLengths",
+            "ends",
+            "selectedSections"
+          ]
+        },
+        "technique": {
+          "enum": [
+            "global",
+            "slice",
+            "weave",
+            "microWeave",
+            "teasey",
+            "freehand",
+            "panel"
+          ]
+        },
+        "placement": {
+          "enum": [
+            "none",
+            "foil",
+            "film",
+            "board"
+          ]
+        },
+        "density": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "formulaSlotId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "kind",
+        "zone",
+        "sectionIds",
+        "formulaSlotId",
+        "instruction"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "consultation",
+            "sectioning",
+            "isolation",
+            "application",
+            "professionalCheck",
+            "removal",
+            "aftercare"
+          ]
+        },
+        "zone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "roots",
+            "midLengths",
+            "ends",
+            "selectedSections",
+            null
+          ]
+        },
+        "sectionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "formulaSlotId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

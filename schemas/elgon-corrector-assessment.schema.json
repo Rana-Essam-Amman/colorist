@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Elgon Corrector Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "zone",
+    "unwantedReflect",
+    "desiredReflect",
+    "targetDepth",
+    "observedDepth",
+    "mappingEvidence",
+    "market"
+  ],
+  "properties": {
+    "zone": {
+      "enum": [
+        "roots",
+        "midLengths",
+        "ends"
+      ]
+    },
+    "unwantedReflect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reflect",
+        "intensity",
+        "lightingProtocolId"
+      ],
+      "properties": {
+        "reflect": {
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "blue",
+            "violet",
+            "neutral",
+            "mixed",
+            "unclear"
+          ]
+        },
+        "intensity": {
+          "enum": [
+            "trace",
+            "low",
+            "moderate",
+            "strong",
+            "dominant",
+            "unclear"
+          ]
+        },
+        "lightingProtocolId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "desiredReflect": {
+      "enum": [
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "violet",
+        "neutral",
+        "mixed",
+        "unclear"
+      ]
+    },
+    "targetDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12
+    },
+    "observedDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12
+    },
+    "market": {
+      "enum": [
+        "IT",
+        "JO"
+      ]
+    },
+    "mappingEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productCode",
+          "productDisplayName",
+          "neutralizes",
+          "sourceDocument",
+          "sourceUrl",
+          "sourceRevision",
+          "sourceLocator",
+          "accessedOn",
+          "sourceMarket",
+          "productLineId",
+          "reviewer",
+          "approvedMarkets",
+          "reviewedAt"
+        ],
+        "properties": {
+          "productCode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "productDisplayName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "neutralizes": {
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "violet"
+            ]
+          },
+          "sourceDocument": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "sourceRevision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "sourceLocator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "accessedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceMarket": {
+            "const": "IT"
+          },
+          "productLineId": {
+            "const": "moda-styling-125ml"
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\\\S"
+          },
+          "approvedMarkets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "IT",
+                "JO"
+              ]
+            }
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

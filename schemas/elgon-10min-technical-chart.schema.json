@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.invalid/schemas/elgon-10min-technical-chart.schema.json",
+  "title": "Elgon 10 MIN technical chart transcription",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "brand",
+    "productLine",
+    "source",
+    "verificationStatus",
+    "executionEnabled",
+    "shadeFamilies",
+    "additionalNamedVariant",
+    "applicationLabels",
+    "neutralRefreshInstruction",
+    "grayCoverageTable",
+    "printedCautions",
+    "unresolvedGraphicDiscrepancies",
+    "governance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "datasetId": {
+      "const": "elgon-10min-2025-technical-chart"
+    },
+    "brand": {
+      "const": "Elgon"
+    },
+    "productLine": {
+      "const": "10 MIN"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "publisher",
+        "title",
+        "url",
+        "linkedFromSourceId",
+        "pageCount",
+        "retrievedAt",
+        "artifactSha256",
+        "revisionLabel",
+        "revisionStatus",
+        "marketApplicability"
+      ],
+      "properties": {
+        "sourceId": {
+          "const": "SRC-ELGON-10MIN-COLOR-CHART-PDF"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "linkedFromSourceId": {
+          "const": "SRC-ELGON-10MIN-EN-PAGE"
+        },
+        "pageCount": {
+          "const": 4
+        },
+        "retrievedAt": {
+          "type": "string"
+        },
+        "artifactSha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revisionLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisionStatus": {
+          "enum": [
+            "identified",
+            "unknown",
+            "superseded"
+          ]
+        },
+        "marketApplicability": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verificationStatus": {
+      "const": "source_transcribed_unreviewed"
+    },
+    "executionEnabled": {
+      "const": false
+    },
+    "shadeFamilies": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "familyLabel",
+          "page",
+          "codes"
+        ],
+        "properties": {
+          "familyLabel": {
+            "type": "string"
+          },
+          "page": {
+            "const": 2
+          },
+          "codes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "additionalNamedVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "printedLabel",
+        "manufacturerName",
+        "page",
+        "relationshipTo36ShadeCount"
+      ],
+      "properties": {
+        "printedLabel": {
+          "const": "0.0"
+        },
+        "manufacturerName": {
+          "type": "string"
+        },
+        "page": {
+          "const": 2
+        },
+        "relationshipTo36ShadeCount": {
+          "const": "separate_named_neutral_variant"
+        }
+      }
+    },
+    "applicationLabels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceLocator",
+        "printedMixRatio",
+        "printedDeveloper",
+        "printedProcessingTime",
+        "ratioOperandOrder",
+        "executionEnabled"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "printedMixRatio": {
+          "const": "1:1"
+        },
+        "printedDeveloper": {
+          "const": "20 Vol"
+        },
+        "printedProcessingTime": {
+          "const": "10 MIN"
+        },
+        "ratioOperandOrder": {
+          "const": "not_specified_in_table"
+        },
+        "executionEnabled": {
+          "const": false
+        }
+      }
+    },
+    "neutralRefreshInstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceLocator",
+        "printedComponents",
+        "printedDeveloper",
+        "printedProcessingTimeMinutes",
+        "applicationZone",
+        "executionEnabled"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "printedComponents": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "printedFraction"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "printedFraction": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "printedDeveloper": {
+          "const": "Oxi Cream 20 Vol"
+        },
+        "printedProcessingTimeMinutes": {
+          "const": 5
+        },
+        "applicationZone": {
+          "const": "lengths_and_ends"
+        },
+        "executionEnabled": {
+          "const": false
+        }
+      }
+    },
+    "grayCoverageTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceLocator",
+        "rows",
+        "100PercentGrayHairAdditionalProcessingMinutesPrinted",
+        "executionEnabled",
+        "interpretationStatus"
+      ],
+      "properties": {
+        "sourceLocator": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "grayHairPercentPrinted",
+              "targetShadeFractionPrinted",
+              "targetShadeVolumeMlPrinted",
+              "naturalSeriesFractionPrinted",
+              "naturalSeriesVolumeMlPrinted",
+              "oxiCreamVolumeMlPrinted"
+            ],
+            "properties": {
+              "grayHairPercentPrinted": {
+                "type": "string",
+                "enum": [
+                  "0 - 40%",
+                  "40 - 70%",
+                  "70 - 100%"
+                ]
+              },
+              "targetShadeFractionPrinted": {
+                "type": "string",
+                "enum": [
+                  "4/4",
+                  "3/4",
+                  "1/2"
+                ]
+              },
+              "targetShadeVolumeMlPrinted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "naturalSeriesFractionPrinted": {
+                "type": "string",
+                "enum": [
+                  "-",
+                  "1/4",
+                  "1/2"
+                ]
+              },
+              "naturalSeriesVolumeMlPrinted": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "oxiCreamVolumeMlPrinted": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "100PercentGrayHairAdditionalProcessingMinutesPrinted": {
+          "const": 5
+        },
+        "executionEnabled": {
+          "const": false
+        },
+        "interpretationStatus": {
+          "const": "literal_transcription_only"
+        }
+      }
+    },
+    "printedCautions": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "sourceLocator"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "sourceLocator": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unresolvedGraphicDiscrepancies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "printedLabel",
+          "sourceLocator",
+          "relatedPrintedLabel",
+          "relatedSourceLocator",
+          "status",
+          "handling"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "printedLabel": {
+            "const": "7.28"
+          },
+          "sourceLocator": {
+            "type": "string"
+          },
+          "relatedPrintedLabel": {
+            "const": "7.82"
+          },
+          "relatedSourceLocator": {
+            "type": "string"
+          },
+          "status": {
+            "const": "unresolved"
+          },
+          "handling": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceMarket",
+        "revisionStatus",
+        "artifactDigestStatus",
+        "professionalReviewStatus",
+        "humanTranscriptionReviewStatus",
+        "catalogStatus",
+        "formulaGenerationAllowed",
+        "chemicalExecutionAllowed",
+        "notes"
+      ],
+      "properties": {
+        "sourceMarket": {
+          "const": "not_established"
+        },
+        "revisionStatus": {
+          "const": "unknown"
+        },
+        "artifactDigestStatus": {
+          "const": "not_computed"
+        },
+        "professionalReviewStatus": {
+          "const": "not_reviewed"
+        },
+        "humanTranscriptionReviewStatus": {
+          "const": "not_reviewed"
+        },
+        "catalogStatus": {
+          "const": "source_transcribed_unreviewed"
+        },
+        "formulaGenerationAllowed": {
+          "const": false
+        },
+        "chemicalExecutionAllowed": {
+          "const": false
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

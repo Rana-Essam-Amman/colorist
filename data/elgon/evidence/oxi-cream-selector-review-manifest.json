@@ -1,0 +1,1577 @@
+{
+  "manifestId": "OXI-CREAM-MODA-STYLING-ITALY-SELECTOR-REVIEW",
+  "manifestVersion": "1.0.0",
+  "sourceId": "SRC-ELGON-MODA-ITALY-PDF",
+  "sourceArtifactSha256": "c82faa26d39bb899a59472c1e4d28e7b096998d08ed5ab4f78257a30fdb0523e",
+  "productLine": "Moda&Styling",
+  "sourceMarket": "IT",
+  "targetMarket": null,
+  "revisionStatus": "unknown",
+  "page": 12,
+  "section": "Oxi-Cream selector",
+  "axes": {
+    "naturalLevelRows": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "desiredLiftColumns": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "cells": [
+    {
+      "cellId": "NL-1-DL-1",
+      "naturalLevel": 1,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-2",
+      "naturalLevel": 1,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-3",
+      "naturalLevel": 1,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-4",
+      "naturalLevel": 1,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-5",
+      "naturalLevel": 1,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-6",
+      "naturalLevel": 1,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-7",
+      "naturalLevel": 1,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-8",
+      "naturalLevel": 1,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-1-DL-9",
+      "naturalLevel": 1,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "1",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-1",
+      "naturalLevel": 2,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-2",
+      "naturalLevel": 2,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-3",
+      "naturalLevel": 2,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-4",
+      "naturalLevel": 2,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-5",
+      "naturalLevel": 2,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-6",
+      "naturalLevel": 2,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-7",
+      "naturalLevel": 2,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-8",
+      "naturalLevel": 2,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-2-DL-9",
+      "naturalLevel": 2,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "2",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-1",
+      "naturalLevel": 3,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-2",
+      "naturalLevel": 3,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-3",
+      "naturalLevel": 3,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-4",
+      "naturalLevel": 3,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-5",
+      "naturalLevel": 3,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-6",
+      "naturalLevel": 3,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-7",
+      "naturalLevel": 3,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-8",
+      "naturalLevel": 3,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-3-DL-9",
+      "naturalLevel": 3,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "3",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-1",
+      "naturalLevel": 4,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-2",
+      "naturalLevel": 4,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-3",
+      "naturalLevel": 4,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-4",
+      "naturalLevel": 4,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-5",
+      "naturalLevel": 4,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-6",
+      "naturalLevel": 4,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-7",
+      "naturalLevel": 4,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-8",
+      "naturalLevel": 4,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-4-DL-9",
+      "naturalLevel": 4,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "4",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-1",
+      "naturalLevel": 5,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-2",
+      "naturalLevel": 5,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-3",
+      "naturalLevel": 5,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-4",
+      "naturalLevel": 5,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-5",
+      "naturalLevel": 5,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-6",
+      "naturalLevel": 5,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-7",
+      "naturalLevel": 5,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-8",
+      "naturalLevel": 5,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-5-DL-9",
+      "naturalLevel": 5,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "5",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-1",
+      "naturalLevel": 6,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-2",
+      "naturalLevel": 6,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-3",
+      "naturalLevel": 6,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-4",
+      "naturalLevel": 6,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-5",
+      "naturalLevel": 6,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-6",
+      "naturalLevel": 6,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-7",
+      "naturalLevel": 6,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-8",
+      "naturalLevel": 6,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-6-DL-9",
+      "naturalLevel": 6,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "6",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-1",
+      "naturalLevel": 7,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-2",
+      "naturalLevel": 7,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-3",
+      "naturalLevel": 7,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-4",
+      "naturalLevel": 7,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-5",
+      "naturalLevel": 7,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-6",
+      "naturalLevel": 7,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-7",
+      "naturalLevel": 7,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-8",
+      "naturalLevel": 7,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-7-DL-9",
+      "naturalLevel": 7,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "7",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-1",
+      "naturalLevel": 8,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-2",
+      "naturalLevel": 8,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-3",
+      "naturalLevel": 8,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-4",
+      "naturalLevel": 8,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-5",
+      "naturalLevel": 8,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-6",
+      "naturalLevel": 8,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-7",
+      "naturalLevel": 8,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-8",
+      "naturalLevel": 8,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-8-DL-9",
+      "naturalLevel": 8,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "8",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-1",
+      "naturalLevel": 9,
+      "desiredLift": 1,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "1"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-2",
+      "naturalLevel": 9,
+      "desiredLift": 2,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "2"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-3",
+      "naturalLevel": 9,
+      "desiredLift": 3,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "3"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-4",
+      "naturalLevel": 9,
+      "desiredLift": 4,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "4"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-5",
+      "naturalLevel": 9,
+      "desiredLift": 5,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "5"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-6",
+      "naturalLevel": 9,
+      "desiredLift": 6,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "6"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-7",
+      "naturalLevel": 9,
+      "desiredLift": 7,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "7"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-8",
+      "naturalLevel": 9,
+      "desiredLift": 8,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "8"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    },
+    {
+      "cellId": "NL-9-DL-9",
+      "naturalLevel": 9,
+      "desiredLift": 9,
+      "locator": {
+        "page": 12,
+        "section": "Oxi-Cream selector",
+        "rowLabel": "9",
+        "columnLabel": "9"
+      },
+      "printedContent": null,
+      "technicalInterpretation": null,
+      "transcriptionStatus": "NOT_TRANSCRIBED",
+      "transcriptionReviewEventId": null,
+      "independentReviewStatus": "NOT_REVIEWED",
+      "independentReviewEventId": null,
+      "reviewerIdentityStatus": "UNVERIFIED",
+      "executionStatus": "not_executable"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorist.invalid/schemas/elgon-ai-research-report.schema.json",
+  "title": "Elgon AI research report intake — untrusted evidence candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "provider",
+    "model",
+    "generatedAt",
+    "promptVersion",
+    "researchScope",
+    "reviewLens",
+    "overallDisposition",
+    "sources",
+    "claims",
+    "conflicts",
+    "gaps",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "provider": {
+      "enum": [
+        "grok",
+        "meta-ai",
+        "gemini",
+        "claude",
+        "chatgpt",
+        "perplexity",
+        "deepseek",
+        "other"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "researchScope": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "general-hair-science",
+          "elgon-moda-styling",
+          "elgon-product-lines",
+          "oxidants",
+          "correctors",
+          "grey-coverage",
+          "lift-and-deposit",
+          "processing-time",
+          "hair-history-and-safety",
+          "market-applicability",
+          "other"
+        ]
+      }
+    },
+    "reviewLens": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "overallDisposition": {
+      "enum": [
+        "supports-with-primary-evidence",
+        "partially-supported",
+        "conflicted",
+        "insufficient-evidence",
+        "identifies-safety-concern"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "url",
+          "title",
+          "publisher",
+          "authorityClass",
+          "accessedAt",
+          "revisionStatus",
+          "locator"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,40}$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "authorityClass": {
+            "enum": [
+              "manufacturer-primary",
+              "official-distributor",
+              "regulatory-primary",
+              "peer-reviewed-science",
+              "academic-reference",
+              "professional-secondary",
+              "general-secondary",
+              "unknown"
+            ]
+          },
+          "accessedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "revisionStatus": {
+            "enum": [
+              "controlled-current",
+              "dated-known",
+              "historical",
+              "unknown"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claimId",
+          "statement",
+          "claimClass",
+          "sourceIds",
+          "confidence",
+          "appliesTo",
+          "limitations"
+        ],
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,40}$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "claimClass": {
+            "enum": [
+              "manufacturer-rule",
+              "general-science",
+              "regulatory-requirement",
+              "professional-practice",
+              "inference",
+              "safety-claim"
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ]
+          },
+          "appliesTo": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "claimIds",
+          "description",
+          "resolutionNeeded"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "claimIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "resolutionNeeded": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "proposedActions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "promptVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  },
+  "$comment": "An AI-generated report is untrusted research input. It cannot authorize or activate a technical rule, formula, dosage, product compatibility, timing, safety instruction, or market applicability."
+}

@@ -1,0 +1,101 @@
+name: Deploy Neon Function
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: "Confirm deployment to the Colorist main branch"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colorist-neon-function-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      COLORIST_API_DATABASE_URL: ${{ secrets.COLORIST_API_DATABASE_URL }}
+    steps:
+      - name: Checkout the reviewed main commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Upgrade npm to the CI-validated version
+        run: npm install --global npm@11.21.2
+
+      - name: Install dependencies (repository has no lockfile)
+        run: npm install
+
+      - name: Build the deployable API bundle
+        run: npm run api:build
+
+      - name: Validate deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${NEON_API_KEY:?Missing GitHub Actions secret NEON_API_KEY}"
+          : "${COLORIST_API_DATABASE_URL:?Missing GitHub Actions secret COLORIST_API_DATABASE_URL}"
+
+      - name: Deploy the reviewed bundle to Neon
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes neon@8.11.0 functions deploy coloristapi \
+            --src dist/neon/coloristapi/index.mjs \
+            --no-bundle \
+            --runtime nodejs24 \
+            --project-id odd-butterfly-57417805 \
+            --branch main \
+            --env "COLORIST_API_DATABASE_URL=${COLORIST_API_DATABASE_URL}" \
+            --env "COLORIST_ALLOWED_ORIGINS=http://localhost:5173" \
+            --wait
+
+      - name: Verify deployed API health and authentication boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://br-long-haze-bh60p0s9-coloristapi.compute.c-10.eu-central-1.aws.neon.tech"
+
+          curl --retry 5 --retry-delay 2 --retry-all-errors --fail --silent --show-error \
+            "$base_url/health/live" --output /tmp/colorist-live.json
+          node -e 'const v = require("/tmp/colorist-live.json"); if (v.status !== "ok") process.exit(1);'
+
+          curl --retry 5 --retry-delay 2 --retry-all-errors --fail --silent --show-error \
+            "$base_url/health/ready" --output /tmp/colorist-ready.json
+          node -e 'const v = require("/tmp/colorist-ready.json"); if (v.status !== "ready") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /tmp/colorist-me.json \
+            --write-out "%{http_code}" "$base_url/v1/me")"
+          test "$status" = "401"
+          node -e 'const v = require("/tmp/colorist-me.json"); if (v.error !== "unauthorized") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /tmp/colorist-invalid-token.json \
+            --write-out "%{http_code}" \
+            --header "Authorization: Bearer deliberately-invalid-token" "$base_url/v1/me")"
+          test "$status" = "401"
+          node -e 'const v = require("/tmp/colorist-invalid-token.json"); if (v.error !== "unauthorized") process.exit(1);'
+
+          status="$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --request OPTIONS \
+            --header "Origin: http://localhost:5173" \
+            --header "Access-Control-Request-Method: GET" "$base_url/v1/me")"
+          test "$status" = "204"
+
+          status="$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --header "Origin: https://untrusted.invalid" "$base_url/health/live")"
+          test "$status" = "403"

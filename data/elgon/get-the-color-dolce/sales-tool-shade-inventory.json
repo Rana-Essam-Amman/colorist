@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "inventoryId": "ELGON-GET-THE-COLOR-DOLCE-SALES-TOOL-CODE-INVENTORY",
+  "productLine": "GET THE COLOR DOLCE",
+  "declaredShadeCount": 54,
+  "declaredCountSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-PAGE",
+  "enumerationSourceId": "SRC-ELGON-GET-THE-COLOR-DOLCE-EN-SALES-TOOL",
+  "enumerationClaimId": "CLM-DOLCE-SALES-TOOL-54-CODES",
+  "source": {
+    "publisher": "Pidielle SRL / Elgon",
+    "title": "DISCO DI VENDITA — GET THE COLOR DOLCE (English)",
+    "url": "https://www.elgoncosmetic.net/public/Area%20Riservata/Documentazione/Dischi_Vendita/ENG/GET_DOLCE_eng.pdf",
+    "retrievedAt": "2026-12-06",
+    "artifactSha256": null,
+    "pageCount": null,
+    "revisionStatus": "unknown",
+    "marketApplicability": []
+  },
+  "transcriptionStatus": "assistant_transcribed_unreviewed",
+  "codeCount": 54,
+  "uniqueCodeCount": 54,
+  "seriesCount": 13,
+  "entries": [
+    {
+      "printedCode": "1",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "3",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "4",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "9",
+      "printedFamily": "Sweet Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "1.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "9.1",
+      "printedFamily": "Sweet Iced",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Iced",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.01",
+      "printedFamily": "Matt Ash Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Matt Ash Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.01",
+      "printedFamily": "Matt Ash Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Matt Ash Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.01",
+      "printedFamily": "Matt Ash Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Matt Ash Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8.01",
+      "printedFamily": "Matt Ash Natural",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Matt Ash Natural",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.2",
+      "printedFamily": "Sweet Walnut",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Walnut",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.2",
+      "printedFamily": "Sweet Walnut",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Walnut",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.2",
+      "printedFamily": "Sweet Walnut",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Walnut",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8.2",
+      "printedFamily": "Sweet Walnut",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Walnut",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "9.2",
+      "printedFamily": "Sweet Walnut",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Walnut",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.3",
+      "printedFamily": "Sweet Wheat",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Wheat",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.3",
+      "printedFamily": "Sweet Wheat",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Wheat",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.3",
+      "printedFamily": "Sweet Wheat",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Wheat",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8.3",
+      "printedFamily": "Sweet Wheat",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Wheat",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "9.3",
+      "printedFamily": "Sweet Wheat",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Wheat",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.4",
+      "printedFamily": "Sweet Ginger",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Ginger",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.4",
+      "printedFamily": "Sweet Ginger",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Ginger",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "8.4",
+      "printedFamily": "Sweet Ginger",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Ginger",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.44",
+      "printedFamily": "Sweet Ginger",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Ginger",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.44",
+      "printedFamily": "Sweet Ginger",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Ginger",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.5",
+      "printedFamily": "Sweet Pomegranate",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Pomegranate",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.5",
+      "printedFamily": "Sweet Pomegranate",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Pomegranate",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.55",
+      "printedFamily": "Sweet Pomegranate",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Pomegranate",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "4.6",
+      "printedFamily": "Sweet Mahogany",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Mahogany",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.6",
+      "printedFamily": "Sweet Mahogany",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Mahogany",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "4.7",
+      "printedFamily": "Sweet Mauve",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Mauve",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.7",
+      "printedFamily": "Sweet Mauve",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Mauve",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "4.8MK",
+      "printedFamily": "Mocha",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Mocha",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.8MK",
+      "printedFamily": "Mocha",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Mocha",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.8MK",
+      "printedFamily": "Mocha",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Mocha",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.8MK",
+      "printedFamily": "Mocha",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Mocha",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "4.83",
+      "printedFamily": "Cocoa",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Cocoa",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.83",
+      "printedFamily": "Cocoa",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Cocoa",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.83",
+      "printedFamily": "Cocoa",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Cocoa",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.83",
+      "printedFamily": "Cocoa",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Cocoa",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "5.88",
+      "printedFamily": "Deep Sweet Brown",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Deep Sweet Brown",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "6.88",
+      "printedFamily": "Deep Sweet Brown",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Deep Sweet Brown",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "7.88",
+      "printedFamily": "Deep Sweet Brown",
+      "entryKind": "shade_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Deep Sweet Brown",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "911",
+      "printedFamily": "Sweet Toners",
+      "entryKind": "toner_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Toners",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "923",
+      "printedFamily": "Sweet Toners",
+      "entryKind": "toner_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Toners",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedCode": "907",
+      "printedFamily": "Sweet Toners",
+      "entryKind": "toner_code",
+      "sourceLocator": {
+        "page": null,
+        "section": "3. Coloring numbers / 4. The features of each series",
+        "row": "Sweet Toners",
+        "column": null
+      },
+      "transcriptionStatus": "assistant_transcribed_unreviewed",
+      "executionStatus": "not_executable"
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "elgon-tonalight-page-chart-label-inventory",
+  "brand": "Elgon",
+  "productLine": "TONALIGHT",
+  "sourceMarket": "IT",
+  "source": {
+    "sourceId": "SRC-ELGON-TONALIGHT-COLOR-CHART-PDF",
+    "manufacturerPageSourceId": "SRC-ELGON-TONALIGHT-EN-PAGE",
+    "documentTitle": "Tonalight_Cartella Colore Fotografica Digitale_03",
+    "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Tonalight_Cartella_Colore_Fotografica_Digitale_FINAL.pdf?v=1672736885",
+    "pageCount": 1,
+    "artifactSha256": null,
+    "artifactBytesRetrieved": false,
+    "revisionStatus": "unknown",
+    "sourceMarket": "IT"
+  },
+  "declaredShadeCount": 35,
+  "enumeratedShadeCodeCount": 34,
+  "additionalNamedVariants": [
+    "CLEAR SHINE"
+  ],
+  "enumeratedPrintedLabelCount": 35,
+  "countReconciliationStatus": "printed_label_count_matches_declared_count_but_variant_semantics_unresolved",
+  "transcriptionMethod": "Official manufacturer PDF text extraction cross-checked against the rendered chart image",
+  "transcriptionStatus": "assistant_transcribed_unreviewed",
+  "professionalReviewStatus": "not_reviewed",
+  "marketApplicability": [],
+  "entries": [
+    {
+      "entryId": "TON-001",
+      "printedLabel": "1",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-002",
+      "printedLabel": "3",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-003",
+      "printedLabel": "4",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-004",
+      "printedLabel": "5",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-005",
+      "printedLabel": "5.87",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-006",
+      "printedLabel": "7.8",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-007",
+      "printedLabel": "CLEAR SHINE",
+      "entryClassification": "named_non_code_chart_variant",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-008",
+      "printedLabel": "6.3",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-009",
+      "printedLabel": "8.31",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-010",
+      "printedLabel": "10.3",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-011",
+      "printedLabel": "9.13",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-012",
+      "printedLabel": "10.23",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-013",
+      "printedLabel": "9.2",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-014",
+      "printedLabel": "7.38",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-015",
+      "printedLabel": "10.21",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-016",
+      "printedLabel": "6.4",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-017",
+      "printedLabel": "7.44",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-018",
+      "printedLabel": "9.04",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-019",
+      "printedLabel": "6.55",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-020",
+      "printedLabel": "5.5",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-021",
+      "printedLabel": "6.1",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-022",
+      "printedLabel": "8.1",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-023",
+      "printedLabel": "9.01",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-024",
+      "printedLabel": "9.11",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-025",
+      "printedLabel": "9.17",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-026",
+      "printedLabel": "10.17",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-027",
+      "printedLabel": "10.7",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-028",
+      "printedLabel": "6.7",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-029",
+      "printedLabel": "5.6",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-030",
+      "printedLabel": "4.7",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-031",
+      "printedLabel": "10.1",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-032",
+      "printedLabel": "6",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-033",
+      "printedLabel": "7",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-034",
+      "printedLabel": "8",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "entryId": "TON-035",
+      "printedLabel": "9",
+      "entryClassification": "shade_code",
+      "sourceLocator": {
+        "page": 1,
+        "section": "COLOR CHART",
+        "locatorDescription": "Exact printed chart label; family/name not inferred"
+      },
+      "reviewStatus": "not_reviewed",
+      "executionStatus": "not_executable"
+    }
+  ],
+  "limitations": [
+    "34 labels are shade codes; CLEAR SHINE is a separate named chart variant and is not forced into the shade-code list.",
+    "The page declares 35 shades; equality between 35 declared shades and 35 printed labels does not prove that CLEAR SHINE is counted as a shade.",
+    "PDF bytes could not be downloaded into the verification environment; SHA-256 remains null.",
+    "Controlled publisher revision unknown; market applicability empty; no technical formula interpretation."
+  ]
+}

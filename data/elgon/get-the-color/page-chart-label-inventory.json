@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 1,
+  "inventoryId": "ELGON-GET-THE-COLOR-PDF-TEXT-LABEL-INVENTORY",
+  "productLine": "GET THE COLOR",
+  "declaredShadeCount": 74,
+  "declaredCountSourceId": "SRC-ELGON-GET-THE-COLOR-EN-PAGE",
+  "enumerationSourceId": "SRC-ELGON-GET-THE-COLOR-COLOR-CHART-PDF",
+  "enumerationClaimId": "CLM-GET-COLOR-CHART-LABEL-EXTRACTION",
+  "source": {
+    "publisher": "Elgon / Pidielle SpA",
+    "title": "Cartella Colore Fotografica DIGITALE_Get The Color_2022 copia_01",
+    "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/Cartella_Colore_Fotografica_DIGITALE_Get_The_Color_2022_low.pdf?v=1668436736",
+    "retrievedAt": "2026-12-05",
+    "artifactSha256": null,
+    "pageCount": 11,
+    "revisionStatus": "unknown",
+    "marketApplicability": []
+  },
+  "transcriptionMethod": "official_pdf_text_extraction",
+  "transcriptionStatus": "assistant_pdf_text_extracted_partial_unreviewed",
+  "printedLabelCount": 74,
+  "unambiguousShadeCodeCount": 73,
+  "unresolvedPrintedLabels": [
+    "102"
+  ],
+  "entries": [
+    {
+      "printedLabel": "1",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "3",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "4",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10",
+      "labelKind": "shade_code",
+      "pageNumber": 2,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "4.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10.0",
+      "labelKind": "shade_code",
+      "pageNumber": 3,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "1.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10.1",
+      "labelKind": "shade_code",
+      "pageNumber": 4,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.11",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.11",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.11",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.11",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.27",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.27",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.27",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.27",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10.27",
+      "labelKind": "shade_code",
+      "pageNumber": 5,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.31",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.31",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.31",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10.31",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.3",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.3",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.3",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.3",
+      "labelKind": "shade_code",
+      "pageNumber": 6,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.3",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "9.33",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "10.3",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.43",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.34",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.04",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.4",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.4",
+      "labelKind": "shade_code",
+      "pageNumber": 7,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.4",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.44",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.44",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.45",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.45",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.5",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.5",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.55",
+      "labelKind": "shade_code",
+      "pageNumber": 8,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.55",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.6",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "4.7",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.7",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "4.8",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.8",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.8",
+      "labelKind": "shade_code",
+      "pageNumber": 9,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.8",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "8.8",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "5.81",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "6.81",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "7.81",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "11.0",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "11.11",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "11.27",
+      "labelKind": "shade_code",
+      "pageNumber": 10,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "11.71",
+      "labelKind": "shade_code",
+      "pageNumber": 11,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "0.0",
+      "labelKind": "shade_code",
+      "pageNumber": 11,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    },
+    {
+      "printedLabel": "102",
+      "labelKind": "ambiguous_printed_token",
+      "pageNumber": 11,
+      "section": "COLOR CHART",
+      "transcriptionStatus": "assistant_pdf_text_extracted_unreviewed",
+      "executionStatus": "not_executable"
+    }
+  ]
+}

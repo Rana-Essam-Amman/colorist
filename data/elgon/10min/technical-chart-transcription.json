@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "elgon-10min-2025-technical-chart",
+  "brand": "Elgon",
+  "productLine": "10 MIN",
+  "source": {
+    "sourceId": "SRC-ELGON-10MIN-COLOR-CHART-PDF",
+    "publisher": "Elgon / Pidielle SpA",
+    "title": "10 MIN_Cartella Colore Digitale_2025_FINAL",
+    "url": "https://cdn.shopify.com/s/files/1/0643/9390/4380/files/10_MIN_Cartella_Colore_Digitale_2025_FINAL.pdf?v=1760628337",
+    "linkedFromSourceId": "SRC-ELGON-10MIN-EN-PAGE",
+    "pageCount": 4,
+    "retrievedAt": "2026-12-06",
+    "artifactSha256": null,
+    "revisionLabel": null,
+    "revisionStatus": "unknown",
+    "marketApplicability": []
+  },
+  "verificationStatus": "source_transcribed_unreviewed",
+  "executionEnabled": false,
+  "shadeFamilies": [
+    { "familyLabel": "NATURALI / NATURAL / NATURALES", "page": 2, "codes": ["3", "4", "5", "6", "7", "8", "9"] },
+    { "familyLabel": "CENERE / ASH / CENIZA", "page": 2, "codes": ["5.1", "6.1", "7.1", "8.1", "9.1", "10.1"] },
+    { "familyLabel": "BEIGE / BEIGE / BEIGE", "page": 2, "codes": ["6.23", "7.23", "8.23", "7.82"] },
+    { "familyLabel": "DORATI / GOLDEN / DORADOS", "page": 2, "codes": ["5.3", "7.3", "9.3", "10.3", "8.38"] },
+    { "familyLabel": "RAME / COPPER / COBRE", "page": 2, "codes": ["5.4", "6.4", "8.43", "7.44", "7.48"] },
+    { "familyLabel": "ROSSO-VIOLA / RED-VIOLET / ROJIZO-VIOLETA", "page": 2, "codes": ["6.55", "5.77"] },
+    { "familyLabel": "MOKA / MOCHA / MOCA", "page": 2, "codes": ["5MK", "7MK", "8MK"] },
+    { "familyLabel": "CIOCCOLATO / CHOCOLATE / CHOCOLATE", "page": 2, "codes": ["4CHO", "5CHO", "6CHO", "7CHO"] }
+  ],
+  "additionalNamedVariant": {
+    "printedLabel": "0.0",
+    "manufacturerName": "NEUTRO / NEUTRAL / NEUTRAL",
+    "page": 2,
+    "relationshipTo36ShadeCount": "separate_named_neutral_variant"
+  },
+  "applicationLabels": {
+    "sourceLocator": "PDF page 3, APPLICAZIONE / APPLICATION",
+    "printedMixRatio": "1:1",
+    "printedDeveloper": "20 Vol",
+    "printedProcessingTime": "10 MIN",
+    "ratioOperandOrder": "not_specified_in_table",
+    "executionEnabled": false
+  },
+  "neutralRefreshInstruction": {
+    "sourceLocator": "PDF page 2, NEUTRO / NEUTRAL instructions",
+    "printedComponents": [
+      { "label": "Neutro", "printedFraction": "1/2" },
+      { "label": "chosen 10 MIN shade", "printedFraction": "1/2" }
+    ],
+    "printedDeveloper": "Oxi Cream 20 Vol",
+    "printedProcessingTimeMinutes": 5,
+    "applicationZone": "lengths_and_ends",
+    "executionEnabled": false
+  },
+  "grayCoverageTable": {
+    "sourceLocator": "PDF page 3, COVERAGE OF GRAY HAIR",
+    "rows": [
+      {
+        "grayHairPercentPrinted": "0 - 40%",
+        "targetShadeFractionPrinted": "4/4",
+        "targetShadeVolumeMlPrinted": 60,
+        "naturalSeriesFractionPrinted": "-",
+        "naturalSeriesVolumeMlPrinted": null,
+        "oxiCreamVolumeMlPrinted": 60
+      },
+      {
+        "grayHairPercentPrinted": "40 - 70%",
+        "targetShadeFractionPrinted": "3/4",
+        "targetShadeVolumeMlPrinted": 45,
+        "naturalSeriesFractionPrinted": "1/4",
+        "naturalSeriesVolumeMlPrinted": 15,
+        "oxiCreamVolumeMlPrinted": 60
+      },
+      {
+        "grayHairPercentPrinted": "70 - 100%",
+        "targetShadeFractionPrinted": "1/2",
+        "targetShadeVolumeMlPrinted": 30,
+        "naturalSeriesFractionPrinted": "1/2",
+        "naturalSeriesVolumeMlPrinted": 30,
+        "oxiCreamVolumeMlPrinted": 60
+      }
+    ],
+    "100PercentGrayHairAdditionalProcessingMinutesPrinted": 5,
+    "executionEnabled": false,
+    "interpretationStatus": "literal_transcription_only"
+  },
+  "printedCautions": [
+    {
+      "text": "Do not mix with standard hair dyes.",
+      "sourceLocator": "PDF page 3, application note"
+    },
+    {
+      "text": "Speed and accuracy of application are recommended.",
+      "sourceLocator": "PDF page 3, application note"
+    }
+  ],
+  "unresolvedGraphicDiscrepancies": [
+    {
+      "printedLabel": "7.28",
+      "sourceLocator": "PDF page 3, colour wheel",
+      "relatedPrintedLabel": "7.82",
+      "relatedSourceLocator": "PDF page 2, Beige swatch family",
+      "status": "unresolved",
+      "handling": "Do not add 7.28 to the shade-code inventory or normalize it to 7.82 without a manufacturer source."
+    }
+  ],
+  "governance": {
+    "sourceMarket": "not_established",
+    "revisionStatus": "unknown",
+    "artifactDigestStatus": "not_computed",
+    "professionalReviewStatus": "not_reviewed",
+    "humanTranscriptionReviewStatus": "not_reviewed",
+    "catalogStatus": "source_transcribed_unreviewed",
+    "formulaGenerationAllowed": false,
+    "chemicalExecutionAllowed": false,
+    "notes": [
+      "The source PDF is linked from the official Elgon 10 MIN product page; this establishes link provenance, not a controlled revision or Jordan applicability.",
+      "The source bytes were not acquired into the repository workspace during this transcription pass; no SHA-256 digest is asserted.",
+      "All technical values are retained as printed source labels and are not executable instructions.",
+      "The 7.28 colour-wheel label conflicts with the 7.82 Beige swatch label and remains unresolved.",
+      "The page-level 36 shade count and the separate Neutral variant remain distinct."
+    ]
+  }
+}
