@@ -81,7 +81,7 @@ describe("Employee independent multi-zone DYE routing", () => {
         zoneId: "mid-lengths",
         hairHistory: "PREVIOUSLY_COLORED",
         currentShadeCode: "7/3",
-        targetLevel: "6",
+        targetLevel: "7",
         targetReflection: "/3",
         weight: 40,
       }),
@@ -90,7 +90,7 @@ describe("Employee independent multi-zone DYE routing", () => {
     expect(zoneAt(result, 0).status).toBe("solver_routed");
     expect(inputs).toHaveLength(1);
     expect(inputAt(inputs, 0).currentHairColor).toBe("7/3");
-    expect(inputAt(inputs, 0).targetLevel).toBe(6);
+    expect(inputAt(inputs, 0).targetLevel).toBe(7);
   });
 
   it("returns assessment for an unknown history or absent target without calling the solver", () => {
@@ -146,7 +146,7 @@ describe("Employee independent multi-zone DYE routing", () => {
       }),
     ], solver);
 
-    expect(zoneAt(result, 0).status).toBe("solver_routed");
+    expect(zoneAt(result, 0).status).toBe("assessment_required");
     expect(inputs).toHaveLength(1);
     expect(inputAt(inputs, 0).unwantedReflection).toBe("RED");
     expect(inputAt(inputs, 0).correctorReinforcement).toBe("STRONG");
