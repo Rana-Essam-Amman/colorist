@@ -61,7 +61,7 @@ The pattern supplies the intended service context; it does not override the diag
 
 ## Unprovided diagnosis
 
-Unprovided diagnosis fields are not inferred. An absent hair history or porosity reduces confidence and may require consultation or a strand test. An unprovided grey percentage or coverage strategy is not treated as zero. For known grey above 50%, a missing strategy retains `GREY_STRATEGY_REQUIRED` and consultation; an explicit `FULL_COVERAGE` or `GREY_BLENDING` removes only that missing-strategy blocker. Other blockers remain intact. A strategy supplied with low or zero grey does not create a blocker or alter movement classification.
+Unprovided diagnosis fields are not inferred. An absent hair history or porosity reduces confidence and may require consultation or a strand test. An unprovided grey percentage or coverage strategy is not treated as zero. For known grey above 50%, an unspecified strategy retains `GREY_STRATEGY_REQUIRED` and consultation; an explicit `FULL_COVERAGE` or `GREY_BLENDING` removes only that unspecified-strategy blocker. Other blockers remain intact. A strategy supplied with low or zero grey does not create a blocker or alter movement classification.
 
 ## Disputed items
 

@@ -48,7 +48,7 @@ export interface FourZoneInferenceZoneResult {
 export interface FourZoneInferenceSummary {
   overallStatus: FourZoneOverallStatus;
   roleSequence: ServicePlannerShadowResult["roleSequence"];
-  missingZones: readonly ("roots" | "mid-lengths" | "ends" | "face-frame")[];
+  unprovidedZones: readonly ("roots" | "mid-lengths" | "ends" | "face-frame")[];
   requiredConsultation: boolean;
   consultationReasons: readonly string[];
   blockers: readonly string[];
@@ -138,7 +138,7 @@ export function inferFourZoneServiceShadow(
   const seen = new Set<SupportedZone>();
   for (const input of request.zoneInputs) {
     if (!isSupportedZone(input.diagnosis.zoneId) || !isSupportedZone(input.targetProfile.zoneId)) {
-      throw new Error("UNSUPPORTED_ZONE");
+      throw new Error("ZONE_OUTSIDE_SUPPORTED_SET");
     }
     if (input.targetProfile.zoneId !== input.diagnosis.zoneId) throw new Error("ZONE_ID_MISMATCH");
     if (seen.has(input.diagnosis.zoneId)) throw new Error("DUPLICATE_ZONE");
@@ -156,7 +156,7 @@ export function inferFourZoneServiceShadow(
   const decisions = new Map(servicePlan.zones.map((decision) => [decision.zoneId, decision]));
   const generated = generateFormulaCandidatesForZonesShadow(request.zoneInputs.map((input) => {
     const serviceDecision = decisions.get(input.diagnosis.zoneId);
-    if (serviceDecision === undefined) throw new Error("SERVICE_DECISION_MISSING");
+    if (serviceDecision === undefined) throw new Error("SERVICE_DECISION_ABSENT");
     return {
       targetProfile: input.targetProfile,
       diagnosis: input.diagnosis,
@@ -170,7 +170,7 @@ export function inferFourZoneServiceShadow(
       const serviceDecision = decisions.get(input.diagnosis.zoneId);
       const formulaCandidates = generatedByZone.get(input.diagnosis.zoneId);
       if (serviceDecision === undefined || formulaCandidates === undefined) {
-        throw new Error("ZONE_RESULT_MISSING");
+        throw new Error("ZONE_RESULT_ABSENT");
       }
       return {
         targetProfile: input.targetProfile,
@@ -194,7 +194,7 @@ export function inferFourZoneServiceShadow(
   const incompleteFamilyZones = zones
     .filter((zone) => zone.formulaCandidates.status === "GENERATED_INCOMPLETE_FAMILY")
     .map((zone) => zone.diagnosis.zoneId);
-  const missingZones = supportedZones.filter((zone) => !seen.has(zone));
+  const unprovidedZones = supportedZones.filter((zone) => !seen.has(zone));
   const evidence = uniqueEvidence(zones.flatMap((zone) => [
     ...zone.serviceDecision.evidence,
     ...zone.formulaCandidates.evidence,
@@ -223,7 +223,7 @@ export function inferFourZoneServiceShadow(
     summary: {
       overallStatus,
       roleSequence: servicePlan.roleSequence,
-      missingZones,
+      unprovidedZones,
       requiredConsultation: servicePlan.requiredConsultation,
       consultationReasons: servicePlan.consultationReasons,
       blockers,

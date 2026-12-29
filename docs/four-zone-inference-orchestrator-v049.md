@@ -23,9 +23,9 @@ The orchestrator does not import the movement classifier, candidate ranking core
 - Empty input throws `EMPTY_ZONE_INPUTS`.
 - Duplicate zone identifiers throw `DUPLICATE_ZONE`.
 - A target/diagnosis zone mismatch throws `ZONE_ID_MISMATCH`.
-- Zones outside the four supported zones throw `UNSUPPORTED_ZONE`.
+- Zones outside the four supported zones throw `ZONE_OUTSIDE_SUPPORTED_SET`.
 - Service Planner output and orchestrator zone results use roots, mid-lengths, ends, face-frame order, regardless of input order.
-- A single supplied zone is valid. Missing zones are listed and have no synthetic target or diagnosis.
+- A single supplied zone is valid. Unprovided zones are listed and have no synthetic target or diagnosis.
 
 ## Grey strategy ownership
 
@@ -33,7 +33,7 @@ The orchestrator does not import the movement classifier, candidate ranking core
 
 For known grey above 50%:
 - Without a strategy, Service Planner retains `GREY_STRATEGY_REQUIRED` and `requiredConsultation`; the generator returns `BLOCKED` with zero candidates.
-- With `FULL_COVERAGE` or `GREY_BLENDING`, the missing-strategy blocker is absent. If no other consultation blocker exists, the generator may return `GENERATED_INCOMPLETE_FAMILY`, with unresolved `NATURAL`, null ratio, and `NATURAL_RATIO_DISPUTED`.
+- With `FULL_COVERAGE` or `GREY_BLENDING`, the unspecified-strategy blocker is absent. If no other consultation blocker exists, the generator may return `GENERATED_INCOMPLETE_FAMILY`, with unresolved `NATURAL`, null ratio, and `NATURAL_RATIO_DISPUTED`.
 - Other consultation causes, including damage or corrective conditions, remain authoritative and prevent candidate generation.
 - A strategy with low or zero grey creates no synthetic blocker and does not change movement classification.
 
@@ -48,7 +48,7 @@ The legacy `planServiceShadow` entry point remains shared-target and preserves i
 5. `INCOMPLETE_FAMILY`
 6. `READY_FOR_CONSULTATION_REVIEW`
 
-A missing grey strategy for known grey above 50% is materially incomplete. Missing zones alone are not an input error; they are explicitly listed.
+An unspecified grey strategy for known grey above 50% is materially incomplete. Unprovided zones alone are not an input error; they are explicitly listed.
 
 ## Aggregation
 

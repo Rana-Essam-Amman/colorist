@@ -250,7 +250,7 @@ function generatedFor(
   serviceDecision: ReturnType<typeof planServiceForZoneTargetsShadow>["zones"][number] | undefined,
   greyStrategy?: GreyCoverageStrategy,
 ) {
-  if (serviceDecision === undefined) throw new Error("SERVICE_DECISION_MISSING_IN_TEST");
+  if (serviceDecision === undefined) throw new Error("SERVICE_DECISION_ABSENT_IN_TEST");
   return generateFormulaCandidatesShadow({
     targetProfile, diagnosis: hair, serviceDecision,
     ...(greyStrategy === undefined ? {} : { greyStrategy }),
@@ -320,7 +320,7 @@ describe("V0.4.7 independent per-zone targets and grey strategy", () => {
     expect(result.zones[0]?.action).toBe("DEEPEN_ROOT");
   });
 
-  it("keeps the high-grey missing-strategy blocker and lets the generator block with zero candidates", () => {
+  it("keeps the high-grey unspecified-strategy blocker and lets the generator block with zero candidates", () => {
     const profile = zoneTarget("roots", 7);
     const hair = zoneDiagnosis("roots", { greyPercentage: 80 });
     const plan = planServiceForZoneTargetsShadow([{ targetProfile: profile, diagnosis: hair }], "GLOBAL");

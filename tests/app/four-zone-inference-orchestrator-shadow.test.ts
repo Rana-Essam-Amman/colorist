@@ -26,7 +26,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     expect(result.zones.map((item) => item.diagnosis.zoneId)).toEqual(["roots", "mid-lengths", "ends"]);
     expect(result.zones.every((item) => item.formulaCandidates.candidates.every((candidate) =>
       candidate.components.every((part) => part.grams === null)))).toBe(true);
-    expect(result.summary.missingZones).toEqual(["face-frame"]);
+    expect(result.summary.unprovidedZones).toEqual(["face-frame"]);
   });
   it("returns an incomplete conditional Natural family for high grey with FULL_COVERAGE", () => {
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL",
@@ -42,7 +42,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     expect(result.summary.evidence.some((item) => item.status === "DISPUTED" &&
       item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
   });
-  it("blocks high-grey generation without a strategy and reports missing material input", () => {
+  it("blocks high-grey generation without a strategy and reports unprovided material input", () => {
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [zone("roots", 7, { greyPercentage: 80 })] });
     expect(result.summary.overallStatus).toBe("INPUT_INCOMPLETE");
     expect(result.zones[0]?.serviceDecision.blockers).toContain("GREY_STRATEGY_REQUIRED");
@@ -97,7 +97,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
       zoneInputs: [zone("roots", 5, { currentLevel: 7 })] });
     expect(result.zones).toHaveLength(1);
     expect(result.zones[0]?.targetProfile.zoneId).toBe("roots");
-    expect(result.summary.missingZones).toEqual(["mid-lengths", "ends", "face-frame"]);
+    expect(result.summary.unprovidedZones).toEqual(["mid-lengths", "ends", "face-frame"]);
   });
   it("rejects mismatch, duplicate zones and empty input instead of partial inference", () => {
     expect(() => inferFourZoneServiceShadow({ pattern: "GLOBAL",
