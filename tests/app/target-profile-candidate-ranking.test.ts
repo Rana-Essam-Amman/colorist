@@ -46,7 +46,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
       volume: 20, grams: 60, ratio: "1:1", timeMinutes: { min: 35, max: 40 },
     });
     expect(result.incompleteInputs).toContain("مسامية الشعر غير معروفة");
-    expect(result.incompleteInputs).toContain("اختلاف مستويات المناطق غير موثق");
+    expect(result.incompleteInputs).toContain("قراءات إضافية داخل المنطقة المختارة غير موثقة");
     expect(result.incompleteInputs).not.toContain("نسبة الشيب غير معروفة");
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.developerGramsConfirmed).toBeNull();
@@ -137,7 +137,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
       ...goldenDiagnosis, porosity: "NORMAL", zoneLevels: [5, 6],
     });
     expect(result.developer).toBeNull();
-    expect(result.explanation.join(" ")).toContain("مستويات المناطق مختلفة");
+    expect(result.explanation.join(" ")).toContain("قراءات المستوى داخل المنطقة المختارة غير متطابقة");
   });
 
   it("never emits a code outside the catalog", () => {

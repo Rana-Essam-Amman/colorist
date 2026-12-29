@@ -165,7 +165,7 @@ function incompleteDiagnosis(diagnosis: TargetSimulationDiagnosis): string[] {
   const incomplete: string[] = [];
   if (diagnosis.greyPercentage === undefined) incomplete.push("نسبة الشيب غير معروفة");
   if (!diagnosis.porosity || diagnosis.porosity === "UNKNOWN") incomplete.push("مسامية الشعر غير معروفة");
-  if (!diagnosis.zoneLevels || diagnosis.zoneLevels.length === 0) incomplete.push("اختلاف مستويات المناطق غير موثق");
+  if (!diagnosis.zoneLevels || diagnosis.zoneLevels.length === 0) incomplete.push("قراءات إضافية داخل المنطقة المختارة غير موثقة");
   return incomplete;
 }
 
@@ -384,7 +384,7 @@ export function simulateTargetCandidates(
     ...(diagnosis.dyeGrams === undefined || diagnosis.dyeGrams === null
       ? ["لم يُدخل وزن الصبغة؛ عُرضت النسب والترتيب والتفسير دون غرامات، ويظل إجمالي الصبغة وغرامات المطوّر غير متاحين."] : []),
     ...(incompleteInputs.length > 0 ? [`المحاكاة مؤقتة؛ المدخلات الناقصة: ${incompleteInputs.join("، ")}.`] : ["اكتملت مدخلات التشخيص المطلوبة لهذه المحاكاة، مع بقاء التنفيذ مغلقاً."]),
-    ...(!zoneLevelsAgree ? ["مستويات المناطق مختلفة؛ لم يُوحّد قرار الأكسجين والوقت بين المناطق."] : []),
+    ...(!zoneLevelsAgree ? ["قراءات المستوى داخل المنطقة المختارة غير متطابقة؛ لم يُحسم قرار الأكسجين والوقت."] : []),
   ];
   return {
     status: "SIMULATION_ONLY", targetProfile: target, rankedCandidates, mix,
