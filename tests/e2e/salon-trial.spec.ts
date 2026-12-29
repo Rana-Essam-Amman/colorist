@@ -31,6 +31,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
@@ -95,6 +96,7 @@ test("Salon Trial: derives the 7/3 to fractional 6.5 reflective grey mix, checks
 test("Salon Trial: whole-level reflections follow the selected catalog level and clear stale choices", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
@@ -134,6 +136,7 @@ test("Salon Trial: whole-level reflections follow the selected catalog level and
 test("blocked employee result does not display oxidant weight", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
@@ -159,6 +162,7 @@ test("blocked employee result does not display oxidant weight", async ({ page })
 test("Salon Trial: hair history is required and a colored lift blocks formula, oxidant, and timer", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   const greySlider = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة");
   await expect(page.getByText("نسبة الشيب: غير محددة", { exact: true })).toBeVisible();
@@ -199,6 +203,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("4/3");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -233,6 +238,7 @@ test("Salon Trial: natural three-level lift selects 30 Vol and checks at 40 minu
 test("Salon Trial: repigmentation assessment hides oxidant, processing time, and timer", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("9");
   await page.getByLabel("المستوى الكسري").selectOption("6");
@@ -258,6 +264,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await expect(page.getByLabel("وضع الشغل")).toHaveValue("SINGLE");
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await expect(page.locator(".employee-target-field")).toContainText("اللون المطلوب للمنطقتين");
@@ -325,6 +332,7 @@ test("Salon Trial: roots and lengths have separate formulas, staggered timers, a
 test("Salon Trial: switching a single diagnosis to two zones clears the old diagnosis and resets lengths to editable defaults", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("تقييم سلامة الشعر").selectOption("CLEARLY_DAMAGED");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
@@ -349,6 +357,7 @@ test("Salon Trial: damaged stubborn-grey roots start 20 minutes before healthy l
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -422,6 +431,7 @@ test("Salon Trial: damaged stubborn-grey roots start 20 minutes before healthy l
 test("Salon Trial: a blocked lengths region hides every split execution detail", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -462,6 +472,7 @@ test("Salon Trial: a blocked lengths region hides every split execution detail",
 test("Salon Trial: a blocked roots region hides the valid lengths result and all execution controls", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -502,6 +513,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -559,6 +571,7 @@ test("Salon Trial: stubborn-grey roots and ordinary lengths reach their shared c
 test("Salon Trial: previously lightened darkening over two levels shows repigmentation assessment only", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("9/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
@@ -575,6 +588,7 @@ test("Salon Trial: previously lightened darkening over two levels shows repigmen
 });
 test("Salon Trial: a repigmentation assessment in one zone suppresses the complete mixed-zone plan", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -602,6 +616,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
@@ -646,6 +661,7 @@ test("Salon Trial: level 12 Ultra Blonde 12/17 checks at 45 minutes with extensi
 
 test("Salon Trial: Level 12 blocks dry or slightly damaged hair without execution details", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/3");
   await page.getByLabel("المستوى الكسري").selectOption("12");
@@ -665,6 +681,7 @@ test("Salon Trial: toner defaults to 1:1, caps at 20 minutes and checks at NORMA
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("10/38");
@@ -720,6 +737,7 @@ test("Salon Trial: explicit long-hair toner option changes oxidant weight to 1:2
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("10/38");
@@ -755,6 +773,7 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
   await page.clock.install({ time: new Date("2026-12-18T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
 
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
   await expect(page.getByLabel("كود الكروما الهدف")).toBeVisible();
@@ -809,6 +828,7 @@ test("Salon Trial: Chroma service exposes only 901/977 and checks its 10-minute 
 
 test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("CHROMA");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED");
   await page.getByLabel("لون الشعر الحالي").selectOption("9");
@@ -826,6 +846,7 @@ test("Salon Trial: Chroma cases that require 5 Vol show assessment only", async 
 test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 oxidant", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("5");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -853,6 +874,7 @@ test("Salon Trial: natural 5 to 7 adds catalog BLUE corrector and preserves 1:1 
 test("Salon Trial: copper target with light reinforcement uses the unified level-based ORANGE dose", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("7");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -889,6 +911,7 @@ test("Salon Trial: copper target with light reinforcement uses the unified level
 test("Salon Trial: reinforcement choice stays hidden for toner and Chroma after a previous dye selection", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await expect(page.getByLabel("بدنا نقوّي الانعكاس؟")).toBeVisible();
   await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("LIGHT");
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
@@ -900,6 +923,7 @@ test("Salon Trial: reinforcement choice stays hidden for toner and Chroma after 
 test("Salon Trial: two-zone reinforcement displays per-product totals and blocks the full job for elastic lengths", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/44");
@@ -939,6 +963,7 @@ test("Salon Trial: two-zone reinforcement displays per-product totals and blocks
 test("Salon Trial: roots and lengths keep independent explicit grey strategies", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -978,6 +1003,7 @@ test("Salon Trial: roots and lengths keep independent explicit grey strategies",
 test("Salon Trial: mixed dye roots and toner lengths use separate zone targets and oxygen strengths", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await expect(page.getByLabel("خدمة الأطوال")).toBeVisible();
   await expect(page.getByLabel("خدمة الأطوال").locator("option")).toHaveText(["صبغة", "تونر", "Chroma"]);
@@ -1027,6 +1053,7 @@ test("Salon Trial: mixed dye roots and toner lengths use separate zone targets a
 test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas, totals, plans and timers", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("خدمة الأطوال").selectOption("TONER");
 
@@ -1067,6 +1094,7 @@ test("Salon Trial: mixed toner with elastic lengths blocks all visible formulas,
 test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows the exact 30g allocation", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const zeroZero = page.getByLabel("استعمال 0/0");
   await expect(zeroZero).toBeVisible();
   await expect(zeroZero.locator("option")).toHaveText(["بدون", "تخفيف خفيف", "تخفيف قوي", "مساعدة شيب عنيد", "تقوية تفتيح"]);
@@ -1103,6 +1131,7 @@ test("Salon Trial: dye exposes all five 0/0 choices and strong dilution shows th
 test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and uses 70g 30 Vol oxidant", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("4");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -1136,6 +1165,7 @@ test("Salon Trial: 4/0 to 7/0 lightening enhancement retains automatic BLUE and 
 test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-grey control", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("4");
   await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -1164,6 +1194,7 @@ test("Salon Trial: resistant-grey 0/0 assistance requires the active stubborn-gr
 test("Salon Trial: 0/0 is absent from full toner, full Chroma and level-12 dye", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await expect(page.getByLabel("استعمال 0/0")).toBeVisible();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONER");
   await expect(page.getByLabel("استعمال 0/0")).toHaveCount(0);
@@ -1187,6 +1218,7 @@ test("Salon Trial: 0/0 is absent from full toner, full Chroma and level-12 dye",
 test("Salon Trial: 0/0 is independent by zone and hidden on mixed toner lengths", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   const rootsZeroZero = page.getByLabel("استعمال 0/0 - الجذور");
   const lengthsZeroZero = page.getByLabel("استعمال 0/0 - الأطوال");
@@ -1223,6 +1255,7 @@ test("Salon Trial: lightening enhancement blocking matrix shows the reason and n
   for (const scenario of cases) {
     await page.goto("/tests/e2e/workflow-harness.html");
     await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
     await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
     await page.getByLabel("لون الشعر الحالي").selectOption("4");
     await page.getByLabel("المستوى الكسري").selectOption("7");
@@ -1275,6 +1308,7 @@ test("Salon Trial: clear gloss is contained because 5 Vol is unavailable", async
   ];
   for (const scenario of cases) {
     await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
     await page.getByLabel("نوع الخدمة؟").selectOption("CLEAR_GLOSS");
     await page.getByLabel("تاريخ الشعر").selectOption(scenario.history); await page.getByLabel("المستوى الحالي").selectOption(scenario.current);
     await page.getByLabel("تقييم سلامة الشعر").selectOption(scenario.condition);
@@ -1291,6 +1325,7 @@ test("Salon Trial: clear gloss is contained because 5 Vol is unavailable", async
 });
 test("Salon Trial: clear gloss is excluded from mixed zones while dye 0/0 remains unchanged", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const service = page.getByLabel("نوع الخدمة؟"); await expect(service.locator('option[value="CLEAR_GLOSS"]')).toHaveText("غلوس شفاف 0/0");
   await service.selectOption("DYE"); await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS"); await expect(page.getByLabel("خدمة الأطوال")).toBeVisible();
   await expect(page.getByLabel("خدمة الأطوال").locator('option[value="CLEAR_GLOSS"]')).toHaveCount(0);
@@ -1298,6 +1333,7 @@ test("Salon Trial: clear gloss is excluded from mixed zones while dye 0/0 remain
 });
 test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution output", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
   const shade = page.getByLabel("درجة الفانتازيا"); await shade.selectOption("6/5");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_LIGHTENED"); await page.getByLabel("المستوى الحالي").selectOption("10");
@@ -1320,6 +1356,7 @@ test("Salon Trial: fantasy pastel 25/75 and 50/50 are blocked without execution 
 });
 test("Salon Trial: fantasy pastel current level choices are only catalog levels 9 and 10", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("FANTASY_PASTEL");
   const level = page.getByLabel("المستوى الحالي");
   await expect(level.locator("option")).toHaveCount(3);
@@ -1330,6 +1367,7 @@ test("Salon Trial: fantasy pastel current level choices are only catalog levels 
 });
 test("Salon Trial: fantasy pastel is excluded from mixed root and length choices", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const service = page.getByLabel("نوع الخدمة؟");
   await service.selectOption("DYE"); await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await expect(page.getByLabel("خدمة الأطوال").locator('option[value="FANTASY_PASTEL"]')).toHaveCount(0);
@@ -1340,6 +1378,7 @@ test("Salon Trial: fantasy pastel is excluded from mixed root and length choices
 
 test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples and the 20/30 minute timing", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS");
   await expect(page.getByLabel("وضع الشغل")).toHaveCount(0);
   await expect(page.getByLabel("وزن اللون الكلي قبل الأكسجين بالغرام")).toBeVisible();
@@ -1389,6 +1428,7 @@ test("Salon Trial: tone-on-tone 0/0 strands derives all three accepted examples 
 
 test("Salon Trial: tone-on-tone shade selector follows current level and hides stale out-of-range targets", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS"); await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("6");
   const target = page.getByLabel("درجة الخصل"); await target.selectOption("5/11");
@@ -1415,6 +1455,7 @@ test("Salon Trial: tone-on-tone blocks all selectable ineligible diagnoses witho
   ];
   for (const scenario of cases) {
     await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
     await page.getByLabel("نوع الخدمة؟").selectOption("TONE_ON_TONE_STRANDS"); await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
     await page.getByLabel("لون الشعر الحالي").selectOption(scenario.initialCurrent ?? scenario.current);
     const target = page.getByLabel("درجة الخصل"); if (scenario.target !== "99/99") await target.selectOption(scenario.target);
@@ -1434,6 +1475,7 @@ test("Salon Trial: tone-on-tone blocks all selectable ineligible diagnoses witho
 
 test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dye zones and mixed services", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
   await page.getByLabel("بدنا نقوّي الانعكاس؟").selectOption("STRONG");
   await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT"); await page.getByLabel("الشيب عنيد؟").check();
@@ -1455,6 +1497,7 @@ test("Salon Trial: tone-on-tone ignores stale hidden options and stays out of dy
 
 test("Salon Trial: 0/0 colour removal is a standalone service with guarded light and strong results", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const service = page.getByLabel("نوع الخدمة؟");
   await service.selectOption("DYE");
   await page.getByLabel("استعمال 0/0").selectOption("LIGHTENING_ENHANCEMENT");
@@ -1493,6 +1536,7 @@ test("Salon Trial: 0/0 colour removal is a standalone service with guarded light
 
 test("Salon Trial: 0/0 colour removal blocks an unaccepted strand test without execution UI and stays out of mixed services", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html"); await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const service = page.getByLabel("نوع الخدمة؟"); await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED"); await page.getByLabel("المستوى الحالي").selectOption("6");
   const grey = page.getByLabel("نسبة الشيب من صفر إلى مئة بالمئة"); await grey.press("ArrowUp"); await grey.press("Home");
@@ -1513,6 +1557,7 @@ test("Salon Trial: 0/0 colour removal blocks an unaccepted strand test without e
 test("Salon Trial: positive grey blocks execution until an explicit strategy is selected", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
@@ -1545,6 +1590,7 @@ test("Salon Trial: positive grey blocks execution until an explicit strategy is 
 test("Salon Trial: diagnoses and neutralizes an existing copper reflection per selected shade", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/44");
@@ -1572,6 +1618,7 @@ test("Salon Trial: diagnoses and neutralizes an existing copper reflection per s
 test("Salon Trial: previously coloured dye without reflection diagnosis exposes no execution data", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نوع الخدمة؟").selectOption("DYE");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي").selectOption("7/44");
@@ -1594,6 +1641,7 @@ test("Salon Trial: previously coloured dye without reflection diagnosis exposes 
 test("Salon Trial: roots and lengths keep different unwanted-reflection diagnoses and correctors independent", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("7");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("NATURAL");
@@ -1650,6 +1698,7 @@ test("Salon Trial: employee UI hides trace and governance internals for direct, 
 
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
   await page.getByLabel("المستوى الكسري").selectOption("6.5");
@@ -1701,6 +1750,7 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
   await page.clock.install({ time: new Date("2026-12-16T08:00:00.000Z") });
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -1754,6 +1804,7 @@ test("Salon Trial: full-coverage grey roots and lengths run independent start, c
 test("Salon Trial: same-zone dye stays blocked after removal until accepted strand test and fresh diagnosis", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const service = page.getByLabel("نوع الخدمة؟");
   await service.selectOption("ZERO_ZERO_COLOUR_REMOVAL");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
@@ -1805,6 +1856,7 @@ test("Salon Trial: same-zone dye stays blocked after removal until accepted stra
 test("Salon Trial: Employee selects Lift/Lowlight for natural hair and sees a provisional solver formula", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("تاريخ الشعر").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
@@ -1832,6 +1884,7 @@ test("Salon Trial: Employee selects Lift/Lowlight for natural hair and sees a pr
 test("Salon Trial: Employee selects Lift/Lowlight for previously coloured lighter target and sees consultation only", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("نية خدمة الصبغة").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("تاريخ الشعر").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي").selectOption("6/3");
@@ -1864,6 +1917,7 @@ test("Salon Trial: Employee selects Lift/Lowlight for previously coloured lighte
 test("Salon Trial: independent roots Lift formula and previously coloured lengths consultation stay isolated", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   await page.getByLabel("وضع الشغل").selectOption("ROOTS_LENGTHS");
   await page.getByLabel("المستوى المطلوب للمنطقتين").selectOption("6.5");
   await page.getByLabel("الانعكاس المطلوب للمنطقتين").selectOption("/85");
@@ -1912,4 +1966,178 @@ test("Salon Trial: independent roots Lift formula and previously coloured length
     "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
     expect(visibleText).not.toContain(token);
   }
+});
+
+
+test("Salon Trial: four-zone Employee UI keeps independent routing, consultation, assessment, totals and timers", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "المناطق الأربع" }).click();
+
+  const rootsToggle = page.getByLabel("تفعيل الجذور");
+  const midToggle = page.getByLabel("تفعيل منتصف الأطوال");
+  const endsToggle = page.getByLabel("تفعيل الأطراف");
+  const faceToggle = page.getByLabel("تفعيل إطار الوجه");
+  await expect(rootsToggle).toBeChecked();
+  await expect(midToggle).not.toBeChecked();
+  await expect(endsToggle).toBeChecked();
+  await expect(faceToggle).not.toBeChecked();
+  await midToggle.check();
+  await faceToggle.check();
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الجذور").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الجذور").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
+  await rootsGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - منتصف الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - منتصف الأطوال").selectOption("7/3");
+  await page.getByLabel("المستوى الهدف - منتصف الأطوال").selectOption("7");
+  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("/3");
+  await page.getByLabel("نية خدمة الصبغة - منتصف الأطوال").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - منتصف الأطوال").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة منتصف الأطوال (غ)").fill("20");
+  const midGrey = page.getByLabel("نسبة الشيب - منتصف الأطوال");
+  await midGrey.press("ArrowUp");
+  await midGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
+  await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/3");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الأطراف (غ)").fill("45");
+  const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
+  await endsGrey.press("ArrowUp");
+  await endsGrey.press("Home");
+
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  const labels = await outcome.locator(".employee-zone-result-card h3").allTextContents();
+  expect(labels).toEqual(["الجذور", "منتصف الأطوال", "الأطراف", "إطار الوجه"]);
+  const rootsResult = outcome.getByRole("region", { name: "نتيجة الجذور" });
+  const midResult = outcome.getByRole("region", { name: "نتيجة منتصف الأطوال" });
+  const endsResult = outcome.getByRole("region", { name: "نتيجة الأطراف" });
+  const faceResult = outcome.getByRole("region", { name: "نتيجة إطار الوجه" });
+  await expect(rootsResult.locator(".employee-formula-list")).toBeVisible();
+  await expect(rootsResult.locator(".employee-timer-panel")).toHaveCount(1);
+  await expect(midResult).toContainText("تحتاج هذه المنطقة إلى استكمال التقييم");
+  await expect(endsResult).toContainText("تحتاج هذه المنطقة إلى استشارة");
+  await expect(endsResult.locator(".employee-formula-list, .employee-oxidant-weight, .employee-timer-panel")).toHaveCount(0);
+  await expect(faceResult).toContainText("تحتاج هذه المنطقة إلى استكمال التقييم");
+  await expect(faceResult.locator(".employee-formula-list, .employee-oxidant-weight, .employee-timer-panel")).toHaveCount(0);
+  await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
+  await expect(outcome.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /تصدير|طباعة/ })).toHaveCount(0);
+  const visibleText = await page.locator("body").innerText();
+  for (const token of ["EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
+    "APPROVED_FOR_FORMULA_EXECUTION", "chemicalRules", "ignoredInputs",
+    "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
+    expect(visibleText).not.toContain(token);
+  }
+});
+
+
+test("Salon Trial: disabled four-zone inputs stay private and retain their own values when re-enabled", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
+  await page.getByRole("button", { name: "المناطق الأربع" }).click();
+  const endsToggle = page.getByLabel("تفعيل الأطراف");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("نوع الخدمة - الأطراف").selectOption("TONER");
+  await expect(page.getByLabel("نية خدمة الصبغة - الأطراف")).toHaveCount(0);
+  await page.getByLabel("نوع الخدمة - الأطراف").selectOption("DYE");
+  await expect(page.getByLabel("نية خدمة الصبغة - الأطراف")).toHaveValue("");
+  await expect(page.getByLabel("نية خدمة الصبغة - الجذور")).toHaveValue("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
+  await expect(endsToggle).toBeChecked();
+  await endsToggle.uncheck();
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  await expect(outcome.getByRole("region", { name: "نتيجة الأطراف" })).toHaveCount(0);
+  await expect(outcome.getByRole("region", { name: "نتيجة الجذور" })).toBeVisible();
+  await expect(outcome.getByText("حالة المجموع: غير متاح.")).toBeVisible();
+  await endsToggle.check();
+  await expect(page.getByLabel("تاريخ الشعر - الأطراف")).toHaveValue("PREVIOUSLY_COLORED");
+  await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
+  await expect(page.getByRole("region", { name: "نتائج المناطق الأربع" }).getByRole("region", { name: "نتيجة الأطراف" })).toHaveCount(0);
+});
+
+
+test("Salon Trial: four-zone mode opens by default with roots and ends active only", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await expect(page.getByRole("button", { name: "المناطق الأربع" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("تفعيل الجذور")).toBeChecked();
+  await expect(page.getByLabel("تفعيل الأطراف")).toBeChecked();
+  await expect(page.getByLabel("تفعيل منتصف الأطوال")).not.toBeChecked();
+  await expect(page.getByLabel("تفعيل إطار الوجه")).not.toBeChecked();
+});
+
+test("Salon Trial: weightless routed zone keeps fractions and makes aggregate partial", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الجذور").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الجذور").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
+  await rootsGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الأطراف").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الأطراف (غ)").fill("25");
+  const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
+  await endsGrey.press("ArrowUp");
+  await endsGrey.press("Home");
+
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  const roots = outcome.getByRole("region", { name: "نتيجة الجذور" });
+  await expect(roots.locator(".employee-formula-list")).toContainText("الوزن غير متاح");
+  await expect(roots.locator(".employee-formula-list")).toContainText("/");
+  await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
+  await expect(outcome.getByText("مجموع وزن الصبغة: 25 غ")).toBeVisible();
+});
+
+test("Salon Trial: each routed zone timer starts independently", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  for (const zone of ["الجذور", "الأطراف"]) {
+    await page.getByLabel("تاريخ الشعر - " + zone).selectOption("NATURAL");
+    await page.getByLabel("لون الشعر الحالي - " + zone).selectOption("5/3");
+    await page.getByLabel("المستوى الهدف - " + zone).selectOption("6.5");
+    await page.getByLabel("انعكاس الهدف - " + zone).selectOption("/85");
+    await page.getByLabel("نية خدمة الصبغة - " + zone).selectOption("DYE_LIFT_LOWLIGHT");
+    await page.getByLabel("المسامية - " + zone).selectOption("NORMAL");
+    await page.getByLabel("وزن صبغة " + zone + " (غ)").fill("25");
+    const grey = page.getByLabel("نسبة الشيب - " + zone);
+    await grey.press("ArrowUp");
+    await grey.press("Home");
+  }
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const roots = page.getByRole("region", { name: "نتيجة الجذور" });
+  const ends = page.getByRole("region", { name: "نتيجة الأطراف" });
+  await expect(roots.locator(".employee-timer-panel")).toHaveCount(1);
+  await expect(ends.locator(".employee-timer-panel")).toHaveCount(1);
+  await roots.getByRole("button", { name: "تم وضع الصبغة - الجذور" }).click();
+  await expect(roots.getByLabel("حالة مؤقت الجذور")).toHaveText("running");
+  await expect(ends.getByLabel("حالة مؤقت الأطراف")).toHaveText("لم يبدأ");
 });

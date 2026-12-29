@@ -196,6 +196,19 @@ export function deriveEmployeeMultiZoneInput(
       };
     }
 
+    const targetLevel = input.targetLevel ?? "";
+    const targetReflection = input.targetReflection ?? "";
+    if (input.hairHistory === "" || targetLevel.trim() === "" || targetReflection.trim() === "") {
+      return {
+        zone: assessmentZone(
+          zoneId,
+          "تاريخ الشعر أو الهدف غير مكتمل لهذه المنطقة.",
+          "استكملي تاريخ الشعر والمستوى والانعكاس قبل اشتقاق التركيبة.",
+        ),
+        weightValid: false,
+      };
+    }
+
     const weight = input.weight ?? null;
     const values: EmployeeInputZoneValues = {
       serviceType: input.serviceType ?? (input.serviceIntent != null ? "DYE" : undefined),
@@ -220,8 +233,8 @@ export function deriveEmployeeMultiZoneInput(
     const result = deriveEmployeeInputZone(
       zoneId === "roots" ? "الجذور" : "الأطوال",
       values,
-      input.targetLevel ?? "",
-      input.targetReflection ?? "",
+      targetLevel,
+      targetReflection,
       solver,
     );
     return {
