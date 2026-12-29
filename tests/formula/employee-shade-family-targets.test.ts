@@ -17,6 +17,9 @@ describe("Employee shade-family target mapping", () => {
     expect(employeeShadeFamilyOptionsForLevel("").length).toBe(0);
     expect(employeeShadeFamilyOptionsForLevel("8").some((option) => option.reflection === "/85")).toBe(false);
     expect(employeeShadeFamilyOptionsForLevel("7").some((option) => option.family === "Brown" && option.reflection === "/85")).toBe(true);
+    expect(employeeShadeFamilyOptionsForLevel("6.5").some((option) => option.family === "Golden" && option.reflection === "/3")).toBe(true);
+    expect(employeeShadeFamilyOptionsForLevel("6.5").some((option) => option.family === "Intense Brown" && option.reflection === "/88")).toBe(false);
+    expect(employeeShadeFamilyOptionsForLevel("6.5").some((option) => option.family === "Ash Brown" && option.reflection === "/88")).toBe(false);
   });
 
   it("distinguishes an exact catalog shade from a fractional target composed from catalog shades", () => {

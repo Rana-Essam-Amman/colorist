@@ -210,8 +210,10 @@ export function employeeShadeFamilyOptionsForLevel(targetLevel: string): Employe
     const suffix = option.reflection === "NATURAL" ? "" : option.reflection;
     if (Number.isInteger(level)) return catalogHasOrdinaryEmployeeShade(`${level}${suffix}`);
     if (!Number.isInteger(level * 4) || level <= 1 || level >= 10) return false;
-    return [`${Math.floor(level)}${suffix}`, `${Math.floor(level) + 1}${suffix}`]
-      .every(catalogHasShade);
+    const codes = [`${Math.floor(level)}${suffix}`, `${Math.floor(level) + 1}${suffix}`];
+    return codes.every((code) => shades.some((entry) =>
+      entry.code === code && entry.family === option.family && ordinaryEmployeeShadeFamilies.has(entry.family),
+    ));
   });
 }
 
