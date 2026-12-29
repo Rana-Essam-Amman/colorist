@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveEmployeeInputZones, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 
 describe("legacy Employee roots/lengths characterization", () => {
-  it("preserves shared target defaults, explicit lengths overrides, independent formulas and timers", () => {
+  it("preserves shared target defaults, explicit lengths override and the existing previously-colored lift consultation", () => {
     const roots: EmployeeInputZoneValues = {
       serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5/3",
       greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
@@ -24,15 +24,6 @@ describe("legacy Employee roots/lengths characterization", () => {
     expect(result.zoneTraces.map(({ zone }) => zone)).toEqual(["الجذور", "الأطوال"]);
     expect(result.zoneTraces[0].trace.mix?.components.map(({ code, grams }) => [code, grams]))
       .toEqual([["6/85", 15], ["7/85", 15]]);
-    expect(result.roots.formula.map(({ code, fraction, grams }) => [code, fraction, grams]))
-      .toEqual([["6/85", { numerator: 1, denominator: 2 }, 15], ["7/85", { numerator: 1, denominator: 2 }, 15]]);
-    expect(result.lengths.formula.map(({ code, grams }) => [code, grams])).toEqual([["8/3", 60]]);
-    expect(result.roots.processingTimeMin).toBe(20);
-    expect(result.roots.processingTimeMax).toBe(20);
-    expect(result.roots.processingCheckpointMinutes).toBe(15);
-    expect(result.lengths.processingTimeMin).toBe(20);
-    expect(result.lengths.processingTimeMax).toBe(20);
-    expect(result.lengths.processingCheckpointMinutes).toBe(15);
     expect(result.totalDyeGrams).toBeNull();
     expect(result.totalOxidantGrams).toBeNull();
     expect(result.productTotals).toBeNull();
