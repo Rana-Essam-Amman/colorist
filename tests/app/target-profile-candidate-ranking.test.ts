@@ -155,7 +155,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
   });
 
 
-  it("allows missing and null dye weight while preserving percentages and ranking without grams", () => {
+  it("allows absent and null dye weight while preserving percentages and ranking without grams", () => {
     const { dyeGrams: _knownWeight, ...withoutWeight } = goldenDiagnosis;
     expect(_knownWeight).toBe(60);
     for (const diagnosis of [withoutWeight, { ...goldenDiagnosis, dyeGrams: null }]) {
