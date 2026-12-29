@@ -10,6 +10,11 @@ function diagnosis(overrides: Partial<HairDiagnosisSnapshot> = {}): HairDiagnosi
   return { zoneId: "roots", currentLevel: 8, greyPercentage: 0, dyeHistory: "NATURAL", previousLightening: false,
     porosity: "NORMAL", damage: "HEALTHY", confidence: 0.9, unprovidedFields: [], evidence, ...overrides };
 }
+function withoutSecondary(profile: TargetProfile): TargetProfile {
+  const copy = { ...profile };
+  delete copy.secondaryReflection;
+  return copy;
+}
 function makeDecision(action: ServicePlannerZoneDecision["action"], overrides: Partial<ServicePlannerZoneDecision> = {}): ServicePlannerZoneDecision {
   return { zoneId: "roots", action, role: "GLOBAL", serviceKind: action,
     steps: [{ stepId: "test", action, role: "GLOBAL", zoneId: "roots", description: "test" }],
