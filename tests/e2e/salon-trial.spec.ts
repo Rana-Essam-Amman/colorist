@@ -2035,6 +2035,7 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
   await expect(faceResult.locator(".employee-formula-list, .employee-oxidant-weight, .employee-timer-panel")).toHaveCount(0);
   await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
   await expect(outcome.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /تصدير|طباعة/ })).toHaveCount(0);
   const visibleText = await page.locator("body").innerText();
   for (const token of ["EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
     "APPROVED_FOR_FORMULA_EXECUTION", "chemicalRules", "ignoredInputs",
