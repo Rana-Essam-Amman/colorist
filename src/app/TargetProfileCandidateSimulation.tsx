@@ -67,7 +67,7 @@ export default function TargetProfileCandidateSimulation() {
     const diagnosis: TargetSimulationDiagnosis = {
       currentLevel: currentLevelValue,
       hairHistory: history,
-      dyeGrams: weightValue,
+      ...(weightValue === undefined ? {} : { dyeGrams: weightValue }),
       porosity,
       ...(grey.trim() === "" ? {} : { greyPercentage: Number(grey) }),
       ...(zoneValues.length === 0 ? {} : { zoneLevels: zoneValues }),
