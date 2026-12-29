@@ -106,7 +106,7 @@ function makeCandidate(
 ): RankedFormulaCandidate {
   const reasons = main.reasonDetails;
   return {
-    zoneId: input.targetProfile.zoneId,
+    zoneId: input.diagnosis.zoneId,
     components: parts.map((part) => ({
       code: part.entry.code, role: part.contractRole, shadowRole: part.shadowRole,
       ratio: part.percentage, grams: null,
@@ -243,6 +243,10 @@ function matchingTonerCodes(target: TargetProfile): string[] {
 export function generateFormulaCandidatesShadow(input: FormulaCandidateGeneratorInput): FormulaCandidateGeneratorZoneResult {
   const { targetProfile, diagnosis, serviceDecision } = input;
   const confidence = Math.min(diagnosis.confidence ?? 0.35, serviceDecision.confidence);
+  if (targetProfile.zoneId !== diagnosis.zoneId || serviceDecision.zoneId !== diagnosis.zoneId) {
+    return result(input, "BLOCKED", [], ["ZONE_ID_MISMATCH"], [], null, [], "NOT_APPLICABLE",
+      ["يجب أن يتطابق TargetProfile وتشخيص المنطقة وقرار Service Planner على zoneId واحد."]);
+  }
   const greyRequired = (diagnosis.greyPercentage !== null && diagnosis.greyPercentage > 50) ||
     serviceDecision.blockers.includes("GREY_STRATEGY_REQUIRED");
   const greyMissing = greyRequired && input.greyStrategy === undefined;
