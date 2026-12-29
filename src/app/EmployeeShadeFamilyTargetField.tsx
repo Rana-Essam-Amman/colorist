@@ -35,13 +35,13 @@ export default function EmployeeShadeFamilyTargetField({
 
   return <>
     <label className="employee-input-field">{familyLabel}
-      <select aria-label={familyLabel} value={selectedFamily}
+      <select aria-label={familyLabel} value={selectedFamily} disabled={targetLevel.trim() === ""}
         onChange={(event) => {
           const next = event.target.value;
           setSelectedFamily(next);
           if (next !== "") onTargetReflection(familyOptions.find((option) => option.value === next)?.reflection ?? "");
         }}>
-        <option value="">بدون اختيار عائلة — هدف يدوي</option>
+        <option value="">{targetLevel.trim() === "" ? "اختاري المستوى أولاً" : "بدون اختيار عائلة — هدف يدوي"}</option>
         {familyOptions.map((option) =>
           <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>

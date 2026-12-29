@@ -14,6 +14,7 @@ describe("Employee shade-family target mapping", () => {
     expect(employeeShadeFamilyOptions.some((option) => option.family === "Brown" && option.reflection === "/85")).toBe(true);
     expect(employeeShadeFamilyOptions.some((option) => option.family === "Ash" && option.reflection === "/1")).toBe(true);
     expect(employeeShadeFamilyOptions.some((option) => option.reflection === "/999")).toBe(false);
+    expect(employeeShadeFamilyOptionsForLevel("").length).toBe(0);
     expect(employeeShadeFamilyOptionsForLevel("8").some((option) => option.reflection === "/85")).toBe(false);
     expect(employeeShadeFamilyOptionsForLevel("7").some((option) => option.family === "Brown" && option.reflection === "/85")).toBe(true);
   });

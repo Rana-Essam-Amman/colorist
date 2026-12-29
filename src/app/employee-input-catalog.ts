@@ -203,8 +203,9 @@ export const employeeShadeFamilyOptions: EmployeeShadeFamilyOption[] = [...new M
 
 /** Restrict family choices to reflections that the existing target-level contract can route. */
 export function employeeShadeFamilyOptionsForLevel(targetLevel: string): EmployeeShadeFamilyOption[] {
+  if (targetLevel.trim() === "") return [];
   const level = Number(targetLevel);
-  if (!Number.isFinite(level)) return employeeShadeFamilyOptions;
+  if (!Number.isFinite(level)) return [];
   return employeeShadeFamilyOptions.filter((option) => {
     const suffix = option.reflection === "NATURAL" ? "" : option.reflection;
     if (Number.isInteger(level)) return catalogHasOrdinaryEmployeeShade(`${level}${suffix}`);
