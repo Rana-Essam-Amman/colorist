@@ -21,7 +21,7 @@ export default function EmployeeShadeFamilyTargetField({
   const selectedFamilyOption = familyOptions.find((option) => option.value === selectedFamily);
   useEffect(() => {
     if (selectedFamily !== "" && selectedFamilyOption?.reflection !== targetReflection) setSelectedFamily("");
-  }, [selectedFamily, targetReflection]);
+  }, [selectedFamily, targetLevel, targetReflection]);
 
   const options = [...reflectionOptions];
   if (targetReflection !== "" && !options.some((option) => option.value === targetReflection)) {
