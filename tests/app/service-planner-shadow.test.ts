@@ -109,6 +109,21 @@ describe("V0.4.7 diagnosis movement characterization", () => {
     expect(plan.candidates[0]?.score).toBe(0.235703);
   });
 
+  it("preserves the grey and non-normal porosity interaction barrier", () => {
+    const plan = planDiagnosisMixShadow(
+      mixZone({
+        greyPercentage: 25,
+        greyCoverageStrategy: "FULL_COVERAGE",
+        porosity: "HIGH",
+      }),
+      mixTarget({ targetLevel: 6, reflection: { copper: 1 } }),
+      cards,
+    );
+    expect(plan.status).toBe("assessment");
+    expect(plan.reasonCode).toBe("GREY_POROSITY_INTERACTION_UNDEFINED");
+    expect(plan.candidates).toHaveLength(0);
+  });
+
   it.each([
     ["PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED", { hairHistory: "PREVIOUSLY_COLORED" as const }, 7],
     ["NATURAL_LIFT_EXCEEDS_THREE_LEVELS", {}, 9],
