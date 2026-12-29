@@ -62,12 +62,12 @@ describe("Employee independent multi-zone DYE routing", () => {
     expect(result.zones.map((item) => [item.zoneId, item.status]))
       .toEqual([["roots", "solver_routed"], ["ends", "consultation_required"]]);
     expect(inputs).toHaveLength(1);
-    expect(result.zones[0].components).not.toBeNull();
-    expect(result.zones[1].components).toBeNull();
-    expect(result.zones[1].developerVolume).toBeNull();
-    expect(result.zones[1].developerGramsProvisional).toBeNull();
-    expect(result.zones[1].timer).toBeNull();
-    expect(result.zones[1].nextStep).toContain("استشيري");
+    expect(zoneAt(result, 0).components).not.toBeNull();
+    expect(zoneAt(result, 1).components).toBeNull();
+    expect(zoneAt(result, 1).developerVolume).toBeNull();
+    expect(zoneAt(result, 1).developerGramsProvisional).toBeNull();
+    expect(zoneAt(result, 1).timer).toBeNull();
+    expect(zoneAt(result, 1).nextStep).toContain("استشيري");
     expect(result.totals.status).toBe("partial");
     expect(result.totals.dyeGrams).toBe(30);
     expect(result.totals.includedZoneIds).toEqual(["roots"]);
@@ -87,10 +87,10 @@ describe("Employee independent multi-zone DYE routing", () => {
       }),
     ], solver);
 
-    expect(result.zones[0].status).toBe("solver_routed");
+    expect(zoneAt(result, 0).status).toBe("solver_routed");
     expect(inputs).toHaveLength(1);
-    expect(inputs[0].currentHairColor).toBe("7/3");
-    expect(inputs[0].targetLevel).toBe(6);
+    expect(inputAt(inputs, 0).currentHairColor).toBe("7/3");
+    expect(inputAt(inputs, 0).targetLevel).toBe(6);
   });
 
   it("returns assessment for an unknown history or absent target without calling the solver", () => {
@@ -114,8 +114,8 @@ describe("Employee independent multi-zone DYE routing", () => {
 
     expect(result.zones.map((item) => item.status)).toEqual(["assessment_required", "solver_routed"]);
     expect(inputs).toHaveLength(1);
-    expect(result.zones[0].components).toBeNull();
-    expect(result.zones[1].components).not.toBeNull();
+    expect(zoneAt(result, 0).components).toBeNull();
+    expect(zoneAt(result, 1).components).not.toBeNull();
   });
 
   it("blocks 8/85 as NOT IN CATALOG before previously-coloured lift consultation", () => {
@@ -130,8 +130,8 @@ describe("Employee independent multi-zone DYE routing", () => {
       }),
     ], solver);
 
-    expect(result.zones[0].employeeStatus).toBe("NOT IN CATALOG");
-    expect(result.zones[0].status).toBe("blocked");
+    expect(zoneAt(result, 0).employeeStatus).toBe("NOT IN CATALOG");
+    expect(zoneAt(result, 0).status).toBe("blocked");
     expect(inputs).toHaveLength(0);
   });
 
@@ -146,11 +146,11 @@ describe("Employee independent multi-zone DYE routing", () => {
       }),
     ], solver);
 
-    expect(result.zones[0].status).toBe("solver_routed");
+    expect(zoneAt(result, 0).status).toBe("solver_routed");
     expect(inputs).toHaveLength(1);
-    expect(inputs[0].unwantedReflection).toBe("RED");
-    expect(inputs[0].correctorReinforcement).toBe("STRONG");
-    expect(inputs[0].zeroZeroUse).toBe("LIGHT_DILUTION");
+    expect(inputAt(inputs, 0).unwantedReflection).toBe("RED");
+    expect(inputAt(inputs, 0).correctorReinforcement).toBe("STRONG");
+    expect(inputAt(inputs, 0).zeroZeroUse).toBe("LIGHT_DILUTION");
   });
 
   it("keeps fractions for a routed zone without weight and marks totals partial beside a weighted zone", () => {
@@ -162,9 +162,9 @@ describe("Employee independent multi-zone DYE routing", () => {
 
     expect(result.zones.map((item) => item.status)).toEqual(["solver_routed", "solver_routed"]);
     expect(inputs).toHaveLength(2);
-    expect(result.zones[0].components).not.toBeNull();
-    expect(result.zones[0].components?.every((part) => part.grams === null)).toBe(true);
-    expect(result.zones[0].developerGramsProvisional).toBeNull();
+    expect(zoneAt(result, 0).components).not.toBeNull();
+    expect(zoneAt(result, 0).components?.every((part) => part.grams === null)).toBe(true);
+    expect(zoneAt(result, 0).developerGramsProvisional).toBeNull();
     expect(result.totals.status).toBe("partial");
     expect(result.totals.dyeGrams).toBe(45);
     expect(result.totals.includedZoneIds).toEqual(["ends"]);
@@ -228,8 +228,8 @@ describe("Employee independent multi-zone DYE routing", () => {
     delete legacyZone.serviceIntent;
     const result = deriveEmployeeMultiZoneInput([legacyZone], solver);
 
-    expect(result.zones[0].employeeStatus).toBe("NEEDS LIGHTENING ASSESSMENT");
-    expect(result.zones[0].status).toBe("assessment_required");
+    expect(zoneAt(result, 0).employeeStatus).toBe("NEEDS LIGHTENING ASSESSMENT");
+    expect(zoneAt(result, 0).status).toBe("assessment_required");
     expect(inputs).toHaveLength(0);
   });
 });
