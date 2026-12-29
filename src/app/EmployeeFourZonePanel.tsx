@@ -1,0 +1,184 @@
+import { useMemo, useState } from "react";
+import { currentShadeOptions, targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
+import { deriveEmployeeMultiZoneInput, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeMultiZoneId, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
+import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
+import ProcessingTimer from "./ProcessingTimer.js";
+import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
+
+const labels: Record<EmployeeMultiZoneId, string> = {
+  roots: "الجذور", "mid-lengths": "منتصف الأطوال", ends: "الأطراف", "face-frame": "إطار الوجه",
+};
+const emptyValues = (): EmployeeRegionFormValues => ({
+  hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "",
+  stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
+});
+const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
+  roots: { enabled: true, values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "mid-lengths": { enabled: false, values: emptyValues(), targetLevel: "", targetReflection: "" },
+  ends: { enabled: true, values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "face-frame": { enabled: false, values: emptyValues(), targetLevel: "", targetReflection: "" },
+};
+type ZoneState = typeof initialZones;
+
+function timerLabel(status: ProcessingTimerStatus): string {
+  return status;
+}
+
+export default function EmployeeFourZonePanel() {
+  const [zones, setZones] = useState<ZoneState>(initialZones);
+  const [result, setResult] = useState<EmployeeMultiZoneResult | null>(null);
+  const [timerStates, setTimerStates] = useState<Record<string, string>>({});
+  const activeInputs = useMemo(() => EMPLOYEE_MULTI_ZONE_ORDER.filter((id) => zones[id].enabled).map((zoneId) => {
+    const zone = zones[zoneId];
+    const value = zone.values;
+    return {
+      zoneId, serviceType: "DYE" as const, serviceIntent: value.serviceIntent,
+      hairHistory: value.hairHistory, currentShadeCode: value.currentShade,
+      targetLevel: zone.targetLevel || null, targetReflection: zone.targetReflection || null,
+      greyPercentage: value.greyPercentage, greyCoverageStrategy: value.greyCoverageStrategy,
+      unwantedReflection: value.unwantedReflection, unwantedReflectionSeverity: value.unwantedReflectionSeverity,
+      porosity: value.porosity, stubbornGrey: value.stubbornGrey, hairCondition: value.hairCondition,
+      longHairDilution: value.longHairDilution, zeroZeroUse: value.zeroZeroUse,
+      weight: value.weight.trim() === "" ? null : Number(value.weight),
+    };
+  }), [zones]);
+
+  function updateZone(id: EmployeeMultiZoneId, patch: Partial<ZoneState[EmployeeMultiZoneId]>) {
+    setZones((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
+    setResult(null);
+  }
+  function updateValues(id: EmployeeMultiZoneId, patch: Partial<EmployeeRegionFormValues>) {
+    setZones((current) => ({ ...current, [id]: { ...current[id], values: { ...current[id].values, ...patch } } }));
+    setResult(null);
+  }
+  function calculate() {
+    const derived = deriveEmployeeMultiZoneInput(activeInputs);
+    setResult(derived);
+    setTimerStates({});
+  }
+  function recordTimer(id: EmployeeMultiZoneId, event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
+    setTimerStates((current) => ({ ...current, [id]: timerLabel(event.status) }));
+  }
+
+  return <section className="employee-four-zone" aria-label="إدخال المناطق الأربع">
+    <header><h3>تشخيص المناطق الأربع</h3><p>كل منطقة لها تشخيصها وهدفها ونية خدمتها ووزنها بصورة مستقلة.</p></header>
+    <div className="employee-input-regions">
+      {EMPLOYEE_MULTI_ZONE_ORDER.map((id) => {
+        const zone = zones[id];
+        const value = zone.values;
+        const reflections = targetReflectionOptionsForLevel(zone.targetLevel);
+        const weightLabel = `وزن صبغة ${labels[id]} (غ)`;
+        return <fieldset className="employee-input-region-card" key={id} aria-label={`مدخلات ${labels[id]}`}>
+          <legend>{labels[id]}</legend>
+          <label className="employee-input-field">
+            <input type="checkbox" aria-label={`تفعيل ${labels[id]}`} checked={zone.enabled}
+              onChange={(event) => updateZone(id, { enabled: event.target.checked })} />
+            تفعيل هذه المنطقة
+          </label>
+          {zone.enabled && <>
+            <label className="employee-input-field">تاريخ الشعر - {labels[id]}
+              <select aria-label={`تاريخ الشعر - ${labels[id]}`} value={value.hairHistory}
+                onChange={(event) => updateValues(id, { hairHistory: event.target.value as EmployeeRegionFormValues["hairHistory"] })}>
+                <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
+                <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
+              </select>
+            </label>
+            <label className="employee-input-field">حالة الشعر - {labels[id]}
+              <select aria-label={`حالة الشعر - ${labels[id]}`} value={value.hairCondition}
+                onChange={(event) => updateValues(id, { hairCondition: event.target.value as EmployeeRegionFormValues["hairCondition"] })}>
+                <option value="HEALTHY">سليم</option><option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو تالف شوي</option>
+                <option value="CLEARLY_DAMAGED">تالف واضح</option><option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option>
+              </select>
+            </label>
+            <label className="employee-input-field">لون الشعر الحالي - {labels[id]}
+              <select aria-label={`لون الشعر الحالي - ${labels[id]}`} value={value.currentShade}
+                onChange={(event) => updateValues(id, { currentShade: event.target.value })}>
+                <option value="">اختاري كوداً من الكتالوج</option>
+                {currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+              </select>
+            </label>
+            <label className="employee-input-field">المستوى الهدف - {labels[id]}
+              <select aria-label={`المستوى الهدف - ${labels[id]}`} value={zone.targetLevel}
+                onChange={(event) => updateZone(id, { targetLevel: event.target.value,
+                  targetReflection: targetReflectionOptionsForLevel(event.target.value).some((item) => item.value === zone.targetReflection) ? zone.targetReflection : "" })}>
+                <option value="">اختاري المستوى</option>{targetLevelOptions.map((level) => <option key={level} value={level}>{level}</option>)}
+              </select>
+            </label>
+            <label className="employee-input-field">انعكاس الهدف - {labels[id]}
+              <select aria-label={`انعكاس الهدف - ${labels[id]}`} value={zone.targetReflection}
+                onChange={(event) => updateZone(id, { targetReflection: event.target.value })}>
+                <option value="">اختاري الانعكاس</option>{reflections.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+            <label className="employee-input-field">نية خدمة الصبغة - {labels[id]}
+              <select aria-label={`نية خدمة الصبغة - ${labels[id]}`} value={value.serviceIntent ?? ""}
+                onChange={(event) => updateValues(id, { serviceIntent: event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined })}>
+                <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>
+              </select>
+            </label>
+            <div className="employee-input-field employee-grey-field">
+              <label>نسبة الشيب - {labels[id]}</label><output>{value.greyPercentage === null ? "غير محددة" : `${value.greyPercentage}%`}</output>
+              <input type="range" min="0" max="100" step="1" aria-label={`نسبة الشيب - ${labels[id]}`}
+                value={value.greyPercentage ?? 0} onChange={(event) => updateValues(id, { greyPercentage: Number(event.target.value) })} />
+            </div>
+            <label className="employee-input-field">الانعكاس المزعج - {labels[id]}
+              <select aria-label={`الانعكاس المزعج - ${labels[id]}`} value={value.unwantedReflection ?? ""}
+                onChange={(event) => updateValues(id, { unwantedReflection: (event.target.value || undefined) as EmployeeRegionFormValues["unwantedReflection"], unwantedReflectionSeverity: undefined })}>
+                <option value="">غير محدد</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
+              </select>
+            </label>
+            <label className="employee-input-field">المسامية - {labels[id]}
+              <select aria-label={`المسامية - ${labels[id]}`} value={value.porosity}
+                onChange={(event) => updateValues(id, { porosity: event.target.value as EmployeeRegionFormValues["porosity"] })}>
+                <option value="UNKNOWN">غير محددة</option><option value="LOW">منخفضة</option><option value="NORMAL">عادية</option><option value="HIGH">عالية</option>
+              </select>
+            </label>
+            <label className="employee-input-field">الشيب عنيد - {labels[id]}
+              <input type="checkbox" checked={value.stubbornGrey} aria-label={`الشيب عنيد - ${labels[id]}`}
+                onChange={(event) => updateValues(id, { stubbornGrey: event.target.checked })} />
+            </label>
+            <label className="employee-input-field">{weightLabel}
+              <input type="number" min="0.01" step="any" value={value.weight} aria-label={weightLabel}
+                onChange={(event) => updateValues(id, { weight: event.target.value })} placeholder="مثال: 30" />
+            </label>
+          </>}
+        </fieldset>;
+      })}
+    </div>
+    <button type="button" className="primary-button employee-calculate" onClick={calculate}>عرض نتيجة المناطق المفعّلة</button>
+    {result && <section className="employee-zones-outcome" aria-label="نتائج المناطق الأربع" aria-live="polite">
+      <div className="employee-zone-results">
+        {result.zones.map((zone) => <section className="employee-zone-result-card" key={zone.zoneId} aria-label={`نتيجة ${zone.label}`}>
+          <h3>{zone.label}</h3>
+          {zone.status === "solver_routed" ? <>
+            {zone.components && <ul className="employee-formula-list">{zone.components.map((part) => <li key={part.code}>
+              <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div>
+              <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
+            </li>)}</ul>}
+            {zone.repigmentation && <ul className="employee-formula-list">{zone.repigmentation.formula.map((part) => <li key={part.code}>
+              <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div><strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams} غ`}</strong>
+            </li>)}</ul>}
+            <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume ?? "غير محدد"} Vol · {zone.developerGramsProvisional === null ? "الغرامات غير متاحة" : `${zone.developerGramsProvisional} غ`}</p>
+            {zone.timer && <section className="employee-timer-panel" aria-label={`مؤقت ${zone.label}`}>
+              <h4>مؤقت {zone.label}</h4><p>نقطة الفحص: {zone.timer.processingCheckpointMinutes} دقيقة · الحد الأقصى: {zone.timer.processingTimeMax} دقيقة.</p>
+              <ProcessingTimer durationMinutes={zone.timer.processingTimeMax} checkAfterMinutes={zone.timer.processingCheckpointMinutes}
+                checkMessage={zone.label} startLabel={`تم وضع الصبغة - ${zone.label}`} autoResumeAfterCheck
+                onStatusChange={(event) => recordTimer(zone.zoneId as EmployeeMultiZoneId, event)} />
+              <output aria-label={`حالة مؤقت ${zone.label}`}>{timerStates[zone.zoneId] ?? "لم يبدأ"}</output>
+            </section>}
+          </> : <section className="employee-zones-blocked">
+            <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
+            {zone.reason && <p>{zone.reason}</p>}{zone.nextStep && <p>{zone.nextStep}</p>}
+          </section>}
+        </section>)}
+      </div>
+      <section className="employee-zone-totals" aria-label="مجاميع المناطق">
+        <p>حالة المجموع: {result.totals.status === "complete" ? "مكتمل" : result.totals.status === "partial" ? "جزئي" : "غير متاح"}.</p>
+        <p>مجموع وزن الصبغة: {result.totals.dyeGrams === null ? "غير متاح" : `${result.totals.dyeGrams} غ`}</p>
+        <p>مجموع Developer: {result.totals.developerGramsProvisional === null ? "غير محسوب" : `${result.totals.developerGramsProvisional} غ`}</p>
+        {result.totals.status !== "complete" && <p>المجموع جزئي أو غير متاح؛ المناطق المحجوبة أو الاستشارية أو دون وزن لا تدخل في الجمع.</p>}
+        <p>تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.</p>
+      </section>
+    </section>}
+  </section>;
+}
