@@ -5,6 +5,7 @@ import { deriveEmployeeMultiZoneInput, EMPLOYEE_MULTI_ZONE_ORDER, type EmployeeM
 import type { EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import type { ProcessingTimerStatus } from "../domain/timer/processing-timer.js";
+import { employeeInputAuditLabel } from "./employee-input-result.js";
 
 const labels: Record<EmployeeMultiZoneId, string> = {
   roots: "الجذور", "mid-lengths": "منتصف الأطوال", ends: "الأطراف", "face-frame": "إطار الوجه",
@@ -191,7 +192,7 @@ export default function EmployeeFourZonePanel() {
           <h3>{zone.label}</h3>
           {zone.status === "solver_routed" ? <>
             {zone.components && <ul className="employee-formula-list">{zone.components.map((part) => <li key={part.code}>
-              <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div>
+              <div><b dir="ltr">{part.code}</b><span>{employeeInputAuditLabel(part.explanation)}</span></div>
               <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
             </li>)}</ul>}
             {zone.repigmentation && <ul className="employee-formula-list">{zone.repigmentation.formula.map((part) => <li key={part.code}>
@@ -207,7 +208,7 @@ export default function EmployeeFourZonePanel() {
             </section>}
           </> : <section className="employee-zones-blocked">
             <p>{zone.status === "consultation_required" ? "تحتاج هذه المنطقة إلى استشارة قبل اشتقاق التركيبة." : zone.status === "blocked" ? "اشتقاق هذه المنطقة محجوب." : "تحتاج هذه المنطقة إلى استكمال التقييم."}</p>
-            {zone.reason && <p>{zone.reason}</p>}{zone.nextStep && <p>{zone.nextStep}</p>}
+            {zone.reason && <p>{employeeInputAuditLabel(zone.reason)}</p>}{zone.nextStep && <p>{employeeInputAuditLabel(zone.nextStep)}</p>}
           </section>}
         </section>)}
       </div>
