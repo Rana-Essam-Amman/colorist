@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   simulateTargetCandidates,
   type TargetCandidateSimulation,
@@ -32,7 +32,7 @@ export default function TargetProfileCandidateSimulation() {
   const [mutingStrength, setMutingStrength] = useState("");
   const [result, setResult] = useState<TargetCandidateSimulation | null>(null);
 
-  function runSimulation(event: React.FormEvent<HTMLFormElement>) {
+  function runSimulation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!confirmed) {
       setResult(null);
