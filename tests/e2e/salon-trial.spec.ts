@@ -2151,8 +2151,6 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
   await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
   await page.getByLabel("المستوى الهدف - الجذور").selectOption("6");
-  await page.getByLabel("عائلة اللون - الجذور").selectOption("Golden::/3");
-  await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الجذور")).toContainText("6/3");
   await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
   const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
   await rootsGrey.press("End");
@@ -2160,12 +2158,17 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("الانعكاس المزعج - الجذور").selectOption("NONE");
   await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+  await page.getByLabel("عائلة اللون - الجذور").selectOption("Golden::/3");
+  await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الجذور")).toContainText("6/3");
+  await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
+  await expect(page.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("5/3");
+  await expect(page.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("NATURAL");
+  await expect(page.getByLabel("نية خدمة الصبغة - الجذور")).toHaveValue("DYE_LIFT_LOWLIGHT");
+  await expect(page.getByLabel("وزن صبغة الجذور (غ)")).toHaveValue("30");
 
   await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
-  await page.getByLabel("عائلة اللون - الأطراف").selectOption("Golden::/3");
-  await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الأطراف")).toContainText("8/3");
   await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
   const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
   await endsGrey.press("End");
@@ -2173,6 +2176,13 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("الانعكاس المزعج - الأطراف").selectOption("NONE");
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("40");
+  await page.getByLabel("عائلة اللون - الأطراف").selectOption("Ash::/1");
+  await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الأطراف")).toContainText("8/1");
+  await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("8");
+  await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
+  await expect(page.getByLabel("تاريخ الشعر - الأطراف")).toHaveValue("PREVIOUSLY_COLORED");
+  await expect(page.getByLabel("نية خدمة الصبغة - الأطراف")).toHaveValue("DYE_LIFT_LOWLIGHT");
+  await expect(page.getByLabel("وزن صبغة الأطراف (غ)")).toHaveValue("40");
 
   await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
   const roots = page.getByRole("region", { name: "نتيجة الجذور" });
@@ -2180,17 +2190,22 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await expect(roots.locator(".employee-formula-list")).toHaveCount(1);
   await expect(roots).toContainText("6/3");
   await expect(ends).toContainText("استشارة");
-  await expect(ends.getByRole("button", { name: /هدف أغمق بدرجة - الأطراف - 6\/3/ })).toBeVisible();
+  await expect(ends.getByRole("button", { name: /هدف مساوٍ للمستوى الحالي - الأطراف - 7\/1/ })).toBeVisible();
+  await expect(ends.getByRole("button", { name: /هدف أغمق بدرجة - الأطراف - 6\/1/ })).toBeVisible();
   await expect(ends.locator(".employee-formula-list")).toHaveCount(0);
   await expect(ends.getByText(/Developer/)).toHaveCount(0);
   await expect(ends.locator(".employee-timer-panel")).toHaveCount(0);
 
-  await ends.getByRole("button", { name: /هدف أغمق بدرجة - الأطراف - 6\/3/ }).click();
+  await ends.getByRole("button", { name: /هدف أغمق بدرجة - الأطراف - 6\/1/ }).click();
   await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("6");
+  await expect(page.getByLabel("انعكاس الهدف - الأطراف")).toHaveValue("/1");
   await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
+  await expect(page.getByLabel("الهدف الرقمي — انعكاس الهدف - الجذور")).toContainText("6/3");
   await expect(ends).not.toContainText("استشارة");
-  await expect(ends).toContainText("6/3");
+  await expect(ends).toContainText("6/1");
   await expect(roots).toContainText("6/3");
+  await expect(ends.locator(".employee-formula-list")).toHaveCount(1);
+  await expect(ends.locator(".employee-timer-panel")).toHaveCount(1);
   await expect(page.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
   await expect(page.getByText(/Trace|Governance|approvedForFormulaExecution|formulaExecutionAllowed/i)).toHaveCount(0);
 });
