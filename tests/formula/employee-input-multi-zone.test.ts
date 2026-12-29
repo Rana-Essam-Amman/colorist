@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
-import type { DyeFormulaSolver, DyeFormulaSolverInput } from "../../src/app/shadow-dye-lift-lowlight-service-decision.js";
+import { solveDyeFormula, type DyeFormulaSolverInput } from "../../src/app/dye-formula-solver.js";
+import type { DyeFormulaSolver } from "../../src/app/shadow-dye-lift-lowlight-service-decision.js";
 import {
   deriveEmployeeMultiZoneInput,
   type EmployeeMultiZoneInput,
+  type EmployeeMultiZoneResult,
 } from "../../src/app/employee-input-multi-zone.js";
 
 function zone(overrides: Partial<EmployeeMultiZoneInput> = {}): EmployeeMultiZoneInput {
@@ -20,6 +21,18 @@ function zone(overrides: Partial<EmployeeMultiZoneInput> = {}): EmployeeMultiZon
     weight: 30,
     ...overrides,
   };
+}
+
+function zoneAt(result: EmployeeMultiZoneResult, index: number) {
+  const item = result.zones[index];
+  if (!item) throw new Error(`Expected zone result at index ${index}.`);
+  return item;
+}
+
+function inputAt(inputs: DyeFormulaSolverInput[], index: number) {
+  const item = inputs[index];
+  if (!item) throw new Error(`Expected solver input at index ${index}.`);
+  return item;
 }
 
 function recordingSolver() {
@@ -205,16 +218,15 @@ describe("Employee independent multi-zone DYE routing", () => {
 
   it("preserves the legacy Employee path when serviceIntent is absent", () => {
     const { inputs, solver } = recordingSolver();
-    const result = deriveEmployeeMultiZoneInput([
-      zone({
-        zoneId: "ends",
-        serviceIntent: undefined,
-        hairHistory: "PREVIOUSLY_COLORED",
-        currentShadeCode: "7/3",
-        targetLevel: "8",
-        targetReflection: "/3",
-      }),
-    ], solver);
+    const legacyZone = zone({
+      zoneId: "ends",
+      hairHistory: "PREVIOUSLY_COLORED",
+      currentShadeCode: "7/3",
+      targetLevel: "8",
+      targetReflection: "/3",
+    });
+    delete legacyZone.serviceIntent;
+    const result = deriveEmployeeMultiZoneInput([legacyZone], solver);
 
     expect(result.zones[0].employeeStatus).toBe("NEEDS LIGHTENING ASSESSMENT");
     expect(result.zones[0].status).toBe("assessment_required");
