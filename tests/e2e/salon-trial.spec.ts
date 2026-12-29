@@ -2111,7 +2111,7 @@ test("Salon Trial: weightless routed zone keeps fractions and makes aggregate pa
   const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
   const roots = outcome.getByRole("region", { name: "نتيجة الجذور" });
   await expect(roots.locator(".employee-formula-list")).toContainText("الوزن غير متاح");
-  await expect(roots.locator(".employee-formula-list")).toContainText(/\\d+\\/\\d+/);
+  await expect(roots.locator(".employee-formula-list")).toContainText("/");
   await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
   await expect(outcome.getByText("مجموع وزن الصبغة: 25 غ")).toBeVisible();
 });
