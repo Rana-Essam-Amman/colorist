@@ -42,6 +42,13 @@ describe("Employee shade-family target mapping", () => {
     const ends: EmployeeMultiZoneInput = { zoneId: "ends", serviceType: "DYE", serviceIntent: "DYE_LIFT_LOWLIGHT", hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", targetLevel: "8", targetReflection: "/3", greyPercentage: 0, porosity: "NORMAL", weight: 40 };
     const before = deriveEmployeeMultiZoneInput([roots, ends], solver);
     expect(before.zones.find((zone) => zone.zoneId === "ends")?.status).toBe("consultation_required");
+    expect(before.zones.find((zone) => zone.zoneId === "ends")?.components).toBeNull();
+    expect(before.approvedForFormulaExecution).toBe(false);
+    expect(before.formulaExecutionAllowed).toBe(false);
+    expect(before.totals.approvedForFormulaExecution).toBe(false);
+    expect(before.totals.developerGramsConfirmed).toBeNull();
+    expect(before.zones.every((zone) => zone.approvedForFormulaExecution === false &&
+      zone.developerGramsConfirmed === null)).toBe(true);
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")).toHaveLength(0);
     const darker = employeeConsultationTargetAlternatives("7/3", "/3").find((option) => option.label === "هدف أغمق بدرجة");
     expect(darker?.targetLevel).toBe("6");
@@ -50,6 +57,11 @@ describe("Employee shade-family target mapping", () => {
     const replacement = deriveEmployeeMultiZoneInput([changedEnds], solver);
     const after = replaceEmployeeMultiZoneResultZone(before, replacement, [roots, changedEnds], "ends");
     expect(after.zones.find((zone) => zone.zoneId === "ends")?.status).not.toBe("consultation_required");
+    expect(after.approvedForFormulaExecution).toBe(false);
+    expect(after.formulaExecutionAllowed).toBe(false);
+    expect(after.totals.developerGramsConfirmed).toBeNull();
+    expect(after.zones.every((zone) => zone.approvedForFormulaExecution === false &&
+      zone.developerGramsConfirmed === null)).toBe(true);
     expect(after.zones.find((zone) => zone.zoneId === "roots")).toEqual(before.zones.find((zone) => zone.zoneId === "roots"));
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")).toHaveLength(1);
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")[0]?.targetLevel).toBe(6);
