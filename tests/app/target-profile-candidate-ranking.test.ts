@@ -136,7 +136,9 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
 
   it("preserves total dye grams after tenth-gram rounding", () => {
     const result = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, dyeGrams: 61 });
-    expect(result.mix?.reduce((sum, part) => sum + part.grams, 0)).toBe(61);
+    const total = result.mix?.reduce((sum, part) => sum + part.grams, 0) ?? 0;
+    expect(Number(total.toFixed(1))).toBe(61);
+    expect(result.mix?.every((part) => Number.isInteger(part.grams * 10))).toBe(true);
   });
 
   it("keeps target confirmation and simulation separate from execution permissions", () => {
