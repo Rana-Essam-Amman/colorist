@@ -112,6 +112,14 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     expect(result.explanation.join(" ")).toContain("ولا تُعرض خلطة أو توصية بليتش");
   });
 
+  it("does not combine developer decisions across differing zone levels", () => {
+    const result = simulateTargetCandidates(goldenTarget, {
+      ...goldenDiagnosis, porosity: "NORMAL", zoneLevels: [5, 6],
+    });
+    expect(result.developer).toBeNull();
+    expect(result.explanation.join(" ")).toContain("مستويات المناطق مختلفة");
+  });
+
   it("never emits a code outside the catalog", () => {
     const result = simulateTargetCandidates(goldenTarget, goldenDiagnosis);
     const catalogCodes = new Set(catalog.entries.map((entry) => entry.code));
