@@ -71,8 +71,13 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
         candidate.unresolvedComponents[0]?.reason === "NATURAL_RATIO_DISPUTED",
       )).toBe(true);
       expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
-      expect(result.candidates.every((candidate) => candidate.acceptanceReasons.some((reason) =>
-        typeof reason === "string" && reason.includes("Natural") && reason.includes("التغطية الكاملة غير مؤكدة")))).toBe(true);
+      expect(result.candidates.every((candidate) => {
+        const reasons = [...candidate.acceptanceReasons, ...candidate.lossReasons];
+        return reasons.some((reason) => typeof reason === "string" &&
+          reason.includes("Natural component and its ratio are unresolved") &&
+          reason.includes("full grey coverage is not confirmed") &&
+          reason.includes("incomplete conditional color family"));
+      })).toBe(true);
       expect(result.candidates.every((candidate) => candidate.completionStatus !== "COMPLETE")).toBe(true);
       expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
     },

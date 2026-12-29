@@ -125,6 +125,9 @@ function makeCandidate(
     acceptanceReasons: [
       ...reasons.filter((reason) => reason.outcome === "positive"),
       ...acceptance,
+      ...(unresolvedNatural ? [
+        "Natural component and its ratio are unresolved; full grey coverage is not confirmed, so this is an incomplete conditional color family, not a final formula.",
+      ] : []),
       ...parts.slice(1).map((part) => part.shadowRole === "DILUTER"
         ? "0/0 مخفف اختياري لتقليل التشبع ضمن قالب معايرة مؤقت."
         : `المكوّن ${part.entry.code} يدعم دور ${part.shadowRole} وفق أرقام الانعكاس في الكود.`),
