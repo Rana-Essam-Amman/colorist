@@ -27,7 +27,7 @@ const diagnosis: TargetSimulationDiagnosis = { currentLevel: 5, hairHistory: "NA
 function makeCase(): InferenceCase {
   return createInferenceCase({
     caseId: "CASE-001", referenceLookProfile: look, targetProfile: target,
-    hairDiagnosis: [{ zoneId: "roots", currentLevel: 5, greyPercentage: 0, dyeHistory: "NATURAL", previousLightening: false, porosity: "UNKNOWN", damage: "HEALTHY", confidence: 0.8, missingFields: [], evidence: [evidence] }],
+    hairDiagnosis: [{ zoneId: "roots", currentLevel: 5, greyPercentage: 0, dyeHistory: "NATURAL", previousLightening: false, porosity: "UNKNOWN", damage: "HEALTHY", confidence: 0.8, unprovidedFields: [], evidence: [evidence] }],
     servicePlan: { serviceKind: "DYE", steps: [], reasons: [], blockers: [], requiredConsultation: false, evidence: [evidence] },
     formulaCandidates: [{ zoneId: "roots", components: [{ code: "7/43", role: "MAIN", ratio: 1, grams: null }], developerVol: null, developerGrams: null, policyRef: "internal", acceptanceReasons: [], lossReasons: [], evidence: [evidence] }],
     estimatedOutcome: estimated,
@@ -65,11 +65,11 @@ describe("V0.4.6 inference evidence contracts", () => {
     const scores = new Map(result.rankedCandidates.map((candidate) => [candidate.code, candidate.score]));
     expect(Object.fromEntries(["7/43", "8/34", "7/44", "6/41", "9/42", "6/4"].map((code) => [code, scores.get(code)]))).toEqual({ "7/43": 93, "8/34": 83, "7/44": 78, "6/41": 72, "9/42": 60, "6/4": 50 });
   });
-  it("classifies copper as hypothesis, Balayage as educational-only, and conflicts explicitly", () => {
+  it("classifies copper as hypothesis, Balayage as educational-only, and disagreements explicitly", () => {
     expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "COPPER_7_43_6_38_0_0_EXAMPLE")).toMatchObject({ sourceKind: "EXPERT_HYPOTHESIS", status: "HYPOTHESIS" });
     expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "BALAYAGE_ROOT_MELT_TONER_10_VOL_TEACHING_EXAMPLE")).toMatchObject({ sourceKind: "EDUCATIONAL_EXAMPLE", status: "EDUCATIONAL_ONLY", executionDisposition: "BLOCKED_FOR_EXECUTION" });
-    expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION")?.status).toBe("CONFLICTED");
-    expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "NATURAL_MINIMUM_SHARE_ENGINE_DIVERGENCE")?.status).toBe("CONFLICTED");
+    expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION")?.status).toBe("DISPUTED");
+    expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "NATURAL_MINIMUM_SHARE_ENGINE_DIVERGENCE")?.status).toBe("DISPUTED");
     expect(INFERENCE_EVIDENCE_REGISTRY.find((item) => item.id === "V045_CANDIDATE_RANKING")?.status).toBe("PROVISIONAL");
   });
 });
