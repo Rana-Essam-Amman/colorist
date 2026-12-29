@@ -2248,10 +2248,26 @@ test("Salon Trial: target candidate simulation has its own region and unique acc
   await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const simulation = page.getByRole("region", { name: "محاكاة الهدف وترتيب المرشحين — منطقة واحدة" });
   await expect(simulation).toBeVisible();
-  await expect(simulation.getByLabel("حالة الصبغة السابقة في محاكاة الهدف")).toHaveCount(1);
-  await expect(simulation.getByLabel("مستوى الهدف البصري في محاكاة الهدف")).toHaveCount(1);
-  await expect(simulation.getByLabel("مجموع وزن الصبغة في محاكاة الهدف (غ)")).toHaveCount(1);
+  const uniqueSimulationLabels = [
+    "المنطقة المستهدفة في محاكاة الهدف",
+    "مستوى الهدف البصري في محاكاة الهدف",
+    "الانعكاس الأساسي في محاكاة الهدف",
+    "الانعكاس الثاني في محاكاة الهدف (اختياري)",
+    "التغبير في محاكاة الهدف (اختياري)",
+    "نطاق التشبع في محاكاة الهدف",
+    "أؤكد في محاكاة الهدف أن ملف الهدف اختير يدوياً بعد الاستشارة",
+    "المستوى الحالي في محاكاة الهدف",
+    "حالة الصبغة السابقة في محاكاة الهدف",
+    "نسبة الشيب في محاكاة الهدف (اتركيه فارغاً إذا غير معروفة)",
+    "المسامية في محاكاة الهدف",
+    "مجموع وزن الصبغة في محاكاة الهدف (غ)",
+    "قراءات المستوى داخل المنطقة المختارة في محاكاة الهدف (اختياري، مفصولة بفاصلة)",
+    "قوة التغبير في محاكاة الهدف (اختياري من 0 إلى 10)",
+  ];
+  for (const label of uniqueSimulationLabels) {
+    await expect(simulation.getByLabel(label)).toHaveCount(1);
+    await expect(page.getByLabel(label)).toHaveCount(1);
+  }
   await expect(page.getByLabel("تاريخ الشعر")).toHaveCount(1);
-  await expect(page.getByLabel("حالة الصبغة السابقة في محاكاة الهدف")).toHaveCount(1);
   await expect(simulation).toContainText("لا تمثل تكاملاً للمناطق الأربع");
 });
