@@ -88,6 +88,8 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
     });
     expect(result.status).toBe("GENERATED");
     expect(result.candidates.some((candidate) => candidate.components.some((part) => part.code === "0/0"))).toBe(true);
+    const diluted = result.candidates.find((candidate) => candidate.components.some((part) => part.code === "0/0"));
+    expect(diluted?.components.map((part) => part.ratio)).toEqual([80, 20]);
     expect(result.candidates.every((candidate) => candidate.developerVol === null && candidate.developerGrams === null)).toBe(true);
     expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("10_VOL_MULTI_STEP_SERVICE_POLICY"))).toBe(true);
   });
