@@ -45,7 +45,8 @@ describe("Employee shade-family target mapping", () => {
     expect(solverInputs.filter((input) => input.currentHairColor === "7/3")).toHaveLength(0);
     const darker = employeeConsultationTargetAlternatives("7/3", "/3").find((option) => option.label === "هدف أغمق بدرجة");
     expect(darker?.targetLevel).toBe("6");
-    const changedEnds = { ...ends, targetLevel: darker?.targetLevel };
+    if (darker === undefined) throw new Error("Expected a catalog-bounded darker alternative.");
+    const changedEnds = { ...ends, targetLevel: darker.targetLevel };
     const replacement = deriveEmployeeMultiZoneInput([changedEnds], solver);
     const after = replaceEmployeeMultiZoneResultZone(before, replacement, [roots, changedEnds], "ends");
     expect(after.zones.find((zone) => zone.zoneId === "ends")?.status).not.toBe("consultation_required");
