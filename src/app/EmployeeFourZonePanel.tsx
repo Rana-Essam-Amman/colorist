@@ -14,7 +14,7 @@ const emptyValues = (): EmployeeRegionFormValues => ({
   hairHistory: "", currentShade: "", greyPercentage: null, porosity: "UNKNOWN", weight: "",
   stubbornGrey: false, hairCondition: "HEALTHY", longHairDilution: false, zeroZeroUse: "NONE",
 });
-const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
+const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }> = {
   roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
   "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
   ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
@@ -196,7 +196,7 @@ export default function EmployeeFourZonePanel() {
               <strong>{part.grams === null ? "كسور فقط — الوزن غير متاح" : `${part.grams.toLocaleString("en-US", { maximumFractionDigits: 6 })} غ`}</strong>
             </li>)}</ul>}
             {zone.repigmentation && <ul className="employee-formula-list">{zone.repigmentation.formula.map((part) => <li key={part.code}>
-              <div><b dir="ltr">{part.code}</b><span>{part.explanation}</span></div><strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams} غ`}</strong>
+              <div><b dir="ltr">{part.code}</b><span>{employeeInputAuditLabel(part.explanation)}</span></div><strong>{part.grams === null ? "الوزن غير متاح" : `${part.grams} غ`}</strong>
             </li>)}</ul>}
             <p className="employee-oxidant-weight">Developer / الأكسجين: {zone.developerVolume ?? "غير محدد"} Vol · {zone.developerGramsProvisional === null ? "الغرامات غير متاحة" : `${zone.developerGramsProvisional} غ`}</p>
             {zone.timer && <section className="employee-timer-panel" aria-label={`مؤقت ${zone.label}`}>
