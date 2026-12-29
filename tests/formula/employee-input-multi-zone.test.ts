@@ -235,4 +235,32 @@ describe("Employee independent multi-zone DYE routing", () => {
     expect(zoneAt(result, 0).status).toBe("assessment_required");
     expect(inputs).toHaveLength(0);
   });
+
+  it("routes all four zones independently in canonical order with one solver call per eligible zone", () => {
+    const { inputs, solver } = recordingSolver();
+    const result = deriveEmployeeMultiZoneInput([
+      zone({ zoneId: "face-frame", hairHistory: "" }),
+      zone({ zoneId: "ends", hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", targetLevel: "8", targetReflection: "/3" }),
+      zone({ zoneId: "mid-lengths", hairHistory: "PREVIOUSLY_COLORED", currentShadeCode: "7/3", targetLevel: "7", targetReflection: "/3" }),
+      zone({ zoneId: "roots" }),
+    ], solver);
+
+    expect(result.zones.map(({ zoneId, status }) => [zoneId, status])).toEqual([
+      ["roots", "solver_routed"],
+      ["mid-lengths", "assessment_required"],
+      ["ends", "consultation_required"],
+      ["face-frame", "assessment_required"],
+    ]);
+    expect(inputs).toHaveLength(2);
+    expect(inputs.map(({ currentHairColor }) => currentHairColor)).toEqual(["5/3", "7/3"]);
+    const ends = zoneAt(result, 2);
+    const faceFrame = zoneAt(result, 3);
+    expect(ends.components).toBeNull();
+    expect(ends.developerVolume).toBeNull();
+    expect(ends.timer).toBeNull();
+    expect(faceFrame.components).toBeNull();
+    expect(faceFrame.developerVolume).toBeNull();
+    expect(faceFrame.timer).toBeNull();
+  });
+
 });
