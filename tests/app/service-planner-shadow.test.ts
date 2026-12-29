@@ -193,10 +193,10 @@ describe("V0.4.7 service planner Shadow", () => {
 
   it("builds independent Balayage roles for roots, middle, ends and face frame", () => {
     const result = service("BALAYAGE", [
-      diagnosis({ zoneId: "roots", currentLevel: 7 }),
+      diagnosis({ zoneId: "roots", currentLevel: 8 }),
       diagnosis({ zoneId: "mid-lengths", currentLevel: 6 }),
       diagnosis({ zoneId: "ends", currentLevel: 5 }),
-      diagnosis({ zoneId: "face-frame", currentLevel: 4 }),
+      diagnosis({ zoneId: "face-frame", currentLevel: 5 }),
     ]);
     expect(result.zones.map((zone) => zone.role)).toEqual([
       "ROOT_DEPTH", "MID_BLEND", "END_LIGHTNESS", "FACE_FRAME",
