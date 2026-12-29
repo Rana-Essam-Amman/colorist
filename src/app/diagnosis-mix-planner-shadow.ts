@@ -196,11 +196,11 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
     currentLevel,
     targetLevel: target.targetLevel,
     hairHistory: zone.hairHistory,
-    serviceType: zone.serviceType,
     greyPercentage: zone.greyPercentage,
-    greyCoverageStrategy: zone.greyCoverageStrategy,
-    hairCondition: zone.hairCondition,
     porosity: zone.porosity,
+    ...(zone.serviceType === undefined ? {} : { serviceType: zone.serviceType }),
+    ...(zone.greyCoverageStrategy === undefined ? {} : { greyCoverageStrategy: zone.greyCoverageStrategy }),
+    ...(zone.hairCondition === undefined ? {} : { hairCondition: zone.hairCondition }),
   });
   const delta = classification.levelDelta;
   const movement = classification.movement;
