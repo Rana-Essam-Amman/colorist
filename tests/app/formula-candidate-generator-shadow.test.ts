@@ -64,8 +64,11 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
       expect(result.candidates.length).toBeGreaterThan(0);
       expect(result.candidates.every((candidate) => candidate.conditionalOnGreyStrategy)).toBe(true);
       expect(result.candidates.every((candidate) => candidate.completionStatus === "INCOMPLETE_CONDITIONAL_FAMILY")).toBe(true);
-      expect(result.candidates.every((candidate) => candidate.unresolvedComponents).toEqual(
-        [{ role: "NATURAL", ratio: null, reason: "NATURAL_RATIO_DISPUTED" }],
+      expect(result.candidates.every((candidate) =>
+        candidate.unresolvedComponents.length === 1 &&
+        candidate.unresolvedComponents[0]?.role === "NATURAL" &&
+        candidate.unresolvedComponents[0]?.ratio === null &&
+        candidate.unresolvedComponents[0]?.reason === "NATURAL_RATIO_DISPUTED",
       )).toBe(true);
       expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
       expect(result.candidates.every((candidate) => candidate.acceptanceReasons.some((reason) =>
