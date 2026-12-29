@@ -150,7 +150,7 @@ export default function TargetProfileCandidateSimulation() {
         <b dir="ltr">{candidate.code}</b> · {candidate.score} نقطة
         <ul>{candidate.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
       </li>)}</ol>
-      {result.missingInputs.length > 0 && <p>المعلومات الناقصة: {result.missingInputs.join("، ")}.</p>}
+      {result.incompleteInputs.length > 0 && <p>المعلومات الناقصة: {result.incompleteInputs.join("، ")}.</p>}
       {result.explanation.map((line) => <p key={line}>{line}</p>)}
       <p><strong>المحاكاة فقط:</strong> اعتماد التركيبة والتنفيذ والتصدير والطباعة مغلقة دائماً.</p>
     </div>}
