@@ -1,7 +1,6 @@
 import type { ServicePlanDecision, HairDiagnosisSnapshot, EvidenceProvenance } from "./inference-evidence-contracts.js";
 import type { TargetProfile, TargetZoneId } from "./target-profile-candidate-ranking.js";
 import { classifyDiagnosisMovement } from "./diagnosis-movement-classifier.js";
-import type { DiagnosisMovementClassification } from "./diagnosis-movement-classifier.js";
 
 export type ServicePattern = "GLOBAL" | "BALAYAGE" | "ROOT_MELT" | "LOWLIGHT" | "HIGHLIGHTS";
 export type ServiceAction =
@@ -230,7 +229,11 @@ export function planServiceShadow(
   hairDiagnosis: readonly HairDiagnosisSnapshot[],
   pattern: ServicePattern,
 ): ServicePlannerShadowResult {
-  const zones = hairDiagnosis.map((diagnosis) => buildZoneDecision({ targetProfile, diagnosis, pattern }));
+  const zoneOrder: readonly TargetZoneId[] = ["roots", "mid-lengths", "ends", "face-frame", "global"];
+  const orderedDiagnosis = [...hairDiagnosis].sort((left, right) =>
+    zoneOrder.indexOf(left.zoneId) - zoneOrder.indexOf(right.zoneId),
+  );
+  const zones = orderedDiagnosis.map((diagnosis) => buildZoneDecision({ targetProfile, diagnosis, pattern }));
   const roleSequence = zones.map((zone) => zone.role);
   const requiredConsultation = zones.some((zone) => zone.requiredConsultation);
   const consultationReasons = zones.flatMap((zone) =>
