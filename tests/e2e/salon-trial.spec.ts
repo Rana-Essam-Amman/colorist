@@ -2240,3 +2240,17 @@ test("Salon Trial: single-zone family selection preserves the numeric target and
   await expect(page.getByLabel("الانعكاس من الكتالوج")).toHaveValue("/1");
   await expect(page.getByLabel("ملخص الهدف الرقمي للمدخل الحالي")).toContainText("6/1");
 });
+
+
+test("Salon Trial: target candidate simulation has its own region and unique accessible labels", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  const simulation = page.getByRole("region", { name: "محاكاة الهدف وترتيب المرشحين — منطقة واحدة" });
+  await expect(simulation).toBeVisible();
+  await expect(simulation.getByLabel("حالة الصبغة السابقة في محاكاة الهدف")).toHaveCount(1);
+  await expect(simulation.getByLabel("مستوى الهدف البصري في محاكاة الهدف")).toHaveCount(1);
+  await expect(simulation.getByLabel("مجموع وزن الصبغة في محاكاة الهدف (غ)")).toHaveCount(1);
+  await expect(page.getByLabel("تاريخ الشعر")).toHaveCount(1);
+  await expect(page.getByLabel("حالة الصبغة السابقة في محاكاة الهدف")).toHaveCount(1);
+  await expect(simulation).toContainText("لا تمثل تكاملاً للمناطق الأربع");
+});

@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import catalog from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 import {
   simulateTargetCandidates,
+  TARGET_CANDIDATE_RANKING_POLICY,
+  isTargetZoneId,
   type TargetProfile,
   type TargetSimulationDiagnosis,
 } from "../../src/app/target-profile-candidate-ranking.js";
 
 const goldenTarget: TargetProfile = {
+  zoneId: "global",
   targetLevel: 6.8,
   primaryReflection: 4,
   secondaryReflection: 3,
@@ -75,6 +78,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
 
   it("ranks 6/4 first when it is the confirmed level-6 high-saturation target", () => {
     const result = simulateTargetCandidates({
+      zoneId: "global",
       targetLevel: 6,
       primaryReflection: 4,
       saturation: "high",
@@ -138,7 +142,60 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     const result = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, dyeGrams: 61 });
     const total = result.mix?.reduce((sum, part) => sum + part.grams, 0) ?? 0;
     expect(Number(total.toFixed(1))).toBe(61);
-    expect(result.mix?.every((part) => Number.isInteger(part.grams * 10))).toBe(true);
+    expect(result.mix?.every((part) => part.grams !== null && Number.isInteger(part.grams * 10))).toBe(true);
+  });
+
+
+  it("allows missing and null dye weight while preserving percentages and ranking without grams", () => {
+    const { dyeGrams: _knownWeight, ...withoutWeight } = goldenDiagnosis;
+    for (const diagnosis of [withoutWeight, { ...goldenDiagnosis, dyeGrams: null }]) {
+      const result = simulateTargetCandidates(goldenTarget, diagnosis);
+      expect(result.status).toBe("SIMULATION_ONLY");
+      expect(result.mix?.map((part) => part.percentage)).toEqual([70, 20, 10]);
+      expect(result.mix?.every((part) => part.grams === null)).toBe(true);
+      expect(result.totalDyeGrams).toBeNull();
+      expect(result.developerGrams).toBeNull();
+      expect(result.developer).toBeNull();
+      expect(result.rankedCandidates.length).toBeGreaterThan(0);
+      expect(result.explanation.join(" ")).toContain("دون غرامات");
+      expect(result.approvedForFormulaExecution).toBe(false);
+      expect(result.developerGramsConfirmed).toBeNull();
+    }
+  });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "blocks invalid dye weight %s with INVALID_DYE_GRAMS and no mix",
+    (dyeGrams) => {
+      const result = simulateTargetCandidates(goldenTarget, { ...goldenDiagnosis, dyeGrams });
+      expect(result.status).toBe("BLOCKED");
+      expect(result.reasonCodes).toContain("INVALID_DYE_GRAMS");
+      expect(result.mix).toBeNull();
+    },
+  );
+
+  it("exports one provisional policy with internal provenance and unchanged calibration values", () => {
+    expect(TARGET_CANDIDATE_RANKING_POLICY).toMatchObject({
+      id: "V045_TARGET_CANDIDATE_RANKING_INTERNAL",
+      version: "1.0.0",
+      status: "PROVISIONAL",
+      provenance: { source: "INTERNAL_CALIBRATION", officialElgonRule: false },
+      scoring: {
+        levelProximity: 20, primaryReflection: 40, secondaryReflection: 15,
+        mutingReflection: 15, saturationFit: 10, liftCompatibility: 10,
+        singleReflectionSaturationPenalty: 12,
+      },
+      ratios: {
+        low: [60, 25, 15], "medium-low": [70, 20, 10],
+        medium: [75, 20, 5], high: [85, 15, 0],
+      },
+      mutingAdjustment: { highStrengthFrom: 7, lowStrengthThrough: 3, maxPercentagePointShift: 10 },
+      supportConstraint: { maximumDepth: "FLOOR_TARGET_LEVEL" },
+    });
+  });
+
+  it("accepts only the declared single-zone identifiers", () => {
+    expect(["global", "roots", "mid-lengths", "ends", "face-frame"].every(isTargetZoneId)).toBe(true);
+    expect(isTargetZoneId("whole-head")).toBe(false);
   });
 
   it("keeps target confirmation and simulation separate from execution permissions", () => {

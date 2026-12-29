@@ -3,9 +3,14 @@ import { decideDyeDeveloper } from "./dye-developer-decision.js";
 
 type CatalogEntry = typeof catalog.entries[number];
 type SaturationBand = "low" | "medium-low" | "medium" | "high";
+export type TargetZoneId = "global" | "roots" | "mid-lengths" | "ends" | "face-frame";
+export function isTargetZoneId(value: string): value is TargetZoneId {
+  return ["global", "roots", "mid-lengths", "ends", "face-frame"].includes(value);
+}
 type HairHistory = "NATURAL" | "PREVIOUSLY_COLORED" | "PREVIOUSLY_LIGHTENED";
 
 export interface TargetProfile {
+  zoneId: TargetZoneId;
   targetLevel: number;
   primaryReflection: number;
   secondaryReflection?: number;
@@ -19,7 +24,7 @@ export interface TargetSimulationDiagnosis {
   hairHistory: HairHistory;
   greyPercentage?: number;
   porosity?: "LOW" | "NORMAL" | "HIGH" | "UNKNOWN";
-  dyeGrams: number;
+  dyeGrams?: number | null;
   zoneLevels?: readonly number[];
   greyStrategy?: "FULL_COVERAGE" | "GREY_BLENDING";
   mutingStrength?: number;
@@ -46,7 +51,7 @@ export interface SimulationMixPart {
   role: "Main" | "Support" | "Diluter";
   code: string;
   percentage: number;
-  grams: number;
+  grams: number | null;
 }
 
 export interface TargetCandidateSimulation {
@@ -54,6 +59,9 @@ export interface TargetCandidateSimulation {
   targetProfile: TargetProfile;
   rankedCandidates: RankedShadeCandidate[];
   mix: SimulationMixPart[] | null;
+  totalDyeGrams: number | null;
+  developerGrams: number | null;
+  reasonCodes: string[];
   developer: {
     volume: 10 | 20 | 30 | null;
     grams: number | null;
@@ -73,6 +81,35 @@ function isCandidateShade(entry: CatalogEntry): entry is CatalogEntry & { entryT
   return entry.entryType === "shade" && typeof entry.depth === "number" &&
     entry.family !== "Toners" && entry.family !== "Chroma" && entry.family !== "Ultra Blondes";
 }
+
+/** Internal simulation calibration only; explicitly not an official Elgon rule. */
+export const TARGET_CANDIDATE_RANKING_POLICY = {
+  id: "V045_TARGET_CANDIDATE_RANKING_INTERNAL",
+  version: "1.0.0",
+  status: "PROVISIONAL",
+  provenance: {
+    source: "INTERNAL_CALIBRATION",
+    officialElgonRule: false,
+    description: "Internal ranking and ratio calibration for employee education simulation; not manufacturer guidance.",
+  },
+  scoring: {
+    levelProximity: 20,
+    primaryReflection: 40,
+    secondaryReflection: 15,
+    mutingReflection: 15,
+    saturationFit: 10,
+    liftCompatibility: 10,
+    singleReflectionSaturationPenalty: 12,
+  },
+  ratios: {
+    low: [60, 25, 15],
+    "medium-low": [70, 20, 10],
+    medium: [75, 20, 5],
+    high: [85, 15, 0],
+  },
+  mutingAdjustment: { highStrengthFrom: 7, lowStrengthThrough: 3, maxPercentagePointShift: 10 },
+  supportConstraint: { maximumDepth: "FLOOR_TARGET_LEVEL" },
+} as const;
 
 const shadeEntries = catalog.entries.filter(isCandidateShade);
 const diluterEntry = catalog.entries.find((entry) =>
@@ -106,20 +143,18 @@ function percentagesFor(
   saturation: SaturationBand,
   mutingStrength?: number,
 ): [number, number, number] {
-  const base: [number, number, number] = saturation === "low" ? [60, 25, 15]
-    : saturation === "medium-low" ? [70, 20, 10]
-      : saturation === "medium" ? [75, 20, 5]
-        : [85, 15, 0];
+  const configured = TARGET_CANDIDATE_RANKING_POLICY.ratios[saturation];
+  const base: [number, number, number] = [configured[0], configured[1], configured[2]];
   if (mutingStrength === undefined) return base;
   if (!Number.isFinite(mutingStrength) || mutingStrength < 0 || mutingStrength > 10) {
     throw new Error("Muting strength must be between 0 and 10.");
   }
-  if (mutingStrength >= 7) {
-    const shift = Math.min(10, base[0] - 50);
+  if (mutingStrength >= TARGET_CANDIDATE_RANKING_POLICY.mutingAdjustment.highStrengthFrom) {
+    const shift = Math.min(TARGET_CANDIDATE_RANKING_POLICY.mutingAdjustment.maxPercentagePointShift, base[0] - 50);
     return [base[0] - shift, base[1] + shift, base[2]];
   }
-  if (mutingStrength <= 3) {
-    const shift = Math.min(10, base[1]);
+  if (mutingStrength <= TARGET_CANDIDATE_RANKING_POLICY.mutingAdjustment.lowStrengthThrough) {
+    const shift = Math.min(TARGET_CANDIDATE_RANKING_POLICY.mutingAdjustment.maxPercentagePointShift, base[1]);
     return [base[0] + shift, base[1] - shift, base[2]];
   }
   return base;
@@ -147,17 +182,20 @@ function candidateScore(
   const hasMuting = target.mutingReflection !== undefined &&
     reflections.includes(target.mutingReflection);
   const distance = Math.abs(level - target.targetLevel);
-  const levelPoints = Math.max(0, 20 - distance * 10);
+  const weights = TARGET_CANDIDATE_RANKING_POLICY.scoring;
+  const levelPoints = Math.max(0, weights.levelProximity - distance * 10);
   const saturationPenalty = (target.saturation === "low" || target.saturation === "medium-low") &&
-    reflections.length === 1 ? 12 : 0;
+    reflections.length === 1 ? weights.singleReflectionSaturationPenalty : 0;
   const zoneLevels = diagnosis.zoneLevels && diagnosis.zoneLevels.length > 0
     ? diagnosis.zoneLevels : [diagnosis.currentLevel];
   const liftAllowed = zoneLevels.every((currentLevel) =>
     target.targetLevel <= currentLevel ||
     (diagnosis.hairHistory === "NATURAL" && target.targetLevel - currentLevel <= 3));
-  const score = (hasPrimary ? 40 : 0) + (hasSecondary ? 15 : 0) +
-    (hasMuting ? 15 : 0) + levelPoints + (saturationPenalty === 0 ? 10 : 0) +
-    (liftAllowed ? 10 : 0) - saturationPenalty;
+  const score = (hasPrimary ? weights.primaryReflection : 0) +
+    (hasSecondary ? weights.secondaryReflection : 0) +
+    (hasMuting ? weights.mutingReflection : 0) + levelPoints +
+    (saturationPenalty === 0 ? weights.saturationFit : 0) +
+    (liftAllowed ? weights.liftCompatibility : 0) - saturationPenalty;
   const reasons: string[] = [];
   const reasonDetails: CandidateReason[] = [];
   const addReason = (code: string, outcome: CandidateReason["outcome"], message: string) => {
@@ -244,18 +282,27 @@ export function simulateTargetCandidates(
   diagnosis: TargetSimulationDiagnosis,
 ): TargetCandidateSimulation {
   if (target.source !== "EMPLOYEE_CONFIRMED" ||
+      !isTargetZoneId(target.zoneId) ||
       !Number.isFinite(target.targetLevel) || target.targetLevel < 1 || target.targetLevel > 10 ||
       !Number.isInteger(target.primaryReflection) || target.primaryReflection < 0 || target.primaryReflection > 9 ||
       (target.secondaryReflection !== undefined && (!Number.isInteger(target.secondaryReflection) || target.secondaryReflection < 0 || target.secondaryReflection > 9)) ||
       (target.mutingReflection !== undefined && (!Number.isInteger(target.mutingReflection) || target.mutingReflection < 0 || target.mutingReflection > 9)) ||
       !["low", "medium-low", "medium", "high"].includes(target.saturation) ||
-      !Number.isFinite(diagnosis.currentLevel) || !Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0 ||
+      !Number.isFinite(diagnosis.currentLevel) ||
+      (diagnosis.dyeGrams !== undefined && diagnosis.dyeGrams !== null &&
+        (!Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0)) ||
       (diagnosis.greyPercentage !== undefined && (!Number.isFinite(diagnosis.greyPercentage) || diagnosis.greyPercentage < 0 || diagnosis.greyPercentage > 100)) ||
       (diagnosis.mutingStrength !== undefined && (!Number.isFinite(diagnosis.mutingStrength) || diagnosis.mutingStrength < 0 || diagnosis.mutingStrength > 10)) ||
       (diagnosis.zoneLevels !== undefined && diagnosis.zoneLevels.some((level) => !Number.isFinite(level) || level < 1 || level > 10))) {
+    const invalidWeight = diagnosis.dyeGrams !== undefined && diagnosis.dyeGrams !== null &&
+      (!Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0);
     return {
-      status: "BLOCKED", targetProfile: target, rankedCandidates: [], mix: null, developer: null,
-      incompleteInputs: [], explanation: ["مدخلات الهدف أو التشخيص غير صالحة؛ لم يتم توليد مرشحين."],
+      status: "BLOCKED", targetProfile: target, rankedCandidates: [], mix: null,
+      totalDyeGrams: null, developerGrams: null,
+      reasonCodes: [invalidWeight ? "INVALID_DYE_GRAMS" : "INVALID_SIMULATION_INPUT"], developer: null,
+      incompleteInputs: [], explanation: [invalidWeight
+        ? "وزن الصبغة غير صالح؛ أدخلي رقماً أكبر من صفر أو اتركيه فارغاً للمحاكاة بالنسب فقط."
+        : "مدخلات الهدف أو التشخيص غير صالحة؛ لم يتم توليد مرشحين."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
     };
@@ -271,7 +318,8 @@ export function simulateTargetCandidates(
   const liftNeeded = zoneLevels.some((currentLevel) => target.targetLevel > currentLevel);
   if (diagnosis.hairHistory !== "NATURAL" && liftNeeded) {
     return {
-      status: "CONSULTATION_REQUIRED", targetProfile: target, rankedCandidates, mix: null, developer: null,
+      status: "CONSULTATION_REQUIRED", targetProfile: target, rankedCandidates, mix: null,
+      totalDyeGrams: null, developerGrams: null, reasonCodes: ["CONSULTATION_REQUIRED"], developer: null,
       incompleteInputs, explanation: ["الشعر مصبوغ أو مفتّح سابقاً والهدف أفتح؛ يلزم مسار استشارة وإعادة تشخيص، ولا تُعرض خلطة أو توصية بليتش."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
@@ -279,7 +327,8 @@ export function simulateTargetCandidates(
   }
   if (!topMain || (supportRequired && !support) || !diluterEntry) {
     return {
-      status: "BLOCKED", targetProfile: target, rankedCandidates, mix: null, developer: null,
+      status: "BLOCKED", targetProfile: target, rankedCandidates, mix: null,
+      totalDyeGrams: null, developerGrams: null, reasonCodes: ["NO_CATALOG_ROLE_AVAILABLE"], developer: null,
       incompleteInputs, explanation: ["لم تتوفر أدوار Main وSupport و0/0 Diluter من إدخالات الكتالوج المطلوبة؛ المحاكاة محجوبة."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
@@ -289,20 +338,23 @@ export function simulateTargetCandidates(
   const percentages = support
     ? percentagesFor(target.saturation, diagnosis.mutingStrength)
     : mainOnlyPercentages();
-  const grams = allocation(diagnosis.dyeGrams, percentages);
+  const grams: [number | null, number | null, number | null] =
+    diagnosis.dyeGrams === undefined || diagnosis.dyeGrams === null
+      ? [null, null, null] : allocation(diagnosis.dyeGrams, percentages);
   const mix: SimulationMixPart[] = [
-    { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] ?? 0 },
+    { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] },
   ];
   if (support && percentages[1] > 0) {
-    mix.push({ role: "Support", code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 });
+    mix.push({ role: "Support", code: support.code, percentage: percentages[1], grams: grams[1] });
   }
   if (percentages[2] > 0) {
-    mix.push({ role: "Diluter", code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 });
+    mix.push({ role: "Diluter", code: diluterEntry.code, percentage: percentages[2], grams: grams[2] });
   }
   const greyPercentage = diagnosis.greyPercentage;
   const zoneLevelsAgree = zoneLevels.every((level) => level === zoneLevels[0]);
   const developerCurrentLevel = zoneLevels[0] ?? diagnosis.currentLevel;
-  const developerDecision = greyPercentage === undefined || !zoneLevelsAgree ? null : decideDyeDeveloper({
+  const developerDecision = greyPercentage === undefined || !zoneLevelsAgree ||
+    diagnosis.dyeGrams === undefined || diagnosis.dyeGrams === null ? null : decideDyeDeveloper({
     serviceType: "DYE",
     hairHistory: diagnosis.hairHistory,
     currentLevel: developerCurrentLevel,
@@ -327,11 +379,16 @@ export function simulateTargetCandidates(
     "هذه محاكاة ترتيب تعليمية وليست وصفة تنفيذ أو قاعدة رسمية من Elgon.",
     "النسب ناتجة عن سياسة معايرة داخلية مؤقتة تتغير حسب التشبع وقوة التغبير.",
     ...(developer ? [`سياسة المطوّر الحالية: ${developer.volume} Vol بنسبة 1:1 ووقت ${developer.timeMinutes?.min}-${developer.timeMinutes?.max} دقيقة.`] : ["لم تُعرض توصية أكسجين أو وقت لأن مدخلات سياسة المطوّر غير مكتملة أو تتطلب تقييماً."]),
+    ...(diagnosis.dyeGrams === undefined || diagnosis.dyeGrams === null
+      ? ["لم يُدخل وزن الصبغة؛ عُرضت النسب والترتيب والتفسير دون غرامات، ويظل إجمالي الصبغة وغرامات المطوّر غير متاحين."] : []),
     ...(incompleteInputs.length > 0 ? [`المحاكاة مؤقتة؛ المدخلات الناقصة: ${incompleteInputs.join("، ")}.`] : ["اكتملت مدخلات التشخيص المطلوبة لهذه المحاكاة، مع بقاء التنفيذ مغلقاً."]),
     ...(!zoneLevelsAgree ? ["مستويات المناطق مختلفة؛ لم يُوحّد قرار الأكسجين والوقت بين المناطق."] : []),
   ];
   return {
-    status: "SIMULATION_ONLY", targetProfile: target, rankedCandidates, mix, developer,
+    status: "SIMULATION_ONLY", targetProfile: target, rankedCandidates, mix,
+    totalDyeGrams: diagnosis.dyeGrams ?? null,
+    developerGrams: developer?.grams ?? null,
+    reasonCodes: [], developer,
     incompleteInputs, explanation, approvedForFormulaExecution: false,
     developerGramsConfirmed: null, executionAllowed: false, exportAllowed: false, printAllowed: false,
   };
