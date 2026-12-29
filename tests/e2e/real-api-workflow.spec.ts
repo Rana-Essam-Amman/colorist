@@ -18,8 +18,8 @@ async function completeDiagnosisAndValidateOutcome(page: import("@playwright/tes
   for (let index = 0; index < 3; index += 1) {
     await page.getByLabel("المستوى الطبيعي").nth(index).selectOption("5");
     await page.getByLabel("نسبة الشيب %").nth(index).fill("0");
-    await page.getByLabel("المسامية").nth(index).selectOption("medium");
-    await page.getByLabel("حالة الشعر").nth(index).selectOption("healthy");
+    await page.getByLabel("المسامية", { exact: true }).nth(index).selectOption("medium");
+    await page.getByLabel("حالة الشعر", { exact: true }).nth(index).selectOption("healthy");
     await page.getByLabel("الصبغة الأساسية الظاهرة").nth(index).selectOption("orange");
     await page.getByLabel("شدة الصبغة الظاهرة").nth(index).selectOption("moderate");
   }
