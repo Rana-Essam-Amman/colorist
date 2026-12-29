@@ -166,13 +166,20 @@ function buildDyeDrafts(input: FormulaCandidateGeneratorInput, conditionalGrey: 
       ].filter((part) => part.percentage > 0), template: "V045_MAIN_SUPPORT_NORMALIZED", templateOrder: 0,
         acceptance: [target.saturation === "high" ? "التشبع مرتفع؛ تم تفضيل الدعم وتقليل التخفيف." : "تمت مواءمة الدعم مع الانعكاس الثانوي المطلوب."],
         conditionalOnGreyStrategy: conditionalGrey });
+    } else if (selectedMuting && ratios[2] > 0 && diluterCatalogEntry) {
+      drafts.push({ main, parts: [
+        makePart(mainEntry, "MAIN", ratios[0]),
+        makePart(selectedMuting, "MUTING", ratios[1]),
+        makePart(diluterCatalogEntry, "DILUTER", ratios[2]),
+      ].filter((part) => part.percentage > 0), template: "V048_MAIN_MUTING_WITH_0_0", templateOrder: 0,
+        acceptance: ["تم اختيار كود كاتم مطابق؛ المخفف يتبع قالب التشبع PROVISIONAL."], conditionalOnGreyStrategy: conditionalGrey });
     } else if (selectedMuting) {
-      const percentages = normalizePercentages([85, 15]);
+      const percentages = normalizePercentages(ratios.slice(0, 2));
       drafts.push({ main, parts: [
         makePart(mainEntry, "MAIN", percentages[0] ?? 100),
         makePart(selectedMuting, "MUTING", percentages[1] ?? 0),
       ].filter((part) => part.percentage > 0), template: "V048_MAIN_MUTING_PROVISIONAL", templateOrder: 0,
-        acceptance: ["تم اختيار كود كاتم مطابق لرقم الانعكاس المطلوب."], conditionalOnGreyStrategy: conditionalGrey });
+        acceptance: ["تم اختيار كود كاتم مطابق؛ نسبته مشتقة من قالب V0.4.5."], conditionalOnGreyStrategy: conditionalGrey });
     } else {
       drafts.push({ main, parts: [makePart(mainEntry, "MAIN", 100)], template: "V045_MAIN_ONLY", templateOrder: 0,
         acceptance: ["لم يتوفر كود دعم مطابق؛ عُرض الكود الأساسي وحده دون اختراع انعكاس."],
