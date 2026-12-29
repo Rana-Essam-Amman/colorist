@@ -258,9 +258,13 @@ export function simulateTargetCandidates(
   const grams = allocation(diagnosis.dyeGrams, percentages);
   const mix: SimulationMixPart[] = [
     { role: "Main", code: topMain.code, percentage: percentages[0], grams: grams[0] ?? 0 },
-    ...(support && percentages[1] > 0 ? [{ role: "Support" as const, code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 }] : []),
-    ...(percentages[2] > 0 ? [{ role: "Diluter" as const, code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 }] : []),
   ];
+  if (support && percentages[1] > 0) {
+    mix.push({ role: "Support", code: support.code, percentage: percentages[1], grams: grams[1] ?? 0 });
+  }
+  if (percentages[2] > 0) {
+    mix.push({ role: "Diluter", code: diluterEntry.code, percentage: percentages[2], grams: grams[2] ?? 0 });
+  }
   const greyPercentage = diagnosis.greyPercentage;
   const developerDecision = greyPercentage === undefined ? null : decideDyeDeveloper({
     serviceType: "DYE",
@@ -275,11 +279,11 @@ export function simulateTargetCandidates(
     porosity: diagnosis.porosity ?? "UNKNOWN",
     hairCondition: "UNKNOWN",
     dyeGrams: diagnosis.dyeGrams,
-  }) : null;
-  const developer = developerDecision?.status === "selected" ? {
+  });
+  const developer: TargetCandidateSimulation["developer"] = developerDecision?.status === "selected" ? {
     volume: developerDecision.developerVolume,
     grams: developerDecision.developerGrams,
-    ratio: "1:1" as const,
+    ratio: "1:1",
     timeMinutes: developerDecision.processingWindowMinutes,
   } : null;
   const explanation = [
