@@ -2245,6 +2245,7 @@ test("Salon Trial: single-zone family selection preserves the numeric target and
 test("Salon Trial: target candidate simulation has its own region and unique accessible labels", async ({ page }) => {
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "النموذج الحالي" }).click();
   const simulation = page.getByRole("region", { name: "محاكاة الهدف وترتيب المرشحين — منطقة واحدة" });
   await expect(simulation).toBeVisible();
   await expect(simulation.getByLabel("حالة الصبغة السابقة في محاكاة الهدف")).toHaveCount(1);
