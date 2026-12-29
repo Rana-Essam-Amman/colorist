@@ -109,7 +109,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
     expect(result.status).toBe("CONSULTATION_REQUIRED");
     expect(result.mix).toBeNull();
     expect(result.developer).toBeNull();
-    expect(result.explanation.join(" ")).not.toContain("بليتش");
+    expect(result.explanation.join(" ")).toContain("ولا تُعرض خلطة أو توصية بليتش");
   });
 
   it("never emits a code outside the catalog", () => {
