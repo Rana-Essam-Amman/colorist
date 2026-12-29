@@ -8,7 +8,7 @@ describe("legacy Employee roots/lengths characterization", () => {
       greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
     };
     const result = deriveEmployeeInputZone("الجذور", roots, "6.5", "/85");
-    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.status).toBe("DERIVED_FRACTIONAL_LEVEL");
     expect(result.formula).not.toBeNull();
     expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(30);
     expect(result.processingTimeMin).toBe(20);
