@@ -206,11 +206,14 @@ function buildTonerDrafts(input: FormulaCandidateGeneratorInput): CandidateDraft
     if (!entry) continue;
     drafts.push({ main, parts: [makePart(entry, "MAIN", 100)], template: "V048_TONER_MAIN_ONLY",
       templateOrder: 0, acceptance: ["كود من عائلة Toners الموجودة فعلياً في الكتالوج."], conditionalOnGreyStrategy: false });
+    const v045Ratios = candidatePercentages(input.targetProfile.saturation);
     if (main.rank === 1 && LOW_SATURATION.has(input.targetProfile.saturation) && diluterCatalogEntry) {
+      const dilutedRatios = normalizePercentages([v045Ratios[0], v045Ratios[2]]);
       drafts.push({ main, parts: [
-        makePart(entry, "MAIN", 90), makePart(diluterCatalogEntry, "DILUTER", 10),
+        makePart(entry, "MAIN", dilutedRatios[0] ?? 100),
+        makePart(diluterCatalogEntry, "DILUTER", dilutedRatios[1] ?? 0),
       ], template: "V048_TONER_0_0_DILUTION", templateOrder: 1,
-        acceptance: ["التشبع منخفض؛ خيار تخفيف 0/0 اختياري وقالب PROVISIONAL."], conditionalOnGreyStrategy: false });
+        acceptance: ["التشبع منخفض؛ خيار تخفيف 0/0 مشتق من نسب V0.4.5 وموسوم PROVISIONAL."], conditionalOnGreyStrategy: false });
     }
   }
   return drafts.sort((left, right) => right.main.score - left.main.score ||
