@@ -53,7 +53,7 @@ export interface TargetCandidateSimulation {
     ratio: "1:1" | null;
     timeMinutes: { min: number; max: number } | null;
   } | null;
-  missingInputs: string[];
+  incompleteInputs: string[];
   explanation: string[];
   approvedForFormulaExecution: false;
   developerGramsConfirmed: null;
@@ -117,12 +117,12 @@ function percentagesFor(
   return base;
 }
 
-function missingDiagnosis(diagnosis: TargetSimulationDiagnosis): string[] {
-  const missing: string[] = [];
-  if (diagnosis.greyPercentage === undefined) missing.push("نسبة الشيب غير معروفة");
-  if (!diagnosis.porosity || diagnosis.porosity === "UNKNOWN") missing.push("مسامية الشعر غير معروفة");
-  if (!diagnosis.zoneLevels || diagnosis.zoneLevels.length === 0) missing.push("اختلاف مستويات المناطق غير موثق");
-  return missing;
+function incompleteDiagnosis(diagnosis: TargetSimulationDiagnosis): string[] {
+  const incomplete: string[] = [];
+  if (diagnosis.greyPercentage === undefined) incomplete.push("نسبة الشيب غير معروفة");
+  if (!diagnosis.porosity || diagnosis.porosity === "UNKNOWN") incomplete.push("مسامية الشعر غير معروفة");
+  if (!diagnosis.zoneLevels || diagnosis.zoneLevels.length === 0) incomplete.push("اختلاف مستويات المناطق غير موثق");
+  return incomplete;
 }
 
 function candidateScore(
@@ -218,16 +218,18 @@ export function simulateTargetCandidates(
       (target.secondaryReflection !== undefined && (!Number.isInteger(target.secondaryReflection) || target.secondaryReflection < 0 || target.secondaryReflection > 9)) ||
       (target.mutingReflection !== undefined && (!Number.isInteger(target.mutingReflection) || target.mutingReflection < 0 || target.mutingReflection > 9)) ||
       !["low", "medium-low", "medium", "high"].includes(target.saturation) ||
-      !Number.isFinite(diagnosis.currentLevel) || !Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0) {
+      !Number.isFinite(diagnosis.currentLevel) || !Number.isFinite(diagnosis.dyeGrams) || diagnosis.dyeGrams <= 0 ||
+      (diagnosis.greyPercentage !== undefined && (!Number.isFinite(diagnosis.greyPercentage) || diagnosis.greyPercentage < 0 || diagnosis.greyPercentage > 100)) ||
+      (diagnosis.mutingStrength !== undefined && (!Number.isFinite(diagnosis.mutingStrength) || diagnosis.mutingStrength < 0 || diagnosis.mutingStrength > 10))) {
     return {
       status: "BLOCKED", targetProfile: target, rankedCandidates: [], mix: null, developer: null,
-      missingInputs: [], explanation: ["مدخلات الهدف أو التشخيص غير صالحة؛ لم يتم توليد مرشحين."],
+      incompleteInputs: [], explanation: ["مدخلات الهدف أو التشخيص غير صالحة؛ لم يتم توليد مرشحين."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
     };
   }
 
-  const missingInputs = missingDiagnosis(diagnosis);
+  const incompleteInputs = incompleteDiagnosis(diagnosis);
   const rankedCandidates = buildRankedCandidates(target, diagnosis);
   const topMain = rankedCandidates[0];
   const support = bestSupport(target);
@@ -236,7 +238,7 @@ export function simulateTargetCandidates(
   if (diagnosis.hairHistory !== "NATURAL" && liftNeeded) {
     return {
       status: "CONSULTATION_REQUIRED", targetProfile: target, rankedCandidates, mix: null, developer: null,
-      missingInputs, explanation: ["الشعر مصبوغ أو مفتّح سابقاً والهدف أفتح؛ يلزم مسار استشارة وإعادة تشخيص، ولا تُعرض خلطة أو توصية بليتش."],
+      incompleteInputs, explanation: ["الشعر مصبوغ أو مفتّح سابقاً والهدف أفتح؛ يلزم مسار استشارة وإعادة تشخيص، ولا تُعرض خلطة أو توصية بليتش."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
     };
@@ -244,7 +246,7 @@ export function simulateTargetCandidates(
   if (!topMain || (supportRequired && !support) || !diluterEntry) {
     return {
       status: "BLOCKED", targetProfile: target, rankedCandidates, mix: null, developer: null,
-      missingInputs, explanation: ["لم تتوفر أدوار Main وSupport و0/0 Diluter من إدخالات الكتالوج المطلوبة؛ المحاكاة محجوبة."],
+      incompleteInputs, explanation: ["لم تتوفر أدوار Main وSupport و0/0 Diluter من إدخالات الكتالوج المطلوبة؛ المحاكاة محجوبة."],
       approvedForFormulaExecution: false, developerGramsConfirmed: null,
       executionAllowed: false, exportAllowed: false, printAllowed: false,
     };
@@ -284,11 +286,11 @@ export function simulateTargetCandidates(
     "هذه محاكاة ترتيب تعليمية وليست وصفة تنفيذ أو قاعدة رسمية من Elgon.",
     "النسب ناتجة عن سياسة معايرة داخلية مؤقتة تتغير حسب التشبع وقوة التغبير.",
     ...(developer ? [`سياسة المطوّر الحالية: ${developer.volume} Vol بنسبة 1:1 ووقت ${developer.timeMinutes?.min}-${developer.timeMinutes?.max} دقيقة.`] : ["لم تُعرض توصية أكسجين أو وقت لأن مدخلات سياسة المطوّر غير مكتملة أو تتطلب تقييماً."]),
-    ...(missingInputs.length > 0 ? [`المحاكاة مؤقتة؛ المدخلات الناقصة: ${missingInputs.join("، ")}.`] : ["اكتملت مدخلات التشخيص المطلوبة لهذه المحاكاة، مع بقاء التنفيذ مغلقاً."]),
+    ...(incompleteInputs.length > 0 ? [`المحاكاة مؤقتة؛ المدخلات الناقصة: ${incompleteInputs.join("، ")}.`] : ["اكتملت مدخلات التشخيص المطلوبة لهذه المحاكاة، مع بقاء التنفيذ مغلقاً."]),
   ];
   return {
     status: "SIMULATION_ONLY", targetProfile: target, rankedCandidates, mix, developer,
-    missingInputs, explanation, approvedForFormulaExecution: false,
+    incompleteInputs, explanation, approvedForFormulaExecution: false,
     developerGramsConfirmed: null, executionAllowed: false, exportAllowed: false, printAllowed: false,
   };
 }
