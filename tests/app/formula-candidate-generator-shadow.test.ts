@@ -37,7 +37,7 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
   });
   it("blocks elevated-grey deposit without an explicit coverage strategy", () => {
     const result = generateFormulaCandidatesShadow({
-      targetProfile: { ...target, primaryReflection: 0, secondaryReflection: undefined },
+      targetProfile: { ...target, primaryReflection: 8, secondaryReflection: 5 },
       diagnosis: diagnosis({ greyPercentage: 80 }),
       serviceDecision: makeDecision("DEPOSIT_ONLY", { blockers: ["GREY_STRATEGY_REQUIRED"] }),
     });
@@ -47,13 +47,14 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
   });
   it("keeps supplied grey strategy conditional and Natural ratio disputed, not calculated", () => {
     const result = generateFormulaCandidatesShadow({
-      targetProfile: target, diagnosis: diagnosis({ greyPercentage: 80 }),
+      targetProfile: { ...target, primaryReflection: 8, secondaryReflection: 5 }, diagnosis: diagnosis({ greyPercentage: 80 }),
       serviceDecision: makeDecision("DEPOSIT_ONLY", { blockers: ["GREY_STRATEGY_REQUIRED"] }),
       greyStrategy: "FULL_COVERAGE",
     });
     expect(result.status).toBe("GENERATED");
     expect(result.naturalRatioStatus).toBe("DISPUTED");
     expect(result.candidates.every((candidate) => candidate.conditionalOnGreyStrategy)).toBe(true);
+    expect(result.candidates.some((candidate) => candidate.components.some((part) => part.code === "7/85"))).toBe(true);
     expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
     expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
   });
