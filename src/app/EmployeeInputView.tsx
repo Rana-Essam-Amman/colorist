@@ -3,6 +3,7 @@ import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeIn
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
 import ProcessingTimer from "./ProcessingTimer.js";
 import { deriveEmployeeInput, deriveEmployeeInputZones, type EmployeeHairCondition, type EmployeeCorrectorReinforcement, type EmployeeServiceType, type EmployeeZeroZeroUse, type EmployeeInputResult, type EmployeeInputZonesResult } from "./employee-input-model.js";
+import { deriveEmployeeMultiZoneInput, type EmployeeMultiZoneResult } from "./employee-input-multi-zone.js";
 import { targetLevelOptions, targetReflectionOptionsForLevel } from "./employee-input-catalog.js";
 import { employeeInputAuditLabel, employeeInputStatusLabel } from "./employee-input-result.js";
 import type { HairPorosity } from "../domain/formula/chemical-brain.js";
@@ -141,11 +142,12 @@ export default function EmployeeInputView() {
   const [roots, setRoots] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [lengths, setLengths] = useState<EmployeeRegionFormValues>(emptyRegion);
   const [zonesResult, setZonesResult] = useState<EmployeeInputZonesResult | null>(null);
+  const [multiZoneResult, setMultiZoneResult] = useState<EmployeeMultiZoneResult | null>(null);
   const [auditEntries, setAuditEntries] = useState<SalonTrialAuditEntry[]>([]);
 
   useEffect(() => {
     if (serviceType !== "CHROMA" && serviceType !== "FANTASY_PASTEL" && serviceType !== "TONE_ON_TONE_STRANDS" && serviceType !== "ZERO_ZERO_COLOUR_REMOVAL" && targetLevel && !targetLevelOptions.includes(targetLevel)) {
-      setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null);
+      setTargetLevel(""); setTargetReflection(""); setResult(null); setZonesResult(null); setMultiZoneResult(null);
     }
   }, [targetLevel, serviceType]);
 
@@ -160,7 +162,7 @@ export default function EmployeeInputView() {
       setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
       setRoots(initial); setLengths(emptyRegion);
     }
-    setMode(next); setResult(null); setZonesResult(null);
+    setMode(next); setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function changeServiceType(next: EmployeeServiceType) {
     const completedRemoval = serviceType === "ZERO_ZERO_COLOUR_REMOVAL" &&
@@ -183,7 +185,7 @@ export default function EmployeeInputView() {
     else if (next === "CHROMA") setTargetLevel("CHROMA");
     else setTargetLevel("");
     setTargetReflection("");
-    setResult(null); setZonesResult(null);
+    setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
     setLengthsServiceType(next);
@@ -273,7 +275,7 @@ export default function EmployeeInputView() {
     }
   }
   function clearSingleResult<T>(setter: (value: T) => void, value: T) {
-    setter(value); setResult(null); setZonesResult(null);
+    setter(value); setResult(null); setZonesResult(null); setMultiZoneResult(null);
   }
   function recordTimerStatus(event: { status: ProcessingTimerStatus; remainingSeconds: number; checkAcknowledged: boolean }) {
     recordAudit("المؤقت", describeSalonTrialTimer(event.status, event.remainingSeconds, event.checkAcknowledged));
@@ -285,7 +287,7 @@ export default function EmployeeInputView() {
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
-    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); }}
+    <EmployeeInputFields mode={mode} onMode={changeMode} serviceType={serviceType} onServiceType={changeServiceType} serviceIntent={serviceIntent} onServiceIntent={(value) => { setServiceIntent(value); setResult(null); setZonesResult(null); setMultiZoneResult(null); }}
       hairHistory={hairHistory} onHairHistory={(v) => clearSingleResult(setHairHistory, v)}
       currentShade={currentShade} targetLevel={targetLevel} targetReflection={targetReflection}
       greyPercentage={greyPercentage} greyCoverageStrategy={greyCoverageStrategy} onGreyCoverageStrategy={(v) => clearSingleResult(setGreyCoverageStrategy, v)} unwantedReflection={unwantedReflection} unwantedReflectionSeverity={unwantedReflectionSeverity} onUnwantedReflection={(v) => clearSingleResult(setUnwantedReflection, v)} onUnwantedReflectionSeverity={(v) => clearSingleResult(setUnwantedReflectionSeverity, v)} porosity={porosity} weight={weight} stubbornGrey={stubbornGrey} onStubbornGrey={(v) => clearSingleResult(setStubbornGrey, v)}
