@@ -17,7 +17,8 @@ export type DiagnosisMovementAssessmentReason =
   | "GREY_STRATEGY_REQUIRED"
   | "HAIR_CONDITION_REQUIRES_ASSESSMENT"
   | "POROSITY_UNKNOWN"
-  | "UNSUPPORTED_SERVICE";
+  | "UNSUPPORTED_SERVICE"
+  | "GREY_POROSITY_INTERACTION_UNDEFINED";
 
 export interface DiagnosisMovementInput {
   currentLevel: number | null;
@@ -28,6 +29,8 @@ export interface DiagnosisMovementInput {
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING";
   hairCondition?: EmployeeHairCondition;
   porosity?: HairPorosity | null;
+  targetRed?: number;
+  targetCopper?: number;
 }
 
 export interface DiagnosisMovementClassification {
@@ -73,5 +76,9 @@ export function classifyDiagnosisMovement(input: DiagnosisMovementInput): Diagno
     return result("HAIR_CONDITION_REQUIRES_ASSESSMENT");
   }
   if (input.porosity === "UNKNOWN") return result("POROSITY_UNKNOWN");
+  if (input.greyPercentage > 0 && input.porosity !== "NORMAL" &&
+      ((input.targetRed ?? 0) > 0 || (input.targetCopper ?? 0) > 0)) {
+    return result("GREY_POROSITY_INTERACTION_UNDEFINED");
+  }
   return result(null);
 }
