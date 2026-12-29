@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { deriveEmployeeInputZones, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
+import { deriveEmployeeInputZone, deriveEmployeeInputZones, type EmployeeInputZoneValues } from "../../src/app/employee-input-model.js";
 
 describe("legacy Employee roots/lengths characterization", () => {
+  it("exposes the same canonical one-zone Employee path used by the legacy wrapper", () => {
+    const roots: EmployeeInputZoneValues = {
+      serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5/3",
+      greyPercentage: 0, porosity: "NORMAL", weight: 30, hairCondition: "HEALTHY",
+    };
+    const result = deriveEmployeeInputZone("الجذور", roots, "6.5", "/85");
+    expect(result.status).toBe("DIRECT_MATCH");
+    expect(result.formula).not.toBeNull();
+    expect(result.formula?.reduce((sum, part) => sum + (part.grams ?? 0), 0)).toBe(30);
+    expect(result.processingTimeMin).toBe(20);
+    expect(result.processingTimeMax).toBe(20);
+    expect(result.processingCheckpointMinutes).toBe(15);
+    expect(result.developerGramsConfirmed).toBeNull();
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+
   it("preserves shared target defaults, explicit lengths override and the existing previously-colored lift consultation", () => {
     const roots: EmployeeInputZoneValues = {
       serviceType: "DYE", hairHistory: "NATURAL", currentShadeCode: "5/3",
