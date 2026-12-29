@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import TargetProfileCandidateSimulation from "./TargetProfileCandidateSimulation.js";
 import EmployeeInputFields, { type EmployeeRegionFormValues } from "./EmployeeInputFields.js";
 import EmployeeFourZonePanel from "./EmployeeFourZonePanel.js";
 import EmployeeFormulaResult from "./EmployeeFormulaResult.js";
@@ -312,6 +313,7 @@ export default function EmployeeInputView() {
   return <section className="employee-input-view" dir="rtl">
     <header className="employee-input-intro"><span className="eyebrow">{serviceType === "CLEAR_GLOSS" || serviceType === "FANTASY_PASTEL" || serviceType === "TONE_ON_TONE_STRANDS" || serviceType === "ZERO_ZERO_COLOUR_REMOVAL" ? "خدمة صالون" : "ELGON · MODA&STYLING"}</span><h2>إدخال الموظفة</h2>
       <p>اختاري الأكواد من الكتالوج فقط. لا يتم حفظ هذه المدخلات تلقائياً.</p></header>
+    {serviceType === "DYE" && <TargetProfileCandidateSimulation />}
     <div className="employee-mode-switch" role="group" aria-label="نمط إدخال المناطق">
       <button type="button" aria-pressed={!fourZones} onClick={() => setFourZones(false)}>النموذج الحالي</button>
       <button type="button" aria-pressed={fourZones} onClick={() => setFourZones(true)}>المناطق الأربع</button>
