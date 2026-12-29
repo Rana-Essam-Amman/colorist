@@ -38,10 +38,10 @@ Ratio templates are internal calibration hypotheses marked `PROVISIONAL`, not of
 - `STRAND_TEST_FIRST`, `CORRECTIVE_CONSULTATION`: zero candidates and preserve safer alternative.
 
 ## Reflection and catalog gaps
-Compound suffixes such as 43 and 34 are parsed as numeric digits. No missing reflection is fabricated. A missing primary match blocks with `NO_CATALOG_REFLECTION_MATCH`; excluded-family counts summarize unavailable families without listing every code.
+Compound suffixes such as 43 and 34 are parsed as numeric digits. No reflection counterpart is invented. When no primary-reflection code is available, the zone is blocked with `NO_CATALOG_REFLECTION_MATCH`; excluded-family counts summarize unavailable families without listing every code.
 
 ## Grey and Natural
-Missing explicit strategy when required blocks deposit/lift generation. With an explicit strategy and an otherwise eligible service decision, candidates are conditional and Natural coverage evidence is `DISPUTED`; no Natural percentage is emitted and the final share remains unresolved. `TONE_ONLY` on previously lightened hair does not add Natural automatically.
+An unprovided explicit strategy, when required, blocks deposit/lift generation. With an explicit strategy and an otherwise eligible service decision, candidates are conditional and Natural coverage evidence is `DISPUTED`; no Natural percentage is emitted and the final share remains unresolved. `TONE_ONLY` on previously lightened hair does not add Natural automatically.
 
 ## Safety
 All candidates are consultation/calibration material, never application instructions. No execution, export, or print path is opened.
