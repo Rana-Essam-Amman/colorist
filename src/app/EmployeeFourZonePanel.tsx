@@ -22,6 +22,23 @@ const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType:
 };
 type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string }>;
 
+
+function parseHairHistory(value: string): EmployeeRegionFormValues["hairHistory"] {
+  return value === "NATURAL" || value === "PREVIOUSLY_COLORED" || value === "PREVIOUSLY_LIGHTENED" ? value : "";
+}
+function parseHairCondition(value: string): EmployeeRegionFormValues["hairCondition"] {
+  return value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING" ? value : "HEALTHY";
+}
+function parseUnwantedReflection(value: string): EmployeeRegionFormValues["unwantedReflection"] {
+  return value === "NONE" || value === "RED" || value === "ORANGE" || value === "YELLOW" || value === "GREEN" || value === "UNKNOWN" ? value : undefined;
+}
+function parseZeroZeroUse(value: string): EmployeeRegionFormValues["zeroZeroUse"] {
+  return value === "LIGHT_DILUTION" || value === "STRONG_DILUTION" || value === "RESISTANT_GREY" || value === "LIGHTENING_ENHANCEMENT" ? value : "NONE";
+}
+function parsePorosity(value: string): EmployeeRegionFormValues["porosity"] {
+  return value === "LOW" || value === "NORMAL" || value === "HIGH" ? value : "UNKNOWN";
+}
+
 function timerLabel(status: ProcessingTimerStatus): string {
   return status;
 }
@@ -90,14 +107,14 @@ export default function EmployeeFourZonePanel() {
             </label>
             <label className="employee-input-field">تاريخ الشعر - {labels[id]}
               <select aria-label={`تاريخ الشعر - ${labels[id]}`} value={value.hairHistory}
-                onChange={(event) => updateValues(id, { hairHistory: event.target.value as EmployeeRegionFormValues["hairHistory"] })}>
+                onChange={(event) => updateValues(id, { hairHistory: parseHairHistory(event.target.value) })}>
                 <option value="">اختاري تاريخ الشعر</option><option value="NATURAL">طبيعي، بدون صبغة أو سحب لون</option>
                 <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مسحوب أو مفتّح سابقاً</option>
               </select>
             </label>
             <label className="employee-input-field">حالة الشعر - {labels[id]}
               <select aria-label={`حالة الشعر - ${labels[id]}`} value={value.hairCondition}
-                onChange={(event) => updateValues(id, { hairCondition: event.target.value as EmployeeRegionFormValues["hairCondition"] })}>
+                onChange={(event) => updateValues(id, { hairCondition: parseHairCondition(event.target.value) })}>
                 <option value="HEALTHY">سليم</option><option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو تالف شوي</option>
                 <option value="CLEARLY_DAMAGED">تالف واضح</option><option value="ELASTIC_OR_BREAKING">مطاطي أو بيقطع</option>
               </select>
@@ -141,7 +158,7 @@ export default function EmployeeFourZonePanel() {
             </label>}
             <label className="employee-input-field">الانعكاس المزعج - {labels[id]}
               <select aria-label={`الانعكاس المزعج - ${labels[id]}`} value={value.unwantedReflection ?? ""}
-                onChange={(event) => updateValues(id, { unwantedReflection: (event.target.value || undefined) as EmployeeRegionFormValues["unwantedReflection"], unwantedReflectionSeverity: undefined })}>
+                onChange={(event) => updateValues(id, { unwantedReflection: parseUnwantedReflection(event.target.value), unwantedReflectionSeverity: undefined })}>
                 <option value="">غير محدد</option><option value="NONE">ما في</option><option value="RED">أحمر</option><option value="ORANGE">نحاسي</option><option value="YELLOW">أصفر</option><option value="GREEN">أخضر</option><option value="UNKNOWN">مش متأكدة</option>
               </select>
             </label>
@@ -159,7 +176,7 @@ export default function EmployeeFourZonePanel() {
             </label>}
             {zone.serviceType === "DYE" && <label className="employee-input-field">استعمال 0/0 - {labels[id]}
               <select aria-label={"استعمال 0/0 - " + labels[id]} value={value.zeroZeroUse}
-                onChange={(event) => updateValues(id, { zeroZeroUse: event.target.value as EmployeeRegionFormValues["zeroZeroUse"] })}>
+                onChange={(event) => updateValues(id, { zeroZeroUse: parseZeroZeroUse(event.target.value) })}>
                 <option value="NONE">بدون</option><option value="LIGHT_DILUTION">تخفيف خفيف</option><option value="STRONG_DILUTION">تخفيف قوي</option><option value="RESISTANT_GREY">شيب عنيد</option><option value="LIGHTENING_ENHANCEMENT">تقوية تفتيح</option>
               </select>
             </label>}
@@ -169,7 +186,7 @@ export default function EmployeeFourZonePanel() {
             </label>}
             <label className="employee-input-field">المسامية - {labels[id]}
               <select aria-label={`المسامية - ${labels[id]}`} value={value.porosity}
-                onChange={(event) => updateValues(id, { porosity: event.target.value as EmployeeRegionFormValues["porosity"] })}>
+                onChange={(event) => updateValues(id, { porosity: parsePorosity(event.target.value) })}>
                 <option value="UNKNOWN">غير محددة</option><option value="LOW">منخفضة</option><option value="NORMAL">عادية</option><option value="HIGH">عالية</option>
               </select>
             </label>
