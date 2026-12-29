@@ -1,6 +1,9 @@
 import type { PigmentObservation } from "../domain/color-theory/color-theory.js";
 import type { HairZone } from "../domain/diagnosis/client-diagnosis-types.js";
 import { catalogShadeLevel } from "./employee-input-catalog.js";
+import { classifyDiagnosisMovement } from "./diagnosis-movement-classifier.js";
+export { classifyDiagnosisMovement } from "./diagnosis-movement-classifier.js";
+export type { DiagnosisMovement, DiagnosisMovementAssessmentReason, DiagnosisMovementClassification, DiagnosisMovementInput } from "./diagnosis-movement-classifier.js";
 import type { EmployeeInputZoneValues } from "./employee-input-model.js";
 import { deriveEmployeeInput, type EmployeeInputValues } from "./employee-input-model.js";
 import { buildNumericShadeCards, solveNumericMix, type NumericMixCandidate, type NumericMixTarget, type NumericShadeCard } from "../domain/formula/numeric-mix-solver.js";
@@ -106,9 +109,6 @@ export interface DiagnosisMixPlan {
 const isObservedPigment = (value: PigmentObservation | undefined): value is PigmentObservation =>
   value !== undefined && value.dominantFamily !== "unclear" && value.intensity !== "unclear";
 
-function movementFor(delta: number): DiagnosisMixMovement {
-  return delta > 0 ? "lift" : delta < 0 ? "deposit" : "same-level tone shift";
-}
 
 function correctorSignal(target: DiagnosisMixTarget, observation: PigmentObservation | undefined): DiagnosisMixPlan["correctorSignal"] {
   if (!isObservedPigment(observation)) return { status: "UNKNOWN", reason: "UNDERLYING_PIGMENT_NOT_OBSERVED", doseGrams: null };
@@ -192,8 +192,18 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   cards: readonly NumericShadeCard[] = buildNumericShadeCards(),
   options: DiagnosisMixPlannerOptions = {}): DiagnosisMixPlan {
   const currentLevel = catalogShadeLevel(zone.currentShadeCode);
-  const delta = currentLevel === null ? null : target.targetLevel - currentLevel;
-  const movement = delta === null ? null : movementFor(delta);
+  const classification = classifyDiagnosisMovement({
+    currentLevel,
+    targetLevel: target.targetLevel,
+    hairHistory: zone.hairHistory,
+    serviceType: zone.serviceType,
+    greyPercentage: zone.greyPercentage,
+    greyCoverageStrategy: zone.greyCoverageStrategy,
+    hairCondition: zone.hairCondition,
+    porosity: zone.porosity,
+  });
+  const delta = classification.levelDelta;
+  const movement = classification.movement;
   const minimumNaturalShare = naturalComponentMinimumShare(zone);
   const naturalComponentRequired = minimumNaturalShare > 0;
   const assessment = (
@@ -202,28 +212,7 @@ export function planDiagnosisMixShadow(zone: DiagnosisMixZoneInput, target: Diag
   ): DiagnosisMixPlan =>
     emptyPlan(zone, currentLevel, movement, delta, reason, naturalComponentRequired, minimumNaturalShare, target, gate);
 
-  if (currentLevel === null || !Number.isFinite(currentLevel)) return assessment("CURRENT_LEVEL_UNKNOWN");
-  if (!Number.isInteger(currentLevel) || currentLevel < 1 || currentLevel > 12) return assessment("CURRENT_LEVEL_INVALID");
-  if (!zone.hairHistory) return assessment("HAIR_HISTORY_REQUIRED");
-  if (target.targetLevel === 12) return assessment("TARGET_LEVEL_12_REQUIRES_ASSESSMENT");
-  if (zone.serviceType !== undefined && zone.serviceType !== "DYE") return assessment("UNSUPPORTED_SERVICE");
-  if (target.targetLevel > currentLevel &&
-      (zone.hairHistory === "PREVIOUSLY_COLORED" || zone.hairHistory === "PREVIOUSLY_LIGHTENED")) {
-    return assessment("PREVIOUS_COLOR_OR_LIGHTENING_CANNOT_BE_LIFTED");
-  }
-  if (target.targetLevel > currentLevel && zone.hairHistory === "NATURAL" &&
-      target.targetLevel - currentLevel > 3) return assessment("NATURAL_LIFT_EXCEEDS_THREE_LEVELS");
-  if (zone.hairHistory === "PREVIOUSLY_LIGHTENED" && currentLevel - target.targetLevel > 2) {
-    return assessment("PREVIOUSLY_LIGHTENED_DROP_EXCEEDS_TWO_LEVELS");
-  }
-  if (zone.greyPercentage === null || !Number.isFinite(zone.greyPercentage) ||
-      zone.greyPercentage < 0 || zone.greyPercentage > 100) return assessment("GREY_STRATEGY_REQUIRED");
-  if (zone.greyPercentage > 0 && zone.greyCoverageStrategy === undefined) return assessment("GREY_STRATEGY_REQUIRED");
-  if (zone.hairCondition === undefined || zone.hairCondition === "ELASTIC_OR_BREAKING" ||
-      (movement === "lift" && zone.hairCondition === "CLEARLY_DAMAGED")) {
-    return assessment("HAIR_CONDITION_REQUIRES_ASSESSMENT");
-  }
-  if (zone.porosity === "UNKNOWN") return assessment("POROSITY_UNKNOWN");
+  if (classification.reasonCode !== null) return assessment(classification.reasonCode);
 
   const solverTarget: NumericMixTarget = {
     targetLevel: target.targetLevel, reflection: target.reflection,
