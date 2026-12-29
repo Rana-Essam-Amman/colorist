@@ -90,12 +90,11 @@ function allocation(total: number, percentages: readonly [number, number, number
   return rounded;
 }
 
-/** Temporary internal calibration only: low 60/25/15, medium-low 70/20/10, medium 75/20/5, high 85/15/0. */
 function mainOnlyPercentages(): [number, number, number] {
   return [100, 0, 0];
 }
 
-/** Muting strength 7–10 shifts up to 10 points Main→Support; 0–3 shifts up to 10 points Support→Main. */
+/** Temporary internal calibration only: low 60/25/15, medium-low 70/20/10, medium 75/20/5, high 85/15/0. Muting strength 7–10 shifts up to 10 points Main→Support; 0–3 shifts up to 10 points Support→Main. */
 function percentagesFor(
   saturation: SaturationBand,
   mutingStrength?: number,
