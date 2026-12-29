@@ -176,7 +176,11 @@ export default function EmployeeInputView() {
       setHairCondition("HEALTHY");
     }
     setServiceType(next);
-    if (next !== "DYE") setServiceIntent(undefined);
+    if (next !== "DYE") {
+      setServiceIntent(undefined);
+      setRoots((current) => ({ ...current, serviceIntent: undefined }));
+      setLengths((current) => ({ ...current, serviceIntent: undefined }));
+    }
     setUnwantedReflection(undefined); setUnwantedReflectionSeverity(undefined);
     setRoots((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
@@ -189,7 +193,7 @@ export default function EmployeeInputView() {
   }
   function changeLengthsServiceType(next: "DYE" | "TONER" | "CHROMA") {
     setLengthsServiceType(next);
-    if (next !== "DYE") setLengths((current) => ({ ...current, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
+    if (next !== "DYE") setLengths((current) => ({ ...current, serviceIntent: undefined, unwantedReflection: undefined, unwantedReflectionSeverity: undefined }));
     if (next === "TONER") { setLengthsTargetLevel("10"); setLengthsTargetReflection("/105"); }
     else if (next === "CHROMA") { setLengthsTargetLevel("CHROMA"); setLengthsTargetReflection("901"); }
     else {
@@ -197,9 +201,10 @@ export default function EmployeeInputView() {
       setLengthsTargetLevel(targetLevel);
       setLengthsTargetReflection(options.some((option) => option.value === targetReflection) ? targetReflection : options[0]?.value ?? "");
     }
-    setZonesResult(null);
+    setZonesResult(null); setMultiZoneResult(null);
   }
   function calculateSingle() {
+    setZonesResult(null); setMultiZoneResult(null);
     const clearGloss = serviceType === "CLEAR_GLOSS";
     const fantasyPastel = serviceType === "FANTASY_PASTEL";
     const toneOnTone = serviceType === "TONE_ON_TONE_STRANDS";
@@ -320,8 +325,8 @@ export default function EmployeeInputView() {
       onCurrentShade={(v) => clearSingleResult(setCurrentShade, v)} onTargetLevel={(v) => clearSingleResult(setTargetLevel, v)}
       onTargetReflection={(v) => clearSingleResult(setTargetReflection, v)} onGreyPercentage={(v) => { clearSingleResult(setGreyPercentage, v); if (v === 0) setGreyCoverageStrategy(undefined); }}
       onPorosity={(v) => clearSingleResult(setPorosity, v)} onWeight={(v) => clearSingleResult(setWeight, v)}
-      roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); }}
-      onLengths={(v) => { setLengths(v); setZonesResult(null); }} />
+      roots={roots} lengths={lengths} onRoots={(v) => { setRoots(v); setZonesResult(null); setMultiZoneResult(null); }}
+      onLengths={(v) => { setLengths(v); setZonesResult(null); setMultiZoneResult(null); }} />
     <button type="button" className="primary-button employee-calculate" onClick={mode === "SINGLE" ? calculateSingle : calculateZones}>عرض النتيجة</button>
 
     {mode === "SINGLE" && serviceType === "FANTASY_PASTEL" && result && <section className="employee-result employee-fantasy-pastel-blocked" aria-label="نتيجة فانتازيا باستيل 0/0" aria-live="polite"><p>{result.explanation.join(" ")}</p></section>}
