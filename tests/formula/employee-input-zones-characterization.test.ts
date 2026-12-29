@@ -17,8 +17,13 @@ describe("legacy Employee roots/lengths characterization", () => {
       lengthsTargetLevel: "8", lengthsTargetReflection: "/3",
     }, roots, lengths);
 
-    expect(result.executionReady).toBe(true);
-    if (!result.executionReady) throw new Error("Legacy wrapper must retain its accepted two-zone result.");
+    expect(result.executionReady).toBe(false);
+    if (result.executionReady) throw new Error("Legacy wrapper must preserve the existing consultation gate for previously colored hair lifted to level 8.");
+    expect(result.blockedZones.map(({ zone, status }) => [zone, status]))
+      .toEqual([["الأطوال", "NEEDS LIGHTENING ASSESSMENT"]]);
+    expect(result.zoneTraces.map(({ zone }) => zone)).toEqual(["الجذور", "الأطوال"]);
+    expect(result.zoneTraces[0].trace.mix?.components.map(({ code, grams }) => [code, grams]))
+      .toEqual([["6/85", 15], ["7/85", 15]]);
     expect(result.roots.formula.map(({ code, fraction, grams }) => [code, fraction, grams]))
       .toEqual([["6/85", { numerator: 1, denominator: 2 }, 15], ["7/85", { numerator: 1, denominator: 2 }, 15]]);
     expect(result.lengths.formula.map(({ code, grams }) => [code, grams])).toEqual([["8/3", 60]]);
@@ -28,12 +33,10 @@ describe("legacy Employee roots/lengths characterization", () => {
     expect(result.lengths.processingTimeMin).toBe(20);
     expect(result.lengths.processingTimeMax).toBe(20);
     expect(result.lengths.processingCheckpointMinutes).toBe(15);
-    expect(result.totalDyeGrams).toBe(90);
-    expect(result.executionReady).toBe(true);
-    expect(result.roots.developerGramsConfirmed).toBeNull();
-    expect(result.lengths.developerGramsConfirmed).toBeNull();
-    expect(result.roots.approvedForFormulaExecution).toBe(false);
-    expect(result.lengths.approvedForFormulaExecution).toBe(false);
+    expect(result.totalDyeGrams).toBeNull();
+    expect(result.totalOxidantGrams).toBeNull();
+    expect(result.productTotals).toBeNull();
+    expect(result.oxidantTotals).toBeNull();
   });
 
   it("continues to apply the shared target to lengths when no lengths override is supplied", () => {
