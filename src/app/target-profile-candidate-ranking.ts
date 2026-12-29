@@ -25,6 +25,12 @@ export interface TargetSimulationDiagnosis {
   mutingStrength?: number;
 }
 
+export interface CandidateReason {
+  code: string;
+  outcome: "positive" | "negative";
+  message: string;
+}
+
 export interface RankedShadeCandidate {
   code: string;
   level: number;
@@ -33,6 +39,7 @@ export interface RankedShadeCandidate {
   score: number;
   rank: number;
   reasons: string[];
+  reasonDetails: CandidateReason[];
 }
 
 export interface SimulationMixPart {
@@ -131,7 +138,7 @@ function candidateScore(
   entry: CatalogEntry,
   target: TargetProfile,
   diagnosis: TargetSimulationDiagnosis,
-): { score: number; reasons: string[] } {
+): { score: number; reasons: string[]; reasonDetails: CandidateReason[] } {
   const level = typeof entry.depth === "number" ? entry.depth : 0;
   const reflections = reflectionDigits(entry.code);
   const hasPrimary = reflections.includes(target.primaryReflection);
@@ -152,21 +159,37 @@ function candidateScore(
     (hasMuting ? 15 : 0) + levelPoints + (saturationPenalty === 0 ? 10 : 0) +
     (liftAllowed ? 10 : 0) - saturationPenalty;
   const reasons: string[] = [];
-  if (distance > 0) reasons.push(level < target.targetLevel
-    ? `مستواه ${level} أغمق من الهدف البصري ${target.targetLevel}.`
-    : `مستواه ${level} أفتح من الهدف البصري ${target.targetLevel}.`);
-  if (hasPrimary) reasons.push(`يغطي الانعكاس الأساسي ${target.primaryReflection}.`);
-  else reasons.push(`لا يغطي الانعكاس الأساسي ${target.primaryReflection}.`);
-  if (target.secondaryReflection !== undefined) reasons.push(hasSecondary
-    ? `يدعم الانعكاس الثاني ${target.secondaryReflection}.`
-    : `لا يغطي الانعكاس الثاني ${target.secondaryReflection}.`);
-  if (target.mutingReflection !== undefined) reasons.push(hasMuting
-    ? `يدعم التغبير ${target.mutingReflection}.`
-    : `لا يغطي التغبير ${target.mutingReflection}.`);
-  if (saturationPenalty > 0) reasons.push("تشبّع الانعكاس المفرد أعلى من نطاق الهدف في سياسة المعايرة المؤقتة.");
-  else reasons.push("ملاءمة التشبع أفضل ضمن سياسة المعايرة المؤقتة.");
-  if (!liftAllowed) reasons.push("تاريخ الصبغة السابقة لا يسمح بافتراض رفع اللون.");
-  return { score, reasons };
+  const reasonDetails: CandidateReason[] = [];
+  const addReason = (code: string, outcome: CandidateReason["outcome"], message: string) => {
+    reasons.push(message);
+    reasonDetails.push({ code, outcome, message });
+  };
+  if (distance === 0) addReason("LEVEL_MATCH", "positive", `مستواه يطابق المستوى البصري ${target.targetLevel}.`);
+  else addReason(level < target.targetLevel ? "LEVEL_BELOW_TARGET" : "LEVEL_ABOVE_TARGET", "negative",
+    level < target.targetLevel
+      ? `مستواه ${level} أغمق من الهدف البصري ${target.targetLevel}.`
+      : `مستواه ${level} أفتح من الهدف البصري ${target.targetLevel}.`);
+  addReason(hasPrimary ? "PRIMARY_REFLECTION_COVERED" : "PRIMARY_REFLECTION_NOT_COVERED",
+    hasPrimary ? "positive" : "negative",
+    hasPrimary ? `يغطي الانعكاس الأساسي ${target.primaryReflection}.` : `لا يغطي الانعكاس الأساسي ${target.primaryReflection}.`);
+  if (target.secondaryReflection !== undefined) addReason(
+    hasSecondary ? "SECONDARY_REFLECTION_COVERED" : "SECONDARY_REFLECTION_NOT_COVERED",
+    hasSecondary ? "positive" : "negative",
+    hasSecondary ? `يدعم الانعكاس الثاني ${target.secondaryReflection}.` : `لا يغطي الانعكاس الثاني ${target.secondaryReflection}.`);
+  if (target.mutingReflection !== undefined) addReason(
+    hasMuting ? "MUTING_REFLECTION_COVERED" : "MUTING_REFLECTION_NOT_COVERED",
+    hasMuting ? "positive" : "negative",
+    hasMuting ? `يدعم التغبير ${target.mutingReflection}.` : `لا يغطي التغبير ${target.mutingReflection}.`);
+  addReason(saturationPenalty > 0 ? "SATURATION_HIGHER_THAN_TARGET" : "SATURATION_FIT",
+    saturationPenalty > 0 ? "negative" : "positive",
+    saturationPenalty > 0
+      ? "تشبّع الانعكاس المفرد أعلى من نطاق الهدف في سياسة المعايرة المؤقتة."
+      : "ملاءمة التشبع أفضل ضمن سياسة المعايرة المؤقتة.");
+  addReason(liftAllowed ? "LIFT_COMPATIBLE_WITH_DIAGNOSIS" : "LIFT_NOT_ASSUMED",
+    liftAllowed ? "positive" : "negative",
+    liftAllowed ? "قابلية الرفع متوافقة مع مستوى التشخيص وتاريخه."
+      : "تاريخ الصبغة السابقة لا يسمح بافتراض رفع اللون.");
+  return { score, reasons, reasonDetails };
 }
 
 function buildRankedCandidates(
@@ -176,7 +199,7 @@ function buildRankedCandidates(
   return shadeEntries
     .filter((entry) => reflectionDigits(entry.code).includes(target.primaryReflection))
     .map((entry) => {
-      const { score, reasons } = candidateScore(entry, target, diagnosis);
+      const { score, reasons, reasonDetails } = candidateScore(entry, target, diagnosis);
       return {
         code: entry.code,
         level: entry.depth,
@@ -185,6 +208,7 @@ function buildRankedCandidates(
         score,
         rank: 0,
         reasons,
+        reasonDetails,
       };
     })
     // Deterministic tie-break: score descending, level distance ascending, then catalog code ascending.
