@@ -160,13 +160,13 @@ describe("V0.4.7 service planner Shadow", () => {
   });
 
   it("routes a dark previous dye lift to corrective consultation", () => {
-    const result = service("GLOBAL", [diagnosis({ dyeHistory: "PREVIOUSLY_COLORED" })]);
+    const result = service("GLOBAL", [diagnosis({ dyeHistory: "PREVIOUSLY_COLORED" })], { targetLevel: 9 });
     expect(result.zones[0]?.action).toBe("CORRECTIVE_CONSULTATION");
     expect(result.requiredConsultation).toBe(true);
   });
 
   it("uses strand test for damaged hair with a lift", () => {
-    const result = service("GLOBAL", [diagnosis({ damage: "CLEARLY_DAMAGED" })]);
+    const result = service("GLOBAL", [diagnosis({ damage: "CLEARLY_DAMAGED" })], { targetLevel: 9 });
     expect(result.zones[0]?.action).toBe("STRAND_TEST_FIRST");
     expect(result.zones[0]?.requiredConsultation).toBe(true);
   });
@@ -204,6 +204,15 @@ describe("V0.4.7 service planner Shadow", () => {
     expect(result.zones.map((zone) => zone.action)).toEqual([
       "DEPOSIT_ONLY", "LIFT_AND_DEPOSIT", "LIFT_AND_DEPOSIT", "LIFT_AND_DEPOSIT",
     ]);
+  });
+
+  it("maps Root Melt roots to depth and requested lowlight panels to lowlight", () => {
+    const rootMelt = service("ROOT_MELT", [diagnosis({ zoneId: "roots", currentLevel: 7 })], { targetLevel: 5 });
+    expect(rootMelt.zones[0]?.action).toBe("DEEPEN_ROOT");
+    expect(rootMelt.zones[0]?.role).toBe("ROOT_DEPTH");
+    const lowlight = service("LOWLIGHT", [diagnosis({ zoneId: "mid-lengths", currentLevel: 7 })], { targetLevel: 5 });
+    expect(lowlight.zones[0]?.action).toBe("LOWLIGHT");
+    expect(lowlight.zones[0]?.role).toBe("LOWLIGHT_PANEL");
   });
 
   it("lowers confidence when history or porosity is unprovided", () => {
