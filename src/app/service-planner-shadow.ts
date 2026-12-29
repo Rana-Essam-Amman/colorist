@@ -185,6 +185,12 @@ function buildZoneDecision(input: ServicePlannerZoneInput): ServicePlannerZoneDe
     confidence = Math.min(confidence, 0.25);
   }
 
+  if (delta !== null && delta >= 3 && !evidence.some((item) =>
+    item.assumptions?.includes("AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION"),
+  )) {
+    evidence.push(policyEvidence("AWR_018_AND_DARK_BASE_COOL_BLONDE_EXCEPTION", "DISPUTED", null));
+  }
+
   if (diagnosis.greyPercentage !== null && diagnosis.greyPercentage > 50) {
     reasons.push("نسبة الشيب مرتفعة؛ توجد مخاطرة تغطية تحتاج استراتيجية صريحة.");
     if (!blockers.includes("GREY_STRATEGY_REQUIRED")) blockers.push("GREY_STRATEGY_REQUIRED");
