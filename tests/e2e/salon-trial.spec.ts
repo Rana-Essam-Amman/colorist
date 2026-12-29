@@ -1999,7 +1999,7 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
   await page.getByLabel("تاريخ الشعر - منتصف الأطوال").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - منتصف الأطوال").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - منتصف الأطوال").selectOption("7");
-  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("Golden::/3");
+  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("/3");
   await page.getByLabel("نية خدمة الصبغة - منتصف الأطوال").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("المسامية - منتصف الأطوال").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة منتصف الأطوال (غ)").fill("20");
@@ -2010,7 +2010,7 @@ test("Salon Trial: four-zone Employee UI keeps independent routing, consultation
   await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
   await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
   await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
-  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("Golden::/3");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/3");
   await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("45");
