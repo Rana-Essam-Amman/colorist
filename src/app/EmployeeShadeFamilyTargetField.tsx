@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import {
+  employeeShadeFamilyOptions,
+  employeeTargetCatalogStatus,
+} from "./employee-input-catalog.js";
+
+interface ReflectionOption { value: string; label: string; }
+
+export default function EmployeeShadeFamilyTargetField({
+  targetLevel, targetReflection, reflectionOptions, familyLabel, reflectionLabel, onTargetReflection,
+}: {
+  targetLevel: string;
+  targetReflection: string;
+  reflectionOptions: readonly ReflectionOption[];
+  familyLabel: string;
+  reflectionLabel: string;
+  onTargetReflection: (value: string) => void;
+}) {
+  const [selectedFamily, setSelectedFamily] = useState("");
+  useEffect(() => {
+    if (selectedFamily !== "" && selectedFamily !== targetReflection) setSelectedFamily("");
+  }, [selectedFamily, targetReflection]);
+
+  const options = [...reflectionOptions];
+  if (targetReflection !== "" && !options.some((option) => option.value === targetReflection)) {
+    const family = employeeShadeFamilyOptions.find((option) => option.value === targetReflection);
+    options.push({ value: targetReflection, label: family?.label ?? targetReflection });
+  }
+  const targetCode = targetLevel && targetReflection
+    ? `${targetLevel}${targetReflection === "NATURAL" ? "" : targetReflection}`
+    : "";
+  const availability = employeeTargetCatalogStatus(targetLevel, targetReflection);
+
+  return <>
+    <label className="employee-input-field">{familyLabel}
+      <select aria-label={familyLabel} value={selectedFamily}
+        onChange={(event) => {
+          const next = event.target.value;
+          setSelectedFamily(next);
+          if (next !== "") onTargetReflection(next);
+        }}>
+        <option value="">بدون اختيار عائلة — هدف يدوي</option>
+        {employeeShadeFamilyOptions.map((option) =>
+          <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>
+    <label className="employee-input-field">{reflectionLabel}
+      <select aria-label={reflectionLabel} value={targetReflection}
+        onChange={(event) => {
+          setSelectedFamily("");
+          onTargetReflection(event.target.value);
+        }} required>
+        <option value="">اختاري الانعكاس</option>
+        {options.map((option) =>
+          <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>
+    <output className="employee-target-family-summary" aria-label={`الهدف الرقمي — ${reflectionLabel}`}>
+      {targetCode === "" ? "الهدف الرقمي: غير مكتمل" : `الهدف الرقمي: ${targetCode}`}
+      {" · "}
+      {availability.status === "catalog_match" ? "درجة مطابقة موجودة في الكتالوج"
+        : availability.status === "derived_from_catalog"
+          ? `هدف مركّب من مكونات الكتالوج: ${availability.codes.join(" + ")}`
+          : availability.status === "not_in_catalog" ? `الكود غير موجود في الكتالوج: ${availability.codes.join(" + ")}`
+            : "استكملي المستوى والانعكاس"}
+      {selectedFamily !== "" ? " · عائلة مختارة" : " · اختيار يدوي"}
+    </output>
+  </>;
+}
