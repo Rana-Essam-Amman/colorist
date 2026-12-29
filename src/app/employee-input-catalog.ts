@@ -196,7 +196,7 @@ export const employeeShadeFamilyOptions: EmployeeShadeFamilyOption[] = [...new M
       value: `${entry.family}::${reflection}`,
       family: entry.family,
       reflection,
-      label: `${familyLabels[entry.family] ?? entry.family} · ${reflection === "NATURAL" ? "بدون لاحقة" : reflection.slice(1)}`,
+      label: `${familyLabels[entry.family] ?? entry.family} · ${reflection === "NATURAL" ? "بدون لاحقة" : reflection}`,
     }] as const;
   }),
 ).values()].sort((left, right) => left.label.localeCompare(right.label, "ar"));
