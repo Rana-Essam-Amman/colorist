@@ -17,6 +17,7 @@ export interface EmployeeRegionFormValues {
   hairHistory: HairHistory; currentShade: string; greyPercentage: number | null;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING" | undefined; unwantedReflection?: UnwantedReflection | undefined; unwantedReflectionSeverity?: UnwantedReflectionSeverity | undefined; porosity: HairPorosity; weight: string; stubbornGrey: boolean; hairCondition: EmployeeHairCondition;
   longHairDilution: boolean; zeroZeroUse: EmployeeZeroZeroUse;
+  serviceIntent?: "DYE_LIFT_LOWLIGHT" | undefined;
 }
 
 export default function EmployeeInputFields({
@@ -259,6 +260,12 @@ export default function EmployeeInputFields({
           <option value="">اختاري كوداً من الكتالوج</option>{currentShadeOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
         </select>
       </label>
+      {zoneServiceType === "DYE" && serviceType === "DYE" && mode === "ROOTS_LENGTHS" && <label className="employee-input-field">نية خدمة الصبغة - {title}
+        <select aria-label={`نية خدمة الصبغة - ${title}`} value={values.serviceIntent ?? ""} onChange={(event) =>
+          update({ ...values, serviceIntent: event.target.value === "DYE_LIFT_LOWLIGHT" ? "DYE_LIFT_LOWLIGHT" : undefined })}>
+          <option value="">صبغة عادية</option><option value="DYE_LIFT_LOWLIGHT">رفع / لولايت</option>
+        </select>
+      </label>}
       {title === "الأطوال" && mode === "ROOTS_LENGTHS" && serviceType === "DYE" && (
         zoneServiceType === "TONER" ? <label className="employee-input-field">كود التونر للأطوال
           <select aria-label="كود التونر للأطوال" value={lengthsTargetReflection} onChange={(event) => onLengthsTargetReflection(event.target.value)} required>
