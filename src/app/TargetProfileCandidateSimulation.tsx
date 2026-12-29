@@ -155,7 +155,7 @@ export default function TargetProfileCandidateSimulation() {
           <strong>{part.grams === null ? `الوزن غير متاح · ${part.percentage}%` : `${part.grams} غ · ${part.percentage}%`}</strong>
         </li>)}
       </ul>}
-      {result.totalDyeGrams === null && <p>بانتظار إدخال وزن الصبغة؛ النسب وترتيب المرشحين والتفسير متاحة دون غرامات.</p>}
+      {result.status === "SIMULATION_ONLY" && result.totalDyeGrams === null && <p>بانتظار إدخال وزن الصبغة؛ النسب وترتيب المرشحين والتفسير متاحة دون غرامات.</p>}
       {result.developer && <p>الأكسجين: {result.developer.volume} Vol · {result.developer.grams} غ · نسبة 1:1 · الوقت {result.developer.timeMinutes?.min}-{result.developer.timeMinutes?.max} دقيقة.</p>}
       <h5>ترتيب الدرجات المرشحة</h5>
       <ol>{result.rankedCandidates.slice(0, 6).map((candidate) => <li key={candidate.code}>

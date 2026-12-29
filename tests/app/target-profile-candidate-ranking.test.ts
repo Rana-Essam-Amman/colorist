@@ -157,6 +157,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
 
   it("allows missing and null dye weight while preserving percentages and ranking without grams", () => {
     const { dyeGrams: _knownWeight, ...withoutWeight } = goldenDiagnosis;
+    expect(_knownWeight).toBe(60);
     for (const diagnosis of [withoutWeight, { ...goldenDiagnosis, dyeGrams: null }]) {
       const result = simulateTargetCandidates(goldenTarget, diagnosis);
       expect(result.status).toBe("SIMULATION_ONLY");
@@ -189,7 +190,7 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
       status: "PROVISIONAL",
       provenance: { source: "INTERNAL_CALIBRATION", officialElgonRule: false },
       scoring: {
-        levelProximity: 20, primaryReflection: 40, secondaryReflection: 15,
+        levelProximity: 20, levelDistancePenaltyPerLevel: 10, primaryReflection: 40, secondaryReflection: 15,
         mutingReflection: 15, saturationFit: 10, liftCompatibility: 10,
         singleReflectionSaturationPenalty: 12,
       },

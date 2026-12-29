@@ -94,6 +94,7 @@ export const TARGET_CANDIDATE_RANKING_POLICY = {
   },
   scoring: {
     levelProximity: 20,
+    levelDistancePenaltyPerLevel: 10,
     primaryReflection: 40,
     secondaryReflection: 15,
     mutingReflection: 15,
@@ -183,7 +184,7 @@ function candidateScore(
     reflections.includes(target.mutingReflection);
   const distance = Math.abs(level - target.targetLevel);
   const weights = TARGET_CANDIDATE_RANKING_POLICY.scoring;
-  const levelPoints = Math.max(0, weights.levelProximity - distance * 10);
+  const levelPoints = Math.max(0, weights.levelProximity - distance * weights.levelDistancePenaltyPerLevel);
   const saturationPenalty = (target.saturation === "low" || target.saturation === "medium-low") &&
     reflections.length === 1 ? weights.singleReflectionSaturationPenalty : 0;
   const zoneLevels = diagnosis.zoneLevels && diagnosis.zoneLevels.length > 0
