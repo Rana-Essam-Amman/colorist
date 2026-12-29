@@ -24,7 +24,7 @@ export interface EmployeeMultiZoneInput extends Omit<EmployeeInputZoneValues, "w
   targetLevel?: string | null;
   targetReflection?: string | null;
   weight?: number | null;
-  serviceIntent?: string | null;
+  serviceIntent?: string | null | undefined;
 }
 
 export interface EmployeeMultiZoneTimer {
