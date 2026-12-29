@@ -18,9 +18,9 @@ const emptyValues = (): EmployeeRegionFormValues => ({
 });
 const initialZones: Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }> = {
   roots: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
-  "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
-  "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "" },
+  "mid-lengths": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
+  ends: { enabled: true, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
+  "face-frame": { enabled: false, serviceType: "DYE", correctorReinforcement: "NONE", values: emptyValues(), targetLevel: "", targetReflection: "", targetShadeFamily: "" },
 };
 type ZoneState = Record<EmployeeMultiZoneId, { enabled: boolean; serviceType: EmployeeServiceType; correctorReinforcement: "NONE" | "LIGHT" | "STRONG"; values: EmployeeRegionFormValues; targetLevel: string; targetReflection: string; targetShadeFamily: string }>;
 
