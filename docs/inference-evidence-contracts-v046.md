@@ -14,7 +14,7 @@ Execution, Export, and Print remain closed. Every `InferenceCase` is stamped wit
 | Zone vocabulary | Existing `TargetZoneId` | Reused |
 | Hair history / condition | `EmployeeHairHistory`, `EmployeeHairCondition` | Imported from employee input model |
 | Porosity | `HairPorosity` from Chemical Brain | Imported |
-| Diagnosis | `EmployeeInputZoneValues`, `EmployeeMultiZoneResultZone`, four-zone diagnosis flow | Snapshot adds confidence/missing/prior-lightening metadata; does not replace diagnosis |
+| Diagnosis | `EmployeeInputZoneValues`, `EmployeeMultiZoneResultZone`, four-zone diagnosis flow | Snapshot adds confidence/unprovided/prior-lightening metadata; does not replace diagnosis |
 | Candidate reasons | `CandidateReason` from V0.4.5 | Reused |
 | Formula boundary | `DyeFormulaSolverComponent`, `DyeFormulaSolverResult`, `ChemicalBrainComponent` | Existing semantics remain source references; no solver calls |
 | Numeric planner | `DiagnosisMixPlan`, `NumericMixCandidate` | Read-only architecture context only |
@@ -26,7 +26,7 @@ The contracts live in `src/app/inference-evidence-contracts.ts`, alongside curre
 
 1. **Reference Look observation:** neutral `LOOK-###` descriptors store extracted colour attributes by zone only. No source identity, salon/source names, links, photos, or videos. A Reference Look is an internal learning descriptor, not a formula teacher.
 2. **Confirmed Target Profile:** reuses the existing employee-confirmed `TargetProfile`. Reference Look is optional and cannot silently become the confirmed target.
-3. **Hair Diagnosis:** records current level, grey, dye history, previous lightening, porosity, damage, confidence, missing fields, and evidence. Unknowns remain explicit.
+3. **Hair Diagnosis:** records current level, grey, dye history, previous lightening, porosity, damage, confidence, unprovided fields, and evidence. Unknowns remain explicit.
 4. **Service Plan Decision:** records service kind, ordered steps/roles, reasons, blockers, consultation requirement, and evidence. It is a snapshot, not a new planner.
 5. **Formula Candidate:** records shade components, role, ratio, nullable grams/developer, policy reference, reasons, and evidence. It does not solve or authorize a formula.
 6. **Estimated Outcome:** a *Directional Estimate*, with directions/ranges, confidence, mandatory assumptions, blockers, estimator version, and evidence. It is not measured, guaranteed, or represented by exact Delta E.
@@ -39,8 +39,8 @@ The contracts live in `src/app/inference-evidence-contracts.ts`, alongside curre
 | V0.4.5 candidate-ranking policy | `INTERNAL_CALIBRATION / PROVISIONAL` | Internal ranking/ratio calibration only |
 | Copper example `7/43 + 6/38 + 0/0` | `EXPERT_HYPOTHESIS / HYPOTHESIS` | Example hypothesis; not Golden Truth or execution rule |
 | Balayage + Root Melt + Toner + 10 Vol teaching example | `EDUCATIONAL_EXAMPLE / EDUCATIONAL_ONLY` + `BLOCKED_FOR_EXECUTION` | Educational classification only; policy/calibration unresolved |
-| AWR-018 and Dark-base cool-blonde exception | `CROSS_BRAND_CONSENSUS / CONFLICTED` | Conflict preserved; Developer Policy unchanged |
-| Natural minimum-share difference: Chemical Brain vs Shadow Planner | `INTERNAL_CALIBRATION / CONFLICTED` | Divergence preserved; neither engine changed |
+| AWR-018 and Dark-base cool-blonde exception | `CROSS_BRAND_CONSENSUS / DISPUTED` | Disagreement retained; Developer Policy unchanged |
+| Natural minimum-share difference: Chemical Brain vs Shadow Planner | `INTERNAL_CALIBRATION / DISPUTED` | Divergence preserved; neither engine changed |
 
 The registry is metadata only. Copper mix values remain in the existing V0.4.5 tests and the descriptive ledger; they are not introduced into a production inference algorithm. The Balayage sequence is educational-only, not a recipe.
 
