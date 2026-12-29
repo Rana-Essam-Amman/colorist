@@ -705,6 +705,7 @@ export type EmployeeInputTraceValues = EmployeeInputValues | (Omit<EmployeeInput
 
 export interface EmployeeInputZoneValues {
   serviceType?: EmployeeServiceType | undefined;
+  serviceIntent?: string | null | undefined;
   longHairDilution?: boolean;
   hairHistory: EmployeeHairHistory;
   currentShadeCode: string;
@@ -736,7 +737,9 @@ function deriveEmployeeZoneCore(
   values: EmployeeInputZoneValues,
   targetLevel: string,
   targetReflection: string,
+  serviceSolver?: DyeFormulaSolver,
 ): EmployeeInputResult {
+  const hasExplicitIntent = values.serviceIntent != null;
   if (!values.serviceType) {
     return applyEmployeeDyeDeveloperSelection({
       status: "BLOCKED - NO VALID DERIVATION", formula: null, mixingRatio: null,
@@ -774,13 +777,14 @@ function deriveEmployeeZoneCore(
   if (values.serviceType !== "TONER" && numericTargetLevel !== 12 && hairCondition === "CLEARLY_DAMAGED" && currentLevel !== null && Number.isFinite(numericTargetLevel) && numericTargetLevel > currentLevel) {
     return conditionAssessmentResult("وقفي، الشعر تالف بوضوح والهدف أفتح من اللون الحالي. بده تقييم قبل أي تفتيح.");
   }
-  if (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0) {
+  if ((!hasExplicitIntent && (values.weight === null || !Number.isFinite(values.weight) || values.weight <= 0)) ||
+      (values.weight !== null && (!Number.isFinite(values.weight) || values.weight <= 0))) {
     return blockedZoneResult(`وزن صبغة ${zoneName} يجب أن يكون أكبر من صفر.`);
   }
   const greyIsNotApplicable = values.serviceType === "TONER" || values.serviceType === "CHROMA";
-  if ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode ||
+  if (!hasExplicitIntent && ((!values.hairHistory && targetLevel !== "12") || !values.currentShadeCode ||
       (!greyIsNotApplicable && (values.greyPercentage === null || !Number.isFinite(values.greyPercentage))) || values.porosity === "UNKNOWN" ||
-      !targetLevel || !targetReflection) {
+      !targetLevel || !targetReflection)) {
     return blockedZoneResult(`أكملي تشخيص ${zoneName} والهدف المشترك قبل الاشتقاق.`);
   }
   const result = deriveEmployeeInput({
@@ -796,8 +800,18 @@ function deriveEmployeeZoneCore(
     ...(values.zeroZeroRemovalStrength ? { zeroZeroRemovalStrength: values.zeroZeroRemovalStrength } : {}),
     ...(values.strandTestAccepted !== undefined ? { strandTestAccepted: values.strandTestAccepted } : {}),
     ...(values.colourRemovalAssessmentPending !== undefined ? { colourRemovalAssessmentPending: values.colourRemovalAssessmentPending } : {}),
-  }, values.weight);
+    ...(values.serviceIntent !== undefined ? { serviceIntent: values.serviceIntent } : {}),
+  }, values.weight, serviceSolver);
   if (!result.formula) return result;
+  if (hasExplicitIntent && values.weight === null) {
+    const fractionTotal = result.formula.reduce(
+      (sum, component) => sum + component.fraction.numerator / component.fraction.denominator, 0,
+    );
+    if (Math.abs(fractionTotal - 1) > 0.000001 || result.formula.some((component) => component.grams !== null)) {
+      return blockedZoneResult(`مجموع كسور خلطة ${zoneName} غير صالح؛ أوقفي الاشتقاق.`);
+    }
+    return { ...addHairConditionWarning(result, hairCondition), developerGramsConfirmed: null };
+  }
   const componentTotal = result.formula.reduce((sum, component) => sum + (component.grams ?? 0), 0);
   if (result.formula.some((component) => component.grams === null) ||
       Math.abs(componentTotal - values.weight) > 0.000001) {
@@ -817,9 +831,10 @@ export function deriveEmployeeInputZone(
   values: EmployeeInputZoneValues,
   targetLevel: string,
   targetReflection: string,
+  serviceSolver?: DyeFormulaSolver,
 ): EmployeeInputResult {
   const normalizedValues = normalizeEmployeeServiceValues({ ...values, targetLevel, targetReflection });
-  const result = deriveEmployeeZoneCore(zoneName, { ...values, ...normalizedValues }, targetLevel, targetReflection);
+  const result = deriveEmployeeZoneCore(zoneName, { ...values, ...normalizedValues }, targetLevel, targetReflection, serviceSolver);
   const trace = result.trace ?? buildEmployeeInputTrace({
     serviceType: values.serviceType,
     hairHistory: values.hairHistory,
