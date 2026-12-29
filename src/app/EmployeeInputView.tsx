@@ -116,7 +116,7 @@ function EmployeeRepigmentationDetails({ result }: { result: EmployeeInputResult
 
 export default function EmployeeInputView() {
   const [mode, setMode] = useState<"SINGLE" | "ROOTS_LENGTHS">("SINGLE");
-  const [fourZones, setFourZones] = useState(false);
+  const [fourZones, setFourZones] = useState(true);
   const [serviceType, setServiceType] = useState<EmployeeServiceType>("DYE");
   const [serviceIntent, setServiceIntent] = useState<"DYE_LIFT_LOWLIGHT" | undefined>(undefined);
   const [lengthsServiceType, setLengthsServiceType] = useState<"DYE" | "TONER" | "CHROMA">("DYE");
