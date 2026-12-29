@@ -5,6 +5,10 @@ import { candidateDiluterEntry, candidatePercentages, mainOnlyPercentages, rankS
 export { TARGET_CANDIDATE_RANKING_POLICY, isTargetZoneId } from "./target-candidate-ranking-core.js";
 export type { TargetZoneId, TargetProfile, TargetSimulationDiagnosis, CandidateReason, RankedShadeCandidate, SimulationMixPart, TargetCandidateSimulation } from "./target-candidate-ranking-core.js";
 
+function roundTenths(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 function allocation(total: number, percentages: readonly [number, number, number]): [number, number, number] {
   const raw = percentages.map((percentage) => total * percentage / 100);
   const rounded: [number, number, number] = [roundTenths(raw[0] ?? 0), roundTenths(raw[1] ?? 0), roundTenths(raw[2] ?? 0)];
