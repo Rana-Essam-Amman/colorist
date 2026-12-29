@@ -64,6 +64,13 @@ describe("V0.4.5 target profile and candidate ranking simulation", () => {
       "لا يغطي التغبير 8.",
       "تشبّع الانعكاس المفرد أعلى من نطاق الهدف في سياسة المعايرة المؤقتة.",
     ]));
+    expect(candidate?.reasonDetails).toEqual(expect.arrayContaining([
+      { code: "LEVEL_BELOW_TARGET", outcome: "negative", message: "مستواه 6 أغمق من الهدف البصري 6.8." },
+      { code: "PRIMARY_REFLECTION_COVERED", outcome: "positive", message: "يغطي الانعكاس الأساسي 4." },
+      { code: "SECONDARY_REFLECTION_NOT_COVERED", outcome: "negative", message: "لا يغطي الانعكاس الثاني 3." },
+      { code: "MUTING_REFLECTION_NOT_COVERED", outcome: "negative", message: "لا يغطي التغبير 8." },
+      { code: "SATURATION_HIGHER_THAN_TARGET", outcome: "negative", message: "تشبّع الانعكاس المفرد أعلى من نطاق الهدف في سياسة المعايرة المؤقتة." },
+    ]));
   });
 
   it("ranks 6/4 first when it is the confirmed level-6 high-saturation target", () => {
