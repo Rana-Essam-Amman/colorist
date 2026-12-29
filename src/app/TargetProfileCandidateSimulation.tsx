@@ -108,7 +108,7 @@ export default function TargetProfileCandidateSimulation() {
         <label className="employee-input-field">المستوى الحالي
           <input inputMode="decimal" value={currentLevel} onChange={(event) => setCurrentLevel(event.target.value)} placeholder="المستوى الحالي" />
         </label>
-        <label className="employee-input-field">تاريخ الشعر
+        <label className="employee-input-field">حالة الصبغة السابقة
           <select value={history} onChange={(event) => { if (isHairHistory(event.target.value)) setHistory(event.target.value); }}>
             <option value="NATURAL">طبيعي غير مصبوغ</option>
             <option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option>
