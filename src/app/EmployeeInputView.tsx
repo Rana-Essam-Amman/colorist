@@ -254,25 +254,42 @@ export default function EmployeeInputView() {
   }
   function toZoneValues(region: EmployeeRegionFormValues) {
     return { hairHistory: region.hairHistory, currentShadeCode: region.currentShade, greyPercentage: region.greyPercentage,
-      greyCoverageStrategy: region.greyCoverageStrategy, unwantedReflection: region.unwantedReflection, unwantedReflectionSeverity: region.unwantedReflectionSeverity, porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution, zeroZeroUse: region.zeroZeroUse, weight: region.weight.trim() === "" ? null : Number(region.weight) };
+      greyCoverageStrategy: region.greyCoverageStrategy, unwantedReflection: region.unwantedReflection, unwantedReflectionSeverity: region.unwantedReflectionSeverity,
+      porosity: region.porosity, stubbornGrey: region.stubbornGrey === true, hairCondition: region.hairCondition, longHairDilution: region.longHairDilution,
+      zeroZeroUse: region.zeroZeroUse, serviceIntent: region.serviceIntent, weight: region.weight.trim() === "" ? null : Number(region.weight) };
   }
   function calculateZones() {
-    const derived = deriveEmployeeInputZones({
-      serviceType, targetLevel, targetReflection, lengthsServiceType,
-      lengthsTargetLevel: lengthsServiceType === "DYE" ? targetLevel : lengthsTargetLevel || targetLevel,
-      lengthsTargetReflection: lengthsServiceType === "DYE" ? targetReflection : lengthsTargetReflection || targetReflection,
-      correctorReinforcement,
-    }, toZoneValues(roots), toZoneValues(lengths));
-    setZonesResult(derived); setResult(null);
+    if (serviceType === "DYE" && lengthsServiceType === "DYE") {
+      const derived = deriveEmployeeMultiZoneInput([
+        { ...toZoneValues(roots), zoneId: "roots", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: roots.serviceIntent, correctorReinforcement },
+        { ...toZoneValues(lengths), zoneId: "mid-lengths", serviceType: "DYE", targetLevel, targetReflection, serviceIntent: lengths.serviceIntent, correctorReinforcement },
+      ]);
+      setMultiZoneResult(derived); setZonesResult(null); setResult(null);
+      for (const zone of derived.zones) {
+        recordAudit(`قرار ${zone.label}`, `${zone.status} · ${zone.reason ?? ""} · ${zone.nextStep ?? ""}`);
+        if (zone.status === "solver_routed") {
+          recordAudit(`خلطة ${zone.label}`, zone.components?.map((part) => `${part.code}: ${part.grams === null ? "كسور فقط" : `${part.grams} غ`}`).join(" · ") ?? "غير متاحة");
+        }
+      }
+      recordAudit("مجاميع المناطق", `${derived.totals.status} · الصبغة: ${derived.totals.dyeGrams ?? "غير متاحة"} غ · Developer: ${derived.totals.developerGramsProvisional ?? "غير محسوب"} غ`);
+    } else {
+      const derived = deriveEmployeeInputZones({
+        serviceType, targetLevel, targetReflection, lengthsServiceType,
+        lengthsTargetLevel: lengthsServiceType === "DYE" ? targetLevel : lengthsTargetLevel || targetLevel,
+        lengthsTargetReflection: lengthsServiceType === "DYE" ? targetReflection : lengthsTargetReflection || targetReflection,
+        correctorReinforcement,
+      }, toZoneValues(roots), toZoneValues(lengths));
+      setZonesResult(derived); setMultiZoneResult(null); setResult(null);
+      if (derived.executionReady) {
+        recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
+        recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
+        recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
+      } else {
+        recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
+      }
+    }
     recordAudit("مدخلات الجذور", `الحالي: ${roots.currentShade} · التاريخ: ${roots.hairHistory} · الحالة: ${roots.hairCondition} · الشيب: ${roots.greyPercentage ?? "غير محدد"} · المسامية: ${roots.porosity} · الوزن: ${roots.weight || "غير محدد"} غ`);
     recordAudit("مدخلات الأطوال", `الحالي: ${lengths.currentShade} · التاريخ: ${lengths.hairHistory} · الحالة: ${lengths.hairCondition} · الشيب: ${lengths.greyPercentage ?? "غير محدد"} · المسامية: ${lengths.porosity} · الوزن: ${lengths.weight || "غير محدد"} غ`);
-    if (derived.executionReady) {
-      recordAudit("خلطة الجذور", describeSalonTrialFormula(derived.roots));
-      recordAudit("خلطة الأطوال", describeSalonTrialFormula(derived.lengths));
-      recordAudit("خطة التطبيق", derived.applicationInstruction ?? "");
-    } else {
-      recordAudit("حجب التنفيذ", derived.blockedZones.map((block) => `${block.zone}: ${block.status} — ${block.explanation.join(" ")}`).join(" · "));
-    }
   }
   function clearSingleResult<T>(setter: (value: T) => void, value: T) {
     setter(value); setResult(null); setZonesResult(null); setMultiZoneResult(null);
