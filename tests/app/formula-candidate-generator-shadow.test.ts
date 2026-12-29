@@ -50,19 +50,30 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
     expect(result.candidates).toHaveLength(0);
     expect(result.blockReasons).toContain("GREY_STRATEGY_REQUIRED");
   });
-  it("keeps supplied grey strategy conditional and Natural ratio disputed, not calculated", () => {
-    const result = generateFormulaCandidatesShadow({
-      targetProfile: { ...target, primaryReflection: 8, secondaryReflection: 5 }, diagnosis: diagnosis({ greyPercentage: 80 }),
-      serviceDecision: makeDecision("DEPOSIT_ONLY", { blockers: ["GREY_STRATEGY_REQUIRED"] }),
-      greyStrategy: "FULL_COVERAGE",
-    });
-    expect(result.status).toBe("GENERATED");
-    expect(result.naturalRatioStatus).toBe("DISPUTED");
-    expect(result.candidates.every((candidate) => candidate.conditionalOnGreyStrategy)).toBe(true);
-    expect(result.candidates.some((candidate) => candidate.components.some((part) => part.code === "7/85"))).toBe(true);
-    expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
-    expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
-  });
+  it.each(["DEPOSIT_ONLY", "LIFT_AND_DEPOSIT", "DEEPEN_ROOT", "LOWLIGHT"] as const)(
+    "marks %s grey candidates as incomplete conditional color families",
+    (action) => {
+      const result = generateFormulaCandidatesShadow({
+        targetProfile: { ...target, primaryReflection: 8, secondaryReflection: 5 },
+        diagnosis: diagnosis({ greyPercentage: 80 }),
+        serviceDecision: makeDecision(action, { blockers: ["GREY_STRATEGY_REQUIRED"] }),
+        greyStrategy: "FULL_COVERAGE",
+      });
+      expect(result.status).toBe("GENERATED_INCOMPLETE_FAMILY");
+      expect(result.naturalRatioStatus).toBe("DISPUTED");
+      expect(result.candidates.length).toBeGreaterThan(0);
+      expect(result.candidates.every((candidate) => candidate.conditionalOnGreyStrategy)).toBe(true);
+      expect(result.candidates.every((candidate) => candidate.completionStatus === "INCOMPLETE_CONDITIONAL_FAMILY")).toBe(true);
+      expect(result.candidates.every((candidate) => candidate.unresolvedComponents).toEqual(
+        [{ role: "NATURAL", ratio: null, reason: "NATURAL_RATIO_DISPUTED" }],
+      )).toBe(true);
+      expect(result.candidates.every((candidate) => candidate.components.every((part) => part.shadowRole !== "NATURAL"))).toBe(true);
+      expect(result.candidates.every((candidate) => candidate.acceptanceReasons.some((reason) =>
+        typeof reason === "string" && reason.includes("Natural") && reason.includes("التغطية الكاملة غير مؤكدة")))).toBe(true);
+      expect(result.candidates.every((candidate) => candidate.completionStatus !== "COMPLETE")).toBe(true);
+      expect(result.evidence.some((item) => item.status === "DISPUTED" && item.assumptions?.includes("NATURAL_GREY_COVERAGE_RATIO"))).toBe(true);
+    },
+  );
   it("supports Balayage root DEEPEN_ROOT while ends await achieved lightening", () => {
     const root = diagnosis({ zoneId: "roots", currentLevel: 10 });
     const ends = diagnosis({ zoneId: "ends", currentLevel: 5 });
@@ -92,6 +103,8 @@ describe("V0.4.8 Formula Candidate Generator Shadow", () => {
       diagnosis: hair, serviceDecision: service,
     });
     expect(result.status).toBe("GENERATED");
+    expect(result.candidates.every((candidate) => candidate.unresolvedComponents.length === 0)).toBe(true);
+    expect(result.candidates.every((candidate) => candidate.completionStatus === "COMPLETE")).toBe(true);
     expect(result.candidates.some((candidate) => candidate.components.some((part) => part.code === "0/0"))).toBe(true);
     const diluted = result.candidates.find((candidate) => candidate.components.some((part) => part.code === "0/0"));
     expect(diluted?.components.map((part) => part.ratio)).toEqual([80, 20]);
