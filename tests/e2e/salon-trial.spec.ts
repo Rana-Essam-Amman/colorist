@@ -1913,3 +1913,78 @@ test("Salon Trial: independent roots Lift formula and previously coloured length
     expect(visibleText).not.toContain(token);
   }
 });
+
+
+test("Salon Trial: four-zone Employee UI keeps independent routing, consultation, assessment, totals and timers", async ({ page }) => {
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button", { name: "إدخال الموظفة" }).click();
+  await page.getByRole("button", { name: "المناطق الأربع" }).click();
+
+  const rootsToggle = page.getByLabel("تفعيل الجذور");
+  const midToggle = page.getByLabel("تفعيل منتصف الأطوال");
+  const endsToggle = page.getByLabel("تفعيل الأطراف");
+  const faceToggle = page.getByLabel("تفعيل إطار الوجه");
+  await expect(rootsToggle).toBeChecked();
+  await expect(midToggle).not.toBeChecked();
+  await expect(endsToggle).toBeChecked();
+  await expect(faceToggle).not.toBeChecked();
+  await midToggle.check();
+  await faceToggle.check();
+
+  await page.getByLabel("تاريخ الشعر - الجذور").selectOption("NATURAL");
+  await page.getByLabel("لون الشعر الحالي - الجذور").selectOption("5/3");
+  await page.getByLabel("المستوى الهدف - الجذور").selectOption("6.5");
+  await page.getByLabel("انعكاس الهدف - الجذور").selectOption("/85");
+  await page.getByLabel("نية خدمة الصبغة - الجذور").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
+  const rootsGrey = page.getByLabel("نسبة الشيب - الجذور");
+  await rootsGrey.press("ArrowUp");
+  await rootsGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - منتصف الأطوال").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - منتصف الأطوال").selectOption("7/3");
+  await page.getByLabel("المستوى الهدف - منتصف الأطوال").selectOption("7");
+  await page.getByLabel("انعكاس الهدف - منتصف الأطوال").selectOption("/3");
+  await page.getByLabel("نية خدمة الصبغة - منتصف الأطوال").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - منتصف الأطوال").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة منتصف الأطوال (غ)").fill("20");
+  const midGrey = page.getByLabel("نسبة الشيب - منتصف الأطوال");
+  await midGrey.press("ArrowUp");
+  await midGrey.press("Home");
+
+  await page.getByLabel("تاريخ الشعر - الأطراف").selectOption("PREVIOUSLY_COLORED");
+  await page.getByLabel("لون الشعر الحالي - الأطراف").selectOption("7/3");
+  await page.getByLabel("المستوى الهدف - الأطراف").selectOption("8");
+  await page.getByLabel("انعكاس الهدف - الأطراف").selectOption("/3");
+  await page.getByLabel("نية خدمة الصبغة - الأطراف").selectOption("DYE_LIFT_LOWLIGHT");
+  await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
+  await page.getByLabel("وزن صبغة الأطراف (غ)").fill("45");
+  const endsGrey = page.getByLabel("نسبة الشيب - الأطراف");
+  await endsGrey.press("ArrowUp");
+  await endsGrey.press("Home");
+
+  await page.getByRole("button", { name: "عرض نتيجة المناطق المفعّلة" }).click();
+  const outcome = page.getByRole("region", { name: "نتائج المناطق الأربع" });
+  const labels = await outcome.locator(".employee-zone-result-card h3").allTextContents();
+  expect(labels).toEqual(["الجذور", "منتصف الأطوال", "الأطراف", "إطار الوجه"]);
+  const rootsResult = outcome.getByRole("region", { name: "نتيجة الجذور" });
+  const midResult = outcome.getByRole("region", { name: "نتيجة منتصف الأطوال" });
+  const endsResult = outcome.getByRole("region", { name: "نتيجة الأطراف" });
+  const faceResult = outcome.getByRole("region", { name: "نتيجة إطار الوجه" });
+  await expect(rootsResult.locator(".employee-formula-list")).toBeVisible();
+  await expect(rootsResult.locator(".employee-timer-panel")).toHaveCount(1);
+  await expect(midResult).toContainText("تحتاج هذه المنطقة إلى استكمال التقييم");
+  await expect(endsResult).toContainText("تحتاج هذه المنطقة إلى استشارة");
+  await expect(endsResult.locator(".employee-formula-list, .employee-oxidant-weight, .employee-timer-panel")).toHaveCount(0);
+  await expect(faceResult).toContainText("تحتاج هذه المنطقة إلى استكمال التقييم");
+  await expect(faceResult.locator(".employee-formula-list, .employee-oxidant-weight, .employee-timer-panel")).toHaveCount(0);
+  await expect(outcome.getByText("حالة المجموع: جزئي.")).toBeVisible();
+  await expect(outcome.getByText("تنفيذ التركيبة والتصدير والطباعة ما زال مغلقاً.")).toBeVisible();
+  const visibleText = await page.locator("body").innerText();
+  for (const token of ["EmployeeInputTrace", "EmployeeInputZoneTrace", "DYE_APPLIED",
+    "APPROVED_FOR_FORMULA_EXECUTION", "chemicalRules", "ignoredInputs",
+    "OFFICIAL_ELGON_CATALOG", "INTERNAL_ENGINEERING_DECISION"]) {
+    expect(visibleText).not.toContain(token);
+  }
+});
