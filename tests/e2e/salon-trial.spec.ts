@@ -2159,7 +2159,7 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("المسامية - الجذور").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الجذور (غ)").fill("30");
   await page.getByLabel("عائلة اللون - الجذور").selectOption("Golden::/3");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون - الجذور")).toContainText("6/3");
+  await expect(page.getByLabel("ملخص الهدف الرقمي الجذور")).toContainText("6/3");
   await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
   await expect(page.getByLabel("لون الشعر الحالي - الجذور")).toHaveValue("5/3");
   await expect(page.getByLabel("تاريخ الشعر - الجذور")).toHaveValue("NATURAL");
@@ -2177,7 +2177,7 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await page.getByLabel("المسامية - الأطراف").selectOption("NORMAL");
   await page.getByLabel("وزن صبغة الأطراف (غ)").fill("40");
   await page.getByLabel("عائلة اللون - الأطراف").selectOption("Ash::/1");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون - الأطراف")).toContainText("8/1");
+  await expect(page.getByLabel("ملخص الهدف الرقمي الأطراف")).toContainText("8/1");
   await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("8");
   await expect(page.getByLabel("لون الشعر الحالي - الأطراف")).toHaveValue("7/3");
   await expect(page.getByLabel("تاريخ الشعر - الأطراف")).toHaveValue("PREVIOUSLY_COLORED");
@@ -2200,7 +2200,7 @@ test("Salon Trial: four-zone shade family routes roots and offers explicit same-
   await expect(page.getByLabel("المستوى الهدف - الأطراف")).toHaveValue("6");
   await expect(page.getByLabel("انعكاس الهدف - الأطراف")).toHaveValue("/1");
   await expect(page.getByLabel("المستوى الهدف - الجذور")).toHaveValue("6");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون - الجذور")).toContainText("6/3");
+  await expect(page.getByLabel("ملخص الهدف الرقمي الجذور")).toContainText("6/3");
   await expect(ends).not.toContainText("استشارة");
   await expect(ends).toContainText("6/1");
   await expect(roots).toContainText("6/3");
@@ -2220,15 +2220,15 @@ test("Salon Trial: single-zone family selection preserves the numeric target and
   await page.getByLabel("لون الشعر الحالي").selectOption("5/3");
   await page.getByLabel("المستوى الكسري").selectOption("6");
   await page.getByLabel("عائلة اللون").selectOption("Golden::/3");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون")).toContainText("6/3");
+  await expect(page.getByLabel("ملخص الهدف الرقمي للمدخل الحالي")).toContainText("6/3");
   await expect(page.getByLabel("المستوى الكسري")).toHaveValue("6");
   await expect(page.getByLabel("لون الشعر الحالي")).toHaveValue("5/3");
   await expect(page.getByLabel("تاريخ الشعر")).toHaveValue("NATURAL");
 
   await page.getByLabel("الانعكاس من الكتالوج").selectOption("/1");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون")).toContainText("6/1");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون")).toContainText("اختيار يدوي");
+  await expect(page.getByLabel("ملخص الهدف الرقمي للمدخل الحالي")).toContainText("6/1");
+  await expect(page.getByLabel("ملخص الهدف الرقمي للمدخل الحالي")).toContainText("اختيار يدوي");
   await page.getByLabel("عائلة اللون").selectOption("");
   await expect(page.getByLabel("الانعكاس من الكتالوج")).toHaveValue("/1");
-  await expect(page.getByLabel("الهدف الرقمي — عائلة اللون")).toContainText("6/1");
+  await expect(page.getByLabel("ملخص الهدف الرقمي للمدخل الحالي")).toContainText("6/1");
 });
