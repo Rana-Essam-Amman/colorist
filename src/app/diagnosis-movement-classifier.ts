@@ -1,10 +1,10 @@
-import type { HairPorosity } from "../domain/formula/chemical-brain.js";
 import type {
   EmployeeHairCondition,
   EmployeeHairHistory,
   EmployeeServiceType,
 } from "./employee-input-values.js";
 
+export type DiagnosisPorosity = "NORMAL" | "HIGH" | "LOW" | "UNKNOWN";
 export type DiagnosisMovement = "deposit" | "same-level tone shift" | "lift";
 export type DiagnosisMovementAssessmentReason =
   | "CURRENT_LEVEL_UNKNOWN"
@@ -28,7 +28,7 @@ export interface DiagnosisMovementInput {
   greyPercentage: number | null;
   greyCoverageStrategy?: "FULL_COVERAGE" | "GREY_BLENDING";
   hairCondition?: EmployeeHairCondition;
-  porosity?: HairPorosity | null;
+  porosity?: DiagnosisPorosity | null;
   targetRed?: number;
   targetCopper?: number;
 }
