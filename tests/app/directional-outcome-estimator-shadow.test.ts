@@ -96,8 +96,8 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     const result = estimate({
       targetProfile: profile({ targetLevel: 7 }),
       candidate: candidate({ components: [
-        { code: "4/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
-      ], mainCode: "4/1" }),
+        { code: "4/85", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "4/85" }),
     });
     expect(result.levelDirection).toBe("DARKER_THAN_TARGET");
     expect(result.darknessRisk).toBe("HIGH");
