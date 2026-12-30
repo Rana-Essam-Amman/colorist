@@ -2266,6 +2266,28 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Runtime schema-version validation for a non-chemical observation contract; technical validation only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "reference-look-label-missing-coverage-fields",
+      "filePattern": "^(src/app/reference-look-label\\.ts|tests/app/reference-look-label\\.test\\.ts)$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missingLookIds|trainUnlabeledOrMissing|holdoutUnlabeledOrMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact reference-look coverage result field names for absent look IDs and split counts; contract accounting only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "reference-look-label-schema-version-validation",
+      "filePattern": "^(src/app/reference-look-label\\.ts|tests/app/reference-look-label\\.test\\.ts)$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact schema-version validation error for the reference-look label data contract; technical validation only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
