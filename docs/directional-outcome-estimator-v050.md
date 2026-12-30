@@ -17,7 +17,7 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 | Reflection digit | Family/name evidence | Temperature classification used by V0.5.0 | Evidence strength and boundary |
 |---:|---|---|---|
 | 0 | Natural / Naturals; codes without a suffix and /00 | NEUTRAL | Strong for the name (AWR-001); neutral is limited to the Natural family label, not a measured pigment temperature. |
-| 1 | Ash; Ash Pearl; Intense Gray; Ash Brown | COOL, provisional | Medium/provisional only: AWR-001 names Ash; the existing diagnosis-mix planner marks observed orange + ash-target as a potential conflict. This does not establish a universal thermal scale. |
+| 1 | Ash; Ash Pearl; Intense Gray; Ash Brown | COOL, provisional | Medium/provisional only: AWR-001 names Ash; the existing diagnosis-mix planner marks observed orange + ash-target as a potential mismatch. This does not establish a universal thermal scale. |
 | 2 | Beige; Beige Brown; Pearl /27 | INDETERMINATE | Name is documented; no repository rule assigns a thermal class. |
 | 3 | Golden; Golden Blondes; Golden Ash | INDETERMINATE | Name is documented. AWR-140–143 explicitly keeps GOLDEN distinct from YELLOW and blocks an inferred violet correction. No thermal class is inferred. |
 | 4 | Copper; compound codes /43, /44, /41, /34, /42 | WARM, provisional | Medium/provisional: AWR-001 names Copper; AWR-140–143 bridges .4 to an orange-complement path, and the V0.4.5 test names the 4/3 candidate set as warm copper-reflection candidates. This is not a measured temperature value. |
@@ -95,7 +95,7 @@ These thresholds describe a nominal catalog family only. They are not a predicti
 
 The estimator parses the existing compound reflection digits. Each component's primary digit receives weight 2, its secondary digit weight 1, and any further digit weight 0.5; each is multiplied by the component ratio. Target weights are primary 2, secondary 1, and muting 0.5. These are explicit provisional comparison weights, not a replacement for V0.4.5 ranking weights.
 
-If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or conflicting digits make the direction `INDETERMINATE`; no semantic guess fills them.
+If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or divergent digits make the direction `INDETERMINATE`; no semantic guess fills them.
 
 The only thermal hints used are the limited provisional .1 Ash and .4 Copper interpretations shown in the evidence table, and the narrow neutral .0 Natural label. All other digits remain thermally indeterminate. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
 
