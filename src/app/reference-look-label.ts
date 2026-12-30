@@ -119,9 +119,6 @@ const timestampPattern =
 const errorRank = new Map(
   REFERENCE_LOOK_LABEL_ERROR_CODES.map((code, index) => [code, index]),
 );
-const adapterProvenance: readonly ReferenceLookLabelProvenance[] = [
-  "open source model", "external teacher", "deterministic measurement",
-];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
