@@ -84,7 +84,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(withMuting.saturationDirection).toBe("NEAR_TARGET");
   });
 
-  it("keeps warmth risk indeterminate for a high observed base without a supported cool target", () => {
+  it("classifies an Ash target as cool for high observed underlying warmth", () => {
     const result = estimate({
       targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
@@ -92,9 +92,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
       ], mainCode: "7/1" }),
       underlyingWarmth: "HIGH",
     });
-    expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
-    expect(result.reasons.some((reason) => reason.includes("underlyingWarmth=HIGH") &&
-      reason.includes("لا يوجد تصنيف حراري موثق"))).toBe(true);
+    expect(result.warmthBreakthroughRisk).toBe("HIGH");
   });
 
   it("keeps warmth risk indeterminate when the employee observation is unprovided", () => {
@@ -107,7 +105,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
   });
 
-  it("does not infer warm or cool directions from Ash and Copper family names or correction bridges", () => {
+  it("uses the provisional thermal names for Copper and Ash direction", () => {
     const copperAgainstAsh = estimate({
       targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
@@ -120,8 +118,8 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
         { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/1" }),
     });
-    expect(copperAgainstAsh.reflectionDirection).toBe("INDETERMINATE");
-    expect(ashAgainstCopper.reflectionDirection).toBe("INDETERMINATE");
+    expect(copperAgainstAsh.reflectionDirection).toBe("WARMER_THAN_TARGET");
+    expect(ashAgainstCopper.reflectionDirection).toBe("COOLER_THAN_TARGET");
     expect(copperAgainstAsh.levelDirection).not.toBe("INDETERMINATE");
     expect(ashAgainstCopper.levelDirection).not.toBe("INDETERMINATE");
   });
@@ -142,8 +140,41 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
     });
-    expect(goldenDigit.reflectionDirection).toBe("INDETERMINATE");
+    expect(goldenDigit.reflectionDirection).toBe("WARMER_THAN_TARGET");
     expect(goldenDigit.levelDirection).toBe("NEAR_TARGET");
+  });
+
+  it("classifies provisional thermal reflection names and target warmth risk deterministically", () => {
+    const copperMatch = estimate({
+      targetProfile: targetWithPrimary(4),
+      candidate: candidate({ components: [{ code: "6/4", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }], mainCode: "6/4" }),
+    });
+    expect(copperMatch.reflectionDirection).toBe("NEAR_TARGET");
+    const mediumAsh = estimate({ targetProfile: targetWithPrimary(1), underlyingWarmth: "MEDIUM" });
+    expect(mediumAsh.warmthBreakthroughRisk).toBe("MEDIUM");
+    const noObservationAsh = estimate({ targetProfile: targetWithPrimary(1) });
+    expect(noObservationAsh.warmthBreakthroughRisk).toBe("INDETERMINATE");
+    for (const digit of [2, 8, 0]) {
+      const neutral = estimate({ targetProfile: targetWithPrimary(digit), candidate: candidate({
+        components: [{ code: `6/${digit}`, role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }],
+        mainCode: `6/${digit}`,
+      }) });
+      expect(neutral.reflectionDirection).toBe("NEAR_TARGET");
+    }
+    for (const digit of [7, 9]) {
+      const cool = estimate({ targetProfile: targetWithPrimary(1), candidate: candidate({
+        components: [{ code: `6/${digit}`, role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }],
+        mainCode: `6/${digit}`,
+      }) });
+      expect(cool.reflectionDirection).toBe("NEAR_TARGET");
+    }
+    for (const digit of [5, 6]) {
+      const warm = estimate({ targetProfile: targetWithPrimary(1), candidate: candidate({
+        components: [{ code: `6/${digit}`, role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }],
+        mainCode: `6/${digit}`,
+      }) });
+      expect(warm.reflectionDirection).toBe("WARMER_THAN_TARGET");
+    }
   });
 
   it("reports a clearly darker nominal family and high darkness risk", () => {

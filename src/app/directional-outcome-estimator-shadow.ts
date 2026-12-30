@@ -46,8 +46,22 @@ export interface DirectionalOutcomeInput {
 }
 
 const catalogEntries = catalog.entries;
-const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL">> = {};
-const temperatureEvidence: Readonly<Record<number, string>> = {};
+const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL">> = {
+  0: "NEUTRAL", 1: "COOL", 2: "NEUTRAL", 3: "WARM", 4: "WARM",
+  5: "WARM", 6: "WARM", 7: "COOL", 8: "NEUTRAL", 9: "COOL",
+};
+const temperatureEvidence: Readonly<Record<number, string>> = {
+  0: "ESTIMATOR-THERMAL-001: Natural → NEUTRAL; name established by AWR-001/catalog.",
+  1: "ESTIMATOR-THERMAL-001: Ash → COOL; name established by AWR-001.",
+  2: "ESTIMATOR-THERMAL-001: Beige → NEUTRAL; name established by AWR-001.",
+  3: "ESTIMATOR-THERMAL-001: Golden → WARM; name established by AWR-001; not equated with Yellow.",
+  4: "ESTIMATOR-THERMAL-001: Copper → WARM; name established by AWR-001.",
+  5: "ESTIMATOR-THERMAL-001: Red → WARM; name established by AWR-001.",
+  6: "ESTIMATOR-THERMAL-001: Mahogany → WARM; name established by AWR-001.",
+  7: "ESTIMATOR-THERMAL-001: Violet → COOL; name established by AWR-001.",
+  8: "ESTIMATOR-THERMAL-001: Brown → NEUTRAL; name established by catalog family/code patterns.",
+  9: "ESTIMATOR-THERMAL-001: Olive → COOL; name established by catalog family/code patterns.",
+};
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -171,15 +185,17 @@ function maxRisk(left: DirectionalRisk, right: DirectionalRisk): DirectionalRisk
   const rank: Record<DirectionalRisk, number> = { INDETERMINATE: -1, LOW: 0, MEDIUM: 1, HIGH: 2 };
   return rank[left] >= rank[right] ? left : right;
 }
-function warmthRisk(input: DirectionalOutcomeInput, targetDirection: DirectionalReflection): DirectionalRisk {
-  const targetWeights = targetReflectionWeights(input.targetProfile);
-  const targetTemperature = temperatureScore(targetWeights);
-  if (input.underlyingWarmth === undefined || targetTemperature === null || targetTemperature >= 0) {
-    return "INDETERMINATE";
+function warmthRisk(input: DirectionalOutcomeInput): DirectionalRisk {
+  if (input.underlyingWarmth === undefined) return "INDETERMINATE";
+  const targetTemperature = temperatureScore(targetReflectionWeights(input.targetProfile));
+  if (targetTemperature === null) return "INDETERMINATE";
+  if (targetTemperature < 0) {
+    if (input.underlyingWarmth === "HIGH") return "HIGH";
+    if (input.underlyingWarmth === "MEDIUM") return "MEDIUM";
+    return "LOW";
   }
-  if (input.underlyingWarmth === "HIGH") return "HIGH";
-  if (input.underlyingWarmth === "MEDIUM") return "MEDIUM";
-  return targetDirection === "NEAR_TARGET" ? "LOW" : "MEDIUM";
+  if (targetTemperature === 0 && input.underlyingWarmth === "HIGH") return "MEDIUM";
+  return "LOW";
 }
 function bandingRisk(diagnosis: HairDiagnosisSnapshot, spread: number | undefined): DirectionalRisk {
   const historyRisk = diagnosis.dyeHistory === "PREVIOUSLY_COLORED" ||
@@ -236,7 +252,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   let reflection = reflectionDirection(targetProfile, candidate);
   let saturation = saturationDirection(targetProfile, candidate);
   const greyCoverageRisk = greyRisk(diagnosis, candidate);
-  let warmthBreakthroughRisk = warmthRisk(input, reflection);
+  let warmthBreakthroughRisk = warmthRisk(input);
   let darknessRisk: DirectionalRisk = "LOW";
   let lightnessRisk: DirectionalRisk = "LOW";
   const banding = bandingRisk(diagnosis, input.interZoneLevelSpread);
@@ -274,7 +290,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     }
   }
   if (input.underlyingWarmth !== undefined && warmthBreakthroughRisk === "INDETERMINATE") {
-    reasons.push(`underlyingWarmth=${input.underlyingWarmth} مسجلة، لكن لا يوجد تصنيف حراري موثق للانعكاس المستهدف؛ يبقى خطر اختراق الدفء INDETERMINATE.`);
+    reasons.push(`underlyingWarmth=${input.underlyingWarmth} مسجلة، لكن لا يوجد تصنيف حراري قابل للاستخدام للانعكاس المستهدف؛ يبقى خطر اختراق الدفء INDETERMINATE.`);
   } else if (input.underlyingWarmth === undefined) {
     reasons.push("underlyingWarmth غير مقدمة؛ خطر الدفء INDETERMINATE ولا يُستنتج من المستوى.");
   }
@@ -313,12 +329,13 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   if (diagnosis.porosity === "UNKNOWN" || diagnosis.porosity === null || diagnosis.damage === null) confidenceReasons.push("بيانات المسامية أو حالة الشعر غير مكتملة.");
   if (diagnosis.dyeHistory !== "NATURAL") confidenceReasons.push("تاريخ الشعر غير الطبيعي يحد من قابلية نقل التقدير الاسمي.");
   if (input.interZoneLevelSpread !== undefined && input.interZoneLevelSpread >= 1) confidenceReasons.push("اختلاف المستويات بين المناطق يزيد عدم اليقين.");
-  if (reflection === "INDETERMINATE") confidenceReasons.push("بعض أرقام الانعكاس بلا تصنيف حراري مثبت أو متعارض.");
+  if (reflection === "INDETERMINATE") confidenceReasons.push("بعض أرقام الانعكاس بلا اسم مثبت أو بدليل متعارض؛ مساهمتها الحرارية INDETERMINATE.");
   if (saturation === "INDETERMINATE") confidenceReasons.push("مؤشر التشبع مؤقت أو بيانات المكونات لا تكفي لحسم الاتجاه.");
   if (input.underlyingWarmth === undefined) confidenceReasons.push("لم تُسجل ملاحظة الصباغ التحتي.");
   if (input.underlyingWarmth !== undefined && warmthBreakthroughRisk === "INDETERMINATE") {
     confidenceReasons.push("ملاحظة الصباغ التحتي موجودة لكن دلالة حرارة الهدف غير مثبتة.");
   }
+  confidenceReasons.push("ESTIMATOR-THERMAL-001 تصنيف حراري مؤقت مشتق من أسماء الانعكاس؛ يخضع للمعايرة ولا يفتح التنفيذ.");
   if (serviceDecision.action === "LIGHTEN_AND_TONE") confidenceReasons.push("نتيجة التفتيح لم تسجل بعد؛ جميع اتجاهات الخلطة INDETERMINATE.");
   const diagnosisConfidence = diagnosis.confidence ?? 0.35;
   let confidence = Math.min(diagnosisConfidence, serviceDecision.confidence, 0.7);
@@ -328,7 +345,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     confidence, sourceRef: "src/app/directional-outcome-estimator-shadow.ts",
     assumptions: ["مخاطر الالتقاط والباندينغ والتشبع اتجاهات Shadow غير معايرة."] });
   if (reflection === "NEAR_TARGET") {
-    reasons.push("تطابق أرقام الانعكاس يحقق NEAR_TARGET رقمياً فقط؛ لا يثبت معنى حرارياً.");
+    reasons.push("تطابق أرقام الانعكاس يحقق NEAR_TARGET وفق وزن التطابق؛ التصنيف الحراري المستخدم مؤقت Shadow.");
   }
   if (reflection === "INDETERMINATE") {
     const unknownDigits = unique([...targetReflectionWeights(targetProfile).keys(), ...candidateReflectionWeights(candidate).keys()]

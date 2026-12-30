@@ -98,7 +98,32 @@ The estimator parses the existing compound reflection digits. Each component's p
 
 If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or divergent digits make the direction `INDETERMINATE`; no semantic guess fills them.
 
-No reflection digit currently has a repository-backed warm, cool, or neutral thermal classification. Therefore a strong numeric overlap can produce NEAR_TARGET without claiming temperature; a non-matching profile remains INDETERMINATE. AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are recorded as narrow screening evidence only, not as digit-temperature rules. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
+#### ESTIMATOR-THERMAL-001 — provisional Shadow thermal interpretation
+
+Status: ADOPTED_WORKING_RULE (temporary Shadow interpretation), PROVISIONAL evidence, pending Elgon confirmation or salon calibration. This rule interprets the established reflection names in AWR-001 and the Moda&Styling catalog; it is not an official Elgon thermal specification. It does not modify AWR-001, the catalog, or ADOPTED_WORKING_RULES.md and does not open execution.
+
+| Reflection digit | Established name | Temporary thermal class |
+|---:|---|---|
+| 0 | Natural | NEUTRAL |
+| 1 | Ash | COOL |
+| 2 | Beige | NEUTRAL |
+| 3 | Golden | WARM |
+| 4 | Copper | WARM |
+| 5 | Red | WARM |
+| 6 | Mahogany | WARM |
+| 7 | Violet | COOL |
+| 8 | Brown | NEUTRAL |
+| 9 | Olive | COOL |
+
+The names .0–.7 are sourced from AWR-001; Brown .8 and Olive .9 are supported by the catalog's family/code patterns. The thermal class is a provisional linguistic/color interpretation of those names, not an official brand claim. Golden is not equated with Yellow.
+
+The weighted temperature score maps WARM=+1, NEUTRAL=0, COOL=−1. It uses the existing primary=2, secondary=1, muting=0.5 weights, multiplied by component ratio. A candidate-target score difference of at least +0.35 yields WARMER_THAN_TARGET; at most −0.35 yields COOLER_THAN_TARGET; otherwise NEAR_TARGET. Strong digit overlap (at least 80% of candidate reflection weight) remains NEAR_TARGET. Any digit without an established name or with conflicting evidence makes the affected score INDETERMINATE and lowers confidence. These are Shadow thresholds, not calibrated salon measurements.
+
+AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are not treated as contradictions to this temporary naming interpretation; they remain narrow screening evidence. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved.
+
+#### Underlying warmth risk
+
+No underlying pigment is inferred from current level. When the employee explicitly supplies underlyingWarmth: HIGH with a COOL target, risk is HIGH; MEDIUM with a COOL target is MEDIUM; LOW with a COOL target is LOW. HIGH with a NEUTRAL target is MEDIUM. A WARM target yields LOW. No observation or an unresolved target thermal score yields INDETERMINATE.
 
 ### Saturation pressure
 
@@ -116,7 +141,7 @@ Natural, MUTING, and Diluter shares are excluded from the numerator. The target'
 - High porosity, dry/slightly damaged, or clearly damaged / elastic hair lowers confidence and leaves uptake-dependent saturation direction INDETERMINATE. Darkness risk is raised to at least MEDIUM only when high porosity coexists with the existing porosity-sensitive reflection codes /55, /555, or /44, matching the exact scope of POROSITY_INTENSIVE_REFLECTION in src/domain/formula/chemical-brain.ts. Damage alone does not raise darkness risk because no corresponding repository rule establishes that effect. No quantitative porosity multiplier is invented.
 - Previously colored/lightened history raises banding risk to MEDIUM. A supplied-zone current-level spread of at least one level raises it to MEDIUM; together they raise it to HIGH.
 - Developer remains unresolved (`developerVol = null`) and lowers confidence, especially for `LIFT_AND_DEPOSIT`.
-- High observed `underlyingWarmth` plus a target whose supported thermal profile is cool raises warmth-breakthrough risk to HIGH. Without the observation or a supported cool target, the risk is INDETERMINATE.
+- ESTIMATOR-THERMAL-001 governs the provisional target class and underlyingWarmth risk mapping described above. No current-level-to-pigment table is inferred.
 - Consultation, strand-test, blocked, and lightening-result-required generator states produce zero candidate estimates because they have zero candidates. No synthetic candidate estimate is fabricated.
 
 ## Confidence
