@@ -239,11 +239,9 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       status: "PROVISIONAL",
       version: "V0.5.0",
       confidence: 0.45,
-      sourceRef: digit === 1
-        ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md"
-        : digit === 4
-          ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md"
-          : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md",
+      sourceRef: digit >= 8
+        ? "data/elgon/italy/moda-styling.catalog.json"
+        : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md",
       assumptions: [note],
     });
   }

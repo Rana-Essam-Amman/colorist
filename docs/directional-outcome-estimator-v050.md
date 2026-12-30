@@ -16,16 +16,16 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 
 | Reflection digit | Family/name evidence | Temperature classification used by V0.5.0 | Evidence strength and boundary |
 |---:|---|---|---|
-| 0 | Natural / Naturals; Intense Naturals /00 | INDETERMINATE | AWR-001 names .0 Natural. The name does not establish a neutral thermal classification. |
-| 1 | Ash /1; Ash Pearl /17; Intense Gray /11; Ash Brown /81 | INDETERMINATE | AWR-001 names .1 Ash. The orange + ash-target planner signal is a potential mismatch only; it does not classify .1 as cool. |
-| 2 | Beige name in AWR-001; Pearl /27; Beige Brown /82 | INDETERMINATE | AWR-001 names .2 Beige; family names and secondary-digit appearances do not establish temperature. |
-| 3 | Golden /3; Golden Blondes /38; Golden Ash /31 | INDETERMINATE | AWR-001 names .3 Golden. AWR-141 explicitly keeps GOLDEN distinct from YELLOW; no thermal class is established. |
-| 4 | Copper /4, /44, /41, /43, /34, /42 | INDETERMINATE | AWR-001 names .4 Copper. AWR-141 maps .4 only to a limited orange-complement screening path, not a warm classification. |
-| 5 | Red /5, /55, /57 | INDETERMINATE | AWR-001 names .5 Red. AWR-141 maps .5 only to a limited red-complement screening path, not a thermal classification. |
-| 6 | Mahogany /6; Mahogany and Violet /6, /61 | INDETERMINATE | AWR-001 names .6 Mahogany; no thermal class is established. |
-| 7 | Violet /7; Mahogany and Violet /7; Ash Pearl /17; Pearl /27 | INDETERMINATE | AWR-001 names .7 Violet; complementary-family relationships do not establish a universal temperature class for the digit. |
-| 8 | Brown /85; Intense Brown /88; Ash Brown /81 | INDETERMINATE | Line-specific catalog family/code patterns support .8 = Brown; no thermal class is established. |
-| 9 | Olive /9 | INDETERMINATE | Line-specific catalog family/code patterns support .9 = Olive; no thermal class is established. |
+| 0 | Natural / Naturals; Intense Naturals /00 | NEUTRAL (PROVISIONAL) | AWR-001 names .0 Natural; ESTIMATOR-THERMAL-001 applies a temporary neutral linguistic/color interpretation. |
+| 1 | Ash /1; Ash Pearl /17; Intense Gray /11; Ash Brown /81 | COOL (PROVISIONAL) | AWR-001 names .1 Ash; ESTIMATOR-THERMAL-001 interprets the name as cool. |
+| 2 | Beige name in AWR-001; Pearl /27; Beige Brown /82 | NEUTRAL (PROVISIONAL) | AWR-001 names .2 Beige; ESTIMATOR-THERMAL-001 interprets the name as neutral. |
+| 3 | Golden /3; Golden Blondes /38; Golden Ash /31 | WARM (PROVISIONAL) | AWR-001 names .3 Golden; the interpretation does not equate Golden with Yellow. |
+| 4 | Copper /4, /44, /41, /43, /34, /42 | WARM (PROVISIONAL) | AWR-001 names .4 Copper; ESTIMATOR-THERMAL-001 interprets the name as warm. |
+| 5 | Red /5, /55, /57 | WARM (PROVISIONAL) | AWR-001 names .5 Red; ESTIMATOR-THERMAL-001 interprets the name as warm. |
+| 6 | Mahogany /6; Mahogany and Violet /6, /61 | WARM (PROVISIONAL) | AWR-001 names .6 Mahogany; ESTIMATOR-THERMAL-001 interprets the name as warm. |
+| 7 | Violet /7; Mahogany and Violet /7; Ash Pearl /17; Pearl /27 | COOL (PROVISIONAL) | AWR-001 names .7 Violet; ESTIMATOR-THERMAL-001 interprets the name as cool. |
+| 8 | Brown /85; Intense Brown /88; Ash Brown /81 | NEUTRAL (PROVISIONAL) | Catalog family/code patterns support .8 = Brown; ESTIMATOR-THERMAL-001 interprets the name as neutral. |
+| 9 | Olive /9 | COOL (PROVISIONAL) | Catalog family/code patterns support .9 = Olive; ESTIMATOR-THERMAL-001 interprets the name as cool. |
 
 The catalog family-to-suffix audit (examples are exact entries, not generated codes) is:
 

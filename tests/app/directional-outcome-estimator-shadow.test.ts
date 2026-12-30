@@ -152,15 +152,20 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(copperMatch.reflectionDirection).toBe("NEAR_TARGET");
     const mediumAsh = estimate({ targetProfile: targetWithPrimary(1), underlyingWarmth: "MEDIUM" });
     expect(mediumAsh.warmthBreakthroughRisk).toBe("MEDIUM");
+    const lowAsh = estimate({ targetProfile: targetWithPrimary(1), underlyingWarmth: "LOW" });
+    expect(lowAsh.warmthBreakthroughRisk).toBe("LOW");
+    const highNatural = estimate({ targetProfile: targetWithPrimary(0), underlyingWarmth: "HIGH" });
+    expect(highNatural.warmthBreakthroughRisk).toBe("MEDIUM");
     const noObservationAsh = estimate({ targetProfile: targetWithPrimary(1) });
     expect(noObservationAsh.warmthBreakthroughRisk).toBe("INDETERMINATE");
-    for (const digit of [2, 8, 0]) {
-      const neutral = estimate({ targetProfile: targetWithPrimary(digit), candidate: candidate({
-        components: [{ code: `6/${digit}`, role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }],
-        mainCode: `6/${digit}`,
-      }) });
-      expect(neutral.reflectionDirection).toBe("NEAR_TARGET");
-    }
+    const beigeBrown = estimate({ targetProfile: targetWithPrimary(2), candidate: candidate({
+      components: [{ code: "6/8", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }], mainCode: "6/8",
+    }) });
+    const naturalBrown = estimate({ targetProfile: targetWithPrimary(0), candidate: candidate({
+      components: [{ code: "6/8", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }], mainCode: "6/8",
+    }) });
+    expect(beigeBrown.reflectionDirection).toBe("NEAR_TARGET");
+    expect(naturalBrown.reflectionDirection).toBe("NEAR_TARGET");
     for (const digit of [7, 9]) {
       const cool = estimate({ targetProfile: targetWithPrimary(1), candidate: candidate({
         components: [{ code: `6/${digit}`, role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null }],
