@@ -2358,6 +2358,30 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Schema version input validation test only; this contract does not select or authorize a chemical decision.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-decision-context-schema-version-unsupported",
+      "filePattern": "^src/app/expert-decision-context\\\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation in the expert decision context contract; technical input validation, not a chemical decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-decision-context-test-missing-fields",
+      "filePattern": "^tests/app/expert-decision-context\\\\.test\\\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|const missing = context|missing\\\\.targetSummary|validateExpertDecisionContext\\\\(missing\\\\)|a missing reference counter",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Test fixtures and assertions for missing structural contract fields; technical test coverage, not a chemical decision.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
