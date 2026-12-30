@@ -284,10 +284,16 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   if (hasUnresolvedNatural(candidate)) {
     reasons.push("عائلة اللون غير مكتملة: نسبة NATURAL غير محسومة؛ التقدير لا يؤكد تغطية الشيب.");
   }
+  const uptakeUncertain = diagnosis.porosity === "HIGH" ||
+    diagnosis.damage === "DRY_OR_SLIGHTLY_DAMAGED" ||
+    diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING";
+  if (uptakeUncertain) {
+    saturation = "INDETERMINATE";
+    reasons.push("المسامية العالية أو الجفاف أو التلف قد يغير التقاط اللون؛ لا توجد معادلة ريبو كمية، لذلك بقي اتجاه التشبع INDETERMINATE.");
+  }
   if (diagnosis.porosity === "HIGH" || diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING") {
     darknessRisk = maxRisk(darknessRisk, "MEDIUM");
-    saturation = "INDETERMINATE";
-    reasons.push("المسامية العالية أو التلف قد يغيران التقاط اللون؛ لا توجد معادلة ريبو كمية، لذلك خُفضت الثقة وبقي اتجاه التشبع INDETERMINATE.");
+    reasons.push("المسامية العالية أو التلف الواضح يرفعان خطر الالتقاط والغمق إلى MEDIUM كفرضية Shadow محافظة.");
   }
   if (diagnosis.porosity === "UNKNOWN" || diagnosis.porosity === null || diagnosis.damage === null) {
     reasons.push("بيانات المسامية أو حالة الشعر غير مكتملة؛ الثقة محدودة.");
@@ -303,7 +309,8 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   if (serviceDecision.developerVol === null) confidenceReasons.push("Developer غير محسوم؛ الثقة محدودة، خصوصاً مع LIFT_AND_DEPOSIT.");
   if (serviceDecision.action === "LIFT_AND_DEPOSIT") confidenceReasons.push("LIFT_AND_DEPOSIT يعتمد على رفع لم يُقَس هنا.");
   if (diagnosis.currentLevel === null) confidenceReasons.push("المستوى الحالي للمنطقة غير متوفر للمقارنة.");
-  if (diagnosis.porosity === "HIGH" || diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING") confidenceReasons.push("المسامية أو التلف قد يغيران التقاط اللون دون معامل كمي مثبت.");
+  if (uptakeUncertain) confidenceReasons.push("المسامية أو الجفاف أو التلف قد يغيران التقاط اللون دون معامل كمي مثبت.");
+  if (diagnosis.porosity === "UNKNOWN" || diagnosis.porosity === null || diagnosis.damage === null) confidenceReasons.push("بيانات المسامية أو حالة الشعر غير مكتملة.");
   if (diagnosis.dyeHistory !== "NATURAL") confidenceReasons.push("تاريخ الشعر غير الطبيعي يحد من قابلية نقل التقدير الاسمي.");
   if (input.interZoneLevelSpread !== undefined && input.interZoneLevelSpread >= 1) confidenceReasons.push("اختلاف المستويات بين المناطق يزيد عدم اليقين.");
   if (reflection === "INDETERMINATE") confidenceReasons.push("بعض أرقام الانعكاس بلا تصنيف حراري مثبت أو متعارض.");
