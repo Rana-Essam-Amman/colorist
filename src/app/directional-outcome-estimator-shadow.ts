@@ -62,6 +62,12 @@ function hasUnresolvedNatural(candidate: RankedFormulaCandidate): boolean {
   return candidate.unresolvedComponents.some((component) =>
     component.role === "NATURAL" && component.ratio === null);
 }
+function hasUnresolvedComponentRatio(candidate: RankedFormulaCandidate): boolean {
+  return candidate.unresolvedComponents.some((component) => component.ratio === null);
+}
+function hasPorositySensitiveReflection(candidate: RankedFormulaCandidate): boolean {
+  return candidate.components.some((component) => /^(\d{1,2})\/(55|555|44)$/.test(component.code));
+}
 function targetReflectionWeights(target: TargetProfile): Map<number, number> {
   const values = new Map<number, number>();
   values.set(target.primaryReflection, 2);
@@ -114,7 +120,7 @@ function reflectionDirection(target: TargetProfile, candidate: RankedFormulaCand
 function nominalLevel(candidate: RankedFormulaCandidate): { value: number | null; complete: boolean } {
   let weighted = 0;
   let total = 0;
-  let complete = true;
+  let complete = !hasUnresolvedComponentRatio(candidate);
   for (const component of candidate.components) {
     if (component.shadowRole === "DILUTER" || component.code === "0/0") continue;
     const entry = entryFor(component.code);
@@ -134,7 +140,7 @@ function levelDirection(value: number | null, targetLevel: number): DirectionalL
   return "NEAR_TARGET";
 }
 function saturationDirection(target: TargetProfile, candidate: RankedFormulaCandidate): DirectionalSaturation {
-  if (hasUnresolvedNatural(candidate)) return "INDETERMINATE";
+  if (hasUnresolvedComponentRatio(candidate)) return "INDETERMINATE";
   const total = candidate.components.reduce((sum, part) => sum + part.ratio, 0);
   if (total <= 0 || candidate.components.some((part) =>
     part.shadowRole !== "DILUTER" && part.shadowRole !== "NATURAL" && entryFor(part.code) === undefined)) {
@@ -284,9 +290,9 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     saturation = "INDETERMINATE";
     reasons.push("المسامية العالية أو الجفاف أو التلف قد يغير التقاط اللون؛ لا توجد معادلة ريبو كمية، لذلك بقي اتجاه التشبع INDETERMINATE.");
   }
-  if (diagnosis.porosity === "HIGH" || diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING") {
+  if (diagnosis.porosity === "HIGH" && hasPorositySensitiveReflection(candidate)) {
     darknessRisk = maxRisk(darknessRisk, "MEDIUM");
-    reasons.push("المسامية العالية أو التلف الواضح يرفعان خطر الالتقاط والغمق إلى MEDIUM كفرضية Shadow محافظة.");
+    reasons.push("المسامية العالية مع انعكاس /55 أو /555 أو /44 ترفع خطر الالتقاط والغمق إلى MEDIUM وفق نطاق قاعدة POROSITY_INTENSIVE_REFLECTION القائمة.");
   }
   if (diagnosis.porosity === "UNKNOWN" || diagnosis.porosity === null || diagnosis.damage === null) {
     reasons.push("بيانات المسامية أو حالة الشعر غير مكتملة؛ الثقة محدودة.");
@@ -298,7 +304,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     reasons.push(`فرق مستويات المناطق ${input.interZoneLevelSpread.toFixed(2)} يرفع خطر الباندينغ.`);
   }
   if (!nominal.complete) reasons.push("بعض مكونات العائلة ليس لها depth معروف؛ المتوسط الاسمي جزئي.");
-  if (!nominal.complete || hasUnresolvedNatural(candidate)) confidenceReasons.push("تركيب العائلة أو مكون NATURAL غير مكتمل.");
+  if (!nominal.complete) confidenceReasons.push("نسبة مكون أو depth غير محسوم؛ التقدير الاسمي جزئي.");
   if (serviceDecision.developerVol === null) confidenceReasons.push("Developer غير محسوم؛ الثقة محدودة، خصوصاً مع LIFT_AND_DEPOSIT.");
   if (serviceDecision.action === "LIFT_AND_DEPOSIT") confidenceReasons.push("LIFT_AND_DEPOSIT يعتمد على رفع لم يُقَس هنا.");
   if (diagnosis.currentLevel === null) confidenceReasons.push("المستوى الحالي للمنطقة غير متوفر للمقارنة.");
@@ -320,6 +326,9 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   evidence.push({ sourceKind: "INTERNAL_CALIBRATION", status: "PROVISIONAL", version: "V0.5.0",
     confidence, sourceRef: "src/app/directional-outcome-estimator-shadow.ts",
     assumptions: ["مخاطر الالتقاط والباندينغ والتشبع اتجاهات Shadow غير معايرة."] });
+  if (reflection === "NEAR_TARGET") {
+    reasons.push("تطابق أرقام الانعكاس يحقق NEAR_TARGET رقمياً فقط؛ لا يثبت معنى حرارياً.");
+  }
   if (reflection === "INDETERMINATE") {
     const unknownDigits = unique([...targetReflectionWeights(targetProfile).keys(), ...candidateReflectionWeights(candidate).keys()]
       .filter((digit) => reflectionTemperature[digit] === undefined).map(String));
@@ -342,7 +351,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     reasons: unique(reasons),
     assumptions: unique(assumptions),
     evidence,
-    isIncomplete: hasUnresolvedNatural(candidate) || !nominal.complete ||
+    isIncomplete: !nominal.complete ||
       serviceDecision.action === "LIGHTEN_AND_TONE" || reflection === "INDETERMINATE" || saturation === "INDETERMINATE",
     calibrationStatus: "UNCALIBRATED_SHADOW",
     approvedForFormulaExecution: false,
