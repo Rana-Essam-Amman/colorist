@@ -292,14 +292,12 @@ function validateReference(
   const matches: unknown[] = matchesValid ? matchesValue : [];
   const counterValues = COUNTER_FIELDS.map((field) => value[field]);
   let countersValid = true;
-  for (let index = 0; index < COUNTER_FIELDS.length; index += 1) {
-    const field = COUNTER_FIELDS[index];
-    const counter = counterValues[index];
+  for (const field of COUNTER_FIELDS) {
     if (!has(value, field)) {
       countersValid = false;
       continue;
     }
-    if (!checkCounter(counter, "referenceMatch." + field, errors)) {
+    if (!checkCounter(value[field], "referenceMatch." + field, errors)) {
       countersValid = false;
     }
   }
