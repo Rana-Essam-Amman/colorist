@@ -111,7 +111,7 @@ describe("V0.6.2 policy registry", () => {
   it("does not convert ANTI-RED into GREEN", () => {
     const result = evaluateDiagnosisGates(validContext({ candidateShadeCodes: ["ANTI-RED"] }));
     expect(result.shadow.findings.some((item) => item.reasonCode === "ANTI_RED_IDENTITY_NOT_GREEN_ALIAS")).toBe(true);
-    expect(result.shadow.findings.some((item) => itemmissingInputs.includes("GREEN"))).toBe(false);
+    expect(result.shadow.findings.some((item) => item.missingInputs.includes("GREEN"))).toBe(false);
   });
 
   it("requires stock confirmation when salon inventory status is unknown", () => {
