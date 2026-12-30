@@ -291,12 +291,21 @@ describe("reference look label validation", () => {
   });
 
   it("does not mutate input and deeply freezes the copy", () => {
-    const input = confirmed("LOOK-001");
+    const input = {
+      ...base("LOOK-001", "confirmed"),
+      observationId: "obs-004",
+      targetSummary: summary("LOOK-001", true),
+      labelConfidence: 0.9,
+      reviewerCount: 1,
+      labeledAt: "2026-12-30T10:00:00Z",
+      labelProvenance: "human employee" as const,
+    };
     const created = createReferenceLookLabel(input);
     expect(Object.isFrozen(created)).toBe(true);
     expect(Object.isFrozen(created.targetSummary)).toBe(true);
     expect(Object.isFrozen(created.targetSummary?.reflections)).toBe(true);
-    expect(Object.isFrozen(input)).toBe(true);
+    expect(Object.isFrozen(input)).toBe(false);
+    expect(Object.isFrozen(input.targetSummary)).toBe(false);
   });
 
   it("preserves the complete ordered error code list", () => {
