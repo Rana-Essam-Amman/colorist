@@ -173,7 +173,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
   });
 
   it("keeps warmth risk indeterminate when no underlying warmth observation is supplied", () => {
-    const ashTarget = { ...profile("roots", 7), primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined };
+    const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
       targetProfile: ashTarget, diagnosis: hair(),
     }] });
