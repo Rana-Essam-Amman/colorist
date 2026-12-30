@@ -16,16 +16,16 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 
 | Reflection digit | Family/name evidence | Temperature classification used by V0.5.0 | Evidence strength and boundary |
 |---:|---|---|---|
-| 0 | Natural / Naturals; codes without a suffix and /00 | NEUTRAL | Strong for the name (AWR-001); neutral is limited to the Natural family label, not a measured pigment temperature. |
-| 1 | Ash; Ash Pearl; Intense Gray; Ash Brown | COOL, provisional | Medium/provisional only: AWR-001 names Ash; the existing diagnosis-mix planner marks observed orange + ash-target as a potential mismatch. This does not establish a universal thermal scale. |
-| 2 | Beige; Beige Brown; Pearl /27 | INDETERMINATE | Name is documented; no repository rule assigns a thermal class. |
-| 3 | Golden; Golden Blondes; Golden Ash | INDETERMINATE | Name is documented. AWR-140–143 explicitly keeps GOLDEN distinct from YELLOW and blocks an inferred violet correction. No thermal class is inferred. |
-| 4 | Copper; compound codes /43, /44, /41, /34, /42 | WARM, provisional | Medium/provisional: AWR-001 names Copper; AWR-140–143 bridges .4 to an orange-complement path, and the V0.4.5 test names the 4/3 candidate set as warm copper-reflection candidates. This is not a measured temperature value. |
-| 5 | Red | INDETERMINATE | AWR-001 names Red; AWR-140–143 bridges .5 to a red-complement path. Complementary-corrector mapping does not prove a thermal score. |
-| 6 | Mahogany; Mahogany and Violet | INDETERMINATE | Name is documented; no repository thermal classification. |
-| 7 | Violet; Mahogany and Violet | INDETERMINATE | Name is documented; the existing color-theory model relates yellow and violet as complementary families, not as a universal temperature classification. |
-| 8 | Brown; Intense Brown; Ash Brown | INDETERMINATE | AWR-001 line-specific family/code evidence supports .8 = Brown; no thermal class is established. |
-| 9 | Olive | INDETERMINATE | AWR-001 line-specific family/code evidence supports .9 = Olive; no thermal class is established. |
+| 0 | Natural / Naturals; Intense Naturals /00 | INDETERMINATE | AWR-001 names .0 Natural. The name does not establish a neutral thermal classification. |
+| 1 | Ash /1; Ash Pearl /17; Intense Gray /11; Ash Brown /81 | INDETERMINATE | AWR-001 names .1 Ash. The orange + ash-target planner signal is a potential conflict only; it does not classify .1 as cool. |
+| 2 | Beige /2; Pearl /27; Beige Brown /82 | INDETERMINATE | AWR-001 names .2 Beige; family names and secondary-digit appearances do not establish temperature. |
+| 3 | Golden /3; Golden Blondes /38; Golden Ash /31 | INDETERMINATE | AWR-001 names .3 Golden. AWR-141 explicitly keeps GOLDEN distinct from YELLOW; no thermal class is established. |
+| 4 | Copper /4, /44, /41, /43, /34, /42 | INDETERMINATE | AWR-001 names .4 Copper. AWR-141 maps .4 only to a limited orange-complement screening path, not a warm classification. |
+| 5 | Red /5, /55, /57 | INDETERMINATE | AWR-001 names .5 Red. AWR-141 maps .5 only to a limited red-complement screening path, not a thermal classification. |
+| 6 | Mahogany /6; Mahogany and Violet /6, /61 | INDETERMINATE | AWR-001 names .6 Mahogany; no thermal class is established. |
+| 7 | Violet /7; Mahogany and Violet /7; Ash Pearl /17; Pearl /27 | INDETERMINATE | AWR-001 names .7 Violet; complementary-family relationships do not establish a universal temperature class for the digit. |
+| 8 | Brown /85; Intense Brown /88; Ash Brown /81 | INDETERMINATE | Line-specific catalog family/code patterns support .8 = Brown; no thermal class is established. |
+| 9 | Olive /9 | INDETERMINATE | Line-specific catalog family/code patterns support .9 = Olive; no thermal class is established. |
 
 The catalog family-to-suffix audit (examples are exact entries, not generated codes) is:
 
@@ -53,7 +53,7 @@ The catalog family-to-suffix audit (examples are exact entries, not generated co
 | Chroma | codes 901 and 977 | No slash suffix is parsed by the existing reflection parser. |
 | Toners | /105, /107, /011, /112, /18, /71 | first suffix digit is primary; second is secondary where present. |
 
-The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
+The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. No separate Mocha family appears in this catalog inventory. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
 
 No external-brand undertone or corrector table is used. `ADOPTED_WORKING_RULES.md` includes cross-brand educational material; it is not used to fill the thermal table.
 
@@ -93,11 +93,11 @@ These thresholds describe a nominal catalog family only. They are not a predicti
 
 ### Reflection profile and temperature
 
-The estimator parses the existing compound reflection digits. Each component's primary digit receives weight 2, its secondary digit weight 1, and any further digit weight 0.5; each is multiplied by the component ratio. Target weights are primary 2, secondary 1, and muting 0.5. These are explicit provisional comparison weights, not a replacement for V0.4.5 ranking weights.
+The estimator parses the existing compound reflection digits. Each component's primary digit receives weight 2, its secondary digit weight 1, and any further digit weight 0.5; each is multiplied by the component ratio. Target weights are primary 2, secondary 1, and muting 0.5. These are explicit provisional comparison weights, not a replacement for V0.4.5 ranking weights. No thermal score is assigned to any digit because the repository evidence does not establish one.
 
 If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or divergent digits make the direction `INDETERMINATE`; no semantic guess fills them.
 
-The only thermal hints used are the limited provisional .1 Ash and .4 Copper interpretations shown in the evidence table, and the narrow neutral .0 Natural label. All other digits remain thermally indeterminate. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
+No reflection digit currently has a repository-backed warm, cool, or neutral thermal classification. Therefore a strong numeric overlap can produce NEAR_TARGET without claiming temperature; a non-matching profile remains INDETERMINATE. AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are recorded as narrow conflict evidence only, not as digit-temperature rules. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
 
 ### Saturation pressure
 
