@@ -131,4 +131,66 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
       "7/43": 93, "8/34": 83, "7/44": 78, "6/41": 72, "9/42": 60, "6/4": 50,
     });
   });
+  it("attaches estimates by candidate identity and rank without changing candidate order or scores", () => {
+    const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [zone("roots", 6.8)] });
+    const root = result.zones[0];
+    expect(root).toBeDefined();
+    expect(root?.directionalEstimates.map((item) => item.candidateRank))
+      .toEqual(root?.formulaCandidates.candidates.map((item) => item.rank));
+    expect(root?.directionalEstimates.map((item) => item.mainCode))
+      .toEqual(root?.formulaCandidates.candidates.map((item) => item.mainCode));
+    expect(root?.formulaCandidates.candidates.map((item) => item.score))
+      .toEqual([...(root?.formulaCandidates.candidates.map((item) => item.score) ?? [])]);
+    expect(root?.directionalEstimates.every((item) =>
+      item.calibrationStatus === "UNCALIBRATED_SHADOW" && item.approvedForFormulaExecution === false &&
+      item.developerVol === null && item.developerGrams === null)).toBe(true);
+  });
+
+  it("passes an explicit high underlying warmth observation to an ash-target estimate", () => {
+    const ashTarget = { ...profile("roots", 7), primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined };
+    const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
+      targetProfile: ashTarget, diagnosis: hair(), underlyingWarmth: "HIGH",
+    }] });
+    const root = result.zones[0];
+    expect(root?.underlyingWarmth).toBe("HIGH");
+    expect(root?.directionalEstimates.length).toBeGreaterThan(0);
+    expect(root?.directionalEstimates.every((item) => item.warmthBreakthroughRisk === "HIGH")).toBe(true);
+  });
+
+  it("keeps warmth risk indeterminate when no underlying warmth observation is supplied", () => {
+    const ashTarget = { ...profile("roots", 7), primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined };
+    const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
+      targetProfile: ashTarget, diagnosis: hair(),
+    }] });
+    expect(result.zones[0]?.directionalEstimates.every((item) =>
+      item.warmthBreakthroughRisk === "INDETERMINATE")).toBe(true);
+  });
+
+  it("keeps incomplete grey and lightening states visible in the risk summary", () => {
+    const grey = inferFourZoneServiceShadow({ pattern: "GLOBAL",
+      zoneInputs: [zone("roots", 7, { greyPercentage: 80 }, "FULL_COVERAGE")] });
+    expect(grey.summary.overallStatus).toBe("INCOMPLETE_FAMILY");
+    expect(grey.summary.directionalRiskSummary.highestGreyCoverageRisk).toBe("UNCONFIRMED");
+    expect(grey.summary.directionalRiskSummary.hasIncompleteEstimate).toBe(true);
+    const balayage = inferFourZoneServiceShadow({ pattern: "BALAYAGE", zoneInputs: [
+      zone("roots", 5, { currentLevel: 7 }), zone("mid-lengths", 7, { currentLevel: 6 }),
+      zone("ends", 8, { currentLevel: 5 }), zone("face-frame", 7, { currentLevel: 6 }),
+    ] });
+    const ends = balayage.zones.find((item) => item.diagnosis.zoneId === "ends");
+    expect(balayage.summary.overallStatus).toBe("LIGHTENING_RESULT_REQUIRED");
+    expect(ends?.formulaCandidates.status).toBe("LIGHTENING_RESULT_REQUIRED");
+    expect(ends?.directionalEstimates).toEqual([]);
+    expect(balayage.summary.directionalRiskSummary.hasIncompleteEstimate).toBe(true);
+  });
+
+  it("raises banding risk when prior colour and inter-zone level differences coexist", () => {
+    const result = inferFourZoneServiceShadow({ pattern: "BALAYAGE", zoneInputs: [
+      zone("roots", 5, { currentLevel: 7, dyeHistory: "PREVIOUSLY_COLORED" }),
+      zone("ends", 7, { currentLevel: 4, dyeHistory: "PREVIOUSLY_COLORED" }),
+    ] });
+    const estimates = result.zones.flatMap((item) => item.directionalEstimates);
+    expect(estimates.length).toBeGreaterThan(0);
+    expect(estimates.every((item) => item.bandingRisk === "HIGH")).toBe(true);
+  });
+
 });
