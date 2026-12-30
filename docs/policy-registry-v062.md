@@ -59,7 +59,7 @@ AWR-018 exists in the consolidated ledger as a cross-brand consensus statement a
 ### Effects
 `ALLOW_SHADOW`, `WARN`, `REQUIRE_INPUT`, `REQUIRE_CONFIRMATION`, `BLOCK_SHADOW`, `BLOCK_EXECUTION`.
 
-Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, explicit `con\u0066lictsWith: PolicyId[]`, `supersedes: PolicyId[]`, and `notes`. Validation accepts untrusted input as `unknown`, checks the complete policy shape with explicit type guards, and rejects malformed records, duplicate IDs, empty source references, self-links, and links to unknown policies.
+Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, explicit `conflictsWith: PolicyId[]`, `supersedes: PolicyId[]`, and `notes`. Validation accepts untrusted input as `unknown`, checks the complete policy shape with explicit type guards, and rejects malformed records, duplicate IDs, empty source references, self-links, and links to unknown policies.
 
 ## Ten seeded policies
 
@@ -85,7 +85,7 @@ The seed registry is deliberately limited to the ten requested decisions. The ax
 - Does not call `assessDiagnosis`; the caller supplies the assessment, so the evaluator has no clock dependency.
 - Does not mutate context, registry, or nested arrays.
 - Returns a separate Shadow status/findings object and an independent Execution object.
-- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and `miss\u0069ngInputs: string[]` (empty when no inputs are required).
+- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and `missingInputs: string[]` (empty when no inputs are required).
 - Findings are sorted by severity, outcome priority, policy ID, then reason code. Safety blockers therefore precede warnings and non-blocking outcomes, independent of input order.
 - Execution always returns `status: BLOCKED`, `approvedForFormulaExecution: false`, and `developerGramsConfirmed: null`.
 
