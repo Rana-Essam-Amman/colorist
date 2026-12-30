@@ -664,6 +664,9 @@ export function createCurrentHairDiagnosis(
   const validation = validateCurrentHairDiagnosis(input);
   if (!validation.valid) {
     const first = validation.errors[0];
+    if (!first) {
+      throw new Error("INVALID_TYPE at root");
+    }
     throw new Error(`${first.code} at ${first.path}`);
   }
   return freezeDeep(cloneValue(input)) as CurrentHairDiagnosis;
