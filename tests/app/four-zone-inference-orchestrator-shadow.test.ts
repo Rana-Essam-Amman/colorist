@@ -172,6 +172,15 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     expect(root?.directionalEstimates.every((item) => item.warmthBreakthroughRisk === "HIGH")).toBe(true);
   });
 
+  it("keeps a known high warmth risk in the global summary when another zone is indeterminate", () => {
+    const result = inferFourZoneServiceShadow({ pattern: "BALAYAGE", zoneInputs: [
+      { targetProfile: profileWithPrimary("roots", 7, 1), diagnosis: hair("roots"), underlyingWarmth: "HIGH" },
+      { targetProfile: profileWithPrimary("ends", 7, 1), diagnosis: hair("ends") },
+    ] });
+    expect(result.summary.directionalRiskSummary.highestWarmthBreakthroughRisk).toBe("HIGH");
+    expect(result.summary.directionalRiskSummary.hasIncompleteEstimate).toBe(true);
+  });
+
   it("keeps warmth risk indeterminate when no underlying warmth observation is supplied", () => {
     const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
