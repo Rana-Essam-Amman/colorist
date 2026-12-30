@@ -65,3 +65,21 @@ Every orchestrator and zone result remains Shadow-only:
 - execution, export, and print remain false
 
 No formula ratios, Developer decisions, chemical rules, UI, Vision, API, execution, export, or print paths are introduced.
+
+
+## V0.5.0 directional estimate integration
+
+The orchestrator now accepts optional per-zone `underlyingWarmth: LOW | MEDIUM | HIGH` as an employee-recorded observation. It is not inferred from current level and does not alter V0.4.6 diagnosis contracts.
+
+For each existing V0.4.8 candidate, the orchestrator appends one directional estimate in the same array order. The estimate correlation key is `zoneId:rank:mainCode`; rank, score, component order, and ratios remain unchanged. Consultation, blocked, strand-test, and `LIGHTENING_RESULT_REQUIRED` zones have zero candidates and therefore zero candidate estimates.
+
+The overall summary adds a deterministic directional risk summary: highest grey, warmth-breakthrough, darkness, lightness, and banding risks; estimate count; and an incomplete-estimate flag. `UNCONFIRMED` and `INDETERMINATE` are retained explicitly. The existing overall status priority and all consultation, incomplete-family, and lightening collections remain unchanged. `READY_FOR_CONSULTATION_REVIEW` remains review-only.
+
+The estimator is separately documented in `docs/directional-outcome-estimator-v050.md`. It does not feed back into candidate generation, rank, score, service action, or execution gates.
+
+
+## V0.5.0 provisional thermal interpretation
+
+The orchestrator forwards each zone's optional employee-recorded `underlyingWarmth` unchanged to the directional estimator. The estimator applies `ESTIMATOR-THERMAL-001`, a provisional Shadow working rule documented in `docs/directional-outcome-estimator-v050.md`. The mapping interprets established reflection names only; it is not an Elgon-confirmed thermal specification and does not infer underlying pigment from level.
+
+For a COOL target, HIGH/MEDIUM/LOW observed underlying warmth maps to HIGH/MEDIUM/LOW breakthrough risk. For a NEUTRAL target, HIGH maps to MEDIUM; for a WARM target the risk is LOW. An absent observation or unresolved target thermal score remains INDETERMINATE. This integration does not change candidate scores, ranks, ratios, zone statuses, or execution gates.

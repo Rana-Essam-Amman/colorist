@@ -1,4 +1,11 @@
 import type { EvidenceProvenance, HairDiagnosisSnapshot } from "./inference-evidence-contracts.js";
+import {
+  estimateDirectionalOutcomesForZoneShadow,
+  type DirectionalOutcomeEstimate,
+  type DirectionalRisk,
+  type GreyCoverageRisk,
+  type UnderlyingWarmth,
+} from "./directional-outcome-estimator-shadow.js";
 import type { TargetProfile, TargetZoneId } from "./target-profile-candidate-ranking.js";
 import {
   generateFormulaCandidatesForZonesShadow,
@@ -16,6 +23,7 @@ export interface FourZoneInferenceInput {
   targetProfile: TargetProfile;
   diagnosis: HairDiagnosisSnapshot;
   greyStrategy?: GreyCoverageStrategy;
+  underlyingWarmth?: UnderlyingWarmth;
 }
 export interface FourZoneInferenceRequest {
   zoneInputs: readonly FourZoneInferenceInput[];
@@ -44,6 +52,17 @@ export interface FourZoneInferenceZoneResult {
   serviceDecision: ServicePlannerZoneDecision;
   formulaCandidates: FormulaCandidateGeneratorZoneResult;
   completionState: FormulaCandidateGeneratorZoneResult["status"];
+  underlyingWarmth: UnderlyingWarmth | null;
+  directionalEstimates: readonly DirectionalOutcomeEstimate[];
+}
+export interface DirectionalRiskSummary {
+  highestGreyCoverageRisk: GreyCoverageRisk;
+  highestWarmthBreakthroughRisk: DirectionalRisk;
+  highestDarknessRisk: DirectionalRisk;
+  highestLightnessRisk: DirectionalRisk;
+  highestBandingRisk: DirectionalRisk;
+  hasIncompleteEstimate: boolean;
+  estimateCount: number;
 }
 export interface FourZoneInferenceSummary {
   overallStatus: FourZoneOverallStatus;
@@ -57,6 +76,7 @@ export interface FourZoneInferenceSummary {
   strandTestZones: readonly TargetZoneId[];
   correctiveConsultationZones: readonly TargetZoneId[];
   confidence: number;
+  directionalRiskSummary: DirectionalRiskSummary;
   evidence: readonly EvidenceProvenance[];
   assumptions: readonly string[];
   approvedForFormulaExecution: false;
@@ -126,6 +146,25 @@ function isMateriallyIncomplete(input: FourZoneInferenceInput): boolean {
     input.diagnosis.porosity === null ||
     (input.diagnosis.greyPercentage > 50 && input.greyStrategy === undefined);
 }
+function riskRank(value: DirectionalRisk): number {
+  return value === "HIGH" ? 2 : value === "MEDIUM" ? 1 : value === "LOW" ? 0 : -1;
+}
+function highestRisk(values: readonly DirectionalRisk[]): DirectionalRisk {
+  const known = values.filter((value) => value !== "INDETERMINATE");
+  if (known.length === 0) return "INDETERMINATE";
+  return known.reduce((highest, value) => riskRank(value) > riskRank(highest) ? value : highest, "LOW");
+}
+function highestGreyRisk(values: readonly GreyCoverageRisk[]): GreyCoverageRisk {
+  if (values.length === 0) return "UNCONFIRMED";
+  const rank: Record<GreyCoverageRisk, number> = { LOW: 0, MEDIUM: 1, HIGH: 2, UNCONFIRMED: 3 };
+  return values.reduce((highest, value) => rank[value] > rank[highest] ? value : highest, "LOW");
+}
+function interZoneSpread(inputs: readonly FourZoneInferenceInput[]): number | undefined {
+  const levels = inputs.map((input) => input.diagnosis.currentLevel)
+    .filter((level): level is number => level !== null);
+  if (inputs.length < 2 || levels.length !== inputs.length) return undefined;
+  return Math.max(...levels) - Math.min(...levels);
+}
 function roundConfidence(value: number): number {
   return Math.round(value * 10000) / 10000;
 }
@@ -165,6 +204,7 @@ export function inferFourZoneServiceShadow(
     };
   }));
   const generatedByZone = new Map(generated.zones.map((zone) => [zone.zoneId, zone]));
+  const levelSpread = interZoneSpread(request.zoneInputs);
   const zones = request.zoneInputs
     .map((input) => {
       const serviceDecision = decisions.get(input.diagnosis.zoneId);
@@ -172,12 +212,22 @@ export function inferFourZoneServiceShadow(
       if (serviceDecision === undefined || formulaCandidates === undefined) {
         throw new Error("ZONE_RESULT_ABSENT");
       }
+      const directionalEstimates = estimateDirectionalOutcomesForZoneShadow({
+        targetProfile: input.targetProfile,
+        diagnosis: input.diagnosis,
+        serviceDecision,
+        formulaCandidates,
+        ...(input.underlyingWarmth === undefined ? {} : { underlyingWarmth: input.underlyingWarmth }),
+        ...(levelSpread === undefined ? {} : { interZoneLevelSpread: levelSpread }),
+      });
       return {
         targetProfile: input.targetProfile,
         diagnosis: diagnosisSummary(input.diagnosis),
         serviceDecision,
         formulaCandidates,
         completionState: formulaCandidates.status,
+        underlyingWarmth: input.underlyingWarmth ?? null,
+        directionalEstimates,
       };
     })
     .sort((left, right) => zoneOrder(left.diagnosis.zoneId) - zoneOrder(right.diagnosis.zoneId));
@@ -195,14 +245,28 @@ export function inferFourZoneServiceShadow(
     .filter((zone) => zone.formulaCandidates.status === "GENERATED_INCOMPLETE_FAMILY")
     .map((zone) => zone.diagnosis.zoneId);
   const unprovidedZones = supportedZones.filter((zone) => !seen.has(zone));
+  const allEstimates = zones.flatMap((zone) => zone.directionalEstimates);
+  const directionalRiskSummary: DirectionalRiskSummary = {
+    highestGreyCoverageRisk: highestGreyRisk(allEstimates.map((estimate) => estimate.greyCoverageRisk)),
+    highestWarmthBreakthroughRisk: highestRisk(allEstimates.map((estimate) => estimate.warmthBreakthroughRisk)),
+    highestDarknessRisk: highestRisk(allEstimates.map((estimate) => estimate.darknessRisk)),
+    highestLightnessRisk: highestRisk(allEstimates.map((estimate) => estimate.lightnessRisk)),
+    highestBandingRisk: highestRisk(allEstimates.map((estimate) => estimate.bandingRisk)),
+    hasIncompleteEstimate: incompleteFamilyZones.length > 0 || waitingForLighteningZones.length > 0 ||
+      allEstimates.some((estimate) => estimate.isIncomplete ||
+        estimate.warmthBreakthroughRisk === "INDETERMINATE"),
+    estimateCount: allEstimates.length,
+  };
   const evidence = uniqueEvidence(zones.flatMap((zone) => [
     ...zone.serviceDecision.evidence,
     ...zone.formulaCandidates.evidence,
+    ...zone.directionalEstimates.flatMap((estimate) => estimate.evidence),
   ]));
   const assumptions = unique(zones.flatMap((zone) => [
     ...zone.formulaCandidates.assumptions,
     ...zone.formulaCandidates.evidence.flatMap((item) => item.assumptions ?? []),
     ...zone.serviceDecision.evidence.flatMap((item) => item.assumptions ?? []),
+    ...zone.directionalEstimates.flatMap((estimate) => [...estimate.assumptions, ...estimate.reasons]),
   ]));
   const blockers = unique(zones.flatMap((zone) => [
     ...zone.serviceDecision.blockers,
@@ -232,6 +296,7 @@ export function inferFourZoneServiceShadow(
       strandTestZones,
       correctiveConsultationZones,
       confidence,
+      directionalRiskSummary,
       evidence,
       assumptions,
       approvedForFormulaExecution: false,
