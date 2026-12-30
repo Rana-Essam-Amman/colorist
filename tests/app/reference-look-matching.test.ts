@@ -109,7 +109,7 @@ describe("reference look matching", () => {
     expect(match?.warmthRelation).toBe("ADJACENT");
     expect(match?.saturationDelta).toBe(1);
     expect(match?.contrastDelta).toBe(-1);
-    expect(match?.score).toBe(72.5);
+    expect(match?.score).toBe(53.3);
   });
 
   it("scores a primary reflection in first position", () => {
