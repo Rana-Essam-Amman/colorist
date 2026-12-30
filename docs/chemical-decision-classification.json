@@ -2336,6 +2336,28 @@
       "rationale": "Exact assertion for the warmth relation reason identifier; test contract accounting only.",
       "blocksFirstTenShadowCases": false,
       "priority": 1000
+    },
+    {
+      "id": "current-hair-diagnosis-schema-version-validation-source",
+      "filePattern": "^src/app/current-hair-diagnosis\\\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Schema version input validation only; this contract does not select or authorize a chemical decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "current-hair-diagnosis-schema-version-validation-test",
+      "filePattern": "^tests/app/current-hair-diagnosis\\\\.test\\\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Schema version input validation test only; this contract does not select or authorize a chemical decision.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
