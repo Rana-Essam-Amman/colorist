@@ -248,6 +248,62 @@ describe("reference look label validation", () => {
     });
   });
 
+  it("reports status-specific required and forbidden fields", () => {
+    const missingObservation: Record<string, unknown> = {
+      ...proposed("LOOK-001"),
+    };
+    delete missingObservation.observationId;
+    expect(validateReferenceLookLabel(missingObservation).errors).toContainEqual({
+      code: "observation required",
+      path: "observationId",
+    });
+
+    const missingSummary = {
+      ...proposed("LOOK-002"),
+      targetSummary: null,
+    };
+    expect(validateReferenceLookLabel(missingSummary).errors).toContainEqual({
+      code: "target summary required",
+      path: "targetSummary",
+    });
+
+    const missingConfidence = {
+      ...proposed("LOOK-003"),
+      labelConfidence: null,
+    };
+    expect(validateReferenceLookLabel(missingConfidence).errors).toContainEqual({
+      code: "confidence required",
+      path: "labelConfidence",
+    });
+
+    const missingTimestamp = {
+      ...proposed("LOOK-004"),
+      labeledAt: null,
+    };
+    expect(validateReferenceLookLabel(missingTimestamp).errors).toContainEqual({
+      code: "label timestamp required",
+      path: "labeledAt",
+    });
+
+    const missingProvenance = {
+      ...proposed("LOOK-005"),
+      labelProvenance: null,
+    };
+    expect(validateReferenceLookLabel(missingProvenance).errors).toContainEqual({
+      code: "provenance required",
+      path: "labelProvenance",
+    });
+
+    const forbiddenObservation = {
+      ...base("LOOK-006", "UNLABELED"),
+      observationId: "obs-006",
+    };
+    expect(validateReferenceLookLabel(forbiddenObservation).errors).toContainEqual({
+      code: "observation not allowed",
+      path: "observationId",
+    });
+  });
+
   it("enforces unlabeled consistency", () => {
     const label = {
       ...base("LOOK-001", "UNLABELED"),
