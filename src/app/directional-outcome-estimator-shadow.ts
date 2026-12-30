@@ -53,8 +53,8 @@ const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL"
 };
 const temperatureEvidence: Readonly<Record<number, string>> = {
   0: "AWR-001 labels .0 Natural; neutral classification is limited to the named Natural family.",
-  1: "AWR-001 labels .1 Ash; the existing diagnosis-mix planner treats an observed orange / ash-target pair as a potential mismatch. Cool direction is provisional, not a universal Elgon temperature rule.",
-  4: "AWR-001 labels .4 Copper; the V0.4.5 ranking test names its 4/3 target family as warm copper-reflection candidates. Warm direction is provisional.",
+  1: "AWR-001 labels .1 Ash; the existing diagnosis-mix planner records observed orange with an ash target as a potential conflict. Cool direction is a narrow provisional interpretation, not a universal Elgon temperature rule.",
+  4: "AWR-001 labels .4 Copper; AWR-141 links .4 only to an orange-complement screening path. Warm direction is a narrow provisional interpretation of the named Copper family, not a measured or universal Elgon temperature rule.",
 };
 
 function clamp(value: number): number {
@@ -205,7 +205,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   const evidence: EvidenceProvenance[] = [
     { sourceKind: "ELGON_OFFICIAL", status: "VERIFIED", version: "AWR-001", confidence: 0.95,
       sourceRef: "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md",
-      notes: ["يوثق أسماء أرقام الانعكاس .0 إلى .9 لخط Moda&Styling؛ لا يثبت وحده تصنيفاً حرارياً عاماً."] },
+      notes: ["AWR-001 directly defines names .0–.7; .8 Brown and .9 Olive are supported by line-specific catalog family/code patterns. Family names do not establish a universal thermal scale."] },
     { sourceKind: "INTERNAL_CALIBRATION", status: "PROVISIONAL", version: "V0.5.0",
       confidence: 0.45, sourceRef: "src/app/target-candidate-ranking-core.ts",
       assumptions: ["وزن أساسي 2، ثانوي 1، مهدئ 0.5؛ لا يغير ترتيب المرشحين أو درجاتهم."] },
@@ -226,7 +226,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       sourceRef: digit === 1
         ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md"
         : digit === 4
-          ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md|tests/app/target-profile-candidate-ranking.test.ts"
+          ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md"
           : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md",
       assumptions: [note],
     });
