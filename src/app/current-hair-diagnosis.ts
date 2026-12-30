@@ -445,12 +445,12 @@ export function validateCurrentHairDiagnosis(
     ) {
       add("CONFIRMATION_TIMESTAMP_REQUIRED", "confirmedAt");
     }
-    if (\n      input.employeeConfirmed === false &&\n      has(input, "confirmedAt") &&\n      input.confirmedAt !== null\n    ) {
     if (
       input.employeeConfirmed === false &&
       has(input, "confirmedAt") &&
       input.confirmedAt !== null
     ) {
+      add("CONFIRMATION_TIMESTAMP_NOT_ALLOWED", "confirmedAt");
     }
   }
 
