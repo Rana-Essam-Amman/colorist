@@ -417,7 +417,7 @@ export function validateCurrentHairDiagnosis(
     if (input.employeeConfirmed === true && input.confirmedAt === null) {
       add("CONFIRMATION_TIMESTAMP_REQUIRED", "confirmedAt");
     }
-    if (input.employeeConfirmed === false && input.confirmedAt !== null) {
+    if (\n      input.employeeConfirmed === false &&\n      has(input, "confirmedAt") &&\n      input.confirmedAt !== null\n    ) {
       add("CONFIRMATION_TIMESTAMP_NOT_ALLOWED", "confirmedAt");
     }
   }
@@ -818,17 +818,17 @@ export function summarizeCurrentHairDiagnosis(
     resistantGrey: diagnosis.zones.root.resistantGrey,
     worstPorosity: worstKnown(
       zones.map((zone) => zone.porosity),
-      ["LOW", "MEDIUM", "HIGH"],
+      ["LOW", "MEDIUM", "HIGH"] as const,
       "UNKNOWN",
     ),
     worstDamage: worstKnown(
       zones.map((zone) => zone.damage),
-      ["NONE", "MILD", "MODERATE", "SEVERE"],
+      ["NONE", "MILD", "MODERATE", "SEVERE"] as const,
       "UNKNOWN",
     ),
     worstElasticity: worstKnown(
       zones.map((zone) => zone.elasticity),
-      ["GOOD", "REDUCED", "POOR"],
+      ["GOOD", "REDUCED", "POOR"] as const,
       "UNKNOWN",
     ),
     artificialColorPresent: presence(
