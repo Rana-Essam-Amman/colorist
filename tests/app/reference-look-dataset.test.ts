@@ -142,15 +142,21 @@ describe("V0.6.0 reference look dataset foundation", () => {
     expect(readings[0]).not.toHaveProperty("source");
   });
 
-  it("selects labeled TRAIN only, even when a labeled HOLDOUT fixture is supplied", () => {
+  it("selects labeled TRAIN only, even when labeled HOLDOUT and DRAFT fixtures are supplied", () => {
+    const draftTrainFixture: ReferenceLook = {
+      ...seed,
+      lookId: "LOOK-002",
+      split: "TRAIN",
+      labelStatus: "DRAFT",
+    };
     const holdoutFixture: ReferenceLook = {
       ...seed,
       lookId: "LOOK-021",
       split: "HOLDOUT",
       labelStatus: "CONFIRMED",
     };
-    expect(selectLabeledTrainLooks([seed, holdoutFixture])).toEqual([seed]);
-    expect(selectLabeledHoldoutLooks([seed, holdoutFixture])).toEqual([holdoutFixture]);
+    expect(selectLabeledTrainLooks([seed, draftTrainFixture, holdoutFixture])).toEqual([seed, draftTrainFixture]);
+    expect(selectLabeledHoldoutLooks([seed, draftTrainFixture, holdoutFixture])).toEqual([holdoutFixture]);
   });
 
   it("reports queue status and a summary based on the actual seed", () => {
