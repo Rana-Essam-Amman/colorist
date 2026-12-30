@@ -45,15 +45,16 @@ The catalog family-to-suffix audit (examples are exact entries, not generated co
 | Brown | /85 | primary 8, secondary 5. |
 | Beige Brown | /82 | primary 8, secondary 2. |
 | Intense Brown | /88 | primary 8, secondary 8. |
-| Ash Brown | /81 | primary 8, secondary 1. |
+| Ash Brown | /81, /88 | primary 8 / secondary 1 for /81; primary 8 / secondary 8 for /88. |
 | Copper | /4, /44, /41, /43, /34, /42 | primary is the first suffix digit; /34 is primary 3 / secondary 4, not the reverse. |
-| Red | /5, /55, /57 | primary 5; secondary follows in compound codes. |
+| Red | /5, /55, /555, /57 | primary 5; secondary follows in compound codes. |
 | Mahogany and Violet | /6, /61, /7 | primary 6 or 7; /61 has secondary 1. |
 | Ultra Blondes | /0, /1, /11, /13, /17, /72 | first suffix digit is primary; second is secondary where present. |
 | Chroma | codes 901 and 977 | No slash suffix is parsed by the existing reflection parser. |
 | Toners | /105, /107, /011, /112, /18, /71 | first suffix digit is primary; second is secondary where present. |
+| Correctors | 0/0, BLUE, ANTI-RED, ORANGE, RED, VIOLET | 0/0 is the neutral diluter; named correctors are not numeric reflection suffixes. |
 
-The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. No separate Mocha family appears in this catalog inventory. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
+The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, Toners, and Correctors. No separate Mocha family appears in this catalog inventory. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
 
 No external-brand undertone or corrector table is used. `ADOPTED_WORKING_RULES.md` includes cross-brand educational material; it is not used to fill the thermal table.
 
