@@ -23,6 +23,11 @@ const diagnosis = (greyPercent: number | null = 0): ClientDiagnosis => ({
   scalpAssessment: "normal", assessmentLighting: "standardized", notes: "",
 });
 const readyAssessment: DiagnosisAssessment = { status: "ready_for_professional_review", issues: [], formulaExecutionAllowed: false };
+const getPolicy = (id: string): Policy => {
+  const found = POLICY_REGISTRY.find((item) => item.id === id);
+  if (!found) throw new Error(`Missing policy fixture: ${id}`);
+  return found;
+};
 const validContext = (overrides: Partial<PolicyGateContext> = {}): PolicyGateContext => ({
   diagnosis: diagnosis(), diagnosisAssessment: readyAssessment, proposedService: "DYE",
   target: { confirmed: true, level: 7 }, stockConfirmation: "CONFIRMED_AVAILABLE",
@@ -39,14 +44,14 @@ describe("V0.6.2 policy registry", () => {
   });
 
   it("rejects a policy without an internal source", () => {
-    const noSource: Policy = { ...POLICY_REGISTRY[0], id: "NO-SOURCE", sourceReferences: [] };
+    const noSource: Policy = { ...getPolicy("EXECUTION-CLOSED-SHADOW-ONLY"), id: "NO-SOURCE", sourceReferences: [] };
     const result = validatePolicyRegistry([...POLICY_REGISTRY, noSource]);
     expect(result.valid).toBe(false);
     expect(result.errors).toContain("POLICY_SOURCE_REQUIRED:NO-SOURCE");
   });
 
   it("validates conflictsWith and supersedes links and rejects unknown policy references", () => {
-    const linked: Policy = { ...POLICY_REGISTRY[1], id: "LINK-CHECK", conflictsWith: [POLICY_REGISTRY[0].id], supersedes: [] };
+    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", conflictsWith: [POLICY_REGISTRY[0].id], supersedes: [] };
     expect(validatePolicyRegistry([...POLICY_REGISTRY, linked]).valid).toBe(true);
     const dangling: Policy = { ...linked, id: "DANGLING", conflictsWith: ["MISSING-POLICY"], supersedes: ["ALSO-MISSING"] };
     const result = validatePolicyRegistry([...POLICY_REGISTRY, dangling]);
