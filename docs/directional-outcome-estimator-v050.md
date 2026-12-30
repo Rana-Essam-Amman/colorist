@@ -27,7 +27,7 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 | 8 | Brown; Intense Brown; Ash Brown | INDETERMINATE | AWR-001 line-specific family/code evidence supports .8 = Brown; no thermal class is established. |
 | 9 | Olive | INDETERMINATE | AWR-001 line-specific family/code evidence supports .9 = Olive; no thermal class is established. |
 
-The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or a missing digit's meaning.
+The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
 
 No external-brand undertone or corrector table is used. `ADOPTED_WORKING_RULES.md` includes cross-brand educational material; it is not used to fill the thermal table.
 
