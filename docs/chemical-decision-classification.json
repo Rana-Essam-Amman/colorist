@@ -2277,6 +2277,17 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Exact reference-look coverage result field names for absent look IDs and split counts; contract accounting only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "reference-look-label-schema-version-validation",
+      "filePattern": "^(src/app/reference-look-label\\\\.ts|tests/app/reference-look-label\\\\.test\\\\.ts)$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "schema version unsupported",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact schema-version validation error for the reference-look label data contract; technical validation only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
