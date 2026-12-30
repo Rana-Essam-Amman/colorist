@@ -208,6 +208,25 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       confidence: 0.45, sourceRef: "src/app/target-candidate-ranking-core.ts",
       assumptions: ["وزن أساسي 2، ثانوي 1، مهدئ 0.5؛ لا يغير ترتيب المرشحين أو درجاتهم."] },
   ];
+  const thermalDigits = unique([
+    ...targetReflectionWeights(targetProfile).keys(),
+    ...candidateReflectionWeights(candidate).keys(),
+  ]);
+  for (const digit of thermalDigits) {
+    const temperature = reflectionTemperature[digit] ?? "UNKNOWN";
+    const note = temperatureEvidence[digit];
+    if (temperature === "UNKNOWN" || note === undefined) continue;
+    evidence.push({
+      sourceKind: "INTERNAL_CALIBRATION",
+      status: "PROVISIONAL",
+      version: "V0.5.0",
+      confidence: 0.45,
+      sourceRef: digit === 1
+        ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md"
+        : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md|tests/app/target-profile-candidate-ranking.test.ts",
+      assumptions: [note],
+    });
+  }
   const nominal = nominalLevel(candidate);
   let level = levelDirection(nominal.value, targetProfile.targetLevel);
   let reflection = reflectionDirection(targetProfile, candidate);
