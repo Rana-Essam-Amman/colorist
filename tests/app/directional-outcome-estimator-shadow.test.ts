@@ -5,6 +5,7 @@ import { inferFourZoneServiceShadow } from "../../src/app/four-zone-inference-or
 import type { HairDiagnosisSnapshot } from "../../src/app/inference-evidence-contracts.js";
 import type { RankedFormulaCandidate } from "../../src/app/formula-candidate-generator-shadow.js";
 import type { TargetProfile } from "../../src/app/target-profile-candidate-ranking.js";
+import type { ServicePlannerZoneDecision } from "../../src/app/service-planner-shadow.js";
 
 function profile(overrides: Partial<TargetProfile> = {}): TargetProfile {
   return { zoneId: "roots", targetLevel: 6.8, primaryReflection: 4, secondaryReflection: 3,
@@ -27,13 +28,17 @@ function candidate(overrides: Partial<RankedFormulaCandidate> = {}): RankedFormu
     ...overrides,
   };
 }
-function decision(action: "LIFT_AND_DEPOSIT" | "DEPOSIT_ONLY" = "LIFT_AND_DEPOSIT") {
+function targetWithPrimary(primaryReflection: number): TargetProfile {
+  return { zoneId: "roots", targetLevel: 6.8, primaryReflection,
+    saturation: "medium-low", source: "EMPLOYEE_CONFIRMED" };
+}
+function decision(action: "LIFT_AND_DEPOSIT" | "DEPOSIT_ONLY" = "LIFT_AND_DEPOSIT"): ServicePlannerZoneDecision {
   const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
     targetProfile: profile(), diagnosis: hair(),
   }] });
   const found = result.zones[0]?.serviceDecision;
   if (found === undefined) throw new Error("SERVICE_DECISION_ABSENT_IN_TEST");
-  return { ...found, action, developerVol: null } as typeof found;
+  return { ...found, action, developerVol: null };
 }
 function estimate(overrides: Partial<DirectionalOutcomeInput> = {}) {
   const base: DirectionalOutcomeInput = {
@@ -60,7 +65,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
 
   it("raises warmth breakthrough risk for a high observed warm base and an ash target", () => {
     const result = estimate({
-      targetProfile: profile({ primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined }),
+      targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
         { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/1" }),
@@ -82,7 +87,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
 
   it("marks an unclassified reflection digit indeterminate without blocking level estimation", () => {
     const result = estimate({
-      targetProfile: profile({ primaryReflection: 2, secondaryReflection: undefined, mutingReflection: undefined }),
+      targetProfile: targetWithPrimary(2),
       candidate: candidate({ components: [
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
