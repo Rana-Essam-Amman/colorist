@@ -53,7 +53,7 @@ At Base, the coverage summary is derived 93, special 8, unresolved classificatio
 
 The existing source-backed classification file data/elgon/italy/moda-styling-shade-classification.json names digit 2 as Beige in its reflectionScale. The existing runtime parser src/domain/formula/elgon-shade-code.ts also maps digit 2 to BEIGE in REFLECTIONS, and its test src/domain/formula/elgon-shade-code.test.ts asserts that mapping. Those definitions remain untouched.
 
-V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_MANUFACTURER_MAPPING. No current runtime interpretation is silently replaced.
+V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_PENDING_ELGON_CONFIRMATION. No current runtime interpretation is silently replaced.
 
 ## Parser forms and product metadata
 
