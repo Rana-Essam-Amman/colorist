@@ -306,12 +306,15 @@ function validateReference(
         add(errors, "INCONSISTENT_REFERENCE_MATCH", path);
         return;
       }
-      if (typeof match.lookId !== "string" || !ID_PATTERN.test(match.lookId)) {
-        add(errors, "INCONSISTENT_REFERENCE_MATCH", path + ".lookId");
+      if (typeof match.lookId !== "string") {
+        add(errors, "INVALID_TYPE", path + ".lookId");
+      } else if (!ID_PATTERN.test(match.lookId)) {
+        add(errors, "INVALID_IDENTIFIER", path + ".lookId");
       }
-      if (typeof match.score !== "number" || !Number.isFinite(match.score) ||
-        match.score < 0 || match.score > 100) {
-        add(errors, "INCONSISTENT_REFERENCE_MATCH", path + ".score");
+      if (typeof match.score !== "number" || !Number.isFinite(match.score)) {
+        add(errors, "INVALID_TYPE", path + ".score");
+      } else if (match.score < 0 || match.score > 100) {
+        add(errors, "NUMBER_OUT_OF_RANGE", path + ".score");
       }
     });
     for (let index = 1; index < value.matches.length; index += 1) {
