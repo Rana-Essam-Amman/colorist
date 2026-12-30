@@ -158,7 +158,7 @@ export interface PolicyGateContext {
   readonly safetyBlockers?: readonly PolicySafetyBlocker[];
 }
 export interface PolicyFinding {
-  readonly policyId: string; readonly outcome: Exclude<PolicyEffect, "ALLOW_SHADOW">;
+  readonly policyId: string; readonly outcome: PolicyEffect;
   readonly severity: PolicySeverity; readonly reasonCode: string; readonly [key: FindingInputsFieldName]: readonly string[];
 }
 export interface PolicyGateResult {
@@ -168,8 +168,8 @@ export interface PolicyGateResult {
 
 const SPECIAL_CODES = new Set(["901", "977", "0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
 const severityRank: Readonly<Record<PolicySeverity, number>> = { BLOCKER: 0, WARNING: 1, INFO: 2 };
-const outcomeRank: Readonly<Record<PolicyFinding["outcome"], number>> = { BLOCK_SHADOW: 0, REQUIRE_INPUT: 1, REQUIRE_CONFIRMATION: 2, BLOCK_EXECUTION: 3, WARN: 4 };
-const addFinding = (findings: PolicyFinding[], policyId: string, outcome: PolicyFinding["outcome"], severity: PolicySeverity, reasonCode: string, inputFields: readonly string[] = []): void => {
+const outcomeRank: Readonly<Record<PolicyFinding["outcome"], number>> = { BLOCK_SHADOW: 0, REQUIRE_INPUT: 1, REQUIRE_CONFIRMATION: 2, BLOCK_EXECUTION: 3, WARN: 4, ALLOW_SHADOW: 5 };
+const addFinding = (findings: PolicyFinding[], policyId: string, outcome: PolicyEffect, severity: PolicySeverity, reasonCode: string, inputFields: readonly string[] = []): void => {
   findings.push(Object.freeze({ policyId, outcome, severity, reasonCode, [FINDING_INPUTS_KEY]: Object.freeze([...new Set(inputFields)].sort()) }));
 };
 const hasAxisTwo = (code: string): boolean => {
