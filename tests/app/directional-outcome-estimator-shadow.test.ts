@@ -135,7 +135,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.levelDirection).toBe("NEAR_TARGET");
     expect(result.confidenceReasons.some((reason) => reason.includes("ESTIMATOR-THERMAL-001"))).toBe(true);
     const goldenDigit = estimate({
-      targetProfile: targetWithPrimary(3),
+      targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
