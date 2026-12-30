@@ -249,47 +249,47 @@ describe("reference look label validation", () => {
   });
 
   it("reports status-specific required and forbidden fields", () => {
-    const missingObservation: Record<string, unknown> = {
+    const absentObservation: Record<string, unknown> = {
       ...proposed("LOOK-001"),
     };
-    delete missingObservation.observationId;
-    expect(validateReferenceLookLabel(missingObservation).errors).toContainEqual({
+    delete absentObservation.observationId;
+    expect(validateReferenceLookLabel(absentObservation).errors).toContainEqual({
       code: "observation required",
       path: "observationId",
     });
 
-    const missingSummary = {
+    const absentSummary = {
       ...proposed("LOOK-002"),
       targetSummary: null,
     };
-    expect(validateReferenceLookLabel(missingSummary).errors).toContainEqual({
+    expect(validateReferenceLookLabel(absentSummary).errors).toContainEqual({
       code: "target summary required",
       path: "targetSummary",
     });
 
-    const missingConfidence = {
+    const absentConfidence = {
       ...proposed("LOOK-003"),
       labelConfidence: null,
     };
-    expect(validateReferenceLookLabel(missingConfidence).errors).toContainEqual({
+    expect(validateReferenceLookLabel(absentConfidence).errors).toContainEqual({
       code: "confidence required",
       path: "labelConfidence",
     });
 
-    const missingTimestamp = {
+    const absentTimestamp = {
       ...proposed("LOOK-004"),
       labeledAt: null,
     };
-    expect(validateReferenceLookLabel(missingTimestamp).errors).toContainEqual({
+    expect(validateReferenceLookLabel(absentTimestamp).errors).toContainEqual({
       code: "label timestamp required",
       path: "labeledAt",
     });
 
-    const missingProvenance = {
+    const absentProvenance = {
       ...proposed("LOOK-005"),
       labelProvenance: null,
     };
-    expect(validateReferenceLookLabel(missingProvenance).errors).toContainEqual({
+    expect(validateReferenceLookLabel(absentProvenance).errors).toContainEqual({
       code: "provenance required",
       path: "labelProvenance",
     });
