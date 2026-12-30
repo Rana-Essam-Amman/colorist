@@ -17,16 +17,22 @@ function draft(zones: readonly ConsultationZoneDraft[], pattern: ConsultationSim
   return { confirmed: true, pattern, zones };
 }
 describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
-  it("flags unknown porosity for strand testing while returning candidates and estimates without grams", () => {
-    const outcome = simulateEmployeeConsultationShadow(draft([zone({ porosity: "UNKNOWN" })]));
+  it("runs a natural copper consultation through the orchestrator and returns candidates and estimates without grams", () => {
+    const outcome = simulateEmployeeConsultationShadow(draft([zone()]));
     expect(outcome.errors).toEqual([]);
-    expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("STRAND_TEST_FIRST");
+    expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("LIFT_AND_DEPOSIT");
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates.length).toBeGreaterThan(0);
     expect(outcome.result?.zones[0]?.directionalEstimates.length).toBeGreaterThan(0);
     expect(outcome.result?.approvedForFormulaExecution).toBe(false);
     expect(outcome.result?.summary.executionAllowed).toBe(false);
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates.every((candidate) =>
       candidate.components.every((part) => part.grams === null))).toBe(true);
+  });
+  it("holds candidate generation when porosity is unknown and requires a strand test", () => {
+    const outcome = simulateEmployeeConsultationShadow(draft([zone({ porosity: "UNKNOWN" })]));
+    expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("STRAND_TEST_FIRST");
+    expect(outcome.result?.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
+    expect(outcome.result?.zones[0]?.directionalEstimates).toEqual([]);
   });
   it("keeps high-grey FULL_COVERAGE as an incomplete family with unresolved Natural", () => {
     const outcome = simulateEmployeeConsultationShadow(draft([zone({ greyPercentage: "80", greyStrategy: "FULL_COVERAGE" })]));
