@@ -156,8 +156,9 @@ function saturationDirection(target: TargetProfile, candidate: RankedFormulaCand
     low: 0.85, "medium-low": 0.9, medium: 0.95, high: 1,
   };
   const delta = colorShare - targetPressure[target.saturation];
-  if (delta >= 0.1) return "STRONGER_THAN_TARGET";
-  if (delta <= -0.1) return "SOFTER_THAN_TARGET";
+  const boundaryTolerance = Number.EPSILON * 4;
+  if (delta >= 0.1 - boundaryTolerance) return "STRONGER_THAN_TARGET";
+  if (delta <= -0.1 + boundaryTolerance) return "SOFTER_THAN_TARGET";
   return "NEAR_TARGET";
 }
 function greyRisk(diagnosis: HairDiagnosisSnapshot, candidate: RankedFormulaCandidate): GreyCoverageRisk {
