@@ -310,4 +310,210 @@ describe("expert decision context", () => {
     expect(() => summarizeExpertDecisionContext({} as ExpertDecisionContext))
       .toThrow("REQUIRED_FIELD_ABSENT");
   });
+
+  it.each([
+    ["target not confirmed", {
+      targetSummary: target({ employeeConfirmed: false }),
+    }, "TARGET_NOT_CONFIRMED"],
+    ["target level absent", {
+      targetSummary: target({ level: null }),
+    }, "TARGET_LEVEL_ABSENT"],
+    ["diagnosis not confirmed", {
+      diagnosis: diagnosis({ employeeConfirmed: false, confirmedAt: null }),
+    }, "DIAGNOSIS_NOT_CONFIRMED"],
+    ["grey strategy undecided", {
+      greyStrategy: "UNDECIDED" as const,
+    }, "GREY_STRATEGY_UNDECIDED"],
+    ["strand test failed", {
+      constraints: {
+        ...context().constraints,
+        strandTestStatus: "FAILED" as const,
+      },
+    }, "STRAND_TEST_FAILED"],
+  ])("reports the %s blocker", (_name, overrides, expected) => {
+    const result = assessExpertDecisionContext(
+      createExpertDecisionContext({ ...context(), ...overrides }),
+    );
+    expect(result.blockers).toContain(expected);
+  });
+
+  it.each([
+    [69, "WEAK"],
+    [70, "MODERATE"],
+    [84, "MODERATE"],
+    [85, "STRONG"],
+  ] as const)("classifies reference score %s as %s", (score, expected) => {
+    const result = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      referenceMatch: reference({
+        matches: [{ ...reference().matches[0], score }],
+      }),
+    }));
+    expect(result.referenceEvidence).toBe(expected);
+  });
+
+  it("warns on weak and absent reference evidence", () => {
+    const absent = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      referenceMatch: reference({
+        status: "NO_ELIGIBLE_LABELS",
+        matches: [],
+        totalLabels: 0,
+        eligibleLabels: 0,
+      }),
+    }));
+    const weak = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      referenceMatch: reference({
+        matches: [{ ...reference().matches[0], score: 69 }],
+      }),
+    }));
+    expect(absent.warnings).toContain("REFERENCE_EVIDENCE_ABSENT");
+    expect(weak.warnings).toContain("REFERENCE_EVIDENCE_WEAK");
+  });
+
+  it("warns for large lift and deposit gaps and high zone variation", () => {
+    const spreadDiagnosis = diagnosis({
+      zones: {
+        ...diagnosis().zones,
+        root: { ...diagnosis().zones.root, currentLevel: 4 },
+        ends: { ...diagnosis().zones.ends, currentLevel: 8 },
+      },
+    });
+    const lift = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      targetSummary: target({ level: 10 }),
+      diagnosis: spreadDiagnosis,
+    }));
+    const deposit = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      targetSummary: target({ level: 2 }),
+      diagnosis: spreadDiagnosis,
+    }));
+    expect(lift.warnings).toContain("LARGE_LIFT_GAP");
+    expect(deposit.warnings).toContain("LARGE_DEPOSIT_GAP");
+    expect(lift.warnings).toContain("HIGH_ZONE_VARIATION");
+  });
+
+  it("warns for chemical history and resistant grey", () => {
+    const historyDiagnosis = diagnosis({
+      zones: {
+        ...diagnosis().zones,
+        root: {
+          ...diagnosis().zones.root,
+          greyPercent: 50,
+          resistantGrey: "YES",
+          existingColor: "ARTIFICIAL_PERMANENT",
+        },
+      },
+    });
+    const result = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      diagnosis: historyDiagnosis,
+      greyStrategy: "FULL_COVERAGE",
+    }));
+    expect(result.warnings).toContain("CHEMICAL_HISTORY_PRESENT");
+    expect(result.warnings).toContain("RESISTANT_GREY_PRESENT");
+  });
+
+  it("warns when a grey strategy is selected without a grey band", () => {
+    const result = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      greyStrategy: "BLENDING",
+    }));
+    expect(result.warnings).toContain("GREY_STRATEGY_WITHOUT_GREY");
+  });
+
+  it("returns employee permission and strand-test warnings", () => {
+    const result = assessExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      constraints: {
+        allowBleach: "UNDECIDED",
+        allowPermanentColor: "UNDECIDED",
+        strandTestStatus: "UNKNOWN",
+        maxProcessingMinutes: null,
+      },
+    }));
+    expect(result.warnings).toEqual([
+      "BLEACH_PERMISSION_UNDECIDED",
+      "PERMANENT_COLOR_PERMISSION_UNDECIDED",
+      "STRAND_TEST_NOT_DONE",
+    ]);
+  });
+
+  it.each([
+    ["FULL_COVERAGE", "REQUIRED"],
+    ["BLENDING", "OPTIONAL"],
+    ["PARTIAL_COVERAGE", "OPTIONAL"],
+    ["NO_COVERAGE", "NONE"],
+    ["UNDECIDED", "UNDECIDED"],
+  ] as const)("maps grey strategy %s to intent %s", (strategy, intent) => {
+    const result = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      greyStrategy: strategy,
+    }));
+    expect(result.greyCoverageIntent).toBe(intent);
+  });
+
+  it.each([
+    [5.4, "DEPOSIT"],
+    [5.5, "SAME"],
+    [6, "SAME"],
+    [6.5, "SAME"],
+    [6.6, "LIFT"],
+  ] as const)("maps target level %s to direction %s", (level, direction) => {
+    const result = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      targetSummary: target({ level }),
+    }));
+    expect(result.levelDirection).toBe(direction);
+  });
+
+  it("returns unknown level direction when either level is absent", () => {
+    const result = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      targetSummary: target({ level: null }),
+    }));
+    expect(result.levelDelta).toBeNull();
+    expect(result.levelDirection).toBe("UNKNOWN");
+  });
+
+  it("distinguishes unknown and negative chemical-history evidence", () => {
+    const unknownDiagnosis = diagnosis({
+      zones: {
+        ...diagnosis().zones,
+        root: {
+          ...diagnosis().zones.root,
+          existingColor: "UNKNOWN",
+        },
+      },
+    });
+    const unknown = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+      diagnosis: unknownDiagnosis,
+    }));
+    const absent = summarizeExpertDecisionContext(createExpertDecisionContext({
+      ...context(),
+    }));
+    expect(unknown.chemicalHistoryPresent).toBeNull();
+    expect(absent.chemicalHistoryPresent).toBe(false);
+  });
+
+  it("rejects a missing reference counter without running counter arithmetic", () => {
+    const malformed = { ...reference() } as Partial<ReferenceMatchResult>;
+    delete malformed.totalLabels;
+    const result = validateExpertDecisionContext({
+      ...context(),
+      referenceMatch: malformed,
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "referenceMatch.totalLabels",
+    });
+    expect(result.errors).not.toContainEqual({
+      code: "INCONSISTENT_REFERENCE_MATCH",
+      path: "referenceMatch",
+    });
+  });
+
 });
