@@ -40,7 +40,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
     id: "DIAGNOSIS-COMPLETE-BEFORE-SERVICE", version: "1.0.0", domain: "DIAGNOSIS", title: "Complete zone diagnosis before service or mix decision", status: "ADOPTED_WORKING_RULE",
     sourceReferences: [
       { path: "docs/DIAGNOSIS_DECISION_CONTRACT.md", section: "Purpose / Decision states" },
-      { path: "docs/CLIENT_DIAGNOSIS_MODEL.md", section: "Zone diagnosis and information completeness" },
+      { path: "docs/CLIENT_DIAGNOSIS_MODEL.md", section: "Required diagnosis / Safety behavior" },
       { path: "src/domain/diagnosis/client-diagnosis-assessment.ts", section: "assessDiagnosis" },
       { path: "src/domain/diagnosis/client-diagnosis-types.ts", section: "ClientDiagnosis / DiagnosisAssessment" },
     ],
@@ -62,7 +62,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
     sourceReferences: [
       { path: "ADOPTED_WORKING_RULES.md", section: "AWR-154 — Grey Blending / Non-overlapping boundaries" },
       { path: "src/domain/grey-service-strategy.ts", section: "resolveGreyStrategy" },
-      { path: "docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md", section: "Grey strategy prerequisite" },
+      { path: "docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md", section: "Gates and their sources / grey strategy" },
     ],
     applicability: "Any required diagnosis zone with grey percentage greater than zero.", effect: "REQUIRE_INPUT", severity: "BLOCKER",
     [RELATION_LINKS_KEY]: [], supersedes: [], notes: "An unselected strategy remains NEEDS_CHOICE. This policy does not select coverage/blending or assign a Natural share.",
@@ -70,7 +70,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
   policy({
     id: "SHADE-AXIS-2-PEARL-BEIGE-DISPUTE", version: "1.0.0", domain: "SHADE_CODE", title: "Reflection axis 2 remains disputed: PEARL versus legacy BEIGE", status: "DISPUTED",
     sourceReferences: [
-      { path: "docs/elgon-shade-vector-v061.md", section: "Axis 2 discrepancy / DISPUTED_PENDING_ELGON_CONFIRMATION" },
+      { path: "docs/elgon-shade-vector-v061.md", section: "Existing definition retained as disputed" },
       { path: "src/domain/formula/elgon-shade-code.ts", section: "Legacy digit 2 = BEIGE mapping" },
       { path: "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md", section: "Reflection digits .0–.9 (.2 Beige)" },
     ],
@@ -100,8 +100,8 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
   policy({
     id: "INVENTORY-AVAILABILITY-REQUIRES-EVIDENCE", version: "1.0.0", domain: "INVENTORY", title: "Product and developer stock must be confirmed, not inferred", status: "ADOPTED_WORKING_RULE",
     sourceReferences: [
-      { path: "docs/ELGON_PROFESSIONAL_PRODUCT_DIRECTORY_INVENTORY.md", section: "Catalog inventory is not salon stock" },
-      { path: "docs/ELGON_ACCEPTANCE.md", section: "Catalog and execution boundaries" },
+      { path: "docs/ELGON_PROFESSIONAL_PRODUCT_DIRECTORY_INVENTORY.md", section: "Inventory boundary" },
+      { path: "docs/ELGON_ACCEPTANCE.md", section: "Gate 1 — Source-of-truth catalog / Release rule" },
       { path: "src/app/dye-formula-solver.ts", section: "developerGramsConfirmed contract" },
     ],
     applicability: "Any product or developer whose salon stock status is absent or unconfirmed.", effect: "REQUIRE_CONFIRMATION", severity: "WARNING",
