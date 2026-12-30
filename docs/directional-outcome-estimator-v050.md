@@ -100,7 +100,7 @@ If at least 80% of candidate reflection weight overlaps the target's specified d
 
 #### ESTIMATOR-THERMAL-001 — provisional Shadow thermal interpretation
 
-Status: ADOPTED_WORKING_RULE (temporary Shadow interpretation), PROVISIONAL evidence, manufacturer validation or salon calibration. This rule interprets the established reflection names in AWR-001 and the Moda&Styling catalog; it is not an official Elgon thermal specification. It does not modify AWR-001, the catalog, or ADOPTED_WORKING_RULES.md and does not open execution.
+Status: adopted provisional working rule in Shadow mode, PROVISIONAL evidence, pending manufacturer validation or salon calibration. This rule interprets the established reflection names in AWR-001 and the Moda&Styling catalog; it is not an official Elgon thermal specification. It does not modify AWR-001, the catalog, or ADOPTED_WORKING_RULES.md and does not open execution.
 
 | Reflection digit | Established name | Temporary thermal class |
 |---:|---|---|
