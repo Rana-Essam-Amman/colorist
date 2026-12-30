@@ -1,0 +1,104 @@
+# V0.5.0 — Directional Outcome Estimator Shadow
+
+## Scope and separation from ranking
+
+V0.4.5 ranking answers: **which catalog candidate best matches the supplied target under the established scoring policy?** It produces score and rank using the existing weights and tie-break. V0.5.0 answers a different question: **what directional risks and nominal tendencies are visible in that already-ranked candidate?**
+
+The estimator is read-only with respect to the candidate. It does not change `score`, `rank`, component order, component ratios, or candidate selection. The orchestrator maps estimates in the same order as `formulaCandidates.candidates`, keyed by `candidateId = zoneId:rank:mainCode`. This identifier is a stable Shadow correlation key, not a new generator identity.
+
+No exact final shade, measured result, Developer, grams, formula execution, export, or print is produced. Every estimate is `UNCALIBRATED_SHADOW` and `approvedForFormulaExecution = false`.
+
+## Repository evidence audit
+
+### Elgon Moda&Styling reflection digit register
+
+AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styling Sales Tools chart. It identifies .8 and .9 from the current line-specific catalog family/code patterns. AWR-001 records that the first suffix digit is primary and the next is secondary.
+
+| Reflection digit | Family/name evidence | Temperature classification used by V0.5.0 | Evidence strength and boundary |
+|---:|---|---|---|
+| 0 | Natural / Naturals; codes without a suffix and /00 | NEUTRAL | Strong for the name (AWR-001); neutral is limited to the Natural family label, not a measured pigment temperature. |
+| 1 | Ash; Ash Pearl; Intense Gray; Ash Brown | COOL, provisional | Medium/provisional only: AWR-001 names Ash; the existing diagnosis-mix planner marks observed orange + ash-target as a potential conflict. This does not establish a universal thermal scale. |
+| 2 | Beige; Beige Brown; Pearl /27 | INDETERMINATE | Name is documented; no repository rule assigns a thermal class. |
+| 3 | Golden; Golden Blondes; Golden Ash | INDETERMINATE | Name is documented. AWR-140–143 explicitly keeps GOLDEN distinct from YELLOW and blocks an inferred violet correction. No thermal class is inferred. |
+| 4 | Copper; compound codes /43, /44, /41, /34, /42 | WARM, provisional | Medium/provisional: AWR-001 names Copper; AWR-140–143 bridges .4 to an orange-complement path, and the V0.4.5 test names the 4/3 candidate set as warm copper-reflection candidates. This is not a measured temperature value. |
+| 5 | Red | INDETERMINATE | AWR-001 names Red; AWR-140–143 bridges .5 to a red-complement path. Complementary-corrector mapping does not prove a thermal score. |
+| 6 | Mahogany; Mahogany and Violet | INDETERMINATE | Name is documented; no repository thermal classification. |
+| 7 | Violet; Mahogany and Violet | INDETERMINATE | Name is documented; the existing color-theory model relates yellow and violet as complementary families, not as a universal temperature classification. |
+| 8 | Brown; Intense Brown; Ash Brown | INDETERMINATE | AWR-001 line-specific family/code evidence supports .8 = Brown; no thermal class is established. |
+| 9 | Olive | INDETERMINATE | AWR-001 line-specific family/code evidence supports .9 = Olive; no thermal class is established. |
+
+The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or a missing digit's meaning.
+
+No external-brand undertone or corrector table is used. `ADOPTED_WORKING_RULES.md` includes cross-brand educational material; it is not used to fill the thermal table.
+
+### Underlying pigment evidence
+
+The repository's `.agents/skills/underlying-pigment-mapping/SKILL.md` explicitly leaves levels 1–10 UNKNOWN / BLOCKED for level-specific residual pigment until exact product/process evidence, independent scientific evidence, and controlled observations exist. It forbids inferring a universal pigment sequence from level. The existing `PigmentObservation` model supports observed family and intensity, but it is not part of `HairDiagnosisSnapshot` and is not silently copied into this estimator.
+
+Therefore `underlyingWarmth` is an optional V0.5.0-only employee observation (`LOW | MEDIUM | HIGH`). It is not a derived level-to-pigment prediction and does not change V0.4.6 contracts. When it is absent, warmth-breakthrough risk remains `INDETERMINATE` unless the target's supported reflection profile establishes a usable cool direction.
+
+## Fields consumed
+
+- `TargetProfile`: `targetLevel`, `primaryReflection`, optional `secondaryReflection`, optional `mutingReflection`, and `saturation`.
+- `HairDiagnosisSnapshot`: `currentLevel`, `greyPercentage`, `dyeHistory`, `previousLightening`, `porosity`, `damage`, and `confidence`.
+- `ServicePlannerZoneDecision`: `action`, `confidence`, `developerVol`, blockers and consultation state.
+- `RankedFormulaCandidate`: `rank`, `score` (never changed), `mainCode`, `components[].code`, `components[].ratio`, `components[].shadowRole`, and unresolved Natural components.
+- Catalog: exact shade-code `depth` and family; no catalog data is copied or modified.
+- Orchestrator: optional `underlyingWarmth` per zone and spread of known current levels across supplied zones.
+
+## Direction rules and thresholds
+
+### Nominal level
+
+For catalog components with a known numeric `depth`, the estimator computes:
+
+`sum(depth × ratio) / sum(ratio)`
+
+The `0/0` Diluter and any component with `shadowRole = DILUTER` are excluded. The unresolved Natural ratio is never supplied or guessed. If a non-diluter component has no known depth, the estimate is partial and confidence is reduced.
+
+- Difference within ±0.5 level: `NEAR_TARGET`.
+- More than 0.5 below the target: `DARKER_THAN_TARGET`.
+- More than 0.5 above the target: `LIGHTER_THAN_TARGET`.
+- A difference of at least 1 level in either direction raises the corresponding darkness/lightness risk to HIGH; a difference beyond 0.5 raises it to MEDIUM.
+- `LIGHTEN_AND_TONE` never receives a final-family estimate; the generator's `LIGHTENING_RESULT_REQUIRED` state remains intact.
+
+These thresholds describe a nominal catalog family only. They are not a prediction of achieved hair level.
+
+### Reflection profile and temperature
+
+The estimator parses the existing compound reflection digits. Each component's primary digit receives weight 2, its secondary digit weight 1, and any further digit weight 0.5; each is multiplied by the component ratio. Target weights are primary 2, secondary 1, and muting 0.5. These are explicit provisional comparison weights, not a replacement for V0.4.5 ranking weights.
+
+If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or conflicting digits make the direction `INDETERMINATE`; no semantic guess fills them.
+
+The only thermal hints used are the limited provisional .1 Ash and .4 Copper interpretations shown in the evidence table, and the narrow neutral .0 Natural label. All other digits remain thermally indeterminate. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
+
+### Saturation pressure
+
+No absolute saturation is assigned to an individual shade code. The estimator computes a provisional color-share pressure:
+
+`(MAIN + SUPPORT + MUTING + other non-neutral color ratios) / all component ratios`
+
+Natural and Diluter shares are excluded from the numerator. The target's internal reference pressures are low 0.60, medium-low 0.70, medium 0.80, and high 0.90. A difference of at least 0.10 yields `STRONGER_THAN_TARGET` or `SOFTER_THAN_TARGET`; otherwise it is `NEAR_TARGET`. These values are provisional calibration hypotheses informed by the existing ratio templates, not measured chroma or an Elgon specification. Incomplete Natural families and uptake-uncertain hair return `INDETERMINATE`.
+
+### Grey and hair-condition risks
+
+- Null grey percentage or an unresolved Natural ratio: `UNCONFIRMED`.
+- Zero grey with no unresolved Natural: `LOW`.
+- Grey above 40%: `MEDIUM`; above 70%: `HIGH`, unless Natural remains unresolved, in which case `UNCONFIRMED` takes precedence.
+- High porosity or clearly damaged / elastic hair lowers confidence, raises darkness risk to at least MEDIUM, and leaves uptake-dependent saturation direction INDETERMINATE. No quantitative porosity multiplier is invented.
+- Previously colored/lightened history raises banding risk to MEDIUM. A supplied-zone current-level spread of at least one level raises it to MEDIUM; together they raise it to HIGH.
+- Developer remains unresolved (`developerVol = null`) and lowers confidence, especially for `LIFT_AND_DEPOSIT`.
+- High observed `underlyingWarmth` plus a target whose supported thermal profile is cool raises warmth-breakthrough risk to HIGH. Without the observation or a supported cool target, the risk is INDETERMINATE.
+- Consultation, strand-test, blocked, and lightening-result-required generator states produce zero candidate estimates because they have zero candidates. No synthetic candidate estimate is fabricated.
+
+## Confidence
+
+Confidence starts from the minimum of the diagnosis and service-decision confidence, capped at 0.70, then decreases by 0.07 for each material uncertainty: unresolved/partial components, unresolved Developer, lift-and-deposit uncertainty, high porosity/damage, prior color history, inter-zone spread, unknown reflection temperature, unknown saturation direction, absent underlying-warmth observation, or pending lightening. It is clamped to [0, 1]. This is a deterministic Shadow confidence heuristic, not a calibrated probability.
+
+## Orchestrator behavior and safety
+
+- Each estimate is attached to its zone with candidate ID, original rank, and main code.
+- Estimates preserve generator order. Candidate scores, ranks, component order, and ratios are not mutated.
+- The global summary deterministically reports highest grey, warmth, darkness, lightness, and banding risks; whether any estimate is incomplete; and estimate count. `UNCONFIRMED` / `INDETERMINATE` are surfaced rather than hidden.
+- `INCOMPLETE_FAMILY`, `LIGHTENING_RESULT_REQUIRED`, corrective consultation, and strand-test states remain unchanged. `READY_FOR_CONSULTATION_REVIEW` is not converted into execution instructions.
+- All estimates set `calibrationStatus = UNCALIBRATED_SHADOW`, `approvedForFormulaExecution = false`, `developerVol = null`, and `developerGrams = null`. Component grams remain null by the V0.4.8 generator contract. Execution, export, and print remain closed.
