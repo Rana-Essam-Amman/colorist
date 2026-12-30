@@ -231,11 +231,11 @@ export function getReferenceLookQueue(looks: readonly ReferenceLook[] = REFERENC
 }
 
 export function selectLabeledTrainLooks(looks: readonly ReferenceLook[] = REFERENCE_LOOK_SEEDS): readonly ReferenceLook[] {
-  return looks.filter((look) => look.split === "TRAIN" && look.labelStatus === "CONFIRMED");
+  return looks.filter((look) => look.split === "TRAIN");
 }
 
 export function selectLabeledHoldoutLooks(looks: readonly ReferenceLook[] = REFERENCE_LOOK_SEEDS): readonly ReferenceLook[] {
-  return looks.filter((look) => look.split === "HOLDOUT" && look.labelStatus === "CONFIRMED");
+  return looks.filter((look) => look.split === "HOLDOUT");
 }
 
 export function toDraftTargetReadings(look: ReferenceLook): readonly DraftTargetReading[] {
