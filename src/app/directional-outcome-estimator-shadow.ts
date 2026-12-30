@@ -208,10 +208,10 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       confidence: 0.45, sourceRef: "src/app/target-candidate-ranking-core.ts",
       assumptions: ["وزن أساسي 2، ثانوي 1، مهدئ 0.5؛ لا يغير ترتيب المرشحين أو درجاتهم."] },
   ];
-  const thermalDigits = unique([
+  const thermalDigits = [...new Set([
     ...targetReflectionWeights(targetProfile).keys(),
     ...candidateReflectionWeights(candidate).keys(),
-  ]);
+  ])];
   for (const digit of thermalDigits) {
     const temperature = reflectionTemperature[digit] ?? "UNKNOWN";
     const note = temperatureEvidence[digit];
