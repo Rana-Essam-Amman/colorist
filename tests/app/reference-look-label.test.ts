@@ -370,19 +370,19 @@ describe("reference look label validation", () => {
     expect(Object.isFrozen(input.targetSummary)).toBe(false);
   });
 
-  it("does not cascade consistency errors from missing parent fields", () => {
-    const missingReviewer: Record<string, unknown> = {
+  it("does not cascade consistency errors from absent parent fields", () => {
+    const absentReviewer: Record<string, unknown> = {
       ...base("LOOK-001", "UNLABELED"),
     };
-    delete missingReviewer.reviewerCount;
-    const missingAdapter: Record<string, unknown> = {
+    delete absentReviewer.reviewerCount;
+    const absentAdapter: Record<string, unknown> = {
       ...proposed("LOOK-002"),
     };
-    delete missingAdapter.adapterId;
-    delete missingAdapter.adapterVersion;
-    missingAdapter.labelProvenance = "OPEN_SOURCE_MODEL";
-    const reviewerErrors = validateReferenceLookLabel(missingReviewer).errors;
-    const adapterErrors = validateReferenceLookLabel(missingAdapter).errors;
+    delete absentAdapter.adapterId;
+    delete absentAdapter.adapterVersion;
+    absentAdapter.labelProvenance = "OPEN_SOURCE_MODEL";
+    const reviewerErrors = validateReferenceLookLabel(absentReviewer).errors;
+    const adapterErrors = validateReferenceLookLabel(absentAdapter).errors;
     expect(reviewerErrors).toContainEqual({
       code: "REQUIRED_FIELD_ABSENT",
       path: "reviewerCount",
