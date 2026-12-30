@@ -268,6 +268,15 @@ describe("current hair diagnosis validation", () => {
       path: "createdAt",
     });
 
+    const impossibleDate = validateCurrentHairDiagnosis({
+      ...diagnosis(),
+      createdAt: "2026-02-31T10:00:00Z",
+    });
+    expect(impossibleDate.errors).toContainEqual({
+      code: "INVALID_TIMESTAMP",
+      path: "createdAt",
+    });
+
     const reversed = validateCurrentHairDiagnosis({
       ...diagnosis(),
       confirmedAt: "2026-12-30T09:59:00Z",
