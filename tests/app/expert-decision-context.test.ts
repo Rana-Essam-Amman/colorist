@@ -9,7 +9,7 @@ import type { ExpertDecisionContext } from
   "../../src/app/expert-decision-context.js";
 import type { CurrentHairDiagnosis } from
   "../../src/app/current-hair-diagnosis.js";
-import type { ReferenceMatchResult } from
+import type { ReferenceLookMatch, ReferenceMatchResult } from
   "../../src/app/reference-look-matching.js";
 import type { TargetSummary } from "../../src/app/target-observation.js";
 
@@ -72,23 +72,30 @@ function target(
   };
 }
 
+function match(
+  overrides: Partial<ReferenceLookMatch> = {},
+): ReferenceLookMatch {
+  return {
+    lookId: "look_001",
+    score: 90,
+    levelDelta: 0,
+    reflectionOverlap: [1],
+    reflectionMissing: [],
+    reflectionExtra: [],
+    warmthRelation: "SAME",
+    saturationDelta: 0,
+    contrastDelta: 0,
+    reasons: ["LEVEL_EXACT"],
+    ...overrides,
+  };
+}
+
 function reference(
   overrides: Partial<ReferenceMatchResult> = {},
 ): ReferenceMatchResult {
   return {
     status: "OK",
-    matches: [{
-      lookId: "look_001",
-      score: 90,
-      levelDelta: 0,
-      reflectionOverlap: [1],
-      reflectionMissing: [],
-      reflectionExtra: [],
-      warmthRelation: "SAME",
-      saturationDelta: 0,
-      contrastDelta: 0,
-      reasons: ["LEVEL_EXACT"],
-    }],
+    matches: [match()],
     totalLabels: 1,
     eligibleLabels: 1,
     excludedHoldout: 0,
@@ -187,8 +194,8 @@ describe("expert decision context", () => {
     });
     const ordered = reference({
       matches: [
-        { ...reference().matches[0], score: 60 },
-        { ...reference().matches[0], lookId: "look_002", score: 80 },
+        match({ score: 60 }),
+        match({ lookId: "look_002", score: 80 }),
       ],
       totalLabels: 2,
       eligibleLabels: 2,
@@ -346,7 +353,7 @@ describe("expert decision context", () => {
     const result = summarizeExpertDecisionContext(createExpertDecisionContext({
       ...context(),
       referenceMatch: reference({
-        matches: [{ ...reference().matches[0], score }],
+        matches: [match({ score })],
       }),
     }));
     expect(result.referenceEvidence).toBe(expected);
@@ -365,7 +372,7 @@ describe("expert decision context", () => {
     const weak = assessExpertDecisionContext(createExpertDecisionContext({
       ...context(),
       referenceMatch: reference({
-        matches: [{ ...reference().matches[0], score: 69 }],
+        matches: [match({ score: 69 })],
       }),
     }));
     expect(absent.warnings).toContain("REFERENCE_EVIDENCE_ABSENT");
