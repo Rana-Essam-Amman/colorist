@@ -328,10 +328,6 @@ function validateStatus(
     input.reviewerCount < 1) {
     addError(errors, "reviewer count mismatch", "reviewerCount");
   }
-  if (status === "confirmed" && isRecord(input.targetSummary) &&
-    input.targetSummary.level === null) {
-    addError(errors, "target summary mismatch", "targetSummary.level");
-  }
   if (status === "disputed") {
     if (typeof input.reviewerCount === "number" && input.reviewerCount < 2) {
       addError(errors, "reviewer count mismatch", "reviewerCount");
@@ -445,12 +441,15 @@ export function validateReferenceLookLabel(
       }
     } else if (adapterProvenance.includes(
       input.labelProvenance as ReferenceLookLabelProvenance,
-    ) && input.adapterId === null) {
+    ) && (input.adapterId === null ||
+      !Object.prototype.hasOwnProperty.call(input, "adapterId"))) {
       addError(errors, "adapter identifier required", "adapterId");
     }
   }
   if (validProvenance && input.labelProvenance !== "human employee" &&
-    input.adapterId === null && input.adapterVersion !== null) {
+    (input.adapterId === null ||
+      !Object.prototype.hasOwnProperty.call(input, "adapterId")) &&
+    input.adapterVersion !== null) {
     addError(errors, "adapter version not allowed", "adapterVersion");
   }
 
