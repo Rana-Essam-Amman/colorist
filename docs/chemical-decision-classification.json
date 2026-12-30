@@ -2288,6 +2288,54 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Exact schema-version validation error for the reference-look label data contract; technical validation only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "reference-look-matching-reflection-difference-fields",
+      "filePattern": "^src/app/reference-look-matching\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|const missing",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact numeric reflection-set difference output and local calculation identifiers in the reference matching contract; technical evidence only.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "reference-look-matching-warmth-conflict-reason",
+      "filePattern": "^src/app/reference-look-matching\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "WARMTH_CONFLICT",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact warmth relation reason identifier in deterministic reference matching; not a chemical decision or unresolved conflict.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "reference-look-matching-reflection-difference-tests",
+      "filePattern": "^tests/app/reference-look-matching\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact assertions for the numeric reflection difference result field; test contract accounting only.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "reference-look-matching-warmth-conflict-test",
+      "filePattern": "^tests/app/reference-look-matching\\.test\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "WARMTH_CONFLICT",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact assertion for the warmth relation reason identifier; test contract accounting only.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
     }
   ],
   "reviewedDecisionSites": [
