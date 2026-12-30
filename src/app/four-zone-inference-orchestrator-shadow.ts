@@ -159,9 +159,8 @@ function highestGreyRisk(values: readonly GreyCoverageRisk[]): GreyCoverageRisk 
   return values.reduce((highest, value) => rank[value] > rank[highest] ? value : highest, "LOW");
 }
 function interZoneSpread(inputs: readonly FourZoneInferenceInput[]): number | undefined {
-  const levels = inputs.map((input) => input.diagnosis.currentLevel)
-    .filter((level): level is number => level !== null);
-  if (levels.length < 2) return undefined;
+  if (inputs.length < 2 || inputs.some((input) => input.diagnosis.currentLevel === null)) return undefined;
+  const levels = inputs.map((input) => input.diagnosis.currentLevel);
   return Math.max(...levels) - Math.min(...levels);
 }
 function roundConfidence(value: number): number {
