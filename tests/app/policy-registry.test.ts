@@ -119,8 +119,8 @@ describe("V0.6.2 policy registry", () => {
       safetyBlockers: [{ id: "scalp-hold", reasonCode: "SCALP_IRRITATION", severity: "BLOCKER" }],
     }));
     expect(result.shadow.status).toBe("BLOCKED");
-    expect(result.shadow.findings[0].policyId).toBe("SAFETY-BLOCKER-PRECEDENCE");
-    expect(result.shadow.findings[0].outcome).toBe("BLOCK_SHADOW");
+    expect(result.shadow.findings[0]?.policyId).toBe("SAFETY-BLOCKER-PRECEDENCE");
+    expect(result.shadow.findings[0]?.outcome).toBe("BLOCK_SHADOW");
   });
 
   it("is deterministic regardless of candidate and blocker input order", () => {

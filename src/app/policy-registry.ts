@@ -169,12 +169,14 @@ const addFinding = (findings: PolicyFinding[], policyId: string, outcome: Policy
 };
 const hasAxisTwo = (code: string): boolean => {
   const match = /^\d{1,2}\/(\d{1,3})$/.exec(code.trim());
-  return match !== null && match[1].includes("2");
+  const reflectionDigits = match?.[1];
+  return reflectionDigits !== undefined && reflectionDigits.includes("2");
 };
 
 export function evaluateDiagnosisGates(context: PolicyGateContext, registry: readonly Policy[] = POLICY_REGISTRY): PolicyGateResult {
   const findings: PolicyFinding[] = [];
-  const byId = new Map(registry.map((item) => [item.id, item]));
+  const byId = new Map<string, Policy>();
+  for (const item of registry) byId.set(item.id, item);
   const emit = (id: string, reason: string, missing: readonly string[] = []): void => {
     const item = byId.get(id);
     if (!item) throw new Error(`POLICY_NOT_FOUND:${id}`);
