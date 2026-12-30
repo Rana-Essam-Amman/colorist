@@ -223,7 +223,9 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       confidence: 0.45,
       sourceRef: digit === 1
         ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md"
-        : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md|tests/app/target-profile-candidate-ranking.test.ts",
+        : digit === 4
+          ? "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md|docs/AWR-140-143-GENERAL-EDUCATIONAL-TECHNIQUES.md|tests/app/target-profile-candidate-ranking.test.ts"
+          : "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md",
       assumptions: [note],
     });
   }
