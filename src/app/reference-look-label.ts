@@ -302,7 +302,10 @@ function validateStatus(
     ["labelProvenance", "provenance required", "provenance not allowed"],
   ] as const;
   for (const [field, requiredCode, forbiddenCode] of nullableFields) {
-    if (!Object.prototype.hasOwnProperty.call(input, field)) continue;
+    if (!Object.prototype.hasOwnProperty.call(input, field)) {
+      if (active) addError(errors, requiredCode, field);
+      continue;
+    }
     if (active && input[field] === null) addError(errors, requiredCode, field);
     if (!active && input[field] !== null) addError(errors, forbiddenCode, field);
   }
@@ -445,6 +448,10 @@ export function validateReferenceLookLabel(
     ) && input.adapterId === null) {
       addError(errors, "adapter identifier required", "adapterId");
     }
+  }
+  if (validProvenance && input.labelProvenance !== "human employee" &&
+    input.adapterId === null && input.adapterVersion !== null) {
+    addError(errors, "adapter version not allowed", "adapterVersion");
   }
 
   errors.sort((left, right) => {
