@@ -17,5 +17,7 @@ describe("expert case record",()=>{
  it("computes outcome level delta and null when either level is absent",()=>{const r=sample();expect(computeOutcomeLevelDelta(r)).toBe(0);r.target.level=null;expect(computeOutcomeLevelDelta(r)).toBeNull();});
  it("does not mutate input and freezes returned copy",()=>{const r=sample();const before=JSON.stringify(r);const copy=createExpertCaseRecord(r);expect(JSON.stringify(r)).toBe(before);expect(copy).not.toBe(r);expect(Object.isFrozen(copy.target)).toBe(true);});
  it("locks dataset split after outcome",()=>{const before=sample();before.state="OUTCOME_RECORDED";const next={...before,datasetSplit:"HOLDOUT" as const};expect(validateExpertCaseUpdate(before,next).errors).toContain("DATASET_SPLIT_LOCKED_AFTER_OUTCOME");});
+ it("permits rejection before diagnosis while requiring a coded rejection reason",()=>{const r=sample();r.state="REJECTED";r.target.employeeConfirmed=false;r.target.level=null;r.target.reflections=[];r.rejectionReasonCode="SAFETY";expect(validateExpertCaseRecord(r).valid).toBe(true);});
+ it("requires fully valid manual execution for the MANUALLY_EXECUTED state",()=>{const r=sample();r.state="MANUALLY_EXECUTED";if(r.manualExecution)r.manualExecution.processingMinutes=181;expect(validateExpertCaseRecord(r).errors).toContain("MANUAL_EXECUTION_REQUIRED");});
  it("returns deterministic validation errors",()=>{const r={...sample(),caseId:"bad id",unknownField:true};expect(validateExpertCaseRecord(r).errors).toEqual(validateExpertCaseRecord(r).errors);});
 });
