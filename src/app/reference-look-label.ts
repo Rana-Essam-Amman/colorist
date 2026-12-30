@@ -127,6 +127,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isLabelStatus(value: unknown): value is ReferenceLookLabelStatus {
+  return value === "unlabeled" ||
+    value === "proposed" ||
+    value === "confirmed" ||
+    value === "disputed";
+}
+
 function addError(
   errors: ReferenceLookLabelError[],
   code: ReferenceLookLabelErrorCode,
@@ -382,8 +389,9 @@ export function validateReferenceLookLabel(
     addError(errors, "split mismatch", "split");
   }
 
+  const statusValue = input.labelStatus;
   const validStatus = Object.prototype.hasOwnProperty.call(input, "labelStatus") &&
-    checkEnum(input.labelStatus, REFERENCE_LOOK_LABEL_STATUSES, "labelStatus", errors);
+    checkEnum(statusValue, REFERENCE_LOOK_LABEL_STATUSES, "labelStatus", errors);
   if (Object.prototype.hasOwnProperty.call(input, "observationId") &&
     input.observationId !== null) {
     checkIdentifier(input.observationId, "observationId", errors);
@@ -421,16 +429,18 @@ export function validateReferenceLookLabel(
     checkEnum(input.labelProvenance, REFERENCE_LOOK_LABEL_PROVENANCE,
       "labelProvenance", errors);
 
-  if (validStatus && validLookId &&
+  if (validStatus && isLabelStatus(statusValue) && validLookId &&
     Object.prototype.hasOwnProperty.call(input, "targetSummary") &&
     input.targetSummary !== null) {
-    checkSummary(input.targetSummary, String(input.lookId), input.labelStatus, errors);
+    checkSummary(input.targetSummary, String(input.lookId), statusValue, errors);
   } else if (Object.prototype.hasOwnProperty.call(input, "targetSummary") &&
     input.targetSummary !== null && !isRecord(input.targetSummary)) {
     addError(errors, "invalid type", "targetSummary");
   }
 
-  if (validStatus) validateStatus(input, input.labelStatus, errors);
+  if (validStatus && isLabelStatus(statusValue)) {
+    validateStatus(input, statusValue, errors);
+  }
   if (validProvenance) {
     if (input.labelProvenance === "human employee") {
       if (input.adapterId !== null) {
@@ -439,14 +449,18 @@ export function validateReferenceLookLabel(
       if (input.adapterVersion !== null) {
         addError(errors, "adapter version not allowed", "adapterVersion");
       }
-    } else if (adapterProvenance.includes(
-      input.labelProvenance as ReferenceLookLabelProvenance,
-    ) && (input.adapterId === null ||
-      !Object.prototype.hasOwnProperty.call(input, "adapterId"))) {
+    } else if (
+      (input.labelProvenance === "open source model" ||
+        input.labelProvenance === "external teacher" ||
+        input.labelProvenance === "deterministic measurement") &&
+      (input.adapterId === null ||
+        !Object.prototype.hasOwnProperty.call(input, "adapterId"))
+    ) {
       addError(errors, "adapter identifier required", "adapterId");
     }
   }
-  if (validProvenance && input.labelProvenance !== "human employee" &&
+  if (validProvenance &&
+    input.labelProvenance !== "human employee" &&
     (input.adapterId === null ||
       !Object.prototype.hasOwnProperty.call(input, "adapterId")) &&
     input.adapterVersion !== null) {
