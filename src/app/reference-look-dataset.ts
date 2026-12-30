@@ -214,12 +214,12 @@ const LOOK_001: ReferenceLook = {
 export const REFERENCE_LOOK_SEEDS: readonly ReferenceLook[] = [LOOK_001];
 
 export const REFERENCE_LOOK_QUEUE: readonly Omit<ReferenceLookQueueSlot, "status">[] =
-  Array.from({ length: 30 }, (_, index) => {
+  Object.freeze(Array.from({ length: 30 }, (_, index) => {
     const number = index + 1;
     const lookId = `LOOK-${String(number).padStart(3, "0")}`;
     const split: ReferenceLookSplit = number <= 20 ? "TRAIN" : "HOLDOUT";
-    return { lookId, split };
-  });
+    return Object.freeze({ lookId, split });
+  }));
 
 export function getReferenceLookQueue(looks: readonly ReferenceLook[] = REFERENCE_LOOK_SEEDS): readonly ReferenceLookQueueSlot[] {
   const labeledIds = new Set(looks.map((look) => look.lookId));
