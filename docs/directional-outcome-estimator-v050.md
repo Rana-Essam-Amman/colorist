@@ -27,6 +27,32 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 | 8 | Brown; Intense Brown; Ash Brown | INDETERMINATE | AWR-001 line-specific family/code evidence supports .8 = Brown; no thermal class is established. |
 | 9 | Olive | INDETERMINATE | AWR-001 line-specific family/code evidence supports .9 = Olive; no thermal class is established. |
 
+The catalog family-to-suffix audit (examples are exact entries, not generated codes) is:
+
+| Catalog family | Observed code suffixes | Primary / secondary digit relationship |
+|---|---|---|
+| Naturals | no suffix | No reflection digit is parsed. |
+| Intense Naturals | /00 | primary 0, secondary 0. |
+| Ash | /1 | primary 1. |
+| Ash Pearl | /17 | primary 1, secondary 7. |
+| Intense Gray | /11 | primary 1, secondary 1. |
+| Olive | /9 | primary 9. |
+| Pearl | /27 | primary 2, secondary 7. |
+| Golden Blondes | /38 | primary 3, secondary 8. |
+| Golden Ash | /31 | primary 3, secondary 1. |
+| Golden | /3 | primary 3. |
+| Sand | /23 | primary 2, secondary 3. |
+| Brown | /85 | primary 8, secondary 5. |
+| Beige Brown | /82 | primary 8, secondary 2. |
+| Intense Brown | /88 | primary 8, secondary 8. |
+| Ash Brown | /81 | primary 8, secondary 1. |
+| Copper | /4, /44, /41, /43, /34, /42 | primary is the first suffix digit; /34 is primary 3 / secondary 4, not the reverse. |
+| Red | /5, /55, /57 | primary 5; secondary follows in compound codes. |
+| Mahogany and Violet | /6, /61, /7 | primary 6 or 7; /61 has secondary 1. |
+| Ultra Blondes | /0, /1, /11, /13, /17, /72 | first suffix digit is primary; second is secondary where present. |
+| Chroma | codes 901 and 977 | No slash suffix is parsed by the existing reflection parser. |
+| Toners | /105, /107, /011, /112, /18, /71 | first suffix digit is primary; second is secondary where present. |
+
 The full catalog family inventory was reviewed: Naturals, Intense Naturals, Ash, Ash Pearl, Intense Gray, Olive, Pearl, Golden Blondes, Golden Ash, Golden, Sand, Brown, Beige Brown, Intense Brown, Ash Brown, Copper, Red, Mahogany and Violet, Ultra Blondes, Chroma, and Toners. Compound suffixes are interpreted in their existing primary/secondary digit order. A family name alone does not establish an unlisted code or an unmapped digit's meaning.
 
 No external-brand undertone or corrector table is used. `ADOPTED_WORKING_RULES.md` includes cross-brand educational material; it is not used to fill the thermal table.
