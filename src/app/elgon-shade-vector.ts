@@ -180,18 +180,18 @@ function weightedAverage(weights: Partial<Record<ReflectionAxis, number>>, value
   return hasWeight ? total : null;
 }
 
-function normalizedWeights(digits: readonly string[]): Partial<Record<ReflectionAxis, number>> {
+function normalizedWeights(digits: readonly number[]): Partial<Record<ReflectionAxis, number>> {
   const weights: Partial<Record<ReflectionAxis, number>> = {};
   const base = digits.length === 1 ? [1] : digits.length === 2 ? [0.65, 0.35] : [0.5, 0.3, 0.2];
   digits.forEach((digit, index) => {
-    const axis = AXIS_BY_DIGIT[digit];
+    const axis = AXIS_BY_DIGIT[String(digit)];
     const weight = base[index];
     if (axis !== undefined && weight !== undefined) weights[axis] = (weights[axis] ?? 0) + weight;
   });
   return weights;
 }
 
-function intensityFor(digits: readonly string[], isDoubleNatural: boolean): ReflectionIntensityClass {
+function intensityFor(digits: readonly number[], isDoubleNatural: boolean): ReflectionIntensityClass {
   if (digits.length === 0 || isDoubleNatural) return "NONE";
   if (digits.length >= 3) return "TRIPLE";
   if (digits.length === 2 && digits[0] === digits[1]) return "INTENSE";
