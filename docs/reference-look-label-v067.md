@@ -9,21 +9,21 @@ or a URL is not a label and is not accepted by this contract.
 
 ## Label states
 
-- unlabeled has no observation, summary, confidence, provenance, or label timestamp.
-- proposed records a candidate summary from an observation. Employee confirmation is
+- UNLABELED has no observation, summary, confidence, provenance, or label timestamp.
+- PROPOSED records a candidate summary from an observation. Employee confirmation is
   false, so it never counts as a confirmed label.
-- confirmed requires employee confirmation, at least one reviewer, and a known level.
-- disputed records an observation with at least two reviewers and agreement below one.
+- CONFIRMED requires employee confirmation, at least one reviewer, and a known level.
+- DISPUTED records an observation with at least two reviewers and agreement below one.
   Employee confirmation is false.
 
-Only confirmed labels count toward coverage and can be selected for either dataset.
+Only CONFIRMED labels count toward coverage and can be selected for either dataset.
 The contract stores opaque IDs and bounded values only. It has no free-text field and
 does not accept personal data, image bytes, links, account identity, or external source names.
 
 ## Train and holdout boundary
 
-LOOK-001 through LOOK-020 are the training split. Training labels are the only labels
-eligible for learning and rule tuning. LOOK-021 through LOOK-030 are holdout and are
+LOOK-001 through LOOK-020 are the TRAIN split. Training labels are the only labels
+eligible for learning and rule tuning. LOOK-021 through LOOK-030 are HOLDOUT and are
 reserved for evaluation only. Holdout labels must never be used to tune rules, weights,
 or candidate selection. The evaluation selector returns confirmed holdout records only;
 the training selector returns confirmed train records only.
