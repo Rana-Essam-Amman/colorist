@@ -439,11 +439,18 @@ export function validateCurrentHairDiagnosis(
   }
 
   if (confirmedBoolean) {
-    if (\n      input.employeeConfirmed === true &&\n      (!has(input, "confirmedAt") || input.confirmedAt === null)\n    ) {
+    if (
+      input.employeeConfirmed === true &&
+      (!has(input, "confirmedAt") || input.confirmedAt === null)
+    ) {
       add("CONFIRMATION_TIMESTAMP_REQUIRED", "confirmedAt");
     }
     if (\n      input.employeeConfirmed === false &&\n      has(input, "confirmedAt") &&\n      input.confirmedAt !== null\n    ) {
-      add("CONFIRMATION_TIMESTAMP_NOT_ALLOWED", "confirmedAt");
+    if (
+      input.employeeConfirmed === false &&
+      has(input, "confirmedAt") &&
+      input.confirmedAt !== null
+    ) {
     }
   }
 
