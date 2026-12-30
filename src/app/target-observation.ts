@@ -517,8 +517,9 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
     }
   }
   const corrected = value.correctedLevels;
-  let correctedValues: (number | null)[] = [];
   let correctedObjectValid = false;
+  let hasAnyCorrection = false;
+  let correctedAllNull = false;
   if (Object.prototype.hasOwnProperty.call(value, "correctedLevels")) {
     if (!isRecord(corrected)) {
       addError(errors, "INVALID_TYPE", path + ".correctedLevels");
@@ -531,11 +532,16 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
         zones,
         errors,
       );
+      correctedAllNull = zones.every(
+        (zone) =>
+          Object.prototype.hasOwnProperty.call(corrected, zone) &&
+          corrected[zone] === null,
+      );
       for (const zone of zones) {
         if (!Object.prototype.hasOwnProperty.call(corrected, zone)) continue;
         const level = corrected[zone];
-        correctedValues.push(level === null ? null : typeof level === "number" ? level : null);
         if (level !== null) {
+          hasAnyCorrection = true;
           checkNumber(level, path + ".correctedLevels." + zone, 1, 10, errors);
         }
       }
@@ -560,12 +566,11 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
 
   if (!validStatus) return;
   const status = value.status;
-  const hasCorrection = correctedValues.some((level) => level !== null);
   if (status === "PROPOSED" || status === "CONFIRMED") {
     if (value.confirmedAt !== null && Object.prototype.hasOwnProperty.call(value, "confirmedAt")) {
       addError(errors, "CONFIRMATION_TIMESTAMP_NOT_ALLOWED", path + ".confirmedAt");
     }
-    if (hasCorrection) {
+    if (hasAnyCorrection) {
       addError(errors, "CORRECTION_LEVEL_NOT_ALLOWED", path + ".correctedLevels");
     }
     if (validReason && value.reasonCode !== "NONE") {
@@ -580,10 +585,10 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
     }
     if (status === "CORRECTED" &&
         (!Object.prototype.hasOwnProperty.call(value, "correctedLevels") ||
-          (correctedObjectValid && !hasCorrection))) {
+          (correctedObjectValid && correctedAllNull))) {
       addError(errors, "CORRECTION_LEVEL_REQUIRED", path + ".correctedLevels");
     }
-    if (status === "REJECTED" && hasCorrection) {
+    if (status === "REJECTED" && hasAnyCorrection) {
       addError(errors, "CORRECTION_LEVEL_NOT_ALLOWED", path + ".correctedLevels");
     }
     if (validReason && value.reasonCode === "NONE") {
@@ -869,6 +874,18 @@ type TargetDescriptorValue =
   | TargetObservationZone["saturation"]
   | TargetObservationZone["contrast"];
 
+function majority(
+  observation: TargetObservation,
+  field: "warmth",
+): TargetObservationZone["warmth"];
+function majority(
+  observation: TargetObservation,
+  field: "saturation",
+): TargetObservationZone["saturation"];
+function majority(
+  observation: TargetObservation,
+  field: "contrast",
+): TargetObservationZone["contrast"];
 function majority(
   observation: TargetObservation,
   field: "warmth" | "saturation" | "contrast",
