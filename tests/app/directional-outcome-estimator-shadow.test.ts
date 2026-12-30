@@ -55,6 +55,8 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.levelDirection).toBe("NEAR_TARGET");
     expect(result.reflectionDirection).toBe("NEAR_TARGET");
     expect(result.greyCoverageRisk).toBe("LOW");
+    expect(result.isIncomplete).toBe(false);
+    expect(result.confidenceReasons.some((reason) => reason.includes("Developer غير محسوم"))).toBe(true);
     expect(result.confidence).toBeLessThan(0.9);
     expect(result.candidateRank).toBe(1);
     expect(result.candidateId).toBe("roots:1:7/43");
