@@ -11,10 +11,20 @@ import {
   type ReferenceLook,
 } from "../../src/app/reference-look-dataset.js";
 
-const seed = REFERENCE_LOOK_SEEDS[0];
-if (!seed) throw new Error("LOOK_001_SEED_NOT_FOUND");
-const firstZone = seed.zones[0];
-if (!firstZone) throw new Error("LOOK_001_ZONE_NOT_FOUND");
+function getSeed(): ReferenceLook {
+  const look = REFERENCE_LOOK_SEEDS[0];
+  if (!look) throw new Error("LOOK_001_SEED_NOT_FOUND");
+  return look;
+}
+
+function getFirstZone(look: ReferenceLook): ReferenceLook["zones"][number] {
+  const zone = look.zones[0];
+  if (!zone) throw new Error("LOOK_001_ZONE_NOT_FOUND");
+  return zone;
+}
+
+const seed: ReferenceLook = getSeed();
+const firstZone: ReferenceLook["zones"][number] = getFirstZone(seed);
 
 function withZone(change: Partial<ReferenceLook["zones"][number]>): ReferenceLook {
   return {
