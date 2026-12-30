@@ -7,7 +7,7 @@ import {
   summarizeElgonCatalogCoverage,
 } from "../../src/app/elgon-shade-vector";
 
-function vector(code: string, productKind?: "SHADE" | "HIGH_LIFT" | "TONER" | "CHROMA" | "CORRECTOR" | "AUXILIARY_COLOR_PRODUCT" | "UNRESOLVED_CONFIRMATION", name?: string) {
+function vector(code: string, productKind?: "SHADE" | "HIGH_LIFT" | "TONER" | "CHROMA" | "CORRECTOR" | "AUXILIARY_COLOR_PRODUCT" | "UNRESOLVED_PRODUCT_KIND", name?: string) {
   const result = parseElgonShadeVector({
     code,
     ...(productKind === undefined ? {} : { productKind }),
@@ -92,7 +92,7 @@ describe("Elgon Shade Vector V0.6.1", () => {
     expect(vector("977", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("BLUE", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {}, nominalLevel: null });
     expect(vector("ANTI-RED", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {} });
-    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
+    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
   });
 
   it("keeps High Lift separate from standard target depths", () => {
