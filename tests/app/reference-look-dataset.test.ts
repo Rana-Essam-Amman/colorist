@@ -19,7 +19,16 @@ if (!firstZone) throw new Error("LOOK_001_ZONE_NOT_FOUND");
 function withZone(change: Partial<ReferenceLook["zones"][number]>): ReferenceLook {
   return {
     ...seed,
-    zones: [{ ...firstZone, ...change }],
+    zones: [{
+      zoneId: change.zoneId ?? firstZone.zoneId,
+      levelRange: change.levelRange ?? firstZone.levelRange,
+      primaryReflection: change.primaryReflection ?? firstZone.primaryReflection,
+      secondaryReflection: change.secondaryReflection === undefined ? firstZone.secondaryReflection : change.secondaryReflection,
+      mutingReflection: change.mutingReflection === undefined ? firstZone.mutingReflection : change.mutingReflection,
+      temperature: change.temperature ?? firstZone.temperature,
+      saturation: change.saturation ?? firstZone.saturation,
+      confidence: change.confidence ?? firstZone.confidence,
+    }],
   };
 }
 
