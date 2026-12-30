@@ -281,26 +281,31 @@ function validateReference(
 ): value is ReferenceMatchResult {
   if (!isRecord(value)) return false;
   checkKeys(value, REFERENCE_FIELDS, REFERENCE_FIELDS, "referenceMatch", errors);
+  const statusValue = value.status;
   const statusValid = has(value, "status") &&
-    checkEnum(value.status, STATUSES, "referenceMatch.status", errors);
-  const matchesValid = Array.isArray(value.matches);
+    checkEnum(statusValue, STATUSES, "referenceMatch.status", errors);
+  const matchesValue = value.matches;
+  const matchesValid = Array.isArray(matchesValue);
   if (has(value, "matches") && !matchesValid) {
     add(errors, "INVALID_TYPE", "referenceMatch.matches");
   }
+  const matches: unknown[] = matchesValid ? matchesValue : [];
+  const counterValues = COUNTER_FIELDS.map((field) => value[field]);
   let countersValid = true;
-  for (const field of COUNTER_FIELDS) {
-    if (has(value, field)) {
-      countersValid = checkCounter(
-        value[field],
-        "referenceMatch." + field,
-        errors,
-      ) && countersValid;
-    } else {
+  for (let index = 0; index < COUNTER_FIELDS.length; index += 1) {
+    const field = COUNTER_FIELDS[index];
+    const counter = counterValues[index];
+    if (!has(value, field)) {
+      countersValid = false;
+      continue;
+    }
+    if (!checkCounter(counter, "referenceMatch." + field, errors)) {
       countersValid = false;
     }
   }
+  const validScores: number[] = [];
   if (matchesValid) {
-    value.matches.forEach((match, index) => {
+    matches.forEach((match, index) => {
       const path = "referenceMatch.matches." + index;
       if (!isRecord(match)) {
         add(errors, "INCONSISTENT_REFERENCE_MATCH", path);
@@ -315,51 +320,47 @@ function validateReference(
         add(errors, "INVALID_TYPE", path + ".score");
       } else if (match.score < 0 || match.score > 100) {
         add(errors, "NUMBER_OUT_OF_RANGE", path + ".score");
+      } else {
+        validScores.push(match.score);
       }
     });
-    for (let index = 1; index < value.matches.length; index += 1) {
-      const previous = value.matches[index - 1];
-      const current = value.matches[index];
-      if (isRecord(previous) && isRecord(current) &&
-        typeof previous.score === "number" &&
-        typeof current.score === "number" && previous.score < current.score) {
-        add(
-          errors,
-          "INCONSISTENT_REFERENCE_MATCH",
-          "referenceMatch.matches." + index + ".score",
-        );
+    for (let index = 1; index < validScores.length; index += 1) {
+      const previousScore = validScores[index - 1];
+      const currentScore = validScores[index];
+      if (previousScore !== undefined && currentScore !== undefined &&
+        previousScore < currentScore) {
+        add(errors, "INCONSISTENT_REFERENCE_MATCH",
+          "referenceMatch.matches." + index + ".score");
       }
     }
   }
-  if (statusValid && matchesValid) {
-    const status = value.status;
-    if (status !== "OK" && value.matches.length !== 0) {
+  if (statusValid && typeof statusValue === "string" && matchesValid) {
+    if (statusValue !== "OK" && matches.length !== 0) {
       add(errors, "INCONSISTENT_REFERENCE_MATCH", "referenceMatch.matches");
     }
-    if (status === "OK" && value.matches.length === 0) {
+    if (statusValue === "OK" && matches.length === 0) {
       add(errors, "INCONSISTENT_REFERENCE_MATCH", "referenceMatch.matches");
     }
-    if (status === "OK" && countersValid &&
-      typeof value.eligibleLabels === "number" && value.eligibleLabels === 0) {
+    const eligibleLabels = value.eligibleLabels;
+    if (statusValue === "OK" && countersValid &&
+      typeof eligibleLabels === "number" && eligibleLabels === 0) {
       add(errors, "INCONSISTENT_REFERENCE_MATCH", "referenceMatch.eligibleLabels");
     }
   }
   if (countersValid) {
-    const total = value.totalLabels;
-    const parts = Number(value.eligibleLabels) +
-      Number(value.excludedHoldout) +
-      Number(value.excludedNotConfirmed) +
-      Number(value.excludedDuplicate);
-    if (total !== parts) {
+    const [total, eligible, holdout, notConfirmed, duplicate] = counterValues;
+    if (typeof total === "number" && typeof eligible === "number" &&
+      typeof holdout === "number" && typeof notConfirmed === "number" &&
+      typeof duplicate === "number" &&
+      total !== eligible + holdout + notConfirmed + duplicate) {
       add(errors, "INCONSISTENT_REFERENCE_MATCH", "referenceMatch");
     }
   }
-  return errors.every((error) =>
-    !error.path.startsWith("referenceMatch") ||
-    error.code !== "INCONSISTENT_REFERENCE_MATCH"
+  return !errors.some((error) =>
+    error.path.startsWith("referenceMatch") &&
+    error.code === "INCONSISTENT_REFERENCE_MATCH"
   );
 }
-
 function cloneValue<T>(value: T): T {
   if (Array.isArray(value)) {
     return value.map((item) => cloneValue(item)) as T;
@@ -500,6 +501,7 @@ function assertValid(input: unknown): asserts input is ExpertDecisionContext {
   const validation = validateExpertDecisionContext(input);
   if (!validation.valid) {
     const first = validation.errors[0];
+    if (first === undefined) throw new Error("INVALID_EXPERT_DECISION_CONTEXT");
     throw new Error(first.code + " at " + first.path);
   }
 }
@@ -540,8 +542,9 @@ export function assessExpertDecisionContext(
     warnings.push(warning);
   };
   const matches = context.referenceMatch.matches;
-  if (matches.length === 0) addWarning("REFERENCE_EVIDENCE_ABSENT");
-  else if (matches[0].score < 70) addWarning("REFERENCE_EVIDENCE_WEAK");
+  const firstMatch = matches[0];
+  if (firstMatch === undefined) addWarning("REFERENCE_EVIDENCE_ABSENT");
+  else if (firstMatch.score < 70) addWarning("REFERENCE_EVIDENCE_WEAK");
   if (context.constraints.allowBleach === "UNDECIDED") {
     addWarning("BLEACH_PERMISSION_UNDECIDED");
   }
