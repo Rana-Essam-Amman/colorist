@@ -237,12 +237,12 @@ describe("current hair diagnosis validation", () => {
     });
   });
 
-  it("requires confirmation time only for confirmed diagnoses", () => {
-    const missing = validateCurrentHairDiagnosis({
+  it("checks confirmation time only for confirmed diagnoses", () => {
+    const absentTime = validateCurrentHairDiagnosis({
       ...diagnosis(),
       confirmedAt: null,
     });
-    expect(missing.errors).toContainEqual({
+    expect(absentTime.errors).toContainEqual({
       code: "CONFIRMATION_TIMESTAMP_REQUIRED",
       path: "confirmedAt",
     });
@@ -515,7 +515,7 @@ describe("current hair diagnosis readiness assessment", () => {
     expect(result.reasons).toContain("DIAGNOSIS_NOT_CONFIRMED");
   });
 
-  it("collects missing levels, root grey, unknown readings and history", () => {
+  it("collects absent levels, root grey, unknown readings and history", () => {
     const result = assessCurrentHairDiagnosis(
       diagnosis({
         zones: zones({
