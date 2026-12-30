@@ -315,10 +315,12 @@ function validateStatus(
   }
 
   if (status === "UNLABELED") {
-    if (input.reviewerCount !== 0) {
+    if (Object.prototype.hasOwnProperty.call(input, "reviewerCount") &&
+      input.reviewerCount !== 0) {
       addError(errors, "REVIEWER_COUNT_MISMATCH", "reviewerCount");
     }
-    if (input.agreementScore !== null) {
+    if (Object.prototype.hasOwnProperty.call(input, "agreementScore") &&
+      input.agreementScore !== null) {
       addError(errors, "AGREEMENT_MISMATCH", "agreementScore");
     }
     if (Object.prototype.hasOwnProperty.call(input, "adapterId") &&
@@ -454,16 +456,17 @@ export function validateReferenceLookLabel(
       (input.labelProvenance === "OPEN_SOURCE_MODEL" ||
         input.labelProvenance === "EXTERNAL_TEACHER" ||
         input.labelProvenance === "DETERMINISTIC_MEASUREMENT") &&
-      (input.adapterId === null ||
-        !Object.prototype.hasOwnProperty.call(input, "adapterId"))
+      (!Object.prototype.hasOwnProperty.call(input, "adapterId") ||
+        input.adapterId === null)
     ) {
       addError(errors, "ADAPTER_IDENTIFIER_REQUIRED", "adapterId");
     }
   }
   if (validProvenance &&
     input.labelProvenance !== "HUMAN_EMPLOYEE" &&
-    (input.adapterId === null ||
-      !Object.prototype.hasOwnProperty.call(input, "adapterId")) &&
+    (!Object.prototype.hasOwnProperty.call(input, "adapterId") ||
+      input.adapterId === null) &&
+    Object.prototype.hasOwnProperty.call(input, "adapterVersion") &&
     input.adapterVersion !== null) {
     addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
   }
@@ -471,7 +474,8 @@ export function validateReferenceLookLabel(
   errors.sort((left, right) => {
     const rank = (errorRank.get(left.code) ?? 0) -
       (errorRank.get(right.code) ?? 0);
-    return rank || left.path.localeCompare(right.path);
+    if (rank !== 0) return rank;
+    return left.path < right.path ? -1 : left.path > right.path ? 1 : 0;
   });
   return { valid: errors.length === 0, errors };
 }
@@ -515,7 +519,9 @@ export function summarizeReferenceLookLabelCoverage(
   }
   const ids = allLookIds();
   const missingLookIds = ids.filter((id) => !firstById.has(id));
-  const duplicateLookIds = [...duplicates].sort((a, b) => a.localeCompare(b));
+  const duplicateLookIds = [...duplicates].sort((left, right) =>
+    left < right ? -1 : left > right ? 1 : 0,
+  );
   const train = ids.slice(0, 20);
   const holdout = ids.slice(20);
   const count = (splitIds: readonly string[], status: ReferenceLookLabelStatus) =>
@@ -557,7 +563,9 @@ function selectConfirmed(
   }
   return [...firstById.values()]
     .filter((label) => label.split === split && label.labelStatus === "CONFIRMED")
-    .sort((left, right) => left.lookId.localeCompare(right.lookId));
+    .sort((left, right) =>
+      left.lookId < right.lookId ? -1 : left.lookId > right.lookId ? 1 : 0,
+    );
 }
 
 export function selectTrainingLabels(
