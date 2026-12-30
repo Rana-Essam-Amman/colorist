@@ -86,8 +86,7 @@ export type ExpertCaseRecord = {
     components:{
       code:string;
       grams:number
-    }
-    [];
+    }[];
     developerVol:5|10|20|30|40;
     developerGrams:number;
     processingMinutes:number;
