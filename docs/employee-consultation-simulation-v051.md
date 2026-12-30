@@ -28,6 +28,10 @@ Presets populate inputs only and require confirmation and an explicit calculatio
 
 No preset contains a candidate, result, or formula.
 
+## V0.5.2 preset correction
+
+The copper preset is explicitly labelled as an example of healthy natural hair with normal porosity and now supplies `porosity: NORMAL`; manually changing porosity to `UNKNOWN` still preserves the `STRAND_TEST_FIRST` / `POROSITY_UNKNOWN` barrier. The high-grey `FULL_COVERAGE` preset also supplies normal porosity so its intended incomplete-family result is not masked by the independent unknown-porosity barrier. Tests exercise the exported preset definitions used by the screen, rather than parallel copies of their inputs.
+
 ## Safety and display
 
 The screen displays SHADOW, UNCALIBRATED, and execution-closed states. It does not display Developer fields or any gram values. Component percentages are labelled as candidate-family shares for consultation, not weight instructions. An incomplete Natural component is explicitly described as unresolved and does not claim confirmed grey coverage. A zone waiting for lightening shows no candidate family or final formula.

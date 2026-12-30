@@ -1,7 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import EmployeeConsultationSimulation from "../../src/app/EmployeeConsultationSimulation.js";
+import EmployeeConsultationSimulation, {
+  copperPreset, greyPreset, balayagePreset, correctivePreset,
+} from "../../src/app/EmployeeConsultationSimulation.js";
 import {
   simulateEmployeeConsultationShadow, type ConsultationSimulationDraft, type ConsultationZoneDraft,
 } from "../../src/app/employee-consultation-simulation-adapter.js";
@@ -16,10 +18,18 @@ function zone(overrides: Partial<ConsultationZoneDraft> = {}): ConsultationZoneD
 function draft(zones: readonly ConsultationZoneDraft[], pattern: ConsultationSimulationDraft["pattern"] = "GLOBAL"): ConsultationSimulationDraft {
   return { confirmed: true, pattern, zones };
 }
-describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
-  it("runs a natural copper consultation through the orchestrator and returns candidates and estimates without grams", () => {
-    const outcome = simulateEmployeeConsultationShadow(draft([zone()]));
+describe("V0.5.2 employee consultation simulation Shadow adapter", () => {
+  it("uses the actual healthy natural copper preset with normal porosity and returns lift candidates", () => {
+    const preset = copperPreset();
+    const rootInput = preset.zones.find((item) => item.zoneId === "roots");
+    expect(rootInput).toMatchObject({
+      enabled: true, targetLevel: "6.8", primaryReflection: "4", secondaryReflection: "3",
+      mutingReflection: "8", currentLevel: "5", greyPercentage: "0", dyeHistory: "NATURAL",
+      previousLightening: "NO", porosity: "NORMAL", damage: "HEALTHY",
+    });
+    const outcome = simulateEmployeeConsultationShadow({ ...preset, confirmed: true });
     expect(outcome.errors).toEqual([]);
+    expect(outcome.result?.summary.overallStatus).toBe("READY_FOR_CONSULTATION_REVIEW");
     expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("LIFT_AND_DEPOSIT");
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates.length).toBeGreaterThan(0);
     expect(outcome.result?.zones[0]?.directionalEstimates.length).toBeGreaterThan(0);
@@ -28,14 +38,19 @@ describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates.every((candidate) =>
       candidate.components.every((part) => part.grams === null))).toBe(true);
   });
-  it("holds candidate generation when porosity is unknown and requires a strand test", () => {
-    const outcome = simulateEmployeeConsultationShadow(draft([zone({ porosity: "UNKNOWN" })]));
+  it("keeps the strand-test barrier when the copper preset porosity is manually unknown", () => {
+    const preset = copperPreset();
+    const zones = preset.zones.map((item) => item.zoneId === "roots" ? { ...item, porosity: "UNKNOWN" as const } : item);
+    const outcome = simulateEmployeeConsultationShadow({ ...preset, confirmed: true, zones });
     expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("STRAND_TEST_FIRST");
+    expect(outcome.result?.zones[0]?.serviceDecision.blockers).toContain("POROSITY_UNKNOWN");
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
     expect(outcome.result?.zones[0]?.directionalEstimates).toEqual([]);
   });
-  it("keeps high-grey FULL_COVERAGE as an incomplete family with unresolved Natural", () => {
-    const outcome = simulateEmployeeConsultationShadow(draft([zone({ greyPercentage: "80", greyStrategy: "FULL_COVERAGE" })]));
+  it("keeps the actual high-grey FULL_COVERAGE preset as an incomplete family with unresolved Natural", () => {
+    const preset = greyPreset();
+    expect(preset.zones.find((item) => item.zoneId === "roots")?.porosity).toBe("NORMAL");
+    const outcome = simulateEmployeeConsultationShadow({ ...preset, confirmed: true });
     const root = outcome.result?.zones[0];
     expect(outcome.result?.summary.overallStatus).toBe("INCOMPLETE_FAMILY");
     expect(root?.formulaCandidates.status).toBe("GENERATED_INCOMPLETE_FAMILY");
@@ -45,13 +60,8 @@ describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
     expect(root?.directionalEstimates[0]?.greyCoverageRisk).toBe("UNCONFIRMED");
   });
   it("waits for the Balayage ends lightening result and returns no candidate there", () => {
-    const zones = [
-      zone({ zoneId: "roots", targetLevel: "5", currentLevel: "7" }),
-      zone({ zoneId: "mid-lengths", targetLevel: "7", currentLevel: "6" }),
-      zone({ zoneId: "ends", targetLevel: "8", currentLevel: "5" }),
-      zone({ zoneId: "face-frame", targetLevel: "7", currentLevel: "6" }),
-    ];
-    const outcome = simulateEmployeeConsultationShadow(draft(zones, "BALAYAGE"));
+    const preset = balayagePreset();
+    const outcome = simulateEmployeeConsultationShadow({ ...preset, confirmed: true });
     const ends = outcome.result?.zones.find((item) => item.diagnosis.zoneId === "ends");
     expect(outcome.result?.summary.overallStatus).toBe("LIGHTENING_RESULT_REQUIRED");
     expect(ends?.formulaCandidates.status).toBe("LIGHTENING_RESULT_REQUIRED");
@@ -59,10 +69,8 @@ describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
     expect(ends?.directionalEstimates).toEqual([]);
   });
   it("routes previously coloured dark hair to corrective consultation with zero candidates", () => {
-    const outcome = simulateEmployeeConsultationShadow(draft([zone({
-      targetLevel: "9", primaryReflection: "1", secondaryReflection: "2",
-      currentLevel: "5", dyeHistory: "PREVIOUSLY_COLORED", porosity: "NORMAL",
-    })]));
+    const preset = correctivePreset();
+    const outcome = simulateEmployeeConsultationShadow({ ...preset, confirmed: true });
     expect(outcome.result?.summary.overallStatus).toBe("CORRECTIVE_CONSULTATION");
     expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("CORRECTIVE_CONSULTATION");
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
