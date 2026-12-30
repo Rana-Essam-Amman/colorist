@@ -2255,6 +2255,17 @@
       "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
       "blocksFirstTenShadowCases": false,
       "priority": 1000
+    },
+    {
+      "id": "target-observation-schema-version-contract",
+      "filePattern": "^(src/app/target-observation\\.ts|tests/app/target-observation\\.test\\.ts)$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Runtime schema-version validation for a non-chemical observation contract; technical validation only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
