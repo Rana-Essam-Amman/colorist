@@ -79,7 +79,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
 
   it("keeps warmth risk indeterminate when the employee observation is unprovided", () => {
     const result = estimate({
-      targetProfile: profile({ primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined }),
+      targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
         { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/1" }),
