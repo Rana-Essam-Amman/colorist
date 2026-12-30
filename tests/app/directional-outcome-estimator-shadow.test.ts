@@ -140,7 +140,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
     });
-    expect(goldenDigit.reflectionDirection).toBe("NEAR_TARGET");
+    expect(goldenDigit.reflectionDirection).toBe("WARMER_THAN_TARGET");
     expect(goldenDigit.levelDirection).toBe("NEAR_TARGET");
   });
 
