@@ -146,7 +146,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     if (root === undefined) throw new Error("ROOT_RESULT_ABSENT_IN_TEST");
     const independentlyGenerated = generateFormulaCandidatesShadow({
       targetProfile: root.targetProfile,
-      diagnosis: hair(),
+      diagnosis: hair("roots"),
       serviceDecision: root.serviceDecision,
     });
     expect(root.formulaCandidates.candidates.map((item) => ({
@@ -164,7 +164,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
   it("passes an explicit high underlying warmth observation to an ash-target estimate", () => {
     const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
-      targetProfile: ashTarget, diagnosis: hair(), underlyingWarmth: "HIGH",
+      targetProfile: ashTarget, diagnosis: hair("roots"), underlyingWarmth: "HIGH",
     }] });
     const root = result.zones[0];
     expect(root?.underlyingWarmth).toBe("HIGH");
@@ -175,7 +175,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
   it("keeps warmth risk indeterminate when no underlying warmth observation is supplied", () => {
     const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
-      targetProfile: ashTarget, diagnosis: hair(),
+      targetProfile: ashTarget, diagnosis: hair("roots"),
     }] });
     expect(result.zones[0]?.directionalEstimates.every((item) =>
       item.warmthBreakthroughRisk === "INDETERMINATE")).toBe(true);
