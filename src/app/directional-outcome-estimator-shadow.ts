@@ -250,7 +250,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       else if (delta < -0.5) darknessRisk = "MEDIUM";
       if (delta >= 1) lightnessRisk = "HIGH";
       else if (delta > 0.5) lightnessRisk = "MEDIUM";
-      reasons.push(`المستوى الاسمي الموزون ${nominal.value.toFixed(2)} مقارنة بهدف ${targetProfile.targetLevel}؛ اتجاه فقط وليس نتيجة نهائية.`);
+      reasons.push("تمت مقارنة المستوى الاسمي الموزون بهدف المنطقة؛ المعروض اتجاه فقط وليس مستوى نهائياً.");
       if (diagnosis.currentLevel !== null) {
         const currentDelta = nominal.value - diagnosis.currentLevel;
         reasons.push(currentDelta >= 0.5
