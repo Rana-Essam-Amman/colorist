@@ -351,7 +351,7 @@ function isReferenceLookLabel(value: unknown): value is ReferenceLookLabel {
   return isRecord(value) &&
     value.schemaVersion === 1 &&
     typeof value.lookId === "string" &&
-    (REFERENCE_LOOK_LABEL_STATUSES as readonly unknown[]).includes(value.labelStatus);
+    isLabelStatus(value.labelStatus);
 }
 
 export function deriveReferenceLookSplit(lookId: string): ReferenceLookSplit {
