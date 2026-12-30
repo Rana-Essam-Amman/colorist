@@ -84,8 +84,9 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
       ], mainCode: "7/1" }),
       underlyingWarmth: "HIGH",
     });
-    expect(result.warmthBreakthroughRisk).toBe("HIGH");
-    expect(result.reasons.some((reason) => reason.includes("underlyingWarmth=HIGH"))).toBe(true);
+    expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
+    expect(result.reasons.some((reason) => reason.includes("underlyingWarmth=HIGH") &&
+      reason.includes("لا يوجد تصنيف حراري موثق"))).toBe(true);
   });
 
   it("keeps warmth risk indeterminate when the employee observation is unprovided", () => {
@@ -98,7 +99,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
   });
 
-  it("uses only the provisional Ash and Copper evidence for non-matching thermal directions", () => {
+  it("does not infer warm or cool directions from Ash and Copper family names or correction bridges", () => {
     const copperAgainstAsh = estimate({
       targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
@@ -111,8 +112,10 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
         { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/1" }),
     });
-    expect(copperAgainstAsh.reflectionDirection).toBe("WARMER_THAN_TARGET");
-    expect(ashAgainstCopper.reflectionDirection).toBe("COOLER_THAN_TARGET");
+    expect(copperAgainstAsh.reflectionDirection).toBe("INDETERMINATE");
+    expect(ashAgainstCopper.reflectionDirection).toBe("INDETERMINATE");
+    expect(copperAgainstAsh.levelDirection).not.toBe("INDETERMINATE");
+    expect(ashAgainstCopper.levelDirection).not.toBe("INDETERMINATE");
   });
 
   it("marks an unclassified reflection digit indeterminate without blocking level estimation", () => {
