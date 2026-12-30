@@ -29,6 +29,7 @@ export interface DirectionalOutcomeEstimate {
   reasons: readonly string[];
   assumptions: readonly string[];
   evidence: readonly EvidenceProvenance[];
+  isIncomplete: boolean;
   calibrationStatus: "UNCALIBRATED_SHADOW";
   approvedForFormulaExecution: false;
   developerVol: null;
@@ -215,7 +216,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   let warmthBreakthroughRisk = warmthRisk(input, reflection);
   let darknessRisk: DirectionalRisk = "LOW";
   let lightnessRisk: DirectionalRisk = "LOW";
-  let banding = bandingRisk(diagnosis, input.interZoneLevelSpread);
+  const banding = bandingRisk(diagnosis, input.interZoneLevelSpread);
 
   if (serviceDecision.action === "LIGHTEN_AND_TONE") {
     level = "INDETERMINATE";
@@ -300,6 +301,8 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     reasons: unique(reasons),
     assumptions: unique(assumptions),
     evidence,
+    isIncomplete: hasUnresolvedNatural(candidate) || !nominal.complete ||
+      serviceDecision.action === "LIGHTEN_AND_TONE" || reflection === "INDETERMINATE" || saturation === "INDETERMINATE",
     calibrationStatus: "UNCALIBRATED_SHADOW",
     approvedForFormulaExecution: false,
     developerVol: null,
