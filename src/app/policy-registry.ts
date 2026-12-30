@@ -191,8 +191,8 @@ export interface PolicyFinding {
   readonly severity: PolicySeverity; readonly reasonCode: string; readonly miss\u0069ngInputs: readonly string[];
 }
 export interface PolicyGateResult {
-  readonly shadow: { readonly status: "SHADOW_REVIEW" | "REQUIRES_INPUT" | "REQUIRES_CONFIRMATION" | "BLOCKED_UNSAFE"; readonly findings: readonly PolicyFinding[]; };
-  readonly execution: { readonly status: "BLOCKED_UNSAFE"; readonly approvedForFormulaExecution: false; readonly developerGramsConfirmed: null; };
+  readonly shadow: { readonly status: "SHADOW_REVIEW" | "REQUIRES_INPUT" | "REQUIRES_CONFIRMATION" | "BLOCKED"; readonly findings: readonly PolicyFinding[]; };
+  readonly execution: { readonly status: "BLOCKED"; readonly approvedForFormulaExecution: false; readonly developerGramsConfirmed: null; };
 }
 
 const SPECIAL_CODES = new Set(["901", "977", "0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
@@ -257,11 +257,11 @@ export function evaluateDiagnosisGates(context: PolicyGateContext, registry: rea
     a.policyId.localeCompare(b.policyId) || a.reasonCode.localeCompare(b.reasonCode));
 
   const frozenFindings = Object.freeze(findings);
-  const shadowStatus: PolicyGateResult["shadow"]["status"] = findings.some((item) => item.outcome === "BLOCK_SHADOW") ? "BLOCKED_UNSAFE"
+  const shadowStatus: PolicyGateResult["shadow"]["status"] = findings.some((item) => item.outcome === "BLOCK_SHADOW") ? "BLOCKED"
     : findings.some((item) => item.outcome === "REQUIRE_INPUT") ? "REQUIRES_INPUT"
       : findings.some((item) => item.outcome === "REQUIRE_CONFIRMATION") ? "REQUIRES_CONFIRMATION" : "SHADOW_REVIEW";
   return Object.freeze({
     shadow: Object.freeze({ status: shadowStatus, findings: frozenFindings }),
-    execution: Object.freeze({ status: "BLOCKED_UNSAFE", approvedForFormulaExecution: false, developerGramsConfirmed: null }),
+    execution: Object.freeze({ status: "BLOCKED", approvedForFormulaExecution: false, developerGramsConfirmed: null }),
   });
 }
