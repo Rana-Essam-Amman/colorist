@@ -46,16 +46,8 @@ export interface DirectionalOutcomeInput {
 }
 
 const catalogEntries = catalog.entries;
-const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL" | "UNKNOWN">> = {
-  0: "NEUTRAL",
-  1: "COOL",
-  4: "WARM",
-};
-const temperatureEvidence: Readonly<Record<number, string>> = {
-  0: "AWR-001 labels .0 Natural; neutral classification is limited to the named Natural family.",
-  1: "AWR-001 labels .1 Ash; the existing diagnosis-mix planner records observed orange with an ash target as a potential mismatch. Cool direction is a narrow provisional interpretation, not a universal Elgon temperature rule.",
-  4: "AWR-001 labels .4 Copper; AWR-141 links .4 only to an orange-complement screening path. Warm direction is a narrow provisional interpretation of the named Copper family, not a measured or universal Elgon temperature rule.",
-};
+const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL">> = {};
+const temperatureEvidence: Readonly<Record<number, string>> = {};
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -98,7 +90,7 @@ function temperatureScore(weights: ReadonlyMap<number, number>): number | null {
   let weighted = 0;
   for (const [digit, weight] of weights) {
     const temperature = reflectionTemperature[digit] ?? "UNKNOWN";
-    if (temperature === "UNKNOWN") return null;
+    if (temperature === undefined) return null;
     total += weight;
     weighted += weight * (temperature === "WARM" ? 1 : temperature === "COOL" ? -1 : 0);
   }
@@ -274,8 +266,8 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       reasons.push("لا توجد مكونات ذات depth كافٍ لحساب مستوى اسمي.");
     }
   }
-  if (input.underlyingWarmth === "HIGH" && warmthBreakthroughRisk === "HIGH") {
-    reasons.push("underlyingWarmth=HIGH مع هدف بارد وفق تصنيف انعكاس Shadow المدعوم؛ خطر بقاء الدفء مرتفع.");
+  if (input.underlyingWarmth !== undefined && warmthBreakthroughRisk === "INDETERMINATE") {
+    reasons.push(`underlyingWarmth=${input.underlyingWarmth} مسجلة، لكن لا يوجد تصنيف حراري موثق للانعكاس المستهدف؛ يبقى خطر اختراق الدفء INDETERMINATE.`);
   } else if (input.underlyingWarmth === undefined) {
     reasons.push("underlyingWarmth غير مقدمة؛ خطر الدفء INDETERMINATE ولا يُستنتج من المستوى.");
   }
@@ -317,6 +309,9 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   if (reflection === "INDETERMINATE") confidenceReasons.push("بعض أرقام الانعكاس بلا تصنيف حراري مثبت أو متعارض.");
   if (saturation === "INDETERMINATE") confidenceReasons.push("مؤشر التشبع مؤقت أو بيانات المكونات لا تكفي لحسم الاتجاه.");
   if (input.underlyingWarmth === undefined) confidenceReasons.push("لم تُسجل ملاحظة الصباغ التحتي.");
+  if (input.underlyingWarmth !== undefined && warmthBreakthroughRisk === "INDETERMINATE") {
+    confidenceReasons.push("ملاحظة الصباغ التحتي موجودة لكن دلالة حرارة الهدف غير مثبتة.");
+  }
   if (serviceDecision.action === "LIGHTEN_AND_TONE") confidenceReasons.push("نتيجة التفتيح لم تسجل بعد؛ جميع اتجاهات الخلطة INDETERMINATE.");
   const diagnosisConfidence = diagnosis.confidence ?? 0.35;
   let confidence = Math.min(diagnosisConfidence, serviceDecision.confidence, 0.7);
@@ -327,7 +322,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
     assumptions: ["مخاطر الالتقاط والباندينغ والتشبع اتجاهات Shadow غير معايرة."] });
   if (reflection === "INDETERMINATE") {
     const unknownDigits = unique([...targetReflectionWeights(targetProfile).keys(), ...candidateReflectionWeights(candidate).keys()]
-      .filter((digit) => (reflectionTemperature[digit] ?? "UNKNOWN") === "UNKNOWN").map(String));
+      .filter((digit) => reflectionTemperature[digit] === undefined).map(String));
     reasons.push(`الدلالة الحرارية غير محسومة للأرقام: ${unknownDigits.join(", ") || "لا توجد أرقام انعكاس قابلة للمقارنة"}.`);
   }
   return {
