@@ -2339,7 +2339,7 @@
     },
     {
       "id": "current-hair-diagnosis-schema-version-validation-source",
-      "filePattern": "^src/app/current-hair-diagnosis\\\\.ts$",
+      "filePattern": "^src/app/current-hair-diagnosis[.]ts$",
       "terms": [
         "unsupported"
       ],
@@ -2350,7 +2350,7 @@
     },
     {
       "id": "current-hair-diagnosis-schema-version-validation-test",
-      "filePattern": "^tests/app/current-hair-diagnosis\\\\.test\\\\.ts$",
+      "filePattern": "^tests/app/current-hair-diagnosis[.]test[.]ts$",
       "terms": [
         "unsupported"
       ],
