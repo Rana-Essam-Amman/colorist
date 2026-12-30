@@ -74,6 +74,14 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
       ] }),
     });
     expect(concentrated.saturationDirection).toBe("STRONGER_THAN_TARGET");
+    const withMuting = estimate({
+      candidate: candidate({ components: [
+        { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 70, grams: null },
+        { code: "8/34", role: "SUPPORT", shadowRole: "SUPPORT", ratio: 20, grams: null },
+        { code: "6/1", role: "MUTING", shadowRole: "MUTING", ratio: 10, grams: null },
+      ] }),
+    });
+    expect(withMuting.saturationDirection).toBe("NEAR_TARGET");
   });
 
   it("keeps warmth risk indeterminate for a high observed base without a supported cool target", () => {
