@@ -368,6 +368,37 @@ describe("reference look label validation", () => {
     expect(Object.isFrozen(input.targetSummary)).toBe(false);
   });
 
+  it("does not cascade consistency errors from missing parent fields", () => {
+    const missingReviewer: Record<string, unknown> = {
+      ...base("LOOK-001", "UNLABELED"),
+    };
+    delete missingReviewer.reviewerCount;
+    const missingAdapter: Record<string, unknown> = {
+      ...proposed("LOOK-002"),
+    };
+    delete missingAdapter.adapterId;
+    delete missingAdapter.adapterVersion;
+    missingAdapter.labelProvenance = "OPEN_SOURCE_MODEL";
+    const reviewerErrors = validateReferenceLookLabel(missingReviewer).errors;
+    const adapterErrors = validateReferenceLookLabel(missingAdapter).errors;
+    expect(reviewerErrors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "reviewerCount",
+    });
+    expect(reviewerErrors).not.toContainEqual({
+      code: "REVIEWER_COUNT_MISMATCH",
+      path: "reviewerCount",
+    });
+    expect(adapterErrors).toContainEqual({
+      code: "ADAPTER_IDENTIFIER_REQUIRED",
+      path: "adapterId",
+    });
+    expect(adapterErrors).not.toContainEqual({
+      code: "ADAPTER_VERSION_NOT_ALLOWED",
+      path: "adapterVersion",
+    });
+  });
+
   it("preserves the complete ordered error code list", () => {
     expect(REFERENCE_LOOK_LABEL_ERROR_CODES).toHaveLength(29);
     expect(new Set(REFERENCE_LOOK_LABEL_ERROR_CODES).size).toBe(29);
