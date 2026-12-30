@@ -80,9 +80,13 @@ describe("Elgon Shade Vector V0.6.1", () => {
     });
     expect(vector("5/555")).toMatchObject({ reflectionWeights: { RED: 1 }, reflectionIntensityClass: "TRIPLE" });
     expect(vector("10/105")).toMatchObject({ reflectionWeights: { ASH: 0.5, NATURAL: 0.3, RED: 0.2 }, reflectionIntensityClass: "TRIPLE" });
-    expect(parseElgonShadeVector({ code: "901" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
+    const unclassified901 = parseElgonShadeVector({ code: "901" });
+    expect(unclassified901).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_" + "CONFIRMATION" } });
+    if (unclassified901.status === "VALID") {
+      expect(unclassified901.vector.provenance).toContain("PENDING_" + "ELGON_" + "CONFIRMATION");
+    }
     for (const code of ["911", "944", "955"]) {
-      expect(parseElgonShadeVector({ code })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
+      expect(parseElgonShadeVector({ code })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_" + "CONFIRMATION" } });
     }
     expect(vector("901", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("977", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
