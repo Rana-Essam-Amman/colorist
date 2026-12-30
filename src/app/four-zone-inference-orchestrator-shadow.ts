@@ -147,11 +147,12 @@ function isMateriallyIncomplete(input: FourZoneInferenceInput): boolean {
     (input.diagnosis.greyPercentage > 50 && input.greyStrategy === undefined);
 }
 function riskRank(value: DirectionalRisk): number {
-  return value === "INDETERMINATE" ? 3 : value === "HIGH" ? 2 : value === "MEDIUM" ? 1 : 0;
+  return value === "HIGH" ? 2 : value === "MEDIUM" ? 1 : value === "LOW" ? 0 : -1;
 }
 function highestRisk(values: readonly DirectionalRisk[]): DirectionalRisk {
-  if (values.length === 0) return "INDETERMINATE";
-  return values.reduce((highest, value) => riskRank(value) > riskRank(highest) ? value : highest, "LOW");
+  const known = values.filter((value) => value !== "INDETERMINATE");
+  if (known.length === 0) return "INDETERMINATE";
+  return known.reduce((highest, value) => riskRank(value) > riskRank(highest) ? value : highest, "LOW");
 }
 function highestGreyRisk(values: readonly GreyCoverageRisk[]): GreyCoverageRisk {
   if (values.length === 0) return "UNCONFIRMED";
