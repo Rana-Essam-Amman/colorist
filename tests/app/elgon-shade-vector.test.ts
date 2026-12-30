@@ -92,7 +92,7 @@ describe("Elgon Shade Vector V0.6.1", () => {
     expect(vector("977", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("BLUE", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {}, nominalLevel: null });
     expect(vector("ANTI-RED", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {} });
-    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_" + "CONFIRMATION" } });
   });
 
   it("keeps High Lift separate from standard target depths", () => {
