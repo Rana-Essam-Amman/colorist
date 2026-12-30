@@ -463,6 +463,63 @@ describe("current hair diagnosis validation", () => {
     });
   });
 
+  it("does not cascade from absent or malformed zone and global containers", () => {
+    const noZones = validateCurrentHairDiagnosis({
+      ...diagnosis(),
+      zones: null,
+    });
+    expect(noZones.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "zones",
+    });
+    expect(noZones.errors.some((error) => error.path.startsWith("zones."))).toBe(
+      false,
+    );
+
+    const noRoot = validateCurrentHairDiagnosis({
+      ...diagnosis(),
+      zones: {
+        mid: zone(),
+        ends: zone(),
+        faceFrame: zone(),
+      },
+    });
+    expect(noRoot.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "zones.root",
+    });
+    expect(
+      noRoot.errors.some((error) => error.path.startsWith("zones.root.")),
+    ).toBe(false);
+
+    const badRoot = validateCurrentHairDiagnosis({
+      ...diagnosis(),
+      zones: {
+        ...zones(),
+        root: null,
+      },
+    });
+    expect(badRoot.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "zones.root",
+    });
+    expect(
+      badRoot.errors.some((error) => error.path.startsWith("zones.root.")),
+    ).toBe(false);
+
+    const noGlobal = validateCurrentHairDiagnosis({
+      ...diagnosis(),
+      global: null,
+    });
+    expect(noGlobal.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "global",
+    });
+    expect(
+      noGlobal.errors.some((error) => error.path.startsWith("global.")),
+    ).toBe(false);
+  });
+
   it("does not cascade history rules when services are not an array", () => {
     const result = validateCurrentHairDiagnosis({
       ...diagnosis(),
@@ -537,6 +594,8 @@ describe("current hair diagnosis readiness assessment", () => {
             elasticity: "UNKNOWN",
           }),
           mid: zone({ currentLevel: null }),
+          ends: zone({ currentLevel: null }),
+          faceFrame: zone({ currentLevel: null }),
         }),
         global: global({
           previousChemicalServices: ["UNKNOWN"],
@@ -549,6 +608,8 @@ describe("current hair diagnosis readiness assessment", () => {
     expect(result.reasons).toEqual([
       "ROOT_CURRENT_LEVEL_ABSENT",
       "MID_CURRENT_LEVEL_ABSENT",
+      "ENDS_CURRENT_LEVEL_ABSENT",
+      "FACE_FRAME_CURRENT_LEVEL_ABSENT",
       "ROOT_GREY_PERCENT_ABSENT",
       "EXISTING_COLOR_UNKNOWN",
       "POROSITY_UNKNOWN",
@@ -666,7 +727,12 @@ describe("current hair diagnosis numeric summary", () => {
     const result = summarizeCurrentHairDiagnosis(
       diagnosis({
         zones: zones({
-          root: zone({ currentLevel: 8 }),
+          root: zone({
+            currentLevel: 8,
+            naturalLevel: 5,
+            greyPercent: 30,
+            resistantGrey: "YES",
+          }),
           mid: zone({ currentLevel: 6 }),
           ends: zone({ currentLevel: 4 }),
           faceFrame: zone({ currentLevel: 10 }),
@@ -675,6 +741,10 @@ describe("current hair diagnosis numeric summary", () => {
     );
     expect(result.currentLevel).toBe(6.7);
     expect(result.levelSpread).toBe(6);
+    expect(result.naturalRootLevel).toBe(5);
+    expect(result.rootGreyPercent).toBe(30);
+    expect(result.greyBand).toBe("MEDIUM");
+    expect(result.resistantGrey).toBe("YES");
   });
 
   it("redistributes weights over present levels and rounds to one decimal", () => {
