@@ -14,35 +14,35 @@ export const REFERENCE_LOOK_LABEL_PROVENANCE = [
   "DETERMINISTIC_MEASUREMENT",
 ] as const;
 export const REFERENCE_LOOK_LABEL_ERROR_CODES = [
-  "input not object",
-  "unknown field",
-  "required field absent",
-  "invalid type",
-  "schema version unsupported",
-  "invalid look identifier",
-  "split mismatch",
-  "invalid enum value",
-  "invalid identifier",
-  "invalid timestamp",
-  "number out of range",
-  "duplicate value",
-  "observation required",
-  "observation not allowed",
-  "target summary required",
-  "target summary not allowed",
-  "target summary mismatch",
-  "confirmation mismatch",
-  "reviewer count mismatch",
-  "agreement mismatch",
-  "provenance required",
-  "provenance not allowed",
-  "adapter identifier required",
-  "adapter identifier not allowed",
-  "adapter version not allowed",
-  "label timestamp required",
-  "label timestamp not allowed",
-  "confidence required",
-  "confidence not allowed",
+  "INPUT_NOT_OBJECT",
+  "UNKNOWN_FIELD",
+  "REQUIRED_FIELD_ABSENT",
+  "INVALID_TYPE",
+  "SCHEMA_VERSION_UNSUPPORTED",
+  "INVALID_LOOK_IDENTIFIER",
+  "SPLIT_MISMATCH",
+  "INVALID_ENUM_VALUE",
+  "INVALID_IDENTIFIER",
+  "INVALID_TIMESTAMP",
+  "NUMBER_OUT_OF_RANGE",
+  "DUPLICATE_VALUE",
+  "OBSERVATION_REQUIRED",
+  "OBSERVATION_NOT_ALLOWED",
+  "TARGET_SUMMARY_REQUIRED",
+  "TARGET_SUMMARY_NOT_ALLOWED",
+  "TARGET_SUMMARY_MISMATCH",
+  "CONFIRMATION_MISMATCH",
+  "REVIEWER_COUNT_MISMATCH",
+  "AGREEMENT_MISMATCH",
+  "PROVENANCE_REQUIRED",
+  "PROVENANCE_NOT_ALLOWED",
+  "ADAPTER_IDENTIFIER_REQUIRED",
+  "ADAPTER_IDENTIFIER_NOT_ALLOWED",
+  "ADAPTER_VERSION_NOT_ALLOWED",
+  "LABEL_TIMESTAMP_REQUIRED",
+  "LABEL_TIMESTAMP_NOT_ALLOWED",
+  "CONFIDENCE_REQUIRED",
+  "CONFIDENCE_NOT_ALLOWED",
 ] as const;
 
 export type ReferenceLookSplit = (typeof REFERENCE_LOOK_LABEL_SPLITS)[number];
@@ -148,12 +148,12 @@ function checkFields(
 ): void {
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) {
-      addError(errors, "unknown field", path ? path + "." + key : key);
+      addError(errors, "UNKNOWN_FIELD", path ? path + "." + key : key);
     }
   }
   for (const key of required) {
     if (!Object.prototype.hasOwnProperty.call(value, key)) {
-      addError(errors, "required field absent", path ? path + "." + key : key);
+      addError(errors, "REQUIRED_FIELD_ABSENT", path ? path + "." + key : key);
     }
   }
 }
@@ -164,11 +164,11 @@ function checkIdentifier(
   errors: ReferenceLookLabelError[],
 ): boolean {
   if (typeof value !== "string") {
-    addError(errors, "invalid type", path);
+    addError(errors, "INVALID_TYPE", path);
     return false;
   }
   if (!identifierPattern.test(value)) {
-    addError(errors, "invalid identifier", path);
+    addError(errors, "INVALID_IDENTIFIER", path);
     return false;
   }
   return true;
@@ -180,11 +180,11 @@ function checkTimestamp(
   errors: ReferenceLookLabelError[],
 ): boolean {
   if (typeof value !== "string") {
-    addError(errors, "invalid type", path);
+    addError(errors, "INVALID_TYPE", path);
     return false;
   }
   if (!timestampPattern.test(value) || !Number.isFinite(Date.parse(value))) {
-    addError(errors, "invalid timestamp", path);
+    addError(errors, "INVALID_TIMESTAMP", path);
     return false;
   }
   return true;
@@ -199,12 +199,12 @@ function checkNumber(
   integer = false,
 ): boolean {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    addError(errors, "invalid type", path);
+    addError(errors, "INVALID_TYPE", path);
     return false;
   }
   if (value < minimum || value > maximum ||
     (integer && !Number.isInteger(value))) {
-    addError(errors, "number out of range", path);
+    addError(errors, "NUMBER_OUT_OF_RANGE", path);
     return false;
   }
   return true;
@@ -217,11 +217,11 @@ function checkEnum(
   errors: ReferenceLookLabelError[],
 ): boolean {
   if (typeof value !== "string") {
-    addError(errors, "invalid type", path);
+    addError(errors, "INVALID_TYPE", path);
     return false;
   }
   if (!allowed.includes(value)) {
-    addError(errors, "invalid enum value", path);
+    addError(errors, "INVALID_ENUM_VALUE", path);
     return false;
   }
   return true;
@@ -234,7 +234,7 @@ function checkSummary(
   errors: ReferenceLookLabelError[],
 ): void {
   if (!isRecord(value)) {
-    addError(errors, "invalid type", "targetSummary");
+    addError(errors, "INVALID_TYPE", "targetSummary");
     return;
   }
   checkFields(value, SUMMARY_FIELDS, SUMMARY_FIELDS, "targetSummary", errors);
@@ -244,23 +244,23 @@ function checkSummary(
     checkIdentifier(value.targetReferenceId, "targetSummary.targetReferenceId", errors);
   if (validSource && validRef &&
     (value.source !== "REFERENCE_LOOK" || value.targetReferenceId !== lookId)) {
-    addError(errors, "target summary mismatch", "targetSummary");
+    addError(errors, "TARGET_SUMMARY_MISMATCH", "targetSummary");
   }
   if (Object.prototype.hasOwnProperty.call(value, "level") && value.level !== null) {
     checkNumber(value.level, "targetSummary.level", 1, 10, errors);
   }
   if (Object.prototype.hasOwnProperty.call(value, "reflections")) {
     if (!Array.isArray(value.reflections)) {
-      addError(errors, "invalid type", "targetSummary.reflections");
+      addError(errors, "INVALID_TYPE", "targetSummary.reflections");
     } else {
       if (value.reflections.length > 3) {
-        addError(errors, "number out of range", "targetSummary.reflections");
+        addError(errors, "NUMBER_OUT_OF_RANGE", "targetSummary.reflections");
       }
       const seen = new Set<number>();
       value.reflections.forEach((item, index) => {
         const path = "targetSummary.reflections." + index;
         if (checkNumber(item, path, 0, 9, errors, true)) {
-          if (seen.has(item)) addError(errors, "duplicate value", path);
+          if (seen.has(item)) addError(errors, "DUPLICATE_VALUE", path);
           seen.add(item);
         }
       });
@@ -279,16 +279,16 @@ function checkSummary(
   const hasConfirmation = Object.prototype.hasOwnProperty.call(value, "employeeConfirmed");
   const validConfirmation = hasConfirmation && typeof value.employeeConfirmed === "boolean";
   if (hasConfirmation && !validConfirmation) {
-    addError(errors, "invalid type", "targetSummary.employeeConfirmed");
+    addError(errors, "INVALID_TYPE", "targetSummary.employeeConfirmed");
   }
   if (status === "CONFIRMED" && value.level === null) {
-    addError(errors, "target summary mismatch", "targetSummary.level");
+    addError(errors, "TARGET_SUMMARY_MISMATCH", "targetSummary.level");
   }
   if (validConfirmation &&
     ((status === "PROPOSED" || status === "DISPUTED") &&
       value.employeeConfirmed !== false ||
       status === "CONFIRMED" && value.employeeConfirmed !== true)) {
-    addError(errors, "confirmation mismatch", "targetSummary.employeeConfirmed");
+    addError(errors, "CONFIRMATION_MISMATCH", "targetSummary.employeeConfirmed");
   }
 }
 
@@ -299,11 +299,11 @@ function validateStatus(
 ): void {
   const active = status !== "UNLABELED";
   const nullableFields = [
-    ["observationId", "observation required", "observation not allowed"],
-    ["targetSummary", "target summary required", "target summary not allowed"],
-    ["labelConfidence", "confidence required", "confidence not allowed"],
-    ["labeledAt", "label timestamp required", "label timestamp not allowed"],
-    ["labelProvenance", "provenance required", "provenance not allowed"],
+    ["observationId", "OBSERVATION_REQUIRED", "OBSERVATION_NOT_ALLOWED"],
+    ["targetSummary", "TARGET_SUMMARY_REQUIRED", "TARGET_SUMMARY_NOT_ALLOWED"],
+    ["labelConfidence", "CONFIDENCE_REQUIRED", "CONFIDENCE_NOT_ALLOWED"],
+    ["labeledAt", "LABEL_TIMESTAMP_REQUIRED", "LABEL_TIMESTAMP_NOT_ALLOWED"],
+    ["labelProvenance", "PROVENANCE_REQUIRED", "PROVENANCE_NOT_ALLOWED"],
   ] as const;
   for (const [field, requiredCode, forbiddenCode] of nullableFields) {
     if (!Object.prototype.hasOwnProperty.call(input, field)) {
@@ -316,31 +316,31 @@ function validateStatus(
 
   if (status === "UNLABELED") {
     if (input.reviewerCount !== 0) {
-      addError(errors, "reviewer count mismatch", "reviewerCount");
+      addError(errors, "REVIEWER_COUNT_MISMATCH", "reviewerCount");
     }
     if (input.agreementScore !== null) {
-      addError(errors, "agreement mismatch", "agreementScore");
+      addError(errors, "AGREEMENT_MISMATCH", "agreementScore");
     }
     if (Object.prototype.hasOwnProperty.call(input, "adapterId") &&
       input.adapterId !== null) {
-      addError(errors, "adapter identifier not allowed", "adapterId");
+      addError(errors, "ADAPTER_IDENTIFIER_NOT_ALLOWED", "adapterId");
     }
     if (Object.prototype.hasOwnProperty.call(input, "adapterVersion") &&
       input.adapterVersion !== null) {
-      addError(errors, "adapter version not allowed", "adapterVersion");
+      addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
     }
   }
   if (status === "CONFIRMED" && typeof input.reviewerCount === "number" &&
     input.reviewerCount < 1) {
-    addError(errors, "reviewer count mismatch", "reviewerCount");
+    addError(errors, "REVIEWER_COUNT_MISMATCH", "reviewerCount");
   }
   if (status === "DISPUTED") {
     if (typeof input.reviewerCount === "number" && input.reviewerCount < 2) {
-      addError(errors, "reviewer count mismatch", "reviewerCount");
+      addError(errors, "REVIEWER_COUNT_MISMATCH", "reviewerCount");
     }
     if (input.agreementScore === null ||
       typeof input.agreementScore === "number" && input.agreementScore >= 1) {
-      addError(errors, "agreement mismatch", "agreementScore");
+      addError(errors, "AGREEMENT_MISMATCH", "agreementScore");
     }
   }
 }
@@ -355,7 +355,7 @@ function isReferenceLookLabel(value: unknown): value is ReferenceLookLabel {
 export function deriveReferenceLookSplit(lookId: string): ReferenceLookSplit {
   if (typeof lookId !== "string" ||
     !/^LOOK-(?:00[1-9]|0[12]\d|030)$/.test(lookId)) {
-    throw new Error("invalid look identifier:lookId");
+    throw new Error("INVALID_LOOK_IDENTIFIER:lookId");
   }
   return Number(lookId.slice(5)) <= 20 ? "TRAIN" : "HOLDOUT";
 }
@@ -365,7 +365,7 @@ export function validateReferenceLookLabel(
 ): ReferenceLookLabelValidation {
   const errors: ReferenceLookLabelError[] = [];
   if (!isRecord(input)) {
-    return { valid: false, errors: [{ code: "input not object", path: "root" }] };
+    return { valid: false, errors: [{ code: "INPUT_NOT_OBJECT", path: "root" }] };
   }
   checkFields(input, ROOT_FIELDS, ROOT_FIELDS, "", errors);
 
@@ -373,19 +373,19 @@ export function validateReferenceLookLabel(
     typeof input.lookId === "string" &&
     /^LOOK-(?:00[1-9]|0[12]\d|030)$/.test(input.lookId);
   if (Object.prototype.hasOwnProperty.call(input, "lookId") && !validLookId) {
-    addError(errors, "invalid look identifier", "lookId");
+    addError(errors, "INVALID_LOOK_IDENTIFIER", "lookId");
   }
   if (Object.prototype.hasOwnProperty.call(input, "schemaVersion")) {
     if (typeof input.schemaVersion !== "number" || !Number.isFinite(input.schemaVersion)) {
-      addError(errors, "invalid type", "schemaVersion");
+      addError(errors, "INVALID_TYPE", "schemaVersion");
     } else if (input.schemaVersion !== 1) {
-      addError(errors, "schema version unsupported", "schemaVersion");
+      addError(errors, "SCHEMA_VERSION_UNSUPPORTED", "schemaVersion");
     }
   }
   if (validLookId && Object.prototype.hasOwnProperty.call(input, "split") &&
     checkEnum(input.split, REFERENCE_LOOK_LABEL_SPLITS, "split", errors) &&
     input.split !== deriveReferenceLookSplit(String(input.lookId))) {
-    addError(errors, "split mismatch", "split");
+    addError(errors, "SPLIT_MISMATCH", "split");
   }
 
   const statusValue = input.labelStatus;
@@ -402,9 +402,9 @@ export function validateReferenceLookLabel(
   if (Object.prototype.hasOwnProperty.call(input, "adapterVersion") &&
     input.adapterVersion !== null) {
     if (typeof input.adapterVersion !== "string") {
-      addError(errors, "invalid type", "adapterVersion");
+      addError(errors, "INVALID_TYPE", "adapterVersion");
     } else if (!versionPattern.test(input.adapterVersion)) {
-      addError(errors, "invalid identifier", "adapterVersion");
+      addError(errors, "INVALID_IDENTIFIER", "adapterVersion");
     }
   }
   if (Object.prototype.hasOwnProperty.call(input, "labelConfidence") &&
@@ -434,7 +434,7 @@ export function validateReferenceLookLabel(
     checkSummary(input.targetSummary, String(input.lookId), statusValue, errors);
   } else if (Object.prototype.hasOwnProperty.call(input, "targetSummary") &&
     input.targetSummary !== null && !isRecord(input.targetSummary)) {
-    addError(errors, "invalid type", "targetSummary");
+    addError(errors, "INVALID_TYPE", "targetSummary");
   }
 
   if (validStatus && isLabelStatus(statusValue)) {
@@ -444,11 +444,11 @@ export function validateReferenceLookLabel(
     if (input.labelProvenance === "HUMAN_EMPLOYEE") {
       if (Object.prototype.hasOwnProperty.call(input, "adapterId") &&
         input.adapterId !== null) {
-        addError(errors, "adapter identifier not allowed", "adapterId");
+        addError(errors, "ADAPTER_IDENTIFIER_NOT_ALLOWED", "adapterId");
       }
       if (Object.prototype.hasOwnProperty.call(input, "adapterVersion") &&
         input.adapterVersion !== null) {
-        addError(errors, "adapter version not allowed", "adapterVersion");
+        addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
       }
     } else if (
       (input.labelProvenance === "OPEN_SOURCE_MODEL" ||
@@ -457,7 +457,7 @@ export function validateReferenceLookLabel(
       (input.adapterId === null ||
         !Object.prototype.hasOwnProperty.call(input, "adapterId"))
     ) {
-      addError(errors, "adapter identifier required", "adapterId");
+      addError(errors, "ADAPTER_IDENTIFIER_REQUIRED", "adapterId");
     }
   }
   if (validProvenance &&
@@ -465,7 +465,7 @@ export function validateReferenceLookLabel(
     (input.adapterId === null ||
       !Object.prototype.hasOwnProperty.call(input, "adapterId")) &&
     input.adapterVersion !== null) {
-    addError(errors, "adapter version not allowed", "adapterVersion");
+    addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
   }
 
   errors.sort((left, right) => {
