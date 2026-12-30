@@ -8,6 +8,9 @@ import type { GreyCoverageStrategy } from "../../src/app/service-planner-shadow.
 function profile(zoneId: TargetProfile["zoneId"], targetLevel: number): TargetProfile {
   return { zoneId, targetLevel, primaryReflection: 4, secondaryReflection: 3, saturation: "medium", source: "EMPLOYEE_CONFIRMED" };
 }
+function profileWithPrimary(zoneId: TargetProfile["zoneId"], targetLevel: number, primaryReflection: number): TargetProfile {
+  return { zoneId, targetLevel, primaryReflection, saturation: "medium", source: "EMPLOYEE_CONFIRMED" };
+}
 function hair(zoneId: HairDiagnosisSnapshot["zoneId"], overrides: Partial<HairDiagnosisSnapshot> = {}): HairDiagnosisSnapshot {
   return { zoneId, currentLevel: 5, greyPercentage: 0, dyeHistory: "NATURAL", previousLightening: false,
     porosity: "NORMAL", damage: "HEALTHY", confidence: 0.9, unprovidedFields: [], evidence: [], ...overrides };
@@ -159,7 +162,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
   });
 
   it("passes an explicit high underlying warmth observation to an ash-target estimate", () => {
-    const ashTarget = { ...profile("roots", 7), primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined };
+    const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
       targetProfile: ashTarget, diagnosis: hair(), underlyingWarmth: "HIGH",
     }] });
