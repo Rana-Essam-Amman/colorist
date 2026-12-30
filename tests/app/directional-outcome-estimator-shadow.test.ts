@@ -124,23 +124,23 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(ashAgainstCopper.levelDirection).not.toBe("INDETERMINATE");
   });
 
-  it("marks an unclassified reflection digit indeterminate without blocking level estimation", () => {
+  it("uses neutral Beige and warm Golden reflection meanings without equating Golden with Yellow", () => {
     const result = estimate({
       targetProfile: targetWithPrimary(2),
       candidate: candidate({ components: [
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
     });
-    expect(result.reflectionDirection).toBe("INDETERMINATE");
+    expect(result.reflectionDirection).toBe("WARMER_THAN_TARGET");
     expect(result.levelDirection).toBe("NEAR_TARGET");
-    expect(result.confidenceReasons.some((reason) => reason.includes("أرقام الانعكاس"))).toBe(true);
+    expect(result.confidenceReasons.some((reason) => reason.includes("ESTIMATOR-THERMAL-001"))).toBe(true);
     const goldenDigit = estimate({
       targetProfile: targetWithPrimary(3),
       candidate: candidate({ components: [
         { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
       ], mainCode: "7/43" }),
     });
-    expect(goldenDigit.reflectionDirection).toBe("WARMER_THAN_TARGET");
+    expect(goldenDigit.reflectionDirection).toBe("NEAR_TARGET");
     expect(goldenDigit.levelDirection).toBe("NEAR_TARGET");
   });
 
