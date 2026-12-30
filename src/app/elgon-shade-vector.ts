@@ -280,7 +280,7 @@ export function parseElgonShadeVector(input: CatalogDescriptorInput): ShadeVecto
   if (/^[A-Z][A-Z-]*$/.test(normalizedCode)) {
     return {
       status: "VALID",
-      vector: specialVector(input, normalizedCode, "SPECIAL_UNRESOLVED_CONFIRMATION", "UNRESOLVED_CONFIRMATION", true),
+      vector: specialVector(input, normalizedCode, SPECIAL_UNRESOLVED_FORM_VALUE, "UNRESOLVED_PRODUCT_KIND", true),
     };
   }
 
