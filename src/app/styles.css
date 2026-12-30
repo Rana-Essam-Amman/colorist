@@ -248,3 +248,48 @@
 .salon-trial-audit li strong{color:#405248;font-size:11px}
 .salon-trial-audit li span{color:#657168;font-size:10px;line-height:1.8;overflow-wrap:anywhere}
 @media(max-width:650px){.salon-trial-audit{padding:14px}.salon-trial-audit-heading{align-items:flex-start;flex-direction:column}}
+
+/* V0.5.1 employee consultation simulation — session-local Shadow workspace. */
+.employee-consultation-simulation{display:grid;gap:16px;color:#26352f;min-width:0}
+.consultation-shadow-heading,.consultation-shadow-result>header,.consultation-shadow-zone-result>header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.consultation-shadow-heading h2,.consultation-shadow-result h3{margin:5px 0;color:#263b33;font-size:22px}
+.consultation-shadow-heading p,.consultation-shadow-result>p{margin:5px 0;color:#68746c;font-size:12px;line-height:1.8}
+.consultation-shadow-badges{display:flex;gap:7px;flex-wrap:wrap}
+.consultation-shadow-badges span,.consultation-state{padding:6px 9px;border:1px solid #d9ded5;border-radius:7px;background:#f2f4ef;color:#53675b;font-size:10px;font-weight:700}
+.consultation-shadow-presets{display:flex;gap:8px;flex-wrap:wrap}
+.consultation-shadow-presets button,.consultation-shadow-zone-tabs button{border:1px solid #dcded5;border-radius:8px;background:#fffefa;color:#405248;padding:9px 12px;font:inherit;font-size:12px}
+.consultation-shadow-presets button:hover,.consultation-shadow-zone-tabs button[aria-selected=true]{background:#e9eee9;border-color:#829487;color:#263b33}
+.consultation-shadow-controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;padding:14px;background:#fffefa;border:1px solid #e7e5dc;border-radius:10px}
+.consultation-shadow-controls label,.consultation-shadow-fields label{display:grid;gap:6px;color:#5c695f;font-size:11px}
+.consultation-shadow-controls select,.consultation-shadow-fields input,.consultation-shadow-fields select{width:100%;min-height:39px;border:1px solid #dcded5;border-radius:7px;background:#fff;color:#26352f;padding:8px;font:inherit;font-size:12px}
+.consultation-shadow-confirm{display:flex!important;align-items:center;gap:8px}
+.consultation-shadow-zone-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px}
+.consultation-shadow-inputs,.consultation-shadow-result,.consultation-shadow-zone-result{min-width:0;padding:16px;background:#fffefa;border:1px solid #e7e5dc;border-radius:11px}
+.consultation-shadow-inputs legend{padding:0 6px;color:#334a3e;font-weight:700;font-size:14px}
+.consultation-shadow-enable{display:flex;align-items:center;gap:8px;margin:6px 0 13px;font-size:12px}
+.consultation-shadow-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.consultation-shadow-run{min-height:45px;border:1px solid #526b5d;border-radius:8px;background:#526b5d;color:white;font:inherit;font-size:13px;font-weight:700}
+.consultation-shadow-errors{padding:13px;border:1px solid #d7b9a9;border-radius:9px;background:#fbf6f2;color:#7a5346}
+.consultation-shadow-errors h3{margin:0 0 7px;font-size:13px}.consultation-shadow-errors ul{margin:0;padding-inline-start:20px;font-size:11px;line-height:1.8}
+.consultation-shadow-result{display:grid;gap:12px}
+.consultation-shadow-result>header strong{font-size:11px;color:#526b5d}
+.consultation-shadow-risk-summary{padding:12px;border:1px solid #e5e5dc;border-radius:8px;background:#f7f7f2}
+.consultation-shadow-risk-summary h4,.consultation-shadow-zone-result h5{margin:0 0 8px;color:#3d5145;font-size:12px}
+.consultation-shadow-risk-summary p,.consultation-shadow-zone-result p{margin:5px 0;color:#647067;font-size:11px;line-height:1.8}
+.consultation-shadow-zone-result{display:grid;gap:10px}
+.consultation-shadow-zone-result h4{margin:3px 0;color:#30463a;font-size:16px}
+.consultation-shadow-facts{display:grid;gap:3px}
+.consultation-shadow-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.consultation-shadow-columns section{padding:10px;border:1px solid #ecebe4;border-radius:8px}
+.consultation-shadow-columns ul,.consultation-shadow-candidates ul{margin:5px 0;padding-inline-start:18px;color:#657168;font-size:11px;line-height:1.8}
+.consultation-shadow-candidates ol{display:grid;gap:10px;margin:8px 0;padding-inline-start:22px}
+.consultation-shadow-candidates ol>li{padding:10px;border:1px solid #ecebe4;border-radius:8px}
+.consultation-shadow-candidate-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.consultation-shadow-candidate-head strong{font:700 14px Manrope,Arial,sans-serif}
+.consultation-shadow-candidate-head span{font-size:10px;color:#68746c}
+.consultation-shadow-unresolved,.consultation-shadow-wait{padding:9px;border-inline-start:3px solid #b59a76;background:#f8f5ee;color:#705d43!important}
+.consultation-shadow-estimate{margin-top:8px;padding-top:8px;border-top:1px solid #efeee8}
+.consultation-shadow-estimate details,.consultation-shadow-result details{margin-top:7px;color:#66736a;font-size:11px;line-height:1.8}
+.consultation-shadow-closed{padding:10px;border-radius:8px;background:#f1f3ee;color:#53675b!important;font-weight:700}
+@media(max-width:760px){.consultation-shadow-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.consultation-shadow-columns{grid-template-columns:1fr}}
+@media(max-width:480px){.consultation-shadow-fields{grid-template-columns:1fr}.consultation-shadow-heading h2{font-size:19px}.consultation-shadow-inputs,.consultation-shadow-result,.consultation-shadow-zone-result{padding:12px}}
