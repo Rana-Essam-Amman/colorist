@@ -80,7 +80,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
   });
 
-  it("marks an unsupported reflection digit indeterminate without blocking level estimation", () => {
+  it("marks an unclassified reflection digit indeterminate without blocking level estimation", () => {
     const result = estimate({
       targetProfile: profile({ primaryReflection: 2, secondaryReflection: undefined, mutingReflection: undefined }),
       candidate: candidate({ components: [
