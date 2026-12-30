@@ -97,7 +97,7 @@ The estimator parses the existing compound reflection digits. Each component's p
 
 If at least 80% of candidate reflection weight overlaps the target's specified digits, `reflectionDirection = NEAR_TARGET`, even if the temperature meaning of a digit is unknown. Otherwise the estimator compares thermal scores only for digits with a supported V0.5.0 classification. Unknown or divergent digits make the direction `INDETERMINATE`; no semantic guess fills them.
 
-No reflection digit currently has a repository-backed warm, cool, or neutral thermal classification. Therefore a strong numeric overlap can produce NEAR_TARGET without claiming temperature; a non-matching profile remains INDETERMINATE. AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are recorded as narrow conflict evidence only, not as digit-temperature rules. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
+No reflection digit currently has a repository-backed warm, cool, or neutral thermal classification. Therefore a strong numeric overlap can produce NEAR_TARGET without claiming temperature; a non-matching profile remains INDETERMINATE. AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are recorded as narrow screening evidence only, not as digit-temperature rules. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved; GOLDEN is never silently treated as yellow.
 
 ### Saturation pressure
 
