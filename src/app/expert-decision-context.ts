@@ -259,7 +259,6 @@ function validateTarget(
   errors: ExpertDecisionContextError[],
 ): value is TargetSummary {
   if (!isRecord(value)) return false;
-  checkKeys(value, TARGET_FIELDS, TARGET_FIELDS, "targetSummary", errors);
   const result = validateReferenceMatchRequest({
     targetSummary: value,
     labels: [],
