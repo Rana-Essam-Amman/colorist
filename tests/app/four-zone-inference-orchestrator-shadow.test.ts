@@ -53,6 +53,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     expect(result.zones[0]?.serviceDecision.requiredConsultation).toBe(true);
     expect(result.zones[0]?.formulaCandidates.status).toBe("BLOCKED");
     expect(result.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
+    expect(result.zones[0]?.directionalEstimates).toEqual([]);
   });
   it("preserves non-grey strand-test barriers when FULL_COVERAGE is supplied", () => {
     const result = inferFourZoneServiceShadow({ pattern: "BALAYAGE",
@@ -62,6 +63,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     expect(result.zones[0]?.serviceDecision.requiredConsultation).toBe(true);
     expect(result.zones[0]?.formulaCandidates.status).toBe("CONSULTATION_REQUIRED");
     expect(result.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
+    expect(result.zones[0]?.directionalEstimates).toEqual([]);
   });
   it("plans Balayage independently and waits for ends lightening", () => {
     const result = inferFourZoneServiceShadow({ pattern: "BALAYAGE", zoneInputs: [
@@ -89,12 +91,14 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
       zoneInputs: [zone("roots", 9, { currentLevel: 5, dyeHistory: "PREVIOUSLY_COLORED" })] });
     expect(result.summary.overallStatus).toBe("CORRECTIVE_CONSULTATION");
     expect(result.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
+    expect(result.zones[0]?.directionalEstimates).toEqual([]);
   });
   it("requires a strand test for high damage with lift", () => {
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL",
       zoneInputs: [zone("roots", 7, { currentLevel: 5, damage: "CLEARLY_DAMAGED" })] });
     expect(result.summary.overallStatus).toBe("STRAND_TEST_REQUIRED");
     expect(result.zones[0]?.formulaCandidates.candidates).toHaveLength(0);
+    expect(result.zones[0]?.directionalEstimates).toEqual([]);
   });
   it("accepts roots only and lists omitted zones without inventing their targets", () => {
     const result = inferFourZoneServiceShadow({ pattern: "ROOT_MELT",
