@@ -442,10 +442,12 @@ export function validateReferenceLookLabel(
   }
   if (validProvenance) {
     if (input.labelProvenance === "HUMAN_EMPLOYEE") {
-      if (input.adapterId !== null) {
+      if (Object.prototype.hasOwnProperty.call(input, "adapterId") &&
+        input.adapterId !== null) {
         addError(errors, "adapter identifier not allowed", "adapterId");
       }
-      if (input.adapterVersion !== null) {
+      if (Object.prototype.hasOwnProperty.call(input, "adapterVersion") &&
+        input.adapterVersion !== null) {
         addError(errors, "adapter version not allowed", "adapterVersion");
       }
     } else if (
