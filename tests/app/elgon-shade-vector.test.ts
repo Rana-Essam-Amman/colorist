@@ -43,6 +43,8 @@ describe("Elgon Shade Vector V0.6.1", () => {
 
   it("derives weighted reference vectors from real code shapes", () => {
     expect(vector("7/43").reflectionWeights).toEqual({ COPPER: 0.65, GOLD: 0.35 });
+    expect(vector("7/43").temperaturePrior).toBeCloseTo(0.8125, 10);
+    expect(vector("7/43").saturationPrior).toBeCloseTo(0.8125, 10);
     expect(vector("6/38").reflectionWeights).toEqual({ GOLD: 0.65, BROWN: 0.35 });
     expect(vector("7/44")).toMatchObject({ reflectionWeights: { COPPER: 1 }, reflectionIntensityClass: "INTENSE" });
     expect(vector("8/34").reflectionWeights).toEqual({ GOLD: 0.65, COPPER: 0.35 });
@@ -79,7 +81,11 @@ describe("Elgon Shade Vector V0.6.1", () => {
     expect(vector("5/555")).toMatchObject({ reflectionWeights: { RED: 1 }, reflectionIntensityClass: "TRIPLE" });
     expect(vector("10/105")).toMatchObject({ reflectionWeights: { ASH: 0.5, NATURAL: 0.3, RED: 0.2 }, reflectionIntensityClass: "TRIPLE" });
     expect(parseElgonShadeVector({ code: "901" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+    for (const code of ["911", "944", "955"]) {
+      expect(parseElgonShadeVector({ code })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+    }
     expect(vector("901", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
+    expect(vector("977", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("BLUE", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {}, nominalLevel: null });
     expect(vector("ANTI-RED", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {} });
     expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });

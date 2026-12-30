@@ -202,7 +202,7 @@ function provenanceFor(input: CatalogDescriptorInput, pending: boolean): ShadeVe
   const provenance: ShadeVectorProvenance[] = [];
   if (input.source !== undefined) provenance.push(input.source);
   if (pending) provenance.push("PENDING_ELGON_CONFIRMATION");
-  else if (input.source === undefined) provenance.push("DERIVED_UNCALIBRATED");
+  else provenance.push("DERIVED_UNCALIBRATED");
   return provenance;
 }
 
