@@ -150,8 +150,10 @@ function saturationDirection(target: TargetProfile, candidate: RankedFormulaCand
   }
   const colorShare = candidate.components.reduce((sum, part) =>
     sum + (part.shadowRole === "DILUTER" || part.shadowRole === "NATURAL" ? 0 : part.ratio), 0) / total;
+  // Existing V0.4.5 templates imply total chromatic shares of 85%, 90%, 95%, and 100%.
+  // These remain provisional pressure references, not measured saturation values.
   const targetPressure: Readonly<Record<TargetProfile["saturation"], number>> = {
-    low: 0.6, "medium-low": 0.7, medium: 0.8, high: 0.9,
+    low: 0.85, "medium-low": 0.9, medium: 0.95, high: 1,
   };
   const delta = colorShare - targetPressure[target.saturation];
   if (delta >= 0.1) return "STRONGER_THAN_TARGET";
