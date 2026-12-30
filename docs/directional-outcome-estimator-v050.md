@@ -105,7 +105,7 @@ No absolute saturation is assigned to an individual shade code. The estimator co
 
 `(MAIN + SUPPORT + MUTING + other non-neutral color ratios) / all component ratios`
 
-Natural and Diluter shares are excluded from the numerator. The target's internal reference pressures are low 0.60, medium-low 0.70, medium 0.80, and high 0.90. A difference of at least 0.10 yields `STRONGER_THAN_TARGET` or `SOFTER_THAN_TARGET`; otherwise it is `NEAR_TARGET`. These values are provisional calibration hypotheses informed by the existing ratio templates, not measured chroma or an Elgon specification. Incomplete Natural families and uptake-uncertain hair return `INDETERMINATE`.
+Natural and Diluter shares are excluded from the numerator. The target's internal reference pressures are low 0.85, medium-low 0.90, medium 0.95, and high 1.00. These are the total chromatic shares implied by the existing V0.4.5 templates after counting both MAIN and SUPPORT (low 60+25, medium-low 70+20, medium 75+20, high 85+15); they are provisional pressure references, not measured saturation. A difference of at least 0.10 yields `STRONGER_THAN_TARGET` or `SOFTER_THAN_TARGET`; otherwise it is `NEAR_TARGET`. These values are provisional calibration hypotheses informed by the existing ratio templates, not measured chroma or an Elgon specification. Incomplete Natural families and uptake-uncertain hair return `INDETERMINATE`.
 
 ### Grey and hair-condition risks
 
