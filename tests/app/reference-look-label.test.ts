@@ -329,7 +329,8 @@ describe("reference look label validation", () => {
 
   it("orders validation errors by code and path", () => {
     const result = validateReferenceLookLabel({
-      ...base("LOOK-000", "UNLABELED"),
+      ...base("LOOK-001", "UNLABELED"),
+      lookId: "LOOK-000",
       extra: true,
       schemaVersion: 2,
     });
@@ -342,7 +343,10 @@ describe("reference look label validation", () => {
 
   it("throws the first code and path", () => {
     expect(() => createReferenceLookLabel(
-      base("LOOK-000", "UNLABELED"),
+      {
+        ...base("LOOK-001", "UNLABELED"),
+        lookId: "LOOK-000",
+      },
     )).toThrow("INVALID_LOOK_IDENTIFIER:lookId");
   });
 
