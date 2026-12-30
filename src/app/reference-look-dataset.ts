@@ -177,20 +177,21 @@ export function validateReferenceLook(value: unknown): { valid: boolean; issues:
     });
   }
 
-  if (!isRecord(value.global)) {
+  const globalValue = value.global;
+  if (!isRecord(globalValue)) {
     issues.push("global must be an object");
   } else {
     const globalKeys = ["temperature", "saturation", "contrast", "lightingBias", "confidence"];
-    if (!hasExactKeys(value.global, globalKeys)) issues.push("global has an unknown or absent field");
-    if (!isTemperature(value.global.temperature)) issues.push("global.temperature is invalid");
-    if (!isSaturation(value.global.saturation)) issues.push("global.saturation is invalid");
-    if (typeof value.global.contrast !== "string" || !contrastValues.some((item) => item === value.global.contrast)) {
+    if (!hasExactKeys(globalValue, globalKeys)) issues.push("global has an unknown or absent field");
+    if (!isTemperature(globalValue.temperature)) issues.push("global.temperature is invalid");
+    if (!isSaturation(globalValue.saturation)) issues.push("global.saturation is invalid");
+    if (typeof globalValue.contrast !== "string" || !contrastValues.some((item) => item === globalValue.contrast)) {
       issues.push("global.contrast is invalid");
     }
-    if (typeof value.global.lightingBias !== "string" || !lightingBiasValues.some((item) => item === value.global.lightingBias)) {
+    if (typeof globalValue.lightingBias !== "string" || !lightingBiasValues.some((item) => item === globalValue.lightingBias)) {
       issues.push("global.lightingBias is invalid");
     }
-    if (!isConfidence(value.global.confidence)) issues.push("global.confidence is invalid");
+    if (!isConfidence(globalValue.confidence)) issues.push("global.confidence is invalid");
   }
 
   return { valid: issues.length === 0, issues };
