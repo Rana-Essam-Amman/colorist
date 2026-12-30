@@ -98,7 +98,7 @@ describe("reference look label validation", () => {
       ...base("LOOK-001", "UNLABELED"),
       split: "HOLDOUT",
     });
-    expect(result.errors).toContainEqual({ code: "split mismatch", path: "split" });
+    expect(result.errors).toContainEqual({ code: "SPLIT_MISMATCH", path: "split" });
   });
 
   it("rejects unknown keys and free text", () => {
@@ -107,7 +107,7 @@ describe("reference look label validation", () => {
       displayName: "Summer blonde",
     });
     expect(result.errors).toContainEqual({
-      code: "unknown field",
+      code: "UNKNOWN_FIELD",
       path: "displayName",
     });
   });
@@ -122,11 +122,11 @@ describe("reference look label validation", () => {
       targetSummary: summary("LOOK-002", false),
     };
     expect(validateReferenceLookLabel(wrongSource).errors).toContainEqual({
-      code: "invalid enum value",
+      code: "INVALID_ENUM_VALUE",
       path: "targetSummary.source",
     });
     expect(validateReferenceLookLabel(wrongRef).errors).toContainEqual({
-      code: "target summary mismatch",
+      code: "TARGET_SUMMARY_MISMATCH",
       path: "targetSummary",
     });
   });
@@ -137,7 +137,7 @@ describe("reference look label validation", () => {
       targetSummary: summary("LOOK-001", true, null),
     };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "target summary mismatch",
+      code: "TARGET_SUMMARY_MISMATCH",
       path: "targetSummary.level",
     });
   });
@@ -148,7 +148,7 @@ describe("reference look label validation", () => {
       targetSummary: summary("LOOK-001", true),
     };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "confirmation mismatch",
+      code: "CONFIRMATION_MISMATCH",
       path: "targetSummary.employeeConfirmed",
     });
   });
@@ -157,11 +157,11 @@ describe("reference look label validation", () => {
     const a = { ...confirmed("LOOK-001"), reviewerCount: 0 };
     const b = { ...disputed("LOOK-002"), reviewerCount: 1 };
     expect(validateReferenceLookLabel(a).errors).toContainEqual({
-      code: "reviewer count mismatch",
+      code: "REVIEWER_COUNT_MISMATCH",
       path: "reviewerCount",
     });
     expect(validateReferenceLookLabel(b).errors).toContainEqual({
-      code: "reviewer count mismatch",
+      code: "REVIEWER_COUNT_MISMATCH",
       path: "reviewerCount",
     });
   });
@@ -169,7 +169,7 @@ describe("reference look label validation", () => {
   it("requires disputed agreement below one", () => {
     const label = { ...disputed("LOOK-001"), agreementScore: 1 };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "agreement mismatch",
+      code: "AGREEMENT_MISMATCH",
       path: "agreementScore",
     });
   });
@@ -178,11 +178,11 @@ describe("reference look label validation", () => {
     const a = { ...proposed("LOOK-001"), labeledAt: "yesterday" };
     const b = { ...proposed("LOOK-002"), labelConfidence: 1.2 };
     expect(validateReferenceLookLabel(a).errors).toContainEqual({
-      code: "invalid timestamp",
+      code: "INVALID_TIMESTAMP",
       path: "labeledAt",
     });
     expect(validateReferenceLookLabel(b).errors).toContainEqual({
-      code: "number out of range",
+      code: "NUMBER_OUT_OF_RANGE",
       path: "labelConfidence",
     });
   });
@@ -197,11 +197,11 @@ describe("reference look label validation", () => {
     };
     const errors = validateReferenceLookLabel(label).errors;
     expect(errors).toContainEqual({
-      code: "duplicate value",
+      code: "DUPLICATE_VALUE",
       path: "targetSummary.reflections.1",
     });
     expect(errors).toContainEqual({
-      code: "number out of range",
+      code: "NUMBER_OUT_OF_RANGE",
       path: "targetSummary.reflections",
     });
   });
@@ -209,7 +209,7 @@ describe("reference look label validation", () => {
   it("rejects adapter metadata for human provenance", () => {
     const label = { ...proposed("LOOK-001"), adapterId: "adapter-1" };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "adapter identifier not allowed",
+      code: "ADAPTER_IDENTIFIER_NOT_ALLOWED",
       path: "adapterId",
     });
   });
@@ -225,7 +225,7 @@ describe("reference look label validation", () => {
       adapterId: null,
     };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "adapter identifier required",
+      code: "ADAPTER_IDENTIFIER_REQUIRED",
       path: "adapterId",
     });
   });
@@ -243,7 +243,7 @@ describe("reference look label validation", () => {
   it("rejects an adapter version for human provenance", () => {
     const label = { ...proposed("LOOK-001"), adapterVersion: "1.0" };
     expect(validateReferenceLookLabel(label).errors).toContainEqual({
-      code: "adapter version not allowed",
+      code: "ADAPTER_VERSION_NOT_ALLOWED",
       path: "adapterVersion",
     });
   });
@@ -254,7 +254,7 @@ describe("reference look label validation", () => {
     };
     delete absentObservation.observationId;
     expect(validateReferenceLookLabel(absentObservation).errors).toContainEqual({
-      code: "observation required",
+      code: "OBSERVATION_REQUIRED",
       path: "observationId",
     });
 
@@ -263,7 +263,7 @@ describe("reference look label validation", () => {
       targetSummary: null,
     };
     expect(validateReferenceLookLabel(absentSummary).errors).toContainEqual({
-      code: "target summary required",
+      code: "TARGET_SUMMARY_REQUIRED",
       path: "targetSummary",
     });
 
@@ -272,7 +272,7 @@ describe("reference look label validation", () => {
       labelConfidence: null,
     };
     expect(validateReferenceLookLabel(absentConfidence).errors).toContainEqual({
-      code: "confidence required",
+      code: "CONFIDENCE_REQUIRED",
       path: "labelConfidence",
     });
 
@@ -281,7 +281,7 @@ describe("reference look label validation", () => {
       labeledAt: null,
     };
     expect(validateReferenceLookLabel(absentTimestamp).errors).toContainEqual({
-      code: "label timestamp required",
+      code: "LABEL_TIMESTAMP_REQUIRED",
       path: "labeledAt",
     });
 
@@ -290,7 +290,7 @@ describe("reference look label validation", () => {
       labelProvenance: null,
     };
     expect(validateReferenceLookLabel(absentProvenance).errors).toContainEqual({
-      code: "provenance required",
+      code: "PROVENANCE_REQUIRED",
       path: "labelProvenance",
     });
 
@@ -299,7 +299,7 @@ describe("reference look label validation", () => {
       observationId: "obs-006",
     };
     expect(validateReferenceLookLabel(forbiddenObservation).errors).toContainEqual({
-      code: "observation not allowed",
+      code: "OBSERVATION_NOT_ALLOWED",
       path: "observationId",
     });
   });
@@ -312,18 +312,18 @@ describe("reference look label validation", () => {
     };
     const errors = validateReferenceLookLabel(label).errors;
     expect(errors).toContainEqual({
-      code: "reviewer count mismatch",
+      code: "REVIEWER_COUNT_MISMATCH",
       path: "reviewerCount",
     });
     expect(errors).toContainEqual({
-      code: "agreement mismatch",
+      code: "AGREEMENT_MISMATCH",
       path: "agreementScore",
     });
   });
 
   it("returns one root error for non-object input", () => {
     expect(validateReferenceLookLabel(null).errors).toEqual([
-      { code: "input not object", path: "root" },
+      { code: "INPUT_NOT_OBJECT", path: "root" },
     ]);
   });
 
@@ -334,9 +334,9 @@ describe("reference look label validation", () => {
       schemaVersion: 2,
     });
     expect(result.errors.map((error) => error.code)).toEqual([
-      "unknown field",
-      "schema version unsupported",
-      "invalid look identifier",
+      "UNKNOWN_FIELD",
+      "SCHEMA_VERSION_UNSUPPORTED",
+      "INVALID_LOOK_IDENTIFIER",
     ]);
   });
 
