@@ -4,10 +4,8 @@ import {
   type ConsultationSimulationDraft, type ConsultationZoneDraft, type ConsultationZoneId,
 } from "./employee-consultation-simulation-adapter.js";
 import type { ServicePattern } from "./service-planner-shadow.js";
-import type { UnderlyingWarmth } from "./directional-outcome-estimator-shadow.js";
-import type { EmployeeHairCondition, EmployeeHairHistory } from "./employee-input-values.js";
-import type { GreyCoverageStrategy } from "./service-planner-shadow.js";
 import type { FourZoneInferenceResult, FourZoneInferenceZoneResult } from "./four-zone-inference-orchestrator-shadow.js";
+import type { TargetZoneId } from "./target-profile-candidate-ranking.js";
 
 const order: readonly ConsultationZoneId[] = ["roots", "mid-lengths", "ends", "face-frame"];
 const blankZone = (zoneId: ConsultationZoneId, enabled = false): ConsultationZoneDraft => ({
@@ -81,9 +79,10 @@ function updateZoneDraft(
 ): ConsultationZoneDraft[] {
   return zones.map((zone) => zone.zoneId === zoneId ? { ...zone, ...patch } : zone);
 }
+function zoneName(zoneId: TargetZoneId): string { return zoneId === "global" ? "عام" : CONSULTATION_ZONE_LABELS[zoneId]; }
 function ZoneResult({ zone }: { zone: FourZoneInferenceZoneResult }) {
   return <article className="consultation-shadow-zone-result">
-    <header><div><span className="eyebrow">{zone.diagnosis.zoneId}</span><h4>{CONSULTATION_ZONE_LABELS[zone.diagnosis.zoneId as ConsultationZoneId]}</h4></div>
+    <header><div><span className="eyebrow">{zone.diagnosis.zoneId}</span><h4>{zoneName(zone.diagnosis.zoneId)}</h4></div>
       <span className="consultation-state">{zone.formulaCandidates.status}</span></header>
     <div className="consultation-shadow-facts">
       <p><b>الهدف:</b> مستوى {zone.targetProfile.targetLevel} · انعكاس {zone.targetProfile.primaryReflection}
@@ -182,7 +181,7 @@ export default function EmployeeConsultationSimulation() {
         <label>نسبة الشيب %<input inputMode="decimal" value={active.greyPercentage} onChange={(event) => updateZone(activeZone, { greyPercentage: event.target.value })} placeholder="0–100" /></label>
         <label>تاريخ الصبغة<select value={active.dyeHistory} onChange={(event) => {
           const value = event.target.value;
-          if (value === "" || value === "NATURAL" || value === "PREVIOUSLY_COLORED" || value === "PREVIOUSLY_LIGHTENED") updateZone(activeZone, { dyeHistory: value as EmployeeHairHistory });
+          if (value === "" || value === "NATURAL" || value === "PREVIOUSLY_COLORED" || value === "PREVIOUSLY_LIGHTENED") updateZone(activeZone, { dyeHistory: value });
         }}><option value="">غير مقدم</option><option value="NATURAL">طبيعي</option><option value="PREVIOUSLY_COLORED">مصبوغ سابقاً</option><option value="PREVIOUSLY_LIGHTENED">مفتّح سابقاً</option></select></label>
         <label>تفتيح سابق<select value={active.previousLightening} onChange={(event) => {
           const value = event.target.value;
@@ -194,17 +193,17 @@ export default function EmployeeConsultationSimulation() {
         }}><option value="">غير مقدمة</option><option value="LOW">منخفضة</option><option value="NORMAL">طبيعية</option><option value="HIGH">عالية</option><option value="UNKNOWN">غير معروفة</option></select></label>
         <label>التلف<select value={active.damage} onChange={(event) => {
           const value = event.target.value;
-          if (value === "" || value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") updateZone(activeZone, { damage: value as EmployeeHairCondition });
+          if (value === "" || value === "HEALTHY" || value === "DRY_OR_SLIGHTLY_DAMAGED" || value === "CLEARLY_DAMAGED" || value === "ELASTIC_OR_BREAKING") updateZone(activeZone, { damage: value });
         }}><option value="">غير مقدم</option><option value="HEALTHY">سليم</option><option value="DRY_OR_SLIGHTLY_DAMAGED">جاف أو تالف قليلاً</option><option value="CLEARLY_DAMAGED">تالف بوضوح</option><option value="ELASTIC_OR_BREAKING">مطاطي أو يتكسر</option></select></label>
         <label>استراتيجية الشيب<select value={active.greyStrategy ?? ""} onChange={(event) => {
           const value = event.target.value;
           if (value === "") updateZone(activeZone, { greyStrategy: undefined });
-          else if (value === "FULL_COVERAGE" || value === "GREY_BLENDING") updateZone(activeZone, { greyStrategy: value as GreyCoverageStrategy });
+          else if (value === "FULL_COVERAGE" || value === "GREY_BLENDING") updateZone(activeZone, { greyStrategy: value });
         }}><option value="">غير مختارة</option><option value="FULL_COVERAGE">FULL_COVERAGE</option><option value="GREY_BLENDING">GREY_BLENDING</option></select></label>
         <label>Underlying warmth<select value={active.underlyingWarmth ?? ""} onChange={(event) => {
           const value = event.target.value;
           if (value === "") updateZone(activeZone, { underlyingWarmth: undefined });
-          else if (value === "LOW" || value === "MEDIUM" || value === "HIGH") updateZone(activeZone, { underlyingWarmth: value as UnderlyingWarmth });
+          else if (value === "LOW" || value === "MEDIUM" || value === "HIGH") updateZone(activeZone, { underlyingWarmth: value });
         }}><option value="">غير مقدم</option><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option></select></label>
       </div>}
     </fieldset>}
