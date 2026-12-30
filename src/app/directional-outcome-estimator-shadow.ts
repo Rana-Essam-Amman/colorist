@@ -95,7 +95,7 @@ function temperatureScore(weights: ReadonlyMap<number, number>): number | null {
   let total = 0;
   let weighted = 0;
   for (const [digit, weight] of weights) {
-    const temperature = reflectionTemperature[digit] ?? "UNKNOWN";
+    const temperature = reflectionTemperature[digit];
     if (temperature === undefined) return null;
     total += weight;
     weighted += weight * (temperature === "WARM" ? 1 : temperature === "COOL" ? -1 : 0);
