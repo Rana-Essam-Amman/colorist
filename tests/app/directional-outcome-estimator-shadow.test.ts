@@ -76,7 +76,7 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(concentrated.saturationDirection).toBe("STRONGER_THAN_TARGET");
   });
 
-  it("raises warmth breakthrough risk for a high observed warm base and an ash target", () => {
+  it("keeps warmth risk indeterminate for a high observed base without a supported cool target", () => {
     const result = estimate({
       targetProfile: targetWithPrimary(1),
       candidate: candidate({ components: [
