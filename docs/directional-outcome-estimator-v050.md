@@ -17,7 +17,7 @@ AWR-001 identifies the reflection names for .0–.7 from the inspected Moda&Styl
 | Reflection digit | Family/name evidence | Temperature classification used by V0.5.0 | Evidence strength and boundary |
 |---:|---|---|---|
 | 0 | Natural / Naturals; Intense Naturals /00 | INDETERMINATE | AWR-001 names .0 Natural. The name does not establish a neutral thermal classification. |
-| 1 | Ash /1; Ash Pearl /17; Intense Gray /11; Ash Brown /81 | INDETERMINATE | AWR-001 names .1 Ash. The orange + ash-target planner signal is a potential conflict only; it does not classify .1 as cool. |
+| 1 | Ash /1; Ash Pearl /17; Intense Gray /11; Ash Brown /81 | INDETERMINATE | AWR-001 names .1 Ash. The orange + ash-target planner signal is a potential mismatch only; it does not classify .1 as cool. |
 | 2 | Beige name in AWR-001; Pearl /27; Beige Brown /82 | INDETERMINATE | AWR-001 names .2 Beige; family names and secondary-digit appearances do not establish temperature. |
 | 3 | Golden /3; Golden Blondes /38; Golden Ash /31 | INDETERMINATE | AWR-001 names .3 Golden. AWR-141 explicitly keeps GOLDEN distinct from YELLOW; no thermal class is established. |
 | 4 | Copper /4, /44, /41, /43, /34, /42 | INDETERMINATE | AWR-001 names .4 Copper. AWR-141 maps .4 only to a limited orange-complement screening path, not a warm classification. |
