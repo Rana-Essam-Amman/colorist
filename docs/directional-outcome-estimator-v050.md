@@ -86,6 +86,7 @@ The `0/0` Diluter and any component with `shadowRole = DILUTER` are excluded. Th
 - More than 0.5 below the target: `DARKER_THAN_TARGET`.
 - More than 0.5 above the target: `LIGHTER_THAN_TARGET`.
 - A difference of at least 1 level in either direction raises the corresponding darkness/lightness risk to HIGH; a difference beyond 0.5 raises it to MEDIUM.
+- The nominal level is also compared with the current diagnosis level and service action. For `LIFT_AND_DEPOSIT`, when the target is more than 0.5 level above current, lightness risk is at least MEDIUM because the lift has not been measured and Developer remains unresolved. This does not imply a Developer choice or achieved lift.
 - `LIGHTEN_AND_TONE` never receives a final-family estimate; the generator's `LIGHTENING_RESULT_REQUIRED` state remains intact.
 
 These thresholds describe a nominal catalog family only. They are not a prediction of achieved hair level.
