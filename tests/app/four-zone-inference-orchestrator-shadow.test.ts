@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inferFourZoneServiceShadow } from "../../src/app/four-zone-inference-orchestrator-shadow.js";
+import { generateFormulaCandidatesShadow } from "../../src/app/formula-candidate-generator-shadow.js";
 import type { HairDiagnosisSnapshot } from "../../src/app/inference-evidence-contracts.js";
 import { simulateTargetCandidates } from "../../src/app/target-profile-candidate-ranking.js";
 import type { TargetProfile } from "../../src/app/target-profile-candidate-ranking.js";
@@ -139,8 +140,19 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
       .toEqual(root?.formulaCandidates.candidates.map((item) => item.rank));
     expect(root?.directionalEstimates.map((item) => item.mainCode))
       .toEqual(root?.formulaCandidates.candidates.map((item) => item.mainCode));
-    expect(root?.formulaCandidates.candidates.map((item) => item.score))
-      .toEqual([...(root?.formulaCandidates.candidates.map((item) => item.score) ?? [])]);
+    if (root === undefined) throw new Error("ROOT_RESULT_ABSENT_IN_TEST");
+    const independentlyGenerated = generateFormulaCandidatesShadow({
+      targetProfile: root.targetProfile,
+      diagnosis: hair(),
+      serviceDecision: root.serviceDecision,
+    });
+    expect(root.formulaCandidates.candidates.map((item) => ({
+      code: item.mainCode, rank: item.rank, score: item.score,
+      ratios: item.components.map((part) => part.ratio),
+    }))).toEqual(independentlyGenerated.candidates.map((item) => ({
+      code: item.mainCode, rank: item.rank, score: item.score,
+      ratios: item.components.map((part) => part.ratio),
+    })));
     expect(root?.directionalEstimates.every((item) =>
       item.calibrationStatus === "UNCALIBRATED_SHADOW" && item.approvedForFormulaExecution === false &&
       item.developerVol === null && item.developerGrams === null)).toBe(true);
