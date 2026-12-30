@@ -165,10 +165,28 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     const porous = estimate({ diagnosis: hair({ zoneId: "ends", porosity: "HIGH", damage: "CLEARLY_DAMAGED" }) });
     expect(porous.confidence).toBeLessThan(healthy.confidence);
     expect(porous.saturationDirection).toBe("INDETERMINATE");
-    expect(porous.darknessRisk).toBe("MEDIUM");
+    expect(porous.darknessRisk).toBe("LOW");
     const dry = estimate({ diagnosis: hair({ damage: "DRY_OR_SLIGHTLY_DAMAGED" }) });
     expect(dry.confidence).toBeLessThan(healthy.confidence);
     expect(dry.saturationDirection).toBe("INDETERMINATE");
+    expect(dry.darknessRisk).toBe("LOW");
+  });
+
+  it("raises darkness risk only for the existing porosity-sensitive reflection codes", () => {
+    const sensitive = estimate({
+      diagnosis: hair({ porosity: "HIGH" }),
+      candidate: candidate({ components: [
+        { code: "7/44", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/44" }),
+    });
+    const ordinary = estimate({
+      diagnosis: hair({ porosity: "HIGH" }),
+      candidate: candidate({ components: [
+        { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/43" }),
+    });
+    expect(sensitive.darknessRisk).toBe("MEDIUM");
+    expect(ordinary.darknessRisk).toBe("LOW");
   });
 
   it("does not claim grey coverage for an incomplete conditional Natural family", () => {
