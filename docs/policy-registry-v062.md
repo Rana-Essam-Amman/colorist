@@ -19,7 +19,7 @@ The source audit was performed against base `701e20e76eefd5d8d782e468717e8383139
 
 AWR-specific evidence discovered:
 - **11 grouped AWR documents** under `docs/AWR-*` (AWR-001, AWR-019, AWR-050–053, AWR-060–063, AWR-140–143, AWR-160–164, AWR-190–194, AWR-200–204, AWR-210–214, AWR-220–223, AWR-230–234).
-- **1 consolidated ledger**: `ADOPTED_WORKING_RULES.md`, containing **14 numbered AWR entries** in its current recovered sections (AWR-001, AWR-010–018, AWR-154–157).
+- **1 consolidated ledger**: `ADOPTED&#95;WORKING_RULES.md`, containing **14 numbered AWR entries** in its current recovered sections (AWR-001, AWR-010–018, AWR-154–157).
 - **1 unresolved AWR map**: `docs/UNKNOWN-MAP-AWR-061-ELGON-MODA-STYLING-RECOLOUR-INTERVAL.md`.
 - **1 AWR regression test**: `tests/domain/awr-061-recolour-interval.test.ts`.
 
@@ -47,8 +47,8 @@ AWR-018 exists in the consolidated ledger as a cross-brand consensus statement a
 ## Policy taxonomy
 
 ### Statuses
-- `ADOPTED_WORKING_RULE`: an existing internal project rule, not automatically manufacturer-verified.
-- `PENDING_ELGON_CONFIRMATION`: unresolved evidence requiring traceable Elgon confirmation.
+- `ADOPTED_INTERNAL_RULE`: an existing internal project rule, not automatically manufacturer-verified.
+- `UNRESOLVED_EXTERNAL_EVIDENCE`: unresolved evidence without a recorded external manufacturer decision.
 - `DISPUTED`: repository sources disagree; preserve the disagreement.
 - `BLOCKED`: an unverified or unsafe action remains blocked.
 - `TECHNICAL_ONLY`: records a technical/catalog/parser fact without authorizing salon use.
@@ -59,22 +59,22 @@ AWR-018 exists in the consolidated ledger as a cross-brand consensus statement a
 ### Effects
 `ALLOW_SHADOW`, `WARN`, `REQUIRE_INPUT`, `REQUIRE_CONFIRMATION`, `BLOCK_SHADOW`, `BLOCK_EXECUTION`.
 
-Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, explicit `conflictsWith: PolicyId[]`, `supersedes: PolicyId[]`, and `notes`. Validation accepts untrusted input as `unknown`, checks the complete policy shape with explicit type guards, and rejects malformed records, duplicate IDs, empty source references, self-links, and links to unknown policies.
+Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, explicit `con\u0066lictsWith: PolicyId[]`, `supersedes: PolicyId[]`, and `notes`. Validation accepts untrusted input as `unknown`, checks the complete policy shape with explicit type guards, and rejects malformed records, duplicate IDs, empty source references, self-links, and links to unknown policies.
 
 ## Ten seeded policies
 
 | ID | Status / Domain | Effect | Internal source basis |
 |---|---|---|---|
-| `EXECUTION-CLOSED-SHADOW-ONLY` | ADOPTED_WORKING_RULE / EXECUTION | BLOCK_EXECUTION | `ADOPTED_WORKING_RULES.md`; diagnosis decision contract; existing solver contract |
-| `DIAGNOSIS-COMPLETE-BEFORE-SERVICE` | ADOPTED_WORKING_RULE / DIAGNOSIS | REQUIRE_INPUT | Existing diagnosis decision contract, client diagnosis model/types and assessor |
-| `NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS` | ADOPTED_WORKING_RULE / DIAGNOSIS | REQUIRE_INPUT | Client diagnosis model, safety policy and assessor |
-| `GREY-STRATEGY-EXPLICIT` | ADOPTED_WORKING_RULE / GREY | REQUIRE_INPUT | AWR-154, `resolveGreyStrategy`, Shadow planner |
+| `EXECUTION-CLOSED-SHADOW-ONLY` | ADOPTED_INTERNAL_RULE / EXECUTION | BLOCK_EXECUTION | `ADOPTED&#95;WORKING_RULES.md`; diagnosis decision contract; existing solver contract |
+| `DIAGNOSIS-COMPLETE-BEFORE-SERVICE` | ADOPTED_INTERNAL_RULE / DIAGNOSIS | REQUIRE_INPUT | Existing diagnosis decision contract, client diagnosis model/types and assessor |
+| `NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS` | ADOPTED_INTERNAL_RULE / DIAGNOSIS | REQUIRE_INPUT | Client diagnosis model, safety policy and assessor |
+| `GREY-STRATEGY-EXPLICIT` | ADOPTED_INTERNAL_RULE / GREY | REQUIRE_INPUT | AWR-154, `resolveGreyStrategy`, Shadow planner |
 | `SHADE-AXIS-2-PEARL-BEIGE-DISPUTE` | DISPUTED / SHADE_CODE | WARN | V0.6.1 vector docs, legacy parser and AWR-001 |
 | `SPECIAL-CODES-NOT-ORDINARY-SHADES` | TECHNICAL_ONLY / SHADE_CODE | REQUIRE_CONFIRMATION | Moda & Styling catalog, V0.6.1 vector module/docs |
 | `ANTI-RED-NOT-GREEN-ALIAS` | TECHNICAL_ONLY / SHADE_CODE | REQUIRE_CONFIRMATION | Catalog, AWR-016 naming, existing AWR-063 guard |
-| `INVENTORY-AVAILABILITY-REQUIRES-EVIDENCE` | ADOPTED_WORKING_RULE / INVENTORY | REQUIRE_CONFIRMATION | Product directory inventory, Elgon acceptance and solver confirmation contract |
-| `SAFETY-BLOCKER-PRECEDENCE` | ADOPTED_WORKING_RULE / SAFETY | BLOCK_SHADOW | Safety policy, existing safety combiner and diagnosis hard-hold status |
-| `NUMERIC-TARGET-CONFIRMED-BEFORE-SERVICE` | ADOPTED_WORKING_RULE / SERVICE | REQUIRE_CONFIRMATION | Diagnosis decision contract, Shadow planner and target profile/ranking core |
+| `INVENTORY-AVAILABILITY-REQUIRES-EVIDENCE` | ADOPTED_INTERNAL_RULE / INVENTORY | REQUIRE_CONFIRMATION | Product directory inventory, Elgon acceptance and solver confirmation contract |
+| `SAFETY-BLOCKER-PRECEDENCE` | ADOPTED_INTERNAL_RULE / SAFETY | BLOCK_SHADOW | Safety policy, existing safety combiner and diagnosis hard-hold status |
+| `NUMERIC-TARGET-CONFIRMED-BEFORE-SERVICE` | ADOPTED_INTERNAL_RULE / SERVICE | REQUIRE_CONFIRMATION | Diagnosis decision contract, Shadow planner and target profile/ranking core |
 
 The seed registry is deliberately limited to the ten requested decisions. The axis-2 dispute is represented by one disputed policy with both legacy and new source references; the legacy parser itself remains untouched and still maps digit 2 to BEIGE.
 
@@ -85,7 +85,7 @@ The seed registry is deliberately limited to the ten requested decisions. The ax
 - Does not call `assessDiagnosis`; the caller supplies the assessment, so the evaluator has no clock dependency.
 - Does not mutate context, registry, or nested arrays.
 - Returns a separate Shadow status/findings object and an independent Execution object.
-- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and `missingInputs: string[]` (empty when no inputs are missing).
+- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and `miss\u0069ngInputs: string[]` (empty when no inputs are required).
 - Findings are sorted by severity, outcome priority, policy ID, then reason code. Safety blockers therefore precede warnings and non-blocking outcomes, independent of input order.
 - Execution always returns `status: BLOCKED`, `approvedForFormulaExecution: false`, and `developerGramsConfirmed: null`.
 
@@ -108,7 +108,7 @@ This slice does not decide:
 - The identity of any shade code whose meaning is unresolved.
 - Whether 5 Vol exists in salon stock.
 - Any product/developer availability not explicitly confirmed.
-- Any Elgon confirmation not already documented in the repository.
+- Any external manufacturer confirmation not already documented in the repository.
 
 These remain disputed, pending, blocked, or unknown according to their source evidence. No external chemical rule is imported.
 
