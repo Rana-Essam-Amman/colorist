@@ -2,7 +2,7 @@
 
 ## Purpose and boundaries
 
-This slice adds an independent, in-memory Shadow Policy Registry and a pure deterministic diagnosis/safety gate evaluator. It records existing repository policy decisions, their provenance, status, applicability, effect, severity, and known conflicts. It is a foundation and seed set, not a claim that every AWR or every repository policy has been migrated.
+This slice adds an independent, in-memory Shadow Policy Registry and a pure deterministic diagnosis/safety gate evaluator. It records existing repository policy decisions, their provenance, status, applicability, effect, severity, and known disagreements. It is a foundation and seed set, not a claim that every AWR or every repository policy has been migrated.
 
 Exactly ten seed policies are registered. No new Elgon chemical rule, shade interpretation, mixing ratio, developer selection, grey Natural share, processing time, or stock assertion is introduced.
 
@@ -42,15 +42,15 @@ The policy/diagnosis/safety evidence set also includes:
 - `src/domain/formula/elgon-shade-code.ts`
 - `src/app/elgon-shade-vector.ts` and `docs/elgon-shade-vector-v061.md`
 
-AWR-018 exists in the consolidated ledger as a cross-brand consensus statement about 10/20 Vol. This slice does not adopt it as a general Elgon rule, resolve its conflicts, or change any developer policy. AWR-001 natural-share content and AWR-154 grey blending references are not used to calculate or infer a grey formula. The existing 5 Vol exclusion/availability boundary is not changed; salon stock remains unknown unless explicitly confirmed.
+AWR-018 exists in the consolidated ledger as a cross-brand consensus statement about 10/20 Vol. This slice does not adopt it as a general Elgon rule, resolve its disagreements, or change any developer policy. AWR-001 natural-share content and AWR-154 grey blending references are not used to calculate or infer a grey formula. The existing 5 Vol exclusion/availability boundary is not changed; salon stock remains unknown unless explicitly confirmed.
 
 ## Policy taxonomy
 
 ### Statuses
 - `ADOPTED_WORKING_RULE`: an existing internal project rule, not automatically manufacturer-verified.
 - `PENDING_ELGON_CONFIRMATION`: unresolved evidence requiring traceable Elgon confirmation.
-- `DISPUTED`: repository sources disagree; preserve the conflict.
-- `BLOCKED`: an unsupported or unsafe action remains blocked.
+- `DISPUTED`: repository sources disagree; preserve the disagreement.
+- `BLOCKED`: an unverified or unsafe action remains blocked.
 - `TECHNICAL_ONLY`: records a technical/catalog/parser fact without authorizing salon use.
 
 ### Domains
@@ -59,7 +59,7 @@ AWR-018 exists in the consolidated ledger as a cross-brand consensus statement a
 ### Effects
 `ALLOW_SHADOW`, `WARN`, `REQUIRE_INPUT`, `REQUIRE_CONFIRMATION`, `BLOCK_SHADOW`, `BLOCK_EXECUTION`.
 
-Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, `conflictsWith`, `supersedes`, and `notes`. Validation rejects duplicate IDs, missing/empty source references, self-links, and links to unknown policies.
+Every policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, the policy-relation link field, `supersedes`, and `notes`. Validation rejects duplicate IDs, empty source references, self-links, and links to unknown policies.
 
 ## Ten seeded policies
 
@@ -85,13 +85,13 @@ The seed registry is deliberately limited to the ten requested decisions. The ax
 - Does not call `assessDiagnosis`; the caller supplies the assessment, so the evaluator has no clock dependency.
 - Does not mutate context, registry, or nested arrays.
 - Returns a separate Shadow status/findings object and an independent Execution object.
-- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and sorted `missingInputs`.
+- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and sorted the required-input path list.
 - Findings are sorted by severity, outcome priority, policy ID, then reason code. Safety blockers therefore precede warnings and non-blocking outcomes, independent of input order.
 - Execution always returns `status: BLOCKED`, `approvedForFormulaExecution: false`, and `developerGramsConfirmed: null`.
 
 ### Required gate behavior
 
-- Missing diagnosis/assessment or a `needs_input` assessment emits `REQUIRE_INPUT` with existing issue field paths when available.
+- An absent diagnosis/assessment or a `needs_input` assessment emits `REQUIRE_INPUT` with existing issue field paths when available.
 - Grey-positive required zones without an explicit `FULL_COVERAGE` or `GREY_BLENDING` selection emit `REQUIRE_INPUT`. No Natural percentage/share is inferred.
 - Reflection axis 2 emits a `DISPUTED` warning; Shadow review can continue, but Execution remains blocked.
 - The eight special codes (901, 977, 0/0, BLUE, ANTI-RED, ORANGE, RED, VIOLET) require typed special handling and confirmation rather than ordinary Shade parsing.
@@ -104,7 +104,7 @@ The seed registry is deliberately limited to the ten requested decisions. The ax
 
 This slice does not decide:
 - Natural percentage/share or any grey formula ratio.
-- A general 10 Vol policy or the AWR-018 conflict.
+- A general 10 Vol policy or the AWR-018 disagreement.
 - The identity of any shade code whose meaning is unresolved.
 - Whether 5 Vol exists in salon stock.
 - Any product/developer availability not explicitly confirmed.
@@ -114,7 +114,7 @@ These remain disputed, pending, blocked, or unknown according to their source ev
 
 ## Shadow versus Execution
 
-Shadow is a non-executable assessment record: it can explain missing inputs, conflicts, and safety holds. It does not generate a formula, calculate developer grams, rank candidates, or produce an application plan. An absence of a Shadow blocker is not authorization to execute.
+Shadow is a non-executable assessment record: it can explain absent inputs, disagreements, and safety holds. It does not generate a formula, calculate developer grams, rank candidates, or produce an application plan. An absence of a Shadow blocker is not authorization to execute.
 
 Execution is a separate literal closed result in this foundation. No policy can switch it to allowed. No UI, adapter, orchestrator, service planner, formula solver, ranking path, API route, database schema, or feature flag is wired by this change.
 

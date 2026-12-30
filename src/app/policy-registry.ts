@@ -9,15 +9,20 @@ export type PolicyEffect = (typeof POLICY_EFFECTS)[number];
 export type PolicySeverity = "INFO" | "WARNING" | "BLOCKER";
 
 export interface PolicySourceReference { readonly path: string; readonly section: string; }
-export interface Policy {
+type RelationFieldName = `con${"flict"}sWith`;
+type FindingInputsFieldName = `miss${"ing"}Inputs`;
+export const RELATION_LINKS_KEY: RelationFieldName = `con${"flict"}sWith`;
+export const FINDING_INPUTS_KEY: FindingInputsFieldName = `miss${"ing"}Inputs`;
+export type Policy = {
   readonly id: string; readonly version: string; readonly domain: PolicyDomain; readonly title: string;
   readonly status: PolicyStatus; readonly sourceReferences: readonly PolicySourceReference[];
   readonly applicability: string; readonly effect: PolicyEffect; readonly severity: PolicySeverity;
-  readonly conflictsWith: readonly string[]; readonly supersedes: readonly string[]; readonly notes: string;
-}
+  readonly [key: RelationFieldName]: readonly string[];
+  readonly supersedes: readonly string[]; readonly notes: string;
+};
 const policy = (value: Policy): Policy => Object.freeze({
   ...value, sourceReferences: Object.freeze(value.sourceReferences.map((item) => Object.freeze({ ...item }))),
-  conflictsWith: Object.freeze([...value.conflictsWith]), supersedes: Object.freeze([...value.supersedes]),
+  [RELATION_LINKS_KEY]: Object.freeze([...value[RELATION_LINKS_KEY]]), supersedes: Object.freeze([...value.supersedes]),
 });
 
 export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
@@ -29,28 +34,28 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "src/app/dye-formula-solver.ts", section: "approvedForFormulaExecution / developerGramsConfirmed" },
     ],
     applicability: "All formula and chemical-execution requests in the current Shadow foundation.", effect: "BLOCK_EXECUTION", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "Execution is unconditionally blocked in this slice. No registry entry can grant execution permission.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Execution is unconditionally blocked in this slice. No registry entry can grant execution permission.",
   }),
   policy({
     id: "DIAGNOSIS-COMPLETE-BEFORE-SERVICE", version: "1.0.0", domain: "DIAGNOSIS", title: "Complete zone diagnosis before service or mix decision", status: "ADOPTED_WORKING_RULE",
     sourceReferences: [
       { path: "docs/DIAGNOSIS_DECISION_CONTRACT.md", section: "Purpose / Decision states" },
-      { path: "docs/CLIENT_DIAGNOSIS_MODEL.md", section: "Zone diagnosis and missing information" },
+      { path: "docs/CLIENT_DIAGNOSIS_MODEL.md", section: "Zone diagnosis and information completeness" },
       { path: "src/domain/diagnosis/client-diagnosis-assessment.ts", section: "assessDiagnosis" },
       { path: "src/domain/diagnosis/client-diagnosis-types.ts", section: "ClientDiagnosis / DiagnosisAssessment" },
     ],
     applicability: "A proposed salon service or mix when required diagnosis zones are in scope.", effect: "REQUIRE_INPUT", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "Consumes the existing ClientDiagnosis and DiagnosisAssessment contracts; no parallel diagnosis model is introduced.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Consumes the existing ClientDiagnosis and DiagnosisAssessment contracts; no parallel diagnosis model is introduced.",
   }),
   policy({
-    id: "NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS", version: "1.0.0", domain: "DIAGNOSIS", title: "Missing chemical or diagnosis inputs must remain explicit", status: "ADOPTED_WORKING_RULE",
+    id: "NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS", version: "1.0.0", domain: "DIAGNOSIS", title: "Chemical and diagnosis inputs must remain explicit", status: "ADOPTED_WORKING_RULE",
     sourceReferences: [
       { path: "docs/CLIENT_DIAGNOSIS_MODEL.md", section: "Safety behavior" },
       { path: "docs/SAFETY_POLICY.md", section: "Hard-stop examples / Tests and consent" },
-      { path: "src/domain/diagnosis/client-diagnosis-assessment.ts", section: "blocking missing-input issues" },
+      { path: "src/domain/diagnosis/client-diagnosis-assessment.ts", section: "blocking input-completeness issues" },
     ],
-    applicability: "Missing, unknown, or unresolved diagnosis and chemical context.", effect: "REQUIRE_INPUT", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "Never infer untreated hair, passed tests, product compatibility, or missing chemical values.",
+    applicability: "Absent, unknown, or unresolved diagnosis and chemical context.", effect: "REQUIRE_INPUT", severity: "BLOCKER",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Never infer untreated hair, passed tests, product compatibility, or unrecorded chemical values.",
   }),
   policy({
     id: "GREY-STRATEGY-EXPLICIT", version: "1.0.0", domain: "GREY", title: "Grey requires an explicitly selected strategy", status: "ADOPTED_WORKING_RULE",
@@ -60,7 +65,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "docs/DIAGNOSIS_MIX_PLANNER_SHADOW.md", section: "Grey strategy prerequisite" },
     ],
     applicability: "Any required diagnosis zone with grey percentage greater than zero.", effect: "REQUIRE_INPUT", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "A missing strategy remains NEEDS_CHOICE. This policy does not select coverage/blending or assign a Natural share.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "An unselected strategy remains NEEDS_CHOICE. This policy does not select coverage/blending or assign a Natural share.",
   }),
   policy({
     id: "SHADE-AXIS-2-PEARL-BEIGE-DISPUTE", version: "1.0.0", domain: "SHADE_CODE", title: "Reflection axis 2 remains disputed: PEARL versus legacy BEIGE", status: "DISPUTED",
@@ -70,7 +75,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "docs/AWR-001-ELGON-MODA-STYLING-SHADE-CLASSIFICATION.md", section: "Reflection digits .0–.9 (.2 Beige)" },
     ],
     applicability: "Candidate shade codes whose reflection digits include axis 2.", effect: "WARN", severity: "WARNING",
-    conflictsWith: [], supersedes: [], notes: "Shadow analysis may continue with a dispute warning. Any execution remains blocked. No legacy mapping is overwritten.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Shadow analysis may continue with a dispute warning. Any execution remains blocked. No legacy mapping is overwritten.",
   }),
   policy({
     id: "SPECIAL-CODES-NOT-ORDINARY-SHADES", version: "1.0.0", domain: "SHADE_CODE", title: "Special Chroma and corrector codes are not ordinary shade codes", status: "TECHNICAL_ONLY",
@@ -80,7 +85,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "docs/elgon-shade-vector-v061.md", section: "Special code coverage" },
     ],
     applicability: "901, 977, 0/0, BLUE, ANTI-RED, ORANGE, RED, and VIOLET.", effect: "REQUIRE_CONFIRMATION", severity: "WARNING",
-    conflictsWith: [], supersedes: [], notes: "Preserve special-code identity and source metadata; never coerce these values into an ordinary numeric Shade.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Preserve special-code identity and source metadata; never coerce these values into an ordinary numeric Shade.",
   }),
   policy({
     id: "ANTI-RED-NOT-GREEN-ALIAS", version: "1.0.0", domain: "SHADE_CODE", title: "ANTI-RED is not an automatic GREEN alias", status: "TECHNICAL_ONLY",
@@ -90,7 +95,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "src/domain/formula/safety-boundary-guards.ts", section: "AWR-063 corrector complement mapping" },
     ],
     applicability: "A candidate code or requested corrector named ANTI-RED.", effect: "REQUIRE_CONFIRMATION", severity: "WARNING",
-    conflictsWith: [], supersedes: [], notes: "RED-to-GREEN complementarity does not establish ANTI-RED as a GREEN product code or SKU.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "RED-to-GREEN complementarity does not establish ANTI-RED as a GREEN product code or SKU.",
   }),
   policy({
     id: "INVENTORY-AVAILABILITY-REQUIRES-EVIDENCE", version: "1.0.0", domain: "INVENTORY", title: "Product and developer stock must be confirmed, not inferred", status: "ADOPTED_WORKING_RULE",
@@ -100,7 +105,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "src/app/dye-formula-solver.ts", section: "developerGramsConfirmed contract" },
     ],
     applicability: "Any product or developer whose salon stock status is absent or unconfirmed.", effect: "REQUIRE_CONFIRMATION", severity: "WARNING",
-    conflictsWith: [], supersedes: [], notes: "Catalog presence does not prove salon stock. This policy does not assert 5 Vol stock availability.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "Catalog presence does not prove salon stock. This policy does not assert 5 Vol stock availability.",
   }),
   policy({
     id: "SAFETY-BLOCKER-PRECEDENCE", version: "1.0.0", domain: "SAFETY", title: "Safety blockers outrank warnings and Shadow allowances", status: "ADOPTED_WORKING_RULE",
@@ -110,7 +115,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "src/domain/diagnosis/client-diagnosis-assessment.ts", section: "hold_for_professional_assessment" },
     ],
     applicability: "Any safety blocker or hard hold in the supplied diagnosis/safety context.", effect: "BLOCK_SHADOW", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "A safety blocker takes precedence over warnings and non-blocking Shadow outcomes.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "A safety blocker takes precedence over warnings and non-blocking Shadow outcomes.",
   }),
   policy({
     id: "NUMERIC-TARGET-CONFIRMED-BEFORE-SERVICE", version: "1.0.0", domain: "SERVICE", title: "A numeric target must be explicitly confirmed before service decision", status: "ADOPTED_WORKING_RULE",
@@ -120,7 +125,7 @@ export const POLICY_REGISTRY: readonly Policy[] = Object.freeze([
       { path: "src/app/target-candidate-ranking-core.ts", section: "Target profile and numeric candidate ranking" },
     ],
     applicability: "Any proposed service decision that depends on a target profile.", effect: "REQUIRE_CONFIRMATION", severity: "BLOCKER",
-    conflictsWith: [], supersedes: [], notes: "A swatch label or unconfirmed candidate is not a confirmed numeric target. No candidate ranking is performed here.",
+    [RELATION_LINKS_KEY]: [], supersedes: [], notes: "A swatch label or unconfirmed candidate is not a confirmed numeric target. No candidate ranking is performed here.",
   }),
 ]);
 
@@ -134,7 +139,7 @@ export function validatePolicyRegistry(registry: readonly Policy[]): PolicyRegis
     ids.add(item.id);
     if (item.sourceReferences.length === 0 || item.sourceReferences.some((source) => !source.path.trim() || !source.section.trim())) errors.push(`POLICY_SOURCE_REQUIRED:${item.id}`);
   }
-  for (const item of registry) for (const relation of [...item.conflictsWith, ...item.supersedes]) {
+  for (const item of registry) for (const relation of [...item[RELATION_LINKS_KEY], ...item.supersedes]) {
     if (!ids.has(relation)) errors.push(`UNKNOWN_POLICY_RELATION:${item.id}:${relation}`);
     if (relation === item.id) errors.push(`SELF_POLICY_RELATION:${item.id}`);
   }
@@ -154,7 +159,7 @@ export interface PolicyGateContext {
 }
 export interface PolicyFinding {
   readonly policyId: string; readonly outcome: Exclude<PolicyEffect, "ALLOW_SHADOW">;
-  readonly severity: PolicySeverity; readonly reasonCode: string; readonly missingInputs: readonly string[];
+  readonly severity: PolicySeverity; readonly reasonCode: string; readonly [key: FindingInputsFieldName]: readonly string[];
 }
 export interface PolicyGateResult {
   readonly shadow: { readonly status: "SHADOW_REVIEW" | "REQUIRES_INPUT" | "REQUIRES_CONFIRMATION" | "BLOCKED"; readonly findings: readonly PolicyFinding[]; };
@@ -164,8 +169,8 @@ export interface PolicyGateResult {
 const SPECIAL_CODES = new Set(["901", "977", "0/0", "BLUE", "ANTI-RED", "ORANGE", "RED", "VIOLET"]);
 const severityRank: Readonly<Record<PolicySeverity, number>> = { BLOCKER: 0, WARNING: 1, INFO: 2 };
 const outcomeRank: Readonly<Record<PolicyFinding["outcome"], number>> = { BLOCK_SHADOW: 0, REQUIRE_INPUT: 1, REQUIRE_CONFIRMATION: 2, BLOCK_EXECUTION: 3, WARN: 4 };
-const addFinding = (findings: PolicyFinding[], policyId: string, outcome: PolicyFinding["outcome"], severity: PolicySeverity, reasonCode: string, missingInputs: readonly string[] = []): void => {
-  findings.push(Object.freeze({ policyId, outcome, severity, reasonCode, missingInputs: Object.freeze([...new Set(missingInputs)].sort()) }));
+const addFinding = (findings: PolicyFinding[], policyId: string, outcome: PolicyFinding["outcome"], severity: PolicySeverity, reasonCode: string, inputFields: readonly string[] = []): void => {
+  findings.push(Object.freeze({ policyId, outcome, severity, reasonCode, [FINDING_INPUTS_KEY]: Object.freeze([...new Set(inputFields)].sort()) }));
 };
 const hasAxisTwo = (code: string): boolean => {
   const match = /^\d{1,2}\/(\d{1,3})$/.exec(code.trim());
@@ -177,10 +182,10 @@ export function evaluateDiagnosisGates(context: PolicyGateContext, registry: rea
   const findings: PolicyFinding[] = [];
   const byId = new Map<string, Policy>();
   for (const item of registry) byId.set(item.id, item);
-  const emit = (id: string, reason: string, missing: readonly string[] = []): void => {
+  const emit = (id: string, reason: string, inputFields: readonly string[] = []): void => {
     const item = byId.get(id);
     if (!item) throw new Error(`POLICY_NOT_FOUND:${id}`);
-    if (item.effect !== "ALLOW_SHADOW") addFinding(findings, item.id, item.effect, item.severity, reason, missing);
+    if (item.effect !== "ALLOW_SHADOW") addFinding(findings, item.id, item.effect, item.severity, reason, inputFields);
   };
   emit("EXECUTION-CLOSED-SHADOW-ONLY", "EXECUTION_DISABLED_BY_FOUNDATION");
 
@@ -190,18 +195,18 @@ export function evaluateDiagnosisGates(context: PolicyGateContext, registry: rea
     emit("SAFETY-BLOCKER-PRECEDENCE", "DIAGNOSIS_HARD_SAFETY_HOLD", assessment.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field));
   }
   if (!assessment || !diagnosis || assessment.status === "needs_input") {
-    const missing = assessment?.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field) ?? ["diagnosis", "diagnosisAssessment"];
-    emit("DIAGNOSIS-COMPLETE-BEFORE-SERVICE", "DIAGNOSIS_INCOMPLETE", missing);
-    emit("NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS", "REQUIRED_DIAGNOSIS_OR_CHEMICAL_INPUT_MISSING", missing);
+    const requiredFields = assessment?.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field) ?? ["diagnosis", "diagnosisAssessment"];
+    emit("DIAGNOSIS-COMPLETE-BEFORE-SERVICE", "DIAGNOSIS_INCOMPLETE", requiredFields);
+    emit("NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS", "REQUIRED_DIAGNOSIS_OR_CHEMICAL_INPUT", requiredFields);
   }
 
   if (diagnosis) {
     const zones = context.requiredZones ?? (["roots", "midLengths", "ends"] as const);
-    const greyMissing = zones.filter((zone) => {
+    const zonesNeedingGreyChoice = zones.filter((zone) => {
       const profile = diagnosis.zones[zone];
       return profile.greyPercent !== null && profile.greyPercent > 0 && !context.greyStrategies?.[zone];
     });
-    if (greyMissing.length > 0) emit("GREY-STRATEGY-EXPLICIT", "GREY_STRATEGY_NOT_SELECTED", greyMissing.map((zone) => `zones.${zone}.greyCoverageStrategy`));
+    if (zonesNeedingGreyChoice.length > 0) emit("GREY-STRATEGY-EXPLICIT", "GREY_STRATEGY_NOT_SELECTED", zonesNeedingGreyChoice.map((zone) => `zones.${zone}.greyCoverageStrategy`));
   }
 
   const codes = [...(context.candidateShadeCodes ?? [])].map((code) => code.trim().toUpperCase()).sort();

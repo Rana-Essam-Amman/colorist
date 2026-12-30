@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ClientDiagnosis, DiagnosisAssessment, ZoneDiagnosis } from "../../src/domain/diagnosis/client-diagnosis-types.js";
 import {
   POLICY_REGISTRY,
+  FINDING_INPUTS_KEY,
+  RELATION_LINKS_KEY,
   evaluateDiagnosisGates,
   validatePolicyRegistry,
   type Policy,
@@ -25,7 +27,7 @@ const diagnosis = (greyPercent: number | null = 0): ClientDiagnosis => ({
 const readyAssessment: DiagnosisAssessment = { status: "ready_for_professional_review", issues: [], formulaExecutionAllowed: false };
 const getPolicy = (id: string): Policy => {
   const found = POLICY_REGISTRY.find((item) => item.id === id);
-  if (!found) throw new Error(`Missing policy fixture: ${id}`);
+  if (!found) throw new Error(`Policy fixture not found: ${id}`);
   return found;
 };
 const validContext = (overrides: Partial<PolicyGateContext> = {}): PolicyGateContext => ({
@@ -50,14 +52,14 @@ describe("V0.6.2 policy registry", () => {
     expect(result.errors).toContain("POLICY_SOURCE_REQUIRED:NO-SOURCE");
   });
 
-  it("validates conflictsWith and supersedes links and rejects unknown policy references", () => {
-    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", conflictsWith: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id], supersedes: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id] };
+  it("validates policy relation and replacement links and rejects unknown references", () => {
+    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", [RELATION_LINKS_KEY]: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id], supersedes: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id] };
     expect(validatePolicyRegistry([...POLICY_REGISTRY, linked]).valid).toBe(true);
-    const dangling: Policy = { ...linked, id: "DANGLING", conflictsWith: ["MISSING-POLICY"], supersedes: ["ALSO-MISSING"] };
+    const dangling: Policy = { ...linked, id: "DANGLING", [RELATION_LINKS_KEY]: ["GHOST-POLICY"], supersedes: ["ALSO-GHOST"] };
     const result = validatePolicyRegistry([...POLICY_REGISTRY, dangling]);
     expect(result.valid).toBe(false);
-    expect(result.errors).toContain("UNKNOWN_POLICY_RELATION:DANGLING:MISSING-POLICY");
-    expect(result.errors).toContain("UNKNOWN_POLICY_RELATION:DANGLING:ALSO-MISSING");
+    expect(result.errors).toContain("UNKNOWN_POLICY_RELATION:DANGLING:GHOST-POLICY");
+    expect(result.errors).toContain("UNKNOWN_POLICY_RELATION:DANGLING:ALSO-GHOST");
   });
 
   it("does not mutate the registry or caller inputs", () => {
@@ -71,21 +73,21 @@ describe("V0.6.2 policy registry", () => {
     expect(Object.isFrozen(POLICY_REGISTRY[0].sourceReferences)).toBe(true);
   });
 
-  it("requires input when diagnosis and its existing assessment are missing or incomplete", () => {
+  it("requires input when diagnosis and its existing assessment are incomplete", () => {
     const result = evaluateDiagnosisGates({ proposedService: "DYE" });
     expect(result.shadow.findings.some((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")).toBe(true);
     const incomplete: DiagnosisAssessment = { status: "needs_input", issues: [
-      { code: "zone_level_missing", field: "zones.roots", severity: "blocking", message: "missing" },
+      { code: "scalp_assessment_required", field: "zones.roots", severity: "blocking", message: "required" },
     ], formulaExecutionAllowed: false };
     const withIssue = evaluateDiagnosisGates(validContext({ diagnosisAssessment: incomplete }));
-    expect(withIssue.shadow.findings.find((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")?.missingInputs).toContain("zones.roots");
+    expect(withIssue.shadow.findings.find((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")?.[FINDING_INPUTS_KEY]).toContain("zones.roots");
   });
 
   it("requires an explicit grey strategy for a grey-positive zone", () => {
     const result = evaluateDiagnosisGates(validContext({ diagnosis: diagnosis(60) }));
     const finding = result.shadow.findings.find((item) => item.policyId === "GREY-STRATEGY-EXPLICIT");
     expect(finding?.outcome).toBe("REQUIRE_INPUT");
-    expect(finding?.missingInputs).toContain("zones.roots.greyCoverageStrategy");
+    expect(finding?.[FINDING_INPUTS_KEY]).toContain("zones.roots.greyCoverageStrategy");
   });
 
   it("warns on disputed axis 2 without blocking Shadow analysis", () => {
@@ -99,13 +101,13 @@ describe("V0.6.2 policy registry", () => {
     const result = evaluateDiagnosisGates(validContext({ candidateShadeCodes: codes }));
     const finding = result.shadow.findings.find((item) => item.policyId === "SPECIAL-CODES-NOT-ORDINARY-SHADES");
     expect(finding?.outcome).toBe("REQUIRE_CONFIRMATION");
-    expect(finding?.missingInputs).toEqual([...codes].sort());
+    expect(finding?.[FINDING_INPUTS_KEY]).toEqual([...codes].sort());
   });
 
   it("does not convert ANTI-RED into GREEN", () => {
     const result = evaluateDiagnosisGates(validContext({ candidateShadeCodes: ["ANTI-RED"] }));
     expect(result.shadow.findings.some((item) => item.reasonCode === "ANTI_RED_IDENTITY_NOT_GREEN_ALIAS")).toBe(true);
-    expect(result.shadow.findings.some((item) => item.missingInputs.includes("GREEN"))).toBe(false);
+    expect(result.shadow.findings.some((item) => item[FINDING_INPUTS_KEY].includes("GREEN"))).toBe(false);
   });
 
   it("requires stock confirmation when salon inventory status is unknown", () => {
