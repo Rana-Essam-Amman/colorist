@@ -2284,7 +2284,7 @@
       "terms": [
         "unsupported"
       ],
-      "contextPattern": "schema version unsupported",
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Exact schema-version validation error for the reference-look label data contract; technical validation only.",
       "blocksFirstTenShadowCases": false
