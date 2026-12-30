@@ -161,7 +161,7 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
       item.developerVol === null && item.developerGrams === null)).toBe(true);
   });
 
-  it("passes an explicit high underlying warmth observation to an ash-target estimate", () => {
+  it("passes a high underlying warmth observation without inventing a cool classification for an ash target", () => {
     const ashTarget = profileWithPrimary("roots", 7, 1);
     const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
       targetProfile: ashTarget, diagnosis: hair("roots"), underlyingWarmth: "HIGH",
@@ -169,15 +169,17 @@ describe("V0.4.9 four-zone inference orchestrator Shadow", () => {
     const root = result.zones[0];
     expect(root?.underlyingWarmth).toBe("HIGH");
     expect(root?.directionalEstimates.length).toBeGreaterThan(0);
-    expect(root?.directionalEstimates.every((item) => item.warmthBreakthroughRisk === "HIGH")).toBe(true);
+    expect(root?.directionalEstimates.every((item) => item.warmthBreakthroughRisk === "INDETERMINATE")).toBe(true);
+    expect(root?.directionalEstimates.every((item) =>
+      item.reasons.some((reason) => reason.includes("لا يوجد تصنيف حراري موثق")))).toBe(true);
   });
 
-  it("keeps a known high warmth risk in the global summary when another zone is indeterminate", () => {
+  it("keeps the global warmth summary indeterminate when no cool target classification is evidenced", () => {
     const result = inferFourZoneServiceShadow({ pattern: "BALAYAGE", zoneInputs: [
       { targetProfile: profileWithPrimary("roots", 7, 1), diagnosis: hair("roots"), underlyingWarmth: "HIGH" },
       { targetProfile: profileWithPrimary("ends", 7, 1), diagnosis: hair("ends") },
     ] });
-    expect(result.summary.directionalRiskSummary.highestWarmthBreakthroughRisk).toBe("HIGH");
+    expect(result.summary.directionalRiskSummary.highestWarmthBreakthroughRisk).toBe("INDETERMINATE");
     expect(result.summary.directionalRiskSummary.hasIncompleteEstimate).toBe(true);
   });
 
