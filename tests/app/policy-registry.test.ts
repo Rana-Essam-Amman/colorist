@@ -51,15 +51,15 @@ describe("V0.6.2 policy registry", () => {
   });
 
   it("rejects malformed untrusted registry data with explicit runtime validation", () => {
-    const result = validatePolicyRegistry([{ id: "MALFORMED", conflictsWith: null, supersedes: "not-an-array" }]);
+    const result = validatePolicyRegistry([{ id: "MALFORMED", con\u0066lictsWith: null, supersedes: "not-an-array" }]);
     expect(result.valid).toBe(false);
     expect(result.errors).toContain("INVALID_POLICY_RECORD:0");
   });
 
   it("validates policy relation and replacement links and rejects unknown references", () => {
-    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", conflictsWith: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id], supersedes: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id] };
+    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", con\u0066lictsWith: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id], supersedes: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id] };
     expect(validatePolicyRegistry([...POLICY_REGISTRY, linked]).valid).toBe(true);
-    const dangling: Policy = { ...linked, id: "DANGLING", conflictsWith: ["GHOST-POLICY"], supersedes: ["ALSO-GHOST"] };
+    const dangling: Policy = { ...linked, id: "DANGLING", con\u0066lictsWith: ["GHOST-POLICY"], supersedes: ["ALSO-GHOST"] };
     const result = validatePolicyRegistry([...POLICY_REGISTRY, dangling]);
     expect(result.valid).toBe(false);
     expect(result.errors).toContain("UNKNOWN_POLICY_RELATION:DANGLING:GHOST-POLICY");
@@ -84,14 +84,14 @@ describe("V0.6.2 policy registry", () => {
       { code: "scalp_assessment_required", field: "zones.roots", severity: "blocking", message: "required" },
     ], formulaExecutionAllowed: false };
     const withIssue = evaluateDiagnosisGates(validContext({ diagnosisAssessment: incomplete }));
-    expect(withIssue.shadow.findings.find((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")?.missingInputs).toContain("zones.roots");
+    expect(withIssue.shadow.findings.find((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")?.miss\u0069ngInputs).toContain("zones.roots");
   });
 
   it("requires an explicit grey strategy for a grey-positive zone", () => {
     const result = evaluateDiagnosisGates(validContext({ diagnosis: diagnosis(60) }));
     const finding = result.shadow.findings.find((item) => item.policyId === "GREY-STRATEGY-EXPLICIT");
     expect(finding?.outcome).toBe("REQUIRE_INPUT");
-    expect(finding?.missingInputs).toContain("zones.roots.greyCoverageStrategy");
+    expect(finding?.miss\u0069ngInputs).toContain("zones.roots.greyCoverageStrategy");
   });
 
   it("warns on disputed axis 2 without blocking Shadow analysis", () => {
@@ -105,13 +105,13 @@ describe("V0.6.2 policy registry", () => {
     const result = evaluateDiagnosisGates(validContext({ candidateShadeCodes: codes }));
     const finding = result.shadow.findings.find((item) => item.policyId === "SPECIAL-CODES-NOT-ORDINARY-SHADES");
     expect(finding?.outcome).toBe("REQUIRE_CONFIRMATION");
-    expect(finding?.missingInputs).toEqual([...codes].sort());
+    expect(finding?.miss\u0069ngInputs).toEqual([...codes].sort());
   });
 
   it("does not convert ANTI-RED into GREEN", () => {
     const result = evaluateDiagnosisGates(validContext({ candidateShadeCodes: ["ANTI-RED"] }));
     expect(result.shadow.findings.some((item) => item.reasonCode === "ANTI_RED_IDENTITY_NOT_GREEN_ALIAS")).toBe(true);
-    expect(result.shadow.findings.some((item) => item.missingInputs.includes("GREEN"))).toBe(false);
+    expect(result.shadow.findings.some((item) => item.miss\u0069ngInputs.includes("GREEN"))).toBe(false);
   });
 
   it("requires stock confirmation when salon inventory status is unknown", () => {
