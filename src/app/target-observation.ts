@@ -510,10 +510,9 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
   const validStatus = Object.prototype.hasOwnProperty.call(value, "status")
     ? checkEnum(value.status, ["PROPOSED", "CONFIRMED", "CORRECTED", "REJECTED"], path + ".status", errors)
     : false;
-  let validTimestamp = false;
   if (Object.prototype.hasOwnProperty.call(value, "confirmedAt")) {
     if (value.confirmedAt !== null) {
-      validTimestamp = checkTimestamp(value.confirmedAt, path + ".confirmedAt", errors);
+      checkTimestamp(value.confirmedAt, path + ".confirmedAt", errors);
     }
   }
   const corrected = value.correctedLevels;
@@ -566,9 +565,19 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
 
   if (!validStatus) return;
   const status = value.status;
-  if (status === "PROPOSED" || status === "CONFIRMED") {
+  if (status === "PROPOSED") {
     if (value.confirmedAt !== null && Object.prototype.hasOwnProperty.call(value, "confirmedAt")) {
       addError(errors, "CONFIRMATION_TIMESTAMP_NOT_ALLOWED", path + ".confirmedAt");
+    }
+    if (hasAnyCorrection) {
+      addError(errors, "CORRECTION_LEVEL_NOT_ALLOWED", path + ".correctedLevels");
+    }
+    if (validReason && value.reasonCode !== "NONE") {
+      addError(errors, "REASON_CODE_NOT_ALLOWED", path + ".reasonCode");
+    }
+  } else if (status === "CONFIRMED") {
+    if (!Object.prototype.hasOwnProperty.call(value, "confirmedAt") || value.confirmedAt === null) {
+      addError(errors, "CONFIRMATION_TIMESTAMP_REQUIRED", path + ".confirmedAt");
     }
     if (hasAnyCorrection) {
       addError(errors, "CORRECTION_LEVEL_NOT_ALLOWED", path + ".correctedLevels");
@@ -579,9 +588,6 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
   } else {
     if (!Object.prototype.hasOwnProperty.call(value, "confirmedAt") || value.confirmedAt === null) {
       addError(errors, "CONFIRMATION_TIMESTAMP_REQUIRED", path + ".confirmedAt");
-    }
-    if (value.confirmedAt !== null && Object.prototype.hasOwnProperty.call(value, "confirmedAt") && !validTimestamp) {
-      // Timestamp shape errors already identify this field.
     }
     if (status === "CORRECTED" &&
         (!Object.prototype.hasOwnProperty.call(value, "correctedLevels") ||
