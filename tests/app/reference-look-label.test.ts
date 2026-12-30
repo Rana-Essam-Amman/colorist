@@ -360,7 +360,9 @@ describe("reference look label validation", () => {
       labeledAt: "2026-12-30T10:00:00Z",
       labelProvenance: "HUMAN_EMPLOYEE" as const,
     };
+    const original = structuredClone(input);
     const created = createReferenceLookLabel(input);
+    expect(input).toEqual(original);
     expect(Object.isFrozen(created)).toBe(true);
     expect(Object.isFrozen(created.targetSummary)).toBe(true);
     expect(Object.isFrozen(created.targetSummary?.reflections)).toBe(true);
