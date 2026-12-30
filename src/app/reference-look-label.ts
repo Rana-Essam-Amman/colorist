@@ -1,17 +1,17 @@
 import type { TargetSummary } from "./target-observation.js";
 
-export const REFERENCE_LOOK_LABEL_SPLITS = ["train", "holdout"] as const;
+export const REFERENCE_LOOK_LABEL_SPLITS = ["TRAIN", "HOLDOUT"] as const;
 export const REFERENCE_LOOK_LABEL_STATUSES = [
-  "unlabeled",
-  "proposed",
-  "confirmed",
-  "disputed",
+  "UNLABELED",
+  "PROPOSED",
+  "CONFIRMED",
+  "DISPUTED",
 ] as const;
 export const REFERENCE_LOOK_LABEL_PROVENANCE = [
-  "human employee",
-  "open source model",
-  "external teacher",
-  "deterministic measurement",
+  "HUMAN_EMPLOYEE",
+  "OPEN_SOURCE_MODEL",
+  "EXTERNAL_TEACHER",
+  "DETERMINISTIC_MEASUREMENT",
 ] as const;
 export const REFERENCE_LOOK_LABEL_ERROR_CODES = [
   "input not object",
@@ -125,10 +125,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isLabelStatus(value: unknown): value is ReferenceLookLabelStatus {
-  return value === "unlabeled" ||
-    value === "proposed" ||
-    value === "confirmed" ||
-    value === "disputed";
+  return value === "UNLABELED" ||
+    value === "PROPOSED" ||
+    value === "CONFIRMED" ||
+    value === "DISPUTED";
 }
 
 function addError(
@@ -267,12 +267,12 @@ function checkSummary(
     }
   }
   if (Object.prototype.hasOwnProperty.call(value, "warmth")) {
-    checkEnum(value.warmth, ["cool", "neutral", "warm", "unknown"],
+    checkEnum(value.warmth, ["COOL", "NEUTRAL", "WARM", "UNKNOWN"],
       "targetSummary.warmth", errors);
   }
   for (const field of ["saturation", "contrast"] as const) {
     if (Object.prototype.hasOwnProperty.call(value, field)) {
-      checkEnum(value[field], ["low", "medium", "high", "unknown"],
+      checkEnum(value[field], ["LOW", "MEDIUM", "HIGH", "UNKNOWN"],
         "targetSummary." + field, errors);
     }
   }
@@ -281,13 +281,13 @@ function checkSummary(
   if (hasConfirmation && !validConfirmation) {
     addError(errors, "invalid type", "targetSummary.employeeConfirmed");
   }
-  if (status === "confirmed" && value.level === null) {
+  if (status === "CONFIRMED" && value.level === null) {
     addError(errors, "target summary mismatch", "targetSummary.level");
   }
   if (validConfirmation &&
-    ((status === "proposed" || status === "disputed") &&
+    ((status === "PROPOSED" || status === "DISPUTED") &&
       value.employeeConfirmed !== false ||
-      status === "confirmed" && value.employeeConfirmed !== true)) {
+      status === "CONFIRMED" && value.employeeConfirmed !== true)) {
     addError(errors, "confirmation mismatch", "targetSummary.employeeConfirmed");
   }
 }
@@ -297,7 +297,7 @@ function validateStatus(
   status: ReferenceLookLabelStatus,
   errors: ReferenceLookLabelError[],
 ): void {
-  const active = status !== "unlabeled";
+  const active = status !== "UNLABELED";
   const nullableFields = [
     ["observationId", "observation required", "observation not allowed"],
     ["targetSummary", "target summary required", "target summary not allowed"],
@@ -314,7 +314,7 @@ function validateStatus(
     if (!active && input[field] !== null) addError(errors, forbiddenCode, field);
   }
 
-  if (status === "unlabeled") {
+  if (status === "UNLABELED") {
     if (input.reviewerCount !== 0) {
       addError(errors, "reviewer count mismatch", "reviewerCount");
     }
@@ -328,11 +328,11 @@ function validateStatus(
       addError(errors, "adapter version not allowed", "adapterVersion");
     }
   }
-  if (status === "confirmed" && typeof input.reviewerCount === "number" &&
+  if (status === "CONFIRMED" && typeof input.reviewerCount === "number" &&
     input.reviewerCount < 1) {
     addError(errors, "reviewer count mismatch", "reviewerCount");
   }
-  if (status === "disputed") {
+  if (status === "DISPUTED") {
     if (typeof input.reviewerCount === "number" && input.reviewerCount < 2) {
       addError(errors, "reviewer count mismatch", "reviewerCount");
     }
@@ -355,7 +355,7 @@ export function deriveReferenceLookSplit(lookId: string): ReferenceLookSplit {
     !/^LOOK-(?:00[1-9]|0[12]\d|030)$/.test(lookId)) {
     throw new Error("invalid look identifier:lookId");
   }
-  return Number(lookId.slice(5)) <= 20 ? "train" : "holdout";
+  return Number(lookId.slice(5)) <= 20 ? "TRAIN" : "HOLDOUT";
 }
 
 export function validateReferenceLookLabel(
@@ -439,7 +439,7 @@ export function validateReferenceLookLabel(
     validateStatus(input, statusValue, errors);
   }
   if (validProvenance) {
-    if (input.labelProvenance === "human employee") {
+    if (input.labelProvenance === "HUMAN_EMPLOYEE") {
       if (input.adapterId !== null) {
         addError(errors, "adapter identifier not allowed", "adapterId");
       }
@@ -447,9 +447,9 @@ export function validateReferenceLookLabel(
         addError(errors, "adapter version not allowed", "adapterVersion");
       }
     } else if (
-      (input.labelProvenance === "open source model" ||
-        input.labelProvenance === "external teacher" ||
-        input.labelProvenance === "deterministic measurement") &&
+      (input.labelProvenance === "OPEN_SOURCE_MODEL" ||
+        input.labelProvenance === "EXTERNAL_TEACHER" ||
+        input.labelProvenance === "DETERMINISTIC_MEASUREMENT") &&
       (input.adapterId === null ||
         !Object.prototype.hasOwnProperty.call(input, "adapterId"))
     ) {
@@ -457,7 +457,7 @@ export function validateReferenceLookLabel(
     }
   }
   if (validProvenance &&
-    input.labelProvenance !== "human employee" &&
+    input.labelProvenance !== "HUMAN_EMPLOYEE" &&
     (input.adapterId === null ||
       !Object.prototype.hasOwnProperty.call(input, "adapterId")) &&
     input.adapterVersion !== null) {
@@ -516,12 +516,12 @@ export function summarizeReferenceLookLabelCoverage(
   const holdout = ids.slice(20);
   const count = (splitIds: readonly string[], status: ReferenceLookLabelStatus) =>
     splitIds.filter((id) => firstById.get(id)?.labelStatus === status).length;
-  const trainConfirmed = count(train, "confirmed");
-  const trainProposed = count(train, "proposed");
-  const trainDisputed = count(train, "disputed");
-  const holdoutConfirmed = count(holdout, "confirmed");
-  const holdoutProposed = count(holdout, "proposed");
-  const holdoutDisputed = count(holdout, "disputed");
+  const trainConfirmed = count(train, "CONFIRMED");
+  const trainProposed = count(train, "PROPOSED");
+  const trainDisputed = count(train, "DISPUTED");
+  const holdoutConfirmed = count(holdout, "CONFIRMED");
+  const holdoutProposed = count(holdout, "PROPOSED");
+  const holdoutDisputed = count(holdout, "DISPUTED");
   return {
     totalLooks: 30,
     presentLooks: firstById.size,
@@ -552,18 +552,18 @@ function selectConfirmed(
     if (!firstById.has(label.lookId)) firstById.set(label.lookId, label);
   }
   return [...firstById.values()]
-    .filter((label) => label.split === split && label.labelStatus === "confirmed")
+    .filter((label) => label.split === split && label.labelStatus === "CONFIRMED")
     .sort((left, right) => left.lookId.localeCompare(right.lookId));
 }
 
 export function selectTrainingLabels(
   labels: readonly ReferenceLookLabel[],
 ): ReferenceLookLabel[] {
-  return selectConfirmed(labels, "train");
+  return selectConfirmed(labels, "TRAIN");
 }
 
 export function selectEvaluationLabels(
   labels: readonly ReferenceLookLabel[],
 ): ReferenceLookLabel[] {
-  return selectConfirmed(labels, "holdout");
+  return selectConfirmed(labels, "HOLDOUT");
 }
