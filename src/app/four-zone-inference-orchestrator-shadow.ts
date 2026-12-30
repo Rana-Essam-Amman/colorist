@@ -253,7 +253,8 @@ export function inferFourZoneServiceShadow(
     highestLightnessRisk: highestRisk(allEstimates.map((estimate) => estimate.lightnessRisk)),
     highestBandingRisk: highestRisk(allEstimates.map((estimate) => estimate.bandingRisk)),
     hasIncompleteEstimate: incompleteFamilyZones.length > 0 || waitingForLighteningZones.length > 0 ||
-      allEstimates.some((estimate) => estimate.isIncomplete),
+      allEstimates.some((estimate) => estimate.isIncomplete ||
+        estimate.warmthBreakthroughRisk === "INDETERMINATE"),
     estimateCount: allEstimates.length,
   };
   const evidence = uniqueEvidence(zones.flatMap((zone) => [
