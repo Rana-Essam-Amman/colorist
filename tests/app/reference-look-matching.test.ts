@@ -256,7 +256,7 @@ describe("reference look matching", () => {
   it("counts duplicate holdout records as duplicates after the first", () => {
     const result = matchReferenceLooks(request([
       label(21, { split: "HOLDOUT" }),
-      label(21),
+      label(21, { split: "HOLDOUT" }),
     ]));
     expect(result.excludedHoldout).toBe(1);
     expect(result.excludedDuplicate).toBe(1);
