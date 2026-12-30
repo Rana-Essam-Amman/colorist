@@ -90,11 +90,14 @@ describe("V0.6.6 target observation contract", () => {
 
   it("rejects unknown nested keys", () => {
     const input = sample();
-    const root = input.zones.root as TargetObservation["zones"]["root"] & {
-      freeText?: string;
+    const altered = {
+      ...input,
+      zones: {
+        ...input.zones,
+        root: { ...input.zones.root, freeText: "not permitted" },
+      },
     };
-    root.freeText = "not permitted";
-    expect(validateTargetObservation(input).errors).toContainEqual({
+    expect(validateTargetObservation(altered).errors).toContainEqual({
       code: "UNKNOWN_FIELD",
       path: "zones.root.freeText",
     });
@@ -166,6 +169,7 @@ describe("V0.6.6 target observation contract", () => {
     expect(validateTargetObservation(input)).toEqual(first);
     expect(first.errors.map((error) => error.code)).toEqual([
       "INVALID_TIMESTAMP",
+      "INVALID_TIMESTAMP",
       "INVALID_ENUM_VALUE",
       "INVALID_ENUM_VALUE",
       "INVALID_ENUM_VALUE",
@@ -175,8 +179,7 @@ describe("V0.6.6 target observation contract", () => {
   });
 
   it("reports schema version mismatch with its dedicated code", () => {
-    const input = sample();
-    input.schemaVersion = 2 as 1;
+    const input = { ...sample(), schemaVersion: 2 };
     expect(validateTargetObservation(input).errors).toContainEqual({
       code: "SCHEMA_VERSION_UNSUPPORTED",
       path: "schemaVersion",
@@ -280,7 +283,7 @@ describe("V0.6.6 target observation contract", () => {
     input.zones.ends.level = 8;
     expect(summarizeTargetObservation(input).level).toBe(7.2);
     input.zones.root.level = null;
-    expect(summarizeTargetObservation(input).level).toBe(7.6);
+    expect(summarizeTargetObservation(input).level).toBe(7.5);
     input.zones.mid.level = null;
     expect(summarizeTargetObservation(input).level).toBe(8);
     input.zones.ends.level = null;

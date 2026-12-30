@@ -181,7 +181,7 @@ const adapterRequiredKinds: readonly TargetProvenanceKind[] = [
   "DETERMINISTIC_MEASUREMENT",
 ];
 const identifierPattern = /^[A-Za-z0-9_-]+$/;
-const adapterVersionPattern = /^[A-Za-z0-9._-]+$/;
+const adapterVersionPattern = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]+$/;
 const timestampPattern =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 
@@ -572,13 +572,13 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
       addError(errors, "REASON_CODE_NOT_ALLOWED", path + ".reasonCode");
     }
   } else {
-    if (value.confirmedAt === null && Object.prototype.hasOwnProperty.call(value, "confirmedAt")) {
+    if (!Object.prototype.hasOwnProperty.call(value, "confirmedAt") || value.confirmedAt === null) {
       addError(errors, "CONFIRMATION_TIMESTAMP_REQUIRED", path + ".confirmedAt");
     }
     if (value.confirmedAt !== null && Object.prototype.hasOwnProperty.call(value, "confirmedAt") && !validTimestamp) {
       // Timestamp shape errors already identify this field.
     }
-    if (status === "CORRECTED" && correctedObjectValid && !hasCorrection) {
+    if (status === "CORRECTED" && (!correctedObjectValid || !hasCorrection)) {
       addError(errors, "CORRECTION_LEVEL_REQUIRED", path + ".correctedLevels");
     }
     if (status === "REJECTED" && hasCorrection) {
@@ -655,8 +655,8 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
   }
 
   if (provenanceValid) {
-    if (adapterRequiredKinds.includes(input.provenanceKind as TargetProvenanceKind) &&
-        input.adapterId === null) {
+    if (adapterRequiredKinds.some((kind) => kind === input.provenanceKind) &&
+        input.adapterId == null) {
       addError(errors, "ADAPTER_IDENTIFIER_REQUIRED", "adapterId");
     }
     if (input.provenanceKind === "HUMAN_EMPLOYEE" && input.adapterId !== null) {
@@ -671,7 +671,7 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
   }
 
   if (targetSourceValid && input.targetSource === "REFERENCE_LOOK" &&
-      input.targetReferenceId === null) {
+      input.targetReferenceId == null) {
     addError(errors, "TARGET_REFERENCE_REQUIRED", "targetReferenceId");
   }
 
@@ -701,7 +701,7 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
     const confirmedAt = input.confirmation.confirmedAt;
     if (
       isTimestamp(confirmedAt) &&
-      Date.parse(confirmedAt) < Date.parse(input.createdAt as string)
+      Date.parse(confirmedAt) < Date.parse(String(input.createdAt))
     ) {
       addError(errors, "TIMESTAMP_ORDER_INVALID", "confirmation.confirmedAt");
     }
@@ -725,6 +725,10 @@ function deepFreeze<T>(value: T): Readonly<T> {
   return value;
 }
 
+function isTargetObservation(value: unknown): value is TargetObservation {
+  return validateTargetObservation(value).valid;
+}
+
 export function createTargetObservation(input: unknown): Readonly<TargetObservation> {
   const validation = validateTargetObservation(input);
   if (!validation.valid) {
@@ -733,7 +737,10 @@ export function createTargetObservation(input: unknown): Readonly<TargetObservat
       first ? first.code + ":" + first.path : "INVALID_TARGET_OBSERVATION:root",
     );
   }
-  return deepFreeze(structuredClone(input as TargetObservation));
+  if (!isTargetObservation(input)) {
+    throw new Error("INVALID_TARGET_OBSERVATION:root");
+  }
+  return deepFreeze(structuredClone(input));
 }
 
 export function effectiveZoneLevel(
@@ -849,18 +856,23 @@ function summarizeReflections(observation: TargetObservation): number[] {
   return result;
 }
 
-function majority<T extends string>(
+type TargetDescriptorValue =
+  | TargetObservationZone["warmth"]
+  | TargetObservationZone["saturation"]
+  | TargetObservationZone["contrast"];
+
+function majority(
   observation: TargetObservation,
   field: "warmth" | "saturation" | "contrast",
-): T {
+): TargetDescriptorValue {
   const order: readonly TargetZoneName[] = ["mid", "ends", "root"];
   const known = order
     .map((zone) => observation.zones[zone][field])
     .filter((value) => value !== "UNKNOWN");
-  if (known.length === 0) return "UNKNOWN" as T;
-  const counts = new Map<string, number>();
+  if (known.length === 0) return "UNKNOWN";
+  const counts = new Map<TargetDescriptorValue, number>();
   for (const value of known) counts.set(value, (counts.get(value) ?? 0) + 1);
-  let best = known[0] ?? "UNKNOWN";
+  let best: TargetDescriptorValue = known[0] ?? "UNKNOWN";
   let bestCount = 0;
   for (const zone of order) {
     const value = observation.zones[zone][field];
@@ -871,7 +883,7 @@ function majority<T extends string>(
       bestCount = count;
     }
   }
-  return best as T;
+  return best;
 }
 
 export function summarizeTargetObservation(
@@ -882,9 +894,9 @@ export function summarizeTargetObservation(
     targetReferenceId: observation.targetReferenceId,
     level: weightedLevel(observation),
     reflections: summarizeReflections(observation),
-    warmth: majority<TargetObservationZone["warmth"]>(observation, "warmth"),
-    saturation: majority<TargetObservationZone["saturation"]>(observation, "saturation"),
-    contrast: majority<TargetObservationZone["contrast"]>(observation, "contrast"),
+    warmth: majority(observation, "warmth"),
+    saturation: majority(observation, "saturation"),
+    contrast: majority(observation, "contrast"),
     employeeConfirmed:
       observation.confirmation.status === "CONFIRMED" ||
       observation.confirmation.status === "CORRECTED",
