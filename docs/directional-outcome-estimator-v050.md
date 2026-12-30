@@ -112,7 +112,7 @@ Natural and Diluter shares are excluded from the numerator. The target's interna
 - Null grey percentage or an unresolved Natural ratio: `UNCONFIRMED`.
 - Zero grey with no unresolved Natural: `LOW`.
 - Grey above 40%: `MEDIUM`; above 70%: `HIGH`, unless Natural remains unresolved, in which case `UNCONFIRMED` takes precedence.
-- High porosity or clearly damaged / elastic hair lowers confidence, raises darkness risk to at least MEDIUM, and leaves uptake-dependent saturation direction INDETERMINATE. No quantitative porosity multiplier is invented.
+- High porosity, dry/slightly damaged, or clearly damaged / elastic hair lowers confidence and leaves uptake-dependent saturation direction INDETERMINATE. High porosity or clearly damaged / elastic hair also raises darkness risk to at least MEDIUM. No quantitative porosity multiplier is invented.
 - Previously colored/lightened history raises banding risk to MEDIUM. A supplied-zone current-level spread of at least one level raises it to MEDIUM; together they raise it to HIGH.
 - Developer remains unresolved (`developerVol = null`) and lowers confidence, especially for `LIFT_AND_DEPOSIT`.
 - High observed `underlyingWarmth` plus a target whose supported thermal profile is cool raises warmth-breakthrough risk to HIGH. Without the observation or a supported cool target, the risk is INDETERMINATE.
