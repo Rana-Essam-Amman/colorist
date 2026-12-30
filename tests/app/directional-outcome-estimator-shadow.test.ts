@@ -65,6 +65,17 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(original.components.map((part) => part.ratio)).toEqual([70, 20, 10]);
   });
 
+  it("treats the established 70/20/10 medium-low ratio as near target saturation pressure", () => {
+    const result = estimate();
+    expect(result.saturationDirection).toBe("NEAR_TARGET");
+    const concentrated = estimate({
+      candidate: candidate({ components: [
+        { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ] }),
+    });
+    expect(concentrated.saturationDirection).toBe("STRONGER_THAN_TARGET");
+  });
+
   it("raises warmth breakthrough risk for a high observed warm base and an ash target", () => {
     const result = estimate({
       targetProfile: targetWithPrimary(1),
