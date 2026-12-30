@@ -53,7 +53,7 @@ const reflectionTemperature: Readonly<Record<number, "WARM" | "COOL" | "NEUTRAL"
 };
 const temperatureEvidence: Readonly<Record<number, string>> = {
   0: "AWR-001 labels .0 Natural; neutral classification is limited to the named Natural family.",
-  1: "AWR-001 labels .1 Ash; the existing diagnosis-mix planner records observed orange with an ash target as a potential conflict. Cool direction is a narrow provisional interpretation, not a universal Elgon temperature rule.",
+  1: "AWR-001 labels .1 Ash; the existing diagnosis-mix planner records observed orange with an ash target as a potential mismatch. Cool direction is a narrow provisional interpretation, not a universal Elgon temperature rule.",
   4: "AWR-001 labels .4 Copper; AWR-141 links .4 only to an orange-complement screening path. Warm direction is a narrow provisional interpretation of the named Copper family, not a measured or universal Elgon temperature rule.",
 };
 
