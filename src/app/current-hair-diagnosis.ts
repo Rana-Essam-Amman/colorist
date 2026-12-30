@@ -414,7 +414,7 @@ export function validateCurrentHairDiagnosis(
   }
 
   if (confirmedBoolean) {
-    if (input.employeeConfirmed === true && input.confirmedAt === null) {
+    if (\n      input.employeeConfirmed === true &&\n      (!has(input, "confirmedAt") || input.confirmedAt === null)\n    ) {
       add("CONFIRMATION_TIMESTAMP_REQUIRED", "confirmedAt");
     }
     if (\n      input.employeeConfirmed === false &&\n      has(input, "confirmedAt") &&\n      input.confirmedAt !== null\n    ) {
