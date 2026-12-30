@@ -1,0 +1,158 @@
+import { describe, expect, it } from "vitest";
+import { estimateDirectionalOutcomeShadow } from "../../src/app/directional-outcome-estimator-shadow.js";
+import type { DirectionalOutcomeInput } from "../../src/app/directional-outcome-estimator-shadow.js";
+import { inferFourZoneServiceShadow } from "../../src/app/four-zone-inference-orchestrator-shadow.js";
+import type { HairDiagnosisSnapshot } from "../../src/app/inference-evidence-contracts.js";
+import type { RankedFormulaCandidate } from "../../src/app/formula-candidate-generator-shadow.js";
+import type { TargetProfile } from "../../src/app/target-profile-candidate-ranking.js";
+
+function profile(overrides: Partial<TargetProfile> = {}): TargetProfile {
+  return { zoneId: "roots", targetLevel: 6.8, primaryReflection: 4, secondaryReflection: 3,
+    mutingReflection: 8, saturation: "medium-low", source: "EMPLOYEE_CONFIRMED", ...overrides };
+}
+function hair(overrides: Partial<HairDiagnosisSnapshot> = {}): HairDiagnosisSnapshot {
+  return { zoneId: "roots", currentLevel: 5, greyPercentage: 0, dyeHistory: "NATURAL",
+    previousLightening: false, porosity: "NORMAL", damage: "HEALTHY", confidence: 0.9,
+    unprovidedFields: [], evidence: [], ...overrides };
+}
+function candidate(overrides: Partial<RankedFormulaCandidate> = {}): RankedFormulaCandidate {
+  return {
+    zoneId: "roots",
+    components: [{ code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 70, grams: null },
+      { code: "8/34", role: "SUPPORT", shadowRole: "SUPPORT", ratio: 20, grams: null },
+      { code: "0/0", role: "DILUTER", shadowRole: "DILUTER", ratio: 10, grams: null }],
+    developerVol: null, developerGrams: null, policyRef: "V0.4.8",
+    acceptanceReasons: [], lossReasons: [], evidence: [], completionStatus: "COMPLETE",
+    unresolvedComponents: [], rank: 1, score: 93, mainCode: "7/43", conditionalOnGreyStrategy: false,
+    ...overrides,
+  };
+}
+function decision(action: "LIFT_AND_DEPOSIT" | "DEPOSIT_ONLY" = "LIFT_AND_DEPOSIT") {
+  const result = inferFourZoneServiceShadow({ pattern: "GLOBAL", zoneInputs: [{
+    targetProfile: profile(), diagnosis: hair(),
+  }] });
+  const found = result.zones[0]?.serviceDecision;
+  if (found === undefined) throw new Error("SERVICE_DECISION_ABSENT_IN_TEST");
+  return { ...found, action, developerVol: null } as typeof found;
+}
+function estimate(overrides: Partial<DirectionalOutcomeInput> = {}) {
+  const base: DirectionalOutcomeInput = {
+    targetProfile: profile(), diagnosis: hair(), serviceDecision: decision(),
+    candidate: candidate(),
+  };
+  return estimateDirectionalOutcomeShadow({ ...base, ...overrides });
+}
+
+describe("V0.5.0 directional outcome estimator Shadow", () => {
+  it("estimates the nominal weighted level and matches a copper target without changing candidate rank", () => {
+    const original = candidate();
+    const result = estimate({ candidate: original });
+    expect(result.levelDirection).toBe("NEAR_TARGET");
+    expect(result.reflectionDirection).toBe("NEAR_TARGET");
+    expect(result.greyCoverageRisk).toBe("LOW");
+    expect(result.confidence).toBeLessThan(0.9);
+    expect(result.candidateRank).toBe(1);
+    expect(result.candidateId).toBe("roots:1:7/43");
+    expect(original.score).toBe(93);
+    expect(original.rank).toBe(1);
+    expect(original.components.map((part) => part.ratio)).toEqual([70, 20, 10]);
+  });
+
+  it("raises warmth breakthrough risk for a high observed warm base and an ash target", () => {
+    const result = estimate({
+      targetProfile: profile({ primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined }),
+      candidate: candidate({ components: [
+        { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/1" }),
+      underlyingWarmth: "HIGH",
+    });
+    expect(result.warmthBreakthroughRisk).toBe("HIGH");
+    expect(result.reasons.some((reason) => reason.includes("underlyingWarmth=HIGH"))).toBe(true);
+  });
+
+  it("keeps warmth risk indeterminate when the employee observation is unprovided", () => {
+    const result = estimate({
+      targetProfile: profile({ primaryReflection: 1, secondaryReflection: undefined, mutingReflection: undefined }),
+      candidate: candidate({ components: [
+        { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/1" }),
+    });
+    expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
+  });
+
+  it("marks an unsupported reflection digit indeterminate without blocking level estimation", () => {
+    const result = estimate({
+      targetProfile: profile({ primaryReflection: 2, secondaryReflection: undefined, mutingReflection: undefined }),
+      candidate: candidate({ components: [
+        { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/43" }),
+    });
+    expect(result.reflectionDirection).toBe("INDETERMINATE");
+    expect(result.levelDirection).toBe("NEAR_TARGET");
+    expect(result.confidenceReasons.some((reason) => reason.includes("أرقام الانعكاس"))).toBe(true);
+  });
+
+  it("reports a clearly darker nominal family and high darkness risk", () => {
+    const result = estimate({
+      targetProfile: profile({ targetLevel: 7 }),
+      candidate: candidate({ components: [
+        { code: "4/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "4/1" }),
+    });
+    expect(result.levelDirection).toBe("DARKER_THAN_TARGET");
+    expect(result.darknessRisk).toBe("HIGH");
+  });
+
+  it("reports a lighter family with visible lightness risk without promising achievement", () => {
+    const result = estimate({
+      targetProfile: profile({ targetLevel: 6 }),
+      candidate: candidate({ components: [
+        { code: "9/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "9/1" }),
+    });
+    expect(result.levelDirection).toBe("LIGHTER_THAN_TARGET");
+    expect(result.lightnessRisk).toBe("HIGH");
+  });
+
+  it("reduces confidence and leaves uptake-dependent saturation indeterminate on porous damaged ends", () => {
+    const healthy = estimate();
+    const porous = estimate({ diagnosis: hair({ zoneId: "ends", porosity: "HIGH", damage: "CLEARLY_DAMAGED" }) });
+    expect(porous.confidence).toBeLessThan(healthy.confidence);
+    expect(porous.saturationDirection).toBe("INDETERMINATE");
+    expect(porous.darknessRisk).toBe("MEDIUM");
+  });
+
+  it("does not claim grey coverage for an incomplete conditional Natural family", () => {
+    const result = estimate({
+      diagnosis: hair({ greyPercentage: 80 }),
+      candidate: candidate({
+        completionStatus: "INCOMPLETE_CONDITIONAL_FAMILY",
+        unresolvedComponents: [{ role: "NATURAL", ratio: null, reason: "NATURAL_RATIO_DISPUTED" }],
+      }),
+    });
+    expect(result.greyCoverageRisk).toBe("UNCONFIRMED");
+    expect(result.isIncomplete).toBe(true);
+    expect(result.reasons.some((reason) => reason.includes("لا ادعاء بتغطية كاملة"))).toBe(true);
+  });
+
+  it("keeps a previous-colour multi-zone estimate visibly at higher banding risk", () => {
+    const natural = estimate({ interZoneLevelSpread: 0 });
+    const varied = estimate({
+      diagnosis: hair({ dyeHistory: "PREVIOUSLY_COLORED" }),
+      interZoneLevelSpread: 2,
+    });
+    expect(varied.bandingRisk).toBe("HIGH");
+    expect(varied.confidence).toBeLessThan(natural.confidence);
+  });
+
+  it("keeps all outputs explicitly Shadow-only and Developer-free", () => {
+    const result = estimate();
+    expect(result.calibrationStatus).toBe("UNCALIBRATED_SHADOW");
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.developerVol).toBeNull();
+    expect(result.developerGrams).toBeNull();
+    expect(result.candidateRank).toBe(1);
+    expect(result.confidence).toBeGreaterThanOrEqual(0);
+    expect(result.confidence).toBeLessThanOrEqual(1);
+  });
+});
