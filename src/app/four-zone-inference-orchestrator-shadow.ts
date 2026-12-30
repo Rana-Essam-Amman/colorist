@@ -150,9 +150,11 @@ function riskRank(value: DirectionalRisk): number {
   return value === "INDETERMINATE" ? 3 : value === "HIGH" ? 2 : value === "MEDIUM" ? 1 : 0;
 }
 function highestRisk(values: readonly DirectionalRisk[]): DirectionalRisk {
+  if (values.length === 0) return "INDETERMINATE";
   return values.reduce((highest, value) => riskRank(value) > riskRank(highest) ? value : highest, "LOW");
 }
 function highestGreyRisk(values: readonly GreyCoverageRisk[]): GreyCoverageRisk {
+  if (values.length === 0) return "UNCONFIRMED";
   const rank: Record<GreyCoverageRisk, number> = { LOW: 0, MEDIUM: 1, HIGH: 2, UNCONFIRMED: 3 };
   return values.reduce((highest, value) => rank[value] > rank[highest] ? value : highest, "LOW");
 }
