@@ -251,6 +251,20 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
       if (delta >= 1) lightnessRisk = "HIGH";
       else if (delta > 0.5) lightnessRisk = "MEDIUM";
       reasons.push(`المستوى الاسمي الموزون ${nominal.value.toFixed(2)} مقارنة بهدف ${targetProfile.targetLevel}؛ اتجاه فقط وليس نتيجة نهائية.`);
+      if (diagnosis.currentLevel !== null) {
+        const currentDelta = nominal.value - diagnosis.currentLevel;
+        reasons.push(currentDelta >= 0.5
+          ? `العائلة الاسمية أفتح من المستوى الحالي ${diagnosis.currentLevel}؛ لا يثبت ذلك تحقق الرفع.`
+          : currentDelta <= -0.5
+            ? `العائلة الاسمية أغمق من المستوى الحالي ${diagnosis.currentLevel}؛ الاتجاه الاسمي يتسق مع الإيداع أو التعمق.`
+            : `العائلة الاسمية قريبة من المستوى الحالي ${diagnosis.currentLevel}.`);
+        if (serviceDecision.action === "LIFT_AND_DEPOSIT" && targetProfile.targetLevel > diagnosis.currentLevel + 0.5) {
+          lightnessRisk = maxRisk(lightnessRisk, "MEDIUM");
+          reasons.push("فعل LIFT_AND_DEPOSIT يحتاج رفعاً من المستوى الحالي؛ غياب Developer ونتيجة رفع مقاسة يبقيان خطر بلوغ الهدف متوسطاً على الأقل.");
+        }
+      } else {
+        reasons.push("المستوى الحالي غير متوفر؛ لا يمكن مقارنة اتجاه العائلة به.");
+      }
     } else {
       reasons.push("لا توجد مكونات ذات depth كافٍ لحساب مستوى اسمي.");
     }
@@ -284,6 +298,7 @@ export function estimateDirectionalOutcomeShadow(input: DirectionalOutcomeInput)
   if (!nominal.complete || hasUnresolvedNatural(candidate)) confidenceReasons.push("تركيب العائلة أو مكون NATURAL غير مكتمل.");
   if (serviceDecision.developerVol === null) confidenceReasons.push("Developer غير محسوم؛ الثقة محدودة، خصوصاً مع LIFT_AND_DEPOSIT.");
   if (serviceDecision.action === "LIFT_AND_DEPOSIT") confidenceReasons.push("LIFT_AND_DEPOSIT يعتمد على رفع لم يُقَس هنا.");
+  if (diagnosis.currentLevel === null) confidenceReasons.push("المستوى الحالي للمنطقة غير متوفر للمقارنة.");
   if (diagnosis.porosity === "HIGH" || diagnosis.damage === "CLEARLY_DAMAGED" || diagnosis.damage === "ELASTIC_OR_BREAKING") confidenceReasons.push("المسامية أو التلف قد يغيران التقاط اللون دون معامل كمي مثبت.");
   if (diagnosis.dyeHistory !== "NATURAL") confidenceReasons.push("تاريخ الشعر غير الطبيعي يحد من قابلية نقل التقدير الاسمي.");
   if (input.interZoneLevelSpread !== undefined && input.interZoneLevelSpread >= 1) confidenceReasons.push("اختلاف المستويات بين المناطق يزيد عدم اليقين.");
