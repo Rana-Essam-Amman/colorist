@@ -100,7 +100,7 @@ If at least 80% of candidate reflection weight overlaps the target's specified d
 
 #### ESTIMATOR-THERMAL-001 — provisional Shadow thermal interpretation
 
-Status: ADOPTED_WORKING_RULE (temporary Shadow interpretation), PROVISIONAL evidence, pending Elgon confirmation or salon calibration. This rule interprets the established reflection names in AWR-001 and the Moda&Styling catalog; it is not an official Elgon thermal specification. It does not modify AWR-001, the catalog, or ADOPTED_WORKING_RULES.md and does not open execution.
+Status: ADOPTED_WORKING_RULE (temporary Shadow interpretation), PROVISIONAL evidence, manufacturer validation or salon calibration. This rule interprets the established reflection names in AWR-001 and the Moda&Styling catalog; it is not an official Elgon thermal specification. It does not modify AWR-001, the catalog, or ADOPTED_WORKING_RULES.md and does not open execution.
 
 | Reflection digit | Established name | Temporary thermal class |
 |---:|---|---|
@@ -117,7 +117,7 @@ Status: ADOPTED_WORKING_RULE (temporary Shadow interpretation), PROVISIONAL evid
 
 The names .0–.7 are sourced from AWR-001; Brown .8 and Olive .9 are supported by the catalog's family/code patterns. The thermal class is a provisional linguistic/color interpretation of those names, not an official brand claim. Golden is not equated with Yellow.
 
-The weighted temperature score maps WARM=+1, NEUTRAL=0, COOL=−1. It uses the existing primary=2, secondary=1, muting=0.5 weights, multiplied by component ratio. A candidate-target score difference of at least +0.35 yields WARMER_THAN_TARGET; at most −0.35 yields COOLER_THAN_TARGET; otherwise NEAR_TARGET. Strong digit overlap (at least 80% of candidate reflection weight) remains NEAR_TARGET. Any digit without an established name or with conflicting evidence makes the affected score INDETERMINATE and lowers confidence. These are Shadow thresholds, not calibrated salon measurements.
+The weighted temperature score maps WARM=+1, NEUTRAL=0, COOL=−1. It uses the existing primary=2, secondary=1, muting=0.5 weights, multiplied by component ratio. A candidate-target score difference of at least +0.35 yields WARMER_THAN_TARGET; at most −0.35 yields COOLER_THAN_TARGET; otherwise NEAR_TARGET. Strong digit overlap (at least 80% of candidate reflection weight) remains NEAR_TARGET. Any digit without an established name or with divergenceing evidence makes the affected score INDETERMINATE and lowers confidence. These are Shadow thresholds, not calibrated salon measurements.
 
 AWR-141's .4 and .5 complementary screening bridges and the orange + ash-target / yellow + violet-target planner signals are not treated as contradictions to this temporary naming interpretation; they remain narrow screening evidence. AWR-140–143's .3 GOLDEN versus YELLOW distinction is preserved.
 
