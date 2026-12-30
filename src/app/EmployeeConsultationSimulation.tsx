@@ -28,7 +28,7 @@ export const greyPreset = (): ConsultationSimulationDraft => ({
   confirmed: false, pattern: "GLOBAL", zones: order.map((id) => id === "roots" ? {
     ...blankZone(id, true), targetLevel: "6.8", primaryReflection: "4", secondaryReflection: "3",
     mutingReflection: "8", saturation: "medium-low", currentLevel: "5", greyPercentage: "80",
-    dyeHistory: "NATURAL", previousLightening: "NO", porosity: "UNKNOWN", damage: "HEALTHY",
+    dyeHistory: "NATURAL", previousLightening: "NO", porosity: "NORMAL", damage: "HEALTHY",
     greyStrategy: "FULL_COVERAGE",
   } : blankZone(id)),
 });
