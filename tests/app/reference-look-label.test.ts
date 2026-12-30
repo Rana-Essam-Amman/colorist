@@ -15,9 +15,9 @@ const summary = (lookId: string, confirmed: boolean, level: number | null = 6) =
   targetReferenceId: lookId,
   level,
   reflections: [1, 2],
-  warmth: "neutral" as const,
-  saturation: "medium" as const,
-  contrast: "medium" as const,
+  warmth: "NEUTRAL" as const,
+  saturation: "MEDIUM" as const,
+  contrast: "MEDIUM" as const,
   employeeConfirmed: confirmed,
 });
 
@@ -38,41 +38,41 @@ const base = (lookId: string, status: ReferenceLookLabel["labelStatus"]) => ({
 });
 
 const unlabeled = (id: string) =>
-  createReferenceLookLabel(base(id, "unlabeled"));
+  createReferenceLookLabel(base(id, "UNLABELED"));
 const proposed = (id: string) => createReferenceLookLabel({
-  ...base(id, "proposed"),
+  ...base(id, "PROPOSED"),
   observationId: "obs-001",
   targetSummary: summary(id, false),
   labelConfidence: 0.8,
   labeledAt: "2026-12-30T10:00:00Z",
-  labelProvenance: "human employee",
+  labelProvenance: "HUMAN_EMPLOYEE",
 });
 const confirmed = (id: string) => createReferenceLookLabel({
-  ...base(id, "confirmed"),
+  ...base(id, "CONFIRMED"),
   observationId: "obs-002",
   targetSummary: summary(id, true),
   labelConfidence: 0.95,
   reviewerCount: 1,
   labeledAt: "2026-12-30T10:00:00Z",
-  labelProvenance: "human employee",
+  labelProvenance: "HUMAN_EMPLOYEE",
 });
 const disputed = (id: string) => createReferenceLookLabel({
-  ...base(id, "disputed"),
+  ...base(id, "DISPUTED"),
   observationId: "obs-003",
   targetSummary: summary(id, false),
   labelConfidence: 0.6,
   reviewerCount: 2,
   agreementScore: 0.5,
   labeledAt: "2026-12-30T10:00:00Z",
-  labelProvenance: "human employee",
+  labelProvenance: "HUMAN_EMPLOYEE",
 });
 
 describe("reference look split", () => {
   it.each([
-    ["LOOK-001", "train"],
-    ["LOOK-020", "train"],
-    ["LOOK-021", "holdout"],
-    ["LOOK-030", "holdout"],
+    ["LOOK-001", "TRAIN"],
+    ["LOOK-020", "TRAIN"],
+    ["LOOK-021", "HOLDOUT"],
+    ["LOOK-030", "HOLDOUT"],
   ] as const)("derives %s as %s", (id, split) => {
     expect(deriveReferenceLookSplit(id)).toBe(split);
   });
@@ -87,23 +87,23 @@ describe("reference look split", () => {
 
 describe("reference look label validation", () => {
   it("creates the four valid label states", () => {
-    expect(unlabeled("LOOK-001").labelStatus).toBe("unlabeled");
-    expect(proposed("LOOK-002").labelStatus).toBe("proposed");
-    expect(confirmed("LOOK-003").labelStatus).toBe("confirmed");
-    expect(disputed("LOOK-004").labelStatus).toBe("disputed");
+    expect(unlabeled("LOOK-001").labelStatus).toBe("UNLABELED");
+    expect(proposed("LOOK-002").labelStatus).toBe("PROPOSED");
+    expect(confirmed("LOOK-003").labelStatus).toBe("CONFIRMED");
+    expect(disputed("LOOK-004").labelStatus).toBe("DISPUTED");
   });
 
   it("rejects a split mismatch", () => {
     const result = validateReferenceLookLabel({
-      ...base("LOOK-001", "unlabeled"),
-      split: "holdout",
+      ...base("LOOK-001", "UNLABELED"),
+      split: "HOLDOUT",
     });
     expect(result.errors).toContainEqual({ code: "split mismatch", path: "split" });
   });
 
   it("rejects unknown keys and free text", () => {
     const result = validateReferenceLookLabel({
-      ...base("LOOK-001", "unlabeled"),
+      ...base("LOOK-001", "UNLABELED"),
       displayName: "Summer blonde",
     });
     expect(result.errors).toContainEqual({
@@ -215,9 +215,9 @@ describe("reference look label validation", () => {
   });
 
   it.each([
-    "open source model",
-    "external teacher",
-    "deterministic measurement",
+    "OPEN_SOURCE_MODEL",
+    "EXTERNAL_TEACHER",
+    "DETERMINISTIC_MEASUREMENT",
   ] as const)("requires adapter ID for %s", (provenance) => {
     const label = {
       ...proposed("LOOK-001"),
@@ -233,7 +233,7 @@ describe("reference look label validation", () => {
   it("accepts an adapter version with a non-human adapter", () => {
     const label = {
       ...proposed("LOOK-001"),
-      labelProvenance: "open source model" as const,
+      labelProvenance: "OPEN_SOURCE_MODEL" as const,
       adapterId: "adapter-1",
       adapterVersion: "1.0.0",
     };
@@ -250,7 +250,7 @@ describe("reference look label validation", () => {
 
   it("enforces unlabeled consistency", () => {
     const label = {
-      ...base("LOOK-001", "unlabeled"),
+      ...base("LOOK-001", "UNLABELED"),
       reviewerCount: 1,
       agreementScore: 0.5,
     };
@@ -273,7 +273,7 @@ describe("reference look label validation", () => {
 
   it("orders validation errors by code and path", () => {
     const result = validateReferenceLookLabel({
-      ...base("LOOK-000", "unlabeled"),
+      ...base("LOOK-000", "UNLABELED"),
       extra: true,
       schemaVersion: 2,
     });
@@ -286,19 +286,19 @@ describe("reference look label validation", () => {
 
   it("throws the first code and path", () => {
     expect(() => createReferenceLookLabel(
-      base("LOOK-000", "unlabeled"),
+      base("LOOK-000", "UNLABELED"),
     )).toThrow("invalid look identifier:lookId");
   });
 
   it("does not mutate input and deeply freezes the copy", () => {
     const input = {
-      ...base("LOOK-001", "confirmed"),
+      ...base("LOOK-001", "CONFIRMED"),
       observationId: "obs-004",
       targetSummary: summary("LOOK-001", true),
       labelConfidence: 0.9,
       reviewerCount: 1,
       labeledAt: "2026-12-30T10:00:00Z",
-      labelProvenance: "human employee" as const,
+      labelProvenance: "HUMAN_EMPLOYEE" as const,
     };
     const created = createReferenceLookLabel(input);
     expect(Object.isFrozen(created)).toBe(true);
