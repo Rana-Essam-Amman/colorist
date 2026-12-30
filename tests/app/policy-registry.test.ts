@@ -51,7 +51,7 @@ describe("V0.6.2 policy registry", () => {
   });
 
   it("validates conflictsWith and supersedes links and rejects unknown policy references", () => {
-    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", conflictsWith: [POLICY_REGISTRY[0].id], supersedes: [] };
+    const linked: Policy = { ...getPolicy("DIAGNOSIS-COMPLETE-BEFORE-SERVICE"), id: "LINK-CHECK", conflictsWith: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id], supersedes: [getPolicy("EXECUTION-CLOSED-SHADOW-ONLY").id] };
     expect(validatePolicyRegistry([...POLICY_REGISTRY, linked]).valid).toBe(true);
     const dangling: Policy = { ...linked, id: "DANGLING", conflictsWith: ["MISSING-POLICY"], supersedes: ["ALSO-MISSING"] };
     const result = validatePolicyRegistry([...POLICY_REGISTRY, dangling]);
@@ -139,6 +139,16 @@ describe("V0.6.2 policy registry", () => {
       ],
     }));
     expect(first).toEqual(second);
+  });
+
+  it("keeps a diagnosis hard safety hold blocking even when diagnosis data is absent", () => {
+    const hold: DiagnosisAssessment = { status: "hold_for_professional_assessment", issues: [
+      { code: "scalp_condition_hold", field: "scalpAssessment", severity: "blocking", message: "hold" },
+    ], formulaExecutionAllowed: false };
+    const result = evaluateDiagnosisGates({ diagnosisAssessment: hold });
+    expect(result.shadow.status).toBe("BLOCKED");
+    expect(result.shadow.findings.some((item) => item.reasonCode === "DIAGNOSIS_HARD_SAFETY_HOLD")).toBe(true);
+    expect(result.shadow.findings.some((item) => item.reasonCode === "DIAGNOSIS_INCOMPLETE")).toBe(true);
   });
 
   it("requires explicit confirmation of a numeric target before a proposed service", () => {

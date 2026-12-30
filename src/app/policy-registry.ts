@@ -184,12 +184,13 @@ export function evaluateDiagnosisGates(context: PolicyGateContext, registry: rea
 
   const assessment = context.diagnosisAssessment;
   const diagnosis = context.diagnosis;
+  if (assessment?.status === "hold_for_professional_assessment") {
+    emit("SAFETY-BLOCKER-PRECEDENCE", "DIAGNOSIS_HARD_SAFETY_HOLD", assessment.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field));
+  }
   if (!assessment || !diagnosis || assessment.status === "needs_input") {
     const missing = assessment?.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field) ?? ["diagnosis", "diagnosisAssessment"];
     emit("DIAGNOSIS-COMPLETE-BEFORE-SERVICE", "DIAGNOSIS_INCOMPLETE", missing);
     emit("NO-SILENT-CHEMICAL-OR-DIAGNOSIS-DEFAULTS", "REQUIRED_DIAGNOSIS_OR_CHEMICAL_INPUT_MISSING", missing);
-  } else if (assessment.status === "hold_for_professional_assessment") {
-    emit("SAFETY-BLOCKER-PRECEDENCE", "DIAGNOSIS_HARD_SAFETY_HOLD", assessment.issues.filter((issue) => issue.severity === "blocking").map((issue) => issue.field));
   }
 
   if (diagnosis) {
