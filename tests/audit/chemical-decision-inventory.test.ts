@@ -25,7 +25,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(policyContractRules).toHaveLength(27);
  expect(policyContractRules.every((rule:{category:string;priority:number;rationale:string}) => rule.category === "H_TECHNICAL_ONLY" && rule.priority === 1000 && rule.rationale.includes("Policy Registry contract field"))).toBe(true);
  for (const rule of policyContractRules) expect(summary.ruleHitCounts[rule.id]).toBe(1);
- expect(policyContractRules.reduce((total, rule) => total + Number(summary.ruleHitCounts[rule.id] ?? 0), 0)).toBe(27);
+ expect(policyContractRules.reduce((total: number, rule: {id:string}) => total + Number(summary.ruleHitCounts[rule.id] ?? 0), 0)).toBe(27);
 
  expect(summary.ruleHitCounts["work-order-missing-rule-provenance-blocks"]).toBe(5);
  expect(summary.ruleHitCounts["work-order-structural-missing-fields"]).toBe(9);
