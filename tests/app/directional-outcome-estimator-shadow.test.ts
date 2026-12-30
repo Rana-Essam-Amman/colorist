@@ -98,6 +98,23 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.warmthBreakthroughRisk).toBe("INDETERMINATE");
   });
 
+  it("uses only the provisional Ash and Copper evidence for non-matching thermal directions", () => {
+    const copperAgainstAsh = estimate({
+      targetProfile: targetWithPrimary(1),
+      candidate: candidate({ components: [
+        { code: "6/4", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "6/4" }),
+    });
+    const ashAgainstCopper = estimate({
+      targetProfile: targetWithPrimary(4),
+      candidate: candidate({ components: [
+        { code: "7/1", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/1" }),
+    });
+    expect(copperAgainstAsh.reflectionDirection).toBe("WARMER_THAN_TARGET");
+    expect(ashAgainstCopper.reflectionDirection).toBe("COOLER_THAN_TARGET");
+  });
+
   it("marks an unclassified reflection digit indeterminate without blocking level estimation", () => {
     const result = estimate({
       targetProfile: targetWithPrimary(2),
