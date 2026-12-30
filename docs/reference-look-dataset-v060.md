@@ -25,7 +25,7 @@ The queue is fixed at 30 unique slots:
 - `LOOK-001`–`LOOK-020`: TRAIN (20 slots).
 - `LOOK-021`–`LOOK-030`: HOLDOUT (10 slots).
 
-The training selector returns only confirmed TRAIN labels. The separate evaluation selector returns only confirmed HOLDOUT labels. HOLDOUT is excluded from tuning and must not be used to change ranking, scoring, or decision rules. It is reserved for evaluation after its labels are complete.
+The training selector returns only LABELED TRAIN slots, whether their annotation status is DRAFT or CONFIRMED. The separate evaluation selector returns only LABELED HOLDOUT slots. HOLDOUT is excluded from tuning and must not be used to change ranking, scoring, or decision rules. It is reserved for evaluation after its labels are complete.
 
 Queue status is derived from the presence of a dataset seed: `LABELED` when a seed exists, otherwise `UNLABELED`.
 
