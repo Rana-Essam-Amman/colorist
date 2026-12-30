@@ -87,7 +87,7 @@ describe("V0.6.0 reference look dataset foundation", () => {
 
   it("rejects unknown patterns, unknown zones, and an empty active-zone set", () => {
     expect(validateReferenceLook({ ...seed, pattern: "OMBRE" }).valid).toBe(false);
-    expect(validateReferenceLook(withZone({ zoneId: "crown" as ReferenceLook["zones"][number]["zoneId"] })).valid).toBe(false);
+    expect(validateReferenceLook({ ...seed, zones: [{ ...seed.zones[0], zoneId: "crown" }] }).valid).toBe(false);
     expect(validateReferenceLook({ ...seed, zones: [] }).valid).toBe(false);
   });
 
@@ -117,7 +117,7 @@ describe("V0.6.0 reference look dataset foundation", () => {
       confidence: 0.7,
       status: "DRAFT_DATASET_READING",
     });
-    expect(readings[0]).not.toHaveProperty("source", "EMPLOYEE_CONFIRMED");
+    expect(readings[0]).not.toHaveProperty("source");
   });
 
   it("selects labeled TRAIN only, even when a labeled HOLDOUT fixture is supplied", () => {
