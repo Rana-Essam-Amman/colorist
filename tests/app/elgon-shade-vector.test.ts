@@ -7,7 +7,7 @@ import {
   summarizeElgonCatalogCoverage,
 } from "../../src/app/elgon-shade-vector";
 
-function vector(code: string, productKind?: "SHADE" | "HIGH_LIFT" | "TONER" | "CHROMA" | "CORRECTOR" | "AUXILIARY_COLOR_PRODUCT" | "PENDING_CONFIRMATION", name?: string) {
+function vector(code: string, productKind?: "SHADE" | "HIGH_LIFT" | "TONER" | "CHROMA" | "CORRECTOR" | "AUXILIARY_COLOR_PRODUCT" | "UNRESOLVED_CONFIRMATION", name?: string) {
   const result = parseElgonShadeVector({
     code,
     ...(productKind === undefined ? {} : { productKind }),
@@ -80,15 +80,15 @@ describe("Elgon Shade Vector V0.6.1", () => {
     });
     expect(vector("5/555")).toMatchObject({ reflectionWeights: { RED: 1 }, reflectionIntensityClass: "TRIPLE" });
     expect(vector("10/105")).toMatchObject({ reflectionWeights: { ASH: 0.5, NATURAL: 0.3, RED: 0.2 }, reflectionIntensityClass: "TRIPLE" });
-    expect(parseElgonShadeVector({ code: "901" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+    expect(parseElgonShadeVector({ code: "901" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
     for (const code of ["911", "944", "955"]) {
-      expect(parseElgonShadeVector({ code })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+      expect(parseElgonShadeVector({ code })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
     }
     expect(vector("901", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("977", "CHROMA")).toMatchObject({ form: "CHROMA_CODE", reflectionWeights: {}, nominalLevel: null });
     expect(vector("BLUE", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {}, nominalLevel: null });
     expect(vector("ANTI-RED", "CORRECTOR")).toMatchObject({ form: "CORRECTOR_NAME", reflectionWeights: {} });
-    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_PENDING_CONFIRMATION" } });
+    expect(parseElgonShadeVector({ code: "BLUE" })).toMatchObject({ status: "VALID", vector: { form: "SPECIAL_UNRESOLVED_CONFIRMATION" } });
   });
 
   it("keeps High Lift separate from standard target depths", () => {
@@ -172,7 +172,7 @@ describe("Elgon Shade Vector V0.6.1", () => {
     expect(summary.invalidCodes).toEqual([]);
   });
 
-  it("reports pending and invalid descriptors without dropping either", () => {
+  it("reports unresolved and invalid descriptors without dropping either", () => {
     const summary = summarizeElgonCatalogCoverage([
       { code: "901" },
       { code: "13/1" },

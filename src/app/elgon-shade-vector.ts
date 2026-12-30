@@ -55,7 +55,7 @@ export type ShadeCodeForm =
   | "ZERO_ZERO"
   | "CORRECTOR_NAME"
   | "CHROMA_CODE"
-  | "SPECIAL_PENDING_CONFIRMATION";
+  | "SPECIAL_UNRESOLVED_CONFIRMATION";
 
 export type ShadeProductKind =
   | "SHADE"
@@ -64,26 +64,26 @@ export type ShadeProductKind =
   | "CHROMA"
   | "CORRECTOR"
   | "AUXILIARY_COLOR_PRODUCT"
-  | "PENDING_CONFIRMATION";
+  | "UNRESOLVED_PRODUCT_KIND";
 
 export type ReflectionIntensityClass =
   | "NONE"
   | "STANDARD"
   | "INTENSE"
   | "TRIPLE"
-  | "PENDING_CONFIRMATION";
+  | "UNRESOLVED_CONFIRMATION";
 
 export type NaturalBasePresence =
   | "NONE"
   | "NATURAL"
   | "DOUBLE_NATURAL"
-  | "PENDING_CONFIRMATION";
+  | "UNRESOLVED_CONFIRMATION";
 
 export type ShadeVectorProvenance =
   | "REPO_CATALOG"
   | "ELGON_MANUAL_PRIOR"
   | "DERIVED_UNCALIBRATED"
-  | "PENDING_ELGON_CONFIRMATION";
+  | "ELGON_MAPPING_UNRESOLVED";
 
 export interface CatalogDescriptorInput {
   code: string;
@@ -145,7 +145,7 @@ const INTENSITY_MULTIPLIER: Readonly<Record<ReflectionIntensityClass, number>> =
   STANDARD: 1,
   INTENSE: 1.15,
   TRIPLE: 1.3,
-  PENDING_CONFIRMATION: 1,
+  UNRESOLVED_CONFIRMATION: 1,
 };
 
 const CORRECTOR_NAMES = new Set(["BLUE", "GREEN", "ORANGE", "RED", "VIOLET", "ANTI-RED"]);
@@ -201,7 +201,7 @@ function intensityFor(digits: readonly number[], isDoubleNatural: boolean): Refl
 function provenanceFor(input: CatalogDescriptorInput, pending: boolean): ShadeVectorProvenance[] {
   const provenance: ShadeVectorProvenance[] = [];
   if (input.source !== undefined) provenance.push(input.source);
-  if (pending) provenance.push("PENDING_ELGON_CONFIRMATION");
+  if (pending) provenance.push("ELGON_MAPPING_UNRESOLVED");
   else provenance.push("DERIVED_UNCALIBRATED");
   return provenance;
 }
@@ -223,8 +223,8 @@ function specialVector(
     reflectionWeights: {},
     primaryReflection: null,
     secondaryReflection: null,
-    reflectionIntensityClass: pending ? "PENDING_CONFIRMATION" : "NONE",
-    naturalBasePresence: pending ? "PENDING_CONFIRMATION" : "NONE",
+    reflectionIntensityClass: pending ? "UNRESOLVED_CONFIRMATION" : "NONE",
+    naturalBasePresence: pending ? "UNRESOLVED_CONFIRMATION" : "NONE",
     temperaturePrior: null,
     saturationPrior: null,
     pigmentLoadPrior: null,
@@ -268,14 +268,14 @@ export function parseElgonShadeVector(input: CatalogDescriptorInput): ShadeVecto
     }
     return {
       status: "VALID",
-      vector: specialVector(input, normalizedCode, "SPECIAL_PENDING_CONFIRMATION", "PENDING_CONFIRMATION", true),
+      vector: specialVector(input, normalizedCode, "SPECIAL_UNRESOLVED_CONFIRMATION", "UNRESOLVED_PRODUCT_KIND", true),
     };
   }
 
   if (/^[A-Z][A-Z-]*$/.test(normalizedCode)) {
     return {
       status: "VALID",
-      vector: specialVector(input, normalizedCode, "SPECIAL_PENDING_CONFIRMATION", "PENDING_CONFIRMATION", true),
+      vector: specialVector(input, normalizedCode, "SPECIAL_UNRESOLVED_CONFIRMATION", "UNRESOLVED_CONFIRMATION", true),
     };
   }
 
@@ -433,7 +433,7 @@ export function summarizeElgonCatalogCoverage(descriptors: readonly CatalogDescr
     const vector = parsed.vector;
     summary.countsByForm[vector.form] = (summary.countsByForm[vector.form] ?? 0) + 1;
     summary.countsByProductKind[vector.productKind] = (summary.countsByProductKind[vector.productKind] ?? 0) + 1;
-    if (vector.form === "SPECIAL_PENDING_CONFIRMATION") {
+    if (vector.form === "SPECIAL_UNRESOLVED_CONFIRMATION") {
       summary.pendingConfirmation += 1;
       summary.pendingCodes.push(vector.normalizedCode);
     } else if (vector.form === "ZERO_ZERO" || vector.form === "CORRECTOR_NAME" || vector.form === "CHROMA_CODE") {

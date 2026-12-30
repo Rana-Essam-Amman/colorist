@@ -30,7 +30,7 @@ Catalog product-kind mapping for the coverage test:
 - 0/0 → AUXILIARY_COLOR_PRODUCT
 - five named correctors → CORRECTOR
 
-At Base, the coverage summary is derived 93, special 8, pending confirmation 0, invalid 0, total 101. Form counts are PLAIN_LEVEL 9, LEVEL_REFLECTION 84, ZERO_ZERO 1, CORRECTOR_NAME 5, CHROMA_CODE 2, SPECIAL_PENDING_CONFIRMATION 0. No entry is silently omitted. The counts are calculated from the imported source by tests, not maintained as a second catalog.
+At Base, the coverage summary is derived 93, special 8, unresolved classification 0, invalid 0, total 101. Form counts are PLAIN_LEVEL 9, LEVEL_REFLECTION 84, ZERO_ZERO 1, CORRECTOR_NAME 5, CHROMA_CODE 2, SPECIAL_UNRESOLVED_CONFIRMATION 0. No entry is silently omitted. The counts are calculated from the imported source by tests, not maintained as a second catalog.
 
 ## Reflection axes
 
@@ -53,7 +53,7 @@ At Base, the coverage summary is derived 93, special 8, pending confirmation 0, 
 
 The existing source-backed classification file data/elgon/italy/moda-styling-shade-classification.json names digit 2 as Beige in its reflectionScale. The existing runtime parser src/domain/formula/elgon-shade-code.ts also maps digit 2 to BEIGE in REFLECTIONS, and its test src/domain/formula/elgon-shade-code.test.ts asserts that mapping. Those definitions remain untouched.
 
-V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_PENDING_ELGON_CONFIRMATION. No current runtime interpretation is silently replaced.
+V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_DISPUTED_ELGON_MAPPING. No current runtime interpretation is silently replaced.
 
 ## Parser forms and product metadata
 
@@ -64,11 +64,11 @@ The parser returns a controlled VALID or INVALID result and does not throw for o
 - ZERO_ZERO: the exact auxiliary code 0/0; it has no nominal level or reflection vector.
 - CORRECTOR_NAME: a named corrector confirmed by descriptor metadata. BLUE, GREEN, ORANGE, RED, VIOLET, and ANTI-RED are recognized names. ANTI-RED is not translated to GREEN.
 - CHROMA_CODE: a numeric Chroma code only when descriptor metadata explicitly identifies CHROMA.
-- SPECIAL_PENDING_CONFIRMATION: a special-looking code without sufficient product metadata, including 901 without a Chroma descriptor.
+- SPECIAL_UNRESOLVED_CONFIRMATION: a special-looking code without sufficient product metadata, including 901 without a Chroma descriptor.
 
 The numeric forms 11 and 12 are tagged HIGH_LIFT and are not treated as ordinary target depths. The current chart has six level-12 Ultra Blondes entries; 11/1 is accepted as a derived High Lift shape for this foundation, not asserted as a catalog entry.
 
-The catalog has Chroma codes 901 and 977, six Toner codes (10/105, 10/107, 10/011, 10/112, 10/18, 10/71), six level-12 Ultra Blondes codes, and the six auxiliary corrector-section entries. It does not contain 911, 944, or 955. Numeric codes in the 9xx family remain pending unless descriptor metadata explicitly confirms Chroma.
+The catalog has Chroma codes 901 and 977, six Toner codes (10/105, 10/107, 10/011, 10/112, 10/18, 10/71), six level-12 Ultra Blondes codes, and the six auxiliary corrector-section entries. It does not contain 911, 944, or 955. Numeric codes in the 9xx family remain unresolved unless descriptor metadata explicitly confirms Chroma.
 
 ## Reflection weights
 
@@ -80,7 +80,7 @@ These are uncalibrated starting weights:
 - A plain level receives Natural weight 1.00 as a prior.
 - /0 receives Natural weight 1.00.
 - /00 receives Natural weight 1.00 and DOUBLE_NATURAL presence.
-- 0/0, Corrector, Chroma, and pending special forms receive an empty reflection map.
+- 0/0, Corrector, Chroma, and unresolved special forms receive an empty reflection map.
 
 Examples:
 - 7/43 → COPPER 0.65, GOLD 0.35.
@@ -110,7 +110,7 @@ Temperature and saturation are weighted averages over the reflection map, using 
 
 Intensity multiplier applies only to saturation and pigment load: STANDARD 1.00, INTENSE 1.15, TRIPLE 1.30; results are capped at 1.00.
 
-Base pigment load is (11 - level) / 10 for levels 1–10, and 0.05 for levels 11 and 12. DOUBLE_NATURAL adds 0.10 before the intensity multiplier and cap. 0/0, Corrector, Chroma, and pending special forms have null priors. Opacity, grey coverage, and lift priors are always null.
+Base pigment load is (11 - level) / 10 for levels 1–10, and 0.05 for levels 11 and 12. DOUBLE_NATURAL adds 0.10 before the intensity multiplier and cap. 0/0, Corrector, Chroma, and unresolved special forms have null priors. Opacity, grey coverage, and lift priors are always null.
 
 For 7/44, saturation reaches 1.00 after the intensity multiplier and pigment load is 0.46. Compared with 7/4 at the same level, both values are higher. A level-6 code has a higher base pigment load than level 7 by the supplied level formula; the multiplier does not reverse that level relationship.
 
@@ -139,11 +139,11 @@ Neutralizer ontology only, with no quantities:
 
 Ash is not treated as BLUE, and Gold is not treated as YELLOW. No corrector quantity is calculated.
 
-## Pending confirmation and calibration
+## Unresolved classification and calibration
 
-Pending confirmation means the code shape is recognizable as a special family but the supplied descriptor does not establish the product classification required for a vector. The code remains visible in pendingCodes and receives no invented reflection weights or numeric priors. A descriptor with explicit CHROMA metadata can classify 901 as CHROMA; without it, 901 remains pending. Named correctors require an explicit corrector product kind or an explicit matching descriptor name.
+Unresolved classification means the code shape is recognizable as a special family but the supplied descriptor does not establish the product classification required for a vector. The code remains visible in pendingCodes and receives no invented reflection weights or numeric priors. A descriptor with explicit CHROMA metadata can classify 901 as CHROMA; without it, 901 remains unresolved. Named correctors require an explicit corrector product kind or an explicit matching descriptor name.
 
-All numeric values in this module are UNCALIBRATED. Provenance distinguishes repository descriptors, derived defaults, and pending manufacturer confirmation. Prior confidence is deliberately conservative and is not a probability of chemical truth.
+All numeric values in this module are UNCALIBRATED. Provenance distinguishes repository descriptors, derived defaults, and unresolved manufacturer classification. Prior confidence is deliberately conservative and is not a probability of chemical truth.
 
 ## Verification boundary
 
