@@ -146,6 +146,9 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(porous.confidence).toBeLessThan(healthy.confidence);
     expect(porous.saturationDirection).toBe("INDETERMINATE");
     expect(porous.darknessRisk).toBe("MEDIUM");
+    const dry = estimate({ diagnosis: hair({ damage: "DRY_OR_SLIGHTLY_DAMAGED" }) });
+    expect(dry.confidence).toBeLessThan(healthy.confidence);
+    expect(dry.saturationDirection).toBe("INDETERMINATE");
   });
 
   it("does not claim grey coverage for an incomplete conditional Natural family", () => {
