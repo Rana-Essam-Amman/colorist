@@ -108,6 +108,14 @@ describe("V0.5.0 directional outcome estimator Shadow", () => {
     expect(result.reflectionDirection).toBe("INDETERMINATE");
     expect(result.levelDirection).toBe("NEAR_TARGET");
     expect(result.confidenceReasons.some((reason) => reason.includes("أرقام الانعكاس"))).toBe(true);
+    const goldenDigit = estimate({
+      targetProfile: targetWithPrimary(3),
+      candidate: candidate({ components: [
+        { code: "7/43", role: "MAIN", shadowRole: "MAIN", ratio: 100, grams: null },
+      ], mainCode: "7/43" }),
+    });
+    expect(goldenDigit.reflectionDirection).toBe("INDETERMINATE");
+    expect(goldenDigit.levelDirection).toBe("NEAR_TARGET");
   });
 
   it("reports a clearly darker nominal family and high darkness risk", () => {
