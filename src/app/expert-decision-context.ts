@@ -303,7 +303,7 @@ function validateReference(
       countersValid = false;
     }
   }
-  const validScores: number[] = [];
+  const validScores = new Map<number, number>();
   if (matchesValid) {
     matches.forEach((match, index) => {
       const path = "referenceMatch.matches." + index;
@@ -321,12 +321,12 @@ function validateReference(
       } else if (match.score < 0 || match.score > 100) {
         add(errors, "NUMBER_OUT_OF_RANGE", path + ".score");
       } else {
-        validScores.push(match.score);
+        validScores.set(index, match.score);
       }
     });
-    for (let index = 1; index < validScores.length; index += 1) {
-      const previousScore = validScores[index - 1];
-      const currentScore = validScores[index];
+    for (let index = 1; index < matches.length; index += 1) {
+      const previousScore = validScores.get(index - 1);
+      const currentScore = validScores.get(index);
       if (previousScore !== undefined && currentScore !== undefined &&
         previousScore < currentScore) {
         add(errors, "INCONSISTENT_REFERENCE_MATCH",
