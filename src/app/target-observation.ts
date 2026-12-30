@@ -578,7 +578,9 @@ function validateConfirmation(value: unknown, errors: TargetValidationError[]): 
     if (value.confirmedAt !== null && Object.prototype.hasOwnProperty.call(value, "confirmedAt") && !validTimestamp) {
       // Timestamp shape errors already identify this field.
     }
-    if (status === "CORRECTED" && (!correctedObjectValid || !hasCorrection)) {
+    if (status === "CORRECTED" &&
+        (!Object.prototype.hasOwnProperty.call(value, "correctedLevels") ||
+          (correctedObjectValid && !hasCorrection))) {
       addError(errors, "CORRECTION_LEVEL_REQUIRED", path + ".correctedLevels");
     }
     if (status === "REJECTED" && hasCorrection) {
@@ -613,7 +615,7 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
   checkObject(input, "", rootFields, rootFields, errors);
 
   if (Object.prototype.hasOwnProperty.call(input, "schemaVersion")) {
-    if (typeof input.schemaVersion !== "number") {
+    if (typeof input.schemaVersion !== "number" || !Number.isFinite(input.schemaVersion)) {
       addError(errors, "INVALID_TYPE", "schemaVersion");
     } else if (input.schemaVersion !== 1) {
       addError(errors, "SCHEMA_VERSION_UNSUPPORTED", "schemaVersion");
@@ -665,7 +667,8 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
     if (input.provenanceKind === "HUMAN_EMPLOYEE" && input.adapterVersion !== null) {
       addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
     }
-    if (input.adapterId === null && input.adapterVersion !== null) {
+    if ((input.provenanceKind === "HUMAN_EMPLOYEE" || input.adapterId == null) &&
+        input.adapterVersion !== null) {
       addError(errors, "ADAPTER_VERSION_NOT_ALLOWED", "adapterVersion");
     }
   }
@@ -698,8 +701,13 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
   }
 
   if (createdAtValid && isRecord(input.confirmation)) {
+    const status = input.confirmation.status;
+    const validStatus =
+      typeof status === "string" &&
+      ["PROPOSED", "CONFIRMED", "CORRECTED", "REJECTED"].includes(status);
     const confirmedAt = input.confirmation.confirmedAt;
     if (
+      validStatus &&
       isTimestamp(confirmedAt) &&
       Date.parse(confirmedAt) < Date.parse(String(input.createdAt))
     ) {
