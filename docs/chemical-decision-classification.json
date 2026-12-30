@@ -2269,7 +2269,7 @@
     },
     {
       "id": "reference-look-label-missing-coverage-fields",
-      "filePattern": "^(src/app/reference-look-label\\\\.ts|tests/app/reference-look-label\\\\.test\\\\.ts)$",
+      "filePattern": "^(src/app/reference-look-label\\.ts|tests/app/reference-look-label\\.test\\.ts)$",
       "terms": [
         "missing"
       ],
@@ -2280,7 +2280,7 @@
     },
     {
       "id": "reference-look-label-schema-version-validation",
-      "filePattern": "^(src/app/reference-look-label\\\\.ts|tests/app/reference-look-label\\\\.test\\\\.ts)$",
+      "filePattern": "^(src/app/reference-look-label\\.ts|tests/app/reference-look-label\\.test\\.ts)$",
       "terms": [
         "unsupported"
       ],
