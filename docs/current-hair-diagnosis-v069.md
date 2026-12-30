@@ -33,7 +33,7 @@ its existing cosmetic or chemical state. The naturalLevel field describes the
 natural level where it can be identified; it is not substituted for current level.
 
 greyPercent is recorded per zone, while resistantGrey records whether grey
-resistance is known. Missing root grey percentage remains unknown and is surfaced
+resistance is known. Absent root grey percentage remains unknown and is surfaced
 as a readiness reason. The diagnosis does not infer a grey strategy.
 
 ## Provenance and employee confirmation
@@ -65,7 +65,7 @@ The assessment returns one of three statuses:
 - READY_FOR_EXPERT_DECISION means the contract contains the required readings
   and no listed safety-review reason.
 - NEEDS_EMPLOYEE_READING means confirmation or one or more diagnostic readings
-  are missing or unknown.
+  are absent or unknown.
 - NEEDS_SAFETY_REVIEW means at least one of the six safety reasons is present.
   Safety review takes precedence over ordinary reading gaps, while all applicable
   reasons remain in their fixed contract order.
@@ -83,7 +83,7 @@ than two levels are present.
 
 greyBand is a descriptive bucket from root grey percentage: zero is NONE, values
 above zero and below 30 are LOW, 30 through below 70 are MEDIUM, and 70 through 100
-are HIGH. A missing root grey percentage produces UNKNOWN.
+are HIGH. An absent root grey percentage produces UNKNOWN.
 
 Worst-known condition fields ignore UNKNOWN when at least one known value exists.
 Presence summaries use true when evidence exists, null when evidence is uncertain
