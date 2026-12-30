@@ -30,7 +30,7 @@ Catalog product-kind mapping for the coverage test:
 - 0/0 → AUXILIARY_COLOR_PRODUCT
 - five named correctors → CORRECTOR
 
-At Base, the coverage summary is derived 93, special 8, unresolved classification 0, invalid 0, total 101. Form counts are PLAIN_LEVEL 9, LEVEL_REFLECTION 84, ZERO_ZERO 1, CORRECTOR_NAME 5, CHROMA_CODE 2, SPECIAL_PENDING_CONFIRMATION 0. No entry is silently omitted. The counts are calculated from the imported source by tests, not maintained as a second catalog.
+At Base, the coverage summary is derived 93, special 8, unresolved classification 0, invalid 0, total 101. Form counts are PLAIN_LEVEL 9, LEVEL_REFLECTION 84, ZERO_ZERO 1, CORRECTOR_NAME 5, CHROMA_CODE 2, unresolved-special form 0. No entry is silently omitted. The counts are calculated from the imported source by tests, not maintained as a second catalog.
 
 ## Reflection axes
 
@@ -53,7 +53,7 @@ At Base, the coverage summary is derived 93, special 8, unresolved classificatio
 
 The existing source-backed classification file data/elgon/italy/moda-styling-shade-classification.json names digit 2 as Beige in its reflectionScale. The existing runtime parser src/domain/formula/elgon-shade-code.ts also maps digit 2 to BEIGE in REFLECTIONS, and its test src/domain/formula/elgon-shade-code.test.ts asserts that mapping. Those definitions remain untouched.
 
-V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_PENDING_ELGON_CONFIRMATION. No current runtime interpretation is silently replaced.
+V0.6.1 uses PEARL for digit 2 as directed for this independent Shadow foundation. The difference is recorded as DISPUTED_MANUFACTURER_MAPPING. No current runtime interpretation is silently replaced.
 
 ## Parser forms and product metadata
 
@@ -64,7 +64,7 @@ The parser returns a controlled VALID or INVALID result and does not throw for o
 - ZERO_ZERO: the exact auxiliary code 0/0; it has no nominal level or reflection vector.
 - CORRECTOR_NAME: a named corrector confirmed by descriptor metadata. BLUE, GREEN, ORANGE, RED, VIOLET, and ANTI-RED are recognized names. ANTI-RED is not translated to GREEN.
 - CHROMA_CODE: a numeric Chroma code only when descriptor metadata explicitly identifies CHROMA.
-- SPECIAL_PENDING_CONFIRMATION: a special-looking code without sufficient product metadata, including 901 without a Chroma descriptor.
+- unresolved-special form: a special-looking code without sufficient product metadata, including 901 without a Chroma descriptor.
 
 The numeric forms 11 and 12 are tagged HIGH_LIFT and are not treated as ordinary target depths. The current chart has six level-12 Ultra Blondes entries; 11/1 is accepted as a derived High Lift shape for this foundation, not asserted as a catalog entry.
 
