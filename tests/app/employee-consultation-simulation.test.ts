@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import EmployeeConsultationSimulation from "../../src/app/EmployeeConsultationSimulation.js";
 import {
   simulateEmployeeConsultationShadow, type ConsultationSimulationDraft, type ConsultationZoneDraft,
 } from "../../src/app/employee-consultation-simulation-adapter.js";
@@ -90,5 +93,16 @@ describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
     expect(outcome.result?.executionAllowed).toBe(false);
     expect(outcome.result?.exportAllowed).toBe(false);
     expect(outcome.result?.printAllowed).toBe(false);
+  });
+});
+
+describe("V0.5.1 employee consultation screen safety", () => {
+  it("shows Shadow calibration and closed-gate badges without execution or output actions", () => {
+    const html = renderToStaticMarkup(createElement(EmployeeConsultationSimulation));
+    expect(html).toContain("SHADOW");
+    expect(html).toContain("UNCALIBRATED");
+    expect(html).toContain("التنفيذ مغلق");
+    expect(html).not.toMatch(/اعتماد خلطة|تنفيذ الخلطة|تصدير|طباعة|Export|Print/);
+    expect(html).not.toMatch(/developerVol|developerGrams|Developer|غرام/);
   });
 });

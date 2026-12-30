@@ -21,8 +21,8 @@ export interface ConsultationZoneDraft {
   previousLightening: "" | "YES" | "NO";
   porosity: HairPorosity | "";
   damage: EmployeeHairCondition | "";
-  greyStrategy?: GreyCoverageStrategy | undefined;
-  underlyingWarmth?: UnderlyingWarmth | undefined;
+  greyStrategy?: GreyCoverageStrategy;
+  underlyingWarmth?: UnderlyingWarmth;
 }
 export interface ConsultationSimulationDraft {
   confirmed: boolean;
