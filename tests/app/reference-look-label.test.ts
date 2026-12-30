@@ -80,7 +80,7 @@ describe("reference look split", () => {
   it.each(["LOOK-000", "LOOK-031", "look-001", "LOOK-1", "LOOK-001x"])(
     "rejects invalid identifier %s",
     (id) => expect(() => deriveReferenceLookSplit(id)).toThrow(
-      "invalid look identifier:lookId",
+      "INVALID_LOOK_IDENTIFIER:lookId",
     ),
   );
 });
@@ -343,7 +343,7 @@ describe("reference look label validation", () => {
   it("throws the first code and path", () => {
     expect(() => createReferenceLookLabel(
       base("LOOK-000", "UNLABELED"),
-    )).toThrow("invalid look identifier:lookId");
+    )).toThrow("INVALID_LOOK_IDENTIFIER:lookId");
   });
 
   it("does not mutate input and deeply freezes the copy", () => {
