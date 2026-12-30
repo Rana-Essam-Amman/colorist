@@ -12,11 +12,14 @@ import {
 } from "../../src/app/reference-look-dataset.js";
 
 const seed = REFERENCE_LOOK_SEEDS[0];
+if (!seed) throw new Error("LOOK_001_SEED_NOT_FOUND");
+const firstZone = seed.zones[0];
+if (!firstZone) throw new Error("LOOK_001_ZONE_NOT_FOUND");
 
 function withZone(change: Partial<ReferenceLook["zones"][number]>): ReferenceLook {
   return {
     ...seed,
-    zones: [{ ...seed.zones[0], ...change }],
+    zones: [{ ...firstZone, ...change }],
   };
 }
 
@@ -87,7 +90,7 @@ describe("V0.6.0 reference look dataset foundation", () => {
 
   it("rejects unknown patterns, unknown zones, and an empty active-zone set", () => {
     expect(validateReferenceLook({ ...seed, pattern: "OMBRE" }).valid).toBe(false);
-    expect(validateReferenceLook({ ...seed, zones: [{ ...seed.zones[0], zoneId: "crown" }] }).valid).toBe(false);
+    expect(validateReferenceLook({ ...seed, zones: [{ ...firstZone, zoneId: "crown" }] }).valid).toBe(false);
     expect(validateReferenceLook({ ...seed, zones: [] }).valid).toBe(false);
   });
 
@@ -96,7 +99,7 @@ describe("V0.6.0 reference look dataset foundation", () => {
     expect(validateReferenceLook({ ...seed, image: "image-bytes" }).valid).toBe(false);
     expect(validateReferenceLook({
       ...seed,
-      zones: [{ ...seed.zones[0], screenshot: "capture" }],
+      zones: [{ ...firstZone, screenshot: "capture" }],
     }).valid).toBe(false);
     expect(validateReferenceLook({
       ...seed,
