@@ -17,14 +17,14 @@ const initialDraft: ConsultationSimulationDraft = {
   confirmed: false, pattern: "GLOBAL",
   zones: order.map((zoneId) => blankZone(zoneId, zoneId === "roots")),
 };
-const copperPreset = (): ConsultationSimulationDraft => ({
+export const copperPreset = (): ConsultationSimulationDraft => ({
   confirmed: false, pattern: "GLOBAL", zones: order.map((id) => id === "roots" ? {
     ...blankZone(id, true), targetLevel: "6.8", primaryReflection: "4", secondaryReflection: "3",
     mutingReflection: "8", saturation: "medium-low", currentLevel: "5", greyPercentage: "0",
-    dyeHistory: "NATURAL", previousLightening: "NO", porosity: "UNKNOWN", damage: "HEALTHY",
+    dyeHistory: "NATURAL", previousLightening: "NO", porosity: "NORMAL", damage: "HEALTHY",
   } : blankZone(id)),
 });
-const greyPreset = (): ConsultationSimulationDraft => ({
+export const greyPreset = (): ConsultationSimulationDraft => ({
   confirmed: false, pattern: "GLOBAL", zones: order.map((id) => id === "roots" ? {
     ...blankZone(id, true), targetLevel: "6.8", primaryReflection: "4", secondaryReflection: "3",
     mutingReflection: "8", saturation: "medium-low", currentLevel: "5", greyPercentage: "80",
@@ -32,7 +32,7 @@ const greyPreset = (): ConsultationSimulationDraft => ({
     greyStrategy: "FULL_COVERAGE",
   } : blankZone(id)),
 });
-const balayagePreset = (): ConsultationSimulationDraft => ({
+export const balayagePreset = (): ConsultationSimulationDraft => ({
   confirmed: false, pattern: "BALAYAGE", zones: order.map((id) => {
     const data: Record<ConsultationZoneId, { target: string; current: string }> = {
       roots: { target: "5", current: "7" }, "mid-lengths": { target: "7", current: "6" },
@@ -46,7 +46,7 @@ const balayagePreset = (): ConsultationSimulationDraft => ({
     };
   }),
 });
-const correctivePreset = (): ConsultationSimulationDraft => ({
+export const correctivePreset = (): ConsultationSimulationDraft => ({
   confirmed: false, pattern: "GLOBAL", zones: order.map((id) => id === "roots" ? {
     ...blankZone(id, true), targetLevel: "9", primaryReflection: "1", secondaryReflection: "2",
     saturation: "medium-low", currentLevel: "5", greyPercentage: "0",
@@ -139,12 +139,12 @@ export default function EmployeeConsultationSimulation() {
   const active = draft.zones.find((zone) => zone.zoneId === activeZone);
   return <section className="employee-consultation-simulation" dir="rtl" aria-label="محاكاة استشارة الموظفة">
     <header className="consultation-shadow-heading">
-      <div><span className="eyebrow">V0.5.1 · EMPLOYEE CONSULTATION</span><h2>محاكاة الاستشارة المهنية</h2>
+      <div><span className="eyebrow">V0.5.2 · EMPLOYEE CONSULTATION</span><h2>محاكاة الاستشارة المهنية</h2>
         <p>تجربة محلية مؤقتة لتقييم الهدف والتشخيص ومخاطر النتيجة. لا تُحفظ بيانات الحالة.</p></div>
       <div className="consultation-shadow-badges"><span>SHADOW</span><span>UNCALIBRATED</span><span>التنفيذ مغلق</span></div>
     </header>
     <div className="consultation-shadow-presets" aria-label="سيناريوهات جاهزة">
-      <button type="button" onClick={() => applyPreset(copperPreset)}>نحاسي عام</button>
+      <button type="button" title="مثال لشعر طبيعي سليم بمسامية طبيعية" onClick={() => applyPreset(copperPreset)}>نحاسي · شعر طبيعي سليم ومسامية طبيعية</button>
       <button type="button" onClick={() => applyPreset(greyPreset)}>بني مع شيب مرتفع</button>
       <button type="button" onClick={() => applyPreset(balayagePreset)}>Balayage</button>
       <button type="button" onClick={() => applyPreset(correctivePreset)}>تصحيح لون</button>
