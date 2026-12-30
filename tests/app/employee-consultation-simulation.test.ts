@@ -17,10 +17,10 @@ function draft(zones: readonly ConsultationZoneDraft[], pattern: ConsultationSim
   return { confirmed: true, pattern, zones };
 }
 describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
-  it("runs the copper preset through the orchestrator and returns candidates and estimates without grams", () => {
+  it("flags unknown porosity for strand testing while returning candidates and estimates without grams", () => {
     const outcome = simulateEmployeeConsultationShadow(draft([zone({ porosity: "UNKNOWN" })]));
     expect(outcome.errors).toEqual([]);
-    expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("LIFT_AND_DEPOSIT");
+    expect(outcome.result?.zones[0]?.serviceDecision.action).toBe("STRAND_TEST_FIRST");
     expect(outcome.result?.zones[0]?.formulaCandidates.candidates.length).toBeGreaterThan(0);
     expect(outcome.result?.zones[0]?.directionalEstimates.length).toBeGreaterThan(0);
     expect(outcome.result?.approvedForFormulaExecution).toBe(false);
@@ -74,7 +74,7 @@ describe("V0.5.1 employee consultation simulation Shadow adapter", () => {
     expect(outcome.result?.summary.unprovidedZones).toEqual(["mid-lengths", "ends", "face-frame"]);
     expect(outcome.result?.zones).toHaveLength(1);
   });
-  it("requires confirmation and reports invalid values without a partial result", () => {
+  it("enforces explicit target confirmation and reports invalid values without a partial result", () => {
     const unconfirmed = simulateEmployeeConsultationShadow({ ...draft([zone()]), confirmed: false });
     const invalid = simulateEmployeeConsultationShadow(draft([zone({ targetLevel: "11", primaryReflection: "10" })]));
     expect(unconfirmed.result).toBeNull();
