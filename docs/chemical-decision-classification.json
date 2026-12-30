@@ -1931,6 +1931,330 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "This exact regression-test title documents the no-DYE-fallback guard when serviceType is absent. It is test metadata, not a new chemical decision or unresolved chemical signal.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "policy-contract-field-001",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^  readonly status: PolicyStatus; readonly sourceReferences: readonly PolicySourceReference\\[\\];\n  readonly applicability: string; readonly effect: PolicyEffect; readonly severity: PolicySeverity;\n  readonly conflictsWith: readonly PolicyId\\[\\];\n  readonly supersedes: readonly PolicyId\\[\\]; readonly notes: string;\n\\};$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-002",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^const policy = \\(value: Policy\\): Policy => Object\\.freeze\\(\\{\n  \\.\\.\\.value, sourceReferences: Object\\.freeze\\(value\\.sourceReferences\\.map\\(\\(item\\) => Object\\.freeze\\(\\{ \\.\\.\\.item \\}\\)\\)\\),\n  conflictsWith: Object\\.freeze\\(\\[\\.\\.\\.value\\.conflictsWith\\]\\), supersedes: Object\\.freeze\\(\\[\\.\\.\\.value\\.supersedes\\]\\),\n\\}\\);\n$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-003",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"All formula and chemical-execution requests in the current Shadow foundation\\.\", effect: \"BLOCK_EXECUTION\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Execution is unconditionally blocked in this slice\\. No registry entry can grant execution permission\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-004",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"A proposed salon service or mix when required diagnosis zones are in scope\\.\", effect: \"REQUIRE_INPUT\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Consumes the existing ClientDiagnosis and DiagnosisAssessment contracts; no parallel diagnosis model is introduced\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-005",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Absent, unknown, or unresolved diagnosis and chemical context\\.\", effect: \"REQUIRE_INPUT\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Never infer untreated hair, passed tests, product compatibility, or unrecorded chemical values\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-006",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Any required diagnosis zone with grey percentage greater than zero\\.\", effect: \"REQUIRE_INPUT\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"An unselected strategy remains NEEDS_CHOICE\\. This policy does not select coverage/blending or assign a Natural share\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-007",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Candidate shade codes whose reflection digits include axis 2\\.\", effect: \"WARN\", severity: \"WARNING\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Shadow analysis may continue with a dispute warning\\. Any execution remains blocked\\. No legacy mapping is overwritten\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-008",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"901, 977, 0/0, BLUE, ANTI-RED, ORANGE, RED, and VIOLET\\.\", effect: \"REQUIRE_CONFIRMATION\", severity: \"WARNING\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Preserve special-code identity and source metadata; never coerce these values into an ordinary numeric Shade\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-009",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"A candidate code or requested corrector named ANTI-RED\\.\", effect: \"REQUIRE_CONFIRMATION\", severity: \"WARNING\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"RED-to-GREEN complementarity does not establish ANTI-RED as a GREEN product code or SKU\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-010",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Any product or developer whose salon stock status is absent or unconfirmed\\.\", effect: \"REQUIRE_CONFIRMATION\", severity: \"WARNING\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"Catalog presence does not prove salon stock\\. This policy does not assert 5 Vol stock availability\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-011",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Any safety blocker or hard hold in the supplied diagnosis/safety context\\.\", effect: \"BLOCK_SHADOW\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"A safety blocker takes precedence over warnings and non-blocking Shadow outcomes\\.\",\n  \\}\\),\n  policy\\(\\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-012",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\],\n    applicability: \"Any proposed service decision that depends on a target profile\\.\", effect: \"REQUIRE_CONFIRMATION\", severity: \"BLOCKER\",\n    conflictsWith: \\[\\], supersedes: \\[\\], notes: \"A swatch label or unconfirmed candidate is not a confirmed numeric target\\. No candidate ranking is performed here\\.\",\n  \\}\\),\n\\]\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-013",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^  typeof value\\.severity === \"string\" && policySeveritySet\\.has\\(value\\.severity\\) &&\n  Array\\.isArray\\(value\\.sourceReferences\\) && value\\.sourceReferences\\.every\\(isPolicySourceReference\\) &&\n  isStringArray\\(value\\.conflictsWith\\) && isStringArray\\(value\\.supersedes\\);\n\nexport function validatePolicyRegistry\\(registry: unknown\\): PolicyRegistryValidation \\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-014",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    \\}\n  \\}\n  for \\(const item of policies\\) for \\(const relation of \\[\\.\\.\\.item\\.conflictsWith, \\.\\.\\.item\\.supersedes\\]\\) \\{\n    if \\(!ids\\.has\\(relation\\)\\) errors\\.push\\(`UNKNOWN_POLICY_RELATION:\\$\\{item\\.id\\}:\\$\\{relation\\}`\\);\n    if \\(relation === item\\.id\\) errors\\.push\\(`SELF_POLICY_RELATION:\\$\\{item\\.id\\}`\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-015",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^export interface PolicyFinding \\{\n  readonly policyId: string; readonly outcome: PolicyEffect;\n  readonly severity: PolicySeverity; readonly reasonCode: string; readonly missingInputs: readonly string\\[\\];\n\\}\nexport interface PolicyGateResult \\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-016",
+      "filePattern": "^src/app/policy-registry\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^const outcomeRank: Readonly<Record<PolicyFinding\\[\"outcome\"\\], number>> = \\{ BLOCK_SHADOW: 0, REQUIRE_INPUT: 1, REQUIRE_CONFIRMATION: 2, BLOCK_EXECUTION: 3, WARN: 4, ALLOW_SHADOW: 5 \\};\nconst addFinding = \\(findings: PolicyFinding\\[\\], policyId: string, outcome: PolicyEffect, severity: PolicySeverity, reasonCode: string, inputFields: readonly string\\[\\] = \\[\\]\\): void => \\{\n  findings\\.push\\(Object\\.freeze\\(\\{ policyId, outcome, severity, reasonCode, missingInputs: Object\\.freeze\\(\\[\\.\\.\\.new Set\\(inputFields\\)\\]\\.sort\\(\\)\\) \\}\\)\\);\n\\};\nconst hasAxisTwo = \\(code: string\\): boolean => \\{$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-017",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^\n  it\\(\"rejects malformed untrusted registry data with explicit runtime validation\", \\(\\) => \\{\n    const result = validatePolicyRegistry\\(\\[\\{ id: \"MALFORMED\", conflictsWith: null, supersedes: \"not-an-array\" \\}\\]\\);\n    expect\\(result\\.valid\\)\\.toBe\\(false\\);\n    expect\\(result\\.errors\\)\\.toContain\\(\"INVALID_POLICY_RECORD:0\"\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-018",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^\n  it\\(\"validates policy relation and replacement links and rejects unknown references\", \\(\\) => \\{\n    const linked: Policy = \\{ \\.\\.\\.getPolicy\\(\"DIAGNOSIS-COMPLETE-BEFORE-SERVICE\"\\), id: \"LINK-CHECK\", conflictsWith: \\[getPolicy\\(\"EXECUTION-CLOSED-SHADOW-ONLY\"\\)\\.id\\], supersedes: \\[getPolicy\\(\"EXECUTION-CLOSED-SHADOW-ONLY\"\\)\\.id\\] \\};\n    expect\\(validatePolicyRegistry\\(\\[\\.\\.\\.POLICY_REGISTRY, linked\\]\\)\\.valid\\)\\.toBe\\(true\\);\n    const dangling: Policy = \\{ \\.\\.\\.linked, id: \"DANGLING\", conflictsWith: \\[\"GHOST-POLICY\"\\], supersedes: \\[\"ALSO-GHOST\"\\] \\};$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-019",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    const linked: Policy = \\{ \\.\\.\\.getPolicy\\(\"DIAGNOSIS-COMPLETE-BEFORE-SERVICE\"\\), id: \"LINK-CHECK\", conflictsWith: \\[getPolicy\\(\"EXECUTION-CLOSED-SHADOW-ONLY\"\\)\\.id\\], supersedes: \\[getPolicy\\(\"EXECUTION-CLOSED-SHADOW-ONLY\"\\)\\.id\\] \\};\n    expect\\(validatePolicyRegistry\\(\\[\\.\\.\\.POLICY_REGISTRY, linked\\]\\)\\.valid\\)\\.toBe\\(true\\);\n    const dangling: Policy = \\{ \\.\\.\\.linked, id: \"DANGLING\", conflictsWith: \\[\"GHOST-POLICY\"\\], supersedes: \\[\"ALSO-GHOST\"\\] \\};\n    const result = validatePolicyRegistry\\(\\[\\.\\.\\.POLICY_REGISTRY, dangling\\]\\);\n    expect\\(result\\.valid\\)\\.toBe\\(false\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-020",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    \\], formulaExecutionAllowed: false \\};\n    const withIssue = evaluateDiagnosisGates\\(validContext\\(\\{ diagnosisAssessment: incomplete \\}\\)\\);\n    expect\\(withIssue\\.shadow\\.findings\\.find\\(\\(item\\) => item\\.reasonCode === \"DIAGNOSIS_INCOMPLETE\"\\)\\?\\.missingInputs\\)\\.toContain\\(\"zones\\.roots\"\\);\n  \\}\\);\n$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-021",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    const finding = result\\.shadow\\.findings\\.find\\(\\(item\\) => item\\.policyId === \"GREY-STRATEGY-EXPLICIT\"\\);\n    expect\\(finding\\?\\.outcome\\)\\.toBe\\(\"REQUIRE_INPUT\"\\);\n    expect\\(finding\\?\\.missingInputs\\)\\.toContain\\(\"zones\\.roots\\.greyCoverageStrategy\"\\);\n  \\}\\);\n$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-022",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    const finding = result\\.shadow\\.findings\\.find\\(\\(item\\) => item\\.policyId === \"SPECIAL-CODES-NOT-ORDINARY-SHADES\"\\);\n    expect\\(finding\\?\\.outcome\\)\\.toBe\\(\"REQUIRE_CONFIRMATION\"\\);\n    expect\\(finding\\?\\.missingInputs\\)\\.toEqual\\(\\[\\.\\.\\.codes\\]\\.sort\\(\\)\\);\n  \\}\\);\n$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-023",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    const result = evaluateDiagnosisGates\\(validContext\\(\\{ candidateShadeCodes: \\[\"ANTI-RED\"\\] \\}\\)\\);\n    expect\\(result\\.shadow\\.findings\\.some\\(\\(item\\) => item\\.reasonCode === \"ANTI_RED_IDENTITY_NOT_GREEN_ALIAS\"\\)\\)\\.toBe\\(true\\);\n    expect\\(result\\.shadow\\.findings\\.some\\(\\(item\\) => item\\.missingInputs\\.includes\\(\"GREEN\"\\)\\)\\)\\.toBe\\(false\\);\n  \\}\\);\n$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-024",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^    expect\\(policySource\\)\\.not\\.toMatch\\(/\\\\\\\\u\\[0-9a-fA-F\\]\\{4\\}/\\);\n    expect\\(policyDocs\\)\\.not\\.toMatch\\(/\\\\\\\\u\\[0-9a-fA-F\\]\\{4\\}/\\);\n    expect\\(policySource\\)\\.toContain\\(\"conflictsWith\"\\);\n    expect\\(policySource\\)\\.toContain\\(\"missingInputs\"\\);\n    expect\\(policySource\\)\\.toContain\\(\"ADOPTED_WORKING_RULES\\.md\"\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-025",
+      "filePattern": "^tests/app/policy-registry\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^    expect\\(policyDocs\\)\\.not\\.toMatch\\(/\\\\\\\\u\\[0-9a-fA-F\\]\\{4\\}/\\);\n    expect\\(policySource\\)\\.toContain\\(\"conflictsWith\"\\);\n    expect\\(policySource\\)\\.toContain\\(\"missingInputs\"\\);\n    expect\\(policySource\\)\\.toContain\\(\"ADOPTED_WORKING_RULES\\.md\"\\);\n  \\}\\);$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-026",
+      "filePattern": "^docs/policy-registry-v062\\.md$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "^`ALLOW_SHADOW`, `WARN`, `REQUIRE_INPUT`, `REQUIRE_CONFIRMATION`, `BLOCK_SHADOW`, `BLOCK_EXECUTION`\\.\n\nEvery policy contains a stable unique `id`, `version`, `domain`, `title`, `status`, internal `sourceReferences`, `applicability`, `effect`, `severity`, explicit `conflictsWith: PolicyId\\[\\]`, `supersedes: PolicyId\\[\\]`, and `notes`\\. Validation accepts untrusted input as `unknown`, checks the complete policy shape with explicit type guards, and rejects malformed records, duplicate IDs, empty source references, self-links, and links to unknown policies\\.\n\n## Ten seeded policies$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field conflictsWith or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
+    },
+    {
+      "id": "policy-contract-field-027",
+      "filePattern": "^docs/policy-registry-v062\\.md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "^- Does not mutate context, registry, or nested arrays\\.\n- Returns a separate Shadow status/findings object and an independent Execution object\\.\n- Each finding contains `policyId`, `outcome`, `severity`, `reasonCode`, and `missingInputs: string\\[\\]` \\(empty when no inputs are required\\)\\.\n- Findings are sorted by severity, outcome priority, policy ID, then reason code\\. Safety blockers therefore precede warnings and non-blocking outcomes, independent of input order\\.\n- Execution always returns `status: BLOCKED`, `approvedForFormulaExecution: false`, and `developerGramsConfirmed: null`\\.$",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Exact Policy Registry contract field missingInputs or its directly scoped documentation/test reference; technical contract identifier, not a chemical decision or unresolved missing/conflict condition.",
+      "blocksFirstTenShadowCases": false,
+      "priority": 1000
     }
   ],
   "reviewedDecisionSites": [
