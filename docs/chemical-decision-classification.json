@@ -2679,6 +2679,42 @@
       "priority": 1000,
       "rationale": "Reference-match reflectionMissing fixture property in recommendation assembly tests; test data only, not missing formula input.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-shadow-service-decision-missing-input-blocks",
+      "filePattern": "^src/app/expert-shadow-service-decision[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missingInputs|MISSING_INPUTS|missing input",
+      "category": "B_INTENTIONAL_BLOCKED",
+      "priority": 1000,
+      "rationale": "Explicit missing structured diagnosis/target inputs keep the expert service route undecided; no fallback values are inferred.",
+      "blocksFirstTenShadowCases": true
+    },
+    {
+      "id": "expert-shadow-service-decision-test-missing-input-cases",
+      "filePattern": "^tests/app/expert-shadow-service-decision[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missing inputs|absent levels|CURRENT_LEVEL",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Tests assert missing-input behavior and deterministic undecided results; test coverage only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-shadow-service-decision-doc-missing-input-policy",
+      "filePattern": "^docs/expert-shadow-service-decision-v077[.]md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "Missing decision-critical readings|missing current/target",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Documents the service decision missing-input contract; documentation only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
