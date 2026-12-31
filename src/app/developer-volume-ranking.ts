@@ -119,7 +119,7 @@ const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER_PATTERN = /^[A-Za-z0-9_-]+$/;
 const SHADE_PATTERN = /^[A-Za-z0-9/-]+$/;
 const TIMESTAMP_PATTERN =
-  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 type RecordValue = Record<string, unknown>;
 
