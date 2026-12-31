@@ -2625,7 +2625,7 @@
     },
     {
       "id": "joint-blend-ranking-unsupported-enum-source",
-      "filePattern": "^src/app/joint-blend-developer-ranking\\\\.ts$",
+      "filePattern": "^src/app/joint-blend-developer-ranking\\.ts$",
       "terms": [
         "unsupported"
       ],
@@ -2636,7 +2636,7 @@
     },
     {
       "id": "joint-blend-ranking-unsupported-enum-test",
-      "filePattern": "^src/app/joint-blend-developer-ranking\\\\.ts$",
+      "filePattern": "^src/app/joint-blend-developer-ranking\\.ts$",
       "terms": [
         "unsupported"
       ],
@@ -2647,7 +2647,7 @@
     },
     {
       "id": "joint-blend-ranking-missing-fixture-test",
-      "filePattern": "^tests/app/joint-blend-developer-ranking\\\\.test\\\\.ts$",
+      "filePattern": "^tests/app/joint-blend-developer-ranking\\.test\\.ts$",
       "terms": [
         "missing"
       ],
