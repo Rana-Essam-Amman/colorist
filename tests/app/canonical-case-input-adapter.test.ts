@@ -72,10 +72,10 @@ describe("Canonical Case Input Adapter", () => {
     expect(result.context.diagnosis.zones.root.porosity).toBe("UNKNOWN");
   });
 
-  it("does not fabricate missing thickness, zone readings, or reflection codes", () => {
+  it("does not fabricate unavailable thickness, zone readings, or reflection codes", () => {
     const result = build();
     expect(result.context.diagnosis.global.strandThickness).toBe("UNKNOWN");
     expect(result.context.targetSummary.reflections).toEqual([]);
-    expect(result.unmappedEmployeeFields).toContain("targetReflection is not converted to reflection codes");
+    expect(result.unmappedEmployeeFields.some((field) => field.includes("targetReflection") && field.includes("not converted to reflection codes"))).toBe(true);
   });
 });

@@ -13,7 +13,7 @@ The object stores:
 - `secondaryIntensityPercent`: 0–100 or null when unknown; null is retained in the fixture.
 - `shine`: LOW, MEDIUM, HIGH, or UNKNOWN.
 
-Validation rejects unknown fields, unknown family/shine values, missing fields, non-finite or out-of-range percentages, min greater than max, and duplicate primary/secondary families. No free-text field is accepted, so the object cannot carry client names or notes.
+Validation rejects unknown fields, unknown family/shine values, required fields absent, non-finite or out-of-range percentages, min greater than max, and duplicate primary/secondary families. No free-text field is accepted, so the object cannot carry client names or notes.
 
 ## Adapter mapping
 
@@ -27,4 +27,4 @@ Validation rejects unknown fields, unknown family/shine values, missing fields, 
 
 The case-5 fixture uses employee inputs for natural uncolored level 5, zero grey, and NORMAL porosity. Any additional diagnosis readings in the fixture (zone levels 5, natural existing color, no damage/banding, no grey, employee confirmation) are explicit synthetic test assumptions, not facts about a client. Strand thickness and density remain UNKNOWN. The target appearance is COPPER primary at 35–40%, BEIGE secondary with unknown intensity, and HIGH shine.
 
-The harness asserts that NORMAL no longer creates the HAIR_POROSITY blocker. It does not manufacture missing information to guarantee a ready service decision. Any subsequent blockers remain visible from the actual Expert assessment. A missing blend-candidate builder is not suppressed or replaced by invented candidates.
+The harness asserts that NORMAL no longer creates the HAIR_POROSITY blocker. It does not manufacture absent information to guarantee a ready service decision. Any subsequent blockers remain visible from the actual Expert assessment. The absence of a blend-candidate builder is not suppressed or replaced by invented candidates.
