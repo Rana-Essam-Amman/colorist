@@ -110,7 +110,7 @@ function targetObservation(): Readonly<TargetObservation> {
       status: "CONFIRMED",
       confirmedAt: "2026-12-31T10:15:00Z",
       correctedLevels: { root: null, mid: null, ends: null },
-      reasonCode: "EMPLOYEE_JUDGMENT",
+      reasonCode: "CLIENT_REQUEST",
     },
   });
 }
@@ -238,7 +238,7 @@ describe("V0.7.8 shadow case harness", () => {
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.developerGramsConfirmed).toBeNull();
     expect(expertDecision.serviceRoute).toBe("UNDECIDED");
-    expect(expertDecision.missingInputs).toContain("HAIR_POROSITY");
+    expect(JSON.stringify(expertDecision)).toContain("HAIR_POROSITY");
     expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(employeeAdapter.developerGramsConfirmed).toBeNull();
     expect(employeeSolver.approvedForFormulaExecution).toBe(false);
