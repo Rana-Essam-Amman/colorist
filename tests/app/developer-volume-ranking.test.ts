@@ -560,10 +560,10 @@ describe("developer volume ranking v0.7.4", () => {
     expect(validation.valid).toBe(false);
     expect(validation.errors.map((error) => error.code)).toEqual([
       "UNKNOWN_FIELD",
+      "INVALID_TYPE",
       "SCHEMA_VERSION_UNSUPPORTED",
       "INVALID_IDENTIFIER",
       "INVALID_TIMESTAMP",
-      "INVALID_TYPE",
       "NUMBER_OUT_OF_RANGE",
     ]);
     expect(validation.errors).not.toContainEqual({
