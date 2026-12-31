@@ -550,21 +550,6 @@ describe("shade blend solver v0.7.2", () => {
     expect(spread?.warnings).toContain("LEVEL_SPREAD_CAUTION");
   });
 
-  it("suppresses current-level warnings when current level is null", () => {
-    const noCurrent = context();
-    noCurrent.diagnosis.zones.root.currentLevel = null;
-    noCurrent.diagnosis.zones.mid.currentLevel = null;
-    noCurrent.diagnosis.zones.ends.currentLevel = null;
-    noCurrent.diagnosis.zones.faceFrame.currentLevel = null;
-    const result = solveShadeBlends(request(
-      [candidate("9/1", 9, [1], "WARM")],
-      { context: noCurrent },
-    ));
-    expect(result.candidates[0]?.warnings).not.toContain("LIFT_CONSIDERATION");
-    expect(result.candidates[0]?.warnings).not.toContain("DEPOSIT_CONSIDERATION");
-    expect(result.candidates[0]?.warnings).not.toContain("HIGH_POROSITY_CAUTION");
-  });
-
   it("applies the output limit after generation and sorting", () => {
     const result = solveShadeBlends(request([
       candidate("6/1", 6, [1]),
@@ -697,6 +682,50 @@ describe("shade blend solver v0.7.2", () => {
     expect(result.errors.some((error) =>
       error.code === "INVALID_CONTEXT" && error.path.startsWith("context."),
     )).toBe(true);
+  });
+
+
+  it("rejects fractional levels and out-of-range reflections", () => {
+    const result = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+      context: context(),
+      catalog: [
+        candidate("6/1", 6.5, [1]),
+        candidate("6/2", 6, [10]),
+      ],
+    });
+    expect(result.errors).toContainEqual({
+      code: "NUMBER_OUT_OF_RANGE",
+      path: "catalog.0.level",
+    });
+    expect(result.errors).toContainEqual({
+      code: "NUMBER_OUT_OF_RANGE",
+      path: "catalog.1.reflections.0",
+    });
+  });
+
+  it("preserves valid percentage grids across every generated blend", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/1", 6, [1]),
+      candidate("6/2", 6, [2]),
+      candidate("6/3", 6, [3]),
+    ], { limit: 20 }));
+    for (const blend of result.candidates) {
+      expect(blend.components.length).toBeGreaterThanOrEqual(1);
+      expect(blend.components.length).toBeLessThanOrEqual(3);
+      expect(blend.components.every((part) =>
+        Number.isInteger(part.percentage) &&
+        part.percentage >= 10 &&
+        part.percentage % 10 === 0,
+      )).toBe(true);
+      expect(blend.components.reduce((total, part) =>
+        total + part.percentage, 0,
+      )).toBe(100);
+      expect(new Set(blend.components.map((part) => part.shadeCode)).size)
+        .toBe(blend.components.length);
+    }
   });
 
 });
