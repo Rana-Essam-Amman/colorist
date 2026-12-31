@@ -43,11 +43,17 @@ function expertPorosity(value: EmployeeInputValues["porosity"]): CurrentHairDiag
 
 function chemicalHistory(
   value: EmployeeInputValues["hairHistory"],
+  existing: CurrentHairDiagnosis["global"]["previousChemicalServices"],
 ): CurrentHairDiagnosis["global"]["previousChemicalServices"] {
   if (value === "NATURAL") return ["NONE"];
-  if (value === "PREVIOUSLY_LIGHTENED") return ["BLEACH"];
-  if (value === "PREVIOUSLY_COLORED" || value === "") return ["UNKNOWN"];
-  return ["UNKNOWN"];
+  if (value === "PREVIOUSLY_LIGHTENED") {
+    return existing.includes("BLEACH") ? existing : [...existing.filter((service) => service !== "NONE"), "BLEACH"];
+  }
+  if (value === "PREVIOUSLY_COLORED" &&
+      (existing.length === 0 || existing.includes("NONE") || existing.includes("UNKNOWN"))) {
+    return ["UNKNOWN"];
+  }
+  return existing;
 }
 
 export function buildCanonicalCaseInput(
@@ -64,7 +70,10 @@ export function buildCanonicalCaseInput(
     },
     global: {
       ...input.diagnosisReadings.global,
-      previousChemicalServices: chemicalHistory(input.employeeInput.hairHistory),
+      previousChemicalServices: chemicalHistory(
+        input.employeeInput.hairHistory,
+        input.diagnosisReadings.global.previousChemicalServices,
+      ),
     },
   };
   const targetAppearance = createTargetAppearance(input.targetAppearance);
@@ -85,7 +94,7 @@ export function buildCanonicalCaseInput(
     context,
     mappings: [
       "employeeInput.porosity: NORMAL -> MEDIUM; UNKNOWN remains UNKNOWN; applied to all zones as a declared global-reading assumption",
-      "employeeInput.hairHistory: NATURAL -> NONE; PREVIOUSLY_LIGHTENED -> BLEACH; PREVIOUSLY_COLORED/empty -> UNKNOWN",
+      "employeeInput.hairHistory: NATURAL -> NONE; PREVIOUSLY_LIGHTENED -> BLEACH; PREVIOUSLY_COLORED -> preserve exact diagnosis services when supplied; otherwise UNKNOWN; empty -> preserve diagnosis reading",
       "targetAppearance: preserved as structured target metadata; not converted to numeric reflection codes",
     ],
     unmappedEmployeeFields: [
