@@ -5,6 +5,7 @@ import {
   rankJointBlendDeveloperCandidates,
   validateJointBlendDeveloperRankingRequest,
 } from "../../src/app/joint-blend-developer-ranking.js";
+import { createDeveloperVolumeRankingRequest, rankDeveloperVolumes } from "../../src/app/developer-volume-ranking.js";
 import type { ExpertDecisionContext } from "../../src/app/expert-decision-context.js";
 import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.js";
 import type { TargetSummary } from "../../src/app/target-observation.js";
@@ -117,7 +118,67 @@ describe("joint blend developer ranking", () => {
         predictedLevel: 6, naturalShare: 0.2, blendScore: 90 }], maxCandidates: 4,
     }));
     expect(result.candidates).toHaveLength(4);
+    expect(result.candidates.map(candidate => candidate.volume)).toEqual([10, 20, 30, 40]);
     expect(result.evaluatedPairCount).toBe(4);
+  });
+  it("keeps the two highest-scoring pairs per blend before filling remaining candidates", () => {
+    const result = rankJointBlendDeveloperCandidates(request({
+      blends: [
+        { candidateId: "first", components: [{ shadeCode: "6/0", percentage: 100 }],
+          predictedLevel: 6, naturalShare: 0.2, blendScore: 100 },
+        { candidateId: "second", components: [{ shadeCode: "7/1", percentage: 100 }],
+          predictedLevel: 6, naturalShare: 0.2, blendScore: 70 },
+        { candidateId: "third", components: [{ shadeCode: "8/1", percentage: 100 }],
+          predictedLevel: 6, naturalShare: 0.2, blendScore: 69 },
+      ],
+      maxCandidates: 5,
+    }));
+    expect(result.candidates.map(candidate => candidate.candidateId))
+      .toEqual(["first", "first", "second", "second", "third"]);
+    expect(result.candidates.filter(candidate => candidate.candidateId === "first")).toHaveLength(2);
+    expect(result.candidates.map(candidate => candidate.blendScore)).toEqual([100, 100, 70, 70, 69]);
+  });
+  it("uses candidateId as the final deterministic tie breaker", () => {
+    const result = rankJointBlendDeveloperCandidates(request({
+      blends: [
+        { candidateId: "zeta", components: [{ shadeCode: "6/0", percentage: 100 }],
+          predictedLevel: 6, naturalShare: 0.2, blendScore: 80 },
+        { candidateId: "alpha", components: [{ shadeCode: "7/1", percentage: 100 }],
+          predictedLevel: 6, naturalShare: 0.2, blendScore: 80 },
+      ],
+      maxCandidates: 2,
+    }));
+    expect(result.candidates.map(candidate => candidate.candidateId)).toEqual(["alpha", "zeta"]);
+  });
+  it("supports a partial available-volume list without inventing candidates", () => {
+    const result = rankJointBlendDeveloperCandidates(request({
+      blends: [{ candidateId: "partial", components: [{ shadeCode: "6/0", percentage: 100 }],
+        predictedLevel: 6, naturalShare: 0.2, blendScore: 90 }],
+      availableVolumes: [20, 30],
+      maxCandidates: 5,
+    }));
+    expect(result.status).toBe("JOINT_CANDIDATES_RANKED");
+    expect(result.evaluatedPairCount).toBe(2);
+    expect(result.candidates.map(candidate => candidate.volume)).toEqual([20, 30]);
+  });
+  it("preserves developer reasons and warnings from the delegated ranker", () => {
+    const expertContext = context(true, "HIGH", 4);
+    const blend = { components: [{ shadeCode: "8/1", percentage: 100 }],
+      predictedLevel: 6, naturalShare: 0, blendScore: 90 };
+    const delegated = rankDeveloperVolumes(createDeveloperVolumeRankingRequest({
+      schemaVersion: 1, rankingId: "joint_v075-meta", createdAt: "2026-12-31T10:20:00Z",
+      context: expertContext, blend,
+    }));
+    const result = rankJointBlendDeveloperCandidates(request({
+      context: expertContext,
+      blends: [{ candidateId: "metadata", ...blend }],
+      maxCandidates: 4,
+    }));
+    for (const candidate of result.candidates) {
+      const source = delegated.candidates.find(item => item.volume === candidate.volume);
+      expect(candidate.developerReasons).toEqual(source?.reasons);
+      expect(candidate.developerWarnings).toEqual(source?.warnings);
+    }
   });
   it("returns employee-input and safety gates without candidates", () => {
     const employee = createJointBlendDeveloperRankingRequest({ ...request(), context: context(false) });
