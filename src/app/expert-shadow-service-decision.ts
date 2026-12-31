@@ -9,6 +9,7 @@ import {
   type ExpertDecisionContext,
 } from "./expert-decision-context.js";
 import {
+  assessTargetObservationQuality,
   summarizeTargetObservation,
   validateTargetObservation,
   type TargetObservation,
@@ -121,8 +122,9 @@ function severeCondition(diagnosis: CurrentHairDiagnosis): boolean {
 }
 
 function targetConfidenceMissing(observation: TargetObservation): boolean {
-  return [observation.zones.root, observation.zones.mid, observation.zones.ends]
-    .some((zone) => !Number.isFinite(zone.confidence));
+  return assessTargetObservationQuality(observation).reasons.some((reason) =>
+    reason.includes("CONFIDENCE")
+  );
 }
 
 function missingInputs(
@@ -225,8 +227,12 @@ export function decideExpertShadowService(
   const diagnosisSummary = summarizeCurrentHairDiagnosis(diagnosis);
   const diagnosisAssessment = assessCurrentHairDiagnosis(diagnosis);
   const targetSummary = summarizeTargetObservation(request.targetObservation);
+  const targetQuality = assessTargetObservationQuality(request.targetObservation);
   const missing = missingInputs(request.context, request.targetObservation);
   const blockers = [...contextAssessment.blockers];
+  if (targetQuality.status !== "READY_FOR_EMPLOYEE_CONFIRMATION") {
+    blockers.push("TARGET_OBSERVATION_QUALITY_NOT_READY");
+  }
 
   if (!targetValidation.valid) {
     blockers.push("TARGET_OBSERVATION_INVALID");
@@ -239,10 +245,15 @@ export function decideExpertShadowService(
   }
 
   if (severeCondition(diagnosis) || hasDangerousHistory(diagnosis) ||
-    diagnosisAssessment.status === "NEEDS_SAFETY_REVIEW") {
-    const reasons = severeCondition(diagnosis)
-      ? ["SEVERE_HAIR_CONDITION"]
-      : ["INCOMPATIBLE_CHEMICAL_HISTORY"];
+    diagnosisAssessment.status === "NEEDS_SAFETY_REVIEW" ||
+    request.recommendation.status === "NEEDS_SAFETY_REVIEW") {
+    const reasons: string[] = [];
+    if (severeCondition(diagnosis)) reasons.push("SEVERE_HAIR_CONDITION");
+    if (hasDangerousHistory(diagnosis)) reasons.push("INCOMPATIBLE_CHEMICAL_HISTORY");
+    if (diagnosisAssessment.status === "NEEDS_SAFETY_REVIEW" ||
+      request.recommendation.status === "NEEDS_SAFETY_REVIEW") {
+      reasons.push("SAFETY_REVIEW_REQUIRED");
+    }
     return result(
       "DEFER_SERVICE",
       "UNDECIDED",
@@ -256,7 +267,8 @@ export function decideExpertShadowService(
   }
 
   if (targetSummary.level === null || contextSummary.currentLevel === null ||
-    !targetValidation.valid || missing.length > 0 ||
+    !targetValidation.valid || targetQuality.status !== "READY_FOR_EMPLOYEE_CONFIRMATION" ||
+    missing.length > 0 ||
     contextAssessment.status !== "READY_FOR_SERVICE_DECISION" ||
     request.recommendation.status === "NEEDS_SAFETY_REVIEW" ||
     request.recommendation.status === "NEEDS_EMPLOYEE_INPUT") {
@@ -276,6 +288,11 @@ export function decideExpertShadowService(
   const artificialColor = diagnosisSummary.artificialColorPresent === true;
   const banding = diagnosisSummary.bandingPresent === true;
   const greyPercent = diagnosisSummary.rootGreyPercent ?? 0;
+  const greyZoneCount = [diagnosis.zones.root, diagnosis.zones.mid, diagnosis.zones.ends]
+    .filter((zone) => zone.greyPercent !== null && zone.greyPercent > 0).length;
+  const greyZoneStrategy: ExpertShadowZoneStrategy = greyZoneCount > 1
+    ? "FULL_HEAD"
+    : "ROOTS_ONLY";
   const resistantGrey = diagnosisSummary.resistantGrey === "YES";
   const resistantUnknown = diagnosisSummary.resistantGrey === "UNKNOWN";
   const highPorosity = diagnosisSummary.worstPorosity === "HIGH";
@@ -325,11 +342,12 @@ export function decideExpertShadowService(
     );
   }
 
-  if (greyPercent >= HYPOTHESIS_THRESHOLDS.impactfulGreyPercent ||
-    resistantGrey || resistantUnknown) {
+  if (greyPercent > 0 &&
+    (greyPercent >= HYPOTHESIS_THRESHOLDS.impactfulGreyPercent ||
+      resistantGrey || resistantUnknown)) {
     return result(
       "DIRECT_GREY_COVERAGE",
-      "ROOTS_ONLY",
+      greyZoneStrategy,
       resistantUnknown ? "MANDATORY" : resistantGrey ? "RECOMMENDED" : "NOT_REQUIRED",
       "SINGLE_SESSION",
       ["IMPACTFUL_OR_RESISTANT_GREY"],
