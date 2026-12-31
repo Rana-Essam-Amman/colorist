@@ -59,7 +59,10 @@ export type ExpertShadowSessionPlan =
 export interface ExpertShadowServiceDecisionRequest {
   context: ExpertDecisionContext;
   targetObservation: TargetObservation;
-  recommendation: Pick<\n    Readonly<ExpertShadowRecommendationPacket>,\n    "status" | "aggregatedWarnings"\n  >;
+  recommendation: Pick<
+    Readonly<ExpertShadowRecommendationPacket>,
+    "status" | "aggregatedWarnings"
+  >;
 }
 
 export interface ExpertShadowServiceDecision {
@@ -268,7 +271,9 @@ export function decideExpertShadowService(
 
   if (targetSummary.level === null || contextSummary.currentLevel === null ||
     !targetValidation.valid || targetQuality.status !== "READY_FOR_EMPLOYEE_CONFIRMATION" ||
-    missing.length > 0 ||
+    missing.some((item) => item !== MISSING_INPUTS.resistance ||
+      (diagnosisSummary.rootGreyPercent ?? 0) <
+        HYPOTHESIS_THRESHOLDS.impactfulGreyPercent) ||
     contextAssessment.status !== "READY_FOR_SERVICE_DECISION" ||
     request.recommendation.status === "NEEDS_SAFETY_REVIEW" ||
     request.recommendation.status === "NEEDS_EMPLOYEE_INPUT") {
