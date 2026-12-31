@@ -85,6 +85,9 @@ function context(
     matches: [match],
     totalLabels: 1,
     eligibleLabels: 1,
+    excludedHoldout: 0,
+    excludedNotConfirmed: 0,
+    excludedDuplicate: 0,
   };
   return {
     schemaVersion: 1,
@@ -95,9 +98,10 @@ function context(
     referenceMatch,
     greyStrategy,
     constraints: {
-      maximumLiftLevels: 4,
-      maximumDepositLevels: 3,
-      maximumProcessingMinutes: null,
+      allowBleach: "NO",
+      allowPermanentColor: "YES",
+      strandTestStatus: "PASSED",
+      maxProcessingMinutes: 120,
     },
   };
 }
