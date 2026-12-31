@@ -132,10 +132,12 @@ describe("shade blend solver v0.7.2", () => {
       candidate("6/1", 6, [1], "NEUTRAL"),
     ]));
     expect(result.status).toBe("BLENDS_RANKED");
-    expect(result.candidates[0].components).toEqual([
+    const best = result.candidates[0];
+    if (!best) throw new Error("Expected one ranked blend");
+    expect(best.components).toEqual([
       { shadeCode: "6/1", percentage: 100 },
     ]);
-    expect(result.candidates[0].score).toBe(100);
+    expect(best.score).toBe(100);
     expect(result.generatedCount).toBe(1);
   });
 
@@ -295,16 +297,21 @@ describe("shade blend solver v0.7.2", () => {
     const result = solveShadeBlends(created);
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.candidates)).toBe(true);
-    expect(input.catalog[0].shadeCode).toBe("6/1");
+    const originalCandidate = input.catalog[0];
+    if (!originalCandidate) throw new Error("Expected original catalogue item");
+    expect(originalCandidate.shadeCode).toBe("6/1");
   });
 
   it("does not expose developer, grams, time, or service fields", () => {
     const result = solveShadeBlends(request([candidate("6/1", 6, [1])]));
     const blend = result.candidates[0];
+    if (!blend) throw new Error("Expected a candidate blend");
+    const component = blend.components[0];
+    if (!component) throw new Error("Expected a blend component");
     expect(Object.keys(blend)).not.toEqual(expect.arrayContaining([
       "developer", "developerRatio", "grams", "processingMinutes", "service",
     ]));
-    expect(Object.keys(blend.components[0])).toEqual(["shadeCode", "percentage"]);
+    expect(Object.keys(component)).toEqual(["shadeCode", "percentage"]);
   });
 
   it("returns ordered reason and warning codes", () => {
@@ -350,7 +357,9 @@ describe("shade blend solver v0.7.2", () => {
       ], {
         context: context({ level: 6, reflections: [1], warmth: targetWarmth }),
       }));
-      expect(result.candidates[0].warmthRelation).toBe(expected);
+      const best = result.candidates[0];
+      if (!best) throw new Error("Expected a candidate blend");
+      expect(best.warmthRelation).toBe(expected);
     },
   );
 
@@ -359,7 +368,9 @@ describe("shade blend solver v0.7.2", () => {
       candidate("6/1", 6, [1], "UNKNOWN"),
       candidate("6/2", 6, [2], "UNKNOWN"),
     ]));
-    expect(result.candidates[0].predictedWarmth).toBe("UNKNOWN");
-    expect(result.candidates[0].warmthScore).toBeNull();
+    const best = result.candidates[0];
+    if (!best) throw new Error("Expected a candidate blend");
+    expect(best.predictedWarmth).toBe("UNKNOWN");
+    expect(best.warmthScore).toBeNull();
   });
 });

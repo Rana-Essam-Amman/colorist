@@ -599,18 +599,28 @@ function generate(
   ));
   for (const shade of pool) add([{ shade, percentage: 100 }]);
   for (let first = 0; first < pool.length; first += 1) {
+    const firstShade = pool[first];
+    if (!firstShade) continue;
     for (let second = first + 1; second < pool.length; second += 1) {
+      const secondShade = pool[second];
+      if (!secondShade) continue;
       for (let percentage = 10; percentage <= 90; percentage += 10) {
         add([
-          { shade: pool[first], percentage },
-          { shade: pool[second], percentage: 100 - percentage },
+          { shade: firstShade, percentage },
+          { shade: secondShade, percentage: 100 - percentage },
         ]);
       }
     }
   }
   for (let first = 0; first < pool.length; first += 1) {
+    const firstShade = pool[first];
+    if (!firstShade) continue;
     for (let second = first + 1; second < pool.length; second += 1) {
+      const secondShade = pool[second];
+      if (!secondShade) continue;
       for (let third = second + 1; third < pool.length; third += 1) {
+        const thirdShade = pool[third];
+        if (!thirdShade) continue;
         for (let firstShare = 10; firstShare <= 80; firstShare += 10) {
           for (
             let secondShare = 10;
@@ -620,9 +630,9 @@ function generate(
             const thirdShare = 100 - firstShare - secondShare;
             if (thirdShare < 10) continue;
             add([
-              { shade: pool[first], percentage: firstShare },
-              { shade: pool[second], percentage: secondShare },
-              { shade: pool[third], percentage: thirdShare },
+              { shade: firstShade, percentage: firstShare },
+              { shade: secondShade, percentage: secondShare },
+              { shade: thirdShade, percentage: thirdShare },
             ]);
           }
         }
