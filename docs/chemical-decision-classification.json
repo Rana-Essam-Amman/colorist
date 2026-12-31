@@ -2361,7 +2361,7 @@
     },
     {
       "id": "expert-decision-context-schema-version-unsupported",
-      "filePattern": "^src/app/expert-decision-context\\\\.ts$",
+      "filePattern": "^src/app/expert-decision-context\\.ts$",
       "terms": [
         "unsupported"
       ],
@@ -2373,11 +2373,11 @@
     },
     {
       "id": "expert-decision-context-test-missing-fields",
-      "filePattern": "^tests/app/expert-decision-context\\\\.test\\\\.ts$",
+      "filePattern": "^tests/app/expert-decision-context\\.test\\.ts$",
       "terms": [
         "missing"
       ],
-      "contextPattern": "reflectionMissing|const missing = context|missing\\\\.targetSummary|validateExpertDecisionContext\\\\(missing\\\\)|a missing reference counter",
+      "contextPattern": "reflectionMissing|const missing = context|missing\\.targetSummary|validateExpertDecisionContext\\\\(missing\\\\)|a missing reference counter",
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Test fixtures and assertions for missing structural contract fields; technical test coverage, not a chemical decision.",
