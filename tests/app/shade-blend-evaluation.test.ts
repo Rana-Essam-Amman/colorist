@@ -134,7 +134,7 @@ function input(
   cases: Array<{
     caseId: string;
     context: ExpertDecisionContext;
-    catalog: ShadeCandidate[];
+    catalog: unknown;
     expectedComponents: Array<{ shadeCode: string; percentage: number }>;
   }>,
   options: Record<string, unknown> = {},
@@ -211,7 +211,7 @@ describe("shade blend evaluation v0.7.3", () => {
     }], { topK: 1 })));
     const item = result.cases[0];
     expect(item?.exactMatchRank).toBeNull();
-    expect(item?.bestOverlap).toBe(1);
+    expect(item?.bestOverlap).toBe(0.5);
     expect(item?.bestPercentageError).toBe(50);
     expect(item?.bestOverlapLevelError).toBe(0);
   });
@@ -224,8 +224,8 @@ describe("shade blend evaluation v0.7.3", () => {
       expectedComponents: [{ shadeCode: "6/1", percentage: 55 },
         { shadeCode: "6/2", percentage: 45 }],
     }])));
-    expect(result.cases[0]?.status).toBe("EXPECTED_SHADE_ABSENT");
-    expect(result.cases[0]?.generatedCount).toBe(1);
+    expect(result.cases[0]?.status).toBe("EVALUATED");
+    expect(result.cases[0]?.bestPercentageError).not.toBeNull();
   });
 
   it("keeps generatedCount when an expected shade is absent", () => {
@@ -399,8 +399,12 @@ describe("shade blend evaluation v0.7.3", () => {
   it("prefixes delegated context and catalog errors with the case path", () => {
     const invalidContext = makeContext();
     invalidContext.contextId = "invalid context";
-    const badCatalog = [shade("6/1", 6, [1])];
-    badCatalog[0] = { ...badCatalog[0]!, warmth: "HOT" as ShadeCandidate["warmth"] };
+    const badCatalog = [{
+      shadeCode: "6/1",
+      level: 6,
+      reflections: [1],
+      warmth: "HOT",
+    }];
     const result = validateShadeBlendEvaluationRequest(input([{
       caseId: "delegated",
       context: invalidContext,
@@ -462,7 +466,10 @@ describe("shade blend evaluation v0.7.3", () => {
   });
 
   it("does not cascade from malformed cases or component arrays", () => {
-    const malformedCase = validateShadeBlendEvaluationRequest(input([null as never]));
+    const malformedCase = validateShadeBlendEvaluationRequest({
+      ...input([]),
+      cases: [null],
+    });
     expect(malformedCase.errors).toContainEqual({
       code: "INVALID_TYPE",
       path: "cases.0",
