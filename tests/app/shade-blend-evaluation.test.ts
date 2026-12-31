@@ -220,10 +220,12 @@ describe("shade blend evaluation v0.7.3", () => {
     const result = evaluateShadeBlends(createShadeBlendEvaluationRequest(input([{
       caseId: "fine_percent",
       context: makeContext(6, [1]),
-      catalog: [shade("6/1", 6, [1])],
-      expectedComponents: [{ shadeCode: "6/1", percentage: 55 },
-        { shadeCode: "6/2", percentage: 45 }],
-    }])));
+      catalog: [shade("6/1", 6, [1]), shade("6/2", 6, [2])],
+      expectedComponents: [
+        { shadeCode: "6/1", percentage: 55 },
+        { shadeCode: "6/2", percentage: 45 },
+      ],
+    }], { topK: 20 })));
     expect(result.cases[0]?.status).toBe("EVALUATED");
     expect(result.cases[0]?.bestPercentageError).not.toBeNull();
   });
