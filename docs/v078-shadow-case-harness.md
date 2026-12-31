@@ -61,7 +61,7 @@ Strand-test state is UNKNOWN and bleach permission is UNDECIDED; these are
 fixture inputs, not facts about a real client.
 
 The service decision returns only route, zone strategy, strand requirement,
-session plan, reason/blocker codes, missing inputs, hypothesis flags, and its
+session plan, reason/blocker codes, unresolved input list, hypothesis flags, and its
 shadow safety flags. It does not return a formula, shade ratios, developer
 volume/grams, or processing time.
 
