@@ -121,12 +121,13 @@ describe("expert shadow recommendation assembly", () => {
       .toContainEqual({ code: "INVALID_IDENTIFIER", path: "recommendationId" });
   });
   it("prefixes joint validation paths and does not mutate caller input", () => {
-    const raw = outer({ jointRequest: jointRequest({ maxCandidates: 0 }) });
-    const before = JSON.stringify(raw);
-    expect(validateExpertShadowRecommendationRequest(raw).errors).toContainEqual({
+    const invalid = outer({ jointRequest: jointRequest({ maxCandidates: 0 }) });
+    expect(validateExpertShadowRecommendationRequest(invalid).errors).toContainEqual({
       code: "INVALID_JOINT_REQUEST", path: "jointRequest.maxCandidates",
     });
-    createExpertShadowRecommendationRequest(outer());
+    const raw = outer();
+    const before = JSON.stringify(raw);
+    createExpertShadowRecommendationRequest(raw);
     expect(JSON.stringify(raw)).toBe(before);
   });
   it("matches the direct ranker defaults for status, top candidate and counts", () => {
