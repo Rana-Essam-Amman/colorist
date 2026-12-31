@@ -4,7 +4,10 @@ import {
   createExpertShadowRecommendationRequest,
   validateExpertShadowRecommendationRequest,
 } from "../../src/app/expert-shadow-recommendation.js";
-import { rankJointBlendDeveloperCandidates } from "../../src/app/joint-blend-developer-ranking.js";
+import {
+  createJointBlendDeveloperRankingRequest,
+  rankJointBlendDeveloperCandidates,
+} from "../../src/app/joint-blend-developer-ranking.js";
 import type { ExpertDecisionContext } from "../../src/app/expert-decision-context.js";
 import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.js";
 import type { TargetSummary } from "../../src/app/target-observation.js";
