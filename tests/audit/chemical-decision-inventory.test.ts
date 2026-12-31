@@ -20,7 +20,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.aggregateHashMismatch).toBe(false);
  expect(summary.candidateAggregateHash).toBe(baseline.aggregateHash);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
  expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
- expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(222);
+ expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(223);
  const policyContractRules = classification.rules.filter((rule:{id:string}) => rule.id.startsWith("policy-contract-field-"));
  expect(policyContractRules).toHaveLength(27);
  expect(policyContractRules.every((rule:{category:string;priority:number;rationale:string}) => rule.category === "H_TECHNICAL_ONLY" && rule.priority === 1000 && rule.rationale.includes("Policy Registry contract field"))).toBe(true);
@@ -39,6 +39,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
 
  expect(summary.ruleHitCounts["expert-decision-context-schema-version-unsupported"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-doc-missing-warning-description"]).toBe(1);
+ expect(summary.ruleHitCounts["shade-blend-solver-test-schema-version-unsupported"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-source-warmth-conflict-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-source-schema-version-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-test-warmth-conflict-code"]).toBe(2);
