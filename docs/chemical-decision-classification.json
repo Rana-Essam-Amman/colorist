@@ -2586,6 +2586,18 @@
       "priority": 1000,
       "rationale": "Expected schema-version validation code in evaluation request tests; test coverage only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "developer-volume-ranking-source-schema-version-code",
+      "filePattern": "^src/app/developer-volume-ranking[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation code for the developer volume ranking request; technical validation only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
