@@ -2473,7 +2473,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "missing grey coverage\\\\s+component",
+      "contextPattern": "missing grey coverage\\s+component",
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Describes a non-blocking shadow blend warning in documentation; not a missing formula input.",
