@@ -2538,6 +2538,54 @@
       "priority": 1000,
       "rationale": "Schema-version validation fixture and expected error identifier in shadow solver tests; test coverage only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-evaluation-doc-missing-metric-explanation",
+      "filePattern": "^docs/shade-blend-evaluation-v073[.]md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "shade missing from either side contributes zero|Therefore, a missing",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Explains zero-valued shade-code comparison in evaluation metrics; documentation only, not a missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-evaluation-source-schema-version-code",
+      "filePattern": "^src/app/shade-blend-evaluation[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation code for the evaluation request; technical validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-evaluation-test-reflection-missing-fixture",
+      "filePattern": "^tests/app/shade-blend-evaluation[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Existing ranking result field used in an evaluation fixture; test data only, not missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-evaluation-test-schema-version-unsupported",
+      "filePattern": "^tests/app/shade-blend-evaluation[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Expected schema-version validation code in evaluation request tests; test coverage only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
