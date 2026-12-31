@@ -243,6 +243,7 @@ function validateCase(
   createdAtValid: boolean,
   limitsValid: boolean,
   seenIds: Set<string>,
+  createdAt: string,
   errors: ShadeBlendEvaluationError[],
 ): void {
   const path = "cases." + index;
@@ -307,11 +308,9 @@ function validateCase(
     const delegated = validateShadeBlendSolverRequest({
       schemaVersion: 1,
       solverId: "evaluation-case",
-      createdAt: (value as RecordValue).createdAt ?? undefined,
+      createdAt,
       context: value.context,
       catalog: value.catalog,
-      limit: undefined,
-      poolSize: undefined,
     });
     for (const error of delegated.errors) {
       if (
@@ -322,7 +321,7 @@ function validateCase(
       ) {
         addError(
           errors,
-          error.code as ShadeBlendEvaluationErrorCode,
+          error.code,
           path + "." + error.path,
         );
       }
@@ -409,6 +408,7 @@ export function validateShadeBlendEvaluationRequest(
           createdAtValid,
           limitsValid,
           seenIds,
+          input.createdAt as string,
           errors,
         );
       });
@@ -483,7 +483,6 @@ function metricsForCandidate(
     predictedLevel: number;
   },
   expected: readonly ShadeBlendExpectedComponent[],
-  catalog: readonly ShadeCandidate[],
   expectedLevel: number,
 ): RawCaseMetrics {
   const actualMap = componentMap(candidate.components);
@@ -502,7 +501,6 @@ function metricsForCandidate(
     ? 0
     : percentageDifference / union.size;
   const overlapLevelError = Math.abs(candidate.predictedLevel - expectedLevel);
-  void catalog;
   return { overlap, percentageError, overlapLevelError };
 }
 
@@ -587,7 +585,6 @@ function evaluateCase(
     const metrics = metricsForCandidate(
       candidate,
       item.expectedComponents,
-      item.catalog,
       expectedLevel,
     );
     if (metrics.overlap > bestOverlapRaw) {
@@ -606,7 +603,6 @@ function evaluateCase(
     : metricsForCandidate(
       candidates[bestOverlapRank - 1]!,
       item.expectedComponents,
-      item.catalog,
       expectedLevel,
     );
   const raw = bestRaw === null
