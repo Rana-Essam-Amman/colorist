@@ -2598,6 +2598,18 @@
       "priority": 1000,
       "rationale": "Schema-version validation code for the developer volume ranking request; technical validation only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "developer-volume-ranking-test-reflection-missing-fixture",
+      "filePattern": "^tests/app/developer-volume-ranking[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Existing reference-match fixture field in developer volume ranking tests; test data only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
