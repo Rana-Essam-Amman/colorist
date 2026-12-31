@@ -2382,6 +2382,90 @@
       "priority": 1000,
       "rationale": "Test fixtures and assertions for missing structural contract fields; technical test coverage, not a chemical decision.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-doc-conflict-explanation",
+      "filePattern": "^docs/shade-candidate-ranking-v071[.]md$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "conflict, and natural reflection",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Explains a warmth-relation reason code in ranking documentation; documentation terminology only, not a chemical decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-doc-missing-reflection-explanation",
+      "filePattern": "^docs/shade-candidate-ranking-v071[.]md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missing natural reflection",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Describes a non-blocking candidate warning in ranking documentation; not a missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-source-warmth-conflict-code",
+      "filePattern": "^src/app/shade-candidate-ranking[.]ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "WARMTH_CONFLICT",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Typed candidate warmth comparison reason code; ranking metadata only, not a chemical conflict decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-source-reflection-missing-fields",
+      "filePattern": "^src/app/shade-candidate-ranking[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|missing: number\\[\\]|const missing =|candidateSet[.]has\\(value\\)|return \\{ overlap, missing|reflection[.]missing[.]length",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Typed set-difference output and local reflection comparison variables; ranking data only, not missing formula inputs.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-source-schema-version-code",
+      "filePattern": "^src/app/shade-candidate-ranking[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version input validation code for the candidate-ranking request; technical validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-test-reflection-missing-fields",
+      "filePattern": "^tests/app/shade-candidate-ranking[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|rejects missing required root fields",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Candidate-ranking test fixture, output field, and request-shape assertion; test coverage only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-candidate-ranking-test-schema-version-code",
+      "filePattern": "^tests/app/shade-candidate-ranking[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED|rejects unsupported schema versions",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Candidate-ranking schema-version validation test and expected error identifier; test coverage only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
