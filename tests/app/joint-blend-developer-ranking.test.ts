@@ -143,7 +143,7 @@ describe("joint blend developer ranking", () => {
     for (const createdAt of [
       "2026-12-31T10:20:00", "2026-12-31T10:20:00.1234Z",
     ]) {
-      expect(validateJointBlendDeveloperRankingRequest(request({ createdAt })).errors)
+      expect(validateJointBlendDeveloperRankingRequest({ ...request(), createdAt }).errors)
         .toContainEqual({ code: "INVALID_TIMESTAMP", path: "createdAt" });
     }
   });
