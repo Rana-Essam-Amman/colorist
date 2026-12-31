@@ -2,22 +2,61 @@
 
 ## Scope
 
-This deterministic, pure assembly layer packages the existing joint blend/developer ranking result for employee review. It does not add chemistry, recalculate ranking, choose a service, calculate a mix, grams, or processing time, and has no UI, persistence, network, or production-service integration.
+This pure assembly layer packages the existing joint blend/developer ranking
+for employee review. It adds no chemistry and does not recalculate ranking.
+It makes no service, mixing, grams, or processing-time decision.
+There is no UI, persistence, network, or production-service integration.
 
 ## Request normalization
 
-The assembler validates the caller's original joint request with the existing joint validator before normalization. It clones the request, supplies `maxCandidates: 5` only when that property is absent, and supplies `availableVolumes: [10, 20, 30, 40]` only when that property is absent. Those defaults are explicit in this assembly layer and mirror the current joint ranker's defaults. Present values, including invalid null values, are never replaced. The resulting clone is passed to the existing joint request creator and its frozen result is stored as `jointRequest`. The creator itself does not provide these defaults.
+The original joint request is validated first with the existing joint
+validator. The assembly layer then clones it before applying defaults.
 
-The packet's `availableVolumes` is taken from the normalized `jointRequest`, not from the joint ranking result. The joint request contract makes this field optional; the ranker defaults it to `[10, 20, 30, 40]`. An explicit partial or empty list is preserved in the request and packet. The empty list yields `NO_CANDIDATES`.
+- `maxCandidates: 5` is inserted only when the key is absent.
+- `availableVolumes: [10, 20, 30, 40]` is inserted only when absent.
+- Present values, including invalid null values, are never replaced.
+
+The normalized clone is passed to the existing joint request creator.
+That creator validates, clones, and freezes; it does not supply defaults.
+Its frozen result becomes `jointRequest` in the created outer request.
+
+## availableVolumes contract
+
+The joint request declares `availableVolumes` optional. Its validator
+accepts a list of supported unique volumes. The ranker uses
+`[10, 20, 30, 40]` when the property is undefined, as shown by the
+`request.availableVolumes ?? [10, 20, 30, 40]` fallback in
+`rankJointBlendDeveloperCandidates`. The developer-volume ranker also
+uses the same literal fallback. The assembly layer mirrors that default
+only when the property is absent.
+
+The packet's list comes from the normalized `jointRequest`, not the
+joint ranking result. Explicit partial lists preserve their order in the
+packet; an explicit empty list remains empty and produces
+`NO_CANDIDATES`.
 
 ## Packet behavior
 
-The packet exposes one top candidate and at most two alternatives while `candidateCount` reports all ranked candidates. Aggregated warnings preserve first occurrence: context warnings first, then top-candidate developer warnings; alternative warnings are excluded.
+The packet exposes one top candidate and at most two alternatives.
+`candidateCount` reports the full ranked candidate count. Aggregated
+warnings retain first occurrence: context warnings first, then top
+candidate warnings. Alternative warnings are excluded.
 
-Statuses are `READY_FOR_EMPLOYEE_REVIEW`, `NEEDS_SERVICE_REVIEW`, `NEEDS_EMPLOYEE_INPUT`, `NEEDS_SAFETY_REVIEW`, and `NO_CANDIDATES`. Safety review, employee input, and no-candidate ranking statuses pass through. Otherwise the top candidate's `SERVICE_REVIEW_RECOMMENDED` warning yields `NEEDS_SERVICE_REVIEW`; remaining ranked results are ready for employee review.
+Statuses are `READY_FOR_EMPLOYEE_REVIEW`, `NEEDS_SERVICE_REVIEW`,
+`NEEDS_EMPLOYEE_INPUT`, `NEEDS_SAFETY_REVIEW`, and `NO_CANDIDATES`.
+Safety, employee-input, and no-candidate statuses pass through.
+Otherwise, the top candidate's `SERVICE_REVIEW_RECOMMENDED` warning
+produces `NEEDS_SERVICE_REVIEW`; other ranked results are ready.
 
-The employee checklist contains all five confirmations for ready/service-review packets, the first three for employee-input packets, and none for safety/no-candidate packets. Four unresolved items are always present: service route, formula grams, processing time, and closed formula execution.
+Ready and service-review packets contain all five employee confirmations.
+Employee-input packets contain the first three. Safety and no-candidate
+packets have an empty checklist. Four unresolved items are always present:
+service route, formula grams, processing time, and closed execution.
 
 ## Safety boundary
 
-Ready means employee review only, never permission to execute. Every packet requires employee confirmation, `approvedForFormulaExecution` is always `false`, and `developerGramsConfirmed` is always `null`. The packet does not expose service decisions, mixing ratios, numeric developer grams, or processing time.
+Ready means employee review only, never permission to execute.
+Every packet requires employee confirmation. The execution approval
+is always `false`, and confirmed developer grams are always `null`.
+The packet has no service decision, mixing ratio, numeric developer grams,
+or processing-time field.
