@@ -234,7 +234,7 @@ export function decideExpertShadowService(
   const targetSummary = summarizeTargetObservation(request.targetObservation);
   const targetQuality = assessTargetObservationQuality(request.targetObservation);
   const missing = missingInputs(request.context, request.targetObservation);
-  const blockers = [...contextAssessment.blockers];
+  const blockers: string[] = [...contextAssessment.blockers];
   const recommendationRiskFlags = request.recommendation.aggregatedWarnings.map(
     (warning) => "RECOMMENDATION_RISK_" + warning,
   );
@@ -257,12 +257,12 @@ export function decideExpertShadowService(
   }
 
   if (severeCondition(diagnosis) || hasDangerousHistory(diagnosis) ||
-    diagnosisAssessment.status === "NEEDS_SAFETY_REVIEW" ||
+    contextAssessment.status === "NEEDS_SAFETY_REVIEW" ||
     request.recommendation.status === "NEEDS_SAFETY_REVIEW") {
     const reasons: string[] = [];
     if (severeCondition(diagnosis)) reasons.push("SEVERE_HAIR_CONDITION");
     if (hasDangerousHistory(diagnosis)) reasons.push("INCOMPATIBLE_CHEMICAL_HISTORY");
-    if (diagnosisAssessment.status === "NEEDS_SAFETY_REVIEW" ||
+    if (contextAssessment.status === "NEEDS_SAFETY_REVIEW" ||
       request.recommendation.status === "NEEDS_SAFETY_REVIEW") {
       reasons.push("SAFETY_REVIEW_REQUIRED");
     }
