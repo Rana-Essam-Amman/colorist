@@ -747,4 +747,16 @@ describe("shade blend solver v0.7.2", () => {
     expect(result.candidates).toHaveLength(1);
   });
 
+
+  it("preserves target reflection position weights when excluding natural zero", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [0, 1], warmth: "WARM" }),
+    }));
+    const best = result.candidates[0];
+    if (!best) throw new Error("Expected one predicted shade blend");
+    expect(best.score).toBe(88.6);
+  });
+
 });

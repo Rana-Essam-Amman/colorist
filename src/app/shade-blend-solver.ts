@@ -475,7 +475,9 @@ function makeBlend(
     .sort((left, right) => right[1] - left[1] || left[0] - right[0])
     .slice(0, 3)
     .map(([reflection]) => reflection);
-  const targetProfile = profile(targetReflections.filter((value) => value !== 0));
+  const targetProfile = new Map(
+    [...profile(targetReflections)].filter(([reflection]) => reflection !== 0),
+  );
   let similarity: number;
   if (targetProfile.size === 0 && intensity === 0) {
     similarity = 1;
