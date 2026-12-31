@@ -562,7 +562,7 @@ describe("shade candidate ranking", () => {
     expect(make(3)).toContain("DEPOSIT_CONSIDERATION");
   });
 
-  it("does not issue level or porosity warnings when current level is null", () => {
+  it("keeps a null-current-level diagnosis in employee input without level warnings", () => {
     const result = rankShadeCandidates(
       createShadeCandidateRankingRequest(request({
         context: context({
@@ -592,7 +592,10 @@ describe("shade candidate ranking", () => {
         catalog: [candidate({ level: 10 })],
       })),
     );
-    expect(result.candidates[0]?.warnings).toEqual([]);
+    expect(result.status).toBe("NEEDS_EMPLOYEE_INPUT");
+    expect(result.candidates).toEqual([]);
+    expect(result.warnings).not.toContain("LARGE_LIFT_GAP");
+    expect(result.warnings).not.toContain("LARGE_DEPOSIT_GAP");
   });
 
   it("returns sorted reflection sets and normalizes negative zero", () => {
