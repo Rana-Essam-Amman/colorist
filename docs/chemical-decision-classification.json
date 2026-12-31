@@ -2466,6 +2466,78 @@
       "priority": 1000,
       "rationale": "Candidate-ranking schema-version validation test and expected error identifier; test coverage only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-doc-missing-warning-description",
+      "filePattern": "^docs/shade-blend-solver-v072[.]md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "missing grey coverage\\s+component",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Describes a non-blocking shadow blend warning in documentation; not a missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-source-warmth-conflict-code",
+      "filePattern": "^src/app/shade-blend-solver[.]ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "WARMTH_CONFLICT",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Typed warmth comparison reason code for shadow blend ranking; not a chemical conflict decision.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-source-schema-version-code",
+      "filePattern": "^src/app/shade-blend-solver[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation code for the shadow solver request; technical validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-test-warmth-conflict-code",
+      "filePattern": "^tests/app/shade-blend-solver[.]test[.]ts$",
+      "terms": [
+        "conflict"
+      ],
+      "contextPattern": "WARMTH_CONFLICT",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Asserts typed warmth relation reason ordering in solver tests; test coverage only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-test-missing-field-fixtures",
+      "filePattern": "^tests/app/shade-blend-solver[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|does not cascade into missing context or catalogue branches",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Ranking fixture property and request-validation cascade test wording; test coverage only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-test-schema-version-unsupported",
+      "filePattern": "^tests/app/shade-blend-solver[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED|rejects unsupported version",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation fixture and expected error identifier in shadow solver tests; test coverage only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
