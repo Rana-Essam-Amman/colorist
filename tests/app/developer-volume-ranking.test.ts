@@ -480,9 +480,8 @@ describe("developer volume ranking v0.7.4", () => {
       naturalShare: 0,
       availableVolumes: [10, 20],
     }));
-    expect(grey.candidates[0]?.warnings).toContain(
-      "GREY_COVERAGE_VOLUME_CAUTION",
-    );
+    expect(grey.candidates.find((item) => item.volume === 10)?.warnings)
+      .toContain("GREY_COVERAGE_VOLUME_CAUTION");
     expect(grey.candidates.every((item) =>
       item.warnings.includes("GREY_COMPONENT_ABSENT"),
     )).toBe(true);
