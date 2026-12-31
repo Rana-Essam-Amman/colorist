@@ -623,7 +623,13 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
     "zones",
     "confirmation",
   ] as const;
-  checkObject(input, "", rootFields, rootFields, errors);
+  checkObject(
+    input,
+    "",
+    rootFields,
+    rootFields.filter((field) => field !== "targetAppearance"),
+    errors,
+  );
 
   if (Object.prototype.hasOwnProperty.call(input, "schemaVersion")) {
     if (typeof input.schemaVersion !== "number" || !Number.isFinite(input.schemaVersion)) {

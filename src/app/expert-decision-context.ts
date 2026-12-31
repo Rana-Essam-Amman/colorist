@@ -11,6 +11,7 @@ import {
   type ReferenceMatchResult,
 } from "./reference-look-matching.js";
 import type { TargetSummary } from "./target-observation.js";
+import { validateTargetAppearance } from "./target-appearance.js";
 
 export const EXPERT_DECISION_CONTEXT_SCHEMA_VERSION = 1 as const;
 
@@ -259,8 +260,10 @@ function validateTarget(
   errors: ExpertDecisionContextError[],
 ): value is TargetSummary {
   if (!isRecord(value)) return false;
+  const targetSummary = { ...value };
+  delete targetSummary.targetAppearance;
   const result = validateReferenceMatchRequest({
-    targetSummary: value,
+    targetSummary,
     labels: [],
   });
   for (const error of result.errors) {
@@ -270,7 +273,16 @@ function validateTarget(
       error.path === "root" ? "targetSummary" : error.path,
     );
   }
-  return result.valid;
+  if (Object.prototype.hasOwnProperty.call(value, "targetAppearance")) {
+    const appearance = validateTargetAppearance(value.targetAppearance);
+    for (const error of appearance.errors) {
+      add(errors, "INVALID_TARGET_SUMMARY", "targetAppearance." + error.path);
+    }
+  }
+  return result.valid && (
+    !Object.prototype.hasOwnProperty.call(value, "targetAppearance") ||
+    validateTargetAppearance(value.targetAppearance).valid
+  );
 }
 
 function validateReference(
