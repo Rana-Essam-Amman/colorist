@@ -43,6 +43,19 @@ The recommendation argument is the narrow input accepted by the service decision
 `status` plus `aggregatedWarnings`. It is not a full ranking packet and no new
 recommendation/ranking computation is introduced by this harness.
 
+Full packet assembly was deliberately not invoked. In
+`src/app/expert-shadow-recommendation.ts`, `createExpertShadowRecommendationRequest`
+and `assembleExpertShadowRecommendation` require `jointRequest.blends`. The
+`JointBlendDeveloperRankingRequest` in
+`src/app/joint-blend-developer-ranking.ts` requires each supplied blend to carry
+`components[].shadeCode`, `components[].percentage`, `predictedLevel`,
+`naturalShare`, and `blendScore`. No existing builder derives those candidate
+blend records from this target description and diagnosis. Supplying them here
+would inject an assumed formula candidate into the audit case. The harness
+therefore passes the service's declared recommendation projection
+(`READY_FOR_EMPLOYEE_REVIEW` plus an empty warning list) and separately records
+that the context blocker keeps the service decision at `UNDECIDED`.
+
 Target conversion:
 - Numeric depth: 6.9.
 - Warmth: WARM.
