@@ -329,7 +329,7 @@ describe("developer volume ranking v0.7.4", () => {
       });
   });
 
-  it("rejects unsupported volumes and invalid component totals", () => {
+  it("rejects out-of-range volumes and invalid component totals", () => {
     const request = makeRequest();
     const invalidVolume = { ...request, availableVolumes: [5] };
     const invalidTotal = {
