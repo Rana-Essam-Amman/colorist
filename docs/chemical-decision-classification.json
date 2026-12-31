@@ -2655,6 +2655,30 @@
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Empty missing-reflection fixture field in a reference match test setup; technical test data only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-shadow-recommendation-source-schema-version-code",
+      "filePattern": "^src/app/expert-shadow-recommendation[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation code for the expert shadow recommendation request; technical contract validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "expert-shadow-recommendation-test-reflection-missing-fixture",
+      "filePattern": "^tests/app/expert-shadow-recommendation[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Reference-match reflectionMissing fixture property in recommendation assembly tests; test data only, not missing formula input.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
