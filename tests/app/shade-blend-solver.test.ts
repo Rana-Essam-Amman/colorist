@@ -373,4 +373,330 @@ describe("shade blend solver v0.7.2", () => {
     expect(best.predictedWarmth).toBe("UNKNOWN");
     expect(best.warmthScore).toBeNull();
   });
+
+  it("blocks safety before an empty catalogue", () => {
+    const blocked = context();
+    blocked.constraints = { ...blocked.constraints, strandTestStatus: "FAILED" };
+    const result = solveShadeBlends(request([], { context: blocked }));
+    expect(result.status).toBe("NEEDS_SAFETY_REVIEW");
+    expect(result.generatedCount).toBe(0);
+    expect(result.blockers).toContain("STRAND_TEST_FAILED");
+  });
+
+  it("blocks employee input for an undecided grey strategy", () => {
+    const result = solveShadeBlends(request(
+      [candidate("6/1", 6, [1])],
+      { context: context({}, "UNDECIDED") },
+    ));
+    expect(result.status).toBe("NEEDS_EMPLOYEE_INPUT");
+    expect(result.candidates).toEqual([]);
+    expect(result.poolShadeCodes).toEqual([]);
+  });
+
+  it("passes context warnings through", () => {
+    const decision = context();
+    decision.constraints = {
+      ...decision.constraints,
+      strandTestStatus: "UNKNOWN",
+      allowBleach: "UNDECIDED",
+    };
+    const result = solveShadeBlends(request(
+      [candidate("6/1", 6, [1])],
+      { context: decision },
+    ));
+    expect(result.warnings).toContain("STRAND_TEST_NOT_DONE");
+    expect(result.warnings).toContain("BLEACH_PERMISSION_UNDECIDED");
+  });
+
+  it("keeps the reflection profile empty for a natural-only blend", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/0", 6, [0], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [], warmth: "WARM" }),
+    }));
+    const best = result.candidates[0];
+    if (!best) throw new Error("Expected natural-only candidate");
+    expect(best.naturalShare).toBe(1);
+    expect(best.predictedReflections).toEqual([]);
+    expect(best.predictedReflectionProfile).toEqual([]);
+  });
+
+  it("scores a natural shade above a reflective shade for an empty target profile", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/0", 6, [0], "WARM"),
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [], warmth: "WARM" }),
+      limit: 20,
+    }));
+    const natural = result.candidates.find((blend) =>
+      blend.components[0]?.shadeCode === "6/0",
+    );
+    const reflective = result.candidates.find((blend) =>
+      blend.components[0]?.shadeCode === "6/1",
+    );
+    expect(natural?.score).toBeGreaterThan(reflective?.score ?? 0);
+  });
+
+  it("applies full-coverage medium-grey natural-share thresholds", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/0", 6, [0], "WARM"),
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context(
+        { level: 6, reflections: [1], warmth: "WARM" },
+        "FULL_COVERAGE",
+        5,
+        50,
+      ),
+      limit: 20,
+    }));
+    const twenty = result.candidates.find((blend) =>
+      blend.componentCount === 2 &&
+      blend.components.some((part) => part.shadeCode === "6/0" &&
+        part.percentage === 20),
+    );
+    const ten = result.candidates.find((blend) =>
+      blend.componentCount === 2 &&
+      blend.components.some((part) => part.shadeCode === "6/0" &&
+        part.percentage === 10),
+    );
+    expect(twenty?.naturalShare).toBe(0.2);
+    expect(ten?.naturalShare).toBe(0.1);
+    expect((twenty?.score ?? 0)).toBeGreaterThan(ten?.score ?? 0);
+  });
+
+  it("applies partial-coverage high-grey natural-share thresholds", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/0", 6, [0], "WARM"),
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context(
+        { level: 6, reflections: [1], warmth: "WARM" },
+        "PARTIAL_COVERAGE",
+        5,
+        80,
+      ),
+      limit: 20,
+    }));
+    const ten = result.candidates.find((blend) =>
+      blend.componentCount === 2 &&
+      blend.components.some((part) => part.shadeCode === "6/0" &&
+        part.percentage === 10),
+    );
+    const zero = result.candidates.find((blend) =>
+      blend.componentCount === 1 &&
+      blend.components[0]?.shadeCode === "6/1",
+    );
+    expect(ten?.naturalShare).toBe(0.1);
+    expect((ten?.score ?? 0)).toBeGreaterThan(zero?.score ?? 0);
+  });
+
+  it("does not apply grey penalties when coverage is not needed", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/0", 6, [0], "WARM"),
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [1], warmth: "WARM" }),
+      limit: 20,
+    }));
+    const natural = result.candidates.find((blend) =>
+      blend.components[0]?.shadeCode === "6/0",
+    );
+    const reflective = result.candidates.find((blend) =>
+      blend.components[0]?.shadeCode === "6/1",
+    );
+    expect(natural?.score).toBe(reflective?.score);
+  });
+
+  it("emits lift, deposit, and high-porosity warnings", () => {
+    const lift = solveShadeBlends(request([
+      candidate("9/1", 9, [1], "WARM"),
+    ], {
+      context: context({ level: 9, reflections: [1], warmth: "WARM" }),
+    }));
+    expect(lift.candidates[0]?.warnings).toContain("LIFT_CONSIDERATION");
+    const deposit = solveShadeBlends(request([
+      candidate("5/1", 5, [1], "WARM"),
+    ], {
+      context: context({ level: 5, reflections: [1], warmth: "WARM" },
+        "NO_COVERAGE", 8),
+    }));
+    expect(deposit.candidates[0]?.warnings).toContain("DEPOSIT_CONSIDERATION");
+    const porous = solveShadeBlends(request([
+      candidate("6/1", 6, [1], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [1], warmth: "WARM" },
+        "NO_COVERAGE", 5, 0, "HIGH"),
+    }));
+    expect(porous.candidates[0]?.warnings).toContain("HIGH_POROSITY_CAUTION");
+  });
+
+  it("emits grey-component and level-spread cautions", () => {
+    const result = solveShadeBlends(request([
+      candidate("2/1", 2, [1], "WARM"),
+      candidate("7/1", 7, [1], "WARM"),
+    ], {
+      context: context({ level: 5, reflections: [1], warmth: "WARM" },
+        "FULL_COVERAGE", 5, 50),
+      limit: 20,
+    }));
+    const spread = result.candidates.find((blend) =>
+      blend.componentCount === 2 &&
+      blend.components.some((part) => part.shadeCode === "2/1") &&
+      blend.components.some((part) => part.shadeCode === "7/1"),
+    );
+    expect(spread?.warnings).toContain("GREY_COVERAGE_COMPONENT_ABSENT");
+    expect(spread?.warnings).toContain("LEVEL_SPREAD_CAUTION");
+  });
+
+  it("suppresses current-level warnings when current level is null", () => {
+    const noCurrent = context();
+    noCurrent.diagnosis.zones.root.currentLevel = null;
+    noCurrent.diagnosis.zones.mid.currentLevel = null;
+    noCurrent.diagnosis.zones.ends.currentLevel = null;
+    noCurrent.diagnosis.zones.faceFrame.currentLevel = null;
+    const result = solveShadeBlends(request(
+      [candidate("9/1", 9, [1], "WARM")],
+      { context: noCurrent },
+    ));
+    expect(result.candidates[0]?.warnings).not.toContain("LIFT_CONSIDERATION");
+    expect(result.candidates[0]?.warnings).not.toContain("DEPOSIT_CONSIDERATION");
+    expect(result.candidates[0]?.warnings).not.toContain("HIGH_POROSITY_CAUTION");
+  });
+
+  it("applies the output limit after generation and sorting", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/1", 6, [1]),
+      candidate("7/1", 7, [1]),
+    ], {
+      context: context({ level: 6, reflections: [1], warmth: "WARM" }),
+      limit: 3,
+    }));
+    expect(result.generatedCount).toBe(11);
+    expect(result.candidates).toHaveLength(3);
+  });
+
+  it("defaults to ten output blends and a twelve-shade pool", () => {
+    const catalog = Array.from({ length: 13 }, (_, index) =>
+      candidate(String(index + 1) + "/1", index + 1, [1]),
+    );
+    const result = solveShadeBlends(request(catalog, {
+      context: context({ level: 7, reflections: [1], warmth: "WARM" }),
+    }));
+    expect(result.poolShadeCodes).toHaveLength(12);
+    expect(result.candidates).toHaveLength(10);
+  });
+
+  it("uses component count and shade key to break score ties", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/1", 6, [1], "WARM"),
+      candidate("6/2", 6, [1], "WARM"),
+    ], {
+      context: context({ level: 6, reflections: [1], warmth: "WARM" }),
+      limit: 20,
+    }));
+    expect(result.candidates[0]?.componentCount).toBe(1);
+    expect(result.candidates[0]?.components[0]?.shadeCode).toBe("6/1");
+    expect(result.candidates[1]?.components[0]?.shadeCode).toBe("6/2");
+  });
+
+  it("returns one input-not-object error for a non-object root", () => {
+    expect(validateShadeBlendSolverRequest(null)).toEqual({
+      valid: false,
+      errors: [{ code: "INPUT_NOT_OBJECT", path: "root" }],
+    });
+  });
+
+  it("does not cascade into missing context or catalogue branches", () => {
+    const result = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "context",
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "catalog",
+    });
+    expect(result.errors.some((error) => error.path.startsWith("context.")))
+      .toBe(false);
+    expect(result.errors.some((error) => error.path.startsWith("catalog.")))
+      .toBe(false);
+  });
+
+  it("does not cascade into malformed catalogue items or reflection arrays", () => {
+    const item = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+      context: context(),
+      catalog: [null],
+    });
+    expect(item.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "catalog.0",
+    });
+    expect(item.errors.some((error) => error.path.startsWith("catalog.0.")))
+      .toBe(false);
+    const reflections = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+      context: context(),
+      catalog: [{ ...candidate("6/1", 6, [1]), reflections: "1" }],
+    });
+    expect(reflections.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "catalog.0.reflections",
+    });
+    expect(reflections.errors.some((error) =>
+      error.path.startsWith("catalog.0.reflections."),
+    )).toBe(false);
+  });
+
+  it("rejects unsupported version, identifier, timestamp, and warmth", () => {
+    const result = validateShadeBlendSolverRequest({
+      schemaVersion: 2,
+      solverId: "invalid id",
+      createdAt: "not-a-timestamp",
+      context: context(),
+      catalog: [{ ...candidate("6/1", 6, [1]), warmth: "HOT" }],
+    });
+    expect(result.errors).toContainEqual({
+      code: "SCHEMA_VERSION_UNSUPPORTED",
+      path: "schemaVersion",
+    });
+    expect(result.errors).toContainEqual({
+      code: "INVALID_IDENTIFIER",
+      path: "solverId",
+    });
+    expect(result.errors).toContainEqual({
+      code: "INVALID_TIMESTAMP",
+      path: "createdAt",
+    });
+    expect(result.errors).toContainEqual({
+      code: "INVALID_ENUM_VALUE",
+      path: "catalog.0.warmth",
+    });
+  });
+
+  it("prefixes nested context errors with context", () => {
+    const invalid = context();
+    invalid.targetSummary = { ...invalid.targetSummary, level: null };
+    const result = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+      context: invalid,
+      catalog: [],
+    });
+    expect(result.errors.some((error) =>
+      error.code === "INVALID_CONTEXT" && error.path.startsWith("context."),
+    )).toBe(true);
+  });
+
 });
