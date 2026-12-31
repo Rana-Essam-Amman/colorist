@@ -91,9 +91,9 @@ describe("joint blend developer ranking", () => {
     }] };
     expect(validateJointBlendDeveloperRankingRequest(fractionalPercentage).errors)
       .toContainEqual({ code: "INVALID_TYPE", path: "blends.0.components.0.percentage" });
-    expect(validateJointBlendDeveloperRankingRequest(request({ availableVolumes: [20.5] })).errors)
+    expect(validateJointBlendDeveloperRankingRequest({ ...request(), availableVolumes: [20.5] }).errors)
       .toContainEqual({ code: "INVALID_TYPE", path: "availableVolumes.0" });
-    expect(validateJointBlendDeveloperRankingRequest(request({ maxCandidates: 2.5 })).errors)
+    expect(validateJointBlendDeveloperRankingRequest({ ...request(), maxCandidates: 2.5 }).errors)
       .toContainEqual({ code: "INVALID_TYPE", path: "maxCandidates" });
   });
   it("puts blend B at 88.3 ahead of blend A at 88.0 on fragile hair", () => {
@@ -176,14 +176,14 @@ describe("joint blend developer ranking", () => {
   it("preserves developer reasons and warnings from the delegated ranker", () => {
     const expertContext = context(true, "HIGH", 4);
     const blend = { components: [{ shadeCode: "8/1", percentage: 100 }],
-      predictedLevel: 6, naturalShare: 0, blendScore: 90 };
+      predictedLevel: 6, naturalShare: 0 };
     const delegated = rankDeveloperVolumes(createDeveloperVolumeRankingRequest({
       schemaVersion: 1, rankingId: "joint_v075-meta", createdAt: "2026-12-31T10:20:00Z",
       context: expertContext, blend,
     }));
     const result = rankJointBlendDeveloperCandidates(request({
       context: expertContext,
-      blends: [{ candidateId: "metadata", ...blend }],
+      blends: [{ candidateId: "metadata", ...blend, blendScore: 90 }],
       maxCandidates: 4,
     }));
     for (const candidate of result.candidates) {
