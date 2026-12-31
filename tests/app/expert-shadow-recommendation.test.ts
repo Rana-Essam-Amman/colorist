@@ -113,6 +113,12 @@ describe("expert shadow recommendation assembly", () => {
     expect(() => createExpertShadowRecommendationRequest(outer({
       jointRequest: jointRequest({ availableVolumes: null }),
     }))).toThrow("INVALID_JOINT_REQUEST at jointRequest.availableVolumes");
+    expect(() => createExpertShadowRecommendationRequest(outer({
+      jointRequest: jointRequest({ maxCandidates: undefined }),
+    }))).toThrow("INVALID_JOINT_REQUEST at jointRequest.maxCandidates");
+    expect(() => createExpertShadowRecommendationRequest(outer({
+      jointRequest: jointRequest({ availableVolumes: undefined }),
+    }))).toThrow("INVALID_JOINT_REQUEST at jointRequest.availableVolumes");
   });
   it("rejects unknown outer fields and invalid identifiers", () => {
     expect(validateExpertShadowRecommendationRequest({ ...outer(), freeText: "x" }).errors)
