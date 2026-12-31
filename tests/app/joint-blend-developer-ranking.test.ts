@@ -10,9 +10,9 @@ import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.
 import type { TargetSummary } from "../../src/app/target-observation.js";
 import type { ReferenceLookMatch, ReferenceMatchResult } from "../../src/app/reference-look-matching.js";
 
-function context(confirmed = true, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "LOW"): ExpertDecisionContext {
+function context(confirmed = true, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "LOW", currentLevel = 6): ExpertDecisionContext {
   const zone: CurrentHairDiagnosis["zones"]["root"] = {
-    currentLevel: 6, naturalLevel: 6, greyPercent: 0, resistantGrey: "NO",
+    currentLevel, naturalLevel: 6, greyPercent: 0, resistantGrey: "NO",
     existingColor: "NATURAL", porosity, elasticity: "GOOD", damage: "NONE",
     banding: "NONE", confidence: 0.9,
   };
@@ -59,23 +59,50 @@ describe("joint blend developer ranking", () => {
     expect(result.scoreWeights).toEqual({ blend: 0.65, developer: 0.35 });
     expect(result.candidates[0]?.jointScore).toBe(91.8);
   });
+  it("accepts finite decimal predicted levels and preserves decimal blend fields", () => {
+    const value = request({ blends: [
+      { candidateId: "decimalA", components: [{ shadeCode: "6/0", percentage: 100 }],
+        predictedLevel: 6.5, naturalShare: 0.25, blendScore: 91.8 },
+      { candidateId: "decimalB", components: [{ shadeCode: "7/1", percentage: 100 }],
+        predictedLevel: 5.8, naturalShare: 0.35, blendScore: 88.3 },
+    ] });
+    expect(value.blends.map(blend => blend.predictedLevel)).toEqual([6.5, 5.8]);
+    expect(validateJointBlendDeveloperRankingRequest(value).valid).toBe(true);
+  });
+  it.each([
+    [0, "NUMBER_OUT_OF_RANGE"],
+    [10.1, "NUMBER_OUT_OF_RANGE"],
+    [Number.NaN, "INVALID_TYPE"],
+    [Number.POSITIVE_INFINITY, "INVALID_TYPE"],
+  ] as const)("rejects invalid predicted level %s with %s", (predictedLevel, code) => {
+    const value = { ...request(), blends: [{
+      candidateId: "badLevel", components: [{ shadeCode: "6/0", percentage: 100 }],
+      predictedLevel, naturalShare: 0.2, blendScore: 90,
+    }] };
+    expect(validateJointBlendDeveloperRankingRequest(value).errors).toContainEqual({
+      code, path: "blends.0.predictedLevel",
+    });
+  });
   it("puts blend B at 88.3 ahead of blend A at 88.0 on fragile hair", () => {
     const fragile = createJointBlendDeveloperRankingRequest({
       ...request(),
-      context: context(true, "HIGH"),
+      context: context(true, "HIGH", 4),
       blends: [
         { candidateId: "blendA", components: [{ shadeCode: "7/1", percentage: 100 }],
-          predictedLevel: 7, naturalShare: 0, blendScore: 86.9 },
+          predictedLevel: 6.5, naturalShare: 0, blendScore: 95 },
         { candidateId: "blendB", components: [{ shadeCode: "8/1", percentage: 100 }],
-          predictedLevel: 8, naturalShare: 0, blendScore: 90 },
+          predictedLevel: 5.8, naturalShare: 0, blendScore: 90 },
       ],
       maxCandidates: 4,
     });
     const result = rankJointBlendDeveloperCandidates(fragile);
     expect(result.candidates.slice(0, 2).map(item => ({ candidateId: item.candidateId,
-      volume: item.volume, jointScore: item.jointScore }))).toEqual([
-      { candidateId: "blendB", volume: 20, jointScore: 88.3 },
-      { candidateId: "blendA", volume: 20, jointScore: 88.0 },
+      predictedLevel: item.predictedLevel, volume: item.volume, developerScore: item.developerScore,
+      jointScore: item.jointScore, liftDelta: item.liftDelta, fragileHair: item.fragileHair }))).toEqual([
+      { candidateId: "blendB", predictedLevel: 5.8, volume: 20, developerScore: 85,
+        jointScore: 88.3, liftDelta: 1.8, fragileHair: true },
+      { candidateId: "blendA", predictedLevel: 6.5, volume: 30, developerScore: 75,
+        jointScore: 88, liftDelta: 2.5, fragileHair: true },
     ]);
   });
   it("uses two-pass candidate diversity and then restores global ordering", () => {
