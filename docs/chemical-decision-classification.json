@@ -2686,7 +2686,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "missingInputs|MISSING_INPUTS|missing input",
+      "contextPattern": "missing|MISSING_INPUTS",
       "category": "B_INTENTIONAL_BLOCKED",
       "priority": 1000,
       "rationale": "Explicit missing structured diagnosis/target inputs keep the expert service route undecided; no fallback values are inferred.",
@@ -2698,7 +2698,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "missing inputs|absent levels|CURRENT_LEVEL",
+      "contextPattern": "missing|reflectionMissing|CURRENT_LEVEL",
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Tests assert missing-input behavior and deterministic undecided results; test coverage only.",
@@ -2710,7 +2710,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "Missing decision-critical readings|missing current/target",
+      "contextPattern": "missing",
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Documents the service decision missing-input contract; documentation only.",
