@@ -233,6 +233,13 @@ export function decideExpertShadowService(
   const targetQuality = assessTargetObservationQuality(request.targetObservation);
   const missing = missingInputs(request.context, request.targetObservation);
   const blockers = [...contextAssessment.blockers];
+  const recommendationRiskFlags = request.recommendation.aggregatedWarnings.map(
+    (warning) => "RECOMMENDATION_RISK_" + warning,
+  );
+  const finalize = (decision: ExpertShadowServiceDecision): ExpertShadowServiceDecision => ({
+    ...decision,
+    hypothesisFlags: unique([...decision.hypothesisFlags, ...recommendationRiskFlags]),
+  });
   if (targetQuality.status !== "READY_FOR_EMPLOYEE_CONFIRMATION") {
     blockers.push("TARGET_OBSERVATION_QUALITY_NOT_READY");
   }
@@ -257,7 +264,7 @@ export function decideExpertShadowService(
       request.recommendation.status === "NEEDS_SAFETY_REVIEW") {
       reasons.push("SAFETY_REVIEW_REQUIRED");
     }
-    return result(
+    return finalize(result(
       "DEFER_SERVICE",
       "UNDECIDED",
       "MANDATORY",
@@ -266,7 +273,7 @@ export function decideExpertShadowService(
       ["SAFETY_REVIEW_REQUIRED"],
       missing,
       ["SAFETY_PRIORITY_OVERRIDES_SERVICE_ROUTE"],
-    );
+    ));
   }
 
   if (targetSummary.level === null || contextSummary.currentLevel === null ||
@@ -277,7 +284,7 @@ export function decideExpertShadowService(
     contextAssessment.status !== "READY_FOR_SERVICE_DECISION" ||
     request.recommendation.status === "NEEDS_SAFETY_REVIEW" ||
     request.recommendation.status === "NEEDS_EMPLOYEE_INPUT") {
-    return result(
+    return finalize(result(
       "UNDECIDED",
       "UNDECIDED",
       "RECOMMENDED",
@@ -286,7 +293,7 @@ export function decideExpertShadowService(
       blockers,
       missing,
       ["NO_DEFAULTS_FOR_MISSING_DECISION_INPUTS"],
-    );
+    ));
   }
 
   const delta = targetSummary.level - contextSummary.currentLevel;
@@ -305,7 +312,7 @@ export function decideExpertShadowService(
 
   if (artificialColor && delta > HYPOTHESIS_THRESHOLDS.significantLiftDelta ||
     banding && delta > HYPOTHESIS_THRESHOLDS.sameLevelMaximumDelta) {
-    return result(
+    return finalize(result(
       banding ? "CORRECTION" : "PRE_LIGHTEN_AND_TONE",
       "ZONED_FORMULA",
       "MANDATORY",
@@ -314,12 +321,12 @@ export function decideExpertShadowService(
       ["CHEMICAL_CORRECTION_REQUIRES_STRAND_TEST"],
       [],
       ["LIFT_GAP_THRESHOLD_IS_SHADOW_HYPOTHESIS"],
-    );
+    ));
   }
 
   if (delta < -HYPOTHESIS_THRESHOLDS.significantDepositDelta &&
     (highPorosity || diagnosisSummary.worstDamage === "MODERATE")) {
-    return result(
+    return finalize(result(
       "FILLER_AND_COLOR",
       "FULL_HEAD",
       "RECOMMENDED",
@@ -328,14 +335,14 @@ export function decideExpertShadowService(
       [],
       [],
       ["DEPOSIT_GAP_AND_POROSITY_ROUTE_IS_SHADOW_HYPOTHESIS"],
-    );
+    ));
   }
 
   if (Math.abs(delta) <= HYPOTHESIS_THRESHOLDS.sameLevelMaximumDelta &&
     lowGrey && diagnosisSummary.resistantGrey === "NO") {
     const reflectionOnly = request.targetObservation.zones.root.reflections.length > 0 &&
       request.context.targetSummary.reflections.length > 0;
-    return result(
+    return finalize(result(
       reflectionOnly ? "TONER_GLOSS_ONLY" : "DIRECT_COLOR",
       "FULL_HEAD",
       "NOT_REQUIRED",
@@ -344,13 +351,13 @@ export function decideExpertShadowService(
       [],
       [],
       ["SAME_LEVEL_AND_GREY_THRESHOLDS_ARE_SHADOW_HYPOTHESES"],
-    );
+    ));
   }
 
   if (greyPercent > 0 &&
     (greyPercent >= HYPOTHESIS_THRESHOLDS.impactfulGreyPercent ||
       resistantGrey || resistantUnknown)) {
-    return result(
+    return finalize(result(
       "DIRECT_GREY_COVERAGE",
       greyZoneStrategy,
       resistantUnknown ? "MANDATORY" : resistantGrey ? "RECOMMENDED" : "NOT_REQUIRED",
@@ -359,12 +366,12 @@ export function decideExpertShadowService(
       resistantUnknown ? ["GREY_RESISTANCE_UNKNOWN"] : [],
       [],
       ["IMPACTFUL_GREY_THRESHOLD_IS_SHADOW_HYPOTHESIS"],
-    );
+    ));
   }
 
   const zone = zoneStrategy(request.context, request.targetObservation, targetSummary.level);
   if (zone === "ROOTS_ONLY" || zone === "ROOTS_AND_REFRESH_ENDS") {
-    return result(
+    return finalize(result(
       "DIRECT_COLOR",
       zone,
       "RECOMMENDED",
@@ -373,10 +380,10 @@ export function decideExpertShadowService(
       [],
       [],
       ["ZONE_MATCH_THRESHOLD_IS_SHADOW_HYPOTHESIS"],
-    );
+    ));
   }
 
-  return result(
+  return finalize(result(
     "DIRECT_COLOR",
     zone === "UNDECIDED" ? "FULL_HEAD" : zone,
     "RECOMMENDED",
@@ -385,5 +392,5 @@ export function decideExpertShadowService(
     [],
     [],
     ["DEFAULT_DIRECT_COLOR_ROUTE_REQUIRES_EMPLOYEE_REVIEW"],
-  );
+  ));
 }
