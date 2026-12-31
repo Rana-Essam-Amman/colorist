@@ -260,8 +260,26 @@ describe("shade blend evaluation v0.7.3", () => {
       expect(result.cases[0]?.status).toBe(evaluationStatus);
       expect(result.cases[0]?.bestOverlap).toBeNull();
       expect(result.cases[0]?.exactMatchRank).toBeNull();
+      expect(result.cases[0]?.blockers.length).toBeGreaterThan(0);
     },
   );
+
+  it("passes solver warnings through without rewriting them", () => {
+    const decision = makeContext();
+    decision.constraints = {
+      ...decision.constraints,
+      strandTestStatus: "UNKNOWN",
+      allowBleach: "UNDECIDED",
+    };
+    const result = evaluateShadeBlends(createShadeBlendEvaluationRequest(input([{
+      caseId: "warnings",
+      context: decision,
+      catalog: [shade("6/1", 6, [1])],
+      expectedComponents: [{ shadeCode: "6/1", percentage: 100 }],
+    }])));
+    expect(result.cases[0]?.warnings).toContain("STRAND_TEST_NOT_DONE");
+    expect(result.cases[0]?.warnings).toContain("BLEACH_PERMISSION_UNDECIDED");
+  });
 
   it("returns no candidates with null metrics", () => {
     const result = evaluateShadeBlends(createShadeBlendEvaluationRequest(input([{
@@ -398,6 +416,11 @@ describe("shade blend evaluation v0.7.3", () => {
       level: 6,
       reflections: [1],
       warmth: "HOT",
+    }, {
+      shadeCode: "6/1",
+      level: 6,
+      reflections: [1],
+      warmth: "WARM",
     }];
     const result = validateShadeBlendEvaluationRequest(input([{
       caseId: "delegated",
@@ -450,6 +473,54 @@ describe("shade blend evaluation v0.7.3", () => {
       "NUMBER_OUT_OF_RANGE",
       "NUMBER_OUT_OF_RANGE",
     ]);
+  });
+
+  it("reports missing required fields without delegating partial cases", () => {
+    const result = validateShadeBlendEvaluationRequest({
+      schemaVersion: 1,
+      evaluationId: "required",
+      createdAt: "2026-12-31T10:10:00Z",
+      cases: [{ caseId: "partial" }],
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "cases.0.context",
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "cases.0.catalog",
+    });
+    expect(result.errors).toContainEqual({
+      code: "REQUIRED_FIELD_ABSENT",
+      path: "cases.0.expectedComponents",
+    });
+    expect(result.errors.some((error) =>
+      error.path.startsWith("cases.0.context."),
+    )).toBe(false);
+  });
+
+  it("rejects malformed expected shade codes and percentage types", () => {
+    const result = validateShadeBlendEvaluationRequest(input([{
+      caseId: "bad_values",
+      context: makeContext(),
+      catalog: [shade("6/1", 6, [1])],
+      expectedComponents: [
+        { shadeCode: "6 blue", percentage: 50 },
+        { shadeCode: "6/1", percentage: "fifty" },
+      ],
+    }]));
+    expect(result.errors).toContainEqual({
+      code: "INVALID_SHADE_CODE",
+      path: "cases.0.expectedComponents.0.shadeCode",
+    });
+    expect(result.errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "cases.0.expectedComponents.1.percentage",
+    });
+    expect(result.errors.some((error) =>
+      error.path === "cases.0.expectedComponents" &&
+      error.code === "NUMBER_OUT_OF_RANGE",
+    )).toBe(false);
   });
 
   it("returns one root error for non-object input", () => {
