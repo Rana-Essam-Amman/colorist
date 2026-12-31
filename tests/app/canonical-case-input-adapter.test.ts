@@ -72,6 +72,34 @@ describe("Canonical Case Input Adapter", () => {
     expect(result.context.diagnosis.zones.root.porosity).toBe("UNKNOWN");
   });
 
+
+  it("preserves explicit Expert chemical-service detail when employee history is broad", () => {
+    const detailedDiagnosis: CurrentHairDiagnosis = {
+      ...diagnosis,
+      global: { ...diagnosis.global, previousChemicalServices: ["BLEACH"] },
+    };
+    const result = buildCanonicalCaseInput({
+      employeeInput: { ...employeeInput, hairHistory: "PREVIOUSLY_COLORED" },
+      diagnosisReadings: detailedDiagnosis,
+      targetSummary: {
+        source: "EMPLOYEE_DESCRIPTION", targetReferenceId: null, level: 6.9,
+        reflections: [], warmth: "WARM", saturation: "MEDIUM",
+        contrast: "LOW", employeeConfirmed: true,
+      },
+      targetAppearance: {
+        primaryReflectionFamily: "COPPER",
+        primaryIntensityPercent: { min: 35, max: 40 },
+        secondaryReflectionFamily: "BEIGE",
+        secondaryIntensityPercent: null,
+        shine: "HIGH",
+      },
+      referenceMatch, greyStrategy: "NO_COVERAGE",
+      constraints: { allowBleach: "NO", allowPermanentColor: "YES", strandTestStatus: "NOT_DONE", maxProcessingMinutes: null },
+      contextId: "canonical_case_history", createdAt: "2027-01-01T10:10:00Z",
+    });
+    expect(result.context.diagnosis.global.previousChemicalServices).toEqual(["BLEACH"]);
+  });
+
   it("does not fabricate unavailable thickness, zone readings, or reflection codes", () => {
     const result = build();
     expect(result.context.diagnosis.global.strandThickness).toBe("UNKNOWN");
