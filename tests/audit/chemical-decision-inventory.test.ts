@@ -51,7 +51,10 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["joint-blend-ranking-unsupported-enum-test"]).toBe(2);
  expect(summary.ruleHitCounts["joint-blend-ranking-missing-fixture-test"]).toBe(1);
  expect(summary.ruleHitCounts["expert-shadow-recommendation-source-schema-version-code"]).toBe(2);
- expect(summary.ruleHitCounts["expert-shadow-recommendation-test-reflection-missing-fixture"]).toBe(1);\n expect(summary.ruleHitCounts["expert-shadow-service-decision-missing-input-blocks"]).toBe(23);\n expect(summary.ruleHitCounts["expert-shadow-service-decision-test-missing-input-cases"]).toBe(3);\n expect(summary.ruleHitCounts["expert-shadow-service-decision-doc-missing-input-policy"]).toBe(2);
+ expect(summary.ruleHitCounts["expert-shadow-recommendation-test-reflection-missing-fixture"]).toBe(1);
+ expect(summary.ruleHitCounts["expert-shadow-service-decision-missing-input-blocks"]).toBe(23);
+ expect(summary.ruleHitCounts["expert-shadow-service-decision-test-missing-input-cases"]).toBe(3);
+ expect(summary.ruleHitCounts["expert-shadow-service-decision-doc-missing-input-policy"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-source-warmth-conflict-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-source-schema-version-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-test-warmth-conflict-code"]).toBe(2);
