@@ -246,10 +246,9 @@ function validateComponent(
 function validateCase(
   value: unknown,
   index: number,
-  createdAtValid: boolean,
   limitsValid: boolean,
   seenIds: Set<string>,
-  createdAt: string,
+  createdAt: string | null,
   errors: ShadeBlendEvaluationError[],
 ): void {
   const path = "cases." + index;
@@ -275,7 +274,7 @@ function validateCase(
     if (!Array.isArray(value.expectedComponents)) {
       addError(errors, "INVALID_TYPE", path + ".expectedComponents");
     } else {
-      const components = value.expectedComponents as unknown[];
+      const components: unknown[] = value.expectedComponents;
       if (components.length < 1 || components.length > 3) {
         addError(errors, "NUMBER_OUT_OF_RANGE", path + ".expectedComponents");
       }
@@ -309,7 +308,7 @@ function validateCase(
     }
   }
 
-  if (createdAtValid && limitsValid &&
+  if (createdAt !== null && limitsValid &&
     has(value, "context") && has(value, "catalog")) {
     const delegated = validateShadeBlendSolverRequest({
       schemaVersion: 1,
@@ -379,7 +378,10 @@ export function validateShadeBlendEvaluationRequest(
     }
   }
 
-  const createdAtValid = validTimestamp(input.createdAt);
+  const createdAtValue = validTimestamp(input.createdAt)
+    ? input.createdAt
+    : null;
+  const createdAtValid = createdAtValue !== null;
   if (has(input, "createdAt")) {
     if (typeof input.createdAt !== "string") {
       addError(errors, "INVALID_TYPE", "createdAt");
@@ -417,10 +419,9 @@ export function validateShadeBlendEvaluationRequest(
         validateCase(
           item,
           index,
-          createdAtValid,
           limitsValid,
           seenIds,
-          input.createdAt as string,
+          createdAtValue,
           errors,
         );
       });
