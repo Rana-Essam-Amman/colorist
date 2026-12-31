@@ -571,7 +571,11 @@ function evaluateCase(
   const catalogCodes = new Set(item.catalog.map((shade) => shade.shadeCode));
   if (item.expectedComponents.some((part) => !catalogCodes.has(part.shadeCode))) {
     return {
-      result: { ...base, status: "EXPECTED_SHADE_ABSENT" },
+      result: {
+        ...base,
+        status: "EXPECTED_SHADE_ABSENT",
+        topCandidateScore: null,
+      },
       raw: null,
     };
   }
