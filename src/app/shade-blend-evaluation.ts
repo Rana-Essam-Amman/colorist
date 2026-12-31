@@ -208,7 +208,7 @@ function validateComponent(
   checkKeys(value, COMPONENT_FIELDS, COMPONENT_FIELDS, componentPath, errors);
   let shadeCode: string | null = null;
   let percentage: number | null = null;
-  let validType = true;
+  let validType = has(value, "shadeCode") && has(value, "percentage");
   if (has(value, "shadeCode")) {
     if (typeof value.shadeCode !== "string") {
       addError(errors, "INVALID_TYPE", componentPath + ".shadeCode");
