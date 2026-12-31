@@ -56,7 +56,7 @@ The Expert context contains the confirmed structured diagnosis and target
 summary, no eligible reference labels, NO_COVERAGE grey strategy, and explicit
 test constraints. Its porosity remains UNKNOWN because the Expert diagnosis enum
 has LOW/MEDIUM/HIGH/UNKNOWN but no NORMAL value. The service decision therefore
-returns UNDECIDED with HAIR_POROSITY missing rather than inventing a conversion.
+returns UNDECIDED with HAIR_POROSITY unresolved rather than inventing a conversion.
 Strand-test state is UNKNOWN and bleach permission is UNDECIDED; these are
 fixture inputs, not facts about a real client.
 
@@ -94,7 +94,7 @@ The Employee contract has no fields for beige contribution, copper intensity
 percentage, or shine. It accepts a single target reflection suffix and a
 catalog-valid target level. The 6.8 intermediate depth is not represented in
 this Employee run; level 7 and 7/44 are used to keep the input valid against the
-current catalogue. No unsupported multi-shade blend is synthesized.
+current catalogue. No ungrounded multi-shade blend is synthesized.
 
 The DYE solver input also has no available-developer-stock list. Therefore the
 fixture's mention of available 10/20/30/40 Vol is not converted into a stock
@@ -133,7 +133,7 @@ existing shadow hypothesis, not confirmed Elgon policy.
 ## Known integration gaps
 
 1. Porosity: Expert CurrentHairDiagnosis has no NORMAL enum. The case therefore
-   remains UNKNOWN on the Expert path and is blocked as missing HAIR_POROSITY;
+   remains UNKNOWN on the Expert path and is blocked because HAIR_POROSITY is unrepresented;
    the Employee path can pass NORMAL. A future contract decision is required
    before the Expert path can represent this assumption exactly.
 2. Target semantics: Expert TargetObservation does not define the meaning of its
