@@ -139,11 +139,20 @@ describe("expert shadow recommendation assembly", () => {
     expect(packet.topCandidate).toEqual(direct.candidates[0]);
     expect(packet.candidateCount).toBe(direct.candidates.length);
     expect(packet.evaluatedPairCount).toBe(direct.evaluatedPairCount);
+    expect(packet.contextBlockers).toEqual(direct.contextBlockers);
+    expect(packet.contextWarnings).toEqual(direct.contextWarnings);
+    expect(packet.blendCount).toBe(direct.blendCount);
+    expect(packet.scoreWeights).toEqual(direct.scoreWeights);
+    expect(packet.availableVolumes).toEqual([10, 20, 30, 40]);
   });
   it("deduplicates warnings while preserving context-first order", () => {
     const packet = assemble();
-    expect(packet.aggregatedWarnings.slice(0, packet.contextWarnings.length))
-      .toEqual([...new Set(packet.contextWarnings)]);
+    expect(packet.aggregatedWarnings).toEqual([
+      ...new Set([
+        ...packet.contextWarnings,
+        ...(packet.topCandidate?.developerWarnings ?? []),
+      ]),
+    ]);
   });
   it("keeps the input request and nested joint snapshot immutable", () => {
     const request = createExpertShadowRecommendationRequest(outer());
