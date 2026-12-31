@@ -174,7 +174,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
           if (!own(blend, field)) continue;
           const value = blend[field];
           if (!finite(value)) add(errors, "INVALID_TYPE", path + "." + field);
-          else if (field === "predictedLevel" && (!Number.isInteger(value) || value < 1 || value > 10)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
+          else if (field === "predictedLevel" && (value < 1 || value > 10)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "naturalShare" && (value < 0 || value > 1)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "blendScore" && (value < 0 || value > 100)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
         }
