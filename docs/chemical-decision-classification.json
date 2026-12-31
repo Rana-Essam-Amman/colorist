@@ -2622,6 +2622,39 @@
       "priority": 1000,
       "rationale": "Explicit schema-version validation assertion in developer ranking tests; test coverage only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "joint-blend-ranking-unsupported-enum-source",
+      "filePattern": "^src/app/joint-blend-developer-ranking\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Schema-version validation vocabulary for the Shadow ranking request; technical contract validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "joint-blend-ranking-unsupported-enum-test",
+      "filePattern": "^tests/app/joint-blend-developer-ranking\\.test\\.ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Schema-version rejection branch for the Shadow ranking request; technical contract validation only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "joint-blend-ranking-missing-fixture-test",
+      "filePattern": "^tests/app/joint-blend-developer-ranking\\.test\\.ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing",
+      "category": "H_TECHNICAL_ONLY",
+      "rationale": "Empty missing-reflection fixture field in a reference match test setup; technical test data only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
