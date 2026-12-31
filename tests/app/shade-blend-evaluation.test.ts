@@ -475,7 +475,7 @@ describe("shade blend evaluation v0.7.3", () => {
     ]);
   });
 
-  it("reports missing required fields without delegating partial cases", () => {
+  it("reports absent required fields without delegating partial cases", () => {
     const result = validateShadeBlendEvaluationRequest({
       schemaVersion: 1,
       evaluationId: "required",
