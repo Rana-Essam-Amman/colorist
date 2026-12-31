@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createJointBlendDeveloperRankingRequest,
+  JOINT_BLEND_DEVELOPER_RANKING_ERROR_CODES,
   rankJointBlendDeveloperCandidates,
   validateJointBlendDeveloperRankingRequest,
 } from "../../src/app/joint-blend-developer-ranking.js";
@@ -58,14 +59,24 @@ describe("joint blend developer ranking", () => {
     expect(result.scoreWeights).toEqual({ blend: 0.65, developer: 0.35 });
     expect(result.candidates[0]?.jointScore).toBe(91.8);
   });
-  it("penalizes fragile hair through the existing developer ranker", () => {
+  it("puts blend B at 88.3 ahead of blend A at 88.0 on fragile hair", () => {
     const fragile = createJointBlendDeveloperRankingRequest({
-      ...request(), context: context(true, "HIGH"),
+      ...request(),
+      context: context(true, "HIGH"),
+      blends: [
+        { candidateId: "blendA", components: [{ shadeCode: "7/1", percentage: 100 }],
+          predictedLevel: 7, naturalShare: 0, blendScore: 86.9 },
+        { candidateId: "blendB", components: [{ shadeCode: "8/1", percentage: 100 }],
+          predictedLevel: 8, naturalShare: 0, blendScore: 90 },
+      ],
+      maxCandidates: 4,
     });
     const result = rankJointBlendDeveloperCandidates(fragile);
-    const ten = result.candidates.find(item => item.volume === 10);
-    const thirty = result.candidates.find(item => item.volume === 30);
-    expect(ten?.developerScore).toBeGreaterThan(thirty?.developerScore ?? 0);
+    expect(result.candidates.slice(0, 2).map(item => ({ candidateId: item.candidateId,
+      volume: item.volume, jointScore: item.jointScore }))).toEqual([
+      { candidateId: "blendB", volume: 20, jointScore: 88.3 },
+      { candidateId: "blendA", volume: 20, jointScore: 88.0 },
+    ]);
   });
   it("uses two-pass candidate diversity and then restores global ordering", () => {
     const result = rankJointBlendDeveloperCandidates(request({ maxCandidates: 4 }));
@@ -110,6 +121,31 @@ describe("joint blend developer ranking", () => {
       "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "INVALID_SHADE_CODE",
     ]);
     expect(result.errors).not.toContainEqual({ code: "NUMBER_OUT_OF_RANGE", path: "blends.0.components" });
+  });
+  it("keeps the complete validation error vocabulary in specification order", () => {
+    expect(JOINT_BLEND_DEVELOPER_RANKING_ERROR_CODES).toEqual([
+      "INPUT_NOT_OBJECT", "UNKNOWN_FIELD", "REQUIRED_FIELD_ABSENT", "INVALID_TYPE",
+      "SCHEMA_VERSION_UNSUPPORTED", "INVALID_IDENTIFIER", "INVALID_TIMESTAMP",
+      "INVALID_ENUM_VALUE", "NUMBER_OUT_OF_RANGE", "DUPLICATE_VALUE",
+      "INVALID_SHADE_CODE", "INVALID_CONTEXT",
+    ]);
+    const unsupported = validateJointBlendDeveloperRankingRequest({
+      ...request(), schemaVersion: 2,
+    });
+    expect(unsupported.errors).toContainEqual({
+      code: "SCHEMA_VERSION_UNSUPPORTED", path: "schemaVersion",
+    });
+  });
+  it("accepts supported ISO timestamps and rejects malformed or timezone-free values", () => {
+    expect(validateJointBlendDeveloperRankingRequest(request({
+      createdAt: "2026-12-31T10:20:00.123+03:00",
+    })).valid).toBe(true);
+    for (const createdAt of [
+      "2026-12-31T10:20:00", "2026-12-31T10:20:00.1234Z",
+    ]) {
+      expect(validateJointBlendDeveloperRankingRequest(request({ createdAt })).errors)
+        .toContainEqual({ code: "INVALID_TIMESTAMP", path: "createdAt" });
+    }
   });
   it("deep freezes the request and result", () => {
     const value = request();
