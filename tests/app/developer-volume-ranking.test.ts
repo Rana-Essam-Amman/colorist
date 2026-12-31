@@ -398,4 +398,204 @@ describe("developer volume ranking v0.7.4", () => {
     const result = rankDeveloperVolumes(makeRequest({ damage }));
     expect(result.fragileHair).toBe(expected);
   });
+
+  it("emits every reason code in declared order", () => {
+    const deposit = rankDeveloperVolumes(makeRequest({
+      currentLevel: 6,
+      predictedLevel: 6,
+      availableVolumes: [10],
+    }));
+    expect(deposit.candidates[0]?.reasons).toEqual(["DEPOSIT_SUPPORT"]);
+
+    const mild = rankDeveloperVolumes(makeRequest({
+      currentLevel: 5,
+      predictedLevel: 5.5,
+      availableVolumes: [10],
+    }));
+    expect(mild.candidates[0]?.reasons).toEqual(["MILD_LIFT_SUPPORT"]);
+
+    const moderate = rankDeveloperVolumes(makeRequest({
+      currentLevel: 5,
+      predictedLevel: 6.5,
+      availableVolumes: [20],
+    }));
+    expect(moderate.candidates[0]?.reasons).toEqual([
+      "MODERATE_LIFT_SUPPORT",
+      "STANDARD_VOLUME",
+    ]);
+
+    const strong = rankDeveloperVolumes(makeRequest({
+      currentLevel: 4,
+      predictedLevel: 6.5,
+      availableVolumes: [30],
+    }));
+    expect(strong.candidates[0]?.reasons).toEqual(["STRONG_LIFT_SUPPORT"]);
+
+    const grey = rankDeveloperVolumes(makeRequest({
+      greyStrategy: "FULL_COVERAGE",
+      greyPercent: 75,
+      naturalShare: 0.3,
+      availableVolumes: [20],
+    }));
+    expect(grey.candidates[0]?.reasons).toEqual([
+      "GREY_COVERAGE_SUPPORT",
+      "STANDARD_VOLUME",
+    ]);
+
+    const gentle = rankDeveloperVolumes(makeRequest({
+      currentLevel: 5,
+      predictedLevel: 6.5,
+      porosity: "HIGH",
+      availableVolumes: [10],
+    }));
+    expect(gentle.candidates[0]?.reasons).toEqual(["GENTLE_CHOICE"]);
+
+    const standard = rankDeveloperVolumes(makeRequest({
+      availableVolumes: [20],
+    }));
+    expect(standard.candidates[0]?.reasons).toEqual(["STANDARD_VOLUME"]);
+
+    const limited = rankDeveloperVolumes(makeRequest({
+      currentLevel: 5,
+      predictedLevel: 6.5,
+      availableVolumes: [10],
+    }));
+    expect(limited.candidates[0]?.reasons).toEqual(["LIMITED_SUITABILITY"]);
+  });
+
+  it("emits all six warning codes without changing candidate scores", () => {
+    const fragile = rankDeveloperVolumes(makeRequest({
+      currentLevel: 4,
+      predictedLevel: 6.5,
+      porosity: "HIGH",
+      availableVolumes: [30],
+    }));
+    expect(fragile.candidates[0]?.warnings).toContain(
+      "HIGH_VOLUME_ON_FRAGILE_HAIR",
+    );
+
+    const grey = rankDeveloperVolumes(makeRequest({
+      greyStrategy: "FULL_COVERAGE",
+      greyPercent: 75,
+      naturalShare: 0,
+      availableVolumes: [10, 20],
+    }));
+    expect(grey.candidates[0]?.warnings).toContain(
+      "GREY_COVERAGE_VOLUME_CAUTION",
+    );
+    expect(grey.candidates.every((item) =>
+      item.warnings.includes("GREY_COMPONENT_ABSENT"),
+    )).toBe(true);
+
+    const excess = rankDeveloperVolumes(makeRequest({
+      currentLevel: 6,
+      predictedLevel: 6,
+      availableVolumes: [30, 40],
+    }));
+    expect(excess.candidates.every((item) =>
+      item.warnings.includes("EXCESS_LIFT_VOLUME_CAUTION"),
+    )).toBe(true);
+
+    const insufficient = rankDeveloperVolumes(makeRequest({
+      currentLevel: 5,
+      predictedLevel: 6.5,
+      availableVolumes: [10],
+    }));
+    expect(insufficient.candidates[0]?.warnings).toContain(
+      "INSUFFICIENT_LIFT_CAUTION",
+    );
+
+    const review = rankDeveloperVolumes(makeRequest({
+      currentLevel: 3,
+      predictedLevel: 6.8,
+      availableVolumes: [10, 20, 30, 40],
+    }));
+    expect(review.candidates.every((item) =>
+      item.warnings.includes("SERVICE_REVIEW_RECOMMENDED"),
+    )).toBe(true);
+    expect(review.candidates.find((item) => item.volume === 40)?.score).toBe(80);
+  });
+
+  it("preserves context warnings and deeply freezes the result", () => {
+    const context = makeContext();
+    const request = createDeveloperVolumeRankingRequest({
+      schemaVersion: 1,
+      rankingId: "rank_warning",
+      createdAt: "2026-12-31T10:20:00Z",
+      context: {
+        ...context,
+        constraints: {
+          ...context.constraints,
+          allowBleach: "UNDECIDED",
+        },
+      },
+      blend: {
+        components: [{ shadeCode: "6/0", percentage: 100 }],
+        predictedLevel: 6,
+        naturalShare: 0,
+      },
+    });
+    const result = rankDeveloperVolumes(request);
+    expect(result.contextWarnings).toContain("BLEACH_PERMISSION_UNDECIDED");
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(Object.isFrozen(result.candidates)).toBe(true);
+    expect(Object.isFrozen(result.candidates[0])).toBe(true);
+    expect(Object.isFrozen(result.candidates[0]?.reasons)).toBe(true);
+  });
+
+  it("sorts validation errors and avoids malformed branch cascades", () => {
+    const request = makeRequest();
+    const invalid = {
+      ...request,
+      unknownKey: true,
+      schemaVersion: 2,
+      rankingId: "invalid id",
+      createdAt: "not-a-timestamp",
+      blend: {
+        components: "not-an-array",
+        predictedLevel: 12,
+        naturalShare: 0.5,
+      },
+    };
+    const validation = validateDeveloperVolumeRankingRequest(invalid);
+    expect(validation.valid).toBe(false);
+    expect(validation.errors.map((error) => error.code)).toEqual([
+      "UNKNOWN_FIELD",
+      "SCHEMA_VERSION_UNSUPPORTED",
+      "INVALID_IDENTIFIER",
+      "INVALID_TIMESTAMP",
+      "INVALID_TYPE",
+      "NUMBER_OUT_OF_RANGE",
+    ]);
+    expect(validation.errors).not.toContainEqual({
+      code: "DUPLICATE_VALUE",
+      path: "blend.components.1.shadeCode",
+    });
+  });
+
+  it("rejects malformed shade codes and invalid blend ranges", () => {
+    const request = makeRequest();
+    const invalid = {
+      ...request,
+      blend: {
+        components: [{ shadeCode: "bad shade", percentage: 100 }],
+        predictedLevel: 0,
+        naturalShare: 1.1,
+      },
+    };
+    const errors = validateDeveloperVolumeRankingRequest(invalid).errors;
+    expect(errors).toContainEqual({
+      code: "INVALID_SHADE_CODE",
+      path: "blend.components.0.shadeCode",
+    });
+    expect(errors).toContainEqual({
+      code: "NUMBER_OUT_OF_RANGE",
+      path: "blend.predictedLevel",
+    });
+    expect(errors).toContainEqual({
+      code: "NUMBER_OUT_OF_RANGE",
+      path: "blend.naturalShare",
+    });
+  });
+
 });
