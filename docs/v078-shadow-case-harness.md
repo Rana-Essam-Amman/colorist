@@ -54,8 +54,11 @@ Target conversion:
 
 The Expert context contains the confirmed structured diagnosis and target
 summary, no eligible reference labels, NO_COVERAGE grey strategy, and explicit
-test constraints. The context records strand-test state as UNKNOWN and bleach
-permission as UNDECIDED; these are warnings, not facts about a real client.
+test constraints. Its porosity remains UNKNOWN because the Expert diagnosis enum
+has LOW/MEDIUM/HIGH/UNKNOWN but no NORMAL value. The service decision therefore
+returns UNDECIDED with HAIR_POROSITY missing rather than inventing a conversion.
+Strand-test state is UNKNOWN and bleach permission is UNDECIDED; these are
+fixture inputs, not facts about a real client.
 
 The service decision returns only route, zone strategy, strand requirement,
 session plan, reason/blocker codes, missing inputs, hypothesis flags, and its
@@ -120,15 +123,20 @@ confirmation to execute.
 A direct service-decision test passes
 `recommendation.status = NEEDS_SAFETY_REVIEW` and expects `DEFER_SERVICE`.
 
-The grey boundary characterization uses the existing service decision:
-29.99% is below the impactful-grey threshold; 30% is at the threshold and is
-expected to route to `DIRECT_GREY_COVERAGE`. This documents the current
+The grey boundary characterization uses a separate controlled fixture with
+porosity LOW (a supported Expert enum) to isolate the grey threshold from the
+NORMAL-porosity schema gap. 29.99% is below the impactful-grey threshold; 30%
+is at the threshold and is expected to route to `DIRECT_GREY_COVERAGE`. This documents the current
 inclusive boundary without changing production logic. The threshold is an
 existing shadow hypothesis, not confirmed Elgon policy.
 
 ## Known integration gaps
 
-1. Porosity: Expert CurrentHairDiagnosis has no NORMAL enum. The case therefore\n   remains UNKNOWN on the Expert path and is blocked as missing HAIR_POROSITY;\n   the Employee path can pass NORMAL. A future contract decision is required\n   before the Expert path can represent this assumption exactly.\n2. Target semantics: Expert TargetObservation does not define the meaning of its
+1. Porosity: Expert CurrentHairDiagnosis has no NORMAL enum. The case therefore
+   remains UNKNOWN on the Expert path and is blocked as missing HAIR_POROSITY;
+   the Employee path can pass NORMAL. A future contract decision is required
+   before the Expert path can represent this assumption exactly.
+2. Target semantics: Expert TargetObservation does not define the meaning of its
    numeric reflection IDs. It cannot encode the copper/beige mix percentage or
    shine. EmployeeInputValues has only one `targetReflection` string and one
    `targetLevel`, so it cannot preserve the complete target brief.
