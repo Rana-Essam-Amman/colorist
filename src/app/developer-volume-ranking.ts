@@ -314,7 +314,7 @@ export function validateDeveloperVolumeRankingRequest(
         if (typeof volume !== "number" || !Number.isFinite(volume) ||
           !Number.isInteger(volume)) {
           addError(errors, "INVALID_TYPE", path);
-        } else if (!VOLUMES.includes(volume as DeveloperVolume)) {
+        } else if (!VOLUMES.some((supported) => supported === volume)) {
           addError(errors, "INVALID_ENUM_VALUE", path);
         } else if (seen.has(volume)) {
           addError(errors, "DUPLICATE_VALUE", path);
@@ -329,17 +329,7 @@ export function validateDeveloperVolumeRankingRequest(
 }
 
 function cloneValue<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((item) => cloneValue(item)) as T;
-  }
-  if (isRecord(value)) {
-    const copy: RecordValue = {};
-    for (const [key, item] of Object.entries(value)) {
-      copy[key] = cloneValue(item);
-    }
-    return copy as T;
-  }
-  return value;
+  return structuredClone(value);
 }
 
 function deepFreeze<T>(value: T): T {
@@ -358,12 +348,18 @@ function throwFirst(errors: DeveloperVolumeRankingError[]): never {
   );
 }
 
+function assertValidRequest(
+  input: unknown,
+): asserts input is DeveloperVolumeRankingRequest {
+  const validation = validateDeveloperVolumeRankingRequest(input);
+  if (!validation.valid) throwFirst(validation.errors);
+}
+
 export function createDeveloperVolumeRankingRequest(
   input: unknown,
 ): Readonly<DeveloperVolumeRankingRequest> {
-  const validation = validateDeveloperVolumeRankingRequest(input);
-  if (!validation.valid) throwFirst(validation.errors);
-  return deepFreeze(cloneValue(input) as DeveloperVolumeRankingRequest);
+  assertValidRequest(input);
+  return deepFreeze(cloneValue(input));
 }
 
 function baseScore(delta: number, volume: DeveloperVolume): number {
