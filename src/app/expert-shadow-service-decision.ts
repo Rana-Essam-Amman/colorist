@@ -58,7 +58,7 @@ export type ExpertShadowSessionPlan =
 export interface ExpertShadowServiceDecisionRequest {
   context: ExpertDecisionContext;
   targetObservation: TargetObservation;
-  recommendation: Readonly<ExpertShadowRecommendationPacket>;
+  recommendation: Pick<\n    Readonly<ExpertShadowRecommendationPacket>,\n    "status" | "aggregatedWarnings"\n  >;
 }
 
 export interface ExpertShadowServiceDecision {
