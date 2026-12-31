@@ -182,9 +182,10 @@ describe("V0.7.7 expert shadow service decision", () => {
     const value = context({
       zones: {
         ...base.diagnosis.zones,
-        root: { ...base.diagnosis.zones.root, existingColor: "ARTIFICIAL_PERMANENT" },
-        mid: { ...base.diagnosis.zones.mid, existingColor: "ARTIFICIAL_PERMANENT" },
-        ends: { ...base.diagnosis.zones.ends, existingColor: "ARTIFICIAL_PERMANENT" },
+        root: { ...base.diagnosis.zones.root, currentLevel: 4, existingColor: "ARTIFICIAL_PERMANENT" },
+        mid: { ...base.diagnosis.zones.mid, currentLevel: 4, existingColor: "ARTIFICIAL_PERMANENT" },
+        ends: { ...base.diagnosis.zones.ends, currentLevel: 4, existingColor: "ARTIFICIAL_PERMANENT" },
+        faceFrame: { ...base.diagnosis.zones.faceFrame, currentLevel: 4, existingColor: "ARTIFICIAL_PERMANENT" },
       },
     }, 9);
     const result = decide(value, observation(9));
