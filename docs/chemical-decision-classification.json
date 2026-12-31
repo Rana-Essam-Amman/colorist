@@ -2651,7 +2651,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "reflectionMissing: []",
+      "contextPattern": "reflectionMissing",
       "category": "H_TECHNICAL_ONLY",
       "rationale": "Empty missing-reflection fixture field in a reference match test setup; technical test data only.",
       "blocksFirstTenShadowCases": false
