@@ -84,6 +84,18 @@ describe("joint blend developer ranking", () => {
       code, path: "blends.0.predictedLevel",
     });
   });
+  it("keeps component percentages, developer volumes, and maxCandidates integer-only", () => {
+    const fractionalPercentage = { ...request(), blends: [{
+      candidateId: "fractionalPercentage", components: [{ shadeCode: "6/0", percentage: 15.5 }],
+      predictedLevel: 6.5, naturalShare: 0.25, blendScore: 91.8,
+    }] };
+    expect(validateJointBlendDeveloperRankingRequest(fractionalPercentage).errors)
+      .toContainEqual({ code: "INVALID_TYPE", path: "blends.0.components.0.percentage" });
+    expect(validateJointBlendDeveloperRankingRequest(request({ availableVolumes: [20.5] })).errors)
+      .toContainEqual({ code: "INVALID_TYPE", path: "availableVolumes.0" });
+    expect(validateJointBlendDeveloperRankingRequest(request({ maxCandidates: 2.5 })).errors)
+      .toContainEqual({ code: "INVALID_TYPE", path: "maxCandidates" });
+  });
   it("puts blend B at 88.3 ahead of blend A at 88.0 on fragile hair", () => {
     const fragile = createJointBlendDeveloperRankingRequest({
       ...request(),
