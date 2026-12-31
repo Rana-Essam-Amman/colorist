@@ -216,4 +216,68 @@ describe("expert shadow recommendation assembly", () => {
     expect(packet.topCandidate).not.toBeNull();
   });
 
+  it("assembles fragile-hair ordering and excludes alternative warnings", () => {
+    const packet = assemble({
+      jointRequest: jointRequest({
+        context: context(true, "HIGH", 4),
+        blends: [
+          { candidateId: "blendA", components: [{ shadeCode: "7/1", percentage: 100 }],
+            predictedLevel: 6.5, naturalShare: 0, blendScore: 95 },
+          { candidateId: "blendB", components: [{ shadeCode: "8/1", percentage: 100 }],
+            predictedLevel: 5.8, naturalShare: 0, blendScore: 90 },
+        ],
+        maxCandidates: 5,
+      }),
+    });
+    expect(packet.topCandidate?.candidateId).toBe("blendB");
+    expect(packet.topCandidate?.volume).toBe(20);
+    expect(packet.topCandidate?.jointScore).toBe(88.3);
+    expect(packet.alternatives[0]?.candidateId).toBe("blendA");
+    expect(packet.alternatives[0]?.volume).toBe(30);
+  });
+  it("marks service review and includes route confirmation", () => {
+    const packet = assemble({
+      jointRequest: jointRequest({
+        context: context(true, "LOW", 3),
+        blends: [{
+          candidateId: "service", components: [{ shadeCode: "7/1", percentage: 100 }],
+          predictedLevel: 6.8, naturalShare: 0, blendScore: 90,
+        }],
+      }),
+    });
+    expect(packet.status).toBe("NEEDS_SERVICE_REVIEW");
+    expect(packet.topCandidate?.volume).toBe(40);
+    expect(packet.topCandidate?.jointScore).toBe(86.5);
+    expect(packet.aggregatedWarnings).toContain("SERVICE_REVIEW_RECOMMENDED");
+    expect(packet.employeeConfirmationChecklist).toContain("CONFIRM_SERVICE_ROUTE");
+  });
+  it("passes through employee-input and safety gates without candidates", () => {
+    const employee = assemble({
+      jointRequest: jointRequest({ context: context(false) }),
+    });
+    expect(employee.status).toBe("NEEDS_EMPLOYEE_INPUT");
+    expect(employee.topCandidate).toBeNull();
+    expect(employee.alternatives).toEqual([]);
+    expect(employee.employeeConfirmationChecklist).toHaveLength(3);
+    const safetyContext = context();
+    const safety = assemble({
+      jointRequest: jointRequest({
+        context: {
+          ...safetyContext,
+          constraints: { ...safetyContext.constraints, strandTestStatus: "FAILED" },
+        },
+      }),
+    });
+    expect(safety.status).toBe("NEEDS_SAFETY_REVIEW");
+    expect(safety.topCandidate).toBeNull();
+    expect(safety.alternatives).toEqual([]);
+    expect(safety.employeeConfirmationChecklist).toEqual([]);
+  });
+  it("limits alternatives to two and retains the total candidate count", () => {
+    const packet = assemble({ jointRequest: jointRequest({ maxCandidates: 5 }) });
+    expect(packet.candidateCount).toBe(5);
+    expect(packet.alternatives).toHaveLength(2);
+    expect(packet.topCandidate).not.toBeNull();
+  });
+
 });
