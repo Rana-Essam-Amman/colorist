@@ -91,13 +91,7 @@ function has(value: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(value, key);
 }
 function clone<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(item => clone(item)) as T;
-  if (isObject(value)) {
-    const copy: ObjectValue = {};
-    for (const [key, item] of Object.entries(value)) copy[key] = clone(item);
-    return copy as T;
-  }
-  return value;
+  return structuredClone(value);
 }
 function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
@@ -107,9 +101,9 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 function sortErrors(errors: ExpertShadowRecommendationError[]): void {
-  const order = new Map(EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES.map((code, index) => [code, index]));
   errors.sort((left, right) =>
-    (order.get(left.code)! - order.get(right.code)!) ||
+    (EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES.indexOf(left.code) -
+      EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES.indexOf(right.code)) ||
     (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
 }
 function firstError(errors: ExpertShadowRecommendationError[]): never {
@@ -122,7 +116,7 @@ function outerKeys(
   errors: ExpertShadowRecommendationError[],
 ): void {
   for (const key of Object.keys(value)) {
-    if (!(ROOT_FIELDS as readonly string[]).includes(key)) {
+    if (!ROOT_FIELDS.some(field => field === key)) {
       errors.push({ code: "UNKNOWN_FIELD", path: key });
     }
   }
@@ -174,7 +168,7 @@ export function validateExpertShadowRecommendationRequest(
 function normalizeJointRequest(
   input: JointBlendDeveloperRankingRequest,
 ): Readonly<JointBlendDeveloperRankingRequest> {
-  const copied = clone(input) as JointBlendDeveloperRankingRequest;
+  const copied = clone(input);
   if (!has(copied, "maxCandidates")) {
     copied.maxCandidates = DEFAULT_MAX_CANDIDATES;
   }
@@ -183,12 +177,18 @@ function normalizeJointRequest(
   }
   return createJointBlendDeveloperRankingRequest(copied);
 }
+function isExpertShadowRecommendationRequest(
+  input: unknown,
+): input is ExpertShadowRecommendationRequest {
+  return validateExpertShadowRecommendationRequest(input).valid;
+}
 export function createExpertShadowRecommendationRequest(
   input: unknown,
 ): Readonly<ExpertShadowRecommendationRequest> {
   const validation = validateExpertShadowRecommendationRequest(input);
   if (!validation.valid) firstError(validation.errors);
-  const value = clone(input) as ExpertShadowRecommendationRequest;
+  if (!isExpertShadowRecommendationRequest(input)) firstError(validation.errors);
+  const value = clone(input);
   value.jointRequest = normalizeJointRequest(value.jointRequest) as JointBlendDeveloperRankingRequest;
   return deepFreeze(value);
 }
