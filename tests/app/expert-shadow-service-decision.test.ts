@@ -257,6 +257,60 @@ describe("V0.7.7 expert shadow service decision", () => {
     expect(result.missingInputs).toContain("CURRENT_LEVEL");
   });
 
+  it("routes banded hair through correction before ordinary color", () => {
+    const base = context();
+    const value = context({
+      zones: {
+        ...base.diagnosis.zones,
+        mid: { ...base.diagnosis.zones.mid, banding: "MILD" },
+      },
+    }, 9);
+    const result = decide(value, observation(9));
+    expect(result.serviceRoute).toBe("CORRECTION");
+    expect(result.sessionPlan).toBe("MULTI_SESSION");
+    expect(result.strandRequirement).toBe("MANDATORY");
+  });
+
+  it("refreshes only roots and near-matching ends when the root has regrowth", () => {
+    const base = context();
+    const value = context({
+      zones: {
+        ...base.diagnosis.zones,
+        root: { ...base.diagnosis.zones.root, currentLevel: 3 },
+        ends: { ...base.diagnosis.zones.ends, currentLevel: 6.8 },
+      },
+    }, 6);
+    const result = decide(value, observation(6, "ROOT_FOCUSED"));
+    expect(result.zoneStrategy).toBe("ROOTS_AND_REFRESH_ENDS");
+  });
+
+  it("defers a chemically incompatible henna history", () => {
+    const base = context();
+    const value = context({
+      global: {
+        ...base.diagnosis.global,
+        previousChemicalServices: ["HENNA"],
+      },
+    }, 9);
+    const result = decide(value, observation(9));
+    expect(result.serviceRoute).toBe("DEFER_SERVICE");
+    expect(result.blockerCodes).toContain("SAFETY_REVIEW_REQUIRED");
+  });
+
+  it("preserves recommendation risk flags in the shadow decision", () => {
+    const result = decideExpertShadowService({
+      context: context(),
+      targetObservation: observation(),
+      recommendation: {
+        status: "READY_FOR_EMPLOYEE_REVIEW",
+        aggregatedWarnings: ["SERVICE_REVIEW_RECOMMENDED"],
+      },
+    });
+    expect(result.hypothesisFlags).toContain(
+      "RECOMMENDATION_RISK_SERVICE_REVIEW_RECOMMENDED",
+    );
+  });
+
   it("does not mutate inputs and always keeps formula execution closed", () => {
     const value = context();
     const target = observation();
