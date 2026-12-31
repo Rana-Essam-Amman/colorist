@@ -2610,6 +2610,18 @@
       "priority": 1000,
       "rationale": "Existing reference-match fixture field in developer volume ranking tests; test data only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "developer-volume-ranking-test-schema-version-code",
+      "filePattern": "^tests/app/developer-volume-ranking[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Explicit schema-version validation assertion in developer ranking tests; test coverage only.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
