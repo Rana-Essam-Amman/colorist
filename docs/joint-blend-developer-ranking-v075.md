@@ -4,7 +4,7 @@
 This Shadow-only module combines the supplied shade-blend solver score with the existing developer-volume ranking. It does not rerun the shade solver, recalculate blend vectors, or create a formula or service decision.
 
 ## Contract and validation
-Requests contain a confirmed expert decision context and one to five unique blend candidates. Each blend has one to three distinct shade codes with percentages in ten-point increments totaling 100, a predicted level, natural share, and a solver-provided score. Unknown fields and free-form data are rejected. Validation uses the ordered twelve-code error vocabulary and prefixes delegated context errors with `context`.
+Requests contain a confirmed expert decision context and one to five unique blend candidates. Each blend has one to three distinct shade codes with percentages in ten-point increments totaling 100, a finite predicted level from 1 through 10 (decimal levels are valid), natural share, and a solver-provided score. Blend score and natural share may be decimal; component percentages, developer volumes, and maxCandidates are integers. Unknown fields and free-form data are rejected. Validation uses the ordered twelve-code error vocabulary and prefixes delegated context errors with `context`.
 
 ## Ranking
 Each blend is passed to the existing developer-volume request factory and ranker. Their status, blockers, warnings, candidates, lift delta, fragile-hair flag, and supported volumes remain authoritative. Joint score is `0.65 × blendScore + 0.35 × developerScore`, rounded to one decimal using half-up rounding and clamped to 0–100. The score weights are provisional and uncalibrated.
