@@ -167,25 +167,37 @@ describe("expert shadow recommendation assembly", () => {
     expect(Object.isFrozen(request.jointRequest)).toBe(true);
     expect(Object.isFrozen(request.jointRequest.blends)).toBe(true);
   });
-  it("assembles the fragile-hair ordering and excludes alternative warnings", () => {
-    const packet = assemble({
-      jointRequest: jointRequest({
-        context: context(true, "HIGH", 4),
-        blends: [
-          { candidateId: "blendA", components: [{ shadeCode: "7/1", percentage: 100 }],
-            predictedLevel: 6.5, naturalShare: 0, blendScore: 95 },
-          { candidateId: "blendB", components: [{ shadeCode: "8/1", percentage: 100 }],
-            predictedLevel: 5.8, naturalShare: 0, blendScore: 90 },
-        ],
-        maxCandidates: 5,
-      }),
+  it("assembles fragile-hair ordering and excludes alternative warnings", () => {
+    const raw = jointRequest({
+      context: context(true, "HIGH", 4),
+      blends: [
+        { candidateId: "blendA", components: [{ shadeCode: "7/1", percentage: 100 }],
+          predictedLevel: 6.5, naturalShare: 0, blendScore: 95 },
+        { candidateId: "blendB", components: [{ shadeCode: "8/1", percentage: 100 }],
+          predictedLevel: 5.8, naturalShare: 0, blendScore: 90 },
+      ],
+      maxCandidates: 5,
     });
+    const direct = rankJointBlendDeveloperCandidates(
+      createJointBlendDeveloperRankingRequest(raw),
+    );
+    const packet = assemble({ jointRequest: raw });
     expect(packet.topCandidate?.candidateId).toBe("blendB");
     expect(packet.topCandidate?.volume).toBe(20);
     expect(packet.topCandidate?.jointScore).toBe(88.3);
     expect(packet.alternatives[0]?.candidateId).toBe("blendA");
     expect(packet.alternatives[0]?.volume).toBe(30);
-    expect(packet.aggregatedWarnings).not.toContain("HIGH_VOLUME_ON_FRAGILE_HAIR");
+    const expectedWarnings = [...new Set([
+      ...direct.contextWarnings,
+      ...(direct.candidates[0]?.developerWarnings ?? []),
+    ])];
+    expect(packet.aggregatedWarnings).toEqual(expectedWarnings);
+    const alternativeOnlyWarnings = direct.candidates.slice(1)
+      .flatMap(candidate => candidate.developerWarnings)
+      .filter(warning => !expectedWarnings.includes(warning));
+    for (const warning of alternativeOnlyWarnings) {
+      expect(packet.aggregatedWarnings).not.toContain(warning);
+    }
   });
   it("marks the top candidate for service review and includes route confirmation", () => {
     const packet = assemble({
