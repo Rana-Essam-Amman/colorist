@@ -131,12 +131,7 @@ function copperCatalog(): ShadeCandidate[] {
 }
 
 function input(
-  cases: Array<{
-    caseId: string;
-    context: ExpertDecisionContext;
-    catalog: unknown;
-    expectedComponents: Array<{ shadeCode: string; percentage: number }>;
-  }>,
+  cases: Array<Record<string, unknown>>,
   options: Record<string, unknown> = {},
 ) {
   return {
@@ -289,10 +284,7 @@ describe("shade blend evaluation v0.7.3", () => {
         catalog: [shade("6/1", 6, [1])],
         expectedComponents: [{ shadeCode: "6/2", percentage: 100 }],
       },
-      {
-        caseId: "copper_three",
-        ...copperCase("copper_three"),
-      },
+      copperCase("copper_three"),
     ])));
     expect(result.aggregate).toEqual({
       totalCases: 3,
@@ -492,7 +484,8 @@ describe("shade blend evaluation v0.7.3", () => {
   });
 
   it("throws the first code and path and deeply freezes without mutation", () => {
-    const original = input([copperCase()]);
+    const originalCase = copperCase();
+    const original = input([originalCase]);
     const request = createShadeBlendEvaluationRequest(original);
     const result = evaluateShadeBlends(request);
     expect(Object.isFrozen(request)).toBe(true);
@@ -501,7 +494,7 @@ describe("shade blend evaluation v0.7.3", () => {
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.aggregate)).toBe(true);
     expect(Object.isFrozen(result.cases[0])).toBe(true);
-    expect(original.cases[0]?.catalog[0]?.shadeCode).toBe("7/43");
+    expect(originalCase.catalog[0]?.shadeCode).toBe("7/43");
     expect(() => createShadeBlendEvaluationRequest({
       ...original,
       evaluationId: "invalid id",
