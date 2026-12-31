@@ -87,7 +87,7 @@ type ObjectValue = Record<string, unknown>;
 function isObject(value: unknown): value is ObjectValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function has(value: ObjectValue, key: string): boolean {
+function has(value: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(value, key);
 }
 function clone<T>(value: T): T {
@@ -175,10 +175,10 @@ function normalizeJointRequest(
   input: JointBlendDeveloperRankingRequest,
 ): Readonly<JointBlendDeveloperRankingRequest> {
   const copied = clone(input) as JointBlendDeveloperRankingRequest;
-  if (!has(copied as unknown as ObjectValue, "maxCandidates")) {
+  if (!has(copied, "maxCandidates")) {
     copied.maxCandidates = DEFAULT_MAX_CANDIDATES;
   }
-  if (!has(copied as unknown as ObjectValue, "availableVolumes")) {
+  if (!has(copied, "availableVolumes")) {
     copied.availableVolumes = [...DEFAULT_AVAILABLE_VOLUMES];
   }
   return createJointBlendDeveloperRankingRequest(copied);
