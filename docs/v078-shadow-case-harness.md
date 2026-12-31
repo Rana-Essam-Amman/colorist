@@ -14,7 +14,7 @@ functions. The case is a controlled fixture, not a real client record.
 
 - Current hair: natural level 5 in root, mid, ends, and face frame.
 - Grey: 0%.
-- Porosity: NORMAL.
+- Porosity assumption: NORMAL. The Employee contract accepts NORMAL; the Expert diagnosis contract does not, so the Expert fixture records UNKNOWN rather than silently translating it.
 - Elasticity: GOOD; damage: NONE; banding: NONE.
 - Hair history: NATURAL; no previous chemical services.
 - Expert target representation: level 6.9, WARM, MEDIUM saturation, LOW contrast.
@@ -128,17 +128,17 @@ existing shadow hypothesis, not confirmed Elgon policy.
 
 ## Known integration gaps
 
-1. Target semantics: Expert TargetObservation does not define the meaning of its
+1. Porosity: Expert CurrentHairDiagnosis has no NORMAL enum. The case therefore\n   remains UNKNOWN on the Expert path and is blocked as missing HAIR_POROSITY;\n   the Employee path can pass NORMAL. A future contract decision is required\n   before the Expert path can represent this assumption exactly.\n2. Target semantics: Expert TargetObservation does not define the meaning of its
    numeric reflection IDs. It cannot encode the copper/beige mix percentage or
    shine. EmployeeInputValues has only one `targetReflection` string and one
    `targetLevel`, so it cannot preserve the complete target brief.
-2. Depth precision: Employee catalogue input uses a valid whole-level target
+3. Depth precision: Employee catalogue input uses a valid whole-level target
    code here; it does not preserve the Expert 6.9 test point.
-3. Developer inventory: DyeFormulaSolverInput has no available-volume inventory
+4. Developer inventory: DyeFormulaSolverInput has no available-volume inventory
    field, so the 10/20/30/40 Vol availability statement cannot be validated.
-4. Service plan: Employee adapter/solver does not expose Expert route, zone
+5. Service plan: Employee adapter/solver does not expose Expert route, zone
    strategy, session plan, or strand-test requirement.
-5. Recommendation provenance: this harness supplies the existing narrow
+6. Recommendation provenance: this harness supplies the existing narrow
    recommendation status/warnings input directly; it does not construct or
    rank a full ExpertShadowRecommendationPacket.
 
