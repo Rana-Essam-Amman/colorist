@@ -83,6 +83,8 @@ const HYPOTHESIS_THRESHOLDS = {
   sameLevelMaximumDelta: 0.5,
   significantLiftDelta: 3,
   significantDepositDelta: 2,
+  darkArtificialColorMaximumLevel: 5,
+  lightBaseMinimumLevel: 8,
   impactfulGreyPercent: 30,
   lowGreyMaximumPercent: 30,
 } as const;
@@ -310,8 +312,10 @@ export function decideExpertShadowService(
   const highPorosity = diagnosisSummary.worstPorosity === "HIGH";
   const lowGrey = greyPercent < HYPOTHESIS_THRESHOLDS.lowGreyMaximumPercent;
 
-  if (artificialColor && delta > HYPOTHESIS_THRESHOLDS.significantLiftDelta ||
-    banding && delta > HYPOTHESIS_THRESHOLDS.sameLevelMaximumDelta) {
+  if ((artificialColor && contextSummary.currentLevel <=
+    HYPOTHESIS_THRESHOLDS.darkArtificialColorMaximumLevel &&
+    delta > HYPOTHESIS_THRESHOLDS.significantLiftDelta) ||
+    (banding && delta > HYPOTHESIS_THRESHOLDS.sameLevelMaximumDelta)) {
     return finalize(result(
       banding ? "CORRECTION" : "PRE_LIGHTEN_AND_TONE",
       "ZONED_FORMULA",
@@ -325,7 +329,8 @@ export function decideExpertShadowService(
   }
 
   if (delta < -HYPOTHESIS_THRESHOLDS.significantDepositDelta &&
-    (highPorosity || diagnosisSummary.worstDamage === "MODERATE")) {
+    (contextSummary.currentLevel >= HYPOTHESIS_THRESHOLDS.lightBaseMinimumLevel ||
+      highPorosity)) {
     return finalize(result(
       "FILLER_AND_COLOR",
       "FULL_HEAD",
