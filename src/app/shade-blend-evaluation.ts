@@ -187,7 +187,7 @@ function checkKeys(
   }
 }
 
-function validTimestamp(value: unknown): boolean {
+function validTimestamp(value: unknown): value is string {
   return typeof value === "string" &&
     TIMESTAMP_PATTERN.test(value) &&
     Number.isFinite(Date.parse(value));
