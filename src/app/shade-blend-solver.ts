@@ -1,5 +1,4 @@
 import {
-  assessExpertDecisionContext,
   summarizeExpertDecisionContext,
   validateExpertDecisionContext,
   type ExpertDecisionContext,
@@ -122,7 +121,6 @@ const TIMESTAMP_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
 const WARMTHS = ["COOL", "NEUTRAL", "WARM", "UNKNOWN"] as const;
 type RecordValue = Record<string, unknown>;
-type ReflectionVector = number[];
 
 function isRecord(value: unknown): value is RecordValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -646,7 +644,6 @@ export function solveShadeBlends(
 ): ShadeBlendSolverResult {
   const validation = validateShadeBlendSolverRequest(request);
   if (!validation.valid) throwFirst(validation.errors);
-  const assessment = assessExpertDecisionContext(request.context);
   const summary = summarizeExpertDecisionContext(request.context);
   const diagnosis = summarizeCurrentHairDiagnosis(request.context.diagnosis);
   const ranked = rankShadeCandidates({
