@@ -77,7 +77,7 @@ const COMPONENT = ["shadeCode", "percentage"] as const;
 const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
 const SHADE = /^[A-Za-z0-9/-]+$/;
-const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 type Obj = Record<string, unknown>;
 function record(value: unknown): value is Obj {
   return typeof value === "object" && value !== null && !Array.isArray(value);
