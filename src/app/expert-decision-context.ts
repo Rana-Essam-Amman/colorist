@@ -267,9 +267,7 @@ function validateTarget(
     add(
       errors,
       "INVALID_TARGET_SUMMARY",
-      error.path === "root"
-        ? "targetSummary"
-        : "targetSummary." + error.path,
+      error.path === "root" ? "targetSummary" : error.path,
     );
   }
   return result.valid;
