@@ -5,9 +5,16 @@ import {
   validateExpertShadowRecommendationRequest,
 } from "../../src/app/expert-shadow-recommendation.js";
 import { rankJointBlendDeveloperCandidates } from "../../src/app/joint-blend-developer-ranking.js";
-import type { ExpertShadowRecommendationRequest } from "../../src/app/expert-shadow-recommendation.js";
+import type { ExpertDecisionContext } from "../../src/app/expert-decision-context.js";
+import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.js";
+import type { TargetSummary } from "../../src/app/target-observation.js";
+import type { ReferenceLookMatch, ReferenceMatchResult } from "../../src/app/reference-look-matching.js";
 import type { JointBlendDeveloperRankingRequest } from "../../src/app/joint-blend-developer-ranking.js";
-function context(confirmed = true, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "LOW", currentLevel = 6): ExpertDecisionContext {
+function context(
+  confirmed = true,
+  porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "LOW",
+  currentLevel = 6,
+): ExpertDecisionContext {
   const zone: CurrentHairDiagnosis["zones"]["root"] = {
     currentLevel, naturalLevel: 6, greyPercent: 0, resistantGrey: "NO",
     existingColor: "NATURAL", porosity, elasticity: "GOOD", damage: "NONE",
@@ -45,7 +52,7 @@ function jointRequest(overrides: Record<string, unknown> = {}) {
       { candidateId: "blendB", components: [{ shadeCode: "7/1", percentage: 100 }],
         predictedLevel: 7, naturalShare: 0, blendScore: 80 },
     ], ...overrides,
-  });
+  };
 }
 
 function outer(overrides: Record<string, unknown> = {}) {
