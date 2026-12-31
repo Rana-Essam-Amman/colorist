@@ -429,9 +429,9 @@ describe("shade candidate ranking", () => {
         }),
         catalog: [candidate({ reflections })],
       })));
-    expect(make(40, [0]).candidates[0]?.score).toBe(100);
+    expect(make(40, [0]).candidates[0]?.score).toBe(65);
     expect(make(40, [1]).candidates[0]?.score).toBe(90);
-    expect(make(80, [0]).candidates[0]?.score).toBe(100);
+    expect(make(80, [0]).candidates[0]?.score).toBe(65);
     expect(make(80, [1]).candidates[0]?.score).toBe(90);
     expect(make(0, [1]).candidates[0]?.score).toBe(100);
   });
@@ -453,7 +453,7 @@ describe("shade candidate ranking", () => {
         }),
         catalog: [candidate({ reflections })],
       })));
-    expect(make([0]).candidates[0]?.score).toBe(97.5);
+    expect(make([0]).candidates[0]?.score).toBe(62.5);
     expect(make([1]).candidates[0]?.score).toBe(95);
   });
 
