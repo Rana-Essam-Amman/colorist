@@ -189,7 +189,7 @@ export function createExpertShadowRecommendationRequest(
   if (!validation.valid) firstError(validation.errors);
   if (!isExpertShadowRecommendationRequest(input)) firstError(validation.errors);
   const value = clone(input);
-  value.jointRequest = normalizeJointRequest(value.jointRequest) as JointBlendDeveloperRankingRequest;
+  value.jointRequest = normalizeJointRequest(value.jointRequest);
   return deepFreeze(value);
 }
 function packetStatus(result: JointBlendDeveloperRankingResult): ExpertShadowRecommendationStatus {
