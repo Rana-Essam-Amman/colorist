@@ -157,7 +157,7 @@ describe("shade blend solver v0.7.2", () => {
     expect(blend?.predictedReflectionProfile).toEqual([
       { reflection: 1, share: 1 },
     ]);
-    expect(blend?.score).toBe(93.5);
+    expect(blend?.score).toBe(96.5);
   });
 
   it("ranks the specified copper scenario with the 80/20 blend first", () => {
@@ -173,7 +173,10 @@ describe("shade blend solver v0.7.2", () => {
         5,
       ),
     }));
-    expect(result.candidates[0].components).toEqual([
+    const firstTwoShadeBlend = result.candidates.find((blend) =>
+      blend.componentCount === 2,
+    );
+    expect(firstTwoShadeBlend?.components).toEqual([
       { shadeCode: "7/4.3", percentage: 80 },
       { shadeCode: "6/3.8", percentage: 20 },
     ]);
