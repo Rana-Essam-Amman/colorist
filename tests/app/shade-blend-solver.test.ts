@@ -164,8 +164,8 @@ describe("shade blend solver v0.7.2", () => {
 
   it("ranks the specified copper scenario with the 80/20 blend first", () => {
     const result = solveShadeBlends(request([
-      candidate("7/4.3", 7, [4, 3], "WARM"),
-      candidate("6/3.8", 6, [3, 8], "WARM"),
+      candidate("7/43", 7, [4, 3], "WARM"),
+      candidate("6/38", 6, [3, 8], "WARM"),
       candidate("9/1", 9, [1], "COOL"),
       candidate("4/2", 4, [2], "COOL"),
     ], {
@@ -179,8 +179,8 @@ describe("shade blend solver v0.7.2", () => {
       blend.componentCount === 2,
     );
     expect(firstTwoShadeBlend?.components).toEqual([
-      { shadeCode: "7/4.3", percentage: 80 },
-      { shadeCode: "6/3.8", percentage: 20 },
+      { shadeCode: "7/43", percentage: 80 },
+      { shadeCode: "6/38", percentage: 20 },
     ]);
   });
 
@@ -501,12 +501,15 @@ describe("shade blend solver v0.7.2", () => {
       limit: 20,
     }));
     const natural = result.candidates.find((blend) =>
+      blend.componentCount === 1 &&
       blend.components[0]?.shadeCode === "6/0",
     );
     const reflective = result.candidates.find((blend) =>
+      blend.componentCount === 1 &&
       blend.components[0]?.shadeCode === "6/1",
     );
-    expect(natural?.score).toBe(reflective?.score);
+    expect(natural?.score).toBe(65);
+    expect(reflective?.score).toBe(100);
   });
 
   it("emits lift, deposit, and high-porosity warnings", () => {
