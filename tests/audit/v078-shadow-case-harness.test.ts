@@ -25,14 +25,14 @@ const TARGET_LEVEL_EXPERT = 6.9;
 const TARGET_LEVEL_EMPLOYEE = "7";
 const TARGET_REFLECTION_EMPLOYEE = "/44";
 
-function diagnosis(greyPercent = 0): CurrentHairDiagnosis {
+function diagnosis(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "UNKNOWN"): CurrentHairDiagnosis {
   const zone = {
     currentLevel: 5,
     naturalLevel: 5,
     greyPercent,
     resistantGrey: "NO" as const,
     existingColor: "NATURAL" as const,
-    porosity: "NORMAL" as const,
+    porosity,
     elasticity: "GOOD" as const,
     damage: "NONE" as const,
     banding: "NONE" as const,
@@ -115,14 +115,14 @@ function targetObservation(): Readonly<TargetObservation> {
   });
 }
 
-function expertContext(greyPercent = 0): ExpertDecisionContext {
+function expertContext(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "UNKNOWN"): ExpertDecisionContext {
   const observation = targetObservation();
   return createExpertDecisionContext({
     schemaVersion: 1,
     contextId: "v078-natural-five-to-muted-copper-beige",
     createdAt: "2026-12-31T10:20:00Z",
     targetSummary: summarizeTargetObservation(observation),
-    diagnosis: diagnosis(greyPercent),
+    diagnosis: diagnosis(greyPercent, porosity),
     referenceMatch: {
       status: "NO_ELIGIBLE_LABELS",
       matches: [],
@@ -237,6 +237,8 @@ describe("V0.7.8 shadow case harness", () => {
     expect(expertDecision.shadowOnly).toBe(true);
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.developerGramsConfirmed).toBeNull();
+    expect(expertDecision.serviceRoute).toBe("UNDECIDED");
+    expect(expertDecision.missingInputs).toContain("HAIR_POROSITY");
     expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(employeeAdapter.developerGramsConfirmed).toBeNull();
     expect(employeeSolver.approvedForFormulaExecution).toBe(false);
@@ -260,7 +262,7 @@ describe("V0.7.8 shadow case harness", () => {
 
   it("characterizes the existing 30 percent grey boundary without changing production logic", () => {
     const below = decideExpertShadowService({
-      context: expertContext(29.99),
+      context: expertContext(29.99, "LOW"),
       targetObservation: targetObservation(),
       recommendation: {
         status: "READY_FOR_EMPLOYEE_REVIEW",
@@ -268,7 +270,7 @@ describe("V0.7.8 shadow case harness", () => {
       },
     });
     const at = decideExpertShadowService({
-      context: expertContext(30),
+      context: expertContext(30, "LOW"),
       targetObservation: targetObservation(),
       recommendation: {
         status: "READY_FOR_EMPLOYEE_REVIEW",
