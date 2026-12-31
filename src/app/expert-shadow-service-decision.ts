@@ -7,6 +7,7 @@ import {
   assessExpertDecisionContext,
   summarizeExpertDecisionContext,
   type ExpertDecisionContext,
+  type ExpertDecisionContextBlocker,
 } from "./expert-decision-context.js";
 import {
   assessTargetObservationQuality,
@@ -56,6 +57,16 @@ export type ExpertShadowStrandRequirement =
 export type ExpertShadowSessionPlan =
   (typeof EXPERT_SHADOW_SESSION_PLANS)[number];
 
+export type ExpertShadowServiceDecisionBlocker =
+  | ExpertDecisionContextBlocker
+  | "TARGET_OBSERVATION_QUALITY_NOT_READY"
+  | "TARGET_OBSERVATION_INVALID"
+  | "RECOMMENDATION_NEEDS_SAFETY_REVIEW"
+  | "RECOMMENDATION_NEEDS_EMPLOYEE_INPUT"
+  | "SAFETY_REVIEW_REQUIRED"
+  | "CHEMICAL_CORRECTION_REQUIRES_STRAND_TEST"
+  | "GREY_RESISTANCE_UNKNOWN";
+
 export interface ExpertShadowServiceDecisionRequest {
   context: ExpertDecisionContext;
   targetObservation: TargetObservation;
@@ -71,7 +82,7 @@ export interface ExpertShadowServiceDecision {
   strandRequirement: ExpertShadowStrandRequirement;
   sessionPlan: ExpertShadowSessionPlan;
   reasonCodes: string[];
-  blockerCodes: string[];
+  blockerCodes: ExpertShadowServiceDecisionBlocker[];
   missingInputs: string[];
   hypothesisFlags: string[];
   shadowOnly: true;
@@ -203,7 +214,7 @@ function result(
   strand: ExpertShadowStrandRequirement,
   session: ExpertShadowSessionPlan,
   reasonCodes: string[],
-  blockerCodes: string[],
+  blockerCodes: ExpertShadowServiceDecisionBlocker[],
   missing: string[],
   hypothesisFlags: string[],
 ): ExpertShadowServiceDecision {
@@ -234,7 +245,7 @@ export function decideExpertShadowService(
   const targetSummary = summarizeTargetObservation(request.targetObservation);
   const targetQuality = assessTargetObservationQuality(request.targetObservation);
   const missing = missingInputs(request.context, request.targetObservation);
-  const blockers: string[] = [...contextAssessment.blockers];
+  const blockers: ExpertShadowServiceDecisionBlocker[] = [...contextAssessment.blockers];
   const recommendationRiskFlags = request.recommendation.aggregatedWarnings.map(
     (warning) => "RECOMMENDATION_RISK_" + warning,
   );
