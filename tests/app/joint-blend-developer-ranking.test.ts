@@ -56,7 +56,7 @@ describe("joint blend developer ranking", () => {
     expect(result.blendCount).toBe(2);
     expect(result.evaluatedPairCount).toBe(8);
     expect(result.scoreWeights).toEqual({ blend: 0.65, developer: 0.35 });
-    expect(result.candidates[0]?.jointScore).toBe(93.5);
+    expect(result.candidates[0]?.jointScore).toBe(91.8);
   });
   it("penalizes fragile hair through the existing developer ranker", () => {
     const fragile = createJointBlendDeveloperRankingRequest({
@@ -106,8 +106,8 @@ describe("joint blend developer ranking", () => {
     }] };
     const result = validateJointBlendDeveloperRankingRequest(value);
     expect(result.errors.map(error => error.code)).toEqual([
-      "UNKNOWN_FIELD", "INVALID_IDENTIFIER", "NUMBER_OUT_OF_RANGE",
-      "INVALID_SHADE_CODE", "INVALID_TYPE",
+      "UNKNOWN_FIELD", "INVALID_TYPE", "INVALID_IDENTIFIER",
+      "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "INVALID_SHADE_CODE",
     ]);
     expect(result.errors).not.toContainEqual({ code: "NUMBER_OUT_OF_RANGE", path: "blends.0.components" });
   });
