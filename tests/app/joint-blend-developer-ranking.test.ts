@@ -129,10 +129,10 @@ describe("joint blend developer ranking", () => {
       "INVALID_ENUM_VALUE", "NUMBER_OUT_OF_RANGE", "DUPLICATE_VALUE",
       "INVALID_SHADE_CODE", "INVALID_CONTEXT",
     ]);
-    const unsupported = validateJointBlendDeveloperRankingRequest({
+    const invalidVersion = validateJointBlendDeveloperRankingRequest({
       ...request(), schemaVersion: 2,
     });
-    expect(unsupported.errors).toContainEqual({
+    expect(invalidVersion.errors).toContainEqual({
       code: "SCHEMA_VERSION_UNSUPPORTED", path: "schemaVersion",
     });
   });
