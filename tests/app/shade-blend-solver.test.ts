@@ -564,7 +564,7 @@ describe("shade blend solver v0.7.2", () => {
 
   it("defaults to ten output blends and a twelve-shade pool", () => {
     const catalog = Array.from({ length: 13 }, (_, index) =>
-      candidate(String(index + 1) + "/1", index + 1, [1]),
+      candidate(String(index + 1) + "/1", (index % 10) + 1, [1]),
     );
     const result = solveShadeBlends(request(catalog, {
       context: context({ level: 7, reflections: [1], warmth: "WARM" }),
@@ -671,7 +671,7 @@ describe("shade blend solver v0.7.2", () => {
 
   it("prefixes nested context errors with context", () => {
     const invalid = context();
-    invalid.targetSummary = { ...invalid.targetSummary, level: null };
+    invalid.contextId = "invalid context id";
     const result = validateShadeBlendSolverRequest({
       schemaVersion: 1,
       solverId: "id",
@@ -726,6 +726,22 @@ describe("shade blend solver v0.7.2", () => {
       expect(new Set(blend.components.map((part) => part.shadeCode)).size)
         .toBe(blend.components.length);
     }
+  });
+
+
+  it("uses only one shade when poolSize is one", () => {
+    const result = solveShadeBlends(request([
+      candidate("6/1", 6, [1]),
+      candidate("7/1", 7, [1]),
+      candidate("8/1", 8, [1]),
+    ], {
+      context: context({ level: 7, reflections: [1], warmth: "WARM" }),
+      poolSize: 1,
+      limit: 20,
+    }));
+    expect(result.poolShadeCodes).toHaveLength(1);
+    expect(result.generatedCount).toBe(1);
+    expect(result.candidates).toHaveLength(1);
   });
 
 });
