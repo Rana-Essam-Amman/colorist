@@ -35,7 +35,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["experimental-missing-evidence-gates-block-execution"]).toBe(1);
  expect(summary.ruleHitCounts["experimental-no-missing-gates-technical"]).toBe(1);
  expect(summary.ruleHitCounts["technical-experimental-engine-missing-input-regressions"]).toBeUndefined();expect(summary.ruleHitCounts["employee-hair-condition-default-fallback"]).toBe(12);expect(summary.largestClassificationRule).toEqual(["chemical-brain-catalog-missing-signals-blocked",27]);expect(summary.reviewedDecisionSiteCount).toBe(1);expect(summary.largestClassificationRule).not.toBeNull();expect(summary.ruleHitCounts[summary.largestClassificationRule[0]]).toBe(summary.largestClassificationRule[1]);
- expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(173);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(0);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(0);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(192);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(Object.values(summary.categoryCounts).reduce<number>((n,v)=>n+Number(v),0 )).toBe(378);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
+ expect(summary.categoryCounts.A_RESOLVED_SELECTED).toBe(0);expect(summary.categoryCounts.B_INTENTIONAL_BLOCKED).toBe(173);expect(summary.categoryCounts.C_NOT_APPLICABLE).toBe(0);expect(summary.categoryCounts.D_PROVISIONAL_ADOPTED).toBe(0);expect(summary.categoryCounts.E_UNKNOWN_INPUT_WITH_DEFAULT).toBe(12);expect(summary.categoryCounts.F_TRUE_MISSING).toBe(0);expect(summary.categoryCounts.G_TRUE_CONFLICT).toBe(0);expect(summary.categoryCounts.H_TECHNICAL_ONLY).toBe(193);expect(summary.categoryCounts.OUT_OF_SCOPE).toBe(0);expect(Object.values(summary.categoryCounts).reduce<number>((n,v)=>n+Number(v),0 )).toBe(378);expect(summary.healthyDefaultHitCount).toBe(12);expect(summary.healthyDefaultAllBlockFirstTen).toBe(true);
 
  expect(summary.ruleHitCounts["expert-decision-context-schema-version-unsupported"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-doc-missing-warning-description"]).toBe(1);
@@ -47,6 +47,9 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["developer-volume-ranking-source-schema-version-code"]).toBe(2);
  expect(summary.ruleHitCounts["developer-volume-ranking-test-reflection-missing-fixture"]).toBe(1);
  expect(summary.ruleHitCounts["developer-volume-ranking-test-schema-version-code"]).toBe(1);
+ expect(summary.ruleHitCounts["joint-blend-ranking-unsupported-enum-source"]).toBe(2);
+ expect(summary.ruleHitCounts["joint-blend-ranking-unsupported-enum-test"]).toBe(1);
+ expect(summary.ruleHitCounts["joint-blend-ranking-missing-fixture-test"]).toBe(1);
  expect(summary.ruleHitCounts["shade-blend-solver-source-warmth-conflict-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-source-schema-version-code"]).toBe(2);
  expect(summary.ruleHitCounts["shade-blend-solver-test-warmth-conflict-code"]).toBe(2);
