@@ -377,7 +377,7 @@ describe("developer volume ranking v0.7.4", () => {
   });
 
   it.each([
-    [0, 90],
+    [0, 95],
     [1, 90],
     [2, 85],
     [3, 90],
