@@ -1,0 +1,145 @@
+# V0.7.8 — Shadow Case Harness
+
+## Scope
+
+This slice adds audit-only characterization. It does not change production code,
+production contracts, ranking, shade selection, formula derivation, or execution
+gates. It does not create an adapter between Expert Shadow and Employee DYE.
+
+The test uses the existing diagnosis/target/context constructors, the existing
+Expert Shadow service decision, and the current Employee DYE adapter/solver
+functions. The case is a controlled fixture, not a real client record.
+
+## Fixture
+
+- Current hair: natural level 5 in root, mid, ends, and face frame.
+- Grey: 0%.
+- Porosity: NORMAL.
+- Elasticity: GOOD; damage: NONE; banding: NONE.
+- Hair history: NATURAL; no previous chemical services.
+- Expert target representation: level 6.9, WARM, MEDIUM saturation, LOW contrast.
+- User target intent: level range 6.8–7.0; muted cinnamon copper brown with beige nuance;
+  copper intensity 35–40%; high shine.
+- Product family scope: Elgon Moda & Styling catalogue only.
+- Employee solver demonstration weight: 60 g of dye (provisional input only).
+
+The 6.9 Expert target is a single numeric test point inside the requested range.
+The Employee target is represented as level 7 with catalog code 7/44 because the
+Employee adapter requires a catalog-valid target code. The catalogue identifies
+7/44 as Copper. This is a test mapping, not a claim that 7/44 fully represents
+the requested muted copper/beige target.
+
+## Path A — Expert Shadow
+
+Functions:
+- `createTargetObservation`
+- `summarizeTargetObservation`
+- `createExpertDecisionContext`
+- `assessExpertDecisionContext`
+- `summarizeExpertDecisionContext`
+- `decideExpertShadowService`
+
+The recommendation argument is the narrow input accepted by the service decision:
+`status` plus `aggregatedWarnings`. It is not a full ranking packet and no new
+recommendation/ranking computation is introduced by this harness.
+
+Target conversion:
+- Numeric depth: 6.9.
+- Warmth: WARM.
+- Saturation: MEDIUM.
+- Contrast: LOW.
+- Reflection vector: empty. The TargetObservation contract accepts numeric
+  reflection IDs but does not define a grounded mapping from those IDs to the
+  verbal Elgon copper/beige description. The harness deliberately does not guess.
+
+The Expert context contains the confirmed structured diagnosis and target
+summary, no eligible reference labels, NO_COVERAGE grey strategy, and explicit
+test constraints. The context records strand-test state as UNKNOWN and bleach
+permission as UNDECIDED; these are warnings, not facts about a real client.
+
+The service decision returns only route, zone strategy, strand requirement,
+session plan, reason/blocker codes, missing inputs, hypothesis flags, and its
+shadow safety flags. It does not return a formula, shade ratios, developer
+volume/grams, or processing time.
+
+## Path B — Employee DYE adapter → formula solver
+
+Functions:
+- `buildEmployeeDyeSolverInput`
+- `deriveEmployeeDyeAdapter`
+- `solveDyeFormula`
+- `currentShadeOptions` for the existing Moda & Styling catalog-code set
+
+Employee fields:
+- `serviceType = DYE`
+- `hairHistory = NATURAL`
+- `currentShadeCode = "5"`
+- `targetLevel = "7"`
+- `targetReflection = "/44"` (catalog code 7/44)
+- `greyPercentage = 0`
+- `porosity = NORMAL`
+- `hairCondition = HEALTHY`
+- `correctorReinforcement = NONE`
+- `zeroZeroUse = NONE`
+- `totalDyeGrams = 60`
+
+The adapter builds the canonical `DyeFormulaSolverInput` and passes it to
+`solveDyeFormula`. The harness also calls the solver directly with the exact
+built input so the input and solver output are visible in CI logs.
+
+The Employee contract has no fields for beige contribution, copper intensity
+percentage, or shine. It accepts a single target reflection suffix and a
+catalog-valid target level. The 6.8 intermediate depth is not represented in
+this Employee run; level 7 and 7/44 are used to keep the input valid against the
+current catalogue. No unsupported multi-shade blend is synthesized.
+
+The DYE solver input also has no available-developer-stock list. Therefore the
+fixture's mention of available 10/20/30/40 Vol is not converted into a stock
+constraint; the solver's returned oxidant volume is reported as its own output,
+not as a checked inventory choice.
+
+The Employee path does not return the Expert service route, zone plan, session
+plan, or strand-test requirement. It returns the existing formula components,
+provisional component grams, mixing ratio, oxidant volume/grams, processing
+time/checkpoint, trace, reasons, and warnings where its contract provides them.
+
+## Safety and evidence
+
+The harness logs three JSON records with stable markers:
+- `V078_EXPERT_SHADOW_JSON=`
+- `V078_EMPLOYEE_DYE_JSON=`
+- `V078_GREY_30_BOUNDARY_JSON=`
+
+Assertions keep Expert Shadow at `shadowOnly=true`,
+`approvedForFormulaExecution=false`, and
+`developerGramsConfirmed=null`. Employee adapter and solver outputs must keep
+`approvedForFormulaExecution=false` and `developerGramsConfirmed=null`.
+Any formula grams are provisional solver output only; the 60 g input is not
+confirmation to execute.
+
+A direct service-decision test passes
+`recommendation.status = NEEDS_SAFETY_REVIEW` and expects `DEFER_SERVICE`.
+
+The grey boundary characterization uses the existing service decision:
+29.99% is below the impactful-grey threshold; 30% is at the threshold and is
+expected to route to `DIRECT_GREY_COVERAGE`. This documents the current
+inclusive boundary without changing production logic. The threshold is an
+existing shadow hypothesis, not confirmed Elgon policy.
+
+## Known integration gaps
+
+1. Target semantics: Expert TargetObservation does not define the meaning of its
+   numeric reflection IDs. It cannot encode the copper/beige mix percentage or
+   shine. EmployeeInputValues has only one `targetReflection` string and one
+   `targetLevel`, so it cannot preserve the complete target brief.
+2. Depth precision: Employee catalogue input uses a valid whole-level target
+   code here; it does not preserve the Expert 6.9 test point.
+3. Developer inventory: DyeFormulaSolverInput has no available-volume inventory
+   field, so the 10/20/30/40 Vol availability statement cannot be validated.
+4. Service plan: Employee adapter/solver does not expose Expert route, zone
+   strategy, session plan, or strand-test requirement.
+5. Recommendation provenance: this harness supplies the existing narrow
+   recommendation status/warnings input directly; it does not construct or
+   rank a full ExpertShadowRecommendationPacket.
+
+No production adapter is added to conceal these gaps.
