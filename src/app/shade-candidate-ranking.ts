@@ -334,7 +334,13 @@ export function validateShadeCandidateRankingRequest(
     };
   }
 
-  checkObjectKeys(input, ROOT_FIELDS, ROOT_FIELDS, "", errors);
+  checkObjectKeys(
+    input,
+    ROOT_FIELDS,
+    ROOT_FIELDS.filter((field) => field !== "limit"),
+    "",
+    errors,
+  );
 
   if (has(input, "schemaVersion")) {
     if (
