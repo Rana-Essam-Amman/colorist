@@ -2473,7 +2473,7 @@
       "terms": [
         "missing"
       ],
-      "contextPattern": "missing grey coverage component",
+      "contextPattern": "missing grey coverage\\\\s+component",
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Describes a non-blocking shadow blend warning in documentation; not a missing formula input.",
@@ -2525,6 +2525,18 @@
       "category": "H_TECHNICAL_ONLY",
       "priority": 1000,
       "rationale": "Ranking fixture property and request-validation cascade test wording; test coverage only.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "shade-blend-solver-test-schema-version-unsupported",
+      "filePattern": "^tests/app/shade-blend-solver[.]test[.]ts$",
+      "terms": [
+        "unsupported"
+      ],
+      "contextPattern": "SCHEMA_VERSION_UNSUPPORTED|rejects unsupported version",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Schema-version validation fixture and expected error identifier in shadow solver tests; test coverage only.",
       "blocksFirstTenShadowCases": false
     }
   ],
