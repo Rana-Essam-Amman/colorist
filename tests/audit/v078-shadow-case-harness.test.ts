@@ -110,7 +110,7 @@ function targetObservation(): Readonly<TargetObservation> {
       status: "CONFIRMED",
       confirmedAt: "2026-12-31T10:15:00Z",
       correctedLevels: { root: null, mid: null, ends: null },
-      reasonCode: "CLIENT_REQUEST",
+      reasonCode: "NONE",
     },
   });
 }
