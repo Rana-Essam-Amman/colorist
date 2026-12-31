@@ -112,7 +112,7 @@ const MISSING_INPUTS = {
   targetConfidence: "TARGET_CONFIDENCE",
 } as const;
 
-function unique(values: readonly string[]): string[] {
+function unique<T extends string>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
@@ -295,7 +295,6 @@ export function decideExpertShadowService(
       (diagnosisSummary.rootGreyPercent ?? 0) <
         HYPOTHESIS_THRESHOLDS.impactfulGreyPercent) ||
     contextAssessment.status !== "READY_FOR_SERVICE_DECISION" ||
-    request.recommendation.status === "NEEDS_SAFETY_REVIEW" ||
     request.recommendation.status === "NEEDS_EMPLOYEE_INPUT") {
     return finalize(result(
       "UNDECIDED",
