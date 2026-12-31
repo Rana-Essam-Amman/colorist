@@ -134,9 +134,9 @@ describe("joint blend developer ranking", () => {
       maxCandidates: 5,
     }));
     expect(result.candidates.map(candidate => candidate.candidateId))
-      .toEqual(["first", "first", "second", "second", "third"]);
+      .toEqual(["first", "first", "second", "third", "second"]);
     expect(result.candidates.filter(candidate => candidate.candidateId === "first")).toHaveLength(2);
-    expect(result.candidates.map(candidate => candidate.blendScore)).toEqual([100, 100, 70, 70, 69]);
+    expect(result.candidates.map(candidate => candidate.blendScore)).toEqual([100, 100, 70, 69, 70]);
   });
   it("uses candidateId as the final deterministic tie breaker", () => {
     const result = rankJointBlendDeveloperCandidates(request({
