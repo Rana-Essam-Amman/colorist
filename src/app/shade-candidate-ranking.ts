@@ -132,7 +132,7 @@ const WARMTH_VALUES = ["COOL", "NEUTRAL", "WARM", "UNKNOWN"] as const;
 const TIMESTAMP_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 const IDENTIFIER_PATTERN = /^[A-Za-z0-9_-]+$/;
-const SHADE_CODE_PATTERN = /^[A-Za-z0-9/.-]+$/;
+const SHADE_CODE_PATTERN = /^[A-Za-z0-9/-]+$/;
 const WARMTH_RANK = new Map<ShadeCandidateWarmth, number>([
   ["COOL", 0],
   ["NEUTRAL", 1],
@@ -504,35 +504,6 @@ function greyFit(
     return candidate.reflections.includes(0) ? 0.75 : 0.5;
   }
   return 1;
-}
-
-function candidateReasons(
-  levelDifference: number,
-  reflection: ReturnType<typeof reflectionSimilarity>,
-  relation: ShadeCandidateWarmthRelation,
-  hasNaturalReflection: boolean,
-): ShadeCandidateRankingReason[] {
-  const reasons: ShadeCandidateRankingReason[] = [];
-  const absoluteDifference = Math.abs(levelDifference);
-  if (absoluteDifference === 0) reasons.push("LEVEL_EXACT");
-  else if (absoluteDifference <= 0.5) reasons.push("LEVEL_CLOSE");
-  else if (absoluteDifference <= 1.5) reasons.push("LEVEL_MODERATE");
-  else reasons.push("LEVEL_FAR");
-
-  if (reflection.primaryScore === 1 && reflection.overlap.length > 0) {
-    const primary = reflection.overlap[0];
-    if (primary !== undefined) {
-      const primaryIndex = reflection.overlap.length > 0
-        ? reflection.overlap.indexOf(primary)
-        : -1;
-      void primaryIndex;
-    }
-  }
-  const targetPrimary = reflection.missing.length > 0
-    ? null
-    : reflection.overlap[0] ?? null;
-  void targetPrimary;
-  return reasons;
 }
 
 function rankOne(
