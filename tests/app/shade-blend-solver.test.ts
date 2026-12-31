@@ -175,10 +175,7 @@ describe("shade blend solver v0.7.2", () => {
         5,
       ),
     }));
-    const firstTwoShadeBlend = result.candidates.find((blend) =>
-      blend.componentCount === 2,
-    );
-    expect(firstTwoShadeBlend?.components).toEqual([
+    expect(result.candidates[0]?.components).toEqual([
       { shadeCode: "7/43", percentage: 80 },
       { shadeCode: "6/38", percentage: 20 },
     ]);
@@ -670,6 +667,22 @@ describe("shade blend solver v0.7.2", () => {
       code: "INVALID_ENUM_VALUE",
       path: "catalog.0.warmth",
     });
+  });
+
+  it("maps a non-object context through the existing context validator", () => {
+    const result = validateShadeBlendSolverRequest({
+      schemaVersion: 1,
+      solverId: "id",
+      createdAt: "2026-12-31T10:00:00Z",
+      context: null,
+      catalog: [],
+    });
+    expect(result.errors).toContainEqual({
+      code: "INVALID_CONTEXT",
+      path: "context",
+    });
+    expect(result.errors.some((error) => error.path.startsWith("context.")))
+      .toBe(false);
   });
 
   it("prefixes nested context errors with context", () => {
