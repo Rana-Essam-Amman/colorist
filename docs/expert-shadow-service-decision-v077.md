@@ -20,6 +20,8 @@ module and are hypotheses for shadow evaluation, not confirmed Elgon policy:
 - Same-level tolerance: 0.5 levels.
 - Significant lift gap: more than 3 levels.
 - Significant deposit gap: more than 2 levels.
+- Dark artificial-color base: current level 5 or lower.
+- Light base for a deeper target: current level 8 or higher.
 - Impactful grey: 30 percent or more.
 - Low-grey ceiling for the same-level route: below 30 percent.
 
