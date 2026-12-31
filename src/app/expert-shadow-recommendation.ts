@@ -67,7 +67,7 @@ export interface ExpertShadowRecommendationPacket {
 const ROOT_FIELDS = ["schemaVersion", "recommendationId", "createdAt", "jointRequest"] as const;
 const REQUIRED_FIELDS = ROOT_FIELDS;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
-const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 const DEFAULT_MAX_CANDIDATES = 5;
 const DEFAULT_AVAILABLE_VOLUMES: DeveloperVolume[] = [10, 20, 30, 40];
 const CHECKLIST = [
