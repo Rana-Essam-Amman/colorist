@@ -198,20 +198,27 @@ function validateComponent(
   index: number,
   path: string,
   errors: ShadeBlendEvaluationError[],
-): { shadeCode: string | null; percentage: number | null; validType: boolean } {
+): {
+  shadeCode: string | null;
+  percentage: number | null;
+  percentageTypeValid: boolean;
+} {
   const componentPath = path + "." + index;
   if (!isRecord(value)) {
     addError(errors, "INVALID_TYPE", componentPath);
-    return { shadeCode: null, percentage: null, validType: false };
+    return {
+      shadeCode: null,
+      percentage: null,
+      percentageTypeValid: false,
+    };
   }
   checkKeys(value, COMPONENT_FIELDS, COMPONENT_FIELDS, componentPath, errors);
   let shadeCode: string | null = null;
   let percentage: number | null = null;
-  let validType = has(value, "shadeCode") && has(value, "percentage");
+  let percentageTypeValid = has(value, "percentage");
   if (has(value, "shadeCode")) {
     if (typeof value.shadeCode !== "string") {
       addError(errors, "INVALID_TYPE", componentPath + ".shadeCode");
-      validType = false;
     } else if (!SHADE_PATTERN.test(value.shadeCode)) {
       addError(errors, "INVALID_SHADE_CODE", componentPath + ".shadeCode");
     } else {
@@ -225,7 +232,7 @@ function validateComponent(
       !Number.isInteger(value.percentage)
     ) {
       addError(errors, "INVALID_TYPE", componentPath + ".percentage");
-      validType = false;
+      percentageTypeValid = false;
     } else {
       percentage = value.percentage;
       if (percentage < 1 || percentage > 100) {
@@ -233,7 +240,7 @@ function validateComponent(
       }
     }
   }
-  return { shadeCode, percentage, validType };
+  return { shadeCode, percentage, percentageTypeValid };
 }
 
 function validateCase(
@@ -282,7 +289,7 @@ function validateCase(
           path + ".expectedComponents",
           errors,
         );
-        if (!checked.validType) allPercentageTypesValid = false;
+        if (!checked.percentageTypeValid) allPercentageTypesValid = false;
         if (checked.shadeCode !== null) {
           if (seenCodes.has(checked.shadeCode)) {
             addError(
@@ -347,7 +354,13 @@ export function validateShadeBlendEvaluationRequest(
     };
   }
 
-  checkKeys(input, ROOT_FIELDS, ROOT_FIELDS, "", errors);
+  checkKeys(
+    input,
+    ROOT_FIELDS,
+    ["schemaVersion", "evaluationId", "createdAt", "cases"],
+    "",
+    errors,
+  );
 
   if (has(input, "schemaVersion")) {
     if (typeof input.schemaVersion !== "number" ||
