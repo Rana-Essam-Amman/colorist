@@ -184,7 +184,7 @@ const PERMISSIONS = ["YES", "NO", "UNDECIDED"] as const;
 const STRAND_STATUSES = ["PASSED", "FAILED", "NOT_DONE", "UNKNOWN"] as const;
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const TIMESTAMP_PATTERN =
-  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
