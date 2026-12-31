@@ -277,17 +277,13 @@ export function validateShadeBlendSolverRequest(
     }
   }
   if (has(input, "context")) {
-    if (!isRecord(input.context)) {
-      addError(errors, "INVALID_TYPE", "context");
-    } else {
-      const validation = validateExpertDecisionContext(input.context);
-      for (const error of validation.errors) {
-        addError(
-          errors,
-          "INVALID_CONTEXT",
-          error.path === "root" ? "context" : "context." + error.path,
-        );
-      }
+    const validation = validateExpertDecisionContext(input.context);
+    for (const error of validation.errors) {
+      addError(
+        errors,
+        "INVALID_CONTEXT",
+        error.path === "root" ? "context" : "context." + error.path,
+      );
     }
   }
   if (has(input, "catalog")) {
