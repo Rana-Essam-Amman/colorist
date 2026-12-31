@@ -3,7 +3,6 @@ import {
   solveShadeBlends,
   validateShadeBlendSolverRequest,
   type ShadeBlendSolverStatus,
-  type ShadeBlendSolverErrorCode,
 } from "./shade-blend-solver.js";
 import type { ExpertDecisionContext } from "./expert-decision-context.js";
 import type { ShadeCandidate } from "./shade-candidate-ranking.js";
