@@ -63,8 +63,8 @@ describe("salon shadow event validation",()=>{
   });
   it("rejects GATED packets before persistence",()=>{
     const payload=createdPayload();
-    payload.packet.status="GATED";
-    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+    const gated={...payload,packet:{...payload.packet,status:"GATED"}};
+    expect(validateShadowEventPayload("CASE_CREATED",1,gated)).toBeNull();
   });
   it("rejects missing or invalid target depth ranges",()=>{
     const absent=createdPayload();
@@ -75,8 +75,7 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("CASE_CREATED",1,invalid)).toBeNull();
   });
   it("rejects identifying data and unsafe outcome quantities",()=>{
-    const payload=createdPayload();
-    payload.clientName="not stored";
+    const payload={...createdPayload(),clientName:"not stored"};
     expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
     expect(validateShadowEventPayload("ACTUAL_OUTCOME_RECORDED",1,{
       actualLevel:7,actualReflections:[1],processingMinutes:40,
