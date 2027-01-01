@@ -72,7 +72,7 @@ BEGIN
 
  SELECT * INTO invalid_consult FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','e8888888-8888-4888-8888-888888888888',
-  'e9999999-9999-4999-8999-999999999999','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e9999999-9999-4999-8999-999999999999','eddddddd-dddd-4ddd-8ddd-dddddddddddd',
   'CASE_CREATED',1,'shadow-event-colorist','{"caseKind":"REAL_SALON"}'::jsonb,
   repeat('3',64),'shadow-invalid-consultation-0004',repeat('4',64),NULL);
  IF invalid_consult.result <> 'consultation_not_found' THEN
