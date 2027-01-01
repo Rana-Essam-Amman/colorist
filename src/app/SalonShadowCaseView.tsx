@@ -125,6 +125,8 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   const [actualOxidantGrams,setActualOxidantGrams]=useState("");
   const [busy,setBusy]=useState(false);
   const [savedCaseList,setSavedCaseList]=useState<unknown>(null);
+  const [pendingCreate,setPendingCreate]=useState<{payload:Record<string,unknown>;key:string}|null>(null);
+  const [pendingEvent,setPendingEvent]=useState<{eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED";payload:Record<string,unknown>;key:string}|null>(null);
   const range=useMemo(()=>{
     const min=numberOrNull(targetRangeMin),max=numberOrNull(targetRangeMax);
     return min===null||max===null?null:{min,max};
@@ -149,7 +151,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     catch{return null;}
   };
   const build=()=>{
-    setError("");setWorkflow(null);
+    setError("");setWorkflow(null);setPendingCreate(null);
     try{
       if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
       const now=new Date().toISOString();
@@ -180,17 +182,19 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
        workflow.packet.status==="GATED"||!workflow.coherent||caseId)return;
     setBusy(true);setError("");
     try{
-      const payload={
+      const payload=pendingCreate?.payload??{
         caseKind,currentHairDiagnosis:diagnosis,targetObservation:observation,
         expertDecisionContext:workflow.context,
         serviceDecision:workflow.finalServiceDecision,
         serviceDecisionTrace:{initial:workflow.initialServiceDecision,final:workflow.finalServiceDecision},
         builderResult:workflow.builderResult,packet:workflow.packet,
       };
-      const response=await api.createShadowCase(tenantId,payload,crypto.randomUUID().replace(/-/g,""));
+      const key=pendingCreate?.key??crypto.randomUUID().replace(/-/g,"");
+      setPendingCreate({payload,key});
+      const response=await api.createShadowCase(tenantId,payload,key);
       const id=responseCaseId(response);
       if(!id)throw new Error("استجابة الحفظ لا تحتوي معرف الحالة.");
-      setCaseId(id);
+      setCaseId(id);setPendingCreate(null);
       const loaded=await api.getShadowCase(tenantId,id);
       setTimeline(loaded);
       const currentMetrics=await api.getShadowCaseMetrics(tenantId);
@@ -202,9 +206,13 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   };
   const append=async(eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",payload:Record<string,unknown>)=>{
     if(!caseId)return;
+    if(pendingEvent!==null&&pendingEvent.eventType!==eventType){setError("أكملي إعادة إرسال الحدث السابق بالمفتاح نفسه أولاً.");return;}
+    const pending=pendingEvent??{eventType,payload,key:crypto.randomUUID().replace(/-/g,"")};
+    setPendingEvent(pending);
     setBusy(true);setError("");
     try{
-      await api.appendShadowCaseEvent(tenantId,caseId,eventType,payload,crypto.randomUUID().replace(/-/g,""));
+      await api.appendShadowCaseEvent(tenantId,caseId,eventType,pending.payload,pending.key);
+      setPendingEvent(null);
       setTimeline(await api.getShadowCase(tenantId,caseId));
       setMetrics(await api.getShadowCaseMetrics(tenantId));
     }catch(cause){setError(cause instanceof Error?cause.message:"تعذر تسجيل الحدث.");}
