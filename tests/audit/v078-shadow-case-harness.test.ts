@@ -21,6 +21,7 @@ import { currentShadeOptions } from "../../src/app/employee-input-catalog.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
 import { buildCanonicalCaseInput } from "../../src/app/canonical-case-input-adapter.js";
 import { buildBlendCandidates } from "../../src/app/blend-candidate-builder.js";
+import { adaptBlendCandidatesForJointRanking } from "../../src/app/blend-candidate-joint-adapter.js";
 import { createJointBlendDeveloperRankingRequest } from "../../src/app/joint-blend-developer-ranking.js";
 import { createExpertShadowRecommendationRequest, assembleExpertShadowRecommendation } from "../../src/app/expert-shadow-recommendation.js";
 import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
@@ -228,17 +229,7 @@ describe("V0.7.9 canonical case input harness", () => {
       rankingId: "v080-hair-five-copper-beige",
       createdAt: "2027-01-01T10:30:00Z",
       context,
-      blends: blendBuild.candidates.map(candidate => ({
-        candidateId: candidate.candidateId,
-        components: candidate.components.map(component => ({
-          shadeCode: component.shadeCode,
-          percentage: component.percentage,
-        })),
-        predictedLevel: candidate.nominalLevel,
-        naturalShare: candidate.components.filter(component => component.role === "NATURAL")
-          .reduce((sum, component) => sum + component.percentage / 100, 0),
-        blendScore: candidate.blendScore,
-      })),
+      blends: adaptBlendCandidatesForJointRanking(blendBuild.candidates),
       availableVolumes: [10, 20, 30, 40],
       maxCandidates: 24,
     });
