@@ -7,6 +7,7 @@ import {
   type JointBlendDeveloperRankingResult,
 } from "./joint-blend-developer-ranking.js";
 import type { DeveloperVolume } from "./developer-volume-ranking.js";
+import type { BlendCandidateBuilderResult } from "./blend-candidate-builder.js";
 
 export const EXPERT_SHADOW_RECOMMENDATION_STATUSES = [
   "READY_FOR_EMPLOYEE_REVIEW",
@@ -14,6 +15,7 @@ export const EXPERT_SHADOW_RECOMMENDATION_STATUSES = [
   "NEEDS_EMPLOYEE_INPUT",
   "NEEDS_SAFETY_REVIEW",
   "NO_CANDIDATES",
+  "GATED",
 ] as const;
 export const EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES = [
   "INPUT_NOT_OBJECT",
@@ -35,6 +37,14 @@ export interface ExpertShadowRecommendationRequest {
   createdAt: string;
   jointRequest: JointBlendDeveloperRankingRequest;
 }
+export interface ExpertShadowRecommendationBuilderGateRequest {
+  schemaVersion: 1;
+  recommendationId: string;
+  createdAt: string;
+  builderResult: BlendCandidateBuilderResult & { status: "GATED"; candidates: [] };
+  contextBlockers: string[];
+  contextWarnings: string[];
+}
 export interface ExpertShadowRecommendationError {
   code: ExpertShadowRecommendationErrorCode;
   path: string;
@@ -47,7 +57,7 @@ export interface ExpertShadowRecommendationPacket {
   status: ExpertShadowRecommendationStatus;
   recommendationId: string;
   createdAt: string;
-  jointRankingId: string;
+  jointRankingId: string | null;
   contextBlockers: string[];
   contextWarnings: string[];
   aggregatedWarnings: string[];
@@ -57,7 +67,9 @@ export interface ExpertShadowRecommendationPacket {
   blendCount: number;
   evaluatedPairCount: number;
   availableVolumes: DeveloperVolume[];
-  scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
+  scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"] | null;
+  builderStatus: BlendCandidateBuilderResult["status"] | null;
+  shadowOnly: true;
   employeeConfirmationChecklist: string[];
   unresolvedItems: string[];
   employeeConfirmationRequired: true;
@@ -210,8 +222,41 @@ function unique(values: readonly string[]): string[] {
   });
 }
 export function assembleExpertShadowRecommendation(
-  input: Readonly<ExpertShadowRecommendationRequest>,
+  input: Readonly<ExpertShadowRecommendationRequest> | Readonly<ExpertShadowRecommendationBuilderGateRequest>,
 ): Readonly<ExpertShadowRecommendationPacket> {
+  if ("builderResult" in input) {
+    const result = input.builderResult;
+    if (result.status !== "GATED" || result.candidates.length !== 0 ||
+        result.shadowOnly !== true || result.approvedForFormulaExecution !== false ||
+        result.developerGramsConfirmed !== null ||
+        !result.warnings.every(code => code === "TARGET_DEPTH_RANGE_ABSENT" ||
+          code === "TARGET_DEPTH_RANGE_INVALID")) {
+      throw new Error("INVALID_EXPERT_SHADOW_BUILDER_GATE at builderResult");
+    }
+    return deepFreeze({
+      status: "GATED",
+      recommendationId: input.recommendationId,
+      createdAt: input.createdAt,
+      jointRankingId: null,
+      contextBlockers: [...input.contextBlockers],
+      contextWarnings: [...input.contextWarnings],
+      aggregatedWarnings: unique([...input.contextWarnings, ...result.warnings]),
+      topCandidate: null,
+      alternatives: [],
+      candidateCount: 0,
+      blendCount: 0,
+      evaluatedPairCount: 0,
+      availableVolumes: [],
+      scoreWeights: null,
+      builderStatus: "GATED",
+      shadowOnly: true,
+      employeeConfirmationChecklist: [],
+      unresolvedItems: [...UNRESOLVED, "TARGET_DEPTH_RANGE_REQUIRED"],
+      employeeConfirmationRequired: true,
+      approvedForFormulaExecution: false,
+      developerGramsConfirmed: null,
+    });
+  }
   const validation = validateExpertShadowRecommendationRequest(input);
   if (!validation.valid) firstError(validation.errors);
   const jointRequest = normalizeJointRequest(input.jointRequest);
@@ -242,6 +287,8 @@ export function assembleExpertShadowRecommendation(
     evaluatedPairCount: ranking.evaluatedPairCount,
     availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
     scoreWeights: clone(ranking.scoreWeights),
+    builderStatus: null,
+    shadowOnly: true,
     employeeConfirmationChecklist: checklist,
     unresolvedItems: [...UNRESOLVED],
     employeeConfirmationRequired: true,
