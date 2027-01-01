@@ -111,7 +111,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   const targetRange = input.context.targetSummary.targetDepthRange;
   const available = new Set(input.availableShadeCodes);
   const excludedUnavailable = input.catalog.filter(item => item.entryType === "shade" && !available.has(item.code)).map(item => item.code);
-  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\\/|$)/.test(item.code) || /\\/[0-9]{3}$/.test(item.code)).map(item => item.code);
+  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\/|$)/.test(item.code) || /\/[0-9]{3}$/.test(item.code)).map(item => item.code);
   if (targetRange == null) {
     return {
       status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
