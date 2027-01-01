@@ -7,7 +7,7 @@ INSERT INTO app.consultation_cases(id,tenant_id,client_ref,diagnosis_id,service_
  diagnosis_schema_version,market,diagnosis_snapshot,status,salon_record_consent,
  secondary_learning_consent,consent_policy_version,consented_by_user_subject,consented_at,
  created_by_user_subject)
-VALUES('eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','e1111111-1111-4111-8111-111111111111',
+VALUES('eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','e1111111-1111-4111-8111-111111111111',
  'shadow-client-01','diag-shadow-01','DYE',2,'JO','{}'::jsonb,'active','granted',
  'denied','policy-v1','shadow-event-colorist',now(),'shadow-event-colorist');
 SET LOCAL ROLE colorist_api_runtime;
