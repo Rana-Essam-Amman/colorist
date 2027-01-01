@@ -371,6 +371,8 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
           <h4>#{candidate.rank} · {candidate.candidateId}</h4>
           <ul>{candidate.components.map(component=><li key={component.shadeCode}>{component.shadeCode} · {component.percentage}% · الدور: {builderCandidate?.components.find(item=>item.shadeCode===component.shadeCode)?.role??"غير متاح"}</li>)}</ul>
           <p>المستوى الاسمي: {candidate.predictedLevel} · Blend Score: {candidate.blendScore} · Joint Score: {candidate.jointScore} · Developer Score: {candidate.developerScore} · الأكسجين: {candidate.volume} Vol</p>
+          <p>حصة الطبيعي: {candidate.naturalShare} · فرق الرفع: {candidate.liftDelta??"غير متاح"} · هشاشة الشعر: {candidate.fragileHair?"نعم":"لا"}</p>
+          <p>تنبيهات المطور: {candidate.developerWarnings.map(pretty).join("، ")||"لا توجد"}</p>
           <p>Proxy الانعكاسات: {builderCandidate?.proxyReflections.map(item=>item.digit+":"+item.sharePercent+"%").join("، ")??"غير متاح"}</p>
         </article>;
       })}
