@@ -48,7 +48,8 @@ function chemicalHistory(
 ): CurrentHairDiagnosis["global"]["previousChemicalServices"] {
   if (value === "NATURAL") return ["NONE"];
   if (value === "PREVIOUSLY_LIGHTENED") {
-    return existing.length === 1 && existing[0] === "UNKNOWN"
+    return existing.length === 1 &&
+      (existing[0] === "UNKNOWN" || existing[0] === "NONE")
       ? ["UNKNOWN"]
       : existing;
   }
