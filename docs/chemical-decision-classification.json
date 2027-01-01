@@ -2715,6 +2715,18 @@
       "priority": 1000,
       "rationale": "Documents the service decision missing-input contract; documentation only.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "v080-builder-test-technical-missing-fields",
+      "filePattern": "^tests/app/blend-candidate-builder[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "reflectionMissing|missingInputs",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Reference-match and service-decision fixture fields named reflectionMissing and missingInputs; structured test data only, not missing formula inputs.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
