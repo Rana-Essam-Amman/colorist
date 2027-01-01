@@ -45,6 +45,13 @@ describe("Builder to Joint Ranking adapter", () => {
     expect(result?.naturalShare).toBe(0);
   });
 
+  it("rejects a NATURAL role total above 100 percentage points", () => {
+    expect(() => adaptBlendCandidatesForJointRanking([candidate([
+      { shadeCode: "7", percentage: 60, role: "NATURAL" },
+      { shadeCode: "6/0", percentage: 45, role: "NATURAL" },
+    ])])).toThrow("NATURAL_SHARE_EXCEEDS_ONE:105");
+  });
+
   it("sums multiple NATURAL components and preserves nominal proxy and candidate fields", () => {
     const source = candidate([
       { shadeCode: "7", percentage: 25, role: "NATURAL" },
