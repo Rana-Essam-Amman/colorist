@@ -57,6 +57,7 @@ async function completeShadowInputs(page:Page,includeRange:boolean){
   await page.getByLabel("حساسية الفروة").selectOption("NONE");
   await page.getByLabel("أسابيع منذ آخر خدمة كيميائية").fill("");
   await page.getByLabel("التاريخ الكيميائي الكامل — اختاري كل ما ينطبق").selectOption(["NONE"]);
+  await page.getByLabel("أؤكد تشخيص المناطق الأربع والتاريخ الكيميائي كما أُدخل.").check();
   await page.getByLabel("اختبار الحساسية").selectOption("PASSED");
   for(let i=0;i<3;i+=1){
     await page.getByLabel("مستوى الهدف").nth(i).fill("6.9");
@@ -71,6 +72,7 @@ async function completeShadowInputs(page:Page,includeRange:boolean){
   await page.getByLabel("حدة الصورة").selectOption("GOOD");
   await page.getByLabel("تغطية الشعر %").fill("90");
   await page.getByLabel("الحجب %").fill("5");
+  await page.getByLabel("ثقة التقسيم 0–1").fill("0.9");
   await page.getByLabel("تقنية التوزيع").selectOption("SOLID");
   await page.getByLabel("موضع النمط").selectOption("ALL_OVER");
   await page.getByLabel("انتقال اللون").selectOption("SEAMLESS");
@@ -78,6 +80,7 @@ async function completeShadowInputs(page:Page,includeRange:boolean){
   if(includeRange){
     await page.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("6.8");
     await page.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("7.0");
+  await page.getByLabel("أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.").check();
   }
   await page.getByLabel("الانعكاس الأساسي").selectOption("GOLD");
   await page.getByLabel("شدة الانعكاس الأساسي — من %").fill("50");
