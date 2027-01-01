@@ -84,7 +84,9 @@ function newTargetObservation():TargetObservation{
       correctedLevels:{root:null,mid:null,ends:null},reasonCode:"NONE"}};
 }
 function responseRecord(value:unknown):Record<string,unknown>|null{
-  return typeof value==="object"&&value!==null&&!Array.isArray(value)?value:null;
+  if(typeof value!=="object"||value===null||Array.isArray(value))return null;
+  if(!Object.keys(value).every(key=>typeof key==="string"))return null;
+  return Object.fromEntries(Object.entries(value));
 }
 function responseCaseId(value:unknown):string|null{
   const record=responseRecord(value);
@@ -285,30 +287,30 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         <label>المستوى الحالي<input type="number" min="1" max="10" step="0.1" value={diagnosis.zones[zone].currentLevel??""} onChange={e=>updateDiagnosisZone(zone,"currentLevel",numberOrNull(e.target.value))}/></label>
         <label>المستوى الطبيعي<input type="number" min="1" max="10" step="0.1" value={diagnosis.zones[zone].naturalLevel??""} onChange={e=>updateDiagnosisZone(zone,"naturalLevel",numberOrNull(e.target.value))}/></label>
         <label>نسبة الشيب %<input type="number" min="0" max="100" value={diagnosis.zones[zone].greyPercent??""} onChange={e=>updateDiagnosisZone(zone,"greyPercent",numberOrNull(e.target.value))}/></label>
-        <label>لون موجود<select value={diagnosis.zones[zone].existingColor} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_EXISTING_COLORS,e.target.value))updateDiagnosisZone(zone,"existingColor",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_EXISTING_COLORS.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>المسامية<select value={diagnosis.zones[zone].porosity} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_POROSITY,e.target.value))updateDiagnosisZone(zone,"porosity",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_POROSITY.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>المرونة<select value={diagnosis.zones[zone].elasticity} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_ELASTICITY,e.target.value))updateDiagnosisZone(zone,"elasticity",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_ELASTICITY.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>التلف<select value={diagnosis.zones[zone].damage} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_DAMAGE,e.target.value))updateDiagnosisZone(zone,"damage",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_DAMAGE.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>التخطط<select value={diagnosis.zones[zone].banding} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_BANDING,e.target.value))updateDiagnosisZone(zone,"banding",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_BANDING.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>مقاومة الشيب<select value={diagnosis.zones[zone].resistantGrey} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_RESISTANT_GREY,e.target.value))updateDiagnosisZone(zone,"resistantGrey",e.target.value);}}>{CURRENT_HAIR_DIAGNOSIS_RESISTANT_GREY.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>لون موجود<select value={diagnosis.zones[zone].existingColor} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_EXISTING_COLORS,selected))updateDiagnosisZone(zone,"existingColor",selected);}}>{CURRENT_HAIR_DIAGNOSIS_EXISTING_COLORS.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>المسامية<select value={diagnosis.zones[zone].porosity} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_POROSITY,selected))updateDiagnosisZone(zone,"porosity",selected);}}>{CURRENT_HAIR_DIAGNOSIS_POROSITY.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>المرونة<select value={diagnosis.zones[zone].elasticity} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_ELASTICITY,selected))updateDiagnosisZone(zone,"elasticity",selected);}}>{CURRENT_HAIR_DIAGNOSIS_ELASTICITY.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>التلف<select value={diagnosis.zones[zone].damage} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_DAMAGE,selected))updateDiagnosisZone(zone,"damage",selected);}}>{CURRENT_HAIR_DIAGNOSIS_DAMAGE.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>التخطط<select value={diagnosis.zones[zone].banding} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_BANDING,selected))updateDiagnosisZone(zone,"banding",selected);}}>{CURRENT_HAIR_DIAGNOSIS_BANDING.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>مقاومة الشيب<select value={diagnosis.zones[zone].resistantGrey} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_RESISTANT_GREY,selected))updateDiagnosisZone(zone,"resistantGrey",selected);}}>{CURRENT_HAIR_DIAGNOSIS_RESISTANT_GREY.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>الثقة 0–1<input type="number" min="0" max="1" step="0.05" value={diagnosis.zones[zone].confidence} onChange={e=>updateDiagnosisZone(zone,"confidence",Number(e.target.value))}/></label>
       </fieldset>)}
       <div className="diagnosis-fields">
-        <label>طول الشعر<select value={diagnosis.global.hairLength} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_LENGTH,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,hairLength:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_LENGTH.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>سماكة الشعرة<select value={diagnosis.global.strandThickness} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_THICKNESS,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,strandThickness:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_THICKNESS.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>الكثافة<select value={diagnosis.global.density} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_DENSITY,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,density:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_DENSITY.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>حساسية الفروة<select value={diagnosis.global.scalpSensitivity} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_SCALP_SENSITIVITY,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,scalpSensitivity:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_SCALP_SENSITIVITY.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>طول الشعر<select value={diagnosis.global.hairLength} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_LENGTH,selected))setDiagnosis(d=>({...d,global:{...d.global,hairLength:selected}}));}}>{CURRENT_HAIR_DIAGNOSIS_LENGTH.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>سماكة الشعرة<select value={diagnosis.global.strandThickness} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_THICKNESS,selected))setDiagnosis(d=>({...d,global:{...d.global,strandThickness:selected}}));}}>{CURRENT_HAIR_DIAGNOSIS_THICKNESS.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>الكثافة<select value={diagnosis.global.density} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_DENSITY,selected))setDiagnosis(d=>({...d,global:{...d.global,density:selected}}));}}>{CURRENT_HAIR_DIAGNOSIS_DENSITY.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>حساسية الفروة<select value={diagnosis.global.scalpSensitivity} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_SCALP_SENSITIVITY,selected))setDiagnosis(d=>({...d,global:{...d.global,scalpSensitivity:selected}}));}}>{CURRENT_HAIR_DIAGNOSIS_SCALP_SENSITIVITY.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>أسابيع منذ آخر خدمة كيميائية<input type="number" min="0" max="520" value={diagnosis.global.lastChemicalServiceWeeksAgo??""} onChange={e=>setDiagnosis(d=>({...d,global:{...d.global,lastChemicalServiceWeeksAgo:numberOrNull(e.target.value)}}))}/></label>
       </div>
       <label>التاريخ الكيميائي الكامل — اختاري كل ما ينطبق
         <select multiple value={[...diagnosis.global.previousChemicalServices]} onChange={e=>updateHistory(Array.from(e.currentTarget.selectedOptions,option=>option.value).filter((v):v is (typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number]=>member(CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,v)))}>{CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES.map(v=><option key={v}>{v}</option>)}</select>
       </label>
       <label><input type="checkbox" checked={diagnosisConfirmed} onChange={e=>setDiagnosisConfirmed(e.target.checked)}/> أؤكد تشخيص المناطق الأربع والتاريخ الكيميائي كما أُدخل.</label>
-      <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS.map(v=><option key={v}>{v}</option>)}</select></label>
+      <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>{const selected=e.target.value;if(member(CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS,selected))setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:selected}}));}}>{CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS.map(v=><option key={v}>{v}</option>)}</select></label>
     </section>
     <section className="diagnosis-card">
       <h3>02 · ملاحظة الهدف عبر النموذج الحالي</h3>
-      <label>مصدر الهدف<select value={observation.targetSource} onChange={e=>{if(member(TARGET_SOURCES,e.target.value))setObservation(o=>({...o,targetSource:e.target.value}));}}>{TARGET_SOURCES.map(v=><option key={v}>{v}</option>)}</select></label>
+      <label>مصدر الهدف<select value={observation.targetSource} onChange={e=>{const selected=e.target.value;if(member(TARGET_SOURCES,selected))setObservation(o=>({...o,targetSource:selected}));}}>{TARGET_SOURCES.map(v=><option key={v}>{v}</option>)}</select></label>
       {observation.targetSource==="REFERENCE_LOOK"&&<label>معرّف المرجع<input value={observation.targetReferenceId??""} onChange={e=>setObservation(o=>({...o,targetReferenceId:e.target.value||null}))}/></label>}
       <p>جودة الملاحظة تعني وضوح الصورة والإضاءة وتوازن الأبيض والحدة والتغطية؛ لا تُستنتج منها درجة الهدف.</p>
       <div className="diagnosis-fields">
@@ -316,20 +318,20 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
           <legend>{LABELS[zone]}</legend>
           <label>مستوى الهدف<input type="number" min="1" max="10" step="0.1" value={observation.zones[zone].level??""} onChange={e=>updateTargetZone(zone,"level",numberOrNull(e.target.value))}/></label>
           <label>الانعكاسات (أرقام مفصولة بفواصل)<input value={observation.zones[zone].reflections.join(",")} onChange={e=>updateTargetZone(zone,"reflections",e.target.value.split(",").map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=0&&x<=9))}/></label>
-          <label>الدفء<select value={observation.zones[zone].warmth} onChange={e=>{if(member(WARMTH,e.target.value))updateTargetZone(zone,"warmth",e.target.value);}}>{WARMTH.map(v=><option key={v}>{v}</option>)}</select></label>
-          <label>التشبع<select value={observation.zones[zone].saturation} onChange={e=>{if(member(GRADES,e.target.value))updateTargetZone(zone,"saturation",e.target.value);}}>{GRADES.map(v=><option key={v}>{v}</option>)}</select></label>
-          <label>التباين<select value={observation.zones[zone].contrast} onChange={e=>{if(member(GRADES,e.target.value))updateTargetZone(zone,"contrast",e.target.value);}}>{GRADES.map(v=><option key={v}>{v}</option>)}</select></label>
+          <label>الدفء<select value={observation.zones[zone].warmth} onChange={e=>{const selected=e.target.value;if(member(WARMTH,selected))updateTargetZone(zone,"warmth",selected);}}>{WARMTH.map(v=><option key={v}>{v}</option>)}</select></label>
+          <label>التشبع<select value={observation.zones[zone].saturation} onChange={e=>{const selected=e.target.value;if(member(GRADES,selected))updateTargetZone(zone,"saturation",selected);}}>{GRADES.map(v=><option key={v}>{v}</option>)}</select></label>
+          <label>التباين<select value={observation.zones[zone].contrast} onChange={e=>{const selected=e.target.value;if(member(GRADES,selected))updateTargetZone(zone,"contrast",selected);}}>{GRADES.map(v=><option key={v}>{v}</option>)}</select></label>
           <label>الثقة 0–1<input type="number" min="0" max="1" step="0.05" value={observation.zones[zone].confidence} onChange={e=>updateTargetZone(zone,"confidence",Number(e.target.value))}/></label>
         </fieldset>)}
-        <label>الإضاءة<select value={observation.imageQuality.lighting} onChange={e=>{if(member(LIGHTING,e.target.value))setObservation(o=>({...o,imageQuality:{...o.imageQuality,lighting:e.target.value}}));}}>{LIGHTING.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>توازن الأبيض<select value={observation.imageQuality.whiteBalance} onChange={e=>{if(member(WHITE_BALANCE,e.target.value))setObservation(o=>({...o,imageQuality:{...o.imageQuality,whiteBalance:e.target.value}}));}}>{WHITE_BALANCE.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>حدة الصورة<select value={observation.imageQuality.sharpness} onChange={e=>{if(member(SHARPNESS,e.target.value))setObservation(o=>({...o,imageQuality:{...o.imageQuality,sharpness:e.target.value}}));}}>{SHARPNESS.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>الإضاءة<select value={observation.imageQuality.lighting} onChange={e=>{const selected=e.target.value;if(member(LIGHTING,selected))setObservation(o=>({...o,imageQuality:{...o.imageQuality,lighting:selected}}));}}>{LIGHTING.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>توازن الأبيض<select value={observation.imageQuality.whiteBalance} onChange={e=>{const selected=e.target.value;if(member(WHITE_BALANCE,selected))setObservation(o=>({...o,imageQuality:{...o.imageQuality,whiteBalance:selected}}));}}>{WHITE_BALANCE.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>حدة الصورة<select value={observation.imageQuality.sharpness} onChange={e=>{const selected=e.target.value;if(member(SHARPNESS,selected))setObservation(o=>({...o,imageQuality:{...o.imageQuality,sharpness:selected}}));}}>{SHARPNESS.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>تغطية الشعر %<input type="number" min="0" max="100" value={observation.imageQuality.hairCoveragePercent} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,hairCoveragePercent:Number(e.target.value)}}))}/></label>
         <label>الحجب %<input type="number" min="0" max="100" value={observation.imageQuality.occlusionPercent} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,occlusionPercent:Number(e.target.value)}}))}/></label>
         <label>ثقة التقسيم 0–1<input type="number" min="0" max="1" step="0.05" value={observation.imageQuality.segmentationConfidence??""} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,segmentationConfidence:numberOrNull(e.target.value)}}))}/></label>
-        <label>تقنية التوزيع<select value={observation.pattern.technique} onChange={e=>{if(member(TARGET_TECHNIQUES,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,technique:e.target.value}}));}}>{TARGET_TECHNIQUES.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>موضع النمط<select value={observation.pattern.placement} onChange={e=>{if(member(PLACEMENT,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,placement:e.target.value}}));}}>{PLACEMENT.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>انتقال اللون<select value={observation.pattern.transition} onChange={e=>{if(member(TRANSITION,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,transition:e.target.value}}));}}>{TRANSITION.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>تقنية التوزيع<select value={observation.pattern.technique} onChange={e=>{const selected=e.target.value;if(member(TARGET_TECHNIQUES,selected))setObservation(o=>({...o,pattern:{...o.pattern,technique:selected}}));}}>{TARGET_TECHNIQUES.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>موضع النمط<select value={observation.pattern.placement} onChange={e=>{const selected=e.target.value;if(member(PLACEMENT,selected))setObservation(o=>({...o,pattern:{...o.pattern,placement:selected}}));}}>{PLACEMENT.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>انتقال اللون<select value={observation.pattern.transition} onChange={e=>{const selected=e.target.value;if(member(TRANSITION,selected))setObservation(o=>({...o,pattern:{...o.pattern,transition:selected}}));}}>{TRANSITION.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>ثقة النمط 0–1<input type="number" min="0" max="1" step="0.05" value={observation.pattern.patternConfidence} onChange={e=>setObservation(o=>({...o,pattern:{...o.pattern,patternConfidence:Number(e.target.value)}}))}/></label>
       </div>
       <label><input type="checkbox" checked={targetConfirmed} onChange={e=>setTargetConfirmed(e.target.checked)}/> أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.</label>
@@ -347,11 +349,11 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
     <section className="diagnosis-card">
       <h3>03 · قيود قرار الخدمة</h3>
       <div className="diagnosis-fields">
-        <label>السماح بالتفتيح<select value={allowBleach} onChange={e=>{if(member(PERMISSIONS,e.target.value))setAllowBleach(e.target.value);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>السماح بالصبغة الدائمة<select value={allowPermanentColor} onChange={e=>{if(member(PERMISSIONS,e.target.value))setAllowPermanentColor(e.target.value);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>حالة اختبار الخصلة<select value={strandStatus} onChange={e=>{if(member(STRAND,e.target.value))setStrandStatus(e.target.value);}}>{STRAND.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>السماح بالتفتيح<select value={allowBleach} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowBleach(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>السماح بالصبغة الدائمة<select value={allowPermanentColor} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowPermanentColor(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>حالة اختبار الخصلة<select value={strandStatus} onChange={e=>{const selected=e.target.value;if(member(STRAND,selected))setStrandStatus(selected);}}>{STRAND.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>أقصى وقت معالجة بالدقائق<input type="number" min="15" max="480" step="1" value={maxMinutes} onChange={e=>setMaxMinutes(e.target.value)}/></label>
-        <label>استراتيجية الشيب<select value={greyStrategy} onChange={e=>{if(member(GREY_STRATEGIES,e.target.value))setGreyStrategy(e.target.value);}}>{GREY_STRATEGIES.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>استراتيجية الشيب<select value={greyStrategy} onChange={e=>{const selected=e.target.value;if(member(GREY_STRATEGIES,selected))setGreyStrategy(selected);}}>{GREY_STRATEGIES.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>نوع الحالة<select value={caseKind} onChange={e=>setCaseKind(e.target.value==="TEST_FIXTURE"?"TEST_FIXTURE":"REAL_SALON")}><option value="REAL_SALON">حالة صالون حقيقية</option><option value="TEST_FIXTURE">حالة اختبار</option></select></label>
       </div>
       <button type="button" className="primary-button" disabled={busy||pendingCreate!==null} onClick={build}>بناء Packet ظل</button>
@@ -408,7 +410,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       <button type="button" disabled={busy} onClick={refresh}>تحديث الخط الزمني والمؤشرات</button>
       {timeline&&<pre>{JSON.stringify(timeline,null,2)}</pre>}
       {metrics&&<pre>{JSON.stringify(metrics,null,2)}</pre>}
-      {savedCaseList&&<pre>{JSON.stringify(savedCaseList,null,2)}</pre>}
+      {savedCaseList!==null&&<pre>{JSON.stringify(savedCaseList,null,2)}</pre>}
     </section>}
   </section>;
 }
