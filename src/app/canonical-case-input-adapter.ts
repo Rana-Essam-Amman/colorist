@@ -26,6 +26,7 @@ export interface CanonicalCaseInput {
 export interface CanonicalCaseInputMapping {
   context: Readonly<ExpertDecisionContext>;
   mappings: readonly string[];
+  assumptions: readonly { code: "GLOBAL_POROSITY_APPLIED_TO_ALL_ZONES"; source: "employeeInput.porosity"; appliedTo: readonly ["root", "mid", "ends", "faceFrame"] }[];
   unmappedEmployeeFields: readonly string[];
 }
 
@@ -47,7 +48,9 @@ function chemicalHistory(
 ): CurrentHairDiagnosis["global"]["previousChemicalServices"] {
   if (value === "NATURAL") return ["NONE"];
   if (value === "PREVIOUSLY_LIGHTENED") {
-    return existing.includes("BLEACH") ? existing : [...existing.filter((service) => service !== "NONE"), "BLEACH"];
+    return existing.length === 1 && existing[0] === "UNKNOWN"
+      ? ["UNKNOWN"]
+      : existing;
   }
   if (value === "PREVIOUSLY_COLORED" &&
       (existing.length === 0 || existing.includes("NONE") || existing.includes("UNKNOWN"))) {
@@ -94,9 +97,14 @@ export function buildCanonicalCaseInput(
     context,
     mappings: [
       "employeeInput.porosity: NORMAL -> MEDIUM; UNKNOWN remains UNKNOWN; applied to all zones as a declared global-reading assumption",
-      "employeeInput.hairHistory: NATURAL -> NONE; PREVIOUSLY_LIGHTENED -> BLEACH; PREVIOUSLY_COLORED -> preserve exact diagnosis services when supplied; otherwise UNKNOWN; empty -> preserve diagnosis reading",
+      "employeeInput.hairHistory: NATURAL -> NONE; PREVIOUSLY_LIGHTENED does not specify a chemical method and preserves exact diagnosis services or UNKNOWN; PREVIOUSLY_COLORED preserves exact diagnosis services when supplied, otherwise UNKNOWN; empty -> preserve diagnosis reading",
       "targetAppearance: preserved as structured target metadata; not converted to numeric reflection codes",
     ],
+    assumptions: [{
+      code: "GLOBAL_POROSITY_APPLIED_TO_ALL_ZONES",
+      source: "employeeInput.porosity",
+      appliedTo: ["root", "mid", "ends", "faceFrame"],
+    }],
     unmappedEmployeeFields: [
       "currentShadeCode (retained in employeeInput; no lossy shade-code parser)",
       "targetLevel and targetReflection (targetSummary.level is the Expert numeric target; targetReflection is not converted to reflection codes)",
