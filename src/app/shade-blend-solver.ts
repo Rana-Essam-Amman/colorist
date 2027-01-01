@@ -1,3 +1,4 @@
+import { BLEND_CANDIDATE_MAX } from "./blend-contract-limits.js";
 import {
   summarizeExpertDecisionContext,
   validateExpertDecisionContext,
@@ -307,7 +308,7 @@ export function validateShadeBlendSolverRequest(
   for (const field of ["limit", "poolSize"] as const) {
     if (has(input, field) && checkFinite(input[field], field, errors)) {
       const minimum = 1;
-      const maximum = field === "limit" ? 20 : 12;
+      const maximum = field === "limit" ? BLEND_CANDIDATE_MAX : 12;
       if (!Number.isInteger(input[field]) ||
         input[field] < minimum || input[field] > maximum) {
         addError(errors, "NUMBER_OUT_OF_RANGE", field);
