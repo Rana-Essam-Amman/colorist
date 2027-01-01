@@ -10,7 +10,7 @@ import {
   type CurrentHairDiagnosis, type CurrentHairDiagnosisZone,
 } from "./current-hair-diagnosis.js";
 import {
-  TARGET_SOURCES, TARGET_TECHNIQUES, createTargetObservation,
+  TARGET_TECHNIQUES, createTargetObservation,
   type TargetObservation, type TargetObservationZone,
 } from "./target-observation.js";
 import {
@@ -36,6 +36,7 @@ const TRANSITION=["SEAMLESS","SOFT","DEFINED","UNKNOWN"] as const;
 const PERMISSIONS=["YES","NO","UNDECIDED"] as const;
 const STRAND=["PASSED","FAILED","NOT_DONE","UNKNOWN"] as const;
 const GREY_STRATEGIES=["FULL_COVERAGE","BLENDING","PARTIAL_COVERAGE","NO_COVERAGE","UNDECIDED"] as const;
+type GreyStrategy=(typeof GREY_STRATEGIES)[number];
 const LABELS:Record<string,string>={root:"الجذور",mid:"منتصف الشعر",ends:"الأطراف",faceFrame:"محيط الوجه"};
 const catalog=catalogData.entries.map(entry=>({
   entryType:entry.entryType,code:entry.code,displayName:entry.displayName,
@@ -104,7 +105,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   const [allowPermanentColor,setAllowPermanentColor]=useState<ExpertDecisionConstraints["allowPermanentColor"]>("UNDECIDED");
   const [strandStatus,setStrandStatus]=useState<ExpertDecisionConstraints["strandTestStatus"]>("UNKNOWN");
   const [maxMinutes,setMaxMinutes]=useState("");
-  const [greyStrategy,setGreyStrategy]=useState<CurrentHairDiagnosis extends never?never:(typeof GREY_STRATEGIES)[number]>("UNDECIDED");
+  const [greyStrategy,setGreyStrategy]=useState<GreyStrategy>("UNDECIDED");
   const [caseKind,setCaseKind]=useState<"REAL_SALON"|"TEST_FIXTURE">("REAL_SALON");
   const [workflow,setWorkflow]=useState<ReturnType<typeof assembleSalonShadowWorkflow>|null>(null);
   const [error,setError]=useState("");
@@ -126,10 +127,10 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     const min=numberOrNull(targetRangeMin),max=numberOrNull(targetRangeMax);
     return min===null||max===null?null:{min,max};
   },[targetRangeMin,targetRangeMax]);
-  const updateDiagnosisZone=(zone:DiagnosisZoneName,key:keyof CurrentHairDiagnosisZone,value:number|null|string)=>{
+  const updateDiagnosisZone=<K extends keyof CurrentHairDiagnosisZone>(zone:DiagnosisZoneName,key:K,value:CurrentHairDiagnosisZone[K])=>{
     setDiagnosis(current=>({...current,zones:{...current.zones,[zone]:{...current.zones[zone],[key]:value}}}));
   };
-  const updateTargetZone=(zone:TargetZoneName,key:keyof TargetObservationZone,value:number|null|string|number[])=>{
+  const updateTargetZone=<K extends keyof TargetObservationZone>(zone:TargetZoneName,key:K,value:TargetObservationZone[K])=>{
     setObservation(current=>({...current,zones:{...current.zones,[zone]:{...current.zones[zone],[key]:value}}}));
   };
   const makeAppearance=():TargetAppearance|null=>{
