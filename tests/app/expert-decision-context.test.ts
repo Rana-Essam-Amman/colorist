@@ -127,6 +127,18 @@ function context(
 }
 
 describe("expert decision context", () => {
+  it("preserves finite employee depth ranges for explicit Builder gating", () => {
+    const reversed = context({
+      targetSummary: target({ targetDepthRange: { min: 7.1, max: 6.8 } }),
+    });
+    const outsideCatalog = context({
+      targetSummary: target({ targetDepthRange: { min: 0.5, max: 11 } }),
+    });
+    expect(validateExpertDecisionContext(reversed).valid).toBe(true);
+    expect(validateExpertDecisionContext(outsideCatalog).valid).toBe(true);
+  });
+
+
   it("creates a ready immutable context without mutating input", () => {
     const input = context();
     const before = JSON.stringify(input);
