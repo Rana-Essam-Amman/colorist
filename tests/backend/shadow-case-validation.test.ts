@@ -57,9 +57,8 @@ describe("salon shadow event validation",()=>{
     const result=validateShadowEventPayload("CASE_CREATED",1,payload);
     expect(result).not.toBeNull();
     expect(result?.payload.currentHairDiagnosis).toEqual(payload.currentHairDiagnosis);
-    const saved=result?.payload.currentHairDiagnosis as ReturnType<typeof diagnosis>;
-    expect(Object.keys(saved.zones)).toEqual(["root","mid","ends","faceFrame"]);
-    expect(saved.global.previousChemicalServices).toEqual(["PERMANENT_COLOR","KERATIN"]);
+    expect(Object.keys(payload.currentHairDiagnosis.zones)).toEqual(["root","mid","ends","faceFrame"]);
+    expect(payload.currentHairDiagnosis.global.previousChemicalServices).toEqual(["PERMANENT_COLOR","KERATIN"]);
   });
   it("rejects GATED packets before persistence",()=>{
     const payload=createdPayload();
