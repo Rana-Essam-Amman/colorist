@@ -43,7 +43,7 @@ function validBlend(value: unknown): boolean {
   let total = 0;
   for (const component of components) {
     if (!record(component) || typeof component.shadeCode !== "string" ||
-        typeof component.role !== "string" ||
+        !/^[A-Za-z0-9/-]+$/.test(component.shadeCode) ||
         !finite(component.percentage, 5, 100) || component.percentage % 5 !== 0) return false;
     total += component.percentage;
   }
@@ -51,8 +51,8 @@ function validBlend(value: unknown): boolean {
 }
 function validDeveloper(value: unknown): boolean {
   if (!record(value)) return false;
-  if (value.oxidantVolume !== undefined && value.oxidantVolume !== null &&
-      ![10,20,30,40].includes(Number(value.oxidantVolume))) return false;
+  if (![10,20,30,40].includes(Number(value.volume))) return false;
+  if (!finite(value.developerScore,0,100) || !finite(value.jointScore,0,100)) return false;
   if (value.totalDyeGrams !== undefined && value.totalDyeGrams !== null &&
       !finite(value.totalDyeGrams, 0.1, 1000)) return false;
   if (value.oxidantGrams !== undefined && value.oxidantGrams !== null &&
@@ -70,7 +70,8 @@ function validCreated(payload: Record<string, unknown>): boolean {
       !record(payload.expertDecisionContext) ||
       !validateExpertDecisionContext(payload.expertDecisionContext).valid ||
       !record(payload.serviceDecision) || !isShadowOnlyPacket(payload.packet)) return false;
-  if (payload.expertDecisionContext.diagnosis !== payload.currentHairDiagnosis) return false;
+  if (JSON.stringify(payload.expertDecisionContext.diagnosis) !==
+      JSON.stringify(payload.currentHairDiagnosis)) return false;
   const targetSummary = payload.expertDecisionContext.targetSummary;
   if (!record(targetSummary) || !record(targetSummary.targetDepthRange)) return false;
   const range = targetSummary.targetDepthRange;
