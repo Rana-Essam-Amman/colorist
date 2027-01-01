@@ -218,8 +218,9 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   };
   const packet=workflow?.packet??null;
   const isGated=packet?.status==="GATED";
-  const updateHistory=(value:string[])=>{
-    const normalized=value.includes("NONE")?["NONE"]:value.filter(item=>item!=="NONE");
+  const updateHistory=(value:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][])=>{
+    const normalized:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][]=
+      value.includes("NONE")?["NONE"]:value.filter(item=>item!=="NONE");
     setDiagnosis(current=>({...current,global:{...current.global,previousChemicalServices:normalized}}));
   };
   return <section className="consultation-page" dir="rtl">
@@ -254,7 +255,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
         <label>أسابيع منذ آخر خدمة كيميائية<input type="number" min="0" max="520" value={diagnosis.global.lastChemicalServiceWeeksAgo??""} onChange={e=>setDiagnosis(d=>({...d,global:{...d.global,lastChemicalServiceWeeksAgo:numberOrNull(e.target.value)}}))}/></label>
       </div>
       <label>التاريخ الكيميائي الكامل — اختاري كل ما ينطبق
-        <select multiple value={[...diagnosis.global.previousChemicalServices]} onChange={e=>updateHistory(Array.from(e.currentTarget.selectedOptions,option=>option.value).filter(v=>member(CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,v)))}>{CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES.map(v=><option key={v}>{v}</option>)}</select>
+        <select multiple value={[...diagnosis.global.previousChemicalServices]} onChange={e=>updateHistory(Array.from(e.currentTarget.selectedOptions,option=>option.value).filter((v):v is (typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number]=>member(CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,v)))}>{CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES.map(v=><option key={v}>{v}</option>)}</select>
       </label>
       <label><input type="checkbox" checked={diagnosisConfirmed} onChange={e=>setDiagnosisConfirmed(e.target.checked)}/> أؤكد تشخيص المناطق الأربع والتاريخ الكيميائي كما أُدخل.</label>
       <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS.map(v=><option key={v}>{v}</option>)}</select></label>
