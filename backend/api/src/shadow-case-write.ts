@@ -94,10 +94,11 @@ export async function readShadowCase(
     const events=e.rows.map(mapEvent);
     const latest=(type:ShadowCaseEventType)=>events.filter(x=>x.eventType===type).at(-1)?.payload ?? null;
     const created=latest("CASE_CREATED");
-    if(!created) return null;
+    const latestEvent=events[events.length-1];
+    if(!created || !latestEvent) return null;
     return {
       case:{caseId:caseRow.case_id,tenantId:caseRow.tenant_id,consultationId:caseRow.consultation_id,
-        status:caseRow.status,createdAt:iso(caseRow.created_at),latestEvent:events[events.length-1]!},
+        status:caseRow.status,createdAt:iso(caseRow.created_at),latestEvent},
       events,
       current:{created,expertDecision:latest("EXPERT_DECISION_RECORDED"),
         strandResult:latest("STRAND_RESULT_RECORDED"),actualOutcome:latest("ACTUAL_OUTCOME_RECORDED"),
