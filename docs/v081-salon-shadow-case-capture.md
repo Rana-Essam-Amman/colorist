@@ -21,6 +21,7 @@ There is no apply, execute, print, export, or gram-confirmation action.
 | `currentHairDiagnosis.zones.ends` | Existing model, independent input | Never copied from roots automatically |
 | `currentHairDiagnosis.zones.faceFrame` | Existing model, independent input | Never inferred from roots |
 | `currentHairDiagnosis.global.previousChemicalServices` | Full existing model enum list | Complete array is stored without reduction; `NONE` is exclusive |
+| `chemicalHistorySnapshot` | Original ClientDiagnosis treatment/date entries when available; otherwise the current diagnosis enum list | Preserves every treatment and known date without inventing weeks; free-text notes and identifying data are not copied |
 | `targetObservation` | Existing `createTargetObservation` model | Keeps three existing observation zones, quality, pattern, confidence, source, confirmation and target appearance |
 | `targetAppearance` | Existing `createTargetAppearance` model embedded in TargetObservation | Reflection family, intensity range, secondary reflection/intensity and shine are explicit inputs |
 | `expertDecisionContext.targetSummary` | `summarizeTargetObservation` output | The depth range is merged explicitly by the workflow adapter; it is not inferred from swatch, reflection or image quality |
@@ -33,6 +34,7 @@ There is no apply, execute, print, export, or gram-confirmation action.
 
 ### Reuse, new input and derived fields
 
+- Optional legacy prefill: `ClientDiagnosis.roots`, `midLengths` and `ends` populate only current/natural levels, grey percent and porosity where semantics match. `faceFrame`, strand thickness, scalp sensitivity, resistance, damage, elasticity and banding remain explicitly unknown; `targetSwatchId` is shown as a hint only. The original chemical treatment/date list is preserved separately without free-text notes.
 - Reused directly: `CurrentHairDiagnosis`, `TargetObservation`, `TargetAppearance`, `ExpertDecisionContext`, `createTargetObservation`, `createExpertDecisionContext`, `summarizeTargetObservation`, `decideExpertShadowService`, `buildBlendCandidates`, `assembleExpertShadowRecommendation`.
 - Newly requested from the employee: the four diagnosis zones; target-observation readings and quality; target appearance and intensity; target depth range; service permissions; grey strategy; maximum processing time; explicit diagnosis and target confirmations.
 - Derived only by existing functions: target summary, reference-match result, initial/final service decisions, Builder candidates, joint ranking, Packet and warning aggregation.
