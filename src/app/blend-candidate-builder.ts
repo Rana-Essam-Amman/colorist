@@ -194,7 +194,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   return {
     status: input.serviceDecision.blockerCodes.length > 0 ? "GATED" : diverse.length ? "CANDIDATES_BUILT" : "NO_CANDIDATES",
     candidates: diverse,
-    catalogShadeCount: parsed.length,
+    catalogShadeCount: input.catalog.filter(entry => parseShade(entry) !== null).length,
     availableShadeCount: new Set(parsed.map(item => item.shade.code)).size,
     excludedUnavailable,
     excludedSpecial,
