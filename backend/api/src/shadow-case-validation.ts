@@ -40,9 +40,12 @@ function validPacketCandidate(value:unknown):boolean{
   }
   return total===100&&finite(value.rank,1,3)&&Number.isInteger(value.rank)&&
     typeof value.candidateId==="string"&&finite(value.predictedLevel,1,10)&&
-    finite(value.blendScore,0,100)&&finite(value.developerScore,0,100)&&
-    finite(value.jointScore,0,100)&&typeof value.volume==="number"&&
-    VOLUMES.some(volume=>volume===value.volume);
+    finite(value.naturalShare,0,1)&&finite(value.blendScore,0,100)&&
+    finite(value.developerScore,0,100)&&finite(value.jointScore,0,100)&&
+    (value.liftDelta===null||finite(value.liftDelta,-10,10))&&typeof value.fragileHair==="boolean"&&
+    Array.isArray(value.developerReasons)&&value.developerReasons.every(item=>typeof item==="string")&&
+    Array.isArray(value.developerWarnings)&&value.developerWarnings.every(item=>typeof item==="string")&&
+    typeof value.volume==="number"&&VOLUMES.some(volume=>volume===value.volume);
 }
 function validBuilderCandidate(value:unknown):boolean{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4||
