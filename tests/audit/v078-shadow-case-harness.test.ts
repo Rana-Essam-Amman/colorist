@@ -20,6 +20,10 @@ import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import { currentShadeOptions } from "../../src/app/employee-input-catalog.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
 import { buildCanonicalCaseInput } from "../../src/app/canonical-case-input-adapter.js";
+import { buildBlendCandidates } from "../../src/app/blend-candidate-builder.js";
+import { createJointBlendDeveloperRankingRequest } from "../../src/app/joint-blend-developer-ranking.js";
+import { createExpertShadowRecommendationRequest, assembleExpertShadowRecommendation } from "../../src/app/expert-shadow-recommendation.js";
+import modaStylingCatalog from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 
 const TARGET_LEVEL_EXPERT = 6.9;
 const TARGET_LEVEL_EMPLOYEE = "7";
@@ -180,7 +184,7 @@ describe("V0.7.9 canonical case input harness", () => {
     const observation = targetObservation();
     const context = expertContext();
     const expertAssessment = assessExpertDecisionContext(context);
-    const expertDecision = decideExpertShadowService({
+    const initialExpertDecision = decideExpertShadowService({
       context,
       targetObservation: observation,
       recommendation: {
@@ -202,6 +206,81 @@ describe("V0.7.9 canonical case input harness", () => {
       availableCatalogCodes,
     );
 
+    const targetAppearance = context.targetSummary.targetAppearance;
+    if (targetAppearance === undefined) throw new Error("TARGET_APPEARANCE_REQUIRED_FOR_V080_HARNESS");
+    const catalogEntries = modaStylingCatalog.entries.map(entry => ({
+      entryType: entry.entryType,
+      code: entry.code,
+      displayName: entry.displayName,
+      family: entry.family,
+      depth: entry.depth,
+      reflection: entry.reflection,
+    }));
+    const blendBuild = buildBlendCandidates({
+      context,
+      targetAppearance,
+      serviceDecision: initialExpertDecision,
+      catalog: catalogEntries,
+      availableShadeCodes: availableCatalogCodes,
+    });
+    const jointRequest = createJointBlendDeveloperRankingRequest({
+      schemaVersion: 1,
+      rankingId: "v080-hair-five-copper-beige",
+      createdAt: "2027-01-01T10:30:00Z",
+      context,
+      blends: blendBuild.candidates.map(candidate => ({
+        candidateId: candidate.candidateId,
+        components: candidate.components.map(component => ({
+          shadeCode: component.shadeCode,
+          percentage: component.percentage,
+        })),
+        predictedLevel: candidate.nominalLevel,
+        naturalShare: candidate.components.filter(component => component.role === "NATURAL")
+          .reduce((sum, component) => sum + component.percentage / 100, 0),
+        blendScore: candidate.blendScore,
+      })),
+      availableVolumes: [10, 20, 30, 40],
+      maxCandidates: 24,
+    });
+    const recommendationRequest = createExpertShadowRecommendationRequest({
+      schemaVersion: 1,
+      recommendationId: "v080-hair-five-copper-beige",
+      createdAt: "2027-01-01T10:31:00Z",
+      jointRequest,
+    });
+    const packet = assembleExpertShadowRecommendation(recommendationRequest);
+    const expertDecision = decideExpertShadowService({
+      context,
+      targetObservation: observation,
+      recommendation: packet,
+    });
+    const v080Json = {
+      path: "EXPERT_SHADOW_V080_BLEND_CANDIDATE_BUILDER",
+      availableShadeCodesAreHarnessAssumptions: true,
+      availableShadeCodeCount: availableCatalogCodes.length,
+      candidateCount: blendBuild.candidates.length,
+      bestThree: blendBuild.candidates.slice(0, 3),
+      oxygenRanking: packet.topCandidate === null ? [] : [
+        { volume: packet.topCandidate.volume, score: packet.topCandidate.developerScore },
+        ...packet.alternatives.map(item => ({ volume: item.volume, score: item.developerScore })),
+      ],
+      packet: { status: packet.status, blendCount: packet.blendCount,
+        candidateCount: packet.candidateCount, evaluatedPairCount: packet.evaluatedPairCount,
+        topCandidate: packet.topCandidate, alternatives: packet.alternatives,
+        warnings: packet.aggregatedWarnings },
+      serviceDecision: expertDecision,
+      strandTest: context.constraints.strandTestStatus,
+      blockers: expertDecision.blockerCodes,
+      assumptions: blendBuild.candidates[0]?.assumptions ?? [],
+      referenceStatus: blendBuild.referenceStatus,
+      excluded: { unavailable: blendBuild.excludedUnavailable,
+        special: blendBuild.excludedSpecial, incompatible: blendBuild.excludedIncompatible },
+      safety: { shadowOnly: blendBuild.shadowOnly,
+        approvedForFormulaExecution: blendBuild.approvedForFormulaExecution,
+        developerGramsConfirmed: blendBuild.developerGramsConfirmed },
+    };
+    console.info("V080_BLEND_BUILDER_JSON=" + JSON.stringify(v080Json));
+
     const expertJson = {
       path: "EXPERT_SHADOW",
       contextAssessment: expertAssessment,
@@ -216,9 +295,7 @@ describe("V0.7.9 canonical case input harness", () => {
         copperIntensityPercent: "35-40",
         shine: "high",
         preservedInTargetAppearance: context.targetSummary.targetAppearance,
-        remainingUnrepresented: [
-          "named copper/beige shade blend and component proportions; no candidate blend is generated in this slice",
-        ],
+        remainingUnrepresented: [],
       },
     };
     const employeeJson = {
@@ -256,6 +333,13 @@ describe("V0.7.9 canonical case input harness", () => {
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.developerGramsConfirmed).toBeNull();
     expect(expertDecision.serviceRoute).toBe("DIRECT_COLOR");
+    expect(blendBuild.candidates.length).toBeGreaterThan(0);
+    expect(blendBuild.candidates.length).toBeLessThanOrEqual(24);
+    expect(packet.blendCount).toBe(blendBuild.candidates.length);
+    expect(packet.availableVolumes).toEqual([10, 20, 30, 40]);
+    expect(packet.approvedForFormulaExecution).toBe(false);
+    expect(expertDecision.approvedForFormulaExecution).toBe(false);
+    expect(expertDecision.developerGramsConfirmed).toBeNull();
     expect(expertDecision.blockerCodes).not.toContain("HAIR_POROSITY");
     expect(context.targetSummary.targetAppearance).toEqual({
       primaryReflectionFamily: "COPPER",
@@ -269,8 +353,7 @@ describe("V0.7.9 canonical case input harness", () => {
     expect(context.targetSummary.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
     expect(expertJson.targetIntent.remainingUnrepresented).toHaveLength(1);
     expect(expertJson.targetIntent.preservedInTargetAppearance).toEqual(context.targetSummary.targetAppearance);
-    console.info("V079_NEXT_INTEGRATION_BLOCKER=BLEND_CANDIDATE_BUILDER_ABSENT; recommendation packet assembly not run because no evidence-backed candidate builder exists.");
-    expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
+     expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(employeeAdapter.developerGramsConfirmed).toBeNull();
     expect(employeeSolver.approvedForFormulaExecution).toBe(false);
     expect(employeeSolver.developerGramsConfirmed).toBeNull();
