@@ -164,10 +164,13 @@ export interface TargetQualityAssessment {
   reasons: TargetQualityReason[];
 }
 
+export interface TargetDepthRange { min: number; max: number; }
+
 export interface TargetSummary {
   source: TargetSource;
   targetReferenceId: string | null;
   level: number | null;
+  targetDepthRange?: TargetDepthRange;
   reflections: number[];
   warmth: TargetObservationZone["warmth"];
   saturation: TargetObservationZone["saturation"];
