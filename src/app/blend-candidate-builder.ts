@@ -125,7 +125,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     .filter((item): item is { entry: ModaCatalogShade; shade: ParsedShade } => item.shade !== null && available.has(item.shade.code));
   const primary = parsed.filter(({ shade }) => shade.reflections[0] === targetPrimary)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
-  const secondary = targetSecondary === null ? [] : parsed.filter(({ entry, shade }) => (shade.reflections.includes(targetSecondary) || (targetSecondary === 2 && /\\/(38|81)$/.test(entry.code))) && shade.reflections[0] !== targetPrimary)
+  const secondary = targetSecondary === null ? [] : parsed.filter(({ entry, shade }) => (shade.reflections.includes(targetSecondary) || (targetSecondary === 2 && /\/(38|81)$/.test(entry.code))) && shade.reflections[0] !== targetPrimary)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
   const natural = parsed.filter(({ shade }) => shade.reflections[0] === 0)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
