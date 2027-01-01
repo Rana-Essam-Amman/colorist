@@ -14,6 +14,8 @@ Included: permanent regular level 1–10 shades with no reflection digit, one re
 
 Templates are deterministically enumerated from one to four components. Candidate uniqueness is based on sorted shade-code/percentage signatures. Ranking balances nominal depth error, primary reflection intensity error, secondary support, and component count; deterministic tie-breaking uses candidate IDs derived from shade codes and percentages.
 
+When a target explicitly names a secondary reflection family, a candidate with no proxy contribution from that family receives a 2-point `blendScore` penalty, labelled `SECONDARY_REFLECTION_MISSING_PENALTY`. This is a Shadow modeling preference for presence of the requested family, not a secondary intensity target, pigment-strength claim, or calibrated chemical effect. The value 2 is a deliberately small ranking nudge to break near-ties without replacing depth/primary-fit scoring. It is not applied when no secondary family is specified. `blendScore` is clamped to 0–100 before output; Joint Ranking weights and Developer Ranking logic are unchanged.
+
 ## Shadow proxy
 For a two-digit reflection, the first digit contributes 70% and the second 30% of the component share. A repeated digit contributes 100% to that family. Nominal level is the weighted arithmetic mean of component levels. These are uncalibrated modeling proxies, not chemical facts or pigment-strength estimates. Shine is preserved as target metadata and is not assigned a chemical effect.
 
