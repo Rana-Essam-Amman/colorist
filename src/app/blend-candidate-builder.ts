@@ -61,6 +61,7 @@ function parseShade(entry: ModaCatalogShade): ParsedShade | null {
   const depth = Number(match[1]);
   const digits = match[2] ?? "";
   if (digits.length > 2) return null;
+  if (digits === "") return { code: entry.code, depth, reflections: [0], family: entry.family };
   if (digits === "00") return { code: entry.code, depth, reflections: [0], family: entry.family };
   const reflections = [...digits].map(Number);
   if (reflections.some(digit => digit < 0 || digit > 9)) return null;
