@@ -351,7 +351,7 @@ describe("V0.7.9 canonical case input harness", () => {
     expect(expertJson.targetIntent.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
     expect(expertJson.targetIntent.centralLevel).toBe(6.9);
     expect(context.targetSummary.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
-    expect(expertJson.targetIntent.remainingUnrepresented).toHaveLength(1);
+    expect(expertJson.targetIntent.remainingUnrepresented).toHaveLength(0);
     expect(expertJson.targetIntent.preservedInTargetAppearance).toEqual(context.targetSummary.targetAppearance);
      expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(employeeAdapter.developerGramsConfirmed).toBeNull();
