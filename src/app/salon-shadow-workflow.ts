@@ -47,7 +47,13 @@ export interface SalonShadowWorkflowResult {
 }
 export function assembleSalonShadowWorkflow(input: SalonShadowWorkflowInput): SalonShadowWorkflowResult {
   const targetSummary = summarizeTargetObservation(input.targetObservation);
-  const referenceMatch = matchReferenceLooks({targetSummary,labels:[]});
+  const referenceSummary = {
+    source:targetSummary.source,targetReferenceId:targetSummary.targetReferenceId,
+    level:targetSummary.level,reflections:targetSummary.reflections,
+    warmth:targetSummary.warmth,saturation:targetSummary.saturation,
+    contrast:targetSummary.contrast,employeeConfirmed:targetSummary.employeeConfirmed,
+  };
+  const referenceMatch = matchReferenceLooks({targetSummary:referenceSummary,labels:[]});
   const context = createExpertDecisionContext({
     schemaVersion:1,
     contextId:input.contextId,
