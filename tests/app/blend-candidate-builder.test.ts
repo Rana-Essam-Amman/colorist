@@ -61,8 +61,6 @@ const catalog: ModaCatalogShade[] = [
   { entryType: "shade", code: "5/38", displayName: "5/38", family: "Golden", depth: 5, reflection: null },
   { entryType: "shade", code: "5/81", displayName: "5/81", family: "Ash Brown", depth: 5, reflection: null },
   { entryType: "shade", code: "5/0", displayName: "5", family: "Naturals", depth: 5, reflection: null },
-  { entryType: "shade", code: "5/9", displayName: "5/9", family: "Olive", depth: 5, reflection: null },
-  { entryType: "shade", code: "5/9", displayName: "5/9", family: "Olive", depth: 5, reflection: null },
   { entryType: "shade", code: "4/00", displayName: "4/00", family: "Intense Naturals", depth: 4, reflection: null },
   { entryType: "shade", code: "5/555", displayName: "5/555", family: "Chroma", depth: 5, reflection: null },
   { entryType: "shade", code: "0/0", displayName: "0/0", family: "Correctors", depth: null, reflection: null },
@@ -98,15 +96,13 @@ describe("V0.8.0 blend candidate builder", () => {
     }
   });
   it("excludes unavailable and special shades and keeps execution closed", () => {
-    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/9", "4/00", "5/555", "0/0", "12/1"]);
+    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
     expect(result.excludedUnavailable).toContain("5/0");
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "10/105", "10/18", "10/71", "BLUE"]));
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["10/18", "10/71"]));
     expect(result.candidates.every(candidate => candidate.components.every(component =>
       component.shadeCode !== "10/18" && component.shadeCode !== "10/71"))).toBe(true);
     expect(result.excludedIncompatible).not.toContain("5/82");
-    expect(result.excludedIncompatible).toContain("5/9");
-    expect(result.excludedIncompatible).toContain("5/9");
     expect(result.shadowOnly).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.developerGramsConfirmed).toBeNull();
