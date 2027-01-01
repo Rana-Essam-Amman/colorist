@@ -91,13 +91,22 @@ function validServiceDecision(value:unknown):boolean{
     Array.isArray(value.hypothesisFlags)&&value.hypothesisFlags.every(item=>typeof item==="string")&&
     value.shadowOnly===true&&value.approvedForFormulaExecution===false&&value.developerGramsConfirmed===null;
 }
+function validChemicalHistorySnapshot(value:unknown):boolean{
+  if(!record(value)||!onlyKeys(value,["source","completeness","entries"])||
+     (value.source!=="CLIENT_DIAGNOSIS"&&value.source!=="CURRENT_HAIR_DIAGNOSIS")||
+     (value.completeness!=="complete"&&value.completeness!=="incomplete"&&value.completeness!=="unknown")||
+     !Array.isArray(value.entries)||value.entries.length>100)return false;
+  return value.entries.every(entry=>record(entry)&&onlyKeys(entry,["treatment","occurredAt"])&&
+    typeof entry.treatment==="string"&&entry.treatment.length>0&&entry.treatment.length<=64&&
+    (entry.occurredAt===null||(typeof entry.occurredAt==="string"&&Number.isFinite(Date.parse(entry.occurredAt)))));
+}
 function validCreated(payload:Record<string,unknown>):boolean{
-  const fields=["caseKind","currentHairDiagnosis","targetObservation","expertDecisionContext",
+  const fields=["caseKind","currentHairDiagnosis","targetObservation","chemicalHistorySnapshot","expertDecisionContext",
     "serviceDecision","serviceDecisionTrace","builderResult","packet"];
   if(!onlyKeys(payload,fields)||(payload.caseKind!=="REAL_SALON"&&payload.caseKind!=="TEST_FIXTURE"))return false;
   if(!record(payload.currentHairDiagnosis)||!validateCurrentHairDiagnosis(payload.currentHairDiagnosis).valid||
      !record(payload.targetObservation)||!validateTargetObservation(payload.targetObservation).valid||
-     !record(payload.targetObservation.targetAppearance)||
+     !record(payload.targetObservation.targetAppearance)||!validChemicalHistorySnapshot(payload.chemicalHistorySnapshot)||
      !record(payload.expertDecisionContext)||!validateExpertDecisionContext(payload.expertDecisionContext).valid||
      !validServiceDecision(payload.serviceDecision)||!validBuilderResult(payload.builderResult)||
      !record(payload.serviceDecisionTrace)||!validServiceDecision(payload.serviceDecisionTrace.initial)||
