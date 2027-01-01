@@ -285,10 +285,10 @@ describe("joint blend developer ranking", () => {
       predictedLevel: 6, naturalShare: 0, blendScore: 80,
     }));
     expect(validateJointBlendDeveloperRankingRequest(request({ blends })).valid).toBe(true);
-    expect(validateJointBlendDeveloperRankingRequest(request({ blends: [...blends, {
+    expect(validateJointBlendDeveloperRankingRequest({ ...request(), blends: [...blends, {
       candidateId: "candidate_24", components: [{ shadeCode: "6/X24", percentage: 100 }],
       predictedLevel: 6, naturalShare: 0, blendScore: 80,
-    }] })).valid).toBe(false);
+    }] }).valid).toBe(false);
     const base = request();
     const invalidIncrement = { ...base, blends: [{ ...base.blends[0]!, components: [
       { shadeCode: "5/1", percentage: 37 }, { shadeCode: "6/2", percentage: 63 },
