@@ -135,13 +135,17 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   const selected = new Map<string, { shade: ParsedShade; role: BlendCandidateComponent["role"] }>();
   for (const item of roles) selected.set(item.shade.code, item);
   const anchorDepth = Math.ceil(targetLevel) - 1;
-  const anchor = parsed.filter(({ shade }) =>
-    shade.depth === anchorDepth &&
-    shade.depth < targetLevel &&
-    !selected.has(shade.code) &&
-    (shade.reflections[0] === targetPrimary || shade.reflections[0] === 0))
+  const naturalAnchor = parsed.filter(({ shade }) =>
+    shade.depth === anchorDepth && shade.depth < targetLevel && shade.reflections[0] === 0)
     .sort((a, b) => a.shade.code.localeCompare(b.shade.code))[0];
-  if (anchor) selected.set(anchor.shade.code, { shade: anchor.shade, role: "DEPTH_ANCHOR" });
+  const primaryAnchor = primary.length > 1
+    ? primary.find(({ shade }) => shade.depth === anchorDepth && shade.depth < targetLevel)
+    : undefined;
+  const anchor = naturalAnchor ?? primaryAnchor;
+  if (anchor) {
+    selected.delete(anchor.shade.code);
+    selected.set(anchor.shade.code, { shade: anchor.shade, role: "DEPTH_ANCHOR" });
+  }
   const excludedIncompatible = parsed.filter(({ shade }) => !selected.has(shade.code) && shade.reflections[0] !== 0).map(({ shade }) => shade.code);
   const pool = [...selected.values()].sort((a, b) => a.role.localeCompare(b.role) || a.shade.code.localeCompare(b.shade.code));
   const generated: BlendCandidate[] = [];
