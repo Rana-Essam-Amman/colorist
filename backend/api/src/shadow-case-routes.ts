@@ -13,7 +13,6 @@ interface ShadowCaseRouteDependencies {
 import { authenticate } from "./request-auth.js";
 import { fingerprint, readIdempotencyKey, readJsonObject, tenantIdPattern, caseIdPattern } from "./request-validation.js";
 import { validateShadowEventPayload } from "./shadow-case-validation.js";
-import type { ShadowCaseEventType } from "./shadow-case-contracts.js";
 
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
