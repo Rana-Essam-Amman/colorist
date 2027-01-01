@@ -115,6 +115,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   const [timeline,setTimeline]=useState<Record<string,unknown>|null>(null);
   const [metrics,setMetrics]=useState<Record<string,unknown>|null>(null);
   const [decision,setDecision]=useState("ACCEPTED");
+  const [replacementId,setReplacementId]=useState("");
   const [strandResult,setStrandResult]=useState("NOT_DONE");
   const [strandNotes,setStrandNotes]=useState("");
   const [actualLevel,setActualLevel]=useState("");
@@ -212,7 +213,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     setBusy(true);setError("");
     try{
       await api.appendShadowCaseEvent(tenantId,caseId,eventType,pending.payload,pending.key);
-      setPendingEvent(null);
+      setPendingEvent(null);setReplacementId("");
       setTimeline(await api.getShadowCase(tenantId,caseId));
       setMetrics(await api.getShadowCaseMetrics(tenantId));
     }catch(cause){setError(cause instanceof Error?cause.message:"تعذر تسجيل الحدث.");}
@@ -314,7 +315,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
         <label>استراتيجية الشيب<select value={greyStrategy} onChange={e=>{if(member(GREY_STRATEGIES,e.target.value))setGreyStrategy(e.target.value);}}>{GREY_STRATEGIES.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>نوع الحالة<select value={caseKind} onChange={e=>setCaseKind(e.target.value==="TEST_FIXTURE"?"TEST_FIXTURE":"REAL_SALON")}><option value="REAL_SALON">حالة صالون حقيقية</option><option value="TEST_FIXTURE">حالة اختبار</option></select></label>
       </div>
-      <button type="button" className="primary-button" disabled={busy} onClick={build}>بناء Packet ظل</button>
+      <button type="button" className="primary-button" disabled={busy||pendingCreate!==null} onClick={build}>بناء Packet ظل</button>
       {error&&<p role="alert" className="assessment-boundary">{error}</p>}
       {workflow?.initialServiceDecision&&<p>القرار الأولي: {pretty(workflow.initialServiceDecision.serviceRoute)} · {pretty(workflow.initialServiceDecision.zoneStrategy)} · {pretty(workflow.initialServiceDecision.sessionPlan)}</p>}
       {workflow?.builderResult?.status==="GATED"&&<div className="assessment-boundary">الحظر: {workflow.builderResult.warnings.map(pretty).join("، ")}. أدخلي نطاق عمق صحيحاً قبل المتابعة.</div>}
@@ -339,11 +340,12 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     </section>}
     {caseId&&<section className="diagnosis-card">
       <h3>05 · متابعة الحالة المحفوظة</h3><p>معرّف الحالة: <code>{caseId}</code></p>
+      <label>معرّف الحدث الذي يصححه (اختياري)<input value={replacementId} onChange={e=>setReplacementId(e.target.value)}/></label>
       <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="ACCEPTED">قبول للمراجعة</option><option value="REJECTED">رفض</option><option value="NEEDS_REVISION">تحتاج تعديل</option></select></label>
-      <button type="button" disabled={busy} onClick={()=>append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString()}})}>تسجيل قرار الخبيرة</button>
+      <button type="button" disabled={busy} onClick={()=>append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString()},...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل قرار الخبيرة</button>
       <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
       <label>ملاحظات الخصلة<textarea value={strandNotes} onChange={e=>setStrandNotes(e.target.value)}/></label>
-      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString()})}>تسجيل نتيجة الخصلة</button>
+      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString(),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل نتيجة الخصلة</button>
       <h4>النتيجة الفعلية</h4>
       <div className="diagnosis-fields">
         <label>المستوى الفعلي<input type="number" min="1" max="10" step="0.1" value={actualLevel} onChange={e=>setActualLevel(e.target.value)}/></label>
@@ -359,7 +361,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
         void append("ACTUAL_OUTCOME_RECORDED",{actualLevel:numberOrNull(actualLevel),
           actualReflections:reflections,processingMinutes:numberOrNull(actualMinutes),
           actualOxidantVolume:numberOrNull(actualVolume),actualDyeGrams:numberOrNull(actualDyeGrams),
-          actualOxidantGrams:numberOrNull(actualOxidantGrams)});
+          actualOxidantGrams:numberOrNull(actualOxidantGrams),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})});
       }}>تسجيل النتيجة الفعلية وقياس الخطأ</button>
       <button type="button" disabled={busy} onClick={()=>append("CASE_ABORTED",{reason:"EMPLOYEE_ABORTED_CASE"})}>إلغاء الحالة</button>
       <button type="button" disabled={busy} onClick={refresh}>تحديث الخط الزمني والمؤشرات</button>
