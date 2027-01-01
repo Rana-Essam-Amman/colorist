@@ -339,6 +339,12 @@ describe("V0.7.9 canonical case input harness", () => {
     expect(blendBuild.candidates.length).toBeGreaterThan(0);
     expect(blendBuild.candidates.length).toBeLessThanOrEqual(24);
     expect(packet.blendCount).toBe(blendBuild.candidates.length);
+    expect(blendBuild.candidates.every(candidate => candidate.blendScore >= 0 && candidate.blendScore <= 100)).toBe(true);
+    expect(packet.topCandidate?.blendScore).toBeGreaterThanOrEqual(0);
+    expect(packet.topCandidate?.blendScore).toBeLessThanOrEqual(100);
+    expect(packet.topCandidate?.jointScore).toBeGreaterThanOrEqual(0);
+    expect(packet.topCandidate?.jointScore).toBeLessThanOrEqual(100);
+    expect(packet.topCandidate?.components.some(component => component.shadeCode === "7/82" || component.shadeCode === "7/38" || component.shadeCode === "7/81")).toBe(true);
     expect(packet.availableVolumes).toEqual([10, 20, 30, 40]);
     expect(packet.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
