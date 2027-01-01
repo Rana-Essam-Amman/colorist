@@ -1,5 +1,15 @@
 import type { Hono } from "hono";
-import type { ApiDependencies } from "./api-types.js";
+import type { VerifiedPrincipal } from "./auth.js";
+import type { ShadowCaseEventType, ShadowCaseMetrics, ShadowCaseTimeline, ShadowCaseWriteResult } from "./shadow-case-contracts.js";
+interface ShadowCaseRouteDependencies {
+  verifyAccessToken(token:string):Promise<VerifiedPrincipal>;
+  resolveTenantMembership(subject:string,tenantId:string):Promise<{role:string}|null>;
+  createShadowCase(subject:string,tenantId:string,consultationId:string|null,payload:Record<string,unknown>,key:string,fingerprint:string):Promise<ShadowCaseWriteResult>;
+  appendShadowCaseEvent(subject:string,tenantId:string,caseId:string,eventType:ShadowCaseEventType,schemaVersion:number,payload:Record<string,unknown>,key:string,fingerprint:string,replacesEventId:string|null):Promise<ShadowCaseWriteResult>;
+  readShadowCase(subject:string,tenantId:string,caseId:string):Promise<ShadowCaseTimeline|null>;
+  listShadowCases(subject:string,tenantId:string,limit:number):Promise<Array<{caseId:string;status:"ACTIVE"|"ABORTED";createdAt:string;eventCount:number}>>;
+  readShadowCaseMetrics(subject:string,tenantId:string):Promise<ShadowCaseMetrics>;
+}
 import { authenticate } from "./request-auth.js";
 import { fingerprint, readIdempotencyKey, readJsonObject, tenantIdPattern, caseIdPattern } from "./request-validation.js";
 import { validateShadowEventPayload } from "./shadow-case-validation.js";
@@ -8,7 +18,7 @@ import type { ShadowCaseEventType } from "./shadow-case-contracts.js";
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
-export function registerShadowCaseRoutes(app:Hono,dependencies:ApiDependencies):void {
+export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDependencies):void {
   app.post("/v1/tenants/:tenantId/shadow-cases",async context=>{
     context.header("Cache-Control","no-store");
     const principal=await authenticate(context.req.header("Authorization"),dependencies.verifyAccessToken);
