@@ -120,6 +120,23 @@ describe("V0.8.0 blend candidate builder", () => {
     expect(result.candidates.length).toBeGreaterThan(0);
     expect(result.candidates.every(candidate => candidate.components.some(item => item.shadeCode === "5/1"))).toBe(true);
   });
+  it("does not penalize a target that has no secondary reflection", () => {
+    const minimalCatalog: ModaCatalogShade[] = [
+      { entryType: "shade", code: "5/1", displayName: "5/1", family: "Ash", depth: 5, reflection: null },
+      { entryType: "shade", code: "5/0", displayName: "5", family: "Naturals", depth: 5, reflection: null },
+    ];
+    const base = { context: context(), serviceDecision, catalog: minimalCatalog,
+      availableShadeCodes: minimalCatalog.map(item => item.code) };
+    const withoutSecondary = buildBlendCandidates({ ...base,
+      targetAppearance: { ...appearance, primaryReflectionFamily: "ASH", secondaryReflectionFamily: null } });
+    const withUnsupportedSecondary = buildBlendCandidates({ ...base,
+      targetAppearance: { ...appearance, primaryReflectionFamily: "ASH", secondaryReflectionFamily: "BEIGE" } });
+    const candidateId = withoutSecondary.candidates[0]?.candidateId;
+    expect(candidateId).toBeDefined();
+    const noSecondaryScore = withoutSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
+    const secondaryScore = withUnsupportedSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
+    expect(noSecondaryScore).toBe(secondaryScore === undefined ? undefined : secondaryScore + 4);
+  });
   it("uses Pearl-Beige as one Shadow family and isolates the legacy Beige-only parser", () => {
     expect(MODA_STYLING_REFLECTION_REFERENCE.entries.find(item => item.digit === 2)?.family).toBe("PEARL_BEIGE");
     expect(MODA_STYLING_REFLECTION_REFERENCE.status).toBe("DOCUMENTED_MANUAL_PENDING_CURRENT_JORDAN_CATALOG_CONFIRMATION");
