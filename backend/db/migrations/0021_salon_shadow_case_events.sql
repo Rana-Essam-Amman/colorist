@@ -162,7 +162,7 @@ BEGIN
     next_sequence := 1;
   ELSE
     PERFORM 1 FROM app.salon_shadow_cases c
-      WHERE c.tenant_id=p_tenant_id AND c.case_id=p_case_id FOR UPDATE;
+      WHERE c.tenant_id=p_tenant_id AND c.case_id=p_case_id AND c.status='ACTIVE' FOR UPDATE;
     IF NOT FOUND THEN
       RETURN QUERY SELECT 'case_not_found'::text, NULL::uuid, NULL::uuid, NULL::integer;
       RETURN;
@@ -173,6 +173,7 @@ BEGIN
     IF p_replaces_event_id IS NOT NULL AND NOT EXISTS (
       SELECT 1 FROM app.salon_shadow_case_events e
       WHERE e.tenant_id=p_tenant_id AND e.case_id=p_case_id AND e.event_id=p_replaces_event_id
+        AND e.event_type=p_event_type AND p_event_type <> 'CASE_ABORTED'
     ) THEN
       RETURN QUERY SELECT 'replacement_not_found'::text, NULL::uuid, NULL::uuid, NULL::integer;
       RETURN;
