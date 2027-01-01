@@ -170,7 +170,7 @@ export interface TargetSummary {
   source: TargetSource;
   targetReferenceId: string | null;
   level: number | null;
-  targetDepthRange?: TargetDepthRange;
+  targetDepthRange?: TargetDepthRange | null;
   reflections: number[];
   warmth: TargetObservationZone["warmth"];
   saturation: TargetObservationZone["saturation"];
