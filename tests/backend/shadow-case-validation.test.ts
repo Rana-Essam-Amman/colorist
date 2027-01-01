@@ -31,6 +31,8 @@ function targetObservation() {
 function createdPayload() {
   const currentHairDiagnosis=diagnosis(), observation=targetObservation();
   return {caseKind:"REAL_SALON",currentHairDiagnosis,targetObservation:observation,
+    chemicalHistorySnapshot:{source:"CURRENT_HAIR_DIAGNOSIS",completeness:"complete",
+      entries:[{treatment:"PERMANENT_COLOR",occurredAt:null},{treatment:"KERATIN",occurredAt:null}]},
     expertDecisionContext:{schemaVersion:1,contextId:"ctx_shadow_001",
       createdAt:"2027-01-01T10:03:00Z",
       targetSummary:{source:"EMPLOYEE_DESCRIPTION",targetReferenceId:null,level:6.9,
