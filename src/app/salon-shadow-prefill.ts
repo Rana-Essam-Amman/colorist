@@ -50,6 +50,7 @@ export function prefillCurrentHairDiagnosis(
   const knownHistory=mapped.filter(value=>value!=="NONE");
   const history:CurrentHairDiagnosisGlobal["previousChemicalServices"][number][]=mapped.length===0
     ?source.chemicalHistory.completeness==="complete"?["NONE"]:["UNKNOWN"]
+    :mapped.includes("UNKNOWN")?["UNKNOWN"]
     :knownHistory.length===0?["NONE"]:[...new Set(knownHistory)];
   const diagnosis:CurrentHairDiagnosis={
     schemaVersion:1,diagnosisId,createdAt,provenanceKind:"HUMAN_EMPLOYEE",
