@@ -94,7 +94,9 @@ describe("V0.8.0 blend candidate builder", () => {
     const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
     expect(result.excludedUnavailable).toContain("5/0");
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "10/105", "BLUE"]));
-    expect(result.excludedSpecial).not.toContain("10/18");
+    expect(result.excludedSpecial).toEqual(expect.arrayContaining(["10/18", "10/71"]));
+    expect(result.candidates.every(candidate => candidate.components.every(component =>
+      component.shadeCode !== "10/18" && component.shadeCode !== "10/71"))).toBe(true);
     expect(result.excludedIncompatible).not.toContain("5/82");
     expect(result.shadowOnly).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
