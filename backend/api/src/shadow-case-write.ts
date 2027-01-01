@@ -153,8 +153,11 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
          COUNT(*)::int AS outcome_count,
          AVG(ABS((outcome->>'actualLevel')::numeric -
            NULLIF(created->'expertDecisionContext'->'targetSummary'->>'level','')::numeric)) AS mean_level_error,
-         AVG(ABS(COALESCE((outcome->'actualReflections'->>0)::numeric,0) -
-           COALESCE((created->'expertDecisionContext'->'targetSummary'->'reflections'->>0)::numeric,0))) AS mean_reflection_error
+         AVG(CASE WHEN jsonb_array_length(outcome->'actualReflections')>0 AND
+           jsonb_array_length(created->'expertDecisionContext'->'targetSummary'->'reflections')>0
+           THEN ABS((outcome->'actualReflections'->>0)::numeric -
+           (created->'expertDecisionContext'->'targetSummary'->'reflections'->>0)::numeric)
+           ELSE NULL END) AS mean_reflection_error
        FROM eligible`,[tenantId]);
     await client.query("COMMIT");
     const row=result.rows[0];
