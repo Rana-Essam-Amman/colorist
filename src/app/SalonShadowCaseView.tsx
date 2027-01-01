@@ -336,7 +336,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       <button type="button" className="primary-button" disabled={busy||pendingCreate!==null} onClick={build}>بناء Packet ظل</button>
       {error&&<p role="alert" className="assessment-boundary">{error}</p>}
       {workflow?.initialServiceDecision&&<p>القرار الأولي: {pretty(workflow.initialServiceDecision.serviceRoute)} · {pretty(workflow.initialServiceDecision.zoneStrategy)} · {pretty(workflow.initialServiceDecision.sessionPlan)}</p>}
-      {workflow?.builderResult?.status==="GATED"&&<div className="assessment-boundary">الحظر: {workflow.builderResult.warnings.map(pretty).join("، ")}. أدخلي نطاق عمق صحيحاً قبل المتابعة.</div>}
+      {workflow?.builderResult?.status==="GATED"&&<div className="assessment-boundary">الحظر: {workflow.builderResult.warnings.map(code=>pretty(code)+" ("+code+")").join("، ")}. أدخلي نطاق عمق صحيحاً قبل المتابعة.</div>}
       {workflow?.blockers.length&&<p>الموانع: {workflow.blockers.map(pretty).join("، ")}</p>}
     </section>
     {packet&&<section className="diagnosis-card">
