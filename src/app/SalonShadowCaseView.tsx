@@ -197,7 +197,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     }catch(cause){setError(cause instanceof Error?cause.message:"تعذر حفظ الحالة.");}
     finally{setBusy(false);}
   };
-  const append=async(eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED",payload:Record<string,unknown>)=>{
+  const append=async(eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",payload:Record<string,unknown>)=>{
     if(!caseId)return;
     setBusy(true);setError("");
     try{
@@ -326,7 +326,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       <button type="button" disabled={busy} onClick={()=>append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString()}})}>تسجيل قرار الخبيرة</button>
       <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
       <label>ملاحظات الخصلة<textarea value={strandNotes} onChange={e=>setStrandNotes(e.target.value)}/></label>
-      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:new Date().toISOString()})}>تسجيل نتيجة الخصلة</button>
+      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString()})}>تسجيل نتيجة الخصلة</button>
       <h4>النتيجة الفعلية</h4>
       <div className="diagnosis-fields">
         <label>المستوى الفعلي<input type="number" min="1" max="10" step="0.1" value={actualLevel} onChange={e=>setActualLevel(e.target.value)}/></label>
@@ -344,6 +344,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
           actualOxidantVolume:numberOrNull(actualVolume),actualDyeGrams:numberOrNull(actualDyeGrams),
           actualOxidantGrams:numberOrNull(actualOxidantGrams)});
       }}>تسجيل النتيجة الفعلية وقياس الخطأ</button>
+      <button type="button" disabled={busy} onClick={()=>append("CASE_ABORTED",{reason:"EMPLOYEE_ABORTED_CASE"})}>إلغاء الحالة</button>
       <button type="button" disabled={busy} onClick={refresh}>تحديث الخط الزمني والمؤشرات</button>
       {timeline&&<pre>{JSON.stringify(timeline,null,2)}</pre>}
       {metrics&&<pre>{JSON.stringify(metrics,null,2)}</pre>}
