@@ -26,6 +26,7 @@ export const EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES = [
   "INVALID_IDENTIFIER",
   "INVALID_TIMESTAMP",
   "INVALID_JOINT_REQUEST",
+  "INVALID_BUILDER_GATE_REQUEST",
 ] as const;
 export type ExpertShadowRecommendationStatus =
   (typeof EXPERT_SHADOW_RECOMMENDATION_STATUSES)[number];
@@ -213,6 +214,33 @@ function packetStatus(result: JointBlendDeveloperRankingResult): ExpertShadowRec
   }
   return "READY_FOR_EMPLOYEE_REVIEW";
 }
+const GATE_WARNINGS = ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] as const;
+const GATE_TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+function validateBuilderGateRequest(input: unknown): input is ExpertShadowRecommendationBuilderGateRequest {
+  if (!isObject(input) || input.schemaVersion !== 1 ||
+      typeof input.recommendationId !== "string" || !IDENTIFIER.test(input.recommendationId) ||
+      typeof input.createdAt !== "string" || !GATE_TIMESTAMP.test(input.createdAt) ||
+      !Number.isFinite(Date.parse(input.createdAt)) ||
+      !Array.isArray(input.contextBlockers) ||
+      !input.contextBlockers.every(item => typeof item === "string" && item.trim().length > 0) ||
+      !Array.isArray(input.contextWarnings) ||
+      !input.contextWarnings.every(item => typeof item === "string" && item.trim().length > 0) ||
+      !isObject(input.builderResult)) return false;
+  const result = input.builderResult;
+  return result.status === "GATED" && Array.isArray(result.candidates) &&
+    result.candidates.length === 0 && Array.isArray(result.warnings) &&
+    result.warnings.length > 0 &&
+    GATE_WARNINGS.some(code => result.warnings.includes(code)) &&
+    result.warnings.every(code => typeof code === "string" && code.trim().length > 0) &&
+    result.shadowOnly === true && result.approvedForFormulaExecution === false &&
+    result.developerGramsConfirmed === null;
+}
+export interface ExpertShadowRecommendationDependencies {
+  rankJointBlendDeveloperCandidates: typeof rankJointBlendDeveloperCandidates;
+}
+const DEFAULT_ASSEMBLY_DEPENDENCIES: ExpertShadowRecommendationDependencies = {
+  rankJointBlendDeveloperCandidates,
+};
 function unique(values: readonly string[]): string[] {
   const seen = new Set<string>();
   return values.filter(value => {
@@ -223,16 +251,13 @@ function unique(values: readonly string[]): string[] {
 }
 export function assembleExpertShadowRecommendation(
   input: Readonly<ExpertShadowRecommendationRequest> | Readonly<ExpertShadowRecommendationBuilderGateRequest>,
+  dependencies: ExpertShadowRecommendationDependencies = DEFAULT_ASSEMBLY_DEPENDENCIES,
 ): Readonly<ExpertShadowRecommendationPacket> {
   if ("builderResult" in input) {
-    const result = input.builderResult;
-    if (result.status !== "GATED" || result.candidates.length !== 0 ||
-        result.shadowOnly !== true || result.approvedForFormulaExecution !== false ||
-        result.developerGramsConfirmed !== null ||
-        !result.warnings.every(code => code === "TARGET_DEPTH_RANGE_ABSENT" ||
-          code === "TARGET_DEPTH_RANGE_INVALID")) {
-      throw new Error("INVALID_EXPERT_SHADOW_BUILDER_GATE at builderResult");
+    if (!validateBuilderGateRequest(input)) {
+      throw new Error("INVALID_BUILDER_GATE_REQUEST at root");
     }
+    const result = input.builderResult;
     return deepFreeze({
       status: "GATED",
       recommendationId: input.recommendationId,
@@ -260,7 +285,7 @@ export function assembleExpertShadowRecommendation(
   const validation = validateExpertShadowRecommendationRequest(input);
   if (!validation.valid) firstError(validation.errors);
   const jointRequest = normalizeJointRequest(input.jointRequest);
-  const ranking = rankJointBlendDeveloperCandidates(jointRequest);
+  const ranking = dependencies.rankJointBlendDeveloperCandidates(jointRequest);
   const status = packetStatus(ranking);
   const ranked = ranking.status === "JOINT_CANDIDATES_RANKED";
   const topCandidate = ranked ? ranking.candidates[0] ?? null : null;
