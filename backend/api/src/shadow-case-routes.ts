@@ -8,15 +8,6 @@ import type { ShadowCaseEventType } from "./shadow-case-contracts.js";
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
-function responseForWrite(result: Awaited<ReturnType<ApiDependencies["createShadowCase"]>>, context: Parameters<Parameters<Hono["post"]>[1]>[0]) {
-  if (result.kind === "conflict") return context.json({error:"idempotency_conflict"},409);
-  if (result.kind === "consultation_not_found") return context.json({error:"consultation_not_found"},404);
-  if (result.kind === "forbidden") return context.json({error:"staff_role_required"},403);
-  if (result.kind === "invalid" || result.kind === "case_conflict") return context.json({error:"invalid_shadow_case"},400);
-  return context.json({caseId:result.caseId,eventId:result.eventId,sequence:result.sequence,status:result.kind,
-    shadowOnly:true,approvedForFormulaExecution:false,developerGramsConfirmed:null},
-    result.kind==="created"?201:200);
-}
 export function registerShadowCaseRoutes(app:Hono,dependencies:ApiDependencies):void {
   app.post("/v1/tenants/:tenantId/shadow-cases",async context=>{
     context.header("Cache-Control","no-store");
@@ -39,7 +30,12 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ApiDependencies):
       const result=await dependencies.createShadowCase(principal.subject,tenantId,
         typeof body.consultationId==="string"?body.consultationId:null,validated.payload,key,
         fingerprint({operation:"create_shadow_case",consultationId:body.consultationId??null,payload:validated.payload}));
-      return responseForWrite(result,context);
+      if(result.kind==="conflict")return context.json({error:"idempotency_conflict"},409);
+      if(result.kind==="consultation_not_found")return context.json({error:"consultation_not_found"},404);
+      if(result.kind==="forbidden")return context.json({error:"staff_role_required"},403);
+      if(result.kind!=="created"&&result.kind!=="replayed")return context.json({error:"invalid_shadow_case"},422);
+      return context.json({caseId:result.caseId,eventId:result.eventId,sequence:result.sequence,status:result.kind,
+        shadowOnly:true,approvedForFormulaExecution:false,developerGramsConfirmed:null},result.kind==="created"?201:200);
     } catch {return context.json({error:"temporarily_unavailable"},503);}
   });
 
@@ -54,9 +50,12 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ApiDependencies):
     const body=await readJsonObject(context.req.raw);
     if(!body||Object.keys(body).some(k=>!["eventType","schemaVersion","payload"].includes(k))||
        typeof body.eventType!=="string"||body.eventType==="CASE_CREATED"||
-       !["EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","CASE_ABORTED"].includes(body.eventType)||
        body.schemaVersion!==1)return context.json({error:"invalid_shadow_event"},400);
-    const eventType=body.eventType as ShadowCaseEventType;
+    const eventTypes: readonly ShadowCaseEventType[] = [
+      "EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","CASE_ABORTED"
+    ];
+    const eventType=eventTypes.find(type=>type===body.eventType);
+    if(!eventType)return context.json({error:"invalid_shadow_event"},400);
     const validated=validateShadowEventPayload(eventType,1,body.payload);
     if(!validated)return context.json({error:"invalid_shadow_event_payload"},422);
     try {
