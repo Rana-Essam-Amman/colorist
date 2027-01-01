@@ -52,7 +52,7 @@ const serviceDecision: ExpertShadowServiceDecision = {
   developerGramsConfirmed: null,
 };
 const appearance: TargetAppearance = {
-  primaryReflectionFamily: "COPPER", primaryIntensityPercent: { min: 35, max: 45 },
+  primaryReflectionFamily: "COPPER", primaryIntensityPercent: { min: 35, max: 40 },
   secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: 20, shine: "HIGH",
 };
 const catalog: ModaCatalogShade[] = [
@@ -60,6 +60,7 @@ const catalog: ModaCatalogShade[] = [
   { entryType: "shade", code: "5/82", displayName: "5/82 Beige Brown", family: "Beige Brown", depth: 5, reflection: null },
   { entryType: "shade", code: "5/38", displayName: "5/38", family: "Golden", depth: 5, reflection: null },
   { entryType: "shade", code: "5/81", displayName: "5/81", family: "Ash Brown", depth: 5, reflection: null },
+  { entryType: "shade", code: "5/9", displayName: "5/9", family: "Olives", depth: 5, reflection: null },
   { entryType: "shade", code: "5/0", displayName: "5", family: "Naturals", depth: 5, reflection: null },
   { entryType: "shade", code: "4/00", displayName: "4/00", family: "Intense Naturals", depth: 4, reflection: null },
   { entryType: "shade", code: "5/555", displayName: "5/555", family: "Chroma", depth: 5, reflection: null },
@@ -94,6 +95,12 @@ describe("V0.8.0 blend candidate builder", () => {
       expect(candidate.nominalLevel).toBeGreaterThanOrEqual(1);
       expect(candidate.nominalLevel).toBeLessThanOrEqual(10);
     }
+  });
+  it("classifies available 5/9 as incompatible with the current copper/beige target", () => {
+    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/0", "4/00", "5/9"]);
+    expect(result.excludedIncompatible).toContain("5/9");
+    expect(result.candidates.every(candidate =>
+      candidate.components.every(component => component.shadeCode !== "5/9"))).toBe(true);
   });
   it("excludes unavailable and special shades and keeps execution closed", () => {
     const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
