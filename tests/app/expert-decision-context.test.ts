@@ -127,6 +127,21 @@ function context(
 }
 
 describe("expert decision context", () => {
+  it("preserves not-applicable strand status separately from not-done and unknown", () => {
+    const notApplicable = context({
+      constraints: { allowBleach:"NO",allowPermanentColor:"YES",
+        strandTestStatus:"NOT_APPLICABLE",maxProcessingMinutes:120 },
+    });
+    const notDone = context({
+      constraints: { allowBleach:"NO",allowPermanentColor:"YES",
+        strandTestStatus:"NOT_DONE",maxProcessingMinutes:120 },
+    });
+    expect(validateExpertDecisionContext(notApplicable).valid).toBe(true);
+    expect(assessExpertDecisionContext(notApplicable).warnings).not.toContain("STRAND_TEST_NOT_DONE");
+    expect(assessExpertDecisionContext(notDone).warnings).toContain("STRAND_TEST_NOT_DONE");
+  });
+
+
   it("preserves finite employee depth ranges for explicit Builder gating", () => {
     const reversed = context({
       targetSummary: target({ targetDepthRange: { min: 7.1, max: 6.8 } }),
