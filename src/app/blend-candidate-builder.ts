@@ -89,7 +89,7 @@ function round(value: number, places = 2): number {
   const factor = 10 ** places;
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
-function compositions(count: number, maxAnchor: number): number[][] {
+function compositions(count: number): number[][] {
   const output: number[][] = [];
   const walk = (remaining: number, prefix: number[]): void => {
     if (prefix.length === count - 1) {
@@ -101,9 +101,7 @@ function compositions(count: number, maxAnchor: number): number[][] {
     }
   };
   walk(100, []);
-  return output.filter(parts => parts.every(value => value >= 5) &&
-    parts.every((value, index) => index !== parts.length - 1 || value <= 100) &&
-    (maxAnchor === 0 || parts[parts.length - 1] <= maxAnchor));
+  return output.filter(parts => parts.every(value => value >= 5));
 }
 function compatible(primary: number, target: number): boolean {
   return primary === target;
@@ -129,8 +127,6 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
   const natural = parsed.filter(({ shade }) => shade.reflections[0] === 0)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
-  const excludedIncompatible = parsed.filter(({ shade }) => shade.reflections.length > 0 && shade.reflections[0] !== targetPrimary &&
-    (targetSecondary === null || !shade.reflections.includes(targetSecondary)) && shade.reflections[0] !== 0).map(({ shade }) => shade.code);
   const roles = [
     ...primary.slice(0, 4).map(({ shade }) => ({ shade, role: "PRIMARY" as const })),
     ...secondary.slice(0, 3).map(({ shade }) => ({ shade, role: "SECONDARY" as const })),
@@ -143,6 +139,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   const anchor = parsed.filter(({ shade }) => shade.depth === anchorDepth && shade.depth < targetLevel)
     .sort((a, b) => a.shade.code.localeCompare(b.shade.code))[0];
   if (anchor && !selected.has(anchor.shade.code)) selected.set(anchor.shade.code, { shade: anchor.shade, role: "DEPTH_ANCHOR" });
+  const excludedIncompatible = parsed.filter(({ shade }) => !selected.has(shade.code) && shade.reflections[0] !== 0).map(({ shade }) => shade.code);
   const pool = [...selected.values()].sort((a, b) => a.role.localeCompare(b.role) || a.shade.code.localeCompare(b.shade.code));
   const generated: BlendCandidate[] = [];
   const keys = new Set<string>();
@@ -151,7 +148,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     const group = pool.filter((_, index) => (mask & (1 << index)) !== 0);
     if (group.length > 4) continue;
     if (!group.some(item => item.role === "PRIMARY")) continue;
-    const patterns = compositions(group.length, group.some(item => item.role === "DEPTH_ANCHOR") ? 20 : 0);
+    const patterns = compositions(group.length);
     for (const shares of patterns) {
       const anchorIndex = group.findIndex(item => item.role === "DEPTH_ANCHOR");
       if (anchorIndex >= 0 && shares[anchorIndex] > 20) continue;
