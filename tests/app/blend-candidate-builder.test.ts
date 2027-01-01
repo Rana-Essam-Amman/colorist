@@ -87,8 +87,8 @@ describe("V0.8.0 blend candidate builder", () => {
     }
   });
   it("excludes unavailable and special shades and keeps execution closed", () => {
-    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/0", "4/00", "5/555", "0/0", "12/1"]);
-    expect(result.excludedUnavailable).toContain("BLUE");
+    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
+    expect(result.excludedUnavailable).toContain("5/0");
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "BLUE"]));
     expect(result.shadowOnly).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
@@ -104,7 +104,7 @@ describe("V0.8.0 blend candidate builder", () => {
     expect(result.candidates.every(candidate => candidate.components.some(item => item.shadeCode === "5/1"))).toBe(true);
   });
   it("returns gated candidates without authorizing formula execution", () => {
-    const gated = { ...serviceDecision, blockerCodes: ["STRAND_TEST_FAILED"] };
+    const gated: ExpertShadowServiceDecision = { ...serviceDecision, blockerCodes: ["STRAND_TEST_FAILED"] };
     const result = buildBlendCandidates({ context: context(), targetAppearance: appearance,
       serviceDecision: gated, catalog, availableShadeCodes: catalog.map(item => item.code) });
     expect(result.status).toBe("GATED");
