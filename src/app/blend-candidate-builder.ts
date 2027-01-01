@@ -125,7 +125,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     .filter((item): item is { entry: ModaCatalogShade; shade: ParsedShade } => item.shade !== null && available.has(item.shade.code));
   const primary = parsed.filter(({ shade }) => shade.reflections[0] === targetPrimary)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
-  const secondary = targetSecondary === null ? [] : parsed.filter(({ shade }) => shade.reflections.includes(targetSecondary) && shade.reflections[0] !== targetPrimary)
+  const secondary = targetSecondary === null ? [] : parsed.filter(({ entry, shade }) => (shade.reflections.includes(targetSecondary) || (targetSecondary === 2 && /\\/(38|81)$/.test(entry.code))) && shade.reflections[0] !== targetPrimary)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
   const natural = parsed.filter(({ shade }) => shade.reflections[0] === 0)
     .sort((a, b) => Math.abs(a.shade.depth - targetLevel) - Math.abs(b.shade.depth - targetLevel) || a.shade.code.localeCompare(b.shade.code));
@@ -177,7 +177,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
         proxyPrimaryIntensityPercent,
         blendScore: score,
         reasons: ["PRIMARY_REFLECTION_ROLE_PRESENT", "NOMINAL_DEPTH_WEIGHTED_BY_COMPONENT_PERCENT", hasSecondarySupport ? "SECONDARY_SUPPORT_PRESENT" : "SECONDARY_SUPPORT_ABSENT", "DETERMINISTIC_COMPONENT_TEMPLATE"],
-        assumptions: ["REFLECTION_CONTRIBUTION_70_30_IS_UNCALIBRATED_SHADOW_PROXY", "NO_PIGMENT_STRENGTH_INFERRED_FROM_SHADE_CODE", "CATALOG_PRESENCE_IS_NOT_STOCK_AVAILABILITY", "SHINE_PRESERVED_AS_TARGET_APPEARANCE_ONLY", "BEIGE_TO_PEARL_BEIGE_SUPPORT_IS_A_CALIBRATABLE_MODELING_HYPOTHESIS"],
+        assumptions: ["REFLECTION_CONTRIBUTION_70_30_IS_UNCALIBRATED_SHADOW_PROXY", "NO_PIGMENT_STRENGTH_INFERRED_FROM_SHADE_CODE", "CATALOG_PRESENCE_IS_NOT_STOCK_AVAILABILITY", "SHINE_PRESERVED_AS_TARGET_APPEARANCE_ONLY", "BEIGE_TO_PEARL_BEIGE_SUPPORT_IS_A_CALIBRATABLE_MODELING_HYPOTHESIS", "38_AND_81_BROWN_SERIES_MUTES_ARE_CONTEXTUAL_SHADOW_CANDIDATES_NOT_PEARL_EQUIVALENTS"],
       });
     }
   }
