@@ -6,6 +6,8 @@ import type { TargetAppearance } from "../../src/app/target-appearance.js";
 import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.js";
 import type { TargetSummary } from "../../src/app/target-observation.js";
 import type { ReferenceLookMatch, ReferenceMatchResult } from "../../src/app/reference-look-matching.js";
+import { MODA_STYLING_REFLECTION_REFERENCE } from "../../src/domain/formula/moda-styling-reflection-reference.js";
+import { interpretElgonShadeCode } from "../../src/domain/formula/elgon-shade-code.js";
 
 function context(): ExpertDecisionContext {
   const zone: CurrentHairDiagnosis["zones"]["root"] = {
@@ -102,6 +104,13 @@ describe("V0.8.0 blend candidate builder", () => {
       availableShadeCodes: ashCatalog.map(item => item.code) });
     expect(result.candidates.length).toBeGreaterThan(0);
     expect(result.candidates.every(candidate => candidate.components.some(item => item.shadeCode === "5/1"))).toBe(true);
+  });
+  it("uses Pearl-Beige as one Shadow family and isolates the legacy Beige-only parser", () => {
+    expect(MODA_STYLING_REFLECTION_REFERENCE.entries.find(item => item.digit === 2)?.family).toBe("PEARL_BEIGE");
+    expect(MODA_STYLING_REFLECTION_REFERENCE.status).toBe("DOCUMENTED_MANUAL_PENDING_CURRENT_JORDAN_CATALOG_CONFIRMATION");
+    expect(interpretElgonShadeCode("5/82", "MODA_STYLING")).toMatchObject({
+      status: "KNOWN", primaryReflection: "BROWN", secondaryReflection: "BEIGE",
+    });
   });
   it("returns gated candidates without authorizing formula execution", () => {
     const gated: ExpertShadowServiceDecision = { ...serviceDecision, blockerCodes: ["STRAND_TEST_FAILED"] };
