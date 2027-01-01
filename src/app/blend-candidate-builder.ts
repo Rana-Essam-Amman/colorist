@@ -112,7 +112,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   const targetLevel = (targetRange.min + targetRange.max) / 2;
   const available = new Set(input.availableShadeCodes);
   const excludedUnavailable = input.catalog.filter(item => item.entryType === "shade" && !available.has(item.code)).map(item => item.code);
-  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^12\//.test(item.code) || /^11\//.test(item.code)).map(item => item.code);
+  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\/|$)/.test(item.code)).map(item => item.code);
   const targetPrimary = familyDigit(input.targetAppearance.primaryReflectionFamily);
   const targetSecondary = input.targetAppearance.secondaryReflectionFamily === null
     ? null : familyDigit(input.targetAppearance.secondaryReflectionFamily);
