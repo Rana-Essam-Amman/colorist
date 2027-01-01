@@ -88,7 +88,25 @@ function responseCaseId(value:unknown):string|null{
   const record=responseRecord(value);
   return record&&typeof record.caseId==="string"?record.caseId:null;
 }
-function pretty(value:unknown):string{return typeof value==="string"?value.replaceAll("_"," "):"غير متاح";}
+const ARABIC_LABELS:Record<string,string>={
+  TARGET_DEPTH_RANGE_ABSENT:"أدخلي الحد الأدنى والأعلى لنطاق عمق الهدف.",
+  TARGET_DEPTH_RANGE_INVALID:"نطاق عمق الهدف غير صالح؛ تحققي من الحدود ومن اشتمالها على مستوى الهدف.",
+  REFERENCE_EVIDENCE_ABSENT:"لا توجد مرجعية مؤكدة للمقارنة.",
+  REFERENCE_EVIDENCE_WEAK:"أدلة المرجعية ضعيفة وتحتاج مراجعة.",
+  DIRECT_COLOR:"صبغة مباشرة",DIRECT_GREY_COVERAGE:"تغطية الشيب",
+  PRE_LIGHTEN_AND_TONE:"تفتيح ثم تونر",FILLER_AND_COLOR:"فيلر ثم لون",
+  TONER_GLOSS_ONLY:"تونر/غلوس",CORRECTION:"تصحيح لون",DEFER_SERVICE:"تأجيل الخدمة",
+  ROOTS_ONLY:"الجذور فقط",ROOTS_AND_REFRESH_ENDS:"الجذور مع إنعاش الأطراف",
+  FULL_HEAD:"كامل الشعر",ZONED_FORMULA:"خلطة حسب المناطق",
+  SINGLE_SESSION:"جلسة واحدة",MULTI_SESSION:"عدة جلسات",UNDECIDED:"غير محسوم",
+  PRIMARY:"أساسي",SECONDARY:"ثانوي",NATURAL:"طبيعي",DEPTH_ANCHOR:"مرساة عمق",
+  SERVICE_DECISION_CHANGED_AFTER_PACKET:"تغيّر قرار الخدمة بعد بناء Packet؛ الحفظ متوقف.",
+  BLEND_CANDIDATES_ABSENT:"لم ينتج Builder مرشحات صالحة.",
+};
+function pretty(value:unknown):string{
+  if(typeof value!=="string")return "غير متاح";
+  return ARABIC_LABELS[value]??value.replaceAll("_"," ");
+}
 
 export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:string}){
   const [diagnosis,setDiagnosis]=useState<CurrentHairDiagnosis>(newDiagnosis);
@@ -325,7 +343,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       <h3>04 · Packet الخبيرة</h3>
       <p>الحالة: {pretty(packet.status)} · المسار: {pretty(workflow?.finalServiceDecision?.serviceRoute)} · الاستراتيجية: {pretty(workflow?.finalServiceDecision?.zoneStrategy)} · الجلسة: {pretty(workflow?.finalServiceDecision?.sessionPlan)}</p>
       <p>مراجعة ظل فقط — الصيغة غير معتمدة، والغرامات غير مؤكدة، والتنفيذ مغلق.</p>
-      <p>تحذيرات: {packet.aggregatedWarnings.map(pretty).join("، ")||"لا توجد"}</p>
+      <p>تحذيرات: {packet.aggregatedWarnings.map(code=>pretty(code)+" ("+code+")").join("، ")||"لا توجد"}</p>
       {[packet.topCandidate,...packet.alternatives].filter(candidate=>candidate!==null).map(candidate=>{
         const builderCandidate=workflow?.builderResult?.candidates.find(item=>item.candidateId===candidate.candidateId);
         return <article key={candidate.candidateId}>
