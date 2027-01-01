@@ -38,6 +38,7 @@ export interface BlendCandidateBuilderResult {
   excludedUnavailable: string[];
   excludedSpecial: string[];
   excludedIncompatible: string[];
+  warnings: string[];
   referenceStatus: typeof MODA_STYLING_REFLECTION_REFERENCE.status;
   shadowOnly: true;
   approvedForFormulaExecution: false;
@@ -107,17 +108,37 @@ function compatible(primary: number, target: number): boolean {
   return primary === target;
 }
 export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCandidateBuilderResult {
-  const targetRange = input.context.targetSummary.targetDepthRange ??
-    { min: (input.context.targetSummary.level ?? 1) - 0.5, max: (input.context.targetSummary.level ?? 1) + 0.5 };
-  const targetLevel = (targetRange.min + targetRange.max) / 2;
+  const targetRange = input.context.targetSummary.targetDepthRange;
   const available = new Set(input.availableShadeCodes);
   const excludedUnavailable = input.catalog.filter(item => item.entryType === "shade" && !available.has(item.code)).map(item => item.code);
-  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\/|$)/.test(item.code) || /\/[0-9]{3}$/.test(item.code)).map(item => item.code);
+  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\\/|$)/.test(item.code) || /\\/[0-9]{3}$/.test(item.code)).map(item => item.code);
+  if (targetRange == null) {
+    return {
+      status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
+      excludedUnavailable, excludedSpecial, excludedIncompatible: [],
+      warnings: ["TARGET_DEPTH_RANGE_ABSENT"],
+      referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status,
+      shadowOnly: true, approvedForFormulaExecution: false, developerGramsConfirmed: null,
+    };
+  }
+  if (!Number.isFinite(targetRange.min) || !Number.isFinite(targetRange.max) ||
+      targetRange.min < 1 || targetRange.max > 10 || targetRange.min > targetRange.max ||
+      (typeof input.context.targetSummary.level === "number" &&
+        (input.context.targetSummary.level < targetRange.min || input.context.targetSummary.level > targetRange.max))) {
+    return {
+      status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
+      excludedUnavailable, excludedSpecial, excludedIncompatible: [],
+      warnings: ["TARGET_DEPTH_RANGE_INVALID"],
+      referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status,
+      shadowOnly: true, approvedForFormulaExecution: false, developerGramsConfirmed: null,
+    };
+  }
+  const targetLevel = (targetRange.min + targetRange.max) / 2;
   const targetPrimary = familyDigit(input.targetAppearance.primaryReflectionFamily);
   const targetSecondary = input.targetAppearance.secondaryReflectionFamily === null
     ? null : familyDigit(input.targetAppearance.secondaryReflectionFamily);
   if (targetPrimary === null) {
-    return { status: "NO_CANDIDATES", candidates: [], catalogShadeCount: 0, availableShadeCount: 0, excludedUnavailable, excludedSpecial, excludedIncompatible: [], referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status, shadowOnly: true, approvedForFormulaExecution: false, developerGramsConfirmed: null };
+    return { status: "NO_CANDIDATES", candidates: [], catalogShadeCount: 0, availableShadeCount: 0, excludedUnavailable, excludedSpecial, excludedIncompatible: [], warnings: [], referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status, shadowOnly: true, approvedForFormulaExecution: false, developerGramsConfirmed: null };
   }
   const parsed = input.catalog.map(entry => ({ entry, shade: parseShade(entry) }))
     .filter((item): item is { entry: ModaCatalogShade; shade: ParsedShade } => item.shade !== null && available.has(item.shade.code));
@@ -211,6 +232,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     excludedUnavailable,
     excludedSpecial,
     excludedIncompatible,
+    warnings: [],
     referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status,
     shadowOnly: true,
     approvedForFormulaExecution: false,
