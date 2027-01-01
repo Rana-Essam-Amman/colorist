@@ -172,7 +172,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
       const primaryError = Math.max(0, input.targetAppearance.primaryIntensityPercent.min - proxyPrimaryIntensityPercent, proxyPrimaryIntensityPercent - input.targetAppearance.primaryIntensityPercent.max);
       const depthError = Math.max(0, targetRange.min - nominalLevel, nominalLevel - targetRange.max);
       const hasSecondarySupport = targetSecondary !== null && (proxy.get(targetSecondary) ?? 0) > 0;
-      const secondaryPenalty = targetSecondary !== null && !hasSecondarySupport ? 4 : 0;
+      const secondaryPenalty = 0;
       const score = round(Math.max(0, 100 - depthError * 12 - primaryError * 0.8 - secondaryPenalty - (group.length - 1) * 1.5), 1);
       generated.push({
         candidateId: "blend-" + components.map(item => item.shadeCode.replace(/[^A-Za-z0-9]/g, "") + "-" + item.percentage).join("-"),
@@ -182,11 +182,18 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
         proxyPrimaryIntensityPercent,
         blendScore: score,
         reasons: ["PRIMARY_REFLECTION_ROLE_PRESENT", "NOMINAL_DEPTH_WEIGHTED_BY_COMPONENT_PERCENT", hasSecondarySupport ? "SECONDARY_SUPPORT_PRESENT" : "SECONDARY_SUPPORT_ABSENT", "DETERMINISTIC_COMPONENT_TEMPLATE"],
-        assumptions: ["REFLECTION_CONTRIBUTION_70_30_IS_UNCALIBRATED_SHADOW_PROXY", "NO_PIGMENT_STRENGTH_INFERRED_FROM_SHADE_CODE", "CATALOG_PRESENCE_IS_NOT_STOCK_AVAILABILITY", "SHINE_PRESERVED_AS_TARGET_APPEARANCE_ONLY", "BEIGE_TO_PEARL_BEIGE_SUPPORT_IS_A_CALIBRATABLE_MODELING_HYPOTHESIS", "38_AND_81_BROWN_SERIES_MUTES_ARE_CONTEXTUAL_SHADOW_CANDIDATES_NOT_PEARL_EQUIVALENTS"],
+        assumptions: ["REFLECTION_CONTRIBUTION_70_30_IS_UNCALIBRATED_SHADOW_PROXY", "NO_PIGMENT_STRENGTH_INFERRED_FROM_SHADE_CODE", "CATALOG_PRESENCE_IS_NOT_STOCK_AVAILABILITY", "SHINE_PRESERVED_AS_TARGET_APPEARANCE_ONLY", "BEIGE_TO_PEARL_BEIGE_SUPPORT_IS_A_CALIBRATABLE_MODELING_HYPOTHESIS", "SECONDARY_SUPPORT_PREFERENCE_ASSUMPTION", "38_AND_81_BROWN_SERIES_MUTES_ARE_CONTEXTUAL_SHADOW_CANDIDATES_NOT_PEARL_EQUIVALENTS"],
       });
     }
   }
-  generated.sort((a, b) => b.blendScore - a.blendScore || Math.abs(a.nominalLevel - targetLevel) - Math.abs(b.nominalLevel - targetLevel) || a.components.length - b.components.length || a.candidateId.localeCompare(b.candidateId));
+  generated.sort((a, b) => {
+    const supportDigit = targetSecondary;
+    const aSupport = supportDigit !== null && a.proxyReflections.some(item => item.digit === supportDigit && item.sharePercent > 0) ? 1 : 0;
+    const bSupport = supportDigit !== null && b.proxyReflections.some(item => item.digit === supportDigit && item.sharePercent > 0) ? 1 : 0;
+    return b.blendScore - a.blendScore || bSupport - aSupport ||
+      Math.abs(a.nominalLevel - targetLevel) - Math.abs(b.nominalLevel - targetLevel) ||
+      a.components.length - b.components.length || a.candidateId.localeCompare(b.candidateId);
+  });
   const diverse: BlendCandidate[] = [];
   const signatures = new Set<string>();
   for (const candidate of generated) {
