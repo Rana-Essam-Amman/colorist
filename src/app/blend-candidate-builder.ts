@@ -55,7 +55,7 @@ const FAMILY_DIGIT: Readonly<Record<string, number>> = Object.freeze({
 });
 const SPECIAL_FAMILIES = new Set(["Chroma", "Toners", "Correctors"]);
 function parseShade(entry: ModaCatalogShade): ParsedShade | null {
-  if (entry.entryType !== "shade") return null;
+  if (entry.entryType !== "shade" || SPECIAL_FAMILIES.has(entry.family)) return null;
   const match = /^(10|[1-9])(?:\/([0-9]{1,2}))?$/.exec(entry.code);
   if (!match) return null;
   const depth = Number(match[1]);
