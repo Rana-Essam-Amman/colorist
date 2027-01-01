@@ -48,7 +48,7 @@ BEGIN
   RAISE EXCEPTION 'runtime role can mutate or delete shadow events';
  END IF;
 END $$;
-DO $
+DO $$
 DECLARE conflict_row record; correction_row record; invalid_consult record; original_count integer;
 BEGIN
  SELECT * INTO conflict_row FROM app.append_salon_shadow_case_event(
@@ -82,6 +82,6 @@ BEGIN
   WHERE case_id='e8888888-8888-4888-8888-888888888888') THEN
   RAISE EXCEPTION 'failed consultation link left a partial shadow case';
  END IF;
-END $;
+END $$;
 
 ROLLBACK;
