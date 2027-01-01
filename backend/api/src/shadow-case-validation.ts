@@ -51,7 +51,7 @@ function validBlend(value: unknown): boolean {
 }
 function validDeveloper(value: unknown): boolean {
   if (!record(value)) return false;
-  if (![10,20,30,40].includes(Number(value.volume))) return false;
+  if (typeof value.volume !== "number" || ![10,20,30,40].includes(value.volume)) return false;
   if (!finite(value.developerScore,0,100) || !finite(value.jointScore,0,100)) return false;
   if (value.totalDyeGrams !== undefined && value.totalDyeGrams !== null &&
       !finite(value.totalDyeGrams, 0.1, 1000)) return false;
@@ -69,7 +69,9 @@ function validCreated(payload: Record<string, unknown>): boolean {
       !validateTargetObservation(payload.targetObservation).valid ||
       !record(payload.expertDecisionContext) ||
       !validateExpertDecisionContext(payload.expertDecisionContext).valid ||
-      !record(payload.serviceDecision) || !isShadowOnlyPacket(payload.packet)) return false;
+      !record(payload.serviceDecision) || payload.serviceDecision.shadowOnly !== true ||
+      payload.serviceDecision.approvedForFormulaExecution !== false ||
+      payload.serviceDecision.developerGramsConfirmed !== null || !isShadowOnlyPacket(payload.packet)) return false;
   if (JSON.stringify(payload.expertDecisionContext.diagnosis) !==
       JSON.stringify(payload.currentHairDiagnosis)) return false;
   const targetSummary = payload.expertDecisionContext.targetSummary;
@@ -95,7 +97,7 @@ function validStrand(payload: Record<string, unknown>): boolean {
 function validOutcome(payload: Record<string, unknown>): boolean {
   return finite(payload.actualLevel,1,10) &&
     Array.isArray(payload.actualReflections) &&
-    payload.actualReflections.every(item => Number.isInteger(item) && finite(item,0,9)) &&
+    payload.actualReflections.every(item => finite(item,0,9) && Number.isInteger(item)) &&
     finite(payload.processingMinutes,1,180) &&
     (payload.actualOxidantVolume === null || [10,20,30,40].includes(Number(payload.actualOxidantVolume))) &&
     (payload.actualDyeGrams === null || finite(payload.actualDyeGrams,0.1,1000)) &&
