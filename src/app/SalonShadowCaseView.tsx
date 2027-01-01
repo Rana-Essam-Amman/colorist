@@ -92,6 +92,8 @@ function pretty(value:unknown):string{return typeof value==="string"?value.repla
 
 export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:string}){
   const [diagnosis,setDiagnosis]=useState<CurrentHairDiagnosis>(newDiagnosis);
+  const [diagnosisConfirmed,setDiagnosisConfirmed]=useState(false);
+  const [targetConfirmed,setTargetConfirmed]=useState(false);
   const [observation,setObservation]=useState<TargetObservation>(newTargetObservation);
   const [targetRangeMin,setTargetRangeMin]=useState("");
   const [targetRangeMax,setTargetRangeMax]=useState("");
@@ -149,6 +151,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   const build=()=>{
     setError("");setWorkflow(null);
     try{
+      if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
       const now=new Date().toISOString();
       const confirmedDiagnosis=createCurrentHairDiagnosis({...diagnosis,
         createdAt:now,employeeConfirmed:true,confirmedAt:now});
@@ -215,8 +218,10 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
   };
   const packet=workflow?.packet??null;
   const isGated=packet?.status==="GATED";
-  const updateHistory=(value:string[])=>setDiagnosis(current=>({...current,
-    global:{...current.global,previousChemicalServices:value}}));
+  const updateHistory=(value:string[])=>{
+    const normalized=value.includes("NONE")?["NONE"]:value.filter(item=>item!=="NONE");
+    setDiagnosis(current=>({...current,global:{...current.global,previousChemicalServices:normalized}}));
+  };
   return <section className="consultation-page" dir="rtl">
     <div className="consultation-intro">
       <span className="eyebrow">V0.8.1 · سجل حالة الخبيرة</span>
@@ -251,6 +256,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       <label>التاريخ الكيميائي الكامل — اختاري كل ما ينطبق
         <select multiple value={[...diagnosis.global.previousChemicalServices]} onChange={e=>updateHistory(Array.from(e.currentTarget.selectedOptions,option=>option.value).filter(v=>member(CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,v)))}>{CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES.map(v=><option key={v}>{v}</option>)}</select>
       </label>
+      <label><input type="checkbox" checked={diagnosisConfirmed} onChange={e=>setDiagnosisConfirmed(e.target.checked)}/> أؤكد تشخيص المناطق الأربع والتاريخ الكيميائي كما أُدخل.</label>
       <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS.map(v=><option key={v}>{v}</option>)}</select></label>
     </section>
     <section className="diagnosis-card">
@@ -271,11 +277,13 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
         <label>حدة الصورة<select value={observation.imageQuality.sharpness} onChange={e=>{if(member(SHARPNESS,e.target.value))setObservation(o=>({...o,imageQuality:{...o.imageQuality,sharpness:e.target.value}}));}}>{SHARPNESS.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>تغطية الشعر %<input type="number" min="0" max="100" value={observation.imageQuality.hairCoveragePercent} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,hairCoveragePercent:Number(e.target.value)}}))}/></label>
         <label>الحجب %<input type="number" min="0" max="100" value={observation.imageQuality.occlusionPercent} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,occlusionPercent:Number(e.target.value)}}))}/></label>
+        <label>ثقة التقسيم 0–1<input type="number" min="0" max="1" step="0.05" value={observation.imageQuality.segmentationConfidence??""} onChange={e=>setObservation(o=>({...o,imageQuality:{...o.imageQuality,segmentationConfidence:numberOrNull(e.target.value)}}))}/></label>
         <label>تقنية التوزيع<select value={observation.pattern.technique} onChange={e=>{if(member(TARGET_TECHNIQUES,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,technique:e.target.value}}));}}>{TARGET_TECHNIQUES.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>موضع النمط<select value={observation.pattern.placement} onChange={e=>{if(member(PLACEMENT,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,placement:e.target.value}}));}}>{PLACEMENT.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>انتقال اللون<select value={observation.pattern.transition} onChange={e=>{if(member(TRANSITION,e.target.value))setObservation(o=>({...o,pattern:{...o.pattern,transition:e.target.value}}));}}>{TRANSITION.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>ثقة النمط 0–1<input type="number" min="0" max="1" step="0.05" value={observation.pattern.patternConfidence} onChange={e=>setObservation(o=>({...o,pattern:{...o.pattern,patternConfidence:Number(e.target.value)}}))}/></label>
       </div>
+      <label><input type="checkbox" checked={targetConfirmed} onChange={e=>setTargetConfirmed(e.target.checked)}/> أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.</label>
       <div className="diagnosis-fields">
         <label>نطاق عمق الهدف — الحد الأدنى<input type="number" min="1" max="10" step="0.1" value={targetRangeMin} onChange={e=>setTargetRangeMin(e.target.value)}/></label>
         <label>نطاق عمق الهدف — الحد الأعلى<input type="number" min="1" max="10" step="0.1" value={targetRangeMax} onChange={e=>setTargetRangeMax(e.target.value)}/></label>
