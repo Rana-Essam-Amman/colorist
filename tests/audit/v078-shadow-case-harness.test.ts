@@ -258,6 +258,9 @@ describe("V0.7.9 canonical case input harness", () => {
       path: "EXPERT_SHADOW_V080_BLEND_CANDIDATE_BUILDER",
       availableShadeCodesAreHarnessAssumptions: true,
       availableShadeCodeCount: availableCatalogCodes.length,
+      targetCopperRange: targetAppearance.primaryIntensityPercent,
+      secondaryIntensityPercent: targetAppearance.secondaryIntensityPercent,
+      modellingTolerance: { applied: false, valuePercentagePoints: 0, reason: "No tolerance is applied; candidate scoring uses the observed 35-40% target range directly." },
       candidateCount: blendBuild.candidates.length,
       bestThree: blendBuild.candidates.slice(0, 3),
       oxygenRanking: packet.topCandidate === null ? [] : [
