@@ -151,15 +151,15 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
     const patterns = compositions(group.length);
     for (const shares of patterns) {
       const anchorIndex = group.findIndex(item => item.role === "DEPTH_ANCHOR");
-      if (anchorIndex >= 0 && shares[anchorIndex] > 20) continue;
-      const components = group.map((item, index) => ({ shadeCode: item.shade.code, percentage: shares[index], role: item.role }));
+      if (anchorIndex >= 0 && (shares[anchorIndex] ?? 0) > 20) continue;
+      const components = group.map((item, index) => ({ shadeCode: item.shade.code, percentage: shares[index] ?? 0, role: item.role }));
       const key = components.map(item => item.shadeCode + ":" + item.percentage).sort().join("|");
       if (keys.has(key)) continue;
       keys.add(key);
-      const nominalLevel = round(group.reduce((sum, item, index) => sum + item.shade.depth * shares[index] / 100, 0), 2);
+      const nominalLevel = round(group.reduce((sum, item, index) => sum + item.shade.depth * (shares[index] ?? 0) / 100, 0), 2);
       const proxy = new Map<number, number>();
       group.forEach((item, index) => {
-        for (const [digit, share] of proxyFor(item.shade, shares[index])) proxy.set(digit, (proxy.get(digit) ?? 0) + share);
+        for (const [digit, share] of proxyFor(item.shade, shares[index] ?? 0)) proxy.set(digit, (proxy.get(digit) ?? 0) + share);
       });
       const proxyPrimaryIntensityPercent = round(proxy.get(targetPrimary) ?? 0, 2);
       const primaryError = Math.max(0, input.targetAppearance.primaryIntensityPercent.min - proxyPrimaryIntensityPercent, proxyPrimaryIntensityPercent - input.targetAppearance.primaryIntensityPercent.max);
