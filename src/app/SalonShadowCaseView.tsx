@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import type { createColoristApiClient } from "../lib/api/client.js";
+import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types.js";
+import { hasLegacyDiagnosisData,prefillCurrentHairDiagnosis,snapshotChemicalHistory } from "./salon-shadow-prefill.js";
 import {
   CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS, CURRENT_HAIR_DIAGNOSIS_BANDING, CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,
   CURRENT_HAIR_DIAGNOSIS_DAMAGE, CURRENT_HAIR_DIAGNOSIS_DENSITY,
@@ -108,8 +110,9 @@ function pretty(value:unknown):string{
   return ARABIC_LABELS[value]??value.replaceAll("_"," ");
 }
 
-export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:string}){
+export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:Api;tenantId:string;clientDiagnosis:ClientDiagnosis|null}){
   const [diagnosis,setDiagnosis]=useState<CurrentHairDiagnosis>(newDiagnosis);
+  const legacyAvailable=clientDiagnosis!==null&&hasLegacyDiagnosisData(clientDiagnosis);
   const [diagnosisConfirmed,setDiagnosisConfirmed]=useState(false);
   const [targetConfirmed,setTargetConfirmed]=useState(false);
   const [observation,setObservation]=useState<TargetObservation>(newTargetObservation);
@@ -169,6 +172,16 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       secondaryIntensityPercent:secondary===null?null:secondaryPercent,shine});}
     catch{return null;}
   };
+  const prefillLegacy=()=>{
+    if(!clientDiagnosis||!legacyAvailable)return;
+    const now=new Date().toISOString();
+    setDiagnosis(prefillCurrentHairDiagnosis(clientDiagnosis,"diag_"+crypto.randomUUID().replace(/-/g,""),now));
+    setDiagnosisConfirmed(false);
+    setStrandStatus(clientDiagnosis.strandTest==="passed"?"PASSED":
+      clientDiagnosis.strandTest==="failed"?"FAILED":
+      clientDiagnosis.strandTest==="notDone"?"NOT_DONE":
+      clientDiagnosis.strandTest==="notApplicable"?"NOT_APPLICABLE":"UNKNOWN");
+  };
   const build=()=>{
     setError("");setWorkflow(null);setPendingCreate(null);
     try{
@@ -203,6 +216,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     try{
       const payload=pendingCreate?.payload??{
         caseKind,currentHairDiagnosis:diagnosis,targetObservation:observation,
+        chemicalHistorySnapshot:snapshotChemicalHistory(legacyAvailable?clientDiagnosis:null,diagnosis),
         expertDecisionContext:workflow.context,
         serviceDecision:workflow.finalServiceDecision,
         serviceDecisionTrace:{initial:workflow.initialServiceDecision,final:workflow.finalServiceDecision},
@@ -259,8 +273,11 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     </div>
     <section className="diagnosis-card">
       <h3>01 · تشخيص المناطق الأربع</h3>
+      {legacyAvailable&&<button type="button" className="secondary-button" onClick={prefillLegacy}>تعبئة أولية من تشخيص سابق — راجعي كل قيمة</button>}
+      {legacyAvailable&&clientDiagnosis.targetSwatchId&&<p>مرجع الهدف القديم للتلميح فقط: {clientDiagnosis.targetSwatchId}. يجب إدخال TargetObservation والعمق والانعكاسات مستقلاً.</p>}
+      {legacyAvailable&&clientDiagnosis.chemicalHistory.entries.length>0&&<details><summary>السجل الكيميائي الأصلي للمراجعة ({clientDiagnosis.chemicalHistory.entries.length})</summary><ul>{clientDiagnosis.chemicalHistory.entries.map((entry,index)=><li key={index}>{entry.treatment} · {entry.occurredAt??"التاريخ غير معروف"}</li>)}</ul></details>}
       <button type="button" className="secondary-button" onClick={()=>setDiagnosis(current=>({...current,
-        zones:{...current.zones,mid:{...current.zones.root},ends:{...current.zones.root},faceFrame:{...current.zones.root}}}))}>نسخ الجذور إلى بقية المناطق</button>
+        zones:{...current.zones,mid:{...current.zones.root},ends:{...current.zones.root}}}))}>نسخ الجذور إلى منتصف الشعر والأطراف فقط</button>
       {DIAGNOSIS_ZONES.map(zone=><fieldset key={zone} className="diagnosis-fields">
         <legend>{LABELS[zone]}</legend>
         <label>المستوى الحالي<input type="number" min="1" max="10" step="0.1" value={diagnosis.zones[zone].currentLevel??""} onChange={e=>updateDiagnosisZone(zone,"currentLevel",numberOrNull(e.target.value))}/></label>
