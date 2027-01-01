@@ -261,4 +261,43 @@ describe("joint blend developer ranking", () => {
     expect(empty.status).toBe("NO_CANDIDATES");
     expect(empty.evaluatedPairCount).toBe(0);
   });
+  it("accepts four components with 35 and 45 percent shares", () => {
+    const value = request({ blends: [{
+      candidateId: "four_parts",
+      components: [
+        { shadeCode: "5/1", percentage: 35 },
+        { shadeCode: "6/2", percentage: 45 },
+        { shadeCode: "6/0", percentage: 10 },
+        { shadeCode: "5/00", percentage: 10 },
+      ],
+      predictedLevel: 6, naturalShare: 0.1, blendScore: 82,
+    }] });
+    expect(validateJointBlendDeveloperRankingRequest(value).valid).toBe(true);
+    const result = rankJointBlendDeveloperCandidates(value);
+    expect(result.status).toBe("JOINT_CANDIDATES_RANKED");
+    expect(result.candidates.length).toBeGreaterThan(0);
+  });
+
+  it("accepts 24 blend inputs and rejects 25, invalid increments, and invalid totals", () => {
+    const blends = Array.from({ length: 24 }, (_, index) => ({
+      candidateId: "candidate_" + index,
+      components: [{ shadeCode: "6/X" + index, percentage: 100 }],
+      predictedLevel: 6, naturalShare: 0, blendScore: 80,
+    }));
+    expect(validateJointBlendDeveloperRankingRequest(request({ blends })).valid).toBe(true);
+    expect(validateJointBlendDeveloperRankingRequest(request({ blends: [...blends, {
+      candidateId: "candidate_24", components: [{ shadeCode: "6/X24", percentage: 100 }],
+      predictedLevel: 6, naturalShare: 0, blendScore: 80,
+    }] })).valid).toBe(false);
+    const base = request();
+    const invalidIncrement = { ...base, blends: [{ ...base.blends[0]!, components: [
+      { shadeCode: "5/1", percentage: 37 }, { shadeCode: "6/2", percentage: 63 },
+    ] }] };
+    const invalidTotal = { ...base, blends: [{ ...base.blends[0]!, components: [
+      { shadeCode: "5/1", percentage: 35 }, { shadeCode: "6/2", percentage: 60 },
+    ] }] };
+    expect(validateJointBlendDeveloperRankingRequest(invalidIncrement).valid).toBe(false);
+    expect(validateJointBlendDeveloperRankingRequest(invalidTotal).valid).toBe(false);
+  });
+
 });
