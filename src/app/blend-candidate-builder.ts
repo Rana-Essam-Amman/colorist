@@ -53,7 +53,7 @@ const FAMILY_DIGIT: Readonly<Record<string, number>> = Object.freeze({
   ASH: 1, PEARL: 2, BEIGE: 2, GOLD: 3, COPPER: 4, RED: 5,
   MAHOGANY: 6, VIOLET: 7, BROWN: 8, OLIVE: 9, NATURAL: 0,
 });
-const SPECIAL_FAMILIES = new Set(["Chroma", "Toners", "Correctors", "Ultra Blondes"]);
+const SPECIAL_FAMILIES = new Set(["Chroma", "Toners", "Correctors"]);
 function parseShade(entry: ModaCatalogShade): ParsedShade | null {
   if (entry.entryType !== "shade") return null;
   const match = /^(10|[1-9])(?:\/([0-9]{1,2}))?$/.exec(entry.code);
@@ -112,7 +112,7 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
   const targetLevel = (targetRange.min + targetRange.max) / 2;
   const available = new Set(input.availableShadeCodes);
   const excludedUnavailable = input.catalog.filter(item => item.entryType === "shade" && !available.has(item.code)).map(item => item.code);
-  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\/|$)/.test(item.code)).map(item => item.code);
+  const excludedSpecial = input.catalog.filter(item => item.entryType !== "shade" || SPECIAL_FAMILIES.has(item.family) || item.code === "0/0" || /^(11|12)(?:\/|$)/.test(item.code) || /\/[0-9]{3}$/.test(item.code)).map(item => item.code);
   const targetPrimary = familyDigit(input.targetAppearance.primaryReflectionFamily);
   const targetSecondary = input.targetAppearance.secondaryReflectionFamily === null
     ? null : familyDigit(input.targetAppearance.secondaryReflectionFamily);
