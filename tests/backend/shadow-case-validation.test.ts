@@ -83,11 +83,13 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("CASE_CREATED",1,gated)).toBeNull();
   });
   it("rejects missing or invalid target depth ranges",()=>{
-    const absent=createdPayload();
-    delete (absent.expertDecisionContext.targetSummary as {targetDepthRange?:unknown}).targetDepthRange;
+    const complete=createdPayload();
+    const absent={...complete,expertDecisionContext:{...complete.expertDecisionContext,
+      targetSummary:{source:"EMPLOYEE_DESCRIPTION",targetReferenceId:null,level:6.9,
+        reflections:[1,2],warmth:"NEUTRAL",saturation:"MEDIUM",contrast:"MEDIUM",employeeConfirmed:true}}};
     expect(validateShadowEventPayload("CASE_CREATED",1,absent)).toBeNull();
-    const invalid=createdPayload();
-    (invalid.expertDecisionContext.targetSummary.targetDepthRange as {min:number;max:number}).min=7.1;
+    const invalid={...complete,expertDecisionContext:{...complete.expertDecisionContext,
+      targetSummary:{...complete.expertDecisionContext.targetSummary,targetDepthRange:{min:7.1,max:6.8}}}};
     expect(validateShadowEventPayload("CASE_CREATED",1,invalid)).toBeNull();
   });
   it("rejects identifying data and unsafe outcome quantities",()=>{
