@@ -6,7 +6,7 @@ export const MODA_STYLING_REFLECTION_REFERENCE = Object.freeze({
   referenceId: "MODA_STYLING_TONAL_SYSTEM",
   sourceTitle: "Moda&Styling Color Manual",
   sourceSection: "TONAL SYSTEM",
-  sourceUrl: "https://static1.squarespace.[URL REDACTED IN REQUEST]",
+  sourceLocator: "Moda&Styling Color Manual — TONAL SYSTEM; supplied URL was redacted in the request context.",
   status: "DOCUMENTED_MANUAL_PENDING_CURRENT_JORDAN_CATALOG_CONFIRMATION",
   executionAllowed: false,
   entries: [
