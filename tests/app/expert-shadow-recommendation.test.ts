@@ -76,7 +76,7 @@ function assemble(overrides: Record<string, unknown> = {}) {
 }
 describe("expert shadow recommendation assembly", () => {
   it("bypasses joint ranking for a validated builder-gated packet", () => {
-    const builderResult: BlendCandidateBuilderResult = {
+    const builderResult = {
       status: "GATED",
       candidates: [],
       catalogShadeCount: 0,
@@ -111,7 +111,7 @@ describe("expert shadow recommendation assembly", () => {
     expect(packet.developerGramsConfirmed).toBeNull();
   });
   it("rejects malformed gated packet identity, timestamp, context and warning cause", () => {
-    const builderResult: BlendCandidateBuilderResult = {
+    const builderResult = {
       status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
       excludedUnavailable: [], excludedSpecial: [], excludedIncompatible: [],
       warnings: ["TARGET_DEPTH_RANGE_INVALID"],
