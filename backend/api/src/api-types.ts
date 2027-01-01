@@ -20,6 +20,11 @@ import type { ArtifactTranscriptionReviewInput, ArtifactTranscriptionReviewResul
 import type { ShadowCaseEventType, ShadowCaseMetrics, ShadowCaseTimeline, ShadowCaseWriteResult } from "./shadow-case-contracts.js";
 
 export interface ApiDependencies {
+  createShadowCase(subject: string, tenantId: string, consultationId: string | null, payload: Record<string, unknown>, idempotencyKey: string, fingerprint: string): Promise<ShadowCaseWriteResult>;
+  appendShadowCaseEvent(subject: string, tenantId: string, caseId: string, eventType: ShadowCaseEventType, schemaVersion: number, payload: Record<string, unknown>, idempotencyKey: string, fingerprint: string, replacesEventId: string | null): Promise<ShadowCaseWriteResult>;
+  readShadowCase(subject: string, tenantId: string, caseId: string): Promise<ShadowCaseTimeline | null>;
+  listShadowCases(subject: string, tenantId: string, limit: number): Promise<Array<{caseId: string; status: "ACTIVE" | "ABORTED"; createdAt: string; eventCount: number}>>;
+  readShadowCaseMetrics(subject: string, tenantId: string): Promise<ShadowCaseMetrics>;
   identityIssuer: string;
   recordArtifactTranscriptionEvent(input: ArtifactTranscriptionInput): Promise<ArtifactTranscriptionResult>;
   recordArtifactTranscriptionReviewEvent?(input: ArtifactTranscriptionReviewInput): Promise<ArtifactTranscriptionReviewResult>;
