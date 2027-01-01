@@ -229,7 +229,7 @@ describe("shade blend solver v0.7.2", () => {
       createdAt: "2026-12-31T10:00:00Z",
       context: context(),
       catalog: [],
-      limit: 21,
+      limit: 25,
     }).errors[0]).toEqual({ code: "NUMBER_OUT_OF_RANGE", path: "limit" });
     expect(validateShadeBlendSolverRequest({
       schemaVersion: 1,
@@ -775,7 +775,8 @@ describe("shade blend solver v0.7.2", () => {
   it("accepts a 24-candidate limit and rejects 25", () => {
     const catalog = [candidate("6/1", 6, [1])];
     expect(validateShadeBlendSolverRequest(request(catalog, { limit: 24 })).valid).toBe(true);
-    expect(validateShadeBlendSolverRequest(request(catalog, { limit: 25 })).valid).toBe(false);
+    const validBase = request(catalog);
+    expect(validateShadeBlendSolverRequest({ ...validBase, limit: 25 }).valid).toBe(false);
   });
 
 });
