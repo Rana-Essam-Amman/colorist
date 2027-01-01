@@ -350,7 +350,7 @@ describe("shade blend evaluation v0.7.3", () => {
 
   it.each([
     ["topK", 0],
-    ["topK", 21],
+    ["topK", 25],
     ["poolSize", 0],
     ["poolSize", 13],
   ] as const)("rejects out-of-range %s value %s", (field, value) => {
@@ -446,7 +446,7 @@ describe("shade blend evaluation v0.7.3", () => {
       context: invalidContext,
       catalog: [shade("6/1", 6, [1])],
       expectedComponents: [{ shadeCode: "6/1", percentage: 100 }],
-    }], { topK: 21 }));
+    }], { topK: 25 }));
     expect(result.errors).toContainEqual({
       code: "NUMBER_OUT_OF_RANGE",
       path: "topK",
@@ -582,4 +582,47 @@ describe("shade blend evaluation v0.7.3", () => {
       "first",
     ]);
   });
+  it("accepts four components and five-percent shares in evaluation cases", () => {
+    const valid = {
+      ...copperCase("four_component"),
+      expectedComponents: [
+        { shadeCode: "7/43", percentage: 35 },
+        { shadeCode: "6/38", percentage: 45 },
+        { shadeCode: "6/1", percentage: 5 },
+        { shadeCode: "6/2", percentage: 15 },
+      ],
+    };
+    expect(validateShadeBlendEvaluationRequest(input([valid])).valid).toBe(true);
+    const invalidIncrement = {
+      ...valid,
+      expectedComponents: [
+        { shadeCode: "7/43", percentage: 37 },
+        { shadeCode: "6/38", percentage: 63 },
+      ],
+    };
+    expect(validateShadeBlendEvaluationRequest(input([invalidIncrement])).errors).toContainEqual({
+      code: "INVALID_TYPE",
+      path: "cases.0.expectedComponents.0.percentage",
+    });
+    const fiveComponents = {
+      ...valid,
+      expectedComponents: [
+        { shadeCode: "7/43", percentage: 20 },
+        { shadeCode: "6/38", percentage: 20 },
+        { shadeCode: "6/1", percentage: 20 },
+        { shadeCode: "6/2", percentage: 20 },
+        { shadeCode: "5/0", percentage: 20 },
+      ],
+    };
+    expect(validateShadeBlendEvaluationRequest(input([fiveComponents])).errors).toContainEqual({
+      code: "NUMBER_OUT_OF_RANGE",
+      path: "cases.0.expectedComponents",
+    });
+  });
+
+  it("accepts topK 24 and rejects 25", () => {
+    expect(validateShadeBlendEvaluationRequest(input([copperCase()], { topK: 24 })).valid).toBe(true);
+    expect(validateShadeBlendEvaluationRequest(input([copperCase()], { topK: 25 })).valid).toBe(false);
+  });
+
 });

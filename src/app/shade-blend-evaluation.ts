@@ -1,3 +1,4 @@
+import { BLEND_CANDIDATE_MAX, BLEND_COMPONENT_MAX, BLEND_COMPONENT_MIN, isValidBlendPercentage } from "./blend-contract-limits.js";
 import {
   createShadeBlendSolverRequest,
   solveShadeBlends,
@@ -229,7 +230,7 @@ function validateComponent(
     if (
       typeof value.percentage !== "number" ||
       !Number.isFinite(value.percentage) ||
-      !Number.isInteger(value.percentage)
+      !isValidBlendPercentage(value.percentage)
     ) {
       addError(errors, "INVALID_TYPE", componentPath + ".percentage");
       percentageTypeValid = false;
@@ -275,7 +276,7 @@ function validateCase(
       addError(errors, "INVALID_TYPE", path + ".expectedComponents");
     } else {
       const components: unknown[] = value.expectedComponents;
-      if (components.length < 1 || components.length > 3) {
+      if (components.length < BLEND_COMPONENT_MIN || components.length > BLEND_COMPONENT_MAX) {
         addError(errors, "NUMBER_OUT_OF_RANGE", path + ".expectedComponents");
       }
       const seenCodes = new Set<string>();
@@ -392,7 +393,7 @@ export function validateShadeBlendEvaluationRequest(
 
   let limitsValid = true;
   for (const [field, minimum, maximum] of [
-    ["topK", 1, 20],
+    ["topK", 1, BLEND_CANDIDATE_MAX],
     ["poolSize", 1, 12],
   ] as const) {
     if (!has(input, field)) continue;

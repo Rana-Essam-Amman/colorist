@@ -1,3 +1,4 @@
+import { BLEND_COMPONENT_MAX, BLEND_COMPONENT_MIN, BLEND_PERCENTAGE_TOTAL, isValidBlendPercentage } from "./blend-contract-limits.js";
 import {
   assessExpertDecisionContext,
   summarizeExpertDecisionContext,
@@ -179,7 +180,7 @@ function validateBlend(
     if (!Array.isArray(value.components)) {
       addError(errors, "INVALID_TYPE", "blend.components");
     } else {
-      if (value.components.length < 1 || value.components.length > 3) {
+      if (value.components.length < BLEND_COMPONENT_MIN || value.components.length > BLEND_COMPONENT_MAX) {
         addError(errors, "NUMBER_OUT_OF_RANGE", "blend.components");
       }
       const seen = new Set<string>();
@@ -207,10 +208,10 @@ function validateBlend(
         if (has(component, "percentage")) {
           const percentage = component.percentage;
           if (typeof percentage !== "number" || !Number.isFinite(percentage) ||
-            !Number.isInteger(percentage) || percentage % 10 !== 0) {
+            !isValidBlendPercentage(percentage)) {
             addError(errors, "INVALID_TYPE", path + ".percentage");
             percentagesValid = false;
-          } else if (percentage < 10 || percentage > 100) {
+          } else if (percentage < 5 || percentage > BLEND_PERCENTAGE_TOTAL) {
             addError(errors, "NUMBER_OUT_OF_RANGE", path + ".percentage");
             percentagesValid = false;
           } else {
