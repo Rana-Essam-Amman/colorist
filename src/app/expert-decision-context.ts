@@ -140,6 +140,7 @@ const TARGET_FIELDS = [
   "source",
   "targetReferenceId",
   "level",
+  "targetDepthRange",
   "reflections",
   "warmth",
   "saturation",
@@ -262,27 +263,53 @@ function validateTarget(
   if (!isRecord(value)) return false;
   const targetSummary = { ...value };
   delete targetSummary.targetAppearance;
-  const result = validateReferenceMatchRequest({
-    targetSummary,
-    labels: [],
-  });
+  delete targetSummary.targetDepthRange;
+  const result = validateReferenceMatchRequest({ targetSummary, labels: [] });
   for (const error of result.errors) {
-    add(
-      errors,
-      "INVALID_TARGET_SUMMARY",
-      error.path === "root" ? "targetSummary" : error.path,
-    );
+    add(errors, "INVALID_TARGET_SUMMARY",
+      error.path === "root" ? "targetSummary" : error.path);
   }
-  if (Object.prototype.hasOwnProperty.call(value, "targetAppearance")) {
+  let depthRangeValid = true;
+  if (has(value, "targetDepthRange")) {
+    const range = value.targetDepthRange;
+    if (!isRecord(range)) {
+      add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange");
+      depthRangeValid = false;
+    } else {
+      for (const key of Object.keys(range)) {
+        if (key !== "min" && key !== "max") {
+          add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange." + key);
+          depthRangeValid = false;
+        }
+      }
+      for (const key of ["min", "max"] as const) {
+        const level = range[key];
+        if (typeof level !== "number" || !Number.isFinite(level) || level < 1 || level > 10) {
+          add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange." + key);
+          depthRangeValid = false;
+        }
+      }
+      if (typeof range.min === "number" && typeof range.max === "number" && range.min > range.max) {
+        add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange");
+        depthRangeValid = false;
+      }
+      if (typeof value.level === "number" &&
+          (typeof range.min !== "number" || typeof range.max !== "number" ||
+            value.level < range.min || value.level > range.max)) {
+        add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.level");
+        depthRangeValid = false;
+      }
+    }
+  }
+  let appearanceValid = true;
+  if (has(value, "targetAppearance")) {
     const appearance = validateTargetAppearance(value.targetAppearance);
     for (const error of appearance.errors) {
       add(errors, "INVALID_TARGET_SUMMARY", "targetAppearance." + error.path);
     }
+    appearanceValid = appearance.valid;
   }
-  return result.valid && (
-    !Object.prototype.hasOwnProperty.call(value, "targetAppearance") ||
-    validateTargetAppearance(value.targetAppearance).valid
-  );
+  return result.valid && depthRangeValid && appearanceValid;
 }
 
 function validateReference(
