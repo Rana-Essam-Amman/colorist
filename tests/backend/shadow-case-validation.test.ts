@@ -82,8 +82,10 @@ describe("salon shadow event validation",()=>{
     })).toBeNull();
   });
   it("validates and retains corrections as new stage events",()=>{
-    const payload={decision:{choice:"accept"},replacesEventId:"11111111-1111-4111-8111-111111111111"};
+    const payload={decision:{outcome:"ACCEPTED",reviewedAt:"2027-01-01T10:00:00Z"},replacesEventId:"11111111-1111-4111-8111-111111111111"};
     expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,payload)?.replacesEventId)
       .toBe(payload.replacesEventId);
+    expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{result:"NOT_DONE",testedAt:null})).not.toBeNull();
+    expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{result:"PASS",testedAt:null})).toBeNull();
   });
 });
