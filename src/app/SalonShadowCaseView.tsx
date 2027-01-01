@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { createColoristApiClient } from "../lib/api/client.js";
 import {
-  CURRENT_HAIR_DIAGNOSIS_BANDING, CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,
+  CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS, CURRENT_HAIR_DIAGNOSIS_BANDING, CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,
   CURRENT_HAIR_DIAGNOSIS_DAMAGE, CURRENT_HAIR_DIAGNOSIS_DENSITY,
   CURRENT_HAIR_DIAGNOSIS_ELASTICITY, CURRENT_HAIR_DIAGNOSIS_EXISTING_COLORS,
   CURRENT_HAIR_DIAGNOSIS_LENGTH, CURRENT_HAIR_DIAGNOSIS_POROSITY,
@@ -251,7 +251,7 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
       <label>التاريخ الكيميائي الكامل — اختاري كل ما ينطبق
         <select multiple value={[...diagnosis.global.previousChemicalServices]} onChange={e=>updateHistory(Array.from(e.currentTarget.selectedOptions,option=>option.value).filter(v=>member(CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES,v)))}>{CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES.map(v=><option key={v}>{v}</option>)}</select>
       </label>
-      <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:member(["PASSED","FAILED","NOT_DONE","UNKNOWN"] as const,e.target.value)?e.target.value:d.global.allergyTestStatus}}))}><option>PASSED</option><option>FAILED</option><option>NOT_DONE</option><option>UNKNOWN</option></select></label>
+      <label>اختبار الحساسية<select value={diagnosis.global.allergyTestStatus} onChange={e=>{if(member(CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS,e.target.value))setDiagnosis(d=>({...d,global:{...d.global,allergyTestStatus:e.target.value}}));}}>{CURRENT_HAIR_DIAGNOSIS_ALLERGY_TEST_STATUS.map(v=><option key={v}>{v}</option>)}</select></label>
     </section>
     <section className="diagnosis-card">
       <h3>02 · ملاحظة الهدف عبر النموذج الحالي</h3>
