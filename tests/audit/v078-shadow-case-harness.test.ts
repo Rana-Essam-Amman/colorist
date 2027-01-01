@@ -336,6 +336,11 @@ describe("V0.7.9 canonical case input harness", () => {
     expect(packet.topCandidate?.jointScore).toBeGreaterThanOrEqual(0);
     expect(packet.topCandidate?.jointScore).toBeLessThanOrEqual(100);
     expect(packet.topCandidate?.components.some(component => component.shadeCode === "7/82" || component.shadeCode === "7/38" || component.shadeCode === "7/81")).toBe(true);
+    expect(packet.topCandidate?.components).toEqual([
+      { shadeCode: "7/43", percentage: 50 },
+      { shadeCode: "7/82", percentage: 50 },
+    ]);
+    expect(packet.topCandidate?.volume).toBe(20);
     expect(packet.availableVolumes).toEqual([10, 20, 30, 40]);
     expect(packet.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
