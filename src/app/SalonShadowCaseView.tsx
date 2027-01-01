@@ -10,7 +10,7 @@ import {
   type CurrentHairDiagnosis, type CurrentHairDiagnosisZone,
 } from "./current-hair-diagnosis.js";
 import {
-  TARGET_TECHNIQUES, createTargetObservation,
+  TARGET_SOURCES, TARGET_TECHNIQUES, createTargetObservation,
   type TargetObservation, type TargetObservationZone,
 } from "./target-observation.js";
 import {
@@ -289,6 +289,8 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     </section>
     <section className="diagnosis-card">
       <h3>02 · ملاحظة الهدف عبر النموذج الحالي</h3>
+      <label>مصدر الهدف<select value={observation.targetSource} onChange={e=>{if(member(TARGET_SOURCES,e.target.value))setObservation(o=>({...o,targetSource:e.target.value}));}}>{TARGET_SOURCES.map(v=><option key={v}>{v}</option>)}</select></label>
+      {observation.targetSource==="REFERENCE_LOOK"&&<label>معرّف المرجع<input value={observation.targetReferenceId??""} onChange={e=>setObservation(o=>({...o,targetReferenceId:e.target.value||null}))}/></label>}
       <p>جودة الملاحظة تعني وضوح الصورة والإضاءة وتوازن الأبيض والحدة والتغطية؛ لا تُستنتج منها درجة الهدف.</p>
       <div className="diagnosis-fields">
         {TARGET_ZONES.map(zone=><fieldset key={zone}>
