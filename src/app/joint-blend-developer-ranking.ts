@@ -1,3 +1,4 @@
+import { BLEND_CANDIDATE_MAX, BLEND_CANDIDATE_MIN, BLEND_COMPONENT_MAX, BLEND_COMPONENT_MIN, BLEND_PERCENTAGE_TOTAL, isValidBlendPercentage } from "./blend-contract-limits.js";
 import {
   createDeveloperVolumeRankingRequest,
   rankDeveloperVolumes,
@@ -98,7 +99,7 @@ function finite(value: unknown): value is number {
 function validComponents(value: unknown, path: string, errors: JointBlendDeveloperRankingError[]): value is JointBlendComponent[] {
   if (!Array.isArray(value)) { add(errors, "INVALID_TYPE", path); return false; }
   let valid = true;
-  if (value.length < 1 || value.length > 3) { add(errors, "NUMBER_OUT_OF_RANGE", path); valid = false; }
+  if (value.length < BLEND_COMPONENT_MIN || value.length > BLEND_COMPONENT_MAX) { add(errors, "NUMBER_OUT_OF_RANGE", path); valid = false; }
   const seen = new Set<string>();
   let total = 0;
   let totalValid = true;
@@ -113,9 +114,9 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
       else seen.add(item.shadeCode);
     }
     if (own(item, "percentage")) {
-      if (!finite(item.percentage) || !Number.isInteger(item.percentage) || item.percentage % 10 !== 0) {
+      if (!finite(item.percentage) || !isValidBlendPercentage(item.percentage)) {
         add(errors, "INVALID_TYPE", p + ".percentage"); totalValid = false;
-      } else if (item.percentage < 10 || item.percentage > 100) {
+      } else if (item.percentage < 10 || item.percentage > BLEND_PERCENTAGE_TOTAL) {
         add(errors, "NUMBER_OUT_OF_RANGE", p + ".percentage"); totalValid = false;
       } else total += item.percentage;
     } else totalValid = false;
@@ -150,7 +151,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
   if (own(input, "blends")) {
     if (!Array.isArray(input.blends)) add(errors, "INVALID_TYPE", "blends");
     else {
-      if (input.blends.length < 1 || input.blends.length > 5) add(errors, "NUMBER_OUT_OF_RANGE", "blends");
+      if (input.blends.length < BLEND_CANDIDATE_MIN || input.blends.length > BLEND_CANDIDATE_MAX) add(errors, "NUMBER_OUT_OF_RANGE", "blends");
       const ids = new Set<string>();
       const signatures = new Set<string>();
       input.blends.forEach((blend, index) => {
@@ -174,7 +175,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
           if (!own(blend, field)) continue;
           const value = blend[field];
           if (!finite(value)) add(errors, "INVALID_TYPE", path + "." + field);
-          else if (field === "predictedLevel" && (value < 1 || value > 10)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
+          else if (field === "predictedLevel" && (value < 1 || value > BLEND_CANDIDATE_MAX)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "naturalShare" && (value < 0 || value > 1)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "blendScore" && (value < 0 || value > 100)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
         }
