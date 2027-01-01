@@ -76,12 +76,12 @@ export function assembleSalonShadowWorkflow(input: SalonShadowWorkflowInput): Sa
     catalog:input.catalog,availableShadeCodes:input.availableShadeCodes,
   });
   let packet:Readonly<ExpertShadowRecommendationPacket>;
-  if(builderResult.status==="GATED" &&
+  if(builderResult.status==="GATED" && builderResult.candidates.length===0 &&
      (builderResult.warnings.includes("TARGET_DEPTH_RANGE_ABSENT") ||
       builderResult.warnings.includes("TARGET_DEPTH_RANGE_INVALID"))){
     packet=assembleExpertShadowRecommendation({
       schemaVersion:1,recommendationId:input.recommendationId,createdAt:input.createdAt,
-      builderResult:builderResult as BlendCandidateBuilderResult & {status:"GATED";candidates:[]},
+      builderResult:{...builderResult,candidates:[]},
       contextBlockers:[...initialServiceDecision.blockerCodes],
       contextWarnings:[...assessment.warnings],
     });
