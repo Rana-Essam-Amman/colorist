@@ -172,7 +172,8 @@ export function buildBlendCandidates(input: BlendCandidateBuilderInput): BlendCa
       const primaryError = Math.max(0, input.targetAppearance.primaryIntensityPercent.min - proxyPrimaryIntensityPercent, proxyPrimaryIntensityPercent - input.targetAppearance.primaryIntensityPercent.max);
       const depthError = Math.max(0, targetRange.min - nominalLevel, nominalLevel - targetRange.max);
       const hasSecondarySupport = targetSecondary !== null && (proxy.get(targetSecondary) ?? 0) > 0;
-      const score = round(Math.max(0, 100 - depthError * 12 - primaryError * 0.8 - (hasSecondarySupport ? 0 : 4) - (group.length - 1) * 1.5), 1);
+      const secondaryPenalty = targetSecondary !== null && !hasSecondarySupport ? 4 : 0;
+      const score = round(Math.max(0, 100 - depthError * 12 - primaryError * 0.8 - secondaryPenalty - (group.length - 1) * 1.5), 1);
       generated.push({
         candidateId: "blend-" + components.map(item => item.shadeCode.replace(/[^A-Za-z0-9]/g, "") + "-" + item.percentage).join("-"),
         components,
