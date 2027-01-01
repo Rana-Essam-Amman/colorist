@@ -128,7 +128,10 @@ function expertContext(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"][
   return buildCanonicalCaseInput({
     employeeInput: { ...employeeValues, porosity: employeePorosity },
     diagnosisReadings: diagnosis(greyPercent, porosity),
-    targetSummary: summarizeTargetObservation(observation),
+    targetSummary: {
+      ...summarizeTargetObservation(observation),
+      targetDepthRange: { min: 6.8, max: 7.0 },
+    },
     targetAppearance: {
       primaryReflectionFamily: "COPPER",
       primaryIntensityPercent: { min: 35, max: 40 },
@@ -207,7 +210,8 @@ describe("V0.7.9 canonical case input harness", () => {
       targetSummary: context.targetSummary,
       decision: expertDecision,
       targetIntent: {
-        depthRange: "6.8-7.0",
+        targetDepthRange: context.targetSummary.targetDepthRange,
+        centralLevel: context.targetSummary.level,
         colourDescription: "muted cinnamon copper brown with beige nuance",
         copperIntensityPercent: "35-40",
         shine: "high",
@@ -260,6 +264,9 @@ describe("V0.7.9 canonical case input harness", () => {
       secondaryIntensityPercent: null,
       shine: "HIGH",
     });
+    expect(expertJson.targetIntent.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
+    expect(expertJson.targetIntent.centralLevel).toBe(6.9);
+    expect(context.targetSummary.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
     expect(expertJson.targetIntent.remainingUnrepresented).toHaveLength(1);
     expect(expertJson.targetIntent.preservedInTargetAppearance).toEqual(context.targetSummary.targetAppearance);
     console.info("V079_NEXT_INTEGRATION_BLOCKER=BLEND_CANDIDATE_BUILDER_ABSENT; recommendation packet assembly not run because no evidence-backed candidate builder exists.");
