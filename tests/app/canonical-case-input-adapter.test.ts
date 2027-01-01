@@ -125,6 +125,30 @@ describe("Canonical Case Input Adapter", () => {
     expect(result.context.diagnosis.global.previousChemicalServices).toEqual(["UNKNOWN"]);
   });
 
+  it("preserves exact diagnosis services for PREVIOUSLY_LIGHTENED without inferring the method", () => {
+    const detailedDiagnosis: CurrentHairDiagnosis = {
+      ...diagnosis,
+      global: { ...diagnosis.global, previousChemicalServices: ["BLEACH"] },
+    };
+    const result = buildCanonicalCaseInput({
+      employeeInput: { ...employeeInput, hairHistory: "PREVIOUSLY_LIGHTENED" },
+      diagnosisReadings: detailedDiagnosis,
+      targetSummary: {
+        source: "EMPLOYEE_DESCRIPTION", targetReferenceId: null, level: 6.9,
+        targetDepthRange: { min: 6.8, max: 7.0 },
+        reflections: [], warmth: "WARM", saturation: "MEDIUM", contrast: "LOW", employeeConfirmed: true,
+      },
+      targetAppearance: {
+        primaryReflectionFamily: "COPPER", primaryIntensityPercent: { min: 35, max: 40 },
+        secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: null, shine: "HIGH",
+      },
+      referenceMatch, greyStrategy: "NO_COVERAGE",
+      constraints: { allowBleach: "NO", allowPermanentColor: "YES", strandTestStatus: "NOT_DONE", maxProcessingMinutes: null },
+      contextId: "canonical_case_lightened_diagnosed", createdAt: "2027-01-01T10:10:00Z",
+    });
+    expect(result.context.diagnosis.global.previousChemicalServices).toEqual(["BLEACH"]);
+  });
+
   it("preserves explicit Expert chemical-service detail when employee history is broad", () => {
     const detailedDiagnosis: CurrentHairDiagnosis = {
       ...diagnosis,
