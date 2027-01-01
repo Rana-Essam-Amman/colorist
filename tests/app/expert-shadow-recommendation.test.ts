@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   assembleExpertShadowRecommendation,
   createExpertShadowRecommendationRequest,
   validateExpertShadowRecommendationRequest,
 } from "../../src/app/expert-shadow-recommendation.js";
+import type { BlendCandidateBuilderResult } from "../../src/app/blend-candidate-builder.js";
+import { MODA_STYLING_REFLECTION_REFERENCE } from "../../src/domain/formula/moda-styling-reflection-reference.js";
 import {
   createJointBlendDeveloperRankingRequest,
   rankJointBlendDeveloperCandidates,
@@ -73,6 +75,71 @@ function assemble(overrides: Record<string, unknown> = {}) {
   );
 }
 describe("expert shadow recommendation assembly", () => {
+  it("bypasses joint ranking for a validated builder-gated packet", () => {
+    const builderResult: BlendCandidateBuilderResult = {
+      status: "GATED",
+      candidates: [],
+      catalogShadeCount: 0,
+      availableShadeCount: 0,
+      excludedUnavailable: [],
+      excludedSpecial: [],
+      excludedIncompatible: [],
+      warnings: ["TARGET_DEPTH_RANGE_ABSENT", "CATALOG_REVIEW_NOTE"],
+      referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status,
+      shadowOnly: true,
+      approvedForFormulaExecution: false,
+      developerGramsConfirmed: null,
+    };
+    const rankSpy = vi.fn(rankJointBlendDeveloperCandidates);
+    const packet = assembleExpertShadowRecommendation({
+      schemaVersion: 1,
+      recommendationId: "gated_no_depth_range",
+      createdAt: "2027-01-01T10:00:00Z",
+      builderResult,
+      contextBlockers: ["TARGET_DEPTH_RANGE_REQUIRED"],
+      contextWarnings: [],
+    }, { rankJointBlendDeveloperCandidates: rankSpy });
+    expect(rankSpy).not.toHaveBeenCalled();
+    expect(packet.status).toBe("GATED");
+    expect(packet.topCandidate).toBeNull();
+    expect(packet.alternatives).toEqual([]);
+    expect(packet.aggregatedWarnings).toEqual(builderResult.warnings);
+    expect(packet.jointRankingId).toBeNull();
+    expect(packet.scoreWeights).toBeNull();
+    expect(packet.shadowOnly).toBe(true);
+    expect(packet.approvedForFormulaExecution).toBe(false);
+    expect(packet.developerGramsConfirmed).toBeNull();
+  });
+  it("rejects malformed gated packet identity, timestamp, context and warning cause", () => {
+    const builderResult: BlendCandidateBuilderResult = {
+      status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
+      excludedUnavailable: [], excludedSpecial: [], excludedIncompatible: [],
+      warnings: ["TARGET_DEPTH_RANGE_INVALID"],
+      referenceStatus: MODA_STYLING_REFLECTION_REFERENCE.status,
+      shadowOnly: true, approvedForFormulaExecution: false, developerGramsConfirmed: null,
+    };
+    const valid = {
+      schemaVersion: 1 as const,
+      recommendationId: "gated_invalid_range",
+      createdAt: "2027-01-01T10:00:00Z",
+      builderResult,
+      contextBlockers: ["TARGET_DEPTH_RANGE_INVALID"],
+      contextWarnings: [],
+    };
+    for (const invalid of [
+      { ...valid, recommendationId: "bad id" },
+      { ...valid, createdAt: "not-a-date" },
+      { ...valid, contextBlockers: [" "] },
+      { ...valid, contextWarnings: [4] },
+      { ...valid, builderResult: { ...builderResult, warnings: [] } },
+      { ...valid, builderResult: { ...builderResult, warnings: ["OTHER_WARNING"] } },
+    ]) {
+      expect(() => assembleExpertShadowRecommendation(invalid)).toThrow(
+        "INVALID_BUILDER_GATE_REQUEST at root",
+      );
+    }
+  });
+
   it("assembles a frozen employee review packet without opening execution", () => {
     const packet = assemble();
     expect(packet.status).toBe("READY_FOR_EMPLOYEE_REVIEW");
