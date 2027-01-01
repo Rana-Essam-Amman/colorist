@@ -211,7 +211,7 @@ function validateBlend(
             !isValidBlendPercentage(percentage)) {
             addError(errors, "INVALID_TYPE", path + ".percentage");
             percentagesValid = false;
-          } else if (percentage < 10 || percentage > BLEND_PERCENTAGE_TOTAL) {
+          } else if (percentage < 5 || percentage > BLEND_PERCENTAGE_TOTAL) {
             addError(errors, "NUMBER_OUT_OF_RANGE", path + ".percentage");
             percentagesValid = false;
           } else {
