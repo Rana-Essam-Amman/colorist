@@ -278,6 +278,8 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       {legacyAvailable&&clientDiagnosis.chemicalHistory.entries.length>0&&<details><summary>السجل الكيميائي الأصلي للمراجعة ({clientDiagnosis.chemicalHistory.entries.length})</summary><ul>{clientDiagnosis.chemicalHistory.entries.map((entry,index)=><li key={index}>{entry.treatment} · {entry.occurredAt??"التاريخ غير معروف"}</li>)}</ul></details>}
       <button type="button" className="secondary-button" onClick={()=>setDiagnosis(current=>({...current,
         zones:{...current.zones,mid:{...current.zones.root},ends:{...current.zones.root}}}))}>نسخ الجذور إلى منتصف الشعر والأطراف فقط</button>
+      <button type="button" className="secondary-button" onClick={()=>setDiagnosis(current=>({...current,
+        zones:{...current.zones,faceFrame:{...current.zones.root}}}))}>نسخ الجذور إلى محيط الوجه (تأكيد صريح)</button>
       {DIAGNOSIS_ZONES.map(zone=><fieldset key={zone} className="diagnosis-fields">
         <legend>{LABELS[zone]}</legend>
         <label>المستوى الحالي<input type="number" min="1" max="10" step="0.1" value={diagnosis.zones[zone].currentLevel??""} onChange={e=>updateDiagnosisZone(zone,"currentLevel",numberOrNull(e.target.value))}/></label>
