@@ -127,7 +127,7 @@ export default function App({ user, tenant, api, onTenantChange, onSignOut, subm
         {active === "experience" && <ExperienceTrackerView />}
         <div hidden={active !== "employee"}><EmployeeInputView /></div>
         {active === "consultation-simulation" && <EmployeeConsultationSimulation />}
-        {active === "shadow-case" && <SalonShadowCaseView api={api} tenantId={tenant.tenantId} />}
+        {active === "shadow-case" && <SalonShadowCaseView api={api} tenantId={tenant.tenantId} clientDiagnosis={diagnosis} />}
         <fieldset hidden={active !== "consultation"} disabled={diagnosisLocked} style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}>
           <ConsultationView
             diagnosis={diagnosis}
