@@ -34,6 +34,7 @@ CREATE TABLE app.salon_shadow_case_events (
   request_fingerprint text NOT NULL CHECK (request_fingerprint ~ '^[a-f0-9]{64}$'),
   replaces_event_id uuid NULL,
   UNIQUE (tenant_id, case_id, sequence_number),
+  UNIQUE (tenant_id, case_id, event_id),
   UNIQUE (tenant_id, actor_user_subject, idempotency_key),
   FOREIGN KEY (tenant_id, case_id)
     REFERENCES app.salon_shadow_cases(tenant_id, case_id) ON DELETE RESTRICT,
