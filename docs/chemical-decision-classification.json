@@ -2727,6 +2727,42 @@
       "priority": 1000,
       "rationale": "Reference-match and service-decision fixture fields named reflectionMissing and missingInputs; structured test data only, not missing formula inputs.",
       "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "v080-builder-source-secondary-reflection-penalty-label",
+      "filePattern": "^src/app/blend-candidate-builder[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "SECONDARY_REFLECTION_.*MISSING_PENALTY",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Stable Shadow ranking assumption identifier for the absent secondary-family contribution penalty; typed metadata label, not a missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "v080-builder-doc-secondary-reflection-penalty-label",
+      "filePattern": "^docs/v080-blend-candidate-builder[.]md$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "SECONDARY_REFLECTION_.*MISSING_PENALTY",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Documents the stable Shadow ranking assumption identifier for secondary-family support; terminology only, not a missing formula input.",
+      "blocksFirstTenShadowCases": false
+    },
+    {
+      "id": "v080-builder-test-secondary-reflection-penalty-label",
+      "filePattern": "^tests/app/blend-candidate-builder[.]test[.]ts$",
+      "terms": [
+        "missing"
+      ],
+      "contextPattern": "SECONDARY_REFLECTION_.*MISSING_PENALTY",
+      "category": "H_TECHNICAL_ONLY",
+      "priority": 1000,
+      "rationale": "Assertions for the stable Shadow ranking assumption identifier; test contract coverage only, not missing formula inputs.",
+      "blocksFirstTenShadowCases": false
     }
   ],
   "reviewedDecisionSites": [
