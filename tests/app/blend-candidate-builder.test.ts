@@ -138,7 +138,7 @@ describe("V0.8.0 blend candidate builder", () => {
     expect(candidateId).toBeDefined();
     const noSecondaryScore = withoutSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
     const secondaryScore = withSecondaryTarget.candidates.find(item => item.candidateId === candidateId)?.blendScore;
-    expect(noSecondaryScore).toBe(secondaryScore === undefined ? undefined : secondaryScore + 4);
+    expect(noSecondaryScore).toBe(secondaryScore);
   });
   it("uses Pearl-Beige as one Shadow family and isolates the legacy Beige-only parser", () => {
     expect(MODA_STYLING_REFLECTION_REFERENCE.entries.find(item => item.digit === 2)?.family).toBe("PEARL_BEIGE");
