@@ -20,3 +20,8 @@ cannot be treated as zero: it fails the adapter rather than silently proceeding.
 This adapter does not sort, filter, score, or mutate candidates. Ranking weights,
 developer scores, oxygen choices, and ordering remain owned by the existing
 Joint Ranking implementation.
+
+
+## Unit and bounds
+
+`naturalShare` is a dimensionless fraction in the inclusive interval `[0, 1]`, as required by `JointBlendInput`; it is not percentage points. The adapter sums the `percentage` values of `NATURAL`-role components (percentage points) and divides by 100. Thus 45 percentage points becomes `0.45`. A NATURAL-role sum above 100 percentage points is rejected with `NATURAL_SHARE_EXCEEDS_ONE`; it is never clamped or normalized. The adapter tests include this upper-bound rejection.
