@@ -2,6 +2,7 @@ import type { ClientDiagnosis } from "../domain/diagnosis/client-diagnosis-types
 import {
   createCurrentHairDiagnosis,
   type CurrentHairDiagnosis,
+  type CurrentHairDiagnosisGlobal,
   type CurrentHairDiagnosisZone,
 } from "./current-hair-diagnosis.js";
 
