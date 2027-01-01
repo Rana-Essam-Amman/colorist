@@ -16,11 +16,11 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(formerNaturalTargetRules.every((rule:{category:string;rationale:string}) => rule.category === "B_INTENTIONAL_BLOCKED" && rule.rationale.startsWith("Resolved and reclassified B:"))).toBe(true);
  const baseline=JSON.parse(readFileSync("docs/chemical-decision-unreviewed-baseline.json","utf8"));
  expect(baseline.total).toBe(736);expect(baseline.byTerm).toEqual({missing:417,conflict:319});expect(baseline.byRoot).toEqual({src:157,tests:339,docs:240});expect(baseline.groups).toHaveLength(215);expect(new Set(baseline.groups.map((g:{file:string})=>g.file)).size).toBe(169);expect(baseline.groups.reduce((n:number,g:{count:number})=>n+g.count,0)).toBe(736);
- expect(summary.totalSearchHits).toBe(1146);expect(summary.totalClassifiedHits).toBe(410);expect(summary.totalUnreviewedBaselineHits).toBe(736);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineTotal).toBe(736);expect(summary.baselineGroupCount).toBe(215);expect(summary.baselineExact).toBe(true);
+ expect(summary.totalSearchHits).toBe(1148);expect(summary.totalClassifiedHits).toBe(412);expect(summary.totalUnreviewedBaselineHits).toBe(736);expect(summary.totalHitsOutsideBaseline).toBe(0);expect(summary.oldBaselineGroupCount).toBe(0);expect(summary.baselineTotal).toBe(736);expect(summary.baselineGroupCount).toBe(215);expect(summary.baselineExact).toBe(true);
  expect(summary.aggregateHashMismatch).toBe(false);
  expect(summary.candidateAggregateHash).toBe(baseline.aggregateHash);expect(summary.candidateAggregateHash).toMatch(/^[a-f0-9]{64}$/);expect(summary.hasCatchAll).toBe(false);expect(summary.catchAllRuleIds).toEqual([]);expect(summary.totalSearchHits).toBe(summary.totalClassifiedHits+summary.totalUnreviewedBaselineHits+summary.totalHitsOutsideBaseline);expect(summary.baselineErrors).toEqual([]);
  expect(summary.candidateFiles).toBe(summary.scannedFiles+summary.excludedFiles);expect(summary.excludedPaths.map((p:{path:string})=>p.path)).toEqual(expect.arrayContaining(["docs/chemical-decision-unreviewed-baseline.json","tests/audit/chemical-decision-inventory.test.ts","tests/audit/audit-baseline.test.ts"]));
- expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(238);
+ expect(Object.values(summary.termCounts).reduce<number>((n,v)=>n+Number(v),0)).toBe(summary.totalSearchHits);expect(summary.ruleCount).toBe(239);
  const policyContractRules = classification.rules.filter((rule:{id:string}) => rule.id.startsWith("policy-contract-field-"));
  expect(policyContractRules).toHaveLength(27);
  expect(policyContractRules.every((rule:{category:string;priority:number;rationale:string}) => rule.category === "H_TECHNICAL_ONLY" && rule.priority === 1000 && rule.rationale.includes("Policy Registry contract field"))).toBe(true);
@@ -113,6 +113,7 @@ describe("chemical decision inventory",()=>{it("reconciles measured hits against
  expect(summary.ruleHitCounts["dye-developer-unsupported-service-source"]).toBe(1);
  expect(summary.ruleHitCounts["dye-developer-unsupported-service-test"]).toBe(1);
  expect(summary.ruleHitCounts["target-observation-schema-version-contract"]).toBe(3);expect(summary.ruleHitCounts["reference-look-label-missing-coverage-fields"]).toBe(9);expect(summary.ruleHitCounts["reference-look-label-schema-version-validation"]).toBe(3);expect(summary.ruleHitCounts["reference-look-matching-reflection-difference-fields"]).toBe(3);expect(summary.ruleHitCounts["reference-look-matching-warmth-conflict-reason"]).toBe(2);expect(summary.ruleHitCounts["reference-look-matching-reflection-difference-tests"]).toBe(3);expect(summary.ruleHitCounts["reference-look-matching-warmth-conflict-test"]).toBe(1);
+ expect(summary.ruleHitCounts["v080-builder-test-technical-missing-fields"]).toBe(2);
  expect(summary.ruleHitCounts["diagnosis-mix-planner-missing-service-type-test-description"]).toBe(1);
  expect(summary.trueMissing).toEqual([]);
  expect(summary.trueConflict).toEqual([]);
