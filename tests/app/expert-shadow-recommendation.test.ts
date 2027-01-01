@@ -133,6 +133,7 @@ describe("expert shadow recommendation assembly", () => {
       { ...valid, contextWarnings: [4] },
       { ...valid, builderResult: { ...builderResult, warnings: [] } },
       { ...valid, builderResult: { ...builderResult, warnings: ["OTHER_WARNING"] } },
+      { ...valid, builderResult: { ...builderResult, warnings: ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] } },
     ]) {
       expect(() => assembleExpertShadowRecommendation(invalid)).toThrow(
         "INVALID_BUILDER_GATE_REQUEST at root",
