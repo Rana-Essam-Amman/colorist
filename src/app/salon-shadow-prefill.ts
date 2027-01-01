@@ -25,7 +25,7 @@ function prefillZone(source:ClientDiagnosis["zones"]["roots"]):CurrentHairDiagno
     elasticity:"UNKNOWN",damage:"UNKNOWN",banding:"UNKNOWN",confidence:0,
   };
 }
-function mapTreatment(value:ClientDiagnosis["chemicalHistory"]["entries"][number]["treatment"]):string{
+function mapTreatment(value:ClientDiagnosis["chemicalHistory"]["entries"][number]["treatment"]):CurrentHairDiagnosisGlobal["previousChemicalServices"][number]{
   switch(value){
     case "permanentColor":return "PERMANENT_COLOR";
     case "demiPermanentColor":return "DEMI_PERMANENT";
@@ -47,9 +47,10 @@ export function prefillCurrentHairDiagnosis(
   source:ClientDiagnosis,diagnosisId:string,createdAt:string
 ):CurrentHairDiagnosis{
   const mapped=source.chemicalHistory.entries.map(entry=>mapTreatment(entry.treatment));
+  const knownHistory=mapped.filter(value=>value!=="NONE");
   const history=mapped.length===0
     ?source.chemicalHistory.completeness==="complete"?["NONE"]:["UNKNOWN"]
-    :[...new Set(mapped.filter(value=>value!=="NONE"))];
+    :knownHistory.length===0?["NONE"]:[...new Set(knownHistory)];
   const diagnosis:CurrentHairDiagnosis={
     schemaVersion:1,diagnosisId,createdAt,provenanceKind:"HUMAN_EMPLOYEE",
     adapterId:null,adapterVersion:null,employeeConfirmed:false,confirmedAt:null,
