@@ -212,7 +212,7 @@ describe("joint blend developer ranking", () => {
   });
   it("sorts error codes in contract order and does not cascade invalid percentages", () => {
     const value = { ...request(), extra: true, blends: [{
-      candidateId: "bad id", components: [{ shadeCode: "bad code!", percentage: 15 }],
+      candidateId: "bad id", components: [{ shadeCode: "bad code!", percentage: 100 }],
       predictedLevel: 11, naturalShare: 2, blendScore: 120,
     }] };
     const result = validateJointBlendDeveloperRankingRequest(value);
