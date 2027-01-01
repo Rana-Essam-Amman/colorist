@@ -19,6 +19,11 @@ function componentRoleShare(components: readonly BlendCandidateComponent[]): num
     }
   }
   // JointBlendInput stores naturalShare as a 0..1 ratio, not percentage points.
+  // Builder components are percentages; reject malformed totals rather than
+  // silently clamp or normalize a semantic share.
+  if (naturalPercent > 100) {
+    throw new Error("NATURAL_SHARE_EXCEEDS_ONE:" + String(naturalPercent));
+  }
   return naturalPercent / 100;
 }
 
@@ -29,6 +34,8 @@ function componentRoleShare(components: readonly BlendCandidateComponent[]): num
  * truth. Salon/strand-test evidence may calibrate this rule later.
  * nominalLevel is passed through as predictedLevel, a nominal shadow proxy.
  * Candidate identity, components, percentages, and blendScore are preserved.
+ * naturalShare unit: dimensionless fraction in [0, 1], calculated as
+ * sum(NATURAL component percentage points) / 100. A sum above 100% is rejected.
  */
 export function adaptBlendCandidatesForJointRanking(
   candidates: readonly BlendCandidate[],
