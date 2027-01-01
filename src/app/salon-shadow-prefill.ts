@@ -48,7 +48,7 @@ export function prefillCurrentHairDiagnosis(
 ):CurrentHairDiagnosis{
   const mapped=source.chemicalHistory.entries.map(entry=>mapTreatment(entry.treatment));
   const knownHistory=mapped.filter(value=>value!=="NONE");
-  const history=mapped.length===0
+  const history:CurrentHairDiagnosisGlobal["previousChemicalServices"][number][]=mapped.length===0
     ?source.chemicalHistory.completeness==="complete"?["NONE"]:["UNKNOWN"]
     :knownHistory.length===0?["NONE"]:[...new Set(knownHistory)];
   const diagnosis:CurrentHairDiagnosis={
