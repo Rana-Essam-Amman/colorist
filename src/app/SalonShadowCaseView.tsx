@@ -197,7 +197,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         targetAppearance:appearance,
         confirmation:{...observation.confirmation,status:"CONFIRMED",confirmedAt:now}});
       const constraints:ExpertDecisionConstraints={
-        allowBleach,allowPermanentColor,strandTestStatus,
+        allowBleach,allowPermanentColor,strandTestStatus:strandStatus,
         maxProcessingMinutes:numberOrNull(maxMinutes)};
       const result=assembleSalonShadowWorkflow({
         diagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
