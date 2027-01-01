@@ -42,7 +42,7 @@ export interface ExpertShadowRecommendationBuilderGateRequest {
   schemaVersion: 1;
   recommendationId: string;
   createdAt: string;
-  builderResult: BlendCandidateBuilderResult & { status: "GATED"; candidates: [] };
+  builderResult: Omit<BlendCandidateBuilderResult, "candidates"> & { status: "GATED"; candidates: [] };
   contextBlockers: string[];
   contextWarnings: string[];
 }
