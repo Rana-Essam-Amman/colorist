@@ -116,7 +116,7 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
     if (own(item, "percentage")) {
       if (!finite(item.percentage) || !isValidBlendPercentage(item.percentage)) {
         add(errors, "INVALID_TYPE", p + ".percentage"); totalValid = false;
-      } else if (item.percentage < 10 || item.percentage > BLEND_PERCENTAGE_TOTAL) {
+      } else if (item.percentage < 5 || item.percentage > BLEND_PERCENTAGE_TOTAL) {
         add(errors, "NUMBER_OUT_OF_RANGE", p + ".percentage"); totalValid = false;
       } else total += item.percentage;
     } else totalValid = false;
@@ -175,7 +175,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
           if (!own(blend, field)) continue;
           const value = blend[field];
           if (!finite(value)) add(errors, "INVALID_TYPE", path + "." + field);
-          else if (field === "predictedLevel" && (value < 1 || value > BLEND_CANDIDATE_MAX)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
+          else if (field === "predictedLevel" && (value < 1 || value > 10)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "naturalShare" && (value < 0 || value > 1)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
           else if (field === "blendScore" && (value < 0 || value > 100)) add(errors, "NUMBER_OUT_OF_RANGE", path + "." + field);
         }
@@ -198,7 +198,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
   if (own(input, "maxCandidates")) {
     const value = input.maxCandidates;
     if (!finite(value) || !Number.isInteger(value)) add(errors, "INVALID_TYPE", "maxCandidates");
-    else if (value < 1 || value > 10) add(errors, "NUMBER_OUT_OF_RANGE", "maxCandidates");
+    else if (value < 1 || value > BLEND_CANDIDATE_MAX) add(errors, "NUMBER_OUT_OF_RANGE", "maxCandidates");
   }
   sort(errors);
   return { valid: errors.length === 0, errors };
