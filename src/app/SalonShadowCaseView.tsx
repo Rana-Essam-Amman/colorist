@@ -127,10 +127,10 @@ export default function SalonShadowCaseView({api,tenantId}:{api:Api;tenantId:str
     const min=numberOrNull(targetRangeMin),max=numberOrNull(targetRangeMax);
     return min===null||max===null?null:{min,max};
   },[targetRangeMin,targetRangeMax]);
-  const updateDiagnosisZone=<K extends keyof CurrentHairDiagnosisZone>(zone:DiagnosisZoneName,key:K,value:CurrentHairDiagnosisZone[K])=>{
+  const updateDiagnosisZone=<K extends keyof CurrentHairDiagnosisZone,>(zone:DiagnosisZoneName,key:K,value:CurrentHairDiagnosisZone[K])=>{
     setDiagnosis(current=>({...current,zones:{...current.zones,[zone]:{...current.zones[zone],[key]:value}}}));
   };
-  const updateTargetZone=<K extends keyof TargetObservationZone>(zone:TargetZoneName,key:K,value:TargetObservationZone[K])=>{
+  const updateTargetZone=<K extends keyof TargetObservationZone,>(zone:TargetZoneName,key:K,value:TargetObservationZone[K])=>{
     setObservation(current=>({...current,zones:{...current.zones,[zone]:{...current.zones[zone],[key]:value}}}));
   };
   const makeAppearance=():TargetAppearance|null=>{
