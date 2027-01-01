@@ -138,7 +138,19 @@ describe("V0.8.0 blend candidate builder", () => {
     expect(candidateId).toBeDefined();
     const noSecondaryScore = withoutSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
     const secondaryScore = withSecondaryTarget.candidates.find(item => item.candidateId === candidateId)?.blendScore;
-    expect(noSecondaryScore).toBe(secondaryScore);
+    expect(noSecondaryScore).toBe((secondaryScore ?? 0) + 2);
+    expect(withSecondaryTarget.candidates.every(item => item.blendScore >= 0 && item.blendScore <= 100)).toBe(true);
+    expect(withoutSecondary.candidates.every(item => item.blendScore >= 0 && item.blendScore <= 100)).toBe(true);
+  });
+  it("labels the missing-secondary penalty only when a secondary family is requested", () => {
+    const noSecondary = run({ ...appearance, secondaryReflectionFamily: null, secondaryIntensityPercent: null });
+    const requestedSecondary = run({ ...appearance, secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: null });
+    const withoutSupport = noSecondary.candidates.find(candidate => !candidate.proxyReflections.some(item => item.digit === 2));
+    const penalized = requestedSecondary.candidates.find(candidate => candidate.candidateId === withoutSupport?.candidateId);
+    expect(withoutSupport).toBeDefined();
+    expect(penalized?.blendScore).toBe((withoutSupport?.blendScore ?? 0) - 2);
+    expect(penalized?.assumptions).toContain("SECONDARY_REFLECTION_MISSING_PENALTY");
+    expect(withoutSupport?.assumptions).not.toContain("SECONDARY_REFLECTION_MISSING_PENALTY");
   });
   it("uses Pearl-Beige as one Shadow family and isolates the legacy Beige-only parser", () => {
     expect(MODA_STYLING_REFLECTION_REFERENCE.entries.find(item => item.digit === 2)?.family).toBe("PEARL_BEIGE");
