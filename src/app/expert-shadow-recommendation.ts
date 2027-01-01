@@ -230,7 +230,7 @@ function validateBuilderGateRequest(input: unknown): input is ExpertShadowRecomm
   return result.status === "GATED" && Array.isArray(result.candidates) &&
     result.candidates.length === 0 && Array.isArray(result.warnings) &&
     result.warnings.length > 0 &&
-    GATE_WARNINGS.some(code => result.warnings.includes(code)) &&
+    result.warnings.filter(code => GATE_WARNINGS.some(allowed => allowed === code)).length === 1 &&
     result.warnings.every(code => typeof code === "string" && code.trim().length > 0) &&
     result.shadowOnly === true && result.approvedForFormulaExecution === false &&
     result.developerGramsConfirmed === null;
