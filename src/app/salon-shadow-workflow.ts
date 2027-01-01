@@ -75,6 +75,10 @@ export function assembleSalonShadowWorkflow(input: SalonShadowWorkflowInput): Sa
     context,targetAppearance:input.targetAppearance,serviceDecision:initialServiceDecision,
     catalog:input.catalog,availableShadeCodes:input.availableShadeCodes,
   });
+  if(builderResult.status==="NO_CANDIDATES"){
+    return {context,initialServiceDecision,builderResult,packet:null,finalServiceDecision:null,
+      coherent:false,blockers:["BLEND_CANDIDATES_ABSENT"]};
+  }
   let packet:Readonly<ExpertShadowRecommendationPacket>;
   if(builderResult.status==="GATED" && builderResult.candidates.length===0 &&
      (builderResult.warnings.includes("TARGET_DEPTH_RANGE_ABSENT") ||
