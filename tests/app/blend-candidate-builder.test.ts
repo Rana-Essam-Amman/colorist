@@ -53,7 +53,7 @@ const serviceDecision: ExpertShadowServiceDecision = {
 };
 const appearance: TargetAppearance = {
   primaryReflectionFamily: "COPPER", primaryIntensityPercent: { min: 35, max: 40 },
-  secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: 20, shine: "HIGH",
+  secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: null, shine: "HIGH",
 };
 const catalog: ModaCatalogShade[] = [
   { entryType: "shade", code: "5/4", displayName: "5/4", family: "Copper", depth: 5, reflection: null },
