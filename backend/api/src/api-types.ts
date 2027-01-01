@@ -17,6 +17,7 @@ import type {
 import type { ConsultationCaseRecord, ConsultationCreateResult, CreateConsultationCaseInput } from "./consultation-contracts.js";
 import type { ArtifactTranscriptionInput, ArtifactTranscriptionResult } from "./evidence-artifact-transcription-write.js";
 import type { ArtifactTranscriptionReviewInput, ArtifactTranscriptionReviewResult } from "./evidence-artifact-transcription-review-write.js";
+import type { ShadowCaseEventType, ShadowCaseMetrics, ShadowCaseTimeline, ShadowCaseWriteResult } from "./shadow-case-contracts.js";
 
 export interface ApiDependencies {
   identityIssuer: string;
