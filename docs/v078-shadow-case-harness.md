@@ -1,4 +1,4 @@
-# V0.7.8 — Shadow Case Harness
+# V0.7.9 — Canonical Case Input Harness
 
 ## Scope
 
@@ -164,3 +164,26 @@ existing shadow hypothesis, not confirmed Elgon policy.
    rank a full ExpertShadowRecommendationPacket.
 
 No production adapter is added to conceal these gaps.
+
+
+## V0.7.9 update
+
+The case is now passed through buildCanonicalCaseInput. The employee-level
+NORMAL porosity is explicitly mapped to Expert MEDIUM, removing the previous
+HAIR_POROSITY blocker. UNKNOWN remains UNKNOWN. The target appearance is
+preserved as structured COPPER 35–40%, BEIGE with unknown secondary intensity,
+and HIGH shine. It is not converted into numeric reflection identifiers.
+
+The additional diagnosis values used to isolate the next decision state are
+explicit synthetic fixture assumptions. They are not client facts. The
+Employee input does not yet collect per-zone porosity or the full set of Expert
+diagnosis readings. The new adapter documents that the single global porosity
+reading is copied to all Expert zones until the UI collects per-zone values
+using structured controls.
+
+The service decision still accepts only a recommendation status/warning
+projection. The full recommendation assembly is not invoked because no
+evidence-backed blend-candidate builder is present for the required joint
+request. The harness logs this as
+BLEND_CANDIDATE_BUILDER_ABSENT; it does not invent candidates or hide this
+integration boundary. The decision output is not a blend recommendation.

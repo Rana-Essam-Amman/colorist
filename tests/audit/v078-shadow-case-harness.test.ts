@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  createExpertDecisionContext,
   assessExpertDecisionContext,
   summarizeExpertDecisionContext,
 } from "../../src/app/expert-decision-context.js";
@@ -20,6 +19,7 @@ import {
 import { solveDyeFormula } from "../../src/app/dye-formula-solver.js";
 import { currentShadeOptions } from "../../src/app/employee-input-catalog.js";
 import type { EmployeeInputValues } from "../../src/app/employee-input-values.js";
+import { buildCanonicalCaseInput } from "../../src/app/canonical-case-input-adapter.js";
 
 const TARGET_LEVEL_EXPERT = 6.9;
 const TARGET_LEVEL_EMPLOYEE = "7";
@@ -40,7 +40,7 @@ function diagnosis(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"]["roo
   };
   return {
     schemaVersion: 1,
-    diagnosisId: "v078-natural-level-five",
+    diagnosisId: "v079-natural-level-five",
     createdAt: "2026-12-31T10:00:00Z",
     provenanceKind: "HUMAN_EMPLOYEE",
     adapterId: null,
@@ -80,13 +80,20 @@ function targetObservation(): Readonly<TargetObservation> {
   };
   return createTargetObservation({
     schemaVersion: 1,
-    observationId: "v078-muted-copper-beige-target",
+    observationId: "v079-copper-beige-target",
     createdAt: "2026-12-31T10:10:00Z",
     targetSource: "EMPLOYEE_DESCRIPTION",
     provenanceKind: "HUMAN_EMPLOYEE",
     adapterId: null,
     adapterVersion: null,
     targetReferenceId: null,
+    targetAppearance: {
+      primaryReflectionFamily: "COPPER",
+      primaryIntensityPercent: { min: 35, max: 40 },
+      secondaryReflectionFamily: "BEIGE",
+      secondaryIntensityPercent: null,
+      shine: "HIGH",
+    },
     imageQuality: {
       lighting: "GOOD",
       whiteBalance: "RELIABLE",
@@ -115,14 +122,23 @@ function targetObservation(): Readonly<TargetObservation> {
   });
 }
 
-function expertContext(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "UNKNOWN"): ExpertDecisionContext {
+function expertContext(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"]["root"]["porosity"] = "MEDIUM"): ExpertDecisionContext {
   const observation = targetObservation();
-  return createExpertDecisionContext({
-    schemaVersion: 1,
-    contextId: "v078-natural-five-to-muted-copper-beige",
-    createdAt: "2026-12-31T10:20:00Z",
-    targetSummary: summarizeTargetObservation(observation),
-    diagnosis: diagnosis(greyPercent, porosity),
+  const employeePorosity = porosity === "UNKNOWN" ? "UNKNOWN" : porosity === "MEDIUM" ? "NORMAL" : porosity;
+  return buildCanonicalCaseInput({
+    employeeInput: { ...employeeValues, porosity: employeePorosity },
+    diagnosisReadings: diagnosis(greyPercent, porosity),
+    targetSummary: {
+      ...summarizeTargetObservation(observation),
+      targetDepthRange: { min: 6.8, max: 7.0 },
+    },
+    targetAppearance: {
+      primaryReflectionFamily: "COPPER",
+      primaryIntensityPercent: { min: 35, max: 40 },
+      secondaryReflectionFamily: "BEIGE",
+      secondaryIntensityPercent: null,
+      shine: "HIGH",
+    },
     referenceMatch: {
       status: "NO_ELIGIBLE_LABELS",
       matches: [],
@@ -139,7 +155,9 @@ function expertContext(greyPercent = 0, porosity: CurrentHairDiagnosis["zones"][
       strandTestStatus: "UNKNOWN",
       maxProcessingMinutes: null,
     },
-  });
+    contextId: "v079-natural-five-to-copper-beige",
+    createdAt: "2027-01-01T10:20:00Z",
+  }).context;
 }
 
 const employeeValues: EmployeeInputValues = {
@@ -157,7 +175,7 @@ const employeeValues: EmployeeInputValues = {
   zeroZeroUse: "NONE",
 };
 
-describe("V0.7.8 shadow case harness", () => {
+describe("V0.7.9 canonical case input harness", () => {
   it("runs Expert Shadow and the current Employee DYE solver as separate paths", () => {
     const observation = targetObservation();
     const context = expertContext();
@@ -192,14 +210,14 @@ describe("V0.7.8 shadow case harness", () => {
       targetSummary: context.targetSummary,
       decision: expertDecision,
       targetIntent: {
-        depthRange: "6.8-7.0",
+        targetDepthRange: context.targetSummary.targetDepthRange,
+        centralLevel: context.targetSummary.level,
         colourDescription: "muted cinnamon copper brown with beige nuance",
         copperIntensityPercent: "35-40",
         shine: "high",
-        unrepresentedFields: [
-          "named copper/beige shade blend",
-          "copper intensity percentage",
-          "shine",
+        preservedInTargetAppearance: context.targetSummary.targetAppearance,
+        remainingUnrepresented: [
+          "named copper/beige shade blend and component proportions; no candidate blend is generated in this slice",
         ],
       },
     };
@@ -222,7 +240,7 @@ describe("V0.7.8 shadow case harness", () => {
         employeeTargetCode: "7/44",
         catalogFamily: "Copper",
         reason: "The employee contract requires one catalog-valid target code; 7/44 is present in the Moda & Styling catalogue.",
-        lostOrUnrepresented: [
+        employeeSolverUnrepresented: [
           "6.8 intermediate depth (employee target level uses a catalog-valid whole level here)",
           "beige contribution/blend proportion",
           "copper intensity percentage 35-40",
@@ -231,14 +249,27 @@ describe("V0.7.8 shadow case harness", () => {
       },
     };
 
-    console.info("V078_EXPERT_SHADOW_JSON=" + JSON.stringify(expertJson));
-    console.info("V078_EMPLOYEE_DYE_JSON=" + JSON.stringify(employeeJson));
+    console.info("V079_EXPERT_SHADOW_JSON=" + JSON.stringify(expertJson));
+    console.info("V079_EMPLOYEE_DYE_JSON=" + JSON.stringify(employeeJson));
 
     expect(expertDecision.shadowOnly).toBe(true);
     expect(expertDecision.approvedForFormulaExecution).toBe(false);
     expect(expertDecision.developerGramsConfirmed).toBeNull();
-    expect(expertDecision.serviceRoute).toBe("UNDECIDED");
-    expect(JSON.stringify(expertDecision)).toContain("HAIR_POROSITY");
+    expect(expertDecision.serviceRoute).toBe("DIRECT_COLOR");
+    expect(expertDecision.blockerCodes).not.toContain("HAIR_POROSITY");
+    expect(context.targetSummary.targetAppearance).toEqual({
+      primaryReflectionFamily: "COPPER",
+      primaryIntensityPercent: { min: 35, max: 40 },
+      secondaryReflectionFamily: "BEIGE",
+      secondaryIntensityPercent: null,
+      shine: "HIGH",
+    });
+    expect(expertJson.targetIntent.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
+    expect(expertJson.targetIntent.centralLevel).toBe(6.9);
+    expect(context.targetSummary.targetDepthRange).toEqual({ min: 6.8, max: 7.0 });
+    expect(expertJson.targetIntent.remainingUnrepresented).toHaveLength(1);
+    expect(expertJson.targetIntent.preservedInTargetAppearance).toEqual(context.targetSummary.targetAppearance);
+    console.info("V079_NEXT_INTEGRATION_BLOCKER=BLEND_CANDIDATE_BUILDER_ABSENT; recommendation packet assembly not run because no evidence-backed candidate builder exists.");
     expect(employeeAdapter.approvedForFormulaExecution).toBe(false);
     expect(employeeAdapter.developerGramsConfirmed).toBeNull();
     expect(employeeSolver.approvedForFormulaExecution).toBe(false);
@@ -277,7 +308,7 @@ describe("V0.7.8 shadow case harness", () => {
         aggregatedWarnings: [],
       },
     });
-    console.info("V078_GREY_30_BOUNDARY_JSON=" + JSON.stringify({
+    console.info("V079_GREY_30_BOUNDARY_JSON=" + JSON.stringify({
       below30: { greyPercent: 29.99, decision: below },
       at30: { greyPercent: 30, decision: at },
     }));

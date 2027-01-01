@@ -1,3 +1,5 @@
+import { validateTargetAppearance, type TargetAppearance } from "./target-appearance.js";
+
 export const TARGET_SOURCES = [
   "CLIENT_PHOTO",
   "REFERENCE_LOOK",
@@ -71,6 +73,7 @@ export const TARGET_VALIDATION_ERROR_CODES = [
   "CORRECTION_LEVEL_NOT_ALLOWED",
   "REASON_CODE_REQUIRED",
   "REASON_CODE_NOT_ALLOWED",
+  "TARGET_APPEARANCE_INVALID",
 ] as const;
 
 export type TargetSource = (typeof TARGET_SOURCES)[number];
@@ -101,6 +104,7 @@ export interface TargetObservation {
   adapterId: string | null;
   adapterVersion: string | null;
   targetReferenceId: string | null;
+  targetAppearance?: TargetAppearance;
   imageQuality: {
     lighting: "GOOD" | "MIXED" | "POOR" | "UNKNOWN";
     whiteBalance: "RELIABLE" | "UNCERTAIN" | "UNRELIABLE" | "UNKNOWN";
@@ -160,15 +164,19 @@ export interface TargetQualityAssessment {
   reasons: TargetQualityReason[];
 }
 
+export interface TargetDepthRange { min: number; max: number; }
+
 export interface TargetSummary {
   source: TargetSource;
   targetReferenceId: string | null;
   level: number | null;
+  targetDepthRange?: TargetDepthRange;
   reflections: number[];
   warmth: TargetObservationZone["warmth"];
   saturation: TargetObservationZone["saturation"];
   contrast: TargetObservationZone["contrast"];
   employeeConfirmed: boolean;
+  targetAppearance?: TargetAppearance;
 }
 
 const errorRank = new Map(
@@ -618,12 +626,19 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
     "adapterId",
     "adapterVersion",
     "targetReferenceId",
+    "targetAppearance",
     "imageQuality",
     "pattern",
     "zones",
     "confirmation",
   ] as const;
-  checkObject(input, "", rootFields, rootFields, errors);
+  checkObject(
+    input,
+    "",
+    rootFields,
+    rootFields.filter((field) => field !== "targetAppearance"),
+    errors,
+  );
 
   if (Object.prototype.hasOwnProperty.call(input, "schemaVersion")) {
     if (typeof input.schemaVersion !== "number" || !Number.isFinite(input.schemaVersion)) {
@@ -664,6 +679,12 @@ export function validateTargetObservation(input: unknown): TargetValidationResul
   if (Object.prototype.hasOwnProperty.call(input, "targetReferenceId")) {
     if (input.targetReferenceId !== null) {
       checkIdentifier(input.targetReferenceId, "targetReferenceId", errors);
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(input, "targetAppearance")) {
+    const appearance = validateTargetAppearance(input.targetAppearance);
+    for (const error of appearance.errors) {
+      addError(errors, "TARGET_APPEARANCE_INVALID", "targetAppearance." + error.path);
     }
   }
 
@@ -931,5 +952,8 @@ export function summarizeTargetObservation(
     employeeConfirmed:
       observation.confirmation.status === "CONFIRMED" ||
       observation.confirmation.status === "CORRECTED",
+    ...(observation.targetAppearance === undefined
+      ? {}
+      : { targetAppearance: observation.targetAppearance }),
   };
 }
