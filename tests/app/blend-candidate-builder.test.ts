@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { buildBlendCandidates, type ModaCatalogShade } from "../../src/app/blend-candidate-builder.js";
+import type { ExpertDecisionContext } from "../../src/app/expert-decision-context.js";
+import type { ExpertShadowServiceDecision } from "../../src/app/expert-shadow-service-decision.js";
+import type { TargetAppearance } from "../../src/app/target-appearance.js";
+import type { CurrentHairDiagnosis } from "../../src/app/current-hair-diagnosis.js";
+import type { TargetSummary } from "../../src/app/target-observation.js";
+import type { ReferenceLookMatch, ReferenceMatchResult } from "../../src/app/reference-look-matching.js";
+
+function context(): ExpertDecisionContext {
+  const zone: CurrentHairDiagnosis["zones"]["root"] = {
+    currentLevel: 5, naturalLevel: 5, greyPercent: 0, resistantGrey: "NO",
+    existingColor: "NATURAL", porosity: "LOW", elasticity: "GOOD",
+    damage: "NONE", banding: "NONE", confidence: 0.9,
+  };
+  const diagnosis: CurrentHairDiagnosis = {
+    schemaVersion: 1, diagnosisId: "builder-diagnosis", createdAt: "2027-01-01T10:00:00Z",
+    provenanceKind: "HUMAN_EMPLOYEE", adapterId: null, adapterVersion: null,
+    employeeConfirmed: true, confirmedAt: "2027-01-01T10:01:00Z",
+    zones: { root: { ...zone }, mid: { ...zone }, ends: { ...zone }, faceFrame: { ...zone } },
+    global: { hairLength: "LONG", strandThickness: "MEDIUM", density: "MEDIUM",
+      scalpSensitivity: "NONE", previousChemicalServices: ["NONE"],
+      lastChemicalServiceWeeksAgo: null, allergyTestStatus: "PASSED" },
+  };
+  const targetSummary: TargetSummary = {
+    source: "EMPLOYEE_DESCRIPTION", targetReferenceId: null, level: 5,
+    targetDepthRange: { min: 4.8, max: 5.2 }, reflections: [4],
+    warmth: "WARM", saturation: "MEDIUM", contrast: "MEDIUM", employeeConfirmed: true,
+  };
+  const match: ReferenceLookMatch = {
+    lookId: "builder-look", score: 90, levelDelta: 0, reflectionOverlap: [4],
+    reflectionMissing: [], reflectionExtra: [], warmthRelation: "SAME",
+    saturationDelta: 0, contrastDelta: 0, reasons: ["LEVEL_EXACT"],
+  };
+  const referenceMatch: ReferenceMatchResult = {
+    status: "OK", matches: [match], totalLabels: 1, eligibleLabels: 1,
+    excludedHoldout: 0, excludedNotConfirmed: 0, excludedDuplicate: 0,
+  };
+  return {
+    schemaVersion: 1, contextId: "builder-context", createdAt: "2027-01-01T10:02:00Z",
+    targetSummary, diagnosis, referenceMatch, greyStrategy: "NO_COVERAGE",
+    constraints: { allowBleach: "YES", allowPermanentColor: "YES",
+      strandTestStatus: "PASSED", maxProcessingMinutes: null },
+  };
+}
+const serviceDecision: ExpertShadowServiceDecision = {
+  serviceRoute: "DIRECT_COLOR", zoneStrategy: "FULL_HEAD", strandRequirement: "RECOMMENDED",
+  sessionPlan: "SINGLE_SESSION", reasonCodes: [], blockerCodes: [], missingInputs: [],
+  hypothesisFlags: [], shadowOnly: true, approvedForFormulaExecution: false,
+  developerGramsConfirmed: null,
+};
+const appearance: TargetAppearance = {
+  primaryReflectionFamily: "COPPER", primaryIntensityPercent: { min: 35, max: 45 },
+  secondaryReflectionFamily: "BEIGE", secondaryIntensityPercent: 20, shine: "HIGH",
+};
+const catalog: ModaCatalogShade[] = [
+  { entryType: "shade", code: "5/4", displayName: "5/4", family: "Copper", depth: 5, reflection: null },
+  { entryType: "shade", code: "5/82", displayName: "5/82 Beige Brown", family: "Beige Brown", depth: 5, reflection: null },
+  { entryType: "shade", code: "5/38", displayName: "5/38", family: "Golden", depth: 5, reflection: null },
+  { entryType: "shade", code: "5/81", displayName: "5/81", family: "Ash Brown", depth: 5, reflection: null },
+  { entryType: "shade", code: "5/0", displayName: "5", family: "Naturals", depth: 5, reflection: null },
+  { entryType: "shade", code: "4/00", displayName: "4/00", family: "Intense Naturals", depth: 4, reflection: null },
+  { entryType: "shade", code: "5/555", displayName: "5/555", family: "Chroma", depth: 5, reflection: null },
+  { entryType: "shade", code: "0/0", displayName: "0/0", family: "Correctors", depth: null, reflection: null },
+  { entryType: "shade", code: "12/1", displayName: "12/1", family: "Ultra Blondes", depth: 12, reflection: null },
+  { entryType: "auxiliary", code: "BLUE", displayName: "Blue", family: "Correctors", depth: null, reflection: null },
+];
+function run(targetAppearance = appearance, availableShadeCodes = catalog.filter(item => item.entryType === "shade").map(item => item.code)) {
+  return buildBlendCandidates({ context: context(), targetAppearance, serviceDecision,
+    catalog, availableShadeCodes });
+}
+describe("V0.8.0 blend candidate builder", () => {
+  it("builds deterministic candidates with one to four components and five-percent shares", () => {
+    const first = run();
+    const second = run();
+    expect(first).toEqual(second);
+    expect(first.candidates.length).toBeGreaterThan(0);
+    expect(first.candidates.length).toBeLessThanOrEqual(24);
+    for (const candidate of first.candidates) {
+      expect(candidate.components.length).toBeGreaterThanOrEqual(1);
+      expect(candidate.components.length).toBeLessThanOrEqual(4);
+      expect(candidate.components.reduce((sum, item) => sum + item.percentage, 0)).toBe(100);
+      expect(candidate.components.every(item => item.percentage % 5 === 0)).toBe(true);
+      expect(candidate.components.some(item => item.role === "PRIMARY")).toBe(true);
+      expect(candidate.nominalLevel).toBeGreaterThanOrEqual(1);
+      expect(candidate.nominalLevel).toBeLessThanOrEqual(10);
+    }
+  });
+  it("excludes unavailable and special shades and keeps execution closed", () => {
+    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/0", "4/00", "5/555", "0/0", "12/1"]);
+    expect(result.excludedUnavailable).toContain("BLUE");
+    expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "BLUE"]));
+    expect(result.shadowOnly).toBe(true);
+    expect(result.approvedForFormulaExecution).toBe(false);
+    expect(result.developerGramsConfirmed).toBeNull();
+  });
+  it("changes the primary family when the target changes to ash", () => {
+    const ashCatalog = [...catalog, { entryType: "shade", code: "5/1", displayName: "5/1", family: "Ash", depth: 5, reflection: null }];
+    const result = buildBlendCandidates({ context: context(),
+      targetAppearance: { ...appearance, primaryReflectionFamily: "ASH", secondaryReflectionFamily: null },
+      serviceDecision, catalog: ashCatalog,
+      availableShadeCodes: ashCatalog.map(item => item.code) });
+    expect(result.candidates.length).toBeGreaterThan(0);
+    expect(result.candidates.every(candidate => candidate.components.some(item => item.shadeCode === "5/1"))).toBe(true);
+  });
+  it("returns gated candidates without authorizing formula execution", () => {
+    const gated = { ...serviceDecision, blockerCodes: ["STRAND_TEST_FAILED"] };
+    const result = buildBlendCandidates({ context: context(), targetAppearance: appearance,
+      serviceDecision: gated, catalog, availableShadeCodes: catalog.map(item => item.code) });
+    expect(result.status).toBe("GATED");
+    expect(result.approvedForFormulaExecution).toBe(false);
+  });
+});
