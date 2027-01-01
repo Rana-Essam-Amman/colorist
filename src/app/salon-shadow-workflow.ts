@@ -13,7 +13,7 @@ import type { CurrentHairDiagnosis } from "./current-hair-diagnosis.js";
 import type { TargetAppearance } from "./target-appearance.js";
 import { matchReferenceLooks } from "./reference-look-matching.js";
 import { decideExpertShadowService, type ExpertShadowServiceDecision } from "./expert-shadow-service-decision.js";
-import { buildBlendCandidates, type BlendCandidateBuilderResult, type ModaCatalogShade } from "./blend-candidate-builder.js";
+import { buildBlendCandidates, type ModaCatalogShade } from "./blend-candidate-builder.js";
 import { adaptBlendCandidatesForJointRanking } from "./blend-candidate-joint-adapter.js";
 import { createJointBlendDeveloperRankingRequest } from "./joint-blend-developer-ranking.js";
 import {
