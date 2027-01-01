@@ -105,17 +105,32 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(JSON.stringify(payload.expertDecisionContext.diagnosis)!==JSON.stringify(payload.currentHairDiagnosis)||
      JSON.stringify(payload.serviceDecisionTrace.final)!==JSON.stringify(payload.serviceDecision))return false;
   const targetSummary=payload.expertDecisionContext.targetSummary;
-  if(!record(targetSummary)||!record(targetSummary.targetDepthRange))return false;
+  if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
+     !finite(targetSummary.level,1,10))return false;
   const range=targetSummary.targetDepthRange;
-  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max)return false;
+  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
+     targetSummary.level<range.min||targetSummary.level>range.max)return false;
+  const trace=payload.serviceDecisionTrace;
+  if(!record(trace.initial)||!record(trace.final)||
+     trace.initial.serviceRoute!==trace.final.serviceRoute||
+     trace.initial.zoneStrategy!==trace.final.zoneStrategy||
+     trace.initial.sessionPlan!==trace.final.sessionPlan)return false;
   const packet=payload.packet;
   if(packet.status==="GATED"||packet.shadowOnly!==true||
      packet.approvedForFormulaExecution!==false||packet.developerGramsConfirmed!==null||
+     packet.builderStatus!=="CANDIDATES_BUILT"||
      !validPacketCandidate(packet.topCandidate)||
      !Array.isArray(packet.alternatives)||packet.alternatives.length>2||
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
      !validDeveloper(packet.topCandidate))return false;
-  if(!Array.isArray(packet.availableVolumes)||
+  const rankedCandidates=[packet.topCandidate,...packet.alternatives];
+  if(!rankedCandidates.every((candidate,index)=>record(candidate)&&candidate.rank===index+1))return false;
+  if(!record(packet.scoreWeights)||packet.scoreWeights.blend!==0.65||
+     packet.scoreWeights.developer!==0.35||
+     !finite(packet.candidateCount,1,100)||!Number.isInteger(packet.candidateCount)||
+     !finite(packet.blendCount,1,100)||!Number.isInteger(packet.blendCount)||
+     !finite(packet.evaluatedPairCount,1,10000)||!Number.isInteger(packet.evaluatedPairCount))return false;
+  if(!Array.isArray(packet.availableVolumes)||packet.availableVolumes.length<1||
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
   return true;
 }
