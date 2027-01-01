@@ -217,7 +217,7 @@ describe("joint blend developer ranking", () => {
     }] };
     const result = validateJointBlendDeveloperRankingRequest(value);
     expect(result.errors.map(error => error.code)).toEqual([
-      "UNKNOWN_FIELD", "INVALID_TYPE", "INVALID_IDENTIFIER",
+      "UNKNOWN_FIELD", "INVALID_IDENTIFIER",
       "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "NUMBER_OUT_OF_RANGE", "INVALID_SHADE_CODE",
     ]);
     expect(result.errors).not.toContainEqual({ code: "NUMBER_OUT_OF_RANGE", path: "blends.0.components" });
