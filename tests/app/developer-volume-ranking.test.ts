@@ -597,4 +597,61 @@ describe("developer volume ranking v0.7.4", () => {
     });
   });
 
+  it("accepts five-percent shares and four components without changing developer scores", () => {
+    const legacy = rankDeveloperVolumes(makeRequest({ currentLevel: 5, predictedLevel: 5.8 }));
+    const request = createDeveloperVolumeRankingRequest({
+      ...makeRequest({ currentLevel: 5, predictedLevel: 5.8 }),
+      blend: {
+        components: [
+          { shadeCode: "5/1", percentage: 35 },
+          { shadeCode: "6/2", percentage: 45 },
+          { shadeCode: "6/0", percentage: 10 },
+          { shadeCode: "5/00", percentage: 10 },
+        ],
+        predictedLevel: 5.8,
+        naturalShare: 0.1,
+      },
+    });
+    const expanded = rankDeveloperVolumes(request);
+    expect(expanded.status).toBe("VOLUMES_RANKED");
+    expect(expanded.candidates).toEqual(legacy.candidates);
+    expect(expanded.liftDelta).toBe(legacy.liftDelta);
+    expect(expanded.candidates.map(item => item.volume)).toEqual([20, 30, 10, 40]);
+  });
+
+  it("accepts 35 and 45 percent and rejects non-five increments, five components, and invalid totals", () => {
+    const base = makeRequest();
+    const valid = {
+      ...base,
+      blend: {
+        ...base.blend,
+        components: [
+          { shadeCode: "5/1", percentage: 35 },
+          { shadeCode: "6/2", percentage: 45 },
+          { shadeCode: "6/0", percentage: 10 },
+          { shadeCode: "5/00", percentage: 10 },
+        ],
+      },
+    };
+    expect(validateDeveloperVolumeRankingRequest(valid).valid).toBe(true);
+    const invalidShare = { ...valid, blend: { ...valid.blend, components: [
+      { shadeCode: "5/1", percentage: 37 },
+      { shadeCode: "6/2", percentage: 43 },
+      { shadeCode: "6/0", percentage: 10 },
+      { shadeCode: "5/00", percentage: 10 },
+    ] } };
+    const five = { ...valid, blend: { ...valid.blend, components: [
+      { shadeCode: "5/1", percentage: 20 }, { shadeCode: "6/2", percentage: 20 },
+      { shadeCode: "6/0", percentage: 20 }, { shadeCode: "5/00", percentage: 20 },
+      { shadeCode: "7/0", percentage: 20 },
+    ] } };
+    const invalidTotal = { ...valid, blend: { ...valid.blend, components: [
+      { shadeCode: "5/1", percentage: 35 }, { shadeCode: "6/2", percentage: 45 },
+      { shadeCode: "6/0", percentage: 15 },
+    ] } };
+    expect(validateDeveloperVolumeRankingRequest(invalidShare).valid).toBe(false);
+    expect(validateDeveloperVolumeRankingRequest(five).valid).toBe(false);
+    expect(validateDeveloperVolumeRankingRequest(invalidTotal).valid).toBe(false);
+  });
+
 });
