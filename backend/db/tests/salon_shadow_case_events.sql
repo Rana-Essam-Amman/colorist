@@ -41,4 +41,40 @@ BEGIN
   RAISE EXCEPTION 'runtime role can mutate or delete shadow events';
  END IF;
 END $$;
+DO $
+DECLARE conflict_row record; correction_row record; invalid_consult record; original_count integer;
+BEGIN
+ SELECT * INTO conflict_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e6666666-6666-4666-8666-666666666666',NULL,'CASE_CREATED',1,'shadow-event-colorist',
+  '{"caseKind":"REAL_SALON","snapshot":"changed"}'::jsonb,repeat('e',64),
+  'shadow-create-idempotency-0001',repeat('f',64),NULL);
+ IF conflict_row.result <> 'conflict' THEN RAISE EXCEPTION 'changed payload reused an idempotency key'; END IF;
+
+ SELECT * INTO correction_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e7777777-7777-4777-8777-777777777777',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
+  '{"decision":{"outcome":"REJECTED"}}'::jsonb,repeat('1',64),
+  'shadow-event-correction-0003',repeat('2',64),'e5555555-5555-4555-8555-555555555555');
+ IF correction_row.result <> 'created' OR correction_row.returned_sequence <> 3 THEN
+  RAISE EXCEPTION 'append-only correction event failed';
+ END IF;
+ SELECT count(*) INTO original_count FROM app.salon_shadow_case_events
+  WHERE event_id='e5555555-5555-4555-8555-555555555555';
+ IF original_count <> 1 THEN RAISE EXCEPTION 'original event was changed or removed'; END IF;
+
+ SELECT * INTO invalid_consult FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e8888888-8888-4888-8888-888888888888',
+  'e9999999-9999-4999-8999-999999999999','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'CASE_CREATED',1,'shadow-event-colorist','{"caseKind":"REAL_SALON"}'::jsonb,
+  repeat('3',64),'shadow-invalid-consultation-0004',repeat('4',64),NULL);
+ IF invalid_consult.result <> 'consultation_not_found' THEN
+  RAISE EXCEPTION 'nonexistent consultation link was accepted';
+ END IF;
+ IF EXISTS(SELECT 1 FROM app.salon_shadow_cases
+  WHERE case_id='e8888888-8888-4888-8888-888888888888') THEN
+  RAISE EXCEPTION 'failed consultation link left a partial shadow case';
+ END IF;
+END $;
+
 ROLLBACK;
