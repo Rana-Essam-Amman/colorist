@@ -93,3 +93,11 @@ export function snapshotChemicalHistory(
     entries:diagnosis.global.previousChemicalServices.map(treatment=>({treatment,occurredAt:null})),
   };
 }
+
+export function hasLegacyDiagnosisData(source:ClientDiagnosis):boolean{
+  return source.chemicalHistory.entries.length>0||
+    source.zones.roots.naturalLevel!==null||source.zones.roots.artificialLevel!==null||
+    source.zones.midLengths.naturalLevel!==null||source.zones.midLengths.artificialLevel!==null||
+    source.zones.ends.naturalLevel!==null||source.zones.ends.artificialLevel!==null||
+    source.targetSwatchId!==null||source.currentSwatchId!==null;
+}
