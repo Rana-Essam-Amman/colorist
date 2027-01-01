@@ -270,7 +270,7 @@ function validateTarget(
       error.path === "root" ? "targetSummary" : error.path);
   }
   let depthRangeValid = true;
-  if (has(value, "targetDepthRange")) {
+  if (has(value, "targetDepthRange") && value.targetDepthRange !== null) {
     const range = value.targetDepthRange;
     if (!isRecord(range)) {
       add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange");
