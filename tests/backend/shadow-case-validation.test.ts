@@ -66,7 +66,7 @@ function createdPayload() {
       topCandidate:{rank:1,candidateId:"blend_001",
         components:[{shadeCode:"7/43",percentage:100}],predictedLevel:6.9,
         naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91},
-      alternatives:[]}};
+      alternatives:[],availableVolumes:[10,20,30,40]}};
 }
 describe("salon shadow event validation",()=>{
   it("accepts and preserves all four diagnosis zones and full chemical history",()=>{
