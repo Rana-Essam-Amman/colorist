@@ -3,12 +3,19 @@ INSERT INTO app.tenants(id,name,status) VALUES
  ('e1111111-1111-4111-8111-111111111111','Shadow Event Test','active');
 INSERT INTO app.tenant_memberships(tenant_id,user_subject,role,status) VALUES
  ('e1111111-1111-4111-8111-111111111111','shadow-event-colorist','colorist','active');
+INSERT INTO app.consultation_cases(id,tenant_id,client_ref,diagnosis_id,service_key,
+ diagnosis_schema_version,market,diagnosis_snapshot,status,salon_record_consent,
+ secondary_learning_consent,consent_policy_version,consented_by_user_subject,consented_at,
+ created_by_user_subject)
+VALUES('eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','e1111111-1111-4111-8111-111111111111',
+ 'shadow-client-01','diag-shadow-01','DYE',2,'JO','{}'::jsonb,'active','granted',
+ 'denied','policy-v1','shadow-event-colorist',now(),'shadow-event-colorist');
 SET LOCAL ROLE colorist_api_runtime;
 SELECT set_config('app.user_subject','shadow-event-colorist',true);
 SELECT set_config('app.tenant_id','e1111111-1111-4111-8111-111111111111',true);
 
 DO $$
-DECLARE a record; b record; c record; visible_count integer;
+DECLARE a record; b record; c record; valid_consult record; visible_count integer;
 BEGIN
  SELECT * INTO a FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
