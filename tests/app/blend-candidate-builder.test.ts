@@ -65,6 +65,8 @@ const catalog: ModaCatalogShade[] = [
   { entryType: "shade", code: "5/555", displayName: "5/555", family: "Chroma", depth: 5, reflection: null },
   { entryType: "shade", code: "0/0", displayName: "0/0", family: "Correctors", depth: null, reflection: null },
   { entryType: "shade", code: "12/1", displayName: "12/1", family: "Ultra Blondes", depth: 12, reflection: null },
+  { entryType: "shade", code: "10/18", displayName: "10/18", family: "Ultra Blondes", depth: 10, reflection: null },
+  { entryType: "shade", code: "10/105", displayName: "10/105", family: "Ultra Blondes", depth: 10, reflection: null },
   { entryType: "auxiliary", code: "BLUE", displayName: "Blue", family: "Correctors", depth: null, reflection: null },
 ];
 function run(targetAppearance = appearance, availableShadeCodes = catalog.filter(item => item.entryType === "shade").map(item => item.code)) {
@@ -91,7 +93,9 @@ describe("V0.8.0 blend candidate builder", () => {
   it("excludes unavailable and special shades and keeps execution closed", () => {
     const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
     expect(result.excludedUnavailable).toContain("5/0");
-    expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "BLUE"]));
+    expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "10/105", "BLUE"]));
+    expect(result.excludedSpecial).not.toContain("10/18");
+    expect(result.excludedIncompatible).not.toContain("5/82");
     expect(result.shadowOnly).toBe(true);
     expect(result.approvedForFormulaExecution).toBe(false);
     expect(result.developerGramsConfirmed).toBeNull();
