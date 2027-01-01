@@ -87,12 +87,19 @@ function validCreated(payload: Record<string, unknown>): boolean {
   return true;
 }
 function validExpertDecision(payload: Record<string, unknown>): boolean {
-  return record(payload.decision) && Object.keys(payload.decision).length > 0;
+  if (!record(payload.decision)) return false;
+  const decision = payload.decision;
+  return Object.keys(decision).every(key => key === "outcome" || key === "reviewedAt") &&
+    (decision.outcome === "ACCEPTED" || decision.outcome === "REJECTED" || decision.outcome === "NEEDS_REVISION") &&
+    typeof decision.reviewedAt === "string" && Number.isFinite(Date.parse(decision.reviewedAt));
 }
 function validStrand(payload: Record<string, unknown>): boolean {
-  return ["PASS","FAIL","INCONCLUSIVE","NOT_APPLICABLE","UNKNOWN"].includes(String(payload.result)) &&
+  const result = payload.result;
+  const testedAt = payload.testedAt;
+  const notPerformed = result === "NOT_DONE" || result === "NOT_APPLICABLE" || result === "UNKNOWN";
+  return ["PASS","FAIL","INCONCLUSIVE","NOT_APPLICABLE","NOT_DONE","UNKNOWN"].includes(String(result)) &&
     (payload.notes === undefined || typeof payload.notes === "string") &&
-    (payload.testedAt === undefined || (typeof payload.testedAt === "string" && Number.isFinite(Date.parse(payload.testedAt))));
+    (notPerformed ? testedAt === null : typeof testedAt === "string" && Number.isFinite(Date.parse(testedAt)));
 }
 function validOutcome(payload: Record<string, unknown>): boolean {
   return finite(payload.actualLevel,1,10) &&
