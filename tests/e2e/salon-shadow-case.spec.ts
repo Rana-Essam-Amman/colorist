@@ -9,7 +9,7 @@ async function installShadowApi(page:Page){
   await page.route("**/v1/tenants/**",async route=>{
     const request=route.request(),url=new URL(request.url()),path=url.pathname;
     if(path===`/v1/tenants/${tenantId}/shadow-cases`&&request.method()==="POST"){
-      createdPayload=request.postDataJSON() as Record<string,unknown>;
+      createdPayload=request.postDataJSON();
       await route.fulfill({status:201,json:{caseId,eventId,sequence:1,status:"created"}});
       return;
     }
@@ -19,7 +19,7 @@ async function installShadowApi(page:Page){
       return;
     }
     if(path===`/v1/tenants/${tenantId}/shadow-cases/${caseId}/events`&&request.method()==="POST"){
-      const payload=request.postDataJSON() as Record<string,unknown>;
+      const payload=request.postDataJSON();
       events.push(payload);
       await route.fulfill({status:201,json:{caseId,eventId,sequence:events.length+1,status:"created"}});
       return;
