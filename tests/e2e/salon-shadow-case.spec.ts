@@ -80,8 +80,8 @@ async function completeShadowInputs(page:Page,includeRange:boolean){
   if(includeRange){
     await page.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("6.8");
     await page.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("7.0");
-  await page.getByLabel("أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.").check();
   }
+  await page.getByLabel("أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.").check();
   await page.getByLabel("الانعكاس الأساسي").selectOption("GOLD");
   await page.getByLabel("شدة الانعكاس الأساسي — من %").fill("50");
   await page.getByLabel("شدة الانعكاس الأساسي — إلى %").fill("70");
