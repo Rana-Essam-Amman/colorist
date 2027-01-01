@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { validateShadowEventPayload } from "../../backend/api/src/shadow-case-validation.js";
+
+function diagnosis() {
+  const zone = { currentLevel:6,naturalLevel:6,greyPercent:0,resistantGrey:"NO",
+    existingColor:"NATURAL",porosity:"LOW",elasticity:"GOOD",damage:"NONE",
+    banding:"NONE",confidence:0.9 };
+  return { schemaVersion:1,diagnosisId:"diag_shadow_001",createdAt:"2027-01-01T10:00:00Z",
+    provenanceKind:"HUMAN_EMPLOYEE",adapterId:null,adapterVersion:null,
+    employeeConfirmed:true,confirmedAt:"2027-01-01T10:05:00Z",
+    zones:{root:{...zone},mid:{...zone},ends:{...zone},faceFrame:{...zone}},
+    global:{hairLength:"LONG",strandThickness:"MEDIUM",density:"MEDIUM",
+      scalpSensitivity:"NONE",previousChemicalServices:["PERMANENT_COLOR","KERATIN"],
+      lastChemicalServiceWeeksAgo:12,allergyTestStatus:"PASSED"} };
+}
+function targetObservation() {
+  const zone={level:6.9,reflections:[1,2],warmth:"NEUTRAL",saturation:"MEDIUM",
+    contrast:"MEDIUM",confidence:0.9,measuredLab:null,clusterSharePercent:null};
+  return {schemaVersion:1,observationId:"obs_shadow_001",createdAt:"2027-01-01T10:00:00Z",
+    targetSource:"EMPLOYEE_DESCRIPTION",provenanceKind:"HUMAN_EMPLOYEE",
+    adapterId:null,adapterVersion:null,targetReferenceId:null,
+    imageQuality:{lighting:"GOOD",whiteBalance:"RELIABLE",sharpness:"GOOD",
+      hairCoveragePercent:90,occlusionPercent:0,segmentationConfidence:0.9},
+    pattern:{technique:"SOLID",placement:"ALL_OVER",transition:"SEAMLESS",patternConfidence:0.9},
+    zones:{root:{...zone},mid:{...zone},ends:{...zone}},
+    confirmation:{status:"CONFIRMED",confirmedAt:"2027-01-01T10:02:00Z",
+      correctedLevels:{root:null,mid:null,ends:null},reasonCode:"NONE"}};
+}
+function createdPayload() {
+  const currentHairDiagnosis=diagnosis(), observation=targetObservation();
+  return {caseKind:"REAL_SALON",currentHairDiagnosis,targetObservation:observation,
+    expertDecisionContext:{schemaVersion:1,contextId:"ctx_shadow_001",
+      createdAt:"2027-01-01T10:03:00Z",
+      targetSummary:{source:"EMPLOYEE_DESCRIPTION",targetReferenceId:null,level:6.9,
+        targetDepthRange:{min:6.8,max:7.0},reflections:[1,2],warmth:"NEUTRAL",
+        saturation:"MEDIUM",contrast:"MEDIUM",employeeConfirmed:true},
+      diagnosis:currentHairDiagnosis,
+      referenceMatch:{status:"NO_ELIGIBLE_LABELS",matches:[],totalLabels:0,
+        eligibleLabels:0,excludedHoldout:0,excludedNotConfirmed:0,excludedDuplicate:0},
+      greyStrategy:"NO_COVERAGE",
+      constraints:{allowBleach:"NO",allowPermanentColor:"YES",strandTestStatus:"PASSED",
+        maxProcessingMinutes:120}},
+    serviceDecision:{serviceRoute:"DIRECT_COLOR",zoneStrategy:"FULL_HEAD",
+      strandRequirement:"NOT_REQUIRED",sessionPlan:"SINGLE_SESSION",reasonCodes:[],
+      blockerCodes:[],missingInputs:[],hypothesisFlags:[],shadowOnly:true,
+      approvedForFormulaExecution:false,developerGramsConfirmed:null},
+    packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,
+      approvedForFormulaExecution:false,developerGramsConfirmed:null,
+      topCandidate:{rank:1,candidateId:"blend_001",
+        components:[{shadeCode:"7/43",percentage:100}],predictedLevel:6.9,
+        naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91},
+      alternatives:[]}};
+}
+describe("salon shadow event validation",()=>{
+  it("accepts and preserves all four diagnosis zones and full chemical history",()=>{
+    const payload=createdPayload();
+    const result=validateShadowEventPayload("CASE_CREATED",1,payload);
+    expect(result).not.toBeNull();
+    expect(result?.payload.currentHairDiagnosis).toEqual(payload.currentHairDiagnosis);
+    const saved=result?.payload.currentHairDiagnosis as ReturnType<typeof diagnosis>;
+    expect(Object.keys(saved.zones)).toEqual(["root","mid","ends","faceFrame"]);
+    expect(saved.global.previousChemicalServices).toEqual(["PERMANENT_COLOR","KERATIN"]);
+  });
+  it("rejects GATED packets before persistence",()=>{
+    const payload=createdPayload();
+    payload.packet.status="GATED";
+    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+  });
+  it("rejects missing or invalid target depth ranges",()=>{
+    const absent=createdPayload();
+    delete (absent.expertDecisionContext.targetSummary as {targetDepthRange?:unknown}).targetDepthRange;
+    expect(validateShadowEventPayload("CASE_CREATED",1,absent)).toBeNull();
+    const invalid=createdPayload();
+    (invalid.expertDecisionContext.targetSummary.targetDepthRange as {min:number;max:number}).min=7.1;
+    expect(validateShadowEventPayload("CASE_CREATED",1,invalid)).toBeNull();
+  });
+  it("rejects identifying data and unsafe outcome quantities",()=>{
+    const payload=createdPayload();
+    payload.clientName="not stored";
+    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+    expect(validateShadowEventPayload("ACTUAL_OUTCOME_RECORDED",1,{
+      actualLevel:7,actualReflections:[1],processingMinutes:40,
+      actualOxidantVolume:50,actualDyeGrams:null,actualOxidantGrams:null
+    })).toBeNull();
+  });
+  it("validates and retains corrections as new stage events",()=>{
+    const payload={decision:{choice:"accept"},replacesEventId:"11111111-1111-4111-8111-111111111111"};
+    expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,payload)?.replacesEventId)
+      .toBe(payload.replacesEventId);
+  });
+});
