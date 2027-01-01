@@ -98,7 +98,7 @@ describe("V0.8.0 blend candidate builder", () => {
     }
   });
   it("excludes unavailable and special shades and keeps execution closed", () => {
-    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "4/00", "5/555", "0/0", "12/1"]);
+    const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/9", "4/00", "5/555", "0/0", "12/1"]);
     expect(result.excludedUnavailable).toContain("5/0");
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["5/555", "0/0", "12/1", "10/105", "10/18", "10/71", "BLUE"]));
     expect(result.excludedSpecial).toEqual(expect.arrayContaining(["10/18", "10/71"]));
@@ -129,12 +129,12 @@ describe("V0.8.0 blend candidate builder", () => {
       availableShadeCodes: minimalCatalog.map(item => item.code) };
     const withoutSecondary = buildBlendCandidates({ ...base,
       targetAppearance: { ...appearance, primaryReflectionFamily: "ASH", secondaryReflectionFamily: null } });
-    const withUnsupportedSecondary = buildBlendCandidates({ ...base,
+    const withSecondaryTarget = buildBlendCandidates({ ...base,
       targetAppearance: { ...appearance, primaryReflectionFamily: "ASH", secondaryReflectionFamily: "BEIGE" } });
     const candidateId = withoutSecondary.candidates[0]?.candidateId;
     expect(candidateId).toBeDefined();
     const noSecondaryScore = withoutSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
-    const secondaryScore = withUnsupportedSecondary.candidates.find(item => item.candidateId === candidateId)?.blendScore;
+    const secondaryScore = withSecondaryTarget.candidates.find(item => item.candidateId === candidateId)?.blendScore;
     expect(noSecondaryScore).toBe(secondaryScore === undefined ? undefined : secondaryScore + 4);
   });
   it("uses Pearl-Beige as one Shadow family and isolates the legacy Beige-only parser", () => {
