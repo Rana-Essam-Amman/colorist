@@ -974,6 +974,16 @@ async function main() {
   assert.equal(realTimeline.timeline.events.filter(event=>event.eventType==="ACTUAL_OUTCOME_RECORDED").length,2);
   assert.equal(realTimeline.timeline.current.actualOutcome.actualLevel,7,
     "timeline must expose the latest appended actual outcome");
+  const blindPersistedEvents=await ownerPool.query(
+    "SELECT event_type,payload FROM app.salon_shadow_case_events WHERE tenant_id=$1::uuid AND case_id=$2::uuid ORDER BY sequence_number",
+    [tenantA,blindCase.caseId]
+  );
+  assert.deepEqual(blindPersistedEvents.rows.map(row=>row.event_type),
+    ["CASE_CREATED","PACKET_REVEALED","EXPERT_BASELINE_CORRECTED","ACTUAL_OUTCOME_RECORDED"],
+    "same-key replay is idempotent and a different second reveal cannot replace or append another Packet");
+  assert.equal(blindPersistedEvents.rows[1].payload.packet.topCandidate.components[0].shadeCode,"7/43",
+    "the first Packet reveal remains the immutable snapshot after duplicate reveal attempts");
+
   const metricsResponse = await request("/v1/tenants/" + tenantA + "/shadow-cases/metrics",tokenA);
   assert.equal(metricsResponse.status,200);
   const metrics = (await metricsResponse.json()).metrics;
