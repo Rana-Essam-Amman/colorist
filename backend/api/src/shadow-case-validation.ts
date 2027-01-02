@@ -29,13 +29,26 @@ function containsForbiddenPersonalData(value:unknown):boolean{
     /^(clientName|customerName|phone|phoneNumber|image|photo|imageUrl|photoUrl)$/i.test(key)||
     containsForbiddenPersonalData(child));
 }
+const JOINT_SCORE_TOLERANCE=0.05;
+function sameNumber(left:unknown,right:unknown,tolerance=0):boolean{
+  return typeof left==="number"&&typeof right==="number"&&Number.isFinite(left)&&
+    Number.isFinite(right)&&Math.abs(left-right)<=tolerance;
+}
+function roundedJointScore(blend:number,developer:number,blendWeight:number,developerWeight:number):number{
+  const raw=blendWeight*blend+developerWeight*developer;
+  return Math.max(0,Math.min(100,Math.floor(raw*10+0.5+Number.EPSILON)/10));
+}
 function validPacketCandidate(value:unknown):boolean{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4)return false;
   let total=0;
+  const shades=new Set<string>();
   for(const component of value.components){
     if(!record(component)||typeof component.shadeCode!=="string"||
        !/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
-       !finite(component.percentage,5,100)||component.percentage%5!==0)return false;
+       !finite(component.percentage,5,100)||component.percentage%5!==0||
+       typeof component.role!=="string"||!COMPONENT_ROLES.some(role=>role===component.role))return false;
+    if(shades.has(component.shadeCode))return false;
+    shades.add(component.shadeCode);
     total+=component.percentage;
   }
   return total===100&&finite(value.rank,1,3)&&Number.isInteger(value.rank)&&
@@ -53,11 +66,14 @@ function validBuilderCandidate(value:unknown):boolean{
      !finite(value.proxyPrimaryIntensityPercent,0,100)||!finite(value.blendScore,0,100)||
      !Array.isArray(value.proxyReflections))return false;
   let total=0;
+  const shades=new Set<string>();
   for(const component of value.components){
     if(!record(component)||typeof component.shadeCode!=="string"||
        !/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
        !finite(component.percentage,5,100)||component.percentage%5!==0||
        typeof component.role!=="string"||!COMPONENT_ROLES.some(role=>role===component.role))return false;
+    if(shades.has(component.shadeCode))return false;
+    shades.add(component.shadeCode);
     total+=component.percentage;
   }
   return total===100&&value.proxyReflections.every(item=>record(item)&&
@@ -103,6 +119,60 @@ function validChemicalHistorySnapshot(value:unknown):boolean{
     typeof entry.treatment==="string"&&entry.treatment.length>0&&entry.treatment.length<=64&&
     (entry.occurredAt===null||(typeof entry.occurredAt==="string"&&Number.isFinite(Date.parse(entry.occurredAt)))));
 }
+function validJointRankingConsistency(packet:Record<string,unknown>,builder:Record<string,unknown>):boolean{
+  const snapshot=packet.jointRankingSnapshot;
+  if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
+     typeof snapshot.rankingId!=="string"||snapshot.rankingId!==packet.jointRankingId||
+     !record(snapshot.scoreWeights)||!Array.isArray(snapshot.availableVolumes)||
+     !Array.isArray(snapshot.candidates)||!snapshot.candidates.every(validPacketCandidate))return false;
+  const weights=snapshot.scoreWeights;
+  if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
+     !sameNumber(weights.blend+weights.developer,1)||
+     !sameNumber(weights.blend,0.65)||!sameNumber(weights.developer,0.35)||
+     !record(packet.scoreWeights)||!sameNumber(packet.scoreWeights.blend,weights.blend)||
+     !sameNumber(packet.scoreWeights.developer,weights.developer))return false;
+  if(snapshot.blendCount!==packet.blendCount||snapshot.evaluatedPairCount!==packet.evaluatedPairCount||
+     snapshot.blendCount!==builder.candidates?.length||
+     !Array.isArray(packet.availableVolumes)||JSON.stringify(snapshot.availableVolumes)!==JSON.stringify(packet.availableVolumes)||
+     snapshot.candidates.length!==packet.candidateCount||
+     snapshot.candidates.length<1||snapshot.candidates.length>5||
+     !finite(snapshot.blendCount,1,100)||!finite(snapshot.evaluatedPairCount,1,10000)||
+     snapshot.evaluatedPairCount!==snapshot.blendCount*snapshot.availableVolumes.length||
+     !snapshot.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
+  const packetCandidates=[packet.topCandidate,...(packet.alternatives as unknown[])];
+  if(packetCandidates.length>3||new Set(packetCandidates.map(item=>record(item)?item.candidateId:null)).size!==packetCandidates.length||
+     packetCandidates.length>snapshot.candidates.length)return false;
+  for(let index=0;index<packetCandidates.length;index++){
+    const candidate=packetCandidates[index],ranked=snapshot.candidates[index];
+    if(!record(candidate)||!record(ranked)||candidate.rank!==index+1||ranked.rank!==index+1||
+       candidate.candidateId!==ranked.candidateId||candidate.volume!==ranked.volume||
+       !sameNumber(candidate.developerScore,ranked.developerScore)||
+       !sameNumber(candidate.jointScore,ranked.jointScore)||
+       !sameNumber(candidate.blendScore,ranked.blendScore)||
+       !sameNumber(candidate.predictedLevel,ranked.predictedLevel)||
+       !sameNumber(candidate.naturalShare,ranked.naturalShare)||
+       JSON.stringify(candidate.components)!==JSON.stringify(ranked.components))return false;
+    const source=builder.candidates.find(item=>record(item)&&item.candidateId===candidate.candidateId);
+    if(!record(source)||!Array.isArray(source.components)||source.components.length!==candidate.components.length||
+       !sameNumber(candidate.predictedLevel,source.nominalLevel)||
+       !sameNumber(candidate.blendScore,source.blendScore))return false;
+    let naturalPercent=0;
+    for(let componentIndex=0;componentIndex<source.components.length;componentIndex++){
+      const fromBuilder=source.components[componentIndex],fromPacket=candidate.components[componentIndex];
+      if(!record(fromBuilder)||!record(fromPacket)||
+         fromBuilder.shadeCode!==fromPacket.shadeCode||
+         fromBuilder.percentage!==fromPacket.percentage||
+         fromBuilder.role!==fromPacket.role)return false;
+      if(fromBuilder.role==="NATURAL")naturalPercent+=Number(fromBuilder.percentage);
+    }
+    if(!sameNumber(candidate.naturalShare,naturalPercent/100))return false;
+    const expected=roundedJointScore(Number(candidate.blendScore),Number(candidate.developerScore),
+      Number(weights.blend),Number(weights.developer));
+    if(!sameNumber(candidate.jointScore,expected,JOINT_SCORE_TOLERANCE))return false;
+    if(!snapshot.availableVolumes.some(volume=>volume===candidate.volume))return false;
+  }
+  return true;
+}
 function validCreated(payload:Record<string,unknown>):boolean{
   const fields=["caseKind","currentHairDiagnosis","targetObservation","chemicalHistorySnapshot","expertDecisionContext",
     "serviceDecision","serviceDecisionTrace","builderResult","packet"];
@@ -134,7 +204,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !validPacketCandidate(packet.topCandidate)||
      !Array.isArray(packet.alternatives)||packet.alternatives.length>2||
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
-     !validDeveloper(packet.topCandidate))return false;
+     !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,payload.builderResult))return false;
   const rankedCandidates=[packet.topCandidate,...packet.alternatives];
   if(!rankedCandidates.every((candidate,index)=>record(candidate)&&candidate.rank===index+1))return false;
   if(!record(packet.scoreWeights)||packet.scoreWeights.blend!==0.65||
@@ -144,6 +214,10 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !finite(packet.evaluatedPairCount,1,10000)||!Number.isInteger(packet.evaluatedPairCount))return false;
   if(!Array.isArray(packet.availableVolumes)||packet.availableVolumes.length<1||
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
+  if(packet.builderStatus!==null||packet.status==="GATED"||
+     JSON.stringify(packet.contextBlockers)!==JSON.stringify(payload.serviceDecision.blockerCodes)||
+     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
+     !payload.builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
   return true;
 }
 function validExpertDecision(payload:Record<string,unknown>):boolean{
