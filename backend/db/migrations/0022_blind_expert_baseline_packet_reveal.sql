@@ -65,7 +65,7 @@ BEGIN
         RETURN QUERY SELECT 'invalid'::text,NULL::uuid,NULL::uuid,NULL::integer; RETURN;
       END IF;
       IF p_event_type='EXPERT_BASELINE_CORRECTED' AND (
-        NOT COALESCE(revealed,false) OR NOT EXISTS(
+        p_schema_version<>2 OR p_replaces_event_id IS NULL OR NOT COALESCE(revealed,false) OR NOT EXISTS(
           SELECT 1 FROM app.salon_shadow_case_events original
           WHERE original.tenant_id=p_tenant_id AND original.case_id=p_case_id
             AND original.event_type='CASE_CREATED'
@@ -100,5 +100,5 @@ EXCEPTION WHEN unique_violation THEN
 END;
 $function$;
 COMMENT ON FUNCTION app.append_salon_shadow_case_event(uuid,uuid,uuid,uuid,text,integer,text,jsonb,text,text,text,uuid)
- IS 'Appends idempotent shadow events. V0.8.2 schemaVersion 2 requires CASE_CREATED baseline first, exactly one server-timestamped PACKET_REVEALED second, then downstream events; V0.8.1 schemaVersion 1 remains readable.';
+ IS 'Appends idempotent shadow events. V0.8.2 schemaVersion 2 requires CASE_CREATED baseline first, exactly one server-timestamped PACKET_REVEALED second, then downstream events; baseline corrections are append-only and reference the prior baseline event; V0.8.1 schemaVersion 1 remains readable.';
 COMMIT;
