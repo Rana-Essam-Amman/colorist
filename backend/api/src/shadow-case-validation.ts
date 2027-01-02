@@ -156,7 +156,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      !finite(snapshot.blendCount,1,100)||!finite(snapshot.evaluatedPairCount,1,10000)||
      snapshot.evaluatedPairCount!==snapshot.blendCount*snapshot.availableVolumes.length||
      !snapshot.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
-  const packetCandidates=[packet.topCandidate,...(packet.alternatives as unknown[])];
+  const packetCandidates=[packet.topCandidate,...packet.alternatives];
   const seenIds=new Set<unknown>();
   const orderedUniqueSnapshot=snapshot.candidates.filter(item=>{
     if(!record(item)||seenIds.has(item.candidateId))return false;
@@ -214,8 +214,9 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
   const range=targetSummary.targetDepthRange;
-  if(!record(packet.jointRankingSnapshot)||
-     JSON.stringify(packet.jointRankingSnapshot.targetDepthRange)!==JSON.stringify(range))return false;
+  if(!record(packet.jointRankingSnapshot)||!record(packet.jointRankingSnapshot.targetDepthRange)||
+     !sameNumber(packet.jointRankingSnapshot.targetDepthRange.min,range.min)||
+     !sameNumber(packet.jointRankingSnapshot.targetDepthRange.max,range.max))return false;
   if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
      targetSummary.level<range.min||targetSummary.level>range.max)return false;
   const trace=payload.serviceDecisionTrace;
