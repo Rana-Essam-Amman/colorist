@@ -23,8 +23,14 @@ let jwksServer;
 let failure;
 
 async function cleanupFixtures() {
-  await ownerPool.query("DELETE FROM app.salon_shadow_case_events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
-  await ownerPool.query("DELETE FROM app.salon_shadow_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  await ownerPool.query("ALTER TABLE app.salon_shadow_case_events DISABLE TRIGGER salon_shadow_case_events_immutable");
+  try {
+    // Cleanup runs only in the disposable CI database; application writes remain append-only.
+    await ownerPool.query("DELETE FROM app.salon_shadow_case_events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+    await ownerPool.query("DELETE FROM app.salon_shadow_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  } finally {
+    await ownerPool.query("ALTER TABLE app.salon_shadow_case_events ENABLE TRIGGER salon_shadow_case_events_immutable");
+  }
   await ownerPool.query("DELETE FROM app.tenant_catalog_contexts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.consultation_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_outcomes WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
