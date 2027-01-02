@@ -119,10 +119,10 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   expect((await createResponse).status()).toBe(201);
   expect(api.readPayload()).not.toBeNull();
   const payload=api.readPayload();
-  expect(payload).toHaveProperty("currentHairDiagnosis.zones.faceFrame");
-  expect(payload).toHaveProperty("currentHairDiagnosis.global.previousChemicalServices");
-  expect(payload).toHaveProperty("expertDecisionContext.targetSummary.targetDepthRange.min",6.8);
-  expect(payload).toHaveProperty("packet.shadowOnly",true);
+  expect(payload).toHaveProperty("payload.currentHairDiagnosis.zones.faceFrame");
+  expect(payload).toHaveProperty("payload.currentHairDiagnosis.global.previousChemicalServices");
+  expect(payload).toHaveProperty("payload.expertDecisionContext.targetSummary.targetDepthRange.min",6.8);
+  expect(payload).toHaveProperty("payload.packet.shadowOnly",true);
 
   await page.getByRole("button",{name:"تسجيل قرار الخبيرة"}).click();
   await page.getByRole("button",{name:"تسجيل نتيجة الخصلة"}).click();
