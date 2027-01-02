@@ -85,10 +85,10 @@ BEGIN
 END $$;
 
 DO $v082$
-DECLARE baseline_row record; blocked_row record; reveal_row record; duplicate_reveal record; decision_row record;
+DECLARE baseline_row record; blocked_row record; reveal_row record; duplicate_reveal record; decision_row record; correction_row record;
 BEGIN
  SELECT * INTO baseline_row FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',NULL,'CASE_CREATED',2,'shadow-event-colorist',
   '{"caseKind":"REAL_SALON","expertBaseline":{"mode":"BLIND_RECORDED","serviceRoute":"DIRECT_COLOR","components":[{"shadeCode":"7/43","percentage":100}],"developerVolume":20,"confidence":4}}'::jsonb,
   repeat('5',64),'shadow-baseline-case-0001',repeat('6',64),NULL);
@@ -96,13 +96,13 @@ BEGIN
   RAISE EXCEPTION 'V0.8.2 baseline event failed';
  END IF;
  SELECT * INTO blocked_row FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
   '{"decision":{"outcome":"ACCEPTED"}}'::jsonb,repeat('7',64),
   'shadow-decision-before-reveal-0001',repeat('8',64),NULL);
  IF blocked_row.result<>'invalid' THEN RAISE EXCEPTION 'decision was accepted before Packet reveal'; END IF;
  SELECT * INTO reveal_row FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eddddddd-dddd-4ddd-8ddd-dddddddddddd',NULL,'PACKET_REVEALED',2,'shadow-event-colorist',
   '{"caseKind":"REAL_SALON","packet":{"status":"READY_FOR_EMPLOYEE_REVIEW"}}'::jsonb,
   repeat('9',64),'shadow-packet-reveal-0001',repeat('a',64),NULL);
@@ -110,13 +110,13 @@ BEGIN
   RAISE EXCEPTION 'server-ordered Packet reveal failed';
  END IF;
  SELECT * INTO duplicate_reveal FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',NULL,'PACKET_REVEALED',2,'shadow-event-colorist',
   '{"caseKind":"REAL_SALON","packet":{"status":"READY_FOR_EMPLOYEE_REVIEW"}}'::jsonb,
   repeat('b',64),'shadow-packet-reveal-0002',repeat('c',64),NULL);
  IF duplicate_reveal.result<>'invalid' THEN RAISE EXCEPTION 'second Packet reveal was accepted'; END IF;
  SELECT * INTO decision_row FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'efffffff-ffff-4fff-8fff-ffffffffffff',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
   '{"decision":{"outcome":"ACCEPTED"}}'::jsonb,repeat('d',64),
   'shadow-decision-after-reveal-0001',repeat('e',64),NULL);
@@ -124,8 +124,8 @@ BEGIN
   RAISE EXCEPTION 'post-reveal expert decision failed';
  END IF;
  SELECT * INTO correction_row FROM app.append_salon_shadow_case_event(
-  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  'e12121212-1212-4121-8121-121212121212',NULL,'EXPERT_BASELINE_CORRECTED',2,'shadow-event-colorist',
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1212121-1212-4121-8121-121212121212',NULL,'EXPERT_BASELINE_CORRECTED',2,'shadow-event-colorist',
   '{"caseKind":"REAL_SALON","expertBaseline":{"mode":"BLIND_RECORDED","serviceRoute":"DIRECT_COLOR","components":[{"shadeCode":"7/43","percentage":100}],"developerVolume":20,"confidence":5},"replacesEventId":"ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}'::jsonb,
   repeat('f',64),'shadow-baseline-correction-0001',repeat('1',64),'ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
  IF correction_row.result<>'created' OR correction_row.returned_sequence<>4 THEN
