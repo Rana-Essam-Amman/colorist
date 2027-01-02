@@ -4,7 +4,7 @@ import {
   createExpertShadowRecommendationRequest,
   validateExpertShadowRecommendationRequest,
 } from "../../src/app/expert-shadow-recommendation.js";
-import type { BlendCandidateBuilderResult } from "../../src/app/blend-candidate-builder.js";
+import type { ExpertShadowRecommendationBuilderGateRequest } from "../../src/app/expert-shadow-recommendation.js";
 import { MODA_STYLING_REFLECTION_REFERENCE } from "../../src/domain/formula/moda-styling-reflection-reference.js";
 import {
   createJointBlendDeveloperRankingRequest,
@@ -76,7 +76,7 @@ function assemble(overrides: Record<string, unknown> = {}) {
 }
 describe("expert shadow recommendation assembly", () => {
   it("bypasses joint ranking for a validated builder-gated packet", () => {
-    const builderResult = {
+    const builderResult: ExpertShadowRecommendationBuilderGateRequest["builderResult"] = {
       status: "GATED",
       candidates: [],
       catalogShadeCount: 0,
@@ -111,7 +111,7 @@ describe("expert shadow recommendation assembly", () => {
     expect(packet.developerGramsConfirmed).toBeNull();
   });
   it("rejects malformed gated packet identity, timestamp, context and warning cause", () => {
-    const builderResult = {
+    const builderResult: ExpertShadowRecommendationBuilderGateRequest["builderResult"] = {
       status: "GATED", candidates: [], catalogShadeCount: 0, availableShadeCount: 0,
       excludedUnavailable: [], excludedSpecial: [], excludedIncompatible: [],
       warnings: ["TARGET_DEPTH_RANGE_INVALID"],
@@ -126,7 +126,7 @@ describe("expert shadow recommendation assembly", () => {
       contextBlockers: ["TARGET_DEPTH_RANGE_INVALID"],
       contextWarnings: [],
     };
-    for (const invalid of [
+    const invalidInputs: unknown[] = [
       { ...valid, recommendationId: "bad id" },
       { ...valid, createdAt: "not-a-date" },
       { ...valid, contextBlockers: [" "] },
@@ -134,8 +134,9 @@ describe("expert shadow recommendation assembly", () => {
       { ...valid, builderResult: { ...builderResult, warnings: [] } },
       { ...valid, builderResult: { ...builderResult, warnings: ["OTHER_WARNING"] } },
       { ...valid, builderResult: { ...builderResult, warnings: ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] } },
-    ]) {
-      expect(() => assembleExpertShadowRecommendation(invalid)).toThrow(
+    ];
+    for (const invalid of invalidInputs) {
+      expect(() => assembleExpertShadowRecommendation(invalid as never)).toThrow(
         "INVALID_BUILDER_GATE_REQUEST at root",
       );
     }
