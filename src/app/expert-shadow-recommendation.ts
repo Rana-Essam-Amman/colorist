@@ -69,7 +69,7 @@ export interface ExpertShadowRecommendationPacket {
   evaluatedPairCount: number;
   availableVolumes: DeveloperVolume[];
   scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"] | null;
-  jointRankingSnapshot: { rankingId: string; targetDepthRange: { min: number; max: number }; scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
+  jointRankingSnapshot: { rankingId: string; targetDepthRange: { min: number; max: number } | null; scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
     blendCount: number; evaluatedPairCount: number; availableVolumes: DeveloperVolume[];
     candidates: JointBlendDeveloperCandidate[] } | null;
   builderStatus: BlendCandidateBuilderResult["status"] | null;
@@ -319,7 +319,7 @@ export function assembleExpertShadowRecommendation(
     availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
     scoreWeights: clone(ranking.scoreWeights),
     jointRankingSnapshot: { rankingId: jointRequest.rankingId,
-      targetDepthRange: { ...jointRequest.context.targetSummary.targetDepthRange },
+      targetDepthRange: jointRequest.context.targetSummary.targetDepthRange === null ||\n        jointRequest.context.targetSummary.targetDepthRange === undefined ? null :\n        { ...jointRequest.context.targetSummary.targetDepthRange },
       scoreWeights: clone(ranking.scoreWeights), blendCount: ranking.blendCount,
       evaluatedPairCount: ranking.evaluatedPairCount,
       availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
