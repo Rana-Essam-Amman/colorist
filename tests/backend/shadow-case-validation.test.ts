@@ -399,9 +399,8 @@ describe("salon shadow event validation",()=>{
       {...base,expertBaseline:{...base.expertBaseline,components:[{shadeCode:" 7/43",percentage:100}]}},
       {...base,expertBaseline:{...base.expertBaseline,developerVolume:5}}
     ];
-    for(let index=0;index<invalidPayloads.length;index++){
-      const {response,createShadowCase}=await postCreatedPayload(invalidPayloads[index],
-        "shadow-baseline-invalid-"+index,2);
+    for(const [index,payload] of invalidPayloads.entries()){
+      const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-baseline-invalid-"+index,2);
       expect(response.status).toBe(422);
       expect(createShadowCase).not.toHaveBeenCalled();
     }
