@@ -157,6 +157,12 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
     const previous=snapshot.candidates[index-1],current=snapshot.candidates[index];
     if(!previous||!current||!jointRankIsOrdered(previous,current))return false;
   }
+  const rankedPairIds=new Set<string>();
+  for(const candidate of snapshot.candidates){
+    const pairId=String(candidate.candidateId)+":"+String(candidate.volume);
+    if(rankedPairIds.has(pairId)||!snapshot.availableVolumes.some(volume=>volume===candidate.volume))return false;
+    rankedPairIds.add(pairId);
+  }
   const weights=snapshot.scoreWeights;
   if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
      !sameNumber(weights.blend+weights.developer,1)||
