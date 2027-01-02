@@ -383,16 +383,25 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("CASE_CREATED",2,{caseKind:"REAL_SALON",
       expertBaseline:{mode:"SKIPPED"}})).toBeNull();
   });
-  it("accepts explicit baseline skip reasons and rejects invalid baseline HTTP requests before writes",async()=>{
+  it("accepts explicit baseline skip reasons and rejects invalid Baseline HTTP requests before writes",async()=>{
     const skipped={caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED",skipReason:"TIME_PRESSURE"}};
     expect(validateShadowEventPayload("CASE_CREATED",2,skipped)).not.toBeNull();
-    for(const payload of [
+    const base={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_782,percentage:50}],
+      developerVolume:20,confidence:4}};
+    const invalidPayloads=[
       {caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED"}},
-      {caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
-        components:[{shadeCode:SHADE_743,percentage:45},{shadeCode:SHADE_782,percentage:50}],
-        developerVolume:20,confidence:4}}
-    ]){
-      const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-baseline-invalid-"+Math.random().toString(16).slice(2),2);
+      {...base,expertBaseline:{...base.expertBaseline,components:[
+        {shadeCode:SHADE_743,percentage:45},{shadeCode:SHADE_782,percentage:50}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[
+        {shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_743,percentage:50}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[{shadeCode:"7/99",percentage:100}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[{shadeCode:" 7/43",percentage:100}]}},
+      {...base,expertBaseline:{...base.expertBaseline,developerVolume:5}}
+    ];
+    for(let index=0;index<invalidPayloads.length;index++){
+      const {response,createShadowCase}=await postCreatedPayload(invalidPayloads[index],
+        "shadow-baseline-invalid-"+index,2);
       expect(response.status).toBe(422);
       expect(createShadowCase).not.toHaveBeenCalled();
     }
