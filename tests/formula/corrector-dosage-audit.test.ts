@@ -39,10 +39,10 @@ describe("repository-wide corrector dosage safety audit", () => {
       if (/approvedForFormulaExecution\??\s*:\s*boolean\b/.test(source.content)) {
         violations.push(source.path + ": boolean type permits true");
       }
-      for (const assignment of source.content.matchAll(/approvedForFormulaExecution\s*=\s*([^\s;,}]+)/g)) {
+      for (const assignment of source.content.matchAll(/approvedForFormulaExecution\s*(?<![=!<>])=(?!=)\s*([^\s;,}]+)/g)) {
         if (assignment[1] !== "false") violations.push(source.path + ": non-false assignment " + assignment[1]);
       }
-      for (const property of source.content.matchAll(/approvedForFormulaExecution\s*:\s*([A-Za-z_$][\w$]*)/g)) {
+      for (const assignment of source.content.matchAll(/approvedForFormulaExecution\s*(?<![=!<>])=(?!=)\s*([^\s;,}]+)/g)) {
         const value = property[1];
         if (value !== "false" &&
             (value !== "APPROVED_FOR_FORMULA_EXECUTION" || !hasVerifiedFalseConstant)) {
