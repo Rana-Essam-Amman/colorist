@@ -406,13 +406,20 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{})).toBeNull();
   });
 
-  it("accepts baseline corrections only when they append a replacement event",()=>{
+  it("accepts baseline corrections only with a replacement event and structured reason",()=>{
     const baseline={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
       components:[{shadeCode:SHADE_743,percentage:100}],developerVolume:20,confidence:4},
-      replacesEventId:"11111111-1111-4111-8111-111111111111"};
+      replacesEventId:"11111111-1111-4111-8111-111111111111",correctionReason:"DATA_ENTRY_ERROR"};
     expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,baseline)).not.toBeNull();
     const withoutReplacement={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline};
     expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,withoutReplacement)).toBeNull();
+    const withoutReason={...baseline,correctionReason:undefined};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,withoutReason)).toBeNull();
+    const invalidReason={...baseline,correctionReason:"NO_REASON"};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,invalidReason)).toBeNull();
+    const reasonOnInitialBaseline={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline,
+      correctionReason:"DATA_ENTRY_ERROR"};
+    expect(validateShadowEventPayload("CASE_CREATED",2,reasonOnInitialBaseline)).toBeNull();
   });
 
 });
