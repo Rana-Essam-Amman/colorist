@@ -127,4 +127,51 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{result:"NOT_DONE",testedAt:null})).not.toBeNull();
     expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{result:"PASS",testedAt:null})).toBeNull();
   });
+  it("rejects Builder/Packet candidate identity, component, role and score tampering",()=>{
+    const cases:Array<(payload:ReturnType<typeof createdPayload>)=>void>=[
+      payload=>{payload.packet.topCandidate.candidateId="not_in_builder";},
+      payload=>{payload.builderResult.candidates[0].components=[{shadeCode:"7/43",percentage:95,role:"PRIMARY"},{shadeCode:"7/38",percentage:5,role:"SECONDARY"}];},
+      payload=>{payload.builderResult.candidates[0].blendScore=91;},
+      payload=>{payload.builderResult.candidates[0].components[0].role="NATURAL";},
+      payload=>{payload.packet.topCandidate.blendScore=91;},
+      payload=>{payload.packet.topCandidate.developerScore=89;},
+      payload=>{payload.packet.topCandidate.volume=30;},
+      payload=>{payload.packet.topCandidate.jointScore=91;}
+    ];
+    for(const tamper of cases){
+      const payload=structuredClone(createdPayload());
+      tamper(payload);
+      expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+    }
+  });
+  it("rejects duplicate Builder IDs and Packet IDs",()=>{
+    const duplicateBuilder=structuredClone(createdPayload());
+    duplicateBuilder.builderResult.candidates.push(structuredClone(duplicateBuilder.builderResult.candidates[0]));
+    expect(validateShadowEventPayload("CASE_CREATED",1,duplicateBuilder)).toBeNull();
+    const duplicatePacket=structuredClone(createdPayload());
+    duplicatePacket.packet.alternatives=[{...structuredClone(duplicatePacket.packet.topCandidate),rank:2}];
+    duplicatePacket.packet.candidateCount=4;
+    expect(validateShadowEventPayload("CASE_CREATED",1,duplicatePacket)).toBeNull();
+  });
+  it("rejects Packet candidate order that differs from the saved Joint Ranking",()=>{
+    const payload=structuredClone(createdPayload());
+    const builder2={...structuredClone(payload.builderResult.candidates[0]),candidateId:"blend_002",
+      components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
+    payload.builderResult.candidates.push(builder2);
+    const first=structuredClone(payload.packet.topCandidate);
+    const second={...structuredClone(first),rank:2,candidateId:"blend_002",
+      components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90,
+      developerScore:90,jointScore:90};
+    payload.packet.topCandidate={...second,rank:1};
+    payload.packet.alternatives=[{...first,rank:2}];
+    payload.packet.blendCount=2;
+    payload.packet.candidateCount=2;
+    payload.packet.evaluatedPairCount=2;
+    payload.packet.availableVolumes=[20];
+    payload.packet.jointRankingSnapshot={...payload.packet.jointRankingSnapshot,
+      blendCount:2,evaluatedPairCount:2,availableVolumes:[20],
+      candidates:[first,second]};
+    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+  });
+
 });
