@@ -113,6 +113,7 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   const baselineResponse=page.waitForResponse(response=>response.url().endsWith("/shadow-cases")&&response.request().method()==="POST");
   await page.getByRole("button",{name:"تسجيل Baseline وقفل التعديل"}).click();
   expect((await baselineResponse).status()).toBe(201);
+  await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"})).toBeEnabled();
   await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
   await expect(shadow.locator(".assessment-boundary").filter({hasText:"TARGET_DEPTH_RANGE_ABSENT"})).toBeVisible();
@@ -152,4 +153,26 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await page.getByRole("button",{name:"تسجيل النتيجة الفعلية وقياس الخطأ"}).click();
   await expect(page.getByText(/meanLevelError/)).toBeVisible();
   expect(api.events.length).toBe(4);
+});
+
+
+test("salon shadow case requires a skip reason and reveals Packet only after the skip event",async({page})=>{
+  const api=await installShadowApi(page);
+  await page.goto("/tests/e2e/workflow-harness.html");
+  await page.getByRole("button",{name:"حالة ظل الخبيرة"}).click();
+  await completeShadowInputs(page,true);
+  await page.getByLabel("حالة Baseline").selectOption("SKIPPED");
+  await page.getByRole("button",{name:"تسجيل Baseline وقفل التعديل"}).click();
+  await expect(page.getByRole("alert")).toContainText("اختاري سبب تخطي Baseline");
+  expect(api.readPayload()).toBeNull();
+  await page.getByLabel("سبب التخطي").selectOption("OTHER");
+  const baselineResponse=page.waitForResponse(response=>response.url().endsWith("/shadow-cases")&&response.request().method()==="POST");
+  await page.getByRole("button",{name:"تسجيل Baseline وقفل التعديل"}).click();
+  expect((await baselineResponse).status()).toBe(201);
+  expect(api.readPayload()).toHaveProperty("payload.expertBaseline.mode","SKIPPED");
+  expect(api.readPayload()).toHaveProperty("payload.expertBaseline.skipReason","OTHER");
+  await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toHaveCount(0);
+  await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
+  await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toBeVisible();
+  expect(api.events[0]).toHaveProperty("eventType","PACKET_REVEALED");
 });
