@@ -51,7 +51,7 @@ function validPacketCandidate(value:unknown):boolean{
     shades.add(component.shadeCode);
     total+=component.percentage;
   }
-  return total===100&&finite(value.rank,1,3)&&Number.isInteger(value.rank)&&
+  return total===100&&finite(value.rank,1,5)&&Number.isInteger(value.rank)&&
     typeof value.candidateId==="string"&&finite(value.predictedLevel,1,10)&&
     finite(value.naturalShare,0,1)&&finite(value.blendScore,0,100)&&
     finite(value.developerScore,0,100)&&finite(value.jointScore,0,100)&&
@@ -140,11 +140,17 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      snapshot.evaluatedPairCount!==snapshot.blendCount*snapshot.availableVolumes.length||
      !snapshot.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
   const packetCandidates=[packet.topCandidate,...(packet.alternatives as unknown[])];
+  const seenIds=new Set<unknown>();
+  const orderedUniqueSnapshot=snapshot.candidates.filter(item=>{
+    if(!record(item)||seenIds.has(item.candidateId))return false;
+    seenIds.add(item.candidateId);
+    return true;
+  }).slice(0,3);
   if(packetCandidates.length>3||new Set(packetCandidates.map(item=>record(item)?item.candidateId:null)).size!==packetCandidates.length||
-     packetCandidates.length>snapshot.candidates.length)return false;
+     packetCandidates.length!==orderedUniqueSnapshot.length)return false;
   for(let index=0;index<packetCandidates.length;index++){
-    const candidate=packetCandidates[index],ranked=snapshot.candidates[index];
-    if(!record(candidate)||!record(ranked)||candidate.rank!==index+1||ranked.rank!==index+1||
+    const candidate=packetCandidates[index],ranked=orderedUniqueSnapshot[index];
+    if(!record(candidate)||!record(ranked)||candidate.rank!==ranked.rank||
        candidate.candidateId!==ranked.candidateId||candidate.volume!==ranked.volume||
        !sameNumber(candidate.developerScore,ranked.developerScore)||
        !sameNumber(candidate.jointScore,ranked.jointScore)||
@@ -206,7 +212,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
      !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,payload.builderResult))return false;
   const rankedCandidates=[packet.topCandidate,...packet.alternatives];
-  if(!rankedCandidates.every((candidate,index)=>record(candidate)&&candidate.rank===index+1))return false;
+  if(!rankedCandidates.every((candidate,index)=>record(candidate)&&finite(candidate.rank,1,5)&&\n     Number.isInteger(candidate.rank)&&(index===0||Number(rankedCandidates[index-1]?.rank)<candidate.rank)))return false;
   if(!record(packet.scoreWeights)||packet.scoreWeights.blend!==0.65||
      packet.scoreWeights.developer!==0.35||
      !finite(packet.candidateCount,1,100)||!Number.isInteger(packet.candidateCount)||
