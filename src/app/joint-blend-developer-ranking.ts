@@ -75,6 +75,7 @@ export interface JointBlendDeveloperRankingResult {
 }
 const ROOT = ["schemaVersion", "rankingId", "createdAt", "context", "blends", "availableVolumes", "maxCandidates"] as const;
 const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore", "componentRoles"] as const;
+const REQUIRED_BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore"] as const;
 const COMPONENT = ["shadeCode", "percentage"] as const;
 const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
@@ -177,7 +178,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
       input.blends.forEach((blend, index) => {
         const path = "blends." + index;
         if (!record(blend)) { add(errors, "INVALID_TYPE", path); return; }
-        keys(blend, BLEND, BLEND, path, errors);
+        keys(blend, BLEND, REQUIRED_BLEND, path, errors);
         if (own(blend, "candidateId")) {
           if (typeof blend.candidateId !== "string") add(errors, "INVALID_TYPE", path + ".candidateId");
           else if (!IDENTIFIER.test(blend.candidateId)) add(errors, "INVALID_IDENTIFIER", path + ".candidateId");
