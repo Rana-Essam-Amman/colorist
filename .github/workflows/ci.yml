@@ -77,6 +77,7 @@ jobs:
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0019_authenticated_artifact_transcription_events.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0020_independent_artifact_transcription_reviews.sql
           psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0021_salon_shadow_case_events.sql
+          psql --host localhost --username postgres --dbname colorist_test --set ON_ERROR_STOP=1 --file backend/db/migrations/0022_blind_expert_baseline_packet_reveal.sql
       - name: Verify runtime roles and tenant isolation
         env:
           PGPASSWORD: postgres
