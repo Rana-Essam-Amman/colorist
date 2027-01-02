@@ -90,6 +90,16 @@ function createdPayload() {
             liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]}
         ]}}};
 }
+function firstBuilderCandidate(payload:ReturnType<typeof createdPayload>){
+  const candidate=payload.builderResult.candidates[0];
+  if(!candidate)throw new Error("Builder fixture candidate missing");
+  return candidate;
+}
+function firstBuilderComponent(payload:ReturnType<typeof createdPayload>){
+  const component=firstBuilderCandidate(payload).components[0];
+  if(!component)throw new Error("Builder fixture component missing");
+  return component;
+}
 describe("salon shadow event validation",()=>{
   it("accepts and preserves all four diagnosis zones and full chemical history",()=>{
     const payload=createdPayload();
@@ -132,9 +142,9 @@ describe("salon shadow event validation",()=>{
   it("rejects Builder/Packet candidate identity, component, role and score tampering",()=>{
     const cases:Array<(payload:ReturnType<typeof createdPayload>)=>void>=[
       payload=>{payload.packet.topCandidate.candidateId="not_in_builder";},
-      payload=>{payload.builderResult.candidates[0].components[0].percentage=95;},
-      payload=>{payload.builderResult.candidates[0].blendScore=91;},
-      payload=>{Object.assign(payload.builderResult.candidates[0].components[0],{role:"NATURAL"});},
+      payload=>{firstBuilderComponent(payload).percentage=95;},
+      payload=>{firstBuilderCandidate(payload).blendScore=91;},
+      payload=>{Object.assign(firstBuilderComponent(payload),{role:"NATURAL"});},
       payload=>{payload.packet.topCandidate.blendScore=91;},
       payload=>{payload.packet.topCandidate.developerScore=89;},
       payload=>{payload.packet.topCandidate.volume=30;},
@@ -148,7 +158,7 @@ describe("salon shadow event validation",()=>{
   });
   it("rejects duplicate Builder IDs and Packet IDs",()=>{
     const duplicateBuilder=structuredClone(createdPayload());
-    duplicateBuilder.builderResult.candidates.push(structuredClone(duplicateBuilder.builderResult.candidates[0]));
+    duplicateBuilder.builderResult.candidates.push(structuredClone(firstBuilderCandidate(duplicateBuilder)));
     expect(validateShadowEventPayload("CASE_CREATED",1,duplicateBuilder)).toBeNull();
     const duplicatePacket=structuredClone(createdPayload());
     Object.assign(duplicatePacket.packet,{alternatives:[{...structuredClone(duplicatePacket.packet.topCandidate),rank:2}]});
@@ -157,7 +167,7 @@ describe("salon shadow event validation",()=>{
   });
   it("rejects Packet candidate order that differs from the saved Joint Ranking",()=>{
     const payload=structuredClone(createdPayload());
-    const builder2={...structuredClone(payload.builderResult.candidates[0]),candidateId:"blend_002",
+    const builder2={...structuredClone(firstBuilderCandidate(payload)),candidateId:"blend_002",
       components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
     payload.builderResult.candidates.push(builder2);
     const first=structuredClone(payload.packet.topCandidate);
@@ -186,7 +196,7 @@ describe("salon shadow event validation",()=>{
       payload=>{payload.packet.topCandidate.developerScore=89;},
       payload=>{payload.packet.topCandidate.volume=30;},
       payload=>{payload.packet.topCandidate.jointScore=91;},
-      payload=>{payload.builderResult.candidates.push(structuredClone(payload.builderResult.candidates[0]));},
+      payload=>{payload.builderResult.candidates.push(structuredClone(firstBuilderCandidate(payload)));},
       payload=>{Object.assign(payload.packet,{alternatives:[{...structuredClone(payload.packet.topCandidate),rank:2}]});},
       payload=>{
         const first=structuredClone(payload.packet.topCandidate);
@@ -204,7 +214,9 @@ describe("salon shadow event validation",()=>{
     ];
     for(let index=0;index<tamperCases.length;index++){
       const payload=structuredClone(createdPayload());
-      tamperCases[index](payload);
+      const tamper=tamperCases[index];
+      if(!tamper)throw new Error("Tamper fixture missing");
+      tamper(payload);
       const createShadowCase=vi.fn(async()=>({kind:"created" as const,
         caseId:"11111111-1111-4111-8111-111111111111",
         eventId:"22222222-2222-4222-8222-222222222222",sequence:1}));
