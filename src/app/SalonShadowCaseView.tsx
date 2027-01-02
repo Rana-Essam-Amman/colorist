@@ -316,7 +316,6 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
     finally{setBusy(false);}
   };
   const packet=workflow?.packet??null;
-  const isGated=packet?.status==="GATED";
   const updateHistory=(value:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][])=>{
     const normalized:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][]=
       value.includes("NONE")?["NONE"]:value.filter(item=>item!=="NONE");
