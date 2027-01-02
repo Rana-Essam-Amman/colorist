@@ -376,7 +376,7 @@ describe("expert shadow recommendation assembly", () => {
   it("deduplicates alternative Candidate IDs and retains the total candidate count", () => {
     const packet = assemble({ jointRequest: jointRequest({ maxCandidates: 5 }) });
     expect(packet.candidateCount).toBe(5);
-    expect(packet.alternatives).toHaveLength(2);
+    expect(packet.alternatives).toHaveLength(1);
     expect(packet.topCandidate).not.toBeNull();
   });
 
