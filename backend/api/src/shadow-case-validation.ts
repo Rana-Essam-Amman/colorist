@@ -29,6 +29,7 @@ function containsForbiddenPersonalData(value:unknown):boolean{
     /^(clientName|customerName|phone|phoneNumber|image|photo|imageUrl|photoUrl)$/i.test(key)||
     containsForbiddenPersonalData(child));
 }
+// Joint Ranking rounds to one decimal; half of the 0.1 step is the maximum accepted rounding drift.
 const JOINT_SCORE_TOLERANCE=0.05;
 function sameNumber(left:unknown,right:unknown,tolerance=0):boolean{
   return typeof left==="number"&&typeof right==="number"&&Number.isFinite(left)&&
@@ -122,8 +123,10 @@ function validChemicalHistorySnapshot(value:unknown):boolean{
 }
 function validJointRankingConsistency(packet:Record<string,unknown>,builder:Record<string,unknown>):boolean{
   const snapshot=packet.jointRankingSnapshot;
-  if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
+  if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","targetDepthRange","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
      typeof snapshot.rankingId!=="string"||snapshot.rankingId!==packet.jointRankingId||
+     !record(snapshot.targetDepthRange)||!finite(snapshot.targetDepthRange.min,1,10)||
+     !finite(snapshot.targetDepthRange.max,1,10)||snapshot.targetDepthRange.min>snapshot.targetDepthRange.max||
      !record(snapshot.scoreWeights)||!Array.isArray(snapshot.availableVolumes)||
      !Array.isArray(snapshot.candidates)||!snapshot.candidates.every(validPacketCandidate))return false;
   const builderCandidates=builder.candidates;
@@ -199,7 +202,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
   const range=targetSummary.targetDepthRange;
-  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
+  if(!record(packet.jointRankingSnapshot)||\n     JSON.stringify(packet.jointRankingSnapshot.targetDepthRange)!==JSON.stringify(range))return false;\n  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
      targetSummary.level<range.min||targetSummary.level>range.max)return false;
   const trace=payload.serviceDecisionTrace;
   if(!record(trace.initial)||!record(trace.final)||
@@ -224,9 +227,9 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !finite(packet.evaluatedPairCount,1,10000)||!Number.isInteger(packet.evaluatedPairCount))return false;
   if(!Array.isArray(packet.availableVolumes)||packet.availableVolumes.length<1||
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
-  if(packet.builderStatus!==null||packet.status==="GATED"||
+  if(packet.builderStatus!==null||\n     (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||\n     payload.serviceDecision.blockerCodes.length!==0||
      JSON.stringify(packet.contextBlockers)!==JSON.stringify(payload.serviceDecision.blockerCodes)||
-     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
+     !Array.isArray(packet.contextWarnings)||!packet.contextWarnings.every(item=>typeof item==="string")||\n     !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||\n     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
      !payload.builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
   return true;
 }
