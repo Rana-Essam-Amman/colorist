@@ -215,7 +215,7 @@ function packetStatus(result: JointBlendDeveloperRankingResult): ExpertShadowRec
   return "READY_FOR_EMPLOYEE_REVIEW";
 }
 const GATE_WARNINGS = ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] as const;
-const GATE_TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const GATE_TIMESTAMP = TIMESTAMP;
 function validateBuilderGateRequest(input: unknown): input is ExpertShadowRecommendationBuilderGateRequest {
   if (!isObject(input) || input.schemaVersion !== 1 ||
       typeof input.recommendationId !== "string" || !IDENTIFIER.test(input.recommendationId) ||
