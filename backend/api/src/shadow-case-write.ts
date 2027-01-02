@@ -161,15 +161,22 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
        ), eligible_outcomes AS (
          SELECT o.case_id,o.payload AS outcome,c.created,c.snapshot
          FROM latest_outcome o JOIN completed c USING(case_id)
+       ), latest_baseline_correction AS (
+         SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
+         FROM app.salon_shadow_case_events e
+         WHERE e.tenant_id=$1::uuid AND e.event_type='EXPERT_BASELINE_CORRECTED'
+         ORDER BY e.case_id,e.sequence_number DESC
        ), pilot_completed AS (
-         SELECT c.case_id,c.created,r.payload AS snapshot
+         SELECT c.case_id,c.payload AS created,
+           COALESCE(b.payload,c.payload)->'expertBaseline' AS baseline,r.payload AS snapshot
          FROM latest_created c JOIN latest_reveal r USING(case_id)
+         LEFT JOIN latest_baseline_correction b USING(case_id)
          WHERE c.schema_version=2 AND c.payload->>'caseKind'='REAL_SALON'
-           AND r.payload->'packet'->>'status' IN ('READY_FOR_EMPLOYEE_REVIEW','NEEDS_SERVICE_REVIEW')
+           AND r.payload->'packet'->>'status'='READY_FOR_EMPLOYEE_REVIEW'
        ), blind_cases AS (
-         SELECT p.case_id,p.created->'expertBaseline' AS baseline,p.snapshot
+         SELECT p.case_id,p.baseline,p.snapshot
          FROM pilot_completed p
-         WHERE p.created->'expertBaseline'->>'mode'='BLIND_RECORDED'
+         WHERE p.baseline->>'mode'='BLIND_RECORDED'
        ), formula_cases AS (
          SELECT * FROM blind_cases
          WHERE jsonb_array_length(COALESCE(baseline->'components','[]'::jsonb))>0
