@@ -9,7 +9,7 @@ V0.8.2 uses the existing append-only salon shadow event stream with a versioned 
 - The database assigns `created_at` and `sequence_number` to each event. The API rejects decision, strand, and outcome events before Packet reveal and rejects a second reveal.
 - A V0.8.2 case with a baseline but no `PACKET_REVEALED` event is an incomplete Draft. It cannot accept downstream outcomes and is excluded from `pilotCompletedCount`, outcome metrics, and blind-agreement metrics.
 - V0.8.1 `CASE_CREATED` schemaVersion **1** remains unchanged and readable. Its full snapshot, including Packet, remains in `current.created`; the read model also exposes that legacy snapshot through `current.packet`. V0.8.2 exposes the revealed event through `current.packet`.
-- Baseline corrections append `EXPERT_BASELINE_CORRECTED` schemaVersion 2 after reveal, with `replacesEventId` pointing to the original `CASE_CREATED` baseline or a prior correction. The original event is never rewritten or deleted. The correction must preserve the original `caseKind`; metrics use the latest baseline correction.
+- Baseline corrections append `EXPERT_BASELINE_CORRECTED` schemaVersion 2 only after reveal, with `replacesEventId` pointing to the original `CASE_CREATED` baseline or a prior correction and a required structured `correctionReason` (`DATA_ENTRY_ERROR`, `EXPERT_REASSESSMENT`, or `OTHER`). The original event is never rewritten or deleted. The correction must preserve the original `caseKind`. Corrections remain visible in the Timeline but never replace the pre-reveal `CASE_CREATED.expertBaseline` used as the blind-measurement source.
 
 Idempotency keys and request fingerprints remain enforced by the existing database append function. Each event is immutable; corrections are new events linked to the event they supersede.
 
@@ -33,11 +33,11 @@ A skipped baseline contains `mode: "SKIPPED"`, a required reason (`NO_INDEPENDEN
 All pilot metrics are calculated from persisted events in the database:
 
 - `pilotCompletedCount`: REAL_SALON schemaVersion 2 cases with a ready Packet reveal. This includes recorded and skipped baselines.
-- `blindAgreementN`: completed REAL_SALON cases whose latest baseline is `BLIND_RECORDED`; TEST_FIXTURE and SKIPPED cases are excluded.
+- `blindAgreementN`: completed REAL_SALON cases whose original `CASE_CREATED.expertBaseline` is `BLIND_RECORDED`; TEST_FIXTURE and originally SKIPPED cases are excluded. Post-reveal corrections, including SKIPPED-to-BLIND changes, cannot change the measurement cohort or its values.
 - Service agreement compares baseline service route with the revealed service decision.
 - Developer Volume agreement compares non-null baseline developer volume with the revealed Packet winner volume.
 - Exact formula match compares shadeCode/percentage components independent of component order.
-- Average formula distance aligns components by shadeCode, treats missing shades as 0%, sums absolute percentage differences, then divides by 2 (range 0–100).
+- Average formula distance aligns the original pre-reveal expert components with winner components by shadeCode, treats missing shades as 0%, sums absolute percentage differences, then divides by 2 (range 0–100).
 
 No success threshold or “Near Match” classification is inferred. SKIPPED cases with a reveal remain eligible for ordinary outcome metrics; baseline-only drafts and TEST_FIXTURE cases do not.
 
