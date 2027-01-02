@@ -468,11 +468,24 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
     {caseId&&packetRevealed&&<section className="diagnosis-card">
       <h3>05 · متابعة الحالة المحفوظة</h3><p>معرّف الحالة: <code>{caseId}</code></p>
       <label>معرّف الحدث الذي يصححه (اختياري)<input value={replacementId} onChange={e=>setReplacementId(e.target.value)}/></label>
-      <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="ACCEPTED">قبول للمراجعة</option><option value="REJECTED">رفض</option><option value="NEEDS_REVISION">تحتاج تعديل</option></select></label>
-      <button type="button" disabled={busy} onClick={()=>append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString()},...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل قرار الخبيرة</button>
-      <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
+      <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}>
+        <option value="">اختاري القرار صراحةً</option><option value="ACCEPTED">قبول</option><option value="MODIFIED">تعديل</option><option value="REJECTED">رفض</option></select></label>
+      {decision!==""&&decision!=="ACCEPTED"&&<>
+        <label>سبب القرار<select value={decisionReasonCode} onChange={e=>setDecisionReasonCode(e.target.value)}>
+          <option value="">اختاري السبب</option><option value="FORMULA_CHANGED">الصيغة مختلفة</option><option value="TARGET_MISMATCH">الهدف غير مطابق</option><option value="SAFETY_CONCERN">اعتبار سلامة</option><option value="SERVICE_MISMATCH">مسار الخدمة غير مناسب</option><option value="OTHER">سبب آخر</option></select></label>
+        <label>تفصيل السبب — اختياري<textarea value={decisionReasonNote} onChange={e=>setDecisionReasonNote(e.target.value)}/></label>
+      </>}
+      {decision==="MODIFIED"&&<label>الصيغة المعدلة بصيغة JSON (مكونات shadeCode وpercentage)<textarea value={modifiedComponentsText} onChange={e=>setModifiedComponentsText(e.target.value)}/></label>}
+      <button type="button" disabled={busy||decision===""||(decision!=="ACCEPTED"&&decisionReasonCode==="")} onClick={()=>{
+        let modifiedComponents:unknown;
+        if(decision==="MODIFIED"){try{modifiedComponents=JSON.parse(modifiedComponentsText);}catch{setError("صيغة JSON المعدلة غير صالحة.");return;}}
+        void append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString(),
+          ...(decision==="ACCEPTED"?{}:{reasonCode:decisionReasonCode,...(decisionReasonNote.trim()?{reasonNote:decisionReasonNote.trim()}:{})}),
+          ...(decision==="MODIFIED"?{modifiedComponents}:{})},...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})});
+      }}>تسجيل قرار الخبيرة</button>
+      <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option value="">اختاري النتيجة صراحةً</option><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
       <label>ملاحظات الخصلة<textarea value={strandNotes} onChange={e=>setStrandNotes(e.target.value)}/></label>
-      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString(),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل نتيجة الخصلة</button>
+      <button type="button" disabled={busy||strandResult===""} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString(),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل نتيجة الخصلة</button>
       <h4>النتيجة الفعلية</h4>
       <div className="diagnosis-fields">
         <label>المستوى الفعلي<input type="number" min="1" max="10" step="0.1" value={actualLevel} onChange={e=>setActualLevel(e.target.value)}/></label>
