@@ -59,7 +59,7 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     const body=await readJsonObject(context.req.raw);
     if(!body||Object.keys(body).some(k=>!["eventType","schemaVersion","payload"].includes(k))||
        typeof body.eventType!=="string"||body.eventType==="CASE_CREATED"||
-       (body.schemaVersion!==1&&!(["PACKET_REVEALED","EXPERT_BASELINE_CORRECTED"].includes(body.eventType)&&body.schemaVersion===2)))return context.json({error:"invalid_shadow_event"},400);
+       (body.schemaVersion!==1&&!((body.eventType==="PACKET_REVEALED"||body.eventType==="EXPERT_BASELINE_CORRECTED")&&body.schemaVersion===2)))return context.json({error:"invalid_shadow_event"},400);
     const eventTypes: readonly ShadowCaseEventType[] = [
       "PACKET_REVEALED","EXPERT_BASELINE_CORRECTED","EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","CASE_ABORTED"
     ];
