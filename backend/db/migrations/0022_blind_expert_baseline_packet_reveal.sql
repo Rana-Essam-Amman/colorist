@@ -58,7 +58,14 @@ BEGIN
       bool_or(e.event_type='PACKET_REVEALED') INTO baseline_version,revealed
       FROM app.salon_shadow_case_events e WHERE e.tenant_id=p_tenant_id AND e.case_id=p_case_id;
     IF baseline_version=2 THEN
-      IF p_event_type='PACKET_REVEALED' AND (revealed OR p_schema_version<>2) THEN
+      IF p_event_type='PACKET_REVEALED' AND (
+        revealed OR p_schema_version<>2 OR NOT EXISTS(
+          SELECT 1 FROM app.salon_shadow_case_events original
+          WHERE original.tenant_id=p_tenant_id AND original.case_id=p_case_id
+            AND original.event_type='CASE_CREATED'
+            AND original.payload->>'caseKind'=p_payload->>'caseKind'
+        )
+      ) THEN
         RETURN QUERY SELECT 'invalid'::text,NULL::uuid,NULL::uuid,NULL::integer; RETURN;
       END IF;
       IF p_event_type NOT IN ('PACKET_REVEALED','EXPERT_BASELINE_CORRECTED','CASE_ABORTED') AND NOT COALESCE(revealed,false) THEN

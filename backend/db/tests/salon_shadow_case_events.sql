@@ -104,6 +104,12 @@ BEGIN
   '{"decision":{"outcome":"ACCEPTED"}}'::jsonb,repeat('7',64),
   'shadow-decision-before-reveal-0001',repeat('8',64),NULL);
  IF blocked_row.result<>'invalid' THEN RAISE EXCEPTION 'pre-reveal decision returned % with baseline schema %',blocked_row.result,baseline_schema_version; END IF;
+ SELECT * INTO blocked_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e1313131-1313-4131-8131-131313131313',NULL,'PACKET_REVEALED',2,'shadow-event-colorist',
+  '{"caseKind":"TEST_FIXTURE","packet":{"status":"READY_FOR_EMPLOYEE_REVIEW"}}'::jsonb,
+  repeat('2',64),'shadow-packet-kind-mismatch-0001',repeat('3',64),NULL);
+ IF blocked_row.result<>'invalid' THEN RAISE EXCEPTION 'Packet reveal changed the original case kind'; END IF;
  SELECT * INTO reveal_row FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eddddddd-dddd-4ddd-8ddd-dddddddddddd',NULL,'PACKET_REVEALED',2,'shadow-event-colorist',
