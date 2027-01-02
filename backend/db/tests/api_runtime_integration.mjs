@@ -894,9 +894,32 @@ async function main() {
   const blindCreated=await createBaseline("REAL_SALON",blindBaseline,"shadow-v082-blind-baseline-0001");
   assert.equal(blindCreated.status,201,"V0.8.2 blind baseline must be created before Packet reveal");
   const blindCase=await blindCreated.json();
-  const blindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",shadowCasePayload("REAL_SALON"),
+  const blindSnapshot=shadowCasePayload("REAL_SALON");
+  const blindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
     "shadow-v082-blind-reveal-0001",2);
   assert.equal(blindReveal.status,201,"server must append Packet reveal after baseline");
+  const replayedBlindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
+    "shadow-v082-blind-reveal-0001",2);
+  assert.equal(replayedBlindReveal.status,200,"same reveal key and fingerprint must replay idempotently");
+  const changedSameKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",
+    {...blindSnapshot,serviceDecision:{...blindSnapshot.serviceDecision,serviceRoute:"DEFER_SERVICE"}},
+    "shadow-v082-blind-reveal-0001",2);
+  assert.equal(changedSameKeyReveal.status,409,"same reveal key with a different snapshot must conflict");
+  const differentKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",
+    {...blindSnapshot,serviceDecision:{...blindSnapshot.serviceDecision,serviceRoute:"DEFER_SERVICE"}},
+    "shadow-v082-blind-reveal-0002",2);
+  assert.equal(differentKeyReveal.status,422,"a second reveal with a different key and snapshot must be rejected");
+  const blindCorrection=await appendShadow(blindCase.caseId,"EXPERT_BASELINE_CORRECTED",{
+    caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:"7/43",percentage:100}],developerVolume:20,expectedLevel:7,confidence:5},
+    replacesEventId:blindCase.eventId,correctionReason:"DATA_ENTRY_ERROR"
+  },"shadow-v082-blind-correction-0001",2);
+  assert.equal(blindCorrection.status,201,"post-reveal correction must append without rewriting the blind measurement source");
+  const draftCorrection=await appendShadow(blindCase.caseId,"EXPERT_BASELINE_CORRECTED",{
+    caseKind:"REAL_SALON",expertBaseline:blindBaseline,replacesEventId:blindCase.eventId,
+    correctionReason:"EXPERT_REASSESSMENT"
+  },"shadow-v082-draft-correction-0001",2);
+  assert.equal(draftCorrection.status,201,"corrections after reveal append as a separate event");
   const blindOutcome=await appendShadow(blindCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
     caseKind:"REAL_SALON",actualLevel:7,actualReflections:[1],processingMinutes:35,
     actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30
@@ -910,6 +933,11 @@ async function main() {
   const skippedReveal=await appendShadow(skippedCase.caseId,"PACKET_REVEALED",shadowCasePayload("REAL_SALON"),
     "shadow-v082-skipped-reveal-0001",2);
   assert.equal(skippedReveal.status,201);
+  const skippedToBlindCorrection=await appendShadow(skippedCase.caseId,"EXPERT_BASELINE_CORRECTED",{
+    caseKind:"REAL_SALON",expertBaseline:blindBaseline,replacesEventId:skippedCase.eventId,
+    correctionReason:"EXPERT_REASSESSMENT"
+  },"shadow-v082-skipped-to-blind-correction-0001",2);
+  assert.equal(skippedToBlindCorrection.status,201,"a post-reveal correction may be recorded but must not convert SKIPPED into a blind measurement");
   const skippedOutcome=await appendShadow(skippedCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
     caseKind:"REAL_SALON",actualLevel:7,actualReflections:[1],processingMinutes:35,
     actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30
@@ -931,6 +959,11 @@ async function main() {
   const incompleteDraft=await createBaseline("REAL_SALON",blindBaseline,"shadow-v082-draft-baseline-0001");
   assert.equal(incompleteDraft.status,201,"baseline without reveal remains a draft");
   const incompleteDraftCase=await incompleteDraft.json();
+  const blockedDraftCorrection=await appendShadow(incompleteDraftCase.caseId,"EXPERT_BASELINE_CORRECTED",{
+    caseKind:"REAL_SALON",expertBaseline:blindBaseline,replacesEventId:incompleteDraftCase.eventId,
+    correctionReason:"DATA_ENTRY_ERROR"
+  },"shadow-v082-draft-correction-0002",2);
+  assert.equal(blockedDraftCorrection.status,422,"baseline correction must not be appended before Packet reveal");
   const blockedDraftOutcome=await appendShadow(incompleteDraftCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
     caseKind:"REAL_SALON",actualLevel:7,actualReflections:[1],processingMinutes:35,
     actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30
@@ -957,8 +990,9 @@ async function main() {
   assert.ok(Math.abs(metrics.meanPrimaryReflectionError-(1/3))<0.000001,
     "primary reflection error averages the corrected legacy outcome and the blind and skipped pilot outcomes, excluding TEST_FIXTURE reflection 9");
   assert.equal(metrics.pilotCompletedCount,2,"only REAL_SALON baselines with a ready Packet reveal count as completed pilots");
-  assert.equal(metrics.blindAgreementN,1,"SKIPPED and TEST_FIXTURE cases must be excluded from blind agreement");
-  assert.equal(metrics.serviceAgreementPercent,100,"blind service-route agreement is calculated from persisted baseline and revealed decision");
+  assert.equal(metrics.blindAgreementN,1,"SKIPPED, post-reveal SKIPPED-to-BLIND corrections, and TEST_FIXTURE cases must be excluded from blind agreement");
+  assert.equal(metrics.serviceAgreementPercent,100,"service agreement uses the original pre-reveal baseline, not a post-reveal correction");
+  assert.equal(metrics.averageFormulaDistance,50,"formula distance remains anchored to the original 50/50 baseline even after a post-reveal correction to 100/0");
   assert.equal(metrics.developerVolumeAgreementPercent,100,"developer-volume agreement compares baseline with the winner");
   assert.equal(metrics.exactFormulaMatchPercent,0,"shade-code formula comparison detects the 50/50 versus 100/0 difference");
   assert.ok(Math.abs(metrics.averageFormulaDistance-50)<0.000001,
