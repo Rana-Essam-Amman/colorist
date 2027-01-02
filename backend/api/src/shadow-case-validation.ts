@@ -203,7 +203,9 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
   const range=targetSummary.targetDepthRange;
-  if(!record(packet.jointRankingSnapshot)||\n     JSON.stringify(packet.jointRankingSnapshot.targetDepthRange)!==JSON.stringify(range))return false;\n  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
+  if(!record(packet.jointRankingSnapshot)||
+     JSON.stringify(packet.jointRankingSnapshot.targetDepthRange)!==JSON.stringify(range))return false;
+  if(!finite(range.min,1,10)||!finite(range.max,1,10)||range.min>range.max||
      targetSummary.level<range.min||targetSummary.level>range.max)return false;
   const trace=payload.serviceDecisionTrace;
   if(!record(trace.initial)||!record(trace.final)||
@@ -227,9 +229,13 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !finite(packet.evaluatedPairCount,1,10000)||!Number.isInteger(packet.evaluatedPairCount))return false;
   if(!Array.isArray(packet.availableVolumes)||packet.availableVolumes.length<1||
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
-  if(packet.builderStatus!==null||\n     (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||\n     payload.serviceDecision.blockerCodes.length!==0||
+  if(packet.builderStatus!==null||
+     (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||
+     payload.serviceDecision.blockerCodes.length!==0||
      JSON.stringify(packet.contextBlockers)!==JSON.stringify(payload.serviceDecision.blockerCodes)||
-     !Array.isArray(packet.contextWarnings)||!packet.contextWarnings.every(item=>typeof item==="string")||\n     !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||\n     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
+     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
+     !Array.isArray(packet.contextWarnings)||!packet.contextWarnings.every(item=>typeof item==="string")||
+     !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||
      !payload.builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
   return true;
 }
