@@ -14,8 +14,12 @@ CREATE OR REPLACE FUNCTION app.append_salon_shadow_case_event(
 RETURNS TABLE(result text,returned_case_id uuid,returned_event_id uuid,returned_sequence integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog
 AS $function$
-DECLARE actor_role text; existing app.salon_shadow_case_events%ROWTYPE; next_sequence integer;
-DECLARE baseline_version integer; revealed boolean;
+DECLARE
+  actor_role text;
+  existing app.salon_shadow_case_events%ROWTYPE;
+  next_sequence integer;
+  baseline_version integer;
+  revealed boolean;
 BEGIN
   IF p_tenant_id IS NULL OR p_case_id IS NULL OR p_event_id IS NULL OR p_event_type IS NULL
     OR p_event_type NOT IN ('CASE_CREATED','PACKET_REVEALED','EXPERT_DECISION_RECORDED',
