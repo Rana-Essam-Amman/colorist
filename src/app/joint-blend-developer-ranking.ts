@@ -23,7 +23,7 @@ export type JointBlendDeveloperRankingStatus =
   (typeof JOINT_BLEND_DEVELOPER_RANKING_STATUSES)[number];
 export type JointBlendDeveloperRankingErrorCode =
   (typeof JOINT_BLEND_DEVELOPER_RANKING_ERROR_CODES)[number];
-export interface JointBlendComponent { shadeCode: string; percentage: number; }
+export interface JointBlendComponent { shadeCode: string; percentage: number; role?: "PRIMARY" | "SECONDARY" | "NATURAL" | "DEPTH_ANCHOR"; }
 export interface JointBlendInput {
   candidateId: string;
   components: JointBlendComponent[];
@@ -74,7 +74,7 @@ export interface JointBlendDeveloperRankingResult {
 }
 const ROOT = ["schemaVersion", "rankingId", "createdAt", "context", "blends", "availableVolumes", "maxCandidates"] as const;
 const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore"] as const;
-const COMPONENT = ["shadeCode", "percentage"] as const;
+const COMPONENT = ["shadeCode", "percentage", "role"] as const;
 const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
 const SHADE = /^[A-Za-z0-9/-]+$/;
@@ -106,7 +106,7 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
   value.forEach((item, index) => {
     const p = path + "." + index;
     if (!record(item)) { add(errors, "INVALID_TYPE", p); valid = false; totalValid = false; return; }
-    keys(item, COMPONENT, COMPONENT, p, errors);
+    keys(item, COMPONENT, ["shadeCode", "percentage"], p, errors);\n    if (Object.prototype.hasOwnProperty.call(item, "role") &&\n        !["PRIMARY", "SECONDARY", "NATURAL", "DEPTH_ANCHOR"].some(role => role === item.role)) {\n      add(errors, "INVALID_ENUM_VALUE", p + ".role");\n    }
     if (own(item, "shadeCode")) {
       if (typeof item.shadeCode !== "string") add(errors, "INVALID_TYPE", p + ".shadeCode");
       else if (!SHADE.test(item.shadeCode)) add(errors, "INVALID_SHADE_CODE", p + ".shadeCode");
