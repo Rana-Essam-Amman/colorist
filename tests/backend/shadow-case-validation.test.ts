@@ -92,6 +92,76 @@ function firstBuilderComponent(payload:ReturnType<typeof createdPayload>){
   if(!component)throw new Error("Builder fixture component missing");
   return component;
 }
+
+function sixCandidatePayload() {
+  const payload=structuredClone(createdPayload());
+  const shades=["7/43","7/38","7/44","7/45","7/46","7/47"];
+  const builderCandidates=shades.map((shadeCode,index)=>({
+    candidateId:"blend_00"+String(index+1),
+    components:[{shadeCode,percentage:100,role:"PRIMARY"}],
+    nominalLevel:6.9,
+    proxyReflections:[{digit:3,family:"GOLD",sharePercent:100}],
+    proxyPrimaryIntensityPercent:100,
+    blendScore:92-index,
+    reasons:[],assumptions:[]
+  }));
+  const rankedCandidates=shades.map((shadeCode,index)=>{
+    const blendScore=92-index;
+    const developerScore=90;
+    return {
+      rank:index+1,
+      candidateId:"blend_00"+String(index+1),
+      components:[{shadeCode,percentage:100}],
+      componentRoles:[{shadeCode,percentage:100,role:"PRIMARY"}],
+      predictedLevel:6.9,
+      naturalShare:0,
+      blendScore,
+      volume:20,
+      developerScore,
+      jointScore:Math.floor((0.65*blendScore+0.35*developerScore)*10+0.5)/10,
+      liftDelta:null,
+      fragileHair:false,
+      developerReasons:[],
+      developerWarnings:[]
+    };
+  });
+  Object.assign(payload.builderResult,{candidates:builderCandidates});
+  Object.assign(payload.packet,{
+    candidateCount:rankedCandidates.length,
+    blendCount:builderCandidates.length,
+    evaluatedPairCount:builderCandidates.length*4,
+    topCandidate:rankedCandidates[0],
+    alternatives:rankedCandidates.slice(1,5)
+  });
+  Object.assign(payload.packet.jointRankingSnapshot,{
+    blendCount:builderCandidates.length,
+    evaluatedPairCount:builderCandidates.length*4,
+    candidates:rankedCandidates
+  });
+  return payload;
+}
+async function postCreatedPayload(payload:ReturnType<typeof createdPayload>,key:string) {
+  const createShadowCase=vi.fn(async()=>({kind:"created" as const,
+    caseId:"11111111-1111-4111-8111-111111111111",
+    eventId:"22222222-2222-4222-8222-222222222222",sequence:1}));
+  const app=new Hono();
+  registerShadowCaseRoutes(app,{
+    verifyAccessToken:async()=>({subject:"employee-shadow-test"}),
+    resolveTenantMembership:async()=>({role:"colorist"}),
+    createShadowCase,
+    appendShadowCaseEvent:async()=>({kind:"invalid",caseId:null,eventId:null,sequence:null}),
+    readShadowCase:async()=>null,listShadowCases:async()=>[],
+    readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
+      meanLevelError:null,meanPrimaryReflectionError:null})
+  });
+  const response=await app.request(
+    "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",
+    {method:"POST",headers:{Authorization:"Bearer test-token","Content-Type":"application/json",
+      "Idempotency-Key":key},body:JSON.stringify({schemaVersion:1,payload})}
+  );
+  return {response,createShadowCase};
+}
+
 describe("salon shadow event validation",()=>{
   it("accepts and preserves all four diagnosis zones and full chemical history",()=>{
     const payload=createdPayload();
