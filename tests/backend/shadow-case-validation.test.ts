@@ -67,7 +67,7 @@ function createdPayload() {
       approvedForFormulaExecution:false,developerGramsConfirmed:null},
     packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,builderStatus:null,jointRankingId:"ranking_001",
       contextBlockers:[],contextWarnings:[],aggregatedWarnings:[],
-      scoreWeights:{blend:0.65,developer:0.35},candidateCount:4,blendCount:1,evaluatedPairCount:4,
+      scoreWeights:{blend:0.65,developer:0.35},candidateCount:1,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
         components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
@@ -80,15 +80,6 @@ function createdPayload() {
           {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
             predictedLevel:6.9,naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
             liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
-          {rank:2,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
-            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:10,developerScore:80,jointScore:87.8,
-            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
-          {rank:3,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
-            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:30,developerScore:70,jointScore:84.3,
-            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
-          {rank:4,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
-            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:40,developerScore:60,jointScore:80.8,
-            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]}
         ]}}};
 }
 function firstBuilderCandidate(payload:ReturnType<typeof createdPayload>){
