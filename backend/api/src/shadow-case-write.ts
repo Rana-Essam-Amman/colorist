@@ -146,7 +146,7 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
          FROM latest_outcome o JOIN latest_created c USING(case_id)
          WHERE c.payload->>'caseKind'='REAL_SALON'
        )
-       SELECT (SELECT COUNT(*)::int FROM app.salon_shadow_cases c
+       SELECT COUNT(*)::int AS n,\n         (SELECT COUNT(*)::int FROM app.salon_shadow_cases c
          JOIN latest_created lc ON lc.case_id=c.case_id
          WHERE c.tenant_id=$1::uuid AND c.status='ACTIVE'
            AND lc.payload->>'caseKind'='REAL_SALON') AS case_count,
@@ -161,7 +161,7 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
        FROM eligible`,[tenantId]);
     await client.query("COMMIT");
     const row=result.rows[0];
-    return {cohort:"REAL_SALON",caseCount:row?.case_count??0,outcomeCount:row?.outcome_count??0,
+    return {cohort:"REAL_SALON",caseCount:row?.case_count??0,outcomeCount:row?.outcome_count??0,n:row?.n??0,
       meanLevelError:row?.mean_level_error===null?null:Number(row?.mean_level_error),
       meanPrimaryReflectionError:row?.mean_reflection_error===null?null:Number(row?.mean_reflection_error)};
   } catch(error) {try{await client.query("ROLLBACK");}catch{/* preserve */}throw error;}
