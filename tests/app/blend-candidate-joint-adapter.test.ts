@@ -61,7 +61,7 @@ describe("Builder to Joint Ranking adapter", () => {
     const result = adaptBlendCandidatesForJointRanking([source])[0];
     expect(result).toEqual({
       candidateId: source.candidateId,
-      components: source.components.map(({ shadeCode, percentage }) => ({ shadeCode, percentage })),
+      components: source.components.map(({ shadeCode, percentage, role }) => ({ shadeCode, percentage, role })),
       predictedLevel: 6.9,
       naturalShare: 0.4,
       blendScore: 91.4,
