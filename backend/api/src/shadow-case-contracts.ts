@@ -34,6 +34,6 @@ export interface ShadowCaseTimeline {
   };
 }
 export interface ShadowCaseMetrics {
-  cohort: "REAL_SALON"; caseCount: number; outcomeCount: number;
+  cohort: "REAL_SALON"; caseCount: number; outcomeCount: number; n: number;
   meanLevelError: number | null; meanPrimaryReflectionError: number | null;
 }
