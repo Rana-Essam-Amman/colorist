@@ -901,12 +901,13 @@ async function main() {
   const replayedBlindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
     "shadow-v082-blind-reveal-0001",2);
   assert.equal(replayedBlindReveal.status,200,"same reveal key and fingerprint must replay idempotently");
-  const changedSameKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",
-    {...blindSnapshot,serviceDecision:{...blindSnapshot.serviceDecision,serviceRoute:"DEFER_SERVICE"}},
+  const alternateValidSnapshot={...blindSnapshot,currentHairDiagnosis:{
+    ...blindSnapshot.currentHairDiagnosis,global:{...blindSnapshot.currentHairDiagnosis.global,hairLength:"SHORT"}
+  }};
+  const changedSameKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",alternateValidSnapshot,
     "shadow-v082-blind-reveal-0001",2);
-  assert.equal(changedSameKeyReveal.status,409,"same reveal key with a different snapshot must conflict");
-  const differentKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",
-    {...blindSnapshot,serviceDecision:{...blindSnapshot.serviceDecision,serviceRoute:"DEFER_SERVICE"}},
+  assert.equal(changedSameKeyReveal.status,409,"same reveal key with a different valid snapshot must conflict");
+  const differentKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",alternateValidSnapshot,
     "shadow-v082-blind-reveal-0002",2);
   assert.equal(differentKeyReveal.status,422,"a second reveal with a different key and snapshot must be rejected");
   const blindCorrection=await appendShadow(blindCase.caseId,"EXPERT_BASELINE_CORRECTED",{
