@@ -218,8 +218,10 @@ function validCreated(payload:Record<string,unknown>):boolean{
   const packet=payload.packet;
   const builderResult=payload.builderResult;
   const serviceDecision=payload.serviceDecision;
-  if(!record(builderResult)||!record(serviceDecision)||
-     !stringArray(serviceDecision.blockerCodes)||!stringArray(builderResult.warnings))return false;
+  if(!record(builderResult)||!record(serviceDecision))return false;
+  const serviceBlockers=serviceDecision.blockerCodes;
+  const builderWarnings=builderResult.warnings;
+  if(!stringArray(serviceBlockers)||!stringArray(builderWarnings))return false;
   const targetSummary=payload.expertDecisionContext.targetSummary;
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
@@ -252,13 +254,15 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !finite(packet.evaluatedPairCount,1,10000)||!Number.isInteger(packet.evaluatedPairCount))return false;
   if(!Array.isArray(packet.availableVolumes)||packet.availableVolumes.length<1||
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
+  const aggregatedWarnings=packet.aggregatedWarnings;
+  const contextWarnings=packet.contextWarnings;
   if(packet.builderStatus!==null||
      (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||
-     serviceDecision.blockerCodes.length!==0||
-     JSON.stringify(packet.contextBlockers)!==JSON.stringify(serviceDecision.blockerCodes)||
-     !stringArray(packet.aggregatedWarnings)||!stringArray(packet.contextWarnings)||
-     !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||
-     !builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
+     serviceBlockers.length!==0||
+     JSON.stringify(packet.contextBlockers)!==JSON.stringify(serviceBlockers)||
+     !stringArray(aggregatedWarnings)||!stringArray(contextWarnings)||
+     !contextWarnings.every(item=>aggregatedWarnings.includes(item))||
+     !builderWarnings.every(item=>aggregatedWarnings.includes(item)))return false;
   return true;
 }
 function validExpertDecision(payload:Record<string,unknown>):boolean{
