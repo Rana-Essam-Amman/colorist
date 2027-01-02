@@ -292,8 +292,10 @@ export function assembleExpertShadowRecommendation(
   const ranking = dependencies.rankJointBlendDeveloperCandidates(jointRequest);
   const status = packetStatus(ranking);
   const ranked = ranking.status === "JOINT_CANDIDATES_RANKED";
-  const topCandidate = ranked ? ranking.candidates[0] ?? null : null;
-  const alternatives = ranked ? ranking.candidates.slice(1, 3) : [];
+  const packetCandidates = ranked ? ranking.candidates.filter((candidate, index, all) =>
+    all.findIndex(item => item.candidateId === candidate.candidateId) === index) : [];
+  const topCandidate = packetCandidates[0] ?? null;
+  const alternatives = packetCandidates.slice(1, 3);
   const aggregatedWarnings = unique([
     ...ranking.contextWarnings,
     ...(topCandidate?.developerWarnings ?? []),
