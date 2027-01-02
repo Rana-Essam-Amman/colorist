@@ -360,7 +360,9 @@ function validOutcome(payload:Record<string,unknown>):boolean{
 export function validateShadowEventPayload(
   eventType:ShadowCaseEventType,schemaVersion:number,value:unknown
 ):ValidatedShadowPayload|null{
-  if(!record(value)||schemaVersion!==1||containsForbiddenPersonalData(value))return null;
+  if(!record(value)||(schemaVersion!==1&&!(schemaVersion===2&&
+     (eventType==="CASE_CREATED"||eventType==="PACKET_REVEALED"||eventType==="EXPERT_BASELINE_CORRECTED")))||
+     containsForbiddenPersonalData(value))return null;
   if(value.caseKind!==undefined&&value.caseKind!=="REAL_SALON"&&value.caseKind!=="TEST_FIXTURE")return null;
   const caseKind=value.caseKind==="TEST_FIXTURE"?"TEST_FIXTURE":"REAL_SALON";
   const replacesEventId=value.replacesEventId===undefined||value.replacesEventId===null?null:
