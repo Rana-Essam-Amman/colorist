@@ -207,7 +207,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
   const packetCandidates=[packet.topCandidate,...packet.alternatives];
   const expectedPacketCandidates=snapshot.candidates.slice(0,5);
   if(packetCandidates.length!==Math.min(5,snapshot.candidates.length)||
-     new Set(packetCandidates.map(item=>item.candidateId)).size!==packetCandidates.length)return false;
+     new Set(packetCandidates.map(item=>String(item.candidateId)+":"+String(item.volume))).size!==packetCandidates.length)return false;
   for(let index=0;index<packetCandidates.length;index++){
     const candidate=packetCandidates[index],ranked=expectedPacketCandidates[index];
     if(!validPacketCandidate(candidate)||!ranked||candidate.rank!==index+1||
