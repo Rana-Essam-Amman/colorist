@@ -186,7 +186,21 @@ describe("salon shadow event validation",()=>{
       payload=>{payload.packet.topCandidate.developerScore=89;},
       payload=>{payload.packet.topCandidate.volume=30;},
       payload=>{payload.packet.topCandidate.jointScore=91;},
-      payload=>{payload.builderResult.candidates.push(structuredClone(payload.builderResult.candidates[0]));}
+      payload=>{payload.builderResult.candidates.push(structuredClone(payload.builderResult.candidates[0]));},
+      payload=>{Object.assign(payload.packet,{alternatives:[{...structuredClone(payload.packet.topCandidate),rank:2}]});},
+      payload=>{
+        const first=structuredClone(payload.packet.topCandidate);
+        const second={...structuredClone(first),rank:2,candidateId:"blend_002",
+          components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],
+          blendScore:90,developerScore:90,jointScore:90};
+        payload.builderResult.candidates.push({...structuredClone(payload.builderResult.candidates[0]),
+          candidateId:"blend_002",components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90});
+        payload.packet.topCandidate={...second,rank:1};
+        Object.assign(payload.packet,{alternatives:[{...first,rank:2}],blendCount:2,
+          candidateCount:2,evaluatedPairCount:2,availableVolumes:[20],
+          jointRankingSnapshot:{...payload.packet.jointRankingSnapshot,blendCount:2,
+            evaluatedPairCount:2,availableVolumes:[20],candidates:[first,second]}});
+      }
     ];
     for(let index=0;index<tamperCases.length;index++){
       const payload=structuredClone(createdPayload());
