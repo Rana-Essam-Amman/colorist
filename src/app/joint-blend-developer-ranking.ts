@@ -97,6 +97,25 @@ function keys(value: Obj, allowed: readonly string[], required: readonly string[
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
+function validComponentRoles(value:unknown,components:JointBlendComponent[],path:string,
+  errors:JointBlendDeveloperRankingError[]):boolean{
+  if(!Array.isArray(value)){add(errors,"INVALID_TYPE",path);return false;}
+  let valid=true;
+  if(value.length!==components.length){add(errors,"NUMBER_OUT_OF_RANGE",path);valid=false;}
+  value.forEach((item,index)=>{
+    const itemPath=path+"."+index;
+    if(!record(item)){add(errors,"INVALID_TYPE",itemPath);valid=false;return;}
+    keys(item,["shadeCode","percentage","role"],["shadeCode","percentage","role"],itemPath,errors);
+    const component=components[index];
+    if(!component||item.shadeCode!==component.shadeCode||item.percentage!==component.percentage){
+      add(errors,"INVALID_TYPE",itemPath);valid=false;
+    }
+    if(!["PRIMARY","SECONDARY","NATURAL","DEPTH_ANCHOR"].some(role=>role===item.role)){
+      add(errors,"INVALID_ENUM_VALUE",itemPath+".role");valid=false;
+    }
+  });
+  return valid;
+}
 function validComponents(value: unknown, path: string, errors: JointBlendDeveloperRankingError[]): value is JointBlendComponent[] {
   if (!Array.isArray(value)) { add(errors, "INVALID_TYPE", path); return false; }
   let valid = true;
@@ -167,6 +186,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
         }
         let componentsValid = false;
         if (own(blend, "components")) componentsValid = validComponents(blend.components, path + ".components", errors);
+        if (componentsValid && own(blend, "componentRoles")) validComponentRoles(blend.componentRoles, blend.components, path + ".componentRoles", errors);
         if (componentsValid) {
           const signature = (blend.components as JointBlendComponent[]).map(c => c.shadeCode + ":" + c.percentage).sort().join("|");
           if (signatures.has(signature)) add(errors, "DUPLICATE_VALUE", path + ".components");
