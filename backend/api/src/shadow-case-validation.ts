@@ -223,6 +223,34 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
   }
   return true;
 }
+function validBaseline(payload:Record<string,unknown>):boolean{
+  if(!onlyKeys(payload,["caseKind","expertBaseline"])||
+     (payload.caseKind!=="REAL_SALON"&&payload.caseKind!=="TEST_FIXTURE")||
+     !record(payload.expertBaseline))return false;
+  const baseline=payload.expertBaseline;
+  if(baseline.mode==="SKIPPED"){
+    return onlyKeys(baseline,["mode","skipReason","note"])&&
+      ["NO_INDEPENDENT_FORMULA","TIME_PRESSURE","TRAINING_CASE","OTHER"].includes(String(baseline.skipReason))&&
+      (baseline.note===undefined||(typeof baseline.note==="string"&&baseline.note.length<=1000));
+  }
+  if(baseline.mode!=="BLIND_RECORDED"||
+     !onlyKeys(baseline,["mode","serviceRoute","components","developerVolume","expectedLevel","confidence"])||
+     typeof baseline.serviceRoute!=="string"||
+     !EXPERT_SHADOW_SERVICE_ROUTES.some(item=>item===baseline.serviceRoute)||
+     !Array.isArray(baseline.components)||baseline.components.length>4||
+     !(baseline.developerVolume===null||(typeof baseline.developerVolume==="number"&&VOLUMES.some(x=>x===baseline.developerVolume)))||
+     !(baseline.expectedLevel===undefined||finite(baseline.expectedLevel,1,10))||
+     !finite(baseline.confidence,1,5)||!Number.isInteger(baseline.confidence))return false;
+  if(baseline.components.length===0)return baseline.developerVolume===null;
+  let total=0;const shades=new Set<string>();
+  for(const component of baseline.components){
+    if(!record(component)||!onlyKeys(component,["shadeCode","percentage"])||
+       typeof component.shadeCode!=="string"||!/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
+       !finite(component.percentage,5,100)||component.percentage%5!==0||shades.has(component.shadeCode))return false;
+    shades.add(component.shadeCode);total+=component.percentage;
+  }
+  return total===100;
+}
 function validCreated(payload:Record<string,unknown>):boolean{
   const fields=["caseKind","currentHairDiagnosis","targetObservation","chemicalHistorySnapshot","expertDecisionContext",
     "serviceDecision","serviceDecisionTrace","builderResult","packet"];
@@ -289,9 +317,23 @@ function validCreated(payload:Record<string,unknown>):boolean{
 function validExpertDecision(payload:Record<string,unknown>):boolean{
   if(!onlyKeys(payload,["decision","replacesEventId","caseKind"])||!record(payload.decision))return false;
   const decision=payload.decision;
-  return onlyKeys(decision,["outcome","reviewedAt"])&&
-    (decision.outcome==="ACCEPTED"||decision.outcome==="REJECTED"||decision.outcome==="NEEDS_REVISION")&&
-    typeof decision.reviewedAt==="string"&&Number.isFinite(Date.parse(decision.reviewedAt));
+  if(!onlyKeys(decision,["outcome","reviewedAt","reasonCode","reasonNote","modifiedComponents"])||
+     !["ACCEPTED","MODIFIED","REJECTED"].includes(String(decision.outcome))||
+     typeof decision.reviewedAt!=="string"||!Number.isFinite(Date.parse(decision.reviewedAt)))return false;
+  if(decision.outcome==="ACCEPTED")return decision.reasonCode===undefined&&decision.modifiedComponents===undefined;
+  if(typeof decision.reasonCode!=="string"||
+     !["FORMULA_CHANGED","TARGET_MISMATCH","SAFETY_CONCERN","SERVICE_MISMATCH","OTHER"].includes(decision.reasonCode)||
+     (decision.reasonNote!==undefined&&(typeof decision.reasonNote!=="string"||decision.reasonNote.length>1000)))return false;
+  if(decision.outcome==="REJECTED")return decision.modifiedComponents===undefined;
+  if(!Array.isArray(decision.modifiedComponents)||decision.modifiedComponents.length<1||decision.modifiedComponents.length>4)return false;
+  let total=0;const shades=new Set<string>();
+  for(const item of decision.modifiedComponents){
+    if(!record(item)||!onlyKeys(item,["shadeCode","percentage"])||typeof item.shadeCode!=="string"||
+       !/^[A-Za-z0-9/-]+$/.test(item.shadeCode)||!finite(item.percentage,5,100)||
+       item.percentage%5!==0||shades.has(item.shadeCode))return false;
+    shades.add(item.shadeCode);total+=item.percentage;
+  }
+  return total===100;
 }
 function validStrand(payload:Record<string,unknown>):boolean{
   if(!onlyKeys(payload,["result","notes","testedAt","replacesEventId","caseKind"]))return false;
@@ -323,7 +365,8 @@ export function validateShadowEventPayload(
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.replacesEventId)
       ?value.replacesEventId:undefined;
   if(replacesEventId===undefined||(eventType==="CASE_CREATED"&&(replacesEventId!==null||value.replacesEventId!==undefined)))return null;
-  const valid=eventType==="CASE_CREATED"?validCreated(value):
+  const valid=eventType==="CASE_CREATED"?(schemaVersion===2?validBaseline(value):validCreated(value)):
+    eventType==="PACKET_REVEALED"&&schemaVersion===2?validCreated(value):
     eventType==="EXPERT_DECISION_RECORDED"?validExpertDecision(value):
     eventType==="STRAND_RESULT_RECORDED"?validStrand(value):
     eventType==="ACTUAL_OUTCOME_RECORDED"?validOutcome(value):

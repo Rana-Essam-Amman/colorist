@@ -29,7 +29,7 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     const body=await readJsonObject(context.req.raw);
     if(!body || Object.keys(body).some(k=>!["consultationId","schemaVersion","payload"].includes(k)) ||
        !isUuid(body.consultationId) && body.consultationId!==undefined && body.consultationId!==null ||
-       body.schemaVersion!==1)return context.json({error:"invalid_shadow_case"},400);
+       (body.schemaVersion!==1&&body.schemaVersion!==2))return context.json({error:"invalid_shadow_case"},400);
     const validated=validateShadowEventPayload("CASE_CREATED",1,body.payload);
     if(!validated)return context.json({error:"invalid_or_gated_shadow_packet"},422);
     try {
@@ -59,9 +59,9 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     const body=await readJsonObject(context.req.raw);
     if(!body||Object.keys(body).some(k=>!["eventType","schemaVersion","payload"].includes(k))||
        typeof body.eventType!=="string"||body.eventType==="CASE_CREATED"||
-       body.schemaVersion!==1)return context.json({error:"invalid_shadow_event"},400);
+       (body.schemaVersion!==1&&!(body.eventType==="PACKET_REVEALED"&&body.schemaVersion===2)))return context.json({error:"invalid_shadow_event"},400);
     const eventTypes: readonly ShadowCaseEventType[] = [
-      "EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","CASE_ABORTED"
+      "PACKET_REVEALED","EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","CASE_ABORTED"
     ];
     const eventType=eventTypes.find(type=>type===body.eventType);
     if(!eventType)return context.json({error:"invalid_shadow_event"},400);
@@ -71,7 +71,7 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
       const membership=await dependencies.resolveTenantMembership(principal.subject,tenantId);
       if(!membership)return context.json({error:"tenant_not_found"},404);
       if(membership.role==="viewer")return context.json({error:"staff_role_required"},403);
-      const result=await dependencies.appendShadowCaseEvent(principal.subject,tenantId,caseId,eventType,1,
+      const result=await dependencies.appendShadowCaseEvent(principal.subject,tenantId,caseId,eventType,body.schemaVersion,
         validated.payload,key,fingerprint({operation:"append_shadow_event",caseId,eventType,payload:validated.payload}),
         validated.replacesEventId);
       if(result.kind==="conflict")return context.json({error:"idempotency_conflict"},409);

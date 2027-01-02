@@ -100,7 +100,7 @@ export async function readShadowCase(
       case:{caseId:caseRow.case_id,tenantId:caseRow.tenant_id,consultationId:caseRow.consultation_id,
         status:caseRow.status,createdAt:iso(caseRow.created_at),latestEvent},
       events,
-      current:{created,expertDecision:latest("EXPERT_DECISION_RECORDED"),
+      current:{created,packet:latest("PACKET_REVEALED"),expertDecision:latest("EXPERT_DECISION_RECORDED"),
         strandResult:latest("STRAND_RESULT_RECORDED"),actualOutcome:latest("ACTUAL_OUTCOME_RECORDED"),
         aborted:caseRow.status==="ABORTED"}
     };
@@ -145,6 +145,7 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
          SELECT o.case_id,o.payload AS outcome,c.payload AS created
          FROM latest_outcome o JOIN latest_created c USING(case_id)
          WHERE c.payload->>'caseKind'='REAL_SALON'
+           AND (c.payload ? 'packet' OR EXISTS(SELECT 1 FROM app.salon_shadow_case_events pr WHERE pr.tenant_id=$1::uuid AND pr.case_id=c.case_id AND pr.event_type='PACKET_REVEALED'))
        )
        SELECT COUNT(*)::int AS n,
          (SELECT COUNT(*)::int FROM app.salon_shadow_cases c
@@ -153,9 +154,9 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
            AND lc.payload->>'caseKind'='REAL_SALON') AS case_count,
          COUNT(*)::int AS outcome_count,
          AVG(ABS((outcome->>'actualLevel')::numeric -
-           NULLIF(created->'expertDecisionContext'->'targetSummary'->>'level','')::numeric)) AS mean_level_error,
+           NULLIF(COALESCE(created->'expertDecisionContext'->'targetSummary'->>'level', (SELECT pr.payload->'expertDecisionContext'->'targetSummary'->>'level' FROM app.salon_shadow_case_events pr WHERE pr.tenant_id=$1::uuid AND pr.case_id=eligible.case_id AND pr.event_type='PACKET_REVEALED' ORDER BY pr.sequence_number DESC LIMIT 1)),'')::numeric)) AS mean_level_error,
          AVG(CASE WHEN jsonb_array_length(outcome->'actualReflections')>0 AND
-           jsonb_array_length(created->'expertDecisionContext'->'targetSummary'->'reflections')>0
+           jsonb_array_length(COALESCE(created->'expertDecisionContext'->'targetSummary'->'reflections', (SELECT pr.payload->'expertDecisionContext'->'targetSummary'->'reflections' FROM app.salon_shadow_case_events pr WHERE pr.tenant_id=$1::uuid AND pr.case_id=eligible.case_id AND pr.event_type='PACKET_REVEALED' ORDER BY pr.sequence_number DESC LIMIT 1)))>0
            THEN ABS((outcome->'actualReflections'->>0)::numeric -
            (created->'expertDecisionContext'->'targetSummary'->'reflections'->>0)::numeric)
            ELSE NULL END) AS mean_reflection_error
@@ -164,7 +165,9 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
     const row=result.rows[0];
     return {cohort:"REAL_SALON",caseCount:row?.case_count??0,outcomeCount:row?.outcome_count??0,n:row?.n??0,
       meanLevelError:row?.mean_level_error===null?null:Number(row?.mean_level_error),
-      meanPrimaryReflectionError:row?.mean_reflection_error===null?null:Number(row?.mean_reflection_error)};
+      meanPrimaryReflectionError:row?.mean_reflection_error===null?null:Number(row?.mean_reflection_error),
+      pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,
+      developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null};
   } catch(error) {try{await client.query("ROLLBACK");}catch{/* preserve */}throw error;}
   finally{client.release();}
 }

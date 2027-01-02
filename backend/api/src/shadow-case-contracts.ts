@@ -1,5 +1,6 @@
 export const SHADOW_CASE_EVENT_TYPES = [
   "CASE_CREATED",
+  "PACKET_REVEALED",
   "EXPERT_DECISION_RECORDED",
   "STRAND_RESULT_RECORDED",
   "ACTUAL_OUTCOME_RECORDED",
@@ -27,6 +28,7 @@ export interface ShadowCaseTimeline {
   case: ShadowCaseRecord; events: ShadowCaseEventRecord[];
   current: {
     created: Record<string, unknown>;
+    packet: Record<string, unknown> | null;
     expertDecision: Record<string, unknown> | null;
     strandResult: Record<string, unknown> | null;
     actualOutcome: Record<string, unknown> | null;
@@ -36,4 +38,7 @@ export interface ShadowCaseTimeline {
 export interface ShadowCaseMetrics {
   cohort: "REAL_SALON"; caseCount: number; outcomeCount: number; n: number;
   meanLevelError: number | null; meanPrimaryReflectionError: number | null;
+  pilotCompletedCount: number; blindAgreementN: number;
+  serviceAgreementPercent: number | null; developerVolumeAgreementPercent: number | null;
+  exactFormulaMatchPercent: number | null; averageFormulaDistance: number | null;
 }
