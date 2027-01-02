@@ -7,7 +7,7 @@ V0.8.2 uses the existing append-only salon shadow event stream with a versioned 
 - `CASE_CREATED` schemaVersion **2** stores only `caseKind` and `expertBaseline`. It does not contain a Packet, winner, alternatives, ranking scores, or developer scores.
 - `PACKET_REVEALED` schemaVersion **2** is appended only after the baseline event. Its payload stores the complete validated workflow snapshot, including the Packet, service decision, Builder result, diagnosis, target observation, and supporting context. The Packet snapshot therefore lives in the `PACKET_REVEALED.payload`, not in the V0.8.2 `CASE_CREATED` payload.
 - The database assigns `created_at` and `sequence_number` to each event. The API rejects decision, strand, and outcome events before Packet reveal and rejects a second reveal.
-- A V0.8.2 case with a baseline but no `PACKET_REVEALED` event is an incomplete Draft. It cannot accept downstream outcomes and is excluded from `pilotCompletedCount`, outcome metrics, and blind-agreement metrics.
+- A V0.8.2 case with a baseline but no `PACKET_REVEALED` event is an incomplete Draft. It cannot accept downstream outcomes and is excluded from `pilotCompletedCount`, outcome metrics, and blind-agreement metrics. Before reveal, diagnosis and target data remain only in the active browser session; they are first persisted inside the `PACKET_REVEALED` snapshot. Closing or refreshing the application before reveal loses those unsaved inputs. The server retains the baseline-only Draft, but V0.8.2 does not provide a resume editor for its diagnosis/target state.
 - V0.8.1 `CASE_CREATED` schemaVersion **1** remains unchanged and readable. Its full snapshot, including Packet, remains in `current.created`; the read model also exposes that legacy snapshot through `current.packet`. V0.8.2 exposes the revealed event through `current.packet`.
 - Baseline corrections append `EXPERT_BASELINE_CORRECTED` schemaVersion 2 only after reveal, with `replacesEventId` pointing to the original `CASE_CREATED` baseline or a prior correction and a required structured `correctionReason` (`DATA_ENTRY_ERROR`, `EXPERT_REASSESSMENT`, or `OTHER`). The original event is never rewritten or deleted. The correction must preserve the original `caseKind`. Corrections remain visible in the Timeline but never replace the pre-reveal `CASE_CREATED.expertBaseline` used as the blind-measurement source.
 
@@ -22,7 +22,7 @@ The server timestamp and event sequence establish the order in which the system 
 A recorded baseline contains:
 - `mode: "BLIND_RECORDED"`
 - A service route from the existing expert service-route enum
-- Up to four official Elgon shade codes with percentage components; dye formulas require a complete 100% total in 5% increments
+- Up to four exact shade codes present in the current Elgon Moda & Styling catalog (free text is not accepted as a code); dye formulas require a complete 100% total in 5% increments. Codes are matched exactly, without trimming or normalization.
 - A developer volume from 10/20/30/40 Vol, or explicit `null` when the service has no developer
 - Optional expected level and required confidence from 1–5
 
@@ -49,7 +49,7 @@ V0.8.2 does not redesign the existing diagnosis schema. The UI still initializes
 - Per-zone resistance, existing color, porosity, elasticity, damage, and banding: `UNKNOWN`.
 - Global hair length, strand thickness, density, scalp sensitivity, and allergy-test status: `UNKNOWN`.
 - Previous chemical services: `["UNKNOWN"]`; weeks since last chemical service: `null`.
-- Target observation starts with `EMPLOYEE_DESCRIPTION`, unknown image-quality and pattern values, zero hair coverage, 100% occlusion, and `PROPOSED` confirmation.
+- Target observation starts with `EMPLOYEE_DESCRIPTION`, unknown image-quality and pattern values, `hairCoveragePercent=0`, `occlusionPercent=100`, and `PROPOSED` confirmation. These values can be persisted unchanged if the employee confirms the form without noticing them; the confirmation checkbox does not prove that these fields were individually reviewed.
 
 These are retained diagnosis-schema defaults, not expert Baseline defaults. Baseline mode, service route, developer choice, developer volume, confidence, expert decision, and strand result require explicit choices.
 
