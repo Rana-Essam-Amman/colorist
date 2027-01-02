@@ -309,10 +309,10 @@ describe("expert shadow recommendation assembly", () => {
     expect(safety.alternatives).toEqual([]);
     expect(safety.employeeConfirmationChecklist).toEqual([]);
   });
-  it("limits alternatives to two while preserving the full ranked count", () => {
+  it("deduplicates alternative Candidate IDs while preserving the full ranked count", () => {
     const packet = assemble({ jointRequest: jointRequest({ maxCandidates: 5 }) });
     expect(packet.candidateCount).toBe(5);
-    expect(packet.alternatives).toHaveLength(2);
+    expect(packet.alternatives).toHaveLength(1);
     expect(packet.topCandidate).not.toBeNull();
   });
 
@@ -373,7 +373,7 @@ describe("expert shadow recommendation assembly", () => {
     expect(safety.alternatives).toEqual([]);
     expect(safety.employeeConfirmationChecklist).toEqual([]);
   });
-  it("limits alternatives to two and retains the total candidate count", () => {
+  it("deduplicates alternative Candidate IDs and retains the total candidate count", () => {
     const packet = assemble({ jointRequest: jointRequest({ maxCandidates: 5 }) });
     expect(packet.candidateCount).toBe(5);
     expect(packet.alternatives).toHaveLength(2);
