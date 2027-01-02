@@ -63,14 +63,30 @@ function createdPayload() {
       catalogShadeCount:1,availableShadeCount:1,excludedUnavailable:[],excludedSpecial:[],
       excludedIncompatible:[],warnings:[],referenceStatus:"UNKNOWN",shadowOnly:true,
       approvedForFormulaExecution:false,developerGramsConfirmed:null},
-    packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,builderStatus:"CANDIDATES_BUILT",
-      scoreWeights:{blend:0.65,developer:0.35},candidateCount:1,blendCount:1,evaluatedPairCount:1,
+    packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,builderStatus:null,jointRankingId:"ranking_001",
+      scoreWeights:{blend:0.65,developer:0.35},candidateCount:4,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
-        components:[{shadeCode:"7/43",percentage:100}],predictedLevel:6.9,
-        naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91,
+        components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+        naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
         liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
-      alternatives:[],availableVolumes:[10,20,30,40]}};
+      alternatives:[],availableVolumes:[10,20,30,40],
+      jointRankingSnapshot:{rankingId:"ranking_001",scoreWeights:{blend:0.65,developer:0.35},
+        blendCount:1,evaluatedPairCount:4,availableVolumes:[10,20,30,40],
+        candidates:[
+          {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
+            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
+          {rank:2,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:10,developerScore:80,jointScore:87.8,
+            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
+          {rank:3,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:30,developerScore:70,jointScore:84.3,
+            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
+          {rank:4,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+            predictedLevel:6.9,naturalShare:0,blendScore:92,volume:40,developerScore:60,jointScore:80.8,
+            liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]}
+        ]}}};
 }
 describe("salon shadow event validation",()=>{
   it("accepts and preserves all four diagnosis zones and full chemical history",()=>{
