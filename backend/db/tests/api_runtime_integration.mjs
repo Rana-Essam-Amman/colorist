@@ -949,13 +949,13 @@ async function main() {
   assert.equal(metricsResponse.status,200);
   const metrics = (await metricsResponse.json()).metrics;
   assert.equal(metrics.cohort,"REAL_SALON");
-  assert.equal(metrics.caseCount,1,"TEST_FIXTURE must not enter the REAL_SALON case denominator");
-  assert.equal(metrics.outcomeCount,1,"only the latest REAL_SALON outcome contributes");
-  assert.equal(metrics.n,1,"mean-error sample size must equal eligible latest outcomes");
+  assert.equal(metrics.caseCount,4,"REAL_SALON denominator includes three completed cases and one incomplete baseline draft; TEST_FIXTURE is excluded");
+  assert.equal(metrics.outcomeCount,3,"REAL_SALON outcomes include the legacy case and the blind and skipped V0.8.2 cases, but exclude TEST_FIXTURE and the incomplete draft");
+  assert.equal(metrics.n,3,"mean-error sample size must equal eligible latest REAL_SALON outcomes");
   assert.ok(Math.abs(metrics.meanLevelError-0.1)<0.000001,
     "mean level error must use corrected level 7 against target 6.9, not the superseded level 8 or TEST_FIXTURE level 10");
-  assert.ok(Math.abs(metrics.meanPrimaryReflectionError-1)<0.000001,
-    "primary reflection error must use corrected reflection 2 against target reflection 1, excluding TEST_FIXTURE reflection 9");
+  assert.ok(Math.abs(metrics.meanPrimaryReflectionError-(1/3))<0.000001,
+    "primary reflection error averages the corrected legacy outcome and the blind and skipped pilot outcomes, excluding TEST_FIXTURE reflection 9");
   assert.equal(metrics.pilotCompletedCount,2,"only REAL_SALON baselines with a ready Packet reveal count as completed pilots");
   assert.equal(metrics.blindAgreementN,1,"SKIPPED and TEST_FIXTURE cases must be excluded from blind agreement");
   assert.equal(metrics.serviceAgreementPercent,100,"blind service-route agreement is calculated from persisted baseline and revealed decision");
