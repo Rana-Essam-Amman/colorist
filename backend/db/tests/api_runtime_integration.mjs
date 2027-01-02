@@ -23,6 +23,8 @@ let jwksServer;
 let failure;
 
 async function cleanupFixtures() {
+  await ownerPool.query("DELETE FROM app.salon_shadow_case_events WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
+  await ownerPool.query("DELETE FROM app.salon_shadow_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.tenant_catalog_contexts WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.consultation_cases WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
   await ownerPool.query("DELETE FROM app.formula_request_outcomes WHERE tenant_id = ANY($1::uuid[])", [[tenantA, tenantB]]);
@@ -74,6 +76,76 @@ async function startJwksServer() {
         .sign(privateKey);
     }
   };
+}
+
+function shadowCasePayload(caseKind) {
+  const zone = { currentLevel:6,naturalLevel:6,greyPercent:0,resistantGrey:"NO",
+    existingColor:"NATURAL",porosity:"LOW",elasticity:"GOOD",damage:"NONE",
+    banding:"NONE",confidence:0.9 };
+  const diagnosis = { schemaVersion:1,diagnosisId:"diag_metrics_shadow",createdAt:"2027-01-02T10:00:00Z",
+    provenanceKind:"HUMAN_EMPLOYEE",adapterId:null,adapterVersion:null,
+    employeeConfirmed:true,confirmedAt:"2027-01-02T10:05:00Z",
+    zones:{root:{...zone},mid:{...zone},ends:{...zone},faceFrame:{...zone}},
+    global:{hairLength:"LONG",strandThickness:"MEDIUM",density:"MEDIUM",
+      scalpSensitivity:"NONE",previousChemicalServices:["PERMANENT_COLOR","KERATIN"],
+      lastChemicalServiceWeeksAgo:12,allergyTestStatus:"PASSED"} };
+  const targetZone = {level:6.9,reflections:[1,2],warmth:"NEUTRAL",saturation:"MEDIUM",
+    contrast:"MEDIUM",confidence:0.9,measuredLab:null,clusterSharePercent:null};
+  const observation = {schemaVersion:1,observationId:"obs_metrics_shadow",createdAt:"2027-01-02T10:00:00Z",
+    targetSource:"EMPLOYEE_DESCRIPTION",provenanceKind:"HUMAN_EMPLOYEE",
+    adapterId:null,adapterVersion:null,targetReferenceId:null,
+    targetAppearance:{primaryReflectionFamily:"GOLD",primaryIntensityPercent:{min:50,max:70},
+      secondaryReflectionFamily:null,secondaryIntensityPercent:null,shine:"MEDIUM"},
+    imageQuality:{lighting:"GOOD",whiteBalance:"RELIABLE",sharpness:"GOOD",
+      hairCoveragePercent:90,occlusionPercent:0,segmentationConfidence:0.9},
+    pattern:{technique:"SOLID",placement:"ALL_OVER",transition:"SEAMLESS",patternConfidence:0.9},
+    zones:{root:{...targetZone},mid:{...targetZone},ends:{...targetZone}},
+    confirmation:{status:"CONFIRMED",confirmedAt:"2027-01-02T10:02:00Z",
+      correctedLevels:{root:null,mid:null,ends:null},reasonCode:"NONE"}};
+  const decision = {serviceRoute:"DIRECT_COLOR",zoneStrategy:"FULL_HEAD",
+    strandRequirement:"NOT_REQUIRED",sessionPlan:"SINGLE_SESSION",reasonCodes:[],
+    blockerCodes:[],missingInputs:[],hypothesisFlags:[],shadowOnly:true,
+    approvedForFormulaExecution:false,developerGramsConfirmed:null};
+  const top = {rank:1,candidateId:"blend_metrics_001",
+    components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+    naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
+    liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]};
+  const ranked = [
+    top,
+    {...top,rank:2,volume:10,developerScore:80,jointScore:87.8},
+    {...top,rank:3,volume:30,developerScore:70,jointScore:84.3},
+    {...top,rank:4,volume:40,developerScore:60,jointScore:80.8}
+  ];
+  const range = {min:6.8,max:7.0};
+  return {caseKind,currentHairDiagnosis:diagnosis,targetObservation:observation,
+    chemicalHistorySnapshot:{source:"CURRENT_HAIR_DIAGNOSIS",completeness:"complete",
+      entries:[{treatment:"PERMANENT_COLOR",occurredAt:null},{treatment:"KERATIN",occurredAt:null}]},
+    expertDecisionContext:{schemaVersion:1,contextId:"ctx_metrics_shadow",
+      createdAt:"2027-01-02T10:03:00Z",
+      targetSummary:{source:"EMPLOYEE_DESCRIPTION",targetReferenceId:null,level:6.9,
+        targetDepthRange:range,reflections:[1,2],warmth:"NEUTRAL",saturation:"MEDIUM",
+        contrast:"MEDIUM",employeeConfirmed:true},
+      diagnosis,referenceMatch:{status:"NO_ELIGIBLE_LABELS",matches:[],totalLabels:0,
+        eligibleLabels:0,excludedHoldout:0,excludedNotConfirmed:0,excludedDuplicate:0},
+      greyStrategy:"NO_COVERAGE",constraints:{allowBleach:"NO",allowPermanentColor:"YES",
+        strandTestStatus:"PASSED",maxProcessingMinutes:120}},
+    serviceDecision:decision,
+    serviceDecisionTrace:{initial:decision,final:decision},
+    builderResult:{status:"CANDIDATES_BUILT",candidates:[{candidateId:"blend_metrics_001",
+      components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],nominalLevel:6.9,
+      proxyReflections:[{digit:3,family:"GOLD",sharePercent:100}],
+      proxyPrimaryIntensityPercent:100,blendScore:92,reasons:[],assumptions:[]}],
+      catalogShadeCount:1,availableShadeCount:1,excludedUnavailable:[],excludedSpecial:[],
+      excludedIncompatible:[],warnings:[],referenceStatus:"UNKNOWN",shadowOnly:true,
+      approvedForFormulaExecution:false,developerGramsConfirmed:null},
+    packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,builderStatus:null,
+      jointRankingId:"ranking_metrics_001",contextBlockers:[],contextWarnings:[],aggregatedWarnings:[],
+      scoreWeights:{blend:0.65,developer:0.35},candidateCount:4,blendCount:1,evaluatedPairCount:4,
+      approvedForFormulaExecution:false,developerGramsConfirmed:null,
+      topCandidate:top,alternatives:[],availableVolumes:[10,20,30,40],
+      jointRankingSnapshot:{rankingId:"ranking_metrics_001",targetDepthRange:range,
+        scoreWeights:{blend:0.65,developer:0.35},blendCount:1,evaluatedPairCount:4,
+        availableVolumes:[10,20,30,40],candidates:ranked}}};
 }
 
 async function main() {
@@ -760,6 +832,78 @@ async function main() {
     headers: { Origin: "https://untrusted.example" }
   });
   assert.equal(deniedOrigin.status, 403, "the API must reject unconfigured browser origins");
+
+  const createShadow = async (caseKind, key) => request(
+    "/v1/tenants/" + tenantA + "/shadow-cases", tokenA, {
+      method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},
+      body:JSON.stringify({schemaVersion:1,payload:shadowCasePayload(caseKind)})
+    }
+  );
+  const appendShadow = async (caseId, eventType, payload, key) => request(
+    "/v1/tenants/" + tenantA + "/shadow-cases/" + caseId + "/events", tokenA, {
+      method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},
+      body:JSON.stringify({eventType,schemaVersion:1,payload})
+    }
+  );
+  const realCreated = await createShadow("REAL_SALON","shadow-real-case-metrics-0001");
+  assert.equal(realCreated.status,201,"complete REAL_SALON case must be created through the real API");
+  const realCase = await realCreated.json();
+  const decisionEvent = await appendShadow(realCase.caseId,"EXPERT_DECISION_RECORDED",{
+    caseKind:"REAL_SALON",decision:{outcome:"ACCEPTED",reviewedAt:"2027-01-02T11:00:00Z"}
+  },"shadow-real-decision-metrics-0001");
+  assert.equal(decisionEvent.status,201);
+  const strandEvent = await appendShadow(realCase.caseId,"STRAND_RESULT_RECORDED",{
+    caseKind:"REAL_SALON",result:"PASS",testedAt:"2027-01-02T11:10:00Z"
+  },"shadow-real-strand-metrics-0001");
+  assert.equal(strandEvent.status,201);
+  const firstOutcome = await appendShadow(realCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
+    caseKind:"REAL_SALON",actualLevel:8,actualReflections:[4],processingMinutes:40,
+    actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30
+  },"shadow-real-outcome-metrics-0001");
+  assert.equal(firstOutcome.status,201);
+  const firstOutcomeBody = await firstOutcome.json();
+  const correctedOutcome = await appendShadow(realCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
+    caseKind:"REAL_SALON",actualLevel:7,actualReflections:[2],processingMinutes:35,
+    actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30,
+    replacesEventId:firstOutcomeBody.eventId
+  },"shadow-real-outcome-correction-0001");
+  assert.equal(correctedOutcome.status,201,"actual outcome correction must append a new event");
+  const fixtureCreated = await createShadow("TEST_FIXTURE","shadow-test-fixture-metrics-0001");
+  assert.equal(fixtureCreated.status,201,"TEST_FIXTURE must be stored separately");
+  const fixtureCase = await fixtureCreated.json();
+  const fixtureOutcome = await appendShadow(fixtureCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
+    caseKind:"TEST_FIXTURE",actualLevel:10,actualReflections:[9],processingMinutes:60,
+    actualOxidantVolume:40,actualDyeGrams:45,actualOxidantGrams:90
+  },"shadow-fixture-outcome-metrics-0001");
+  assert.equal(fixtureOutcome.status,201);
+  const realTimelineResponse = await request(
+    "/v1/tenants/" + tenantA + "/shadow-cases/" + realCase.caseId,tokenA
+  );
+  assert.equal(realTimelineResponse.status,200);
+  const realTimeline = await realTimelineResponse.json();
+  assert.equal(realTimeline.timeline.events.filter(event=>event.eventType==="ACTUAL_OUTCOME_RECORDED").length,2);
+  assert.equal(realTimeline.timeline.current.actualOutcome.actualLevel,7,
+    "timeline must expose the latest appended actual outcome");
+  const metricsResponse = await request("/v1/tenants/" + tenantA + "/shadow-cases/metrics",tokenA);
+  assert.equal(metricsResponse.status,200);
+  const metrics = (await metricsResponse.json()).metrics;
+  assert.equal(metrics.cohort,"REAL_SALON");
+  assert.equal(metrics.caseCount,1,"TEST_FIXTURE must not enter the REAL_SALON case denominator");
+  assert.equal(metrics.outcomeCount,1,"only the latest REAL_SALON outcome contributes");
+  assert.equal(metrics.n,1,"mean-error sample size must equal eligible latest outcomes");
+  assert.ok(Math.abs(metrics.meanLevelError-0.1)<0.000001,
+    "mean level error must use corrected level 7 against target 6.9, not the superseded level 8 or TEST_FIXTURE level 10");
+  assert.ok(Math.abs(metrics.meanPrimaryReflectionError-1)<0.000001,
+    "primary reflection error must use corrected reflection 2 against target reflection 1, excluding TEST_FIXTURE reflection 9");
+  const persistedEvents = await ownerPool.query(
+    "SELECT event_type,payload FROM app.salon_shadow_case_events WHERE tenant_id=$1::uuid AND case_id=$2::uuid ORDER BY sequence_number",
+    [tenantA,realCase.caseId]
+  );
+  assert.deepEqual(persistedEvents.rows.map(row=>row.event_type),
+    ["CASE_CREATED","EXPERT_DECISION_RECORDED","STRAND_RESULT_RECORDED","ACTUAL_OUTCOME_RECORDED","ACTUAL_OUTCOME_RECORDED"]);
+  assert.equal(persistedEvents.rows[3].payload.actualLevel,8,"original outcome remains immutable");
+  assert.equal(persistedEvents.rows[4].payload.actualLevel,7,"correction is a separate immutable event");
+  process.stdout.write("PASS: real API + disposable PostgreSQL integrated REAL_SALON fixture, four-zone diagnosis, multi-entry chemical history, expert decision, strand result, immutable outcome correction, latest-only metrics, and TEST_FIXTURE exclusion\n");
 
   await ownerPool.query(
     "UPDATE app.tenant_memberships SET status = 'revoked' WHERE tenant_id = $1::uuid AND user_subject = $2",
