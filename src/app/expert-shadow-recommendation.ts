@@ -69,6 +69,9 @@ export interface ExpertShadowRecommendationPacket {
   evaluatedPairCount: number;
   availableVolumes: DeveloperVolume[];
   scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"] | null;
+  jointRankingSnapshot: { rankingId: string; scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
+    blendCount: number; evaluatedPairCount: number; availableVolumes: DeveloperVolume[];
+    candidates: JointBlendDeveloperCandidate[] } | null;
   builderStatus: BlendCandidateBuilderResult["status"] | null;
   shadowOnly: true;
   employeeConfirmationChecklist: string[];
@@ -273,6 +276,7 @@ export function assembleExpertShadowRecommendation(
       evaluatedPairCount: 0,
       availableVolumes: [],
       scoreWeights: null,
+      jointRankingSnapshot: null,
       builderStatus: "GATED",
       shadowOnly: true,
       employeeConfirmationChecklist: [],
@@ -312,6 +316,11 @@ export function assembleExpertShadowRecommendation(
     evaluatedPairCount: ranking.evaluatedPairCount,
     availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
     scoreWeights: clone(ranking.scoreWeights),
+    jointRankingSnapshot: { rankingId: jointRequest.rankingId,
+      scoreWeights: clone(ranking.scoreWeights), blendCount: ranking.blendCount,
+      evaluatedPairCount: ranking.evaluatedPairCount,
+      availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
+      candidates: clone(ranking.candidates) },
     builderStatus: null,
     shadowOnly: true,
     employeeConfirmationChecklist: checklist,
