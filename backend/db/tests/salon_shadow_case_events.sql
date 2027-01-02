@@ -84,7 +84,7 @@ BEGIN
  END IF;
 END $$;
 
-DO $
+DO $v082$
 DECLARE baseline_row record; blocked_row record; reveal_row record; duplicate_reveal record; decision_row record;
 BEGIN
  SELECT * INTO baseline_row FROM app.append_salon_shadow_case_event(
@@ -123,6 +123,6 @@ BEGIN
  IF decision_row.result<>'created' OR decision_row.returned_sequence<>3 THEN
   RAISE EXCEPTION 'post-reveal expert decision failed';
  END IF;
-END $;
+END $v082$;
 
 ROLLBACK;
