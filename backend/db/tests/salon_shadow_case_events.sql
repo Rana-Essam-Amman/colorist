@@ -85,7 +85,7 @@ BEGIN
 END $$;
 
 DO $v082$
-DECLARE baseline_row record; blocked_row record; reveal_row record; duplicate_reveal record; decision_row record; correction_row record;
+DECLARE baseline_row record; blocked_row record; reveal_row record; duplicate_reveal record; decision_row record; correction_row record; baseline_schema_version integer;
 BEGIN
  SELECT * INTO baseline_row FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -93,14 +93,17 @@ BEGIN
   '{"caseKind":"REAL_SALON","expertBaseline":{"mode":"BLIND_RECORDED","serviceRoute":"DIRECT_COLOR","components":[{"shadeCode":"7/43","percentage":100}],"developerVolume":20,"confidence":4}}'::jsonb,
   repeat('5',64),'shadow-baseline-case-0001',repeat('6',64),NULL);
  IF baseline_row.result<>'created' OR baseline_row.returned_sequence<>1 THEN
-  RAISE EXCEPTION 'V0.8.2 baseline event failed';
+  RAISE EXCEPTION 'V0.8.2 baseline event failed: %',baseline_row.result;
  END IF;
+ SELECT schema_version INTO baseline_schema_version FROM app.salon_shadow_case_events
+  WHERE event_id='ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+ IF baseline_schema_version<>2 THEN RAISE EXCEPTION 'baseline schema version was %',baseline_schema_version; END IF;
  SELECT * INTO blocked_row FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
   '{"decision":{"outcome":"ACCEPTED"}}'::jsonb,repeat('7',64),
   'shadow-decision-before-reveal-0001',repeat('8',64),NULL);
- IF blocked_row.result<>'invalid' THEN RAISE EXCEPTION 'decision was accepted before Packet reveal'; END IF;
+ IF blocked_row.result<>'invalid' THEN RAISE EXCEPTION 'pre-reveal decision returned % with baseline schema %',blocked_row.result,baseline_schema_version; END IF;
  SELECT * INTO reveal_row FROM app.append_salon_shadow_case_event(
   'e1111111-1111-4111-8111-111111111111','eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'eddddddd-dddd-4ddd-8ddd-dddddddddddd',NULL,'PACKET_REVEALED',2,'shadow-event-colorist',
