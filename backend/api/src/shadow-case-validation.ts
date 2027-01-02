@@ -121,6 +121,13 @@ function validChemicalHistorySnapshot(value:unknown):boolean{
     typeof entry.treatment==="string"&&entry.treatment.length>0&&entry.treatment.length<=64&&
     (entry.occurredAt===null||(typeof entry.occurredAt==="string"&&Number.isFinite(Date.parse(entry.occurredAt)))));
 }
+function jointRankIsOrdered(left:PacketCandidateRecord,right:PacketCandidateRecord):boolean{
+  if(Number(left.jointScore)!==Number(right.jointScore))return Number(left.jointScore)>Number(right.jointScore);
+  if(Number(left.blendScore)!==Number(right.blendScore))return Number(left.blendScore)>Number(right.blendScore);
+  if(Number(left.developerScore)!==Number(right.developerScore))return Number(left.developerScore)>Number(right.developerScore);
+  if(Number(left.volume)!==Number(right.volume))return Number(left.volume)<Number(right.volume);
+  return String(left.candidateId)<=String(right.candidateId);
+}
 function validJointRankingConsistency(packet:Record<string,unknown>,builder:Record<string,unknown>):boolean{
   const snapshot=packet.jointRankingSnapshot;
   if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","targetDepthRange","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
@@ -130,7 +137,11 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      !record(snapshot.scoreWeights)||!Array.isArray(snapshot.availableVolumes)||
      !Array.isArray(snapshot.candidates)||!snapshot.candidates.every(validPacketCandidate))return false;
   const builderCandidates=builder.candidates;
-  if(!Array.isArray(builderCandidates))return false;
+  if(!Array.isArray(builderCandidates)||
+     !snapshot.candidates.every((candidate,index)=>candidate.rank===index+1))return false;
+  for(let index=1;index<snapshot.candidates.length;index++){
+    if(!jointRankIsOrdered(snapshot.candidates[index-1],snapshot.candidates[index]))return false;
+  }
   const weights=snapshot.scoreWeights;
   if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
      !sameNumber(weights.blend+weights.developer,1)||
