@@ -30,7 +30,7 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     if(!body || Object.keys(body).some(k=>!["consultationId","schemaVersion","payload"].includes(k)) ||
        !isUuid(body.consultationId) && body.consultationId!==undefined && body.consultationId!==null ||
        (body.schemaVersion!==1&&body.schemaVersion!==2))return context.json({error:"invalid_shadow_case"},400);
-    const validated=validateShadowEventPayload("CASE_CREATED",body.schemaVersion as number,body.payload);
+    const validated=validateShadowEventPayload("CASE_CREATED",body.schemaVersion,body.payload);
     if(!validated)return context.json({error:"invalid_or_gated_shadow_packet"},422);
     try {
       const membership=await dependencies.resolveTenantMembership(principal.subject,tenantId);
@@ -65,7 +65,7 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     ];
     const eventType=eventTypes.find(type=>type===body.eventType);
     if(!eventType)return context.json({error:"invalid_shadow_event"},400);
-    const validated=validateShadowEventPayload(eventType,body.schemaVersion as number,body.payload);
+    const validated=validateShadowEventPayload(eventType,body.schemaVersion,body.payload);
     if(!validated)return context.json({error:"invalid_shadow_event_payload"},422);
     try {
       const membership=await dependencies.resolveTenantMembership(principal.subject,tenantId);

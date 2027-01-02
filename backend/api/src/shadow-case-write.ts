@@ -58,12 +58,13 @@ export async function createShadowCase(
   const client = await beginTenantTransaction(pool,subject,tenantId);
   try {
     const caseId=randomUUID(), eventId=randomUUID();
+    const schemaVersion=Object.hasOwn(payload,"expertBaseline")?2:1;
     const result=await client.query<AppendRow>(
       `SELECT result,returned_case_id::text,returned_event_id::text,returned_sequence
        FROM app.append_salon_shadow_case_event(
-         $1::uuid,$2::uuid,$3::uuid,$4::uuid,'CASE_CREATED',1,$5,$6::jsonb,$7,$8,$9,NULL
+         $1::uuid,$2::uuid,$3::uuid,$4::uuid,'CASE_CREATED',$5,$6,$7::jsonb,$8,$9,$10,NULL
        )`,
-      [tenantId,caseId,eventId,consultationId,subject,JSON.stringify(payload),
+      [tenantId,caseId,eventId,consultationId,schemaVersion,subject,JSON.stringify(payload),
        sha256(payload),idempotencyKey,requestFingerprint]
     );
     await client.query("COMMIT");

@@ -399,11 +399,11 @@ export function createColoristApiClient(
       throw new ApiClientError("Invalid consultation",400,"invalid_consultation_id");
     return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases`,parseShadowApiResponse,{
       method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":idempotencyKey},
-      body:JSON.stringify({schemaVersion:1,consultationId,payload})
+      body:JSON.stringify({schemaVersion:Object.hasOwn(payload,"expertBaseline")?2:1,consultationId,payload})
     });
   }
   async function appendShadowCaseEvent(
-    tenantId:string,caseId:string,eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",
+    tenantId:string,caseId:string,eventType:"PACKET_REVEALED"|"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",
     payload:Record<string,unknown>,idempotencyKey:string
   ):Promise<Record<string,unknown>> {
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId) ||
@@ -413,7 +413,7 @@ export function createColoristApiClient(
       throw new ApiClientError("Invalid idempotency key",400,"idempotency_key_required");
     return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases/${encodeURIComponent(caseId)}/events`,parseShadowApiResponse,{
       method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":idempotencyKey},
-      body:JSON.stringify({eventType,schemaVersion:1,payload})
+      body:JSON.stringify({eventType,schemaVersion:eventType==="PACKET_REVEALED"?2:1,payload})
     });
   }
   async function getShadowCase(tenantId:string,caseId:string):Promise<Record<string,unknown>> {
