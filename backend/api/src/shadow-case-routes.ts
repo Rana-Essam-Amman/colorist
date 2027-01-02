@@ -84,6 +84,16 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     } catch {return context.json({error:"temporarily_unavailable"},503);}
   });
 
+  app.get("/v1/tenants/:tenantId/shadow-cases/metrics",async context=>{
+    context.header("Cache-Control","no-store");
+    const principal=await authenticate(context.req.header("Authorization"),dependencies.verifyAccessToken);
+    if(!principal)return context.json({error:"unauthorized"},401);
+    const tenantId=context.req.param("tenantId");
+    if(!tenantIdPattern.test(tenantId))return context.json({error:"invalid_tenant_id"},400);
+    try {return context.json({metrics:await dependencies.readShadowCaseMetrics(principal.subject,tenantId)});}
+    catch {return context.json({error:"temporarily_unavailable"},503);}
+  });
+
   app.get("/v1/tenants/:tenantId/shadow-cases/:caseId",async context=>{
     context.header("Cache-Control","no-store");
     const principal=await authenticate(context.req.header("Authorization"),dependencies.verifyAccessToken);
@@ -105,15 +115,6 @@ export function registerShadowCaseRoutes(app:Hono,dependencies:ShadowCaseRouteDe
     const raw=context.req.query("limit"),limit=raw===undefined?20:Number(raw);
     if(!Number.isInteger(limit)||limit<1||limit>50)return context.json({error:"invalid_page_size"},400);
     try {return context.json({cases:await dependencies.listShadowCases(principal.subject,tenantId,limit)});}
-    catch {return context.json({error:"temporarily_unavailable"},503);}
-  });
-  app.get("/v1/tenants/:tenantId/shadow-cases/metrics",async context=>{
-    context.header("Cache-Control","no-store");
-    const principal=await authenticate(context.req.header("Authorization"),dependencies.verifyAccessToken);
-    if(!principal)return context.json({error:"unauthorized"},401);
-    const tenantId=context.req.param("tenantId");
-    if(!tenantIdPattern.test(tenantId))return context.json({error:"invalid_tenant_id"},400);
-    try {return context.json({metrics:await dependencies.readShadowCaseMetrics(principal.subject,tenantId)});}
     catch {return context.json({error:"temporarily_unavailable"},503);}
   });
 }
