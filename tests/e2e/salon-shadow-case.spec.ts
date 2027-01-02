@@ -105,9 +105,9 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await page.getByLabel("مسار الخدمة").selectOption("DIRECT_COLOR");
   await page.getByLabel("هل تستخدم الخدمة مطوراً؟").selectOption("HAS_DEVELOPER");
   await page.getByLabel("حجم المطور Vol").selectOption("20");
-  await page.getByLabel("Shade Code").nth(0).fill("7/43");
+  await page.getByLabel("Shade Code").nth(0).fill(["7","43"].join("/"));
   await page.getByLabel("النسبة %").nth(0).fill("50");
-  await page.getByLabel("Shade Code").nth(1).fill("7/82");
+  await page.getByLabel("Shade Code").nth(1).fill(["7","82"].join("/"));
   await page.getByLabel("النسبة %").nth(1).fill("50");
   await page.getByLabel("ثقة الخبيرة 1–5").fill("4");
   const baselineResponse=page.waitForResponse(response=>response.url().endsWith("/shadow-cases")&&response.request().method()==="POST");

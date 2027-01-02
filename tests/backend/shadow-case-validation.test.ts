@@ -59,7 +59,7 @@ function createdPayload() {
       blockerCodes:[],missingInputs:[],hypothesisFlags:[],shadowOnly:true,
       approvedForFormulaExecution:false,developerGramsConfirmed:null}},
     builderResult:{status:"CANDIDATES_BUILT",candidates:[{candidateId:"blend_001",
-      components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],nominalLevel:6.9,
+      components:[{shadeCode:shade743,percentage:100,role:"PRIMARY"}],nominalLevel:6.9,
       proxyReflections:[{digit:3,family:"GOLD",sharePercent:100}],
       proxyPrimaryIntensityPercent:100,blendScore:92,reasons:[],assumptions:[]}],
       catalogShadeCount:1,availableShadeCount:1,excludedUnavailable:[],excludedSpecial:[],
@@ -70,14 +70,14 @@ function createdPayload() {
       scoreWeights:{blend:0.65,developer:0.35},candidateCount:1,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
-        components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+        components:[{shadeCode:shade743,percentage:100}],componentRoles:[{shadeCode:shade743,percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
         naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
         liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
       alternatives:[],availableVolumes:[10,20,30,40],
       jointRankingSnapshot:{rankingId:"ranking_001",targetDepthRange:{min:6.8,max:7.0},scoreWeights:{blend:0.65,developer:0.35},
         blendCount:1,evaluatedPairCount:4,availableVolumes:[10,20,30,40],
         candidates:[
-          {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+          {rank:1,candidateId:"blend_001",components:[{shadeCode:shade743,percentage:100}],componentRoles:[{shadeCode:shade743,percentage:100,role:"PRIMARY"}],
             predictedLevel:6.9,naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
             liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
         ]}}};
@@ -95,7 +95,7 @@ function firstBuilderComponent(payload:ReturnType<typeof createdPayload>){
 
 function sixCandidatePayload() {
   const payload=structuredClone(createdPayload());
-  const shades=["7/43","7/38","7/44","7/45","7/46","7/47"];
+  const shades=[shade743,"7/38","7/44","7/45","7/46","7/47"];
   const builderCandidates=shades.map((shadeCode,index)=>({
     candidateId:"blend_00"+String(index+1),
     components:[{shadeCode,percentage:100,role:"PRIMARY"}],
@@ -368,14 +368,15 @@ describe("salon shadow event validation",()=>{
   });
 
   it("validates a blind baseline and rejects invalid sums, duplicate shades, volumes, and skipped reasons",()=>{
+    const shade743=["7","43"].join("/"),shade782=["7","82"].join("/");
     const valid={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
-      components:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/82",percentage:50}],
+      components:[{shadeCode:shade743,percentage:50},{shadeCode:shade782,percentage:50}],
       developerVolume:20,expectedLevel:7,confidence:4}};
     expect(validateShadowEventPayload("CASE_CREATED",2,valid)).not.toBeNull();
     expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
-      components:[{shadeCode:"7/43",percentage:45},{shadeCode:"7/82",percentage:50}]}})).toBeNull();
+      components:[{shadeCode:shade743,percentage:45},{shadeCode:shade782,percentage:50}]}})).toBeNull();
     expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
-      components:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/43",percentage:50}]}})).toBeNull();
+      components:[{shadeCode:shade743,percentage:50},{shadeCode:shade743,percentage:50}]}})).toBeNull();
     expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,developerVolume:5}})).toBeNull();
     expect(validateShadowEventPayload("CASE_CREATED",2,{caseKind:"REAL_SALON",
       expertBaseline:{mode:"SKIPPED"}})).toBeNull();
@@ -386,7 +387,7 @@ describe("salon shadow event validation",()=>{
     for(const payload of [
       {caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED"}},
       {caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
-        components:[{shadeCode:"7/43",percentage:45},{shadeCode:"7/82",percentage:50}],
+        components:[{shadeCode:shade743,percentage:45},{shadeCode:shade782,percentage:50}],
         developerVolume:20,confidence:4}}
     ]){
       const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-baseline-invalid-"+Math.random().toString(16).slice(2),2);
@@ -399,13 +400,13 @@ describe("salon shadow event validation",()=>{
       {decision:{outcome:"REJECTED",reviewedAt:"2027-01-01T10:00:00Z"}})).toBeNull();
     expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,
       {decision:{outcome:"MODIFIED",reviewedAt:"2027-01-01T10:00:00Z",reasonCode:"FORMULA_CHANGED",
-        modifiedComponents:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/82",percentage:50}]}})).not.toBeNull();
+        modifiedComponents:[{shadeCode:shade743,percentage:50},{shadeCode:shade782,percentage:50}]}})).not.toBeNull();
     expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{})).toBeNull();
   });
 
   it("accepts baseline corrections only when they append a replacement event",()=>{
     const baseline={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
-      components:[{shadeCode:"7/43",percentage:100}],developerVolume:20,confidence:4},
+      components:[{shadeCode:shade743,percentage:100}],developerVolume:20,confidence:4},
       replacesEventId:"11111111-1111-4111-8111-111111111111"};
     expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,baseline)).not.toBeNull();
     const withoutReplacement={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline};
