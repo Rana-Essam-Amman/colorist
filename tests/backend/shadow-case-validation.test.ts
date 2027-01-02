@@ -66,6 +66,7 @@ function createdPayload() {
       excludedIncompatible:[],warnings:[],referenceStatus:"UNKNOWN",shadowOnly:true,
       approvedForFormulaExecution:false,developerGramsConfirmed:null},
     packet:{status:"READY_FOR_EMPLOYEE_REVIEW",shadowOnly:true,builderStatus:null,jointRankingId:"ranking_001",
+      contextBlockers:[],contextWarnings:[],aggregatedWarnings:[],
       scoreWeights:{blend:0.65,developer:0.35},candidateCount:4,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
