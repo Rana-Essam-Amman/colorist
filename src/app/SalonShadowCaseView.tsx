@@ -203,59 +203,96 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       clientDiagnosis.strandTest==="notDone"?"NOT_DONE":
       clientDiagnosis.strandTest==="notApplicable"?"NOT_APPLICABLE":"UNKNOWN");
   };
-  const build=()=>{
-    setError("");setWorkflow(null);setPendingCreate(null);
+  const saveBaseline=async()=>{
+    setError("");
+    if(baselineLocked||!diagnosisConfirmed||!targetConfirmed||baselineMode===""){
+      setError("أكدي التشخيص والهدف واختاري تسجيل Baseline أو تخطيه صراحةً.");return;
+    }
+    let expertBaseline:Record<string,unknown>;
+    if(baselineMode==="SKIPPED"){
+      if(!member(["NO_INDEPENDENT_FORMULA","TIME_PRESSURE","TRAINING_CASE","OTHER"] as const,baselineSkipReason)){
+        setError("اختاري سبب تخطي Baseline.");return;
+      }
+      expertBaseline={mode:"SKIPPED",skipReason:baselineSkipReason,...(baselineSkipNote.trim()?{note:baselineSkipNote.trim()}:{})};
+    }else{
+      if(!member(EXPERT_SHADOW_SERVICE_ROUTES,baselineServiceRoute)||
+         !member(["HAS_DEVELOPER","NO_DEVELOPER"] as const,baselineDeveloperMode)){
+        setError("حددي مسار الخدمة ووجود المطور أو عدمه صراحةً.");return;
+      }
+      const components=baselineComponents.filter(item=>item.shadeCode.trim()!==""||item.percentage.trim()!=="")
+        .map(item=>({shadeCode:item.shadeCode.trim(),percentage:numberOrNull(item.percentage)}));
+      if(components.some(item=>item.shadeCode===""||item.percentage===null)||components.length>4||
+         (components.length>0&&components.reduce((sum,item)=>sum+(item.percentage??0),0)!==100)||
+         (components.length===0&&baselineDeveloperMode==="HAS_DEVELOPER")){
+        setError("أدخلي حتى أربعة مكونات مكتملة ومجموعها 100%، أو اتركيها فارغة فقط عند عدم وجود صيغة.");return;
+      }
+      const volume=baselineDeveloperMode==="NO_DEVELOPER"?null:numberOrNull(baselineDeveloperVolume);
+      const confidence=numberOrNull(baselineConfidence),expected=numberOrNull(baselineExpectedLevel);
+      if((baselineDeveloperMode==="HAS_DEVELOPER"&&(volume===null||!member([10,20,30,40] as const,volume)))||
+         confidence===null||!Number.isInteger(confidence)||confidence<1||confidence>5||
+         (baselineExpectedLevel.trim()!==""&&(expected===null||expected<1||expected>10))){
+        setError("تحققي من حجم المطور، والمستوى المتوقع، وثقة الخبيرة من 1 إلى 5.");return;
+      }
+      expertBaseline={mode:"BLIND_RECORDED",serviceRoute:baselineServiceRoute,
+        components:components.map(item=>({shadeCode:item.shadeCode,percentage:item.percentage??0})),
+        developerVolume:volume,...(expected===null?{}:{expectedLevel:expected}),confidence};
+    }
+    const payload=pendingBaseline?.payload??{caseKind,expertBaseline};
+    const key=pendingBaseline?.key??crypto.randomUUID().replace(/-/g,"");
+    setPendingBaseline({payload,key});setBusy(true);
     try{
-      if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
-      const now=new Date().toISOString();
-      const confirmedDiagnosis=createCurrentHairDiagnosis({...diagnosis,
-        createdAt:now,employeeConfirmed:true,confirmedAt:now});
-      const appearance=makeAppearance();
-      if(!appearance)throw new Error("أكملي عائلة الانعكاس الأساسي وشدته وجودة اللمعان.");
-      const confirmedObservation=createTargetObservation({...observation,createdAt:now,
-        targetAppearance:appearance,
-        confirmation:{...observation.confirmation,status:"CONFIRMED",confirmedAt:now}});
-      const constraints:ExpertDecisionConstraints={
-        allowBleach,allowPermanentColor,strandTestStatus:strandStatus,
-        maxProcessingMinutes:numberOrNull(maxMinutes)};
-      const result=assembleSalonShadowWorkflow({
-        diagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
-        targetAppearance:appearance,targetDepthRange:range,constraints,greyStrategy,
-        catalog,availableShadeCodes:catalog.filter(entry=>entry.entryType==="shade").map(entry=>entry.code),
-        recommendationId:"recommendation_"+crypto.randomUUID().replace(/-/g,""),
-        contextId:"context_"+crypto.randomUUID().replace(/-/g,""),
-        rankingId:"ranking_"+crypto.randomUUID().replace(/-/g,""),createdAt:now,
-      });
-      setDiagnosis(confirmedDiagnosis);setObservation(confirmedObservation);setWorkflow(result);
-      if(result.packet===null)setError(result.blockers.map(pretty).join("، ")||"المدخلات غير مكتملة.");
-    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر بناء Packet.");}
+      const response=await api.createShadowCase(tenantId,payload,key),id=responseCaseId(response);
+      if(!id)throw new Error("استجابة Baseline لا تحتوي معرف الحالة.");
+      setCaseId(id);setBaselineLocked(true);setPendingBaseline(null);
+      setTimeline(await api.getShadowCase(tenantId,id));
+      setMetrics(await api.getShadowCaseMetrics(tenantId));
+      setSavedCaseList(await api.listShadowCases(tenantId));
+    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر تسجيل Baseline.");}
+    finally{setBusy(false);}
   };
-  const save=async()=>{
-    if(!workflow?.packet||!workflow.finalServiceDecision||!workflow.builderResult||
-       workflow.packet.status==="GATED"||!workflow.coherent||caseId)return;
-    setBusy(true);setError("");
+  const build=async()=>{
+    setError("");
+    if(!baselineLocked||!caseId){setError("سجلي Baseline أو تخطيه قبل بناء Packet.");return;}
+    if(packetRevealed)return;
+    setBusy(true);
     try{
-      const payload=pendingCreate?.payload??{
-        caseKind,currentHairDiagnosis:diagnosis,targetObservation:observation,
-        chemicalHistorySnapshot:snapshotChemicalHistory(legacyAvailable?clientDiagnosis:null,diagnosis),
-        expertDecisionContext:workflow.context,
-        serviceDecision:workflow.finalServiceDecision,
-        serviceDecisionTrace:{initial:workflow.initialServiceDecision,final:workflow.finalServiceDecision},
-        builderResult:workflow.builderResult,packet:workflow.packet,
-      };
-      const key=pendingCreate?.key??crypto.randomUUID().replace(/-/g,"");
-      setPendingCreate({payload,key});
-      const response=await api.createShadowCase(tenantId,payload,key);
-      const id=responseCaseId(response);
-      if(!id)throw new Error("استجابة الحفظ لا تحتوي معرف الحالة.");
-      setCaseId(id);setPendingCreate(null);
-      const loaded=await api.getShadowCase(tenantId,id);
-      setTimeline(loaded);
-      const currentMetrics=await api.getShadowCaseMetrics(tenantId);
-      setMetrics(currentMetrics);
-      const list=await api.listShadowCases(tenantId);
-      setSavedCaseList(list);
-    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر حفظ الحالة.");}
+      let result:ReturnType<typeof assembleSalonShadowWorkflow>;
+      let revealPayload:Record<string,unknown>,revealKey:string;
+      if(pendingReveal){result=pendingReveal.workflow;revealPayload=pendingReveal.payload;revealKey=pendingReveal.key;}
+      else{
+        if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
+        const now=new Date().toISOString();
+        const confirmedDiagnosis=createCurrentHairDiagnosis({...diagnosis,createdAt:now,employeeConfirmed:true,confirmedAt:now});
+        const appearance=makeAppearance();
+        if(!appearance)throw new Error("أكملي عائلة الانعكاس الأساسي وشدته وجودة اللمعان.");
+        const confirmedObservation=createTargetObservation({...observation,createdAt:now,targetAppearance:appearance,
+          confirmation:{...observation.confirmation,status:"CONFIRMED",confirmedAt:now}});
+        const constraints:ExpertDecisionConstraints={allowBleach,allowPermanentColor,strandTestStatus:strandStatus,
+          maxProcessingMinutes:numberOrNull(maxMinutes)};
+        result=assembleSalonShadowWorkflow({diagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
+          targetAppearance:appearance,targetDepthRange:range,constraints,greyStrategy,catalog,
+          availableShadeCodes:catalog.filter(entry=>entry.entryType==="shade").map(entry=>entry.code),
+          recommendationId:"recommendation_"+crypto.randomUUID().replace(/-/g,""),
+          contextId:"context_"+crypto.randomUUID().replace(/-/g,""),
+          rankingId:"ranking_"+crypto.randomUUID().replace(/-/g,""),createdAt:now});
+        setDiagnosis(confirmedDiagnosis);setObservation(confirmedObservation);
+        if(!result.packet||!result.finalServiceDecision||!result.builderResult||
+           result.packet.status==="GATED"||!result.coherent){
+          setWorkflow(result);setError(result.blockers.map(pretty).join("، ")||"تعذر إنشاء Packet صالح للمراجعة.");return;
+        }
+        revealPayload={caseKind,currentHairDiagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
+          chemicalHistorySnapshot:snapshotChemicalHistory(legacyAvailable?clientDiagnosis:null,confirmedDiagnosis),
+          expertDecisionContext:result.context,serviceDecision:result.finalServiceDecision,
+          serviceDecisionTrace:{initial:result.initialServiceDecision,final:result.finalServiceDecision},
+          builderResult:result.builderResult,packet:result.packet};
+        revealKey=crypto.randomUUID().replace(/-/g,"");
+        setPendingReveal({payload:revealPayload,key:revealKey,workflow:result});
+      }
+      await api.appendShadowCaseEvent(tenantId,caseId,"PACKET_REVEALED",revealPayload,revealKey);
+      setPendingReveal(null);setWorkflow(result);setPacketRevealed(true);
+      setTimeline(await api.getShadowCase(tenantId,caseId));
+      setMetrics(await api.getShadowCaseMetrics(tenantId));
+    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر كشف Packet بعد تسجيل Baseline.");}
     finally{setBusy(false);}
   };
   const append=async(eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",payload:Record<string,unknown>)=>{
