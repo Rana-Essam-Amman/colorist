@@ -106,7 +106,11 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
   value.forEach((item, index) => {
     const p = path + "." + index;
     if (!record(item)) { add(errors, "INVALID_TYPE", p); valid = false; totalValid = false; return; }
-    keys(item, COMPONENT, ["shadeCode", "percentage"], p, errors);\n    if (Object.prototype.hasOwnProperty.call(item, "role") &&\n        !["PRIMARY", "SECONDARY", "NATURAL", "DEPTH_ANCHOR"].some(role => role === item.role)) {\n      add(errors, "INVALID_ENUM_VALUE", p + ".role");\n    }
+    keys(item, COMPONENT, ["shadeCode", "percentage"], p, errors);
+    if (Object.prototype.hasOwnProperty.call(item, "role") &&
+        !["PRIMARY", "SECONDARY", "NATURAL", "DEPTH_ANCHOR"].some(role => role === item.role)) {
+      add(errors, "INVALID_ENUM_VALUE", p + ".role");
+    }
     if (own(item, "shadeCode")) {
       if (typeof item.shadeCode !== "string") add(errors, "INVALID_TYPE", p + ".shadeCode");
       else if (!SHADE.test(item.shadeCode)) add(errors, "INVALID_SHADE_CODE", p + ".shadeCode");
