@@ -261,7 +261,7 @@ export function rankJointBlendDeveloperCandidates(
       createdAt: request.createdAt,
       context: request.context,
       blend: {
-        components: blend.components,
+        components: blend.components.map(({ shadeCode, percentage }) => ({ shadeCode, percentage })),
         predictedLevel: blend.predictedLevel,
         naturalShare: blend.naturalShare,
       },
