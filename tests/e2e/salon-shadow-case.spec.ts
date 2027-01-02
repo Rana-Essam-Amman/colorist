@@ -106,7 +106,7 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("7.1");
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("6.8");
   await page.getByRole("button",{name:"بناء Packet ظل"}).click();
-  await expect(page.getByText("TARGET_DEPTH_RANGE_INVALID")).toBeVisible();
+  await expect(shadow.locator(".assessment-boundary").filter({hasText:"TARGET_DEPTH_RANGE_INVALID"})).toBeVisible();
   await expect(page.getByRole("button",{name:"حفظ حالة الظل"})).toBeDisabled();
 
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("6.8");
