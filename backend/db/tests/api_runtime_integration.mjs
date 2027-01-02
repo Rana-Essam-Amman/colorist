@@ -113,7 +113,7 @@ function shadowCasePayload(caseKind) {
     blockerCodes:[],missingInputs:[],hypothesisFlags:[],shadowOnly:true,
     approvedForFormulaExecution:false,developerGramsConfirmed:null};
   const top = {rank:1,candidateId:"blend_metrics_001",
-    components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+    components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
     naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
     liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]};
   const ranked = [
