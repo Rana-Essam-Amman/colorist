@@ -242,7 +242,7 @@ function createTestApi(options: {
     appendShadowCaseEvent: async () => ({kind:"invalid" as const,caseId:null,eventId:null,sequence:null}),
     readShadowCase: async () => null,
     listShadowCases: async () => [],
-    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,meanLevelError:null,meanPrimaryReflectionError:null}),
+    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,n:0,meanLevelError:null,meanPrimaryReflectionError:null}),
     consultationsEnabled: options.consultationsEnabled ?? false,
     consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined
       ? "consultation-test-v1" : options.consultationConsentPolicyVersion,
