@@ -1,6 +1,7 @@
 import { validateCurrentHairDiagnosis } from "../../../src/app/current-hair-diagnosis.js";
 import { validateTargetObservation } from "../../../src/app/target-observation.js";
 import { validateExpertDecisionContext } from "../../../src/app/expert-decision-context.js";
+import catalogData from "../../../src/data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 import {
   EXPERT_SHADOW_SERVICE_ROUTES,EXPERT_SHADOW_ZONE_STRATEGIES,
   EXPERT_SHADOW_STRAND_REQUIREMENTS,EXPERT_SHADOW_SESSION_PLANS,
@@ -12,6 +13,7 @@ export interface ValidatedShadowPayload {
   payload:Record<string,unknown>;replacesEventId:string|null;
 }
 const VOLUMES=[10,20,30,40] as const;
+const ELGON_SHADE_CODES=new Set(catalogData.entries.filter(entry=>entry.entryType==="shade").map(entry=>entry.code));
 const COMPONENT_ROLES=["PRIMARY","SECONDARY","NATURAL","DEPTH_ANCHOR"] as const;
 function record(value:unknown):value is Record<string,unknown>{
   return typeof value==="object"&&value!==null&&!Array.isArray(value);
@@ -241,11 +243,12 @@ function validBaseline(payload:Record<string,unknown>):boolean{
      !(baseline.developerVolume===null||(typeof baseline.developerVolume==="number"&&VOLUMES.some(x=>x===baseline.developerVolume)))||
      !(baseline.expectedLevel===undefined||finite(baseline.expectedLevel,1,10))||
      !finite(baseline.confidence,1,5)||!Number.isInteger(baseline.confidence))return false;
-  if(baseline.components.length===0)return baseline.developerVolume===null;
+  if(baseline.components.length===0)return baseline.developerVolume===null&&
+    (baseline.serviceRoute==="DEFER_SERVICE"||baseline.serviceRoute==="UNDECIDED");
   let total=0;const shades=new Set<string>();
   for(const component of baseline.components){
     if(!record(component)||!onlyKeys(component,["shadeCode","percentage"])||
-       typeof component.shadeCode!=="string"||!/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
+       typeof component.shadeCode!=="string"||!ELGON_SHADE_CODES.has(component.shadeCode)||
        !finite(component.percentage,5,100)||component.percentage%5!==0||shades.has(component.shadeCode))return false;
     shades.add(component.shadeCode);total+=component.percentage;
   }
@@ -329,7 +332,7 @@ function validExpertDecision(payload:Record<string,unknown>):boolean{
   let total=0;const shades=new Set<string>();
   for(const item of decision.modifiedComponents){
     if(!record(item)||!onlyKeys(item,["shadeCode","percentage"])||typeof item.shadeCode!=="string"||
-       !/^[A-Za-z0-9/-]+$/.test(item.shadeCode)||!finite(item.percentage,5,100)||
+       !ELGON_SHADE_CODES.has(item.shadeCode)||!finite(item.percentage,5,100)||
        item.percentage%5!==0||shades.has(item.shadeCode))return false;
     shades.add(item.shadeCode);total+=item.percentage;
   }

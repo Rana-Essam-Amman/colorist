@@ -223,7 +223,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         .map(item=>({shadeCode:item.shadeCode.trim(),percentage:numberOrNull(item.percentage)}));
       if(components.some(item=>item.shadeCode===""||item.percentage===null)||components.length>4||
          (components.length>0&&components.reduce((sum,item)=>sum+(item.percentage??0),0)!==100)||
-         (components.length===0&&baselineDeveloperMode==="HAS_DEVELOPER")){
+         (components.length===0&&(baselineDeveloperMode==="HAS_DEVELOPER"||!["DEFER_SERVICE","UNDECIDED"].includes(baselineServiceRoute)))){
         setError("أدخلي حتى أربعة مكونات مكتملة ومجموعها 100%، أو اتركيها فارغة فقط عند عدم وجود صيغة.");return;
       }
       const volume=baselineDeveloperMode==="NO_DEVELOPER"?null:numberOrNull(baselineDeveloperVolume);
