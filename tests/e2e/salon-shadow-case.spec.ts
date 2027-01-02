@@ -27,6 +27,7 @@ async function installShadowApi(page:Page){
     if(path===`/v1/tenants/${tenantId}/shadow-cases/metrics`){
       await route.fulfill({status:200,json:{metrics:{cohort:"REAL_SALON",caseCount:1,
         outcomeCount:events.some(item=>item.eventType==="ACTUAL_OUTCOME_RECORDED")?1:0,
+        n:events.some(item=>item.eventType==="ACTUAL_OUTCOME_RECORDED")?1:0,
         meanLevelError:0.1,meanPrimaryReflectionError:0}}});
       return;
     }
