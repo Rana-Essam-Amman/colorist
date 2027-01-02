@@ -20,6 +20,7 @@ import {
   type TargetAppearance,
 } from "./target-appearance.js";
 import type { ExpertDecisionConstraints } from "./expert-decision-context.js";
+import { EXPERT_SHADOW_SERVICE_ROUTES } from "./expert-shadow-service-decision.js";
 import { assembleSalonShadowWorkflow } from "./salon-shadow-workflow.js";
 import catalogData from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 
@@ -132,14 +133,32 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
   const [maxMinutes,setMaxMinutes]=useState("");
   const [greyStrategy,setGreyStrategy]=useState<GreyStrategy>("UNDECIDED");
   const [caseKind,setCaseKind]=useState<"REAL_SALON"|"TEST_FIXTURE">("REAL_SALON");
+  const [baselineMode,setBaselineMode]=useState("");
+  const [baselineServiceRoute,setBaselineServiceRoute]=useState("");
+  const [baselineComponents,setBaselineComponents]=useState<Array<{shadeCode:string;percentage:string}>>([
+    {shadeCode:"",percentage:""},{shadeCode:"",percentage:""},{shadeCode:"",percentage:""},{shadeCode:"",percentage:""}
+  ]);
+  const [baselineDeveloperMode,setBaselineDeveloperMode]=useState("");
+  const [baselineDeveloperVolume,setBaselineDeveloperVolume]=useState("");
+  const [baselineExpectedLevel,setBaselineExpectedLevel]=useState("");
+  const [baselineConfidence,setBaselineConfidence]=useState("");
+  const [baselineSkipReason,setBaselineSkipReason]=useState("");
+  const [baselineSkipNote,setBaselineSkipNote]=useState("");
+  const [baselineLocked,setBaselineLocked]=useState(false);
+  const [pendingBaseline,setPendingBaseline]=useState<{payload:Record<string,unknown>;key:string}|null>(null);
+  const [packetRevealed,setPacketRevealed]=useState(false);
+  const [pendingReveal,setPendingReveal]=useState<{payload:Record<string,unknown>;key:string;workflow:ReturnType<typeof assembleSalonShadowWorkflow>}|null>(null);
   const [workflow,setWorkflow]=useState<ReturnType<typeof assembleSalonShadowWorkflow>|null>(null);
   const [error,setError]=useState("");
   const [caseId,setCaseId]=useState<string|null>(null);
   const [timeline,setTimeline]=useState<Record<string,unknown>|null>(null);
   const [metrics,setMetrics]=useState<Record<string,unknown>|null>(null);
-  const [decision,setDecision]=useState("ACCEPTED");
+  const [decision,setDecision]=useState("");
+  const [decisionReasonCode,setDecisionReasonCode]=useState("");
+  const [decisionReasonNote,setDecisionReasonNote]=useState("");
+  const [modifiedComponentsText,setModifiedComponentsText]=useState("");
   const [replacementId,setReplacementId]=useState("");
-  const [strandResult,setStrandResult]=useState("NOT_DONE");
+  const [strandResult,setStrandResult]=useState("");
   const [strandNotes,setStrandNotes]=useState("");
   const [actualLevel,setActualLevel]=useState("");
   const [actualReflections,setActualReflections]=useState("1");
@@ -149,7 +168,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
   const [actualOxidantGrams,setActualOxidantGrams]=useState("");
   const [busy,setBusy]=useState(false);
   const [savedCaseList,setSavedCaseList]=useState<unknown>(null);
-  const [pendingCreate,setPendingCreate]=useState<{payload:Record<string,unknown>;key:string}|null>(null);
+
   const [pendingEvent,setPendingEvent]=useState<{eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED";payload:Record<string,unknown>;key:string}|null>(null);
   const range=useMemo(()=>{
     const min=numberOrNull(targetRangeMin),max=numberOrNull(targetRangeMax);
