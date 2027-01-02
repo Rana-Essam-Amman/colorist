@@ -226,8 +226,11 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
   return true;
 }
 function validBaseline(payload:Record<string,unknown>):boolean{
-  if(!onlyKeys(payload,["caseKind","expertBaseline","replacesEventId"])||
+  const correction=typeof payload.replacesEventId==="string";
+  const correctionReasons=["DATA_ENTRY_ERROR","EXPERT_REASSESSMENT","OTHER"] as const;
+  if(!onlyKeys(payload,["caseKind","expertBaseline","replacesEventId","correctionReason"])||
      (payload.caseKind!=="REAL_SALON"&&payload.caseKind!=="TEST_FIXTURE")||
+     (correction?!correctionReasons.some(reason=>reason===payload.correctionReason):payload.correctionReason!==undefined)||
      !record(payload.expertBaseline))return false;
   const baseline=payload.expertBaseline;
   if(baseline.mode==="SKIPPED"){
