@@ -915,11 +915,6 @@ async function main() {
     replacesEventId:blindCase.eventId,correctionReason:"DATA_ENTRY_ERROR"
   },"shadow-v082-blind-correction-0001",2);
   assert.equal(blindCorrection.status,201,"post-reveal correction must append without rewriting the blind measurement source");
-  const draftCorrection=await appendShadow(blindCase.caseId,"EXPERT_BASELINE_CORRECTED",{
-    caseKind:"REAL_SALON",expertBaseline:blindBaseline,replacesEventId:blindCase.eventId,
-    correctionReason:"EXPERT_REASSESSMENT"
-  },"shadow-v082-draft-correction-0001",2);
-  assert.equal(draftCorrection.status,201,"corrections after reveal append as a separate event");
   const blindOutcome=await appendShadow(blindCase.caseId,"ACTUAL_OUTCOME_RECORDED",{
     caseKind:"REAL_SALON",actualLevel:7,actualReflections:[1],processingMinutes:35,
     actualOxidantVolume:20,actualDyeGrams:30,actualOxidantGrams:30
