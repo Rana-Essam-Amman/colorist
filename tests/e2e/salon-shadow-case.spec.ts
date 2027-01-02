@@ -83,7 +83,7 @@ async function completeShadowInputs(page:Page,includeRange:boolean){
     await shadow.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("7.0");
   }
   await shadow.getByLabel("أؤكد مصدر الهدف ودرجته وانعكاساته وجودة الملاحظة.").check();
-  await shadow.getByLabel("الانعكاس الأساسي").selectOption("GOLD");
+  await shadow.getByLabel("الانعكاس الأساسي",{exact:true}).selectOption("GOLD");
   await shadow.getByLabel("شدة الانعكاس الأساسي — من %").fill("50");
   await shadow.getByLabel("شدة الانعكاس الأساسي — إلى %").fill("70");
   await shadow.getByLabel("اللمعان").selectOption("MEDIUM");
