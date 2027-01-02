@@ -308,12 +308,12 @@ describe("salon shadow event validation",()=>{
     const payload=sixCandidatePayload();
     expect(payload.packet.jointRankingSnapshot.candidates).toHaveLength(6);
     expect(payload.packet.topCandidate.rank).toBe(1);
-    expect(payload.packet.alternatives.map(candidate=>candidate.rank)).toEqual([2,3,4,5]);
+    expect(payload.packet.jointRankingSnapshot.candidates.slice(1,5).map(candidate=>candidate.rank)).toEqual([2,3,4,5]);
     expect(validateShadowEventPayload("CASE_CREATED",1,payload)).not.toBeNull();
   });
   it("rejects a Packet candidate with rank six",()=>{
     const payload=sixCandidatePayload();
-    payload.packet.alternatives[3]!.rank=6;
+    Object.assign(payload.packet.alternatives[3]!,{rank:6});
     expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
   });
   it("rejects duplicate, missing, or position-mismatched Snapshot ranks",()=>{
