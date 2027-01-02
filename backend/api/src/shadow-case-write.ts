@@ -161,18 +161,12 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
        ), eligible_outcomes AS (
          SELECT o.case_id,o.payload AS outcome,c.created,c.snapshot
          FROM latest_outcome o JOIN completed c USING(case_id)
-       ), latest_baseline_correction AS (
-         SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
-         FROM app.salon_shadow_case_events e
-         WHERE e.tenant_id=$1::uuid AND e.event_type='EXPERT_BASELINE_CORRECTED'
-         ORDER BY e.case_id,e.sequence_number DESC
        ), pilot_completed AS (
          SELECT c.case_id,c.payload AS created,
-           COALESCE(b.payload,c.payload)->'expertBaseline' AS baseline,r.payload AS snapshot
+           c.payload->'expertBaseline' AS baseline,r.payload AS snapshot
          FROM latest_created c JOIN latest_reveal r USING(case_id)
          JOIN app.salon_shadow_cases active_case ON active_case.tenant_id=$1::uuid
            AND active_case.case_id=c.case_id AND active_case.status='ACTIVE'
-         LEFT JOIN latest_baseline_correction b ON b.case_id=c.case_id
          WHERE c.schema_version=2 AND c.payload->>'caseKind'='REAL_SALON'
            AND r.payload->'packet'->>'status'='READY_FOR_EMPLOYEE_REVIEW'
        ), blind_cases AS (
