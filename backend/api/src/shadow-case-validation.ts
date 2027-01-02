@@ -75,7 +75,7 @@ function validCandidateFields(value:unknown):value is PacketCandidateRecord{
     typeof value.volume==="number"&&VOLUMES.some(volume=>volume===value.volume);
 }
 function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
-  return validCandidateFields(value)&&value.rank<=5;
+  return validCandidateFields(value)&&typeof value.rank==="number"&&value.rank<=5;
 }
 function validBuilderCandidate(value:unknown):boolean{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4||
