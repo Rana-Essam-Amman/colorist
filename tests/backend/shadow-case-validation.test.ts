@@ -303,4 +303,68 @@ describe("salon shadow event validation",()=>{
     }
   });
 
+
+  it("accepts a complete Joint Ranking Snapshot with six candidates while Packet contains only the first five",()=>{
+    const payload=sixCandidatePayload();
+    expect(payload.packet.jointRankingSnapshot.candidates).toHaveLength(6);
+    expect(payload.packet.topCandidate.rank).toBe(1);
+    expect(payload.packet.alternatives.map(candidate=>candidate.rank)).toEqual([2,3,4,5]);
+    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).not.toBeNull();
+  });
+  it("rejects a Packet candidate with rank six",()=>{
+    const payload=sixCandidatePayload();
+    payload.packet.alternatives[3]!.rank=6;
+    expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+  });
+  it("rejects duplicate, missing, or position-mismatched Snapshot ranks",()=>{
+    const duplicate=sixCandidatePayload();
+    duplicate.packet.jointRankingSnapshot.candidates[1]!.rank=1;
+    expect(validateShadowEventPayload("CASE_CREATED",1,duplicate)).toBeNull();
+    const gap=sixCandidatePayload();
+    gap.packet.jointRankingSnapshot.candidates[1]!.rank=3;
+    expect(validateShadowEventPayload("CASE_CREATED",1,gap)).toBeNull();
+    const reordered=sixCandidatePayload();
+    reordered.packet.jointRankingSnapshot.candidates[1]!.rank=3;
+    reordered.packet.jointRankingSnapshot.candidates[2]!.rank=2;
+    expect(validateShadowEventPayload("CASE_CREATED",1,reordered)).toBeNull();
+  });
+  it("accepts a six-candidate Snapshot over HTTP and creates exactly one case",async()=>{
+    const payload=sixCandidatePayload();
+    const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-valid-six-candidate");
+    expect(response.status).toBe(201);
+    expect(createShadowCase).toHaveBeenCalledTimes(1);
+  });
+  it("rejects HTTP tampering in Snapshot candidate rank six or higher without writes",async()=>{
+    const attacks:Array<(payload:ReturnType<typeof sixCandidatePayload>)=>void>=[
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.components[0]!.shadeCode="7/99";},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.components[0]!.percentage=95;},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.componentRoles[0]!.role="NATURAL";},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.blendScore=80;},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.developerScore=80;},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.volume=5;},
+      payload=>{payload.packet.jointRankingSnapshot.candidates[5]!.jointScore=80;}
+    ];
+    for(let index=0;index<attacks.length;index++){
+      const payload=sixCandidatePayload();
+      attacks[index]!(payload);
+      const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-rank-six-tamper-"+index);
+      expect(response.status).toBe(422);
+      expect(createShadowCase).not.toHaveBeenCalled();
+    }
+  });
+  it("rejects direct Packet shadeCode tampering over HTTP before any write",async()=>{
+    const payload=createdPayload();
+    payload.packet.topCandidate.components[0]!.shadeCode="7/99";
+    const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-packet-shade-tamper");
+    expect(response.status).toBe(422);
+    expect(createShadowCase).not.toHaveBeenCalled();
+  });
+  it("rejects direct packet.componentRoles role tampering over HTTP before any write",async()=>{
+    const payload=createdPayload();
+    payload.packet.topCandidate.componentRoles[0]!.role="NATURAL";
+    const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-packet-role-tamper");
+    expect(response.status).toBe(422);
+    expect(createShadowCase).not.toHaveBeenCalled();
+  });
+
 });
