@@ -129,7 +129,10 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("7.0");
   await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
   await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toBeVisible();
-  
+  await expect(page.getByLabel("قرار الخبيرة")).toHaveValue("");
+  await expect(page.getByLabel("نتيجة الخصلة")).toHaveValue("");
+  await expect(page.getByRole("button",{name:"تسجيل قرار الخبيرة"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"تسجيل نتيجة الخصلة"})).toBeDisabled();
   expect(api.readPayload()).not.toBeNull();
   const baseline=api.readPayload();
   expect(baseline).toHaveProperty("payload.expertBaseline.mode","BLIND_RECORDED");

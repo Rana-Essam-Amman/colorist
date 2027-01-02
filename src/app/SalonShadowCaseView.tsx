@@ -228,7 +228,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       }
       const volume=baselineDeveloperMode==="NO_DEVELOPER"?null:numberOrNull(baselineDeveloperVolume);
       const confidence=numberOrNull(baselineConfidence),expected=numberOrNull(baselineExpectedLevel);
-      if((baselineDeveloperMode==="HAS_DEVELOPER"&&(volume===null||!member([10,20,30,40] as const,volume)))||
+      if((baselineDeveloperMode==="HAS_DEVELOPER"&&(volume===null||![10,20,30,40].includes(volume)))||
          confidence===null||!Number.isInteger(confidence)||confidence<1||confidence>5||
          (baselineExpectedLevel.trim()!==""&&(expected===null||expected<1||expected>10))){
         setError("تحققي من حجم المطور، والمستوى المتوقع، وثقة الخبيرة من 1 إلى 5.");return;

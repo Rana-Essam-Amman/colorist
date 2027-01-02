@@ -242,7 +242,7 @@ function createTestApi(options: {
     appendShadowCaseEvent: async () => ({kind:"invalid" as const,caseId:null,eventId:null,sequence:null}),
     readShadowCase: async () => null,
     listShadowCases: async () => [],
-    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,n:0,meanLevelError:null,meanPrimaryReflectionError:null}),
+    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,n:0,meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null}),
     consultationsEnabled: options.consultationsEnabled ?? false,
     consultationConsentPolicyVersion: options.consultationConsentPolicyVersion === undefined
       ? "consultation-test-v1" : options.consultationConsentPolicyVersion,
@@ -323,7 +323,7 @@ describe("Colorist API boundary", () => {
     appendShadowCaseEvent: async () => ({kind:"invalid" as const,caseId:null,eventId:null,sequence:null}),
     readShadowCase: async () => null,
     listShadowCases: async () => [],
-    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,n:0,meanLevelError:null,meanPrimaryReflectionError:null}),
+    readShadowCaseMetrics: async () => ({cohort:"REAL_SALON" as const,caseCount:0,outcomeCount:0,n:0,meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null}),
       createFormulaRequest: async () => ({ kind: "conflict", request: null }),
       getPendingFormulaRequest: async () => null,
       recordFormulaRequestOutcome: async () => "not_found",
