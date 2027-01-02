@@ -70,14 +70,14 @@ function createdPayload() {
       scoreWeights:{blend:0.65,developer:0.35},candidateCount:1,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
-        components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+        components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
         naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
         liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
       alternatives:[],availableVolumes:[10,20,30,40],
       jointRankingSnapshot:{rankingId:"ranking_001",targetDepthRange:{min:6.8,max:7.0},scoreWeights:{blend:0.65,developer:0.35},
         blendCount:1,evaluatedPairCount:4,availableVolumes:[10,20,30,40],
         candidates:[
-          {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+          {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
             predictedLevel:6.9,naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
             liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
         ]}}};
@@ -160,11 +160,11 @@ describe("salon shadow event validation",()=>{
   it("rejects Packet candidate order that differs from the saved Joint Ranking",()=>{
     const payload=structuredClone(createdPayload());
     const builder2={...structuredClone(firstBuilderCandidate(payload)),candidateId:"blend_002",
-      components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
+      components:[{shadeCode:"7/38",percentage:100}],componentRoles:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
     payload.builderResult.candidates.push(builder2);
     const first=structuredClone(payload.packet.topCandidate);
     const second={...structuredClone(first),rank:2,candidateId:"blend_002",
-      components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90,
+      components:[{shadeCode:"7/38",percentage:100}],componentRoles:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90,
       developerScore:90,jointScore:90};
     payload.packet.topCandidate={...second,rank:1};
     Object.assign(payload.packet,{alternatives:[{...first,rank:2}]});
@@ -193,7 +193,7 @@ describe("salon shadow event validation",()=>{
       payload=>{
         const first=structuredClone(payload.packet.topCandidate);
         const second={...structuredClone(first),rank:2,candidateId:"blend_002",
-          components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],
+          components:[{shadeCode:"7/38",percentage:100}],componentRoles:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],
           blendScore:90,developerScore:90,jointScore:90};
         payload.builderResult.candidates.push({...structuredClone(firstBuilderCandidate(payload)),
           candidateId:"blend_002",components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90});
