@@ -319,7 +319,9 @@ export function assembleExpertShadowRecommendation(
     availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
     scoreWeights: clone(ranking.scoreWeights),
     jointRankingSnapshot: { rankingId: jointRequest.rankingId,
-      targetDepthRange: jointRequest.context.targetSummary.targetDepthRange === null ||\n        jointRequest.context.targetSummary.targetDepthRange === undefined ? null :\n        { ...jointRequest.context.targetSummary.targetDepthRange },
+      targetDepthRange: jointRequest.context.targetSummary.targetDepthRange === null ||
+        jointRequest.context.targetSummary.targetDepthRange === undefined ? null :
+        { ...jointRequest.context.targetSummary.targetDepthRange },
       scoreWeights: clone(ranking.scoreWeights), blendCount: ranking.blendCount,
       evaluatedPairCount: ranking.evaluatedPairCount,
       availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
