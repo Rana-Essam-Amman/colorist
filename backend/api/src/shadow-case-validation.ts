@@ -198,6 +198,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !validServiceDecision(payload.serviceDecisionTrace.final)||!record(payload.packet))return false;
   if(JSON.stringify(payload.expertDecisionContext.diagnosis)!==JSON.stringify(payload.currentHairDiagnosis)||
      JSON.stringify(payload.serviceDecisionTrace.final)!==JSON.stringify(payload.serviceDecision))return false;
+  const packet=payload.packet;
   const targetSummary=payload.expertDecisionContext.targetSummary;
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
@@ -209,7 +210,6 @@ function validCreated(payload:Record<string,unknown>):boolean{
      trace.initial.serviceRoute!==trace.final.serviceRoute||
      trace.initial.zoneStrategy!==trace.final.zoneStrategy||
      trace.initial.sessionPlan!==trace.final.sessionPlan)return false;
-  const packet=payload.packet;
   if(packet.status==="GATED"||packet.shadowOnly!==true||
      packet.approvedForFormulaExecution!==false||packet.developerGramsConfirmed!==null||
      packet.builderStatus!=="CANDIDATES_BUILT"||
