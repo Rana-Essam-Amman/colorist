@@ -148,7 +148,7 @@ function shadowCasePayload(caseKind) {
       jointRankingId:"ranking_metrics_001",contextBlockers:[],contextWarnings:[],aggregatedWarnings:[],
       scoreWeights:{blend:0.65,developer:0.35},candidateCount:4,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
-      topCandidate:top,alternatives:[],availableVolumes:[10,20,30,40],
+      topCandidate:top,alternatives:ranked.slice(1),availableVolumes:[10,20,30,40],
       jointRankingSnapshot:{rankingId:"ranking_metrics_001",targetDepthRange:range,
         scoreWeights:{blend:0.65,developer:0.35},blendCount:1,evaluatedPairCount:4,
         availableVolumes:[10,20,30,40],candidates:ranked}}};
