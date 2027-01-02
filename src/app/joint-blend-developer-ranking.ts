@@ -97,9 +97,9 @@ function keys(value: Obj, allowed: readonly string[], required: readonly string[
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
-function validComponentRoles(value:unknown,components:JointBlendComponent[],path:string,
+function validComponentRoles(value:unknown,components:unknown,path:string,
   errors:JointBlendDeveloperRankingError[]):boolean{
-  if(!Array.isArray(value)){add(errors,"INVALID_TYPE",path);return false;}
+  if(!Array.isArray(value)||!Array.isArray(components)){add(errors,"INVALID_TYPE",path);return false;}
   let valid=true;
   if(value.length!==components.length){add(errors,"NUMBER_OUT_OF_RANGE",path);valid=false;}
   value.forEach((item,index)=>{
@@ -107,7 +107,7 @@ function validComponentRoles(value:unknown,components:JointBlendComponent[],path
     if(!record(item)){add(errors,"INVALID_TYPE",itemPath);valid=false;return;}
     keys(item,["shadeCode","percentage","role"],["shadeCode","percentage","role"],itemPath,errors);
     const component=components[index];
-    if(!component||item.shadeCode!==component.shadeCode||item.percentage!==component.percentage){
+    if(!record(component)||item.shadeCode!==component.shadeCode||item.percentage!==component.percentage){
       add(errors,"INVALID_TYPE",itemPath);valid=false;
     }
     if(!["PRIMARY","SECONDARY","NATURAL","DEPTH_ANCHOR"].some(role=>role===item.role)){
