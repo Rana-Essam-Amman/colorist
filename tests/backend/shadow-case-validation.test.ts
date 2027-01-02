@@ -160,7 +160,7 @@ describe("salon shadow event validation",()=>{
   it("rejects Packet candidate order that differs from the saved Joint Ranking",()=>{
     const payload=structuredClone(createdPayload());
     const builder2={...structuredClone(firstBuilderCandidate(payload)),candidateId:"blend_002",
-      components:[{shadeCode:"7/38",percentage:100}],componentRoles:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
+      components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90};
     payload.builderResult.candidates.push(builder2);
     const first=structuredClone(payload.packet.topCandidate);
     const second={...structuredClone(first),rank:2,candidateId:"blend_002",
