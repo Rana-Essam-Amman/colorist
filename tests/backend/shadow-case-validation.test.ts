@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Hono } from "hono";
+import { registerShadowCaseRoutes } from "../../backend/api/src/shadow-case-routes.js";
 import { validateShadowEventPayload } from "../../backend/api/src/shadow-case-validation.js";
 
 function diagnosis() {
@@ -172,6 +174,45 @@ describe("salon shadow event validation",()=>{
       blendCount:2,evaluatedPairCount:2,availableVolumes:[20],
       candidates:[first,second]};
     expect(validateShadowEventPayload("CASE_CREATED",1,payload)).toBeNull();
+  });
+
+  it("returns HTTP 422 without any write for every Packet integrity attack",async()=>{
+    const tamperCases:Array<(payload:ReturnType<typeof createdPayload>)=>void>=[
+      payload=>{payload.packet.topCandidate.candidateId="not_in_builder";},
+      payload=>{payload.builderResult.candidates[0].components[0].percentage=95;},
+      payload=>{Object.assign(payload.builderResult.candidates[0].components[0],{role:"NATURAL"});},
+      payload=>{payload.builderResult.candidates[0].blendScore=91;},
+      payload=>{payload.packet.topCandidate.blendScore=91;},
+      payload=>{payload.packet.topCandidate.developerScore=89;},
+      payload=>{payload.packet.topCandidate.volume=30;},
+      payload=>{payload.packet.topCandidate.jointScore=91;},
+      payload=>{payload.builderResult.candidates.push(structuredClone(payload.builderResult.candidates[0]));}
+    ];
+    for(let index=0;index<tamperCases.length;index++){
+      const payload=structuredClone(createdPayload());
+      tamperCases[index](payload);
+      const createShadowCase=vi.fn(async()=>({kind:"created" as const,
+        caseId:"11111111-1111-4111-8111-111111111111",
+        eventId:"22222222-2222-4222-8222-222222222222",sequence:1}));
+      const app=new Hono();
+      registerShadowCaseRoutes(app,{
+        verifyAccessToken:async()=>({subject:"employee-shadow-test"}),
+        resolveTenantMembership:async()=>({role:"colorist"}),
+        createShadowCase,
+        appendShadowCaseEvent:async()=>({kind:"invalid",caseId:null,eventId:null,sequence:null}),
+        readShadowCase:async()=>null,listShadowCases:async()=>[],
+        readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
+          meanLevelError:null,meanPrimaryReflectionError:null})
+      });
+      const response=await app.request(
+        "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",
+        {method:"POST",headers:{Authorization:"Bearer test-token","Content-Type":"application/json",
+          "Idempotency-Key":"shadow-tamper-test-"+String(index).padStart(4,"0")},
+          body:JSON.stringify({schemaVersion:1,payload})}
+      );
+      expect(response.status).toBe(422);
+      expect(createShadowCase).not.toHaveBeenCalled();
+    }
   });
 
 });
