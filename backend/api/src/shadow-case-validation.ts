@@ -38,7 +38,8 @@ function roundedJointScore(blend:number,developer:number,blendWeight:number,deve
   const raw=blendWeight*blend+developerWeight*developer;
   return Math.max(0,Math.min(100,Math.floor(raw*10+0.5+Number.EPSILON)/10));
 }
-function validPacketCandidate(value:unknown):boolean{
+type PacketCandidateRecord=Record<string,unknown>&{components:Array<Record<string,unknown>>};
+function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4)return false;
   let total=0;
   const shades=new Set<string>();
@@ -125,6 +126,8 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      typeof snapshot.rankingId!=="string"||snapshot.rankingId!==packet.jointRankingId||
      !record(snapshot.scoreWeights)||!Array.isArray(snapshot.availableVolumes)||
      !Array.isArray(snapshot.candidates)||!snapshot.candidates.every(validPacketCandidate))return false;
+  const builderCandidates=builder.candidates;
+  if(!Array.isArray(builderCandidates))return false;
   const weights=snapshot.scoreWeights;
   if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
      !sameNumber(weights.blend+weights.developer,1)||
@@ -132,7 +135,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      !record(packet.scoreWeights)||!sameNumber(packet.scoreWeights.blend,weights.blend)||
      !sameNumber(packet.scoreWeights.developer,weights.developer))return false;
   if(snapshot.blendCount!==packet.blendCount||snapshot.evaluatedPairCount!==packet.evaluatedPairCount||
-     snapshot.blendCount!==builder.candidates?.length||
+     snapshot.blendCount!==builderCandidates.length||
      !Array.isArray(packet.availableVolumes)||JSON.stringify(snapshot.availableVolumes)!==JSON.stringify(packet.availableVolumes)||
      snapshot.candidates.length!==packet.candidateCount||
      snapshot.candidates.length<1||snapshot.candidates.length>5||
@@ -158,7 +161,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
        !sameNumber(candidate.predictedLevel,ranked.predictedLevel)||
        !sameNumber(candidate.naturalShare,ranked.naturalShare)||
        JSON.stringify(candidate.components)!==JSON.stringify(ranked.components))return false;
-    const source=builder.candidates.find(item=>record(item)&&item.candidateId===candidate.candidateId);
+    const source=builderCandidates.find(item=>record(item)&&item.candidateId===candidate.candidateId);
     if(!record(source)||!Array.isArray(source.components)||source.components.length!==candidate.components.length||
        !sameNumber(candidate.predictedLevel,source.nominalLevel)||
        !sameNumber(candidate.blendScore,source.blendScore))return false;
