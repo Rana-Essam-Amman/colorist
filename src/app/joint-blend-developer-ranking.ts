@@ -23,13 +23,14 @@ export type JointBlendDeveloperRankingStatus =
   (typeof JOINT_BLEND_DEVELOPER_RANKING_STATUSES)[number];
 export type JointBlendDeveloperRankingErrorCode =
   (typeof JOINT_BLEND_DEVELOPER_RANKING_ERROR_CODES)[number];
-export interface JointBlendComponent { shadeCode: string; percentage: number; role?: "PRIMARY" | "SECONDARY" | "NATURAL" | "DEPTH_ANCHOR"; }
+export interface JointBlendComponent { shadeCode: string; percentage: number; }
 export interface JointBlendInput {
   candidateId: string;
   components: JointBlendComponent[];
   predictedLevel: number;
   naturalShare: number;
   blendScore: number;
+  componentRoles?: Array<{ shadeCode: string; percentage: number; role: "PRIMARY" | "SECONDARY" | "NATURAL" | "DEPTH_ANCHOR" }>;
 }
 export interface JointBlendDeveloperRankingRequest {
   schemaVersion: 1;
@@ -73,8 +74,8 @@ export interface JointBlendDeveloperRankingResult {
   candidates: JointBlendDeveloperCandidate[];
 }
 const ROOT = ["schemaVersion", "rankingId", "createdAt", "context", "blends", "availableVolumes", "maxCandidates"] as const;
-const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore"] as const;
-const COMPONENT = ["shadeCode", "percentage", "role"] as const;
+const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore", "componentRoles"] as const;
+const COMPONENT = ["shadeCode", "percentage"] as const;
 const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
 const SHADE = /^[A-Za-z0-9/-]+$/;
@@ -107,10 +108,6 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
     const p = path + "." + index;
     if (!record(item)) { add(errors, "INVALID_TYPE", p); valid = false; totalValid = false; return; }
     keys(item, COMPONENT, ["shadeCode", "percentage"], p, errors);
-    if (Object.prototype.hasOwnProperty.call(item, "role") &&
-        !["PRIMARY", "SECONDARY", "NATURAL", "DEPTH_ANCHOR"].some(role => role === item.role)) {
-      add(errors, "INVALID_ENUM_VALUE", p + ".role");
-    }
     if (own(item, "shadeCode")) {
       if (typeof item.shadeCode !== "string") add(errors, "INVALID_TYPE", p + ".shadeCode");
       else if (!SHADE.test(item.shadeCode)) add(errors, "INVALID_SHADE_CODE", p + ".shadeCode");
