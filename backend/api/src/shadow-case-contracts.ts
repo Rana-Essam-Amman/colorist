@@ -1,6 +1,7 @@
 export const SHADOW_CASE_EVENT_TYPES = [
   "CASE_CREATED",
   "PACKET_REVEALED",
+  "EXPERT_BASELINE_CORRECTED",
   "EXPERT_DECISION_RECORDED",
   "STRAND_RESULT_RECORDED",
   "ACTUAL_OUTCOME_RECORDED",
@@ -29,6 +30,7 @@ export interface ShadowCaseTimeline {
   current: {
     created: Record<string, unknown>;
     packet: Record<string, unknown> | null;
+    expertBaseline: Record<string, unknown> | null;
     expertDecision: Record<string, unknown> | null;
     strandResult: Record<string, unknown> | null;
     actualOutcome: Record<string, unknown> | null;

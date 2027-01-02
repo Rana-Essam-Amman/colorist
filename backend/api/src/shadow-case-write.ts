@@ -101,7 +101,9 @@ export async function readShadowCase(
       case:{caseId:caseRow.case_id,tenantId:caseRow.tenant_id,consultationId:caseRow.consultation_id,
         status:caseRow.status,createdAt:iso(caseRow.created_at),latestEvent},
       events,
-      current:{created,packet:latest("PACKET_REVEALED")??(Object.hasOwn(created,"packet")?created:null),expertDecision:latest("EXPERT_DECISION_RECORDED"),
+      current:{created,packet:latest("PACKET_REVEALED")??(Object.hasOwn(created,"packet")?created:null),
+        expertBaseline:latest("EXPERT_BASELINE_CORRECTED")??(Object.hasOwn(created,"expertBaseline")?created:null),
+        expertDecision:latest("EXPERT_DECISION_RECORDED"),
         strandResult:latest("STRAND_RESULT_RECORDED"),actualOutcome:latest("ACTUAL_OUTCOME_RECORDED"),
         aborted:caseRow.status==="ABORTED"}
     };

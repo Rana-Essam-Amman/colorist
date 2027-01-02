@@ -224,7 +224,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
   return true;
 }
 function validBaseline(payload:Record<string,unknown>):boolean{
-  if(!onlyKeys(payload,["caseKind","expertBaseline"])||
+  if(!onlyKeys(payload,["caseKind","expertBaseline","replacesEventId"])||
      (payload.caseKind!=="REAL_SALON"&&payload.caseKind!=="TEST_FIXTURE")||
      !record(payload.expertBaseline))return false;
   const baseline=payload.expertBaseline;
@@ -367,6 +367,7 @@ export function validateShadowEventPayload(
   if(replacesEventId===undefined||(eventType==="CASE_CREATED"&&(replacesEventId!==null||value.replacesEventId!==undefined)))return null;
   const valid=eventType==="CASE_CREATED"?(schemaVersion===2?validBaseline(value):validCreated(value)):
     eventType==="PACKET_REVEALED"&&schemaVersion===2?validCreated(value):
+    eventType==="EXPERT_BASELINE_CORRECTED"&&schemaVersion===2?validBaseline(value):
     eventType==="EXPERT_DECISION_RECORDED"?validExpertDecision(value):
     eventType==="STRAND_RESULT_RECORDED"?validStrand(value):
     eventType==="ACTUAL_OUTCOME_RECORDED"?validOutcome(value):

@@ -2,7 +2,7 @@
 BEGIN;
 ALTER TABLE app.salon_shadow_case_events DROP CONSTRAINT salon_shadow_case_events_event_type_check;
 ALTER TABLE app.salon_shadow_case_events ADD CONSTRAINT salon_shadow_case_events_event_type_check CHECK (event_type IN (
-  'CASE_CREATED','PACKET_REVEALED','EXPERT_DECISION_RECORDED','STRAND_RESULT_RECORDED',
+  'CASE_CREATED','PACKET_REVEALED','EXPERT_BASELINE_CORRECTED','EXPERT_DECISION_RECORDED','STRAND_RESULT_RECORDED',
   'ACTUAL_OUTCOME_RECORDED','CASE_ABORTED'
 ));
 CREATE OR REPLACE FUNCTION app.append_salon_shadow_case_event(
@@ -22,7 +22,7 @@ DECLARE
   revealed boolean;
 BEGIN
   IF p_tenant_id IS NULL OR p_case_id IS NULL OR p_event_id IS NULL OR p_event_type IS NULL
-    OR p_event_type NOT IN ('CASE_CREATED','PACKET_REVEALED','EXPERT_DECISION_RECORDED',
+    OR p_event_type NOT IN ('CASE_CREATED','PACKET_REVEALED','EXPERT_BASELINE_CORRECTED','EXPERT_DECISION_RECORDED',
       'STRAND_RESULT_RECORDED','ACTUAL_OUTCOME_RECORDED','CASE_ABORTED')
     OR p_schema_version IS NULL OR p_schema_version < 1 OR p_actor_user_subject IS NULL
     OR p_payload IS NULL OR jsonb_typeof(p_payload)<>'object'
@@ -61,7 +61,10 @@ BEGIN
       IF p_event_type='PACKET_REVEALED' AND (revealed OR p_schema_version<>2) THEN
         RETURN QUERY SELECT 'invalid'::text,NULL::uuid,NULL::uuid,NULL::integer; RETURN;
       END IF;
-      IF p_event_type NOT IN ('PACKET_REVEALED','CASE_ABORTED') AND NOT COALESCE(revealed,false) THEN
+      IF p_event_type NOT IN ('PACKET_REVEALED','EXPERT_BASELINE_CORRECTED','CASE_ABORTED') AND NOT COALESCE(revealed,false) THEN
+        RETURN QUERY SELECT 'invalid'::text,NULL::uuid,NULL::uuid,NULL::integer; RETURN;
+      END IF;
+      IF p_event_type='EXPERT_BASELINE_CORRECTED' AND NOT COALESCE(revealed,false) THEN
         RETURN QUERY SELECT 'invalid'::text,NULL::uuid,NULL::uuid,NULL::integer; RETURN;
       END IF;
     ELSIF p_event_type='PACKET_REVEALED' THEN
