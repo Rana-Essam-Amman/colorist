@@ -364,7 +364,8 @@ export function validateShadowEventPayload(
     typeof value.replacesEventId==="string"&&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.replacesEventId)
       ?value.replacesEventId:undefined;
-  if(replacesEventId===undefined||(eventType==="CASE_CREATED"&&(replacesEventId!==null||value.replacesEventId!==undefined)))return null;
+  if(replacesEventId===undefined||(eventType==="CASE_CREATED"&&(replacesEventId!==null||value.replacesEventId!==undefined))||
+     (eventType==="EXPERT_BASELINE_CORRECTED"&&replacesEventId===null))return null;
   const valid=eventType==="CASE_CREATED"?(schemaVersion===2?validBaseline(value):validCreated(value)):
     eventType==="PACKET_REVEALED"&&schemaVersion===2?validCreated(value):
     eventType==="EXPERT_BASELINE_CORRECTED"&&schemaVersion===2?validBaseline(value):
