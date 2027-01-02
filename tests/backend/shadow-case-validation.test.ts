@@ -140,7 +140,7 @@ function sixCandidatePayload() {
   });
   return payload;
 }
-async function postCreatedPayload(payload:ReturnType<typeof createdPayload>,key:string) {
+async function postCreatedPayload(payload:Record<string,unknown>,key:string,schemaVersion:1|2=1) {
   const createShadowCase=vi.fn(async()=>({kind:"created" as const,
     caseId:"11111111-1111-4111-8111-111111111111",
     eventId:"22222222-2222-4222-8222-222222222222",sequence:1}));
@@ -152,12 +152,12 @@ async function postCreatedPayload(payload:ReturnType<typeof createdPayload>,key:
     appendShadowCaseEvent:async()=>({kind:"invalid",caseId:null,eventId:null,sequence:null}),
     readShadowCase:async()=>null,listShadowCases:async()=>[],
     readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
-      meanLevelError:null,meanPrimaryReflectionError:null})
+      meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null})
   });
   const response=await app.request(
     "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",
     {method:"POST",headers:{Authorization:"Bearer test-token","Content-Type":"application/json",
-      "Idempotency-Key":key},body:JSON.stringify({schemaVersion:1,payload})}
+      "Idempotency-Key":key},body:JSON.stringify({schemaVersion,payload})}
   );
   return {response,createShadowCase};
 }
@@ -365,6 +365,42 @@ describe("salon shadow event validation",()=>{
     const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-packet-role-tamper");
     expect(response.status).toBe(422);
     expect(createShadowCase).not.toHaveBeenCalled();
+  });
+
+  it("validates a blind baseline and rejects invalid sums, duplicate shades, volumes, and skipped reasons",()=>{
+    const valid={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/82",percentage:50}],
+      developerVolume:20,expectedLevel:7,confidence:4}};
+    expect(validateShadowEventPayload("CASE_CREATED",2,valid)).not.toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
+      components:[{shadeCode:"7/43",percentage:45},{shadeCode:"7/82",percentage:50}]}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
+      components:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/43",percentage:50}]}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,developerVolume:5}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{caseKind:"REAL_SALON",
+      expertBaseline:{mode:"SKIPPED"}})).toBeNull();
+  });
+  it("accepts explicit baseline skip reasons and rejects invalid baseline HTTP requests before writes",async()=>{
+    const skipped={caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED",skipReason:"TIME_PRESSURE"}};
+    expect(validateShadowEventPayload("CASE_CREATED",2,skipped)).not.toBeNull();
+    for(const payload of [
+      {caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED"}},
+      {caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+        components:[{shadeCode:"7/43",percentage:45},{shadeCode:"7/82",percentage:50}],
+        developerVolume:20,confidence:4}}
+    ]){
+      const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-baseline-invalid-"+Math.random().toString(16).slice(2),2);
+      expect(response.status).toBe(422);
+      expect(createShadowCase).not.toHaveBeenCalled();
+    }
+  });
+  it("requires structured reasons for modified or rejected expert decisions",()=>{
+    expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,
+      {decision:{outcome:"REJECTED",reviewedAt:"2027-01-01T10:00:00Z"}})).toBeNull();
+    expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,
+      {decision:{outcome:"MODIFIED",reviewedAt:"2027-01-01T10:00:00Z",reasonCode:"FORMULA_CHANGED",
+        modifiedComponents:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/82",percentage:50}]}})).not.toBeNull();
+    expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{})).toBeNull();
   });
 
 });
