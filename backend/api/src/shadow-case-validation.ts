@@ -48,7 +48,7 @@ function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
   let total=0;
   const shades=new Set<string>();
   for(const component of value.components){
-    if(!record(component)||typeof component.shadeCode!=="string"||
+    if(!record(component)||!onlyKeys(component,["shadeCode","percentage"])||typeof component.shadeCode!=="string"||
        !/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
        !finite(component.percentage,5,100)||component.percentage%5!==0)return false;
     if(shades.has(component.shadeCode))return false;
