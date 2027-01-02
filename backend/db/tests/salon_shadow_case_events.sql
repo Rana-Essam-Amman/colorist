@@ -1,0 +1,87 @@
+BEGIN;
+INSERT INTO app.tenants(id,name,status) VALUES
+ ('e1111111-1111-4111-8111-111111111111','Shadow Event Test','active');
+INSERT INTO app.tenant_memberships(tenant_id,user_subject,role,status) VALUES
+ ('e1111111-1111-4111-8111-111111111111','shadow-event-colorist','colorist','active');
+INSERT INTO app.consultation_cases(id,tenant_id,client_ref,diagnosis_id,service_key,
+ diagnosis_schema_version,market,diagnosis_snapshot,status,salon_record_consent,
+ secondary_learning_consent,consent_policy_version,consented_by_user_subject,consented_at,
+ created_by_user_subject)
+VALUES('eaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','e1111111-1111-4111-8111-111111111111',
+ 'shadow-client-01','diag-shadow-01','DYE',2,'JO','{}'::jsonb,'active','granted',
+ 'denied','policy-v1','shadow-event-colorist',now(),'shadow-event-colorist');
+SET LOCAL ROLE colorist_api_runtime;
+SELECT set_config('app.user_subject','shadow-event-colorist',true);
+SELECT set_config('app.tenant_id','e1111111-1111-4111-8111-111111111111',true);
+
+DO $$
+DECLARE a record; b record; c record; valid_consult record; visible_count integer;
+BEGIN
+ SELECT * INTO a FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e3333333-3333-4333-8333-333333333333',NULL,'CASE_CREATED',1,'shadow-event-colorist',
+  '{"caseKind":"REAL_SALON","snapshot":"complete"}'::jsonb,repeat('a',64),
+  'shadow-create-idempotency-0001',repeat('b',64),NULL);
+ IF a.result <> 'created' OR a.returned_sequence <> 1 THEN
+  RAISE EXCEPTION 'shadow case create failed: %',a.result;
+ END IF;
+ SELECT * INTO b FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e4444444-4444-4444-8444-444444444444',NULL,'CASE_CREATED',1,'shadow-event-colorist',
+  '{"caseKind":"REAL_SALON","snapshot":"complete"}'::jsonb,repeat('a',64),
+  'shadow-create-idempotency-0001',repeat('b',64),NULL);
+ IF b.result <> 'replayed' OR b.returned_event_id <> a.returned_event_id THEN
+  RAISE EXCEPTION 'shadow case idempotency replay failed';
+ END IF;
+ SELECT * INTO c FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e5555555-5555-4555-8555-555555555555',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
+  '{"decision":{"choice":"accept"}}'::jsonb,repeat('c',64),
+  'shadow-event-idempotency-0002',repeat('d',64),NULL);
+ IF c.result <> 'created' OR c.returned_sequence <> 2 THEN
+  RAISE EXCEPTION 'shadow event append failed';
+ END IF;
+ SELECT count(*) INTO visible_count FROM app.salon_shadow_case_events;
+ IF visible_count <> 2 THEN RAISE EXCEPTION 'expected two immutable events, found %',visible_count; END IF;
+ IF has_table_privilege('colorist_api_runtime','app.salon_shadow_case_events','UPDATE')
+    OR has_table_privilege('colorist_api_runtime','app.salon_shadow_case_events','DELETE') THEN
+  RAISE EXCEPTION 'runtime role can mutate or delete shadow events';
+ END IF;
+END $$;
+DO $$
+DECLARE conflict_row record; correction_row record; invalid_consult record; original_count integer;
+BEGIN
+ SELECT * INTO conflict_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e6666666-6666-4666-8666-666666666666',NULL,'CASE_CREATED',1,'shadow-event-colorist',
+  '{"caseKind":"REAL_SALON","snapshot":"changed"}'::jsonb,repeat('e',64),
+  'shadow-create-idempotency-0001',repeat('f',64),NULL);
+ IF conflict_row.result <> 'conflict' THEN RAISE EXCEPTION 'changed payload reused an idempotency key'; END IF;
+
+ SELECT * INTO correction_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e2222222-2222-4222-8222-222222222222',
+  'e7777777-7777-4777-8777-777777777777',NULL,'EXPERT_DECISION_RECORDED',1,'shadow-event-colorist',
+  '{"decision":{"outcome":"REJECTED"}}'::jsonb,repeat('1',64),
+  'shadow-event-correction-0003',repeat('2',64),'e5555555-5555-4555-8555-555555555555');
+ IF correction_row.result <> 'created' OR correction_row.returned_sequence <> 3 THEN
+  RAISE EXCEPTION 'append-only correction event failed';
+ END IF;
+ SELECT count(*) INTO original_count FROM app.salon_shadow_case_events
+  WHERE event_id='e5555555-5555-4555-8555-555555555555';
+ IF original_count <> 1 THEN RAISE EXCEPTION 'original event was changed or removed'; END IF;
+
+ SELECT * INTO invalid_consult FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','e8888888-8888-4888-8888-888888888888',
+  'e9999999-9999-4999-8999-999999999999','eddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  'CASE_CREATED',1,'shadow-event-colorist','{"caseKind":"REAL_SALON"}'::jsonb,
+  repeat('3',64),'shadow-invalid-consultation-0004',repeat('4',64),NULL);
+ IF invalid_consult.result <> 'consultation_not_found' THEN
+  RAISE EXCEPTION 'nonexistent consultation link was accepted';
+ END IF;
+ IF EXISTS(SELECT 1 FROM app.salon_shadow_cases
+  WHERE case_id='e8888888-8888-4888-8888-888888888888') THEN
+  RAISE EXCEPTION 'failed consultation link left a partial shadow case';
+ END IF;
+END $$;
+
+ROLLBACK;

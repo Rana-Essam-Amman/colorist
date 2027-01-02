@@ -7,6 +7,7 @@ import {
   type JointBlendDeveloperRankingResult,
 } from "./joint-blend-developer-ranking.js";
 import type { DeveloperVolume } from "./developer-volume-ranking.js";
+import type { BlendCandidateBuilderResult } from "./blend-candidate-builder.js";
 
 export const EXPERT_SHADOW_RECOMMENDATION_STATUSES = [
   "READY_FOR_EMPLOYEE_REVIEW",
@@ -14,6 +15,7 @@ export const EXPERT_SHADOW_RECOMMENDATION_STATUSES = [
   "NEEDS_EMPLOYEE_INPUT",
   "NEEDS_SAFETY_REVIEW",
   "NO_CANDIDATES",
+  "GATED",
 ] as const;
 export const EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES = [
   "INPUT_NOT_OBJECT",
@@ -24,6 +26,7 @@ export const EXPERT_SHADOW_RECOMMENDATION_ERROR_CODES = [
   "INVALID_IDENTIFIER",
   "INVALID_TIMESTAMP",
   "INVALID_JOINT_REQUEST",
+  "INVALID_BUILDER_GATE_REQUEST",
 ] as const;
 export type ExpertShadowRecommendationStatus =
   (typeof EXPERT_SHADOW_RECOMMENDATION_STATUSES)[number];
@@ -35,6 +38,14 @@ export interface ExpertShadowRecommendationRequest {
   createdAt: string;
   jointRequest: JointBlendDeveloperRankingRequest;
 }
+export interface ExpertShadowRecommendationBuilderGateRequest {
+  schemaVersion: 1;
+  recommendationId: string;
+  createdAt: string;
+  builderResult: Omit<BlendCandidateBuilderResult, "candidates"> & { status: "GATED"; candidates: [] };
+  contextBlockers: string[];
+  contextWarnings: string[];
+}
 export interface ExpertShadowRecommendationError {
   code: ExpertShadowRecommendationErrorCode;
   path: string;
@@ -43,21 +54,30 @@ export interface ExpertShadowRecommendationValidation {
   valid: boolean;
   errors: ExpertShadowRecommendationError[];
 }
+type ExpertShadowPacketComponentRole = NonNullable<JointBlendDeveloperRankingRequest["blends"][number]["componentRoles"]>[number];
+type ExpertShadowPacketCandidate = JointBlendDeveloperCandidate & {
+  componentRoles?: ExpertShadowPacketComponentRole[];
+};
 export interface ExpertShadowRecommendationPacket {
   status: ExpertShadowRecommendationStatus;
   recommendationId: string;
   createdAt: string;
-  jointRankingId: string;
+  jointRankingId: string | null;
   contextBlockers: string[];
   contextWarnings: string[];
   aggregatedWarnings: string[];
-  topCandidate: JointBlendDeveloperCandidate | null;
-  alternatives: JointBlendDeveloperCandidate[];
+  topCandidate: ExpertShadowPacketCandidate | null;
+  alternatives: ExpertShadowPacketCandidate[];
   candidateCount: number;
   blendCount: number;
   evaluatedPairCount: number;
   availableVolumes: DeveloperVolume[];
-  scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
+  scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"] | null;
+  jointRankingSnapshot: { rankingId: string; targetDepthRange: { min: number; max: number } | null; scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
+    blendCount: number; evaluatedPairCount: number; availableVolumes: DeveloperVolume[];
+    candidates: ExpertShadowPacketCandidate[] } | null;
+  builderStatus: BlendCandidateBuilderResult["status"] | null;
+  shadowOnly: true;
   employeeConfirmationChecklist: string[];
   unresolvedItems: string[];
   employeeConfirmationRequired: true;
@@ -201,6 +221,33 @@ function packetStatus(result: JointBlendDeveloperRankingResult): ExpertShadowRec
   }
   return "READY_FOR_EMPLOYEE_REVIEW";
 }
+const GATE_WARNINGS = ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] as const;
+const GATE_TIMESTAMP = TIMESTAMP;
+function validateBuilderGateRequest(input: unknown): input is ExpertShadowRecommendationBuilderGateRequest {
+  if (!isObject(input) || input.schemaVersion !== 1 ||
+      typeof input.recommendationId !== "string" || !IDENTIFIER.test(input.recommendationId) ||
+      typeof input.createdAt !== "string" || !GATE_TIMESTAMP.test(input.createdAt) ||
+      !Number.isFinite(Date.parse(input.createdAt)) ||
+      !Array.isArray(input.contextBlockers) ||
+      !input.contextBlockers.every(item => typeof item === "string" && item.trim().length > 0) ||
+      !Array.isArray(input.contextWarnings) ||
+      !input.contextWarnings.every(item => typeof item === "string" && item.trim().length > 0) ||
+      !isObject(input.builderResult)) return false;
+  const result = input.builderResult;
+  return result.status === "GATED" && Array.isArray(result.candidates) &&
+    result.candidates.length === 0 && Array.isArray(result.warnings) &&
+    result.warnings.length > 0 &&
+    result.warnings.filter(code => GATE_WARNINGS.some(allowed => allowed === code)).length === 1 &&
+    result.warnings.every(code => typeof code === "string" && code.trim().length > 0) &&
+    result.shadowOnly === true && result.approvedForFormulaExecution === false &&
+    result.developerGramsConfirmed === null;
+}
+export interface ExpertShadowRecommendationDependencies {
+  rankJointBlendDeveloperCandidates: typeof rankJointBlendDeveloperCandidates;
+}
+const DEFAULT_ASSEMBLY_DEPENDENCIES: ExpertShadowRecommendationDependencies = {
+  rankJointBlendDeveloperCandidates,
+};
 function unique(values: readonly string[]): string[] {
   const seen = new Set<string>();
   return values.filter(value => {
@@ -210,16 +257,55 @@ function unique(values: readonly string[]): string[] {
   });
 }
 export function assembleExpertShadowRecommendation(
-  input: Readonly<ExpertShadowRecommendationRequest>,
+  input: Readonly<ExpertShadowRecommendationRequest> | Readonly<ExpertShadowRecommendationBuilderGateRequest>,
+  dependencies: ExpertShadowRecommendationDependencies = DEFAULT_ASSEMBLY_DEPENDENCIES,
 ): Readonly<ExpertShadowRecommendationPacket> {
+  if ("builderResult" in input) {
+    if (!validateBuilderGateRequest(input)) {
+      throw new Error("INVALID_BUILDER_GATE_REQUEST at root");
+    }
+    const result = input.builderResult;
+    return deepFreeze({
+      status: "GATED",
+      recommendationId: input.recommendationId,
+      createdAt: input.createdAt,
+      jointRankingId: null,
+      contextBlockers: [...input.contextBlockers],
+      contextWarnings: [...input.contextWarnings],
+      aggregatedWarnings: unique([...input.contextWarnings, ...result.warnings]),
+      topCandidate: null,
+      alternatives: [],
+      candidateCount: 0,
+      blendCount: 0,
+      evaluatedPairCount: 0,
+      availableVolumes: [],
+      scoreWeights: null,
+      jointRankingSnapshot: null,
+      builderStatus: "GATED",
+      shadowOnly: true,
+      employeeConfirmationChecklist: [],
+      unresolvedItems: [...UNRESOLVED, "TARGET_DEPTH_RANGE_REQUIRED"],
+      employeeConfirmationRequired: true,
+      approvedForFormulaExecution: false,
+      developerGramsConfirmed: null,
+    });
+  }
   const validation = validateExpertShadowRecommendationRequest(input);
   if (!validation.valid) firstError(validation.errors);
   const jointRequest = normalizeJointRequest(input.jointRequest);
-  const ranking = rankJointBlendDeveloperCandidates(jointRequest);
+  const ranking = dependencies.rankJointBlendDeveloperCandidates(jointRequest);
   const status = packetStatus(ranking);
   const ranked = ranking.status === "JOINT_CANDIDATES_RANKED";
-  const topCandidate = ranked ? ranking.candidates[0] ?? null : null;
-  const alternatives = ranked ? ranking.candidates.slice(1, 3) : [];
+  const rankingCandidates: ExpertShadowPacketCandidate[] = ranked ? ranking.candidates.map(candidate => {
+    const source = jointRequest.blends.find(blend => blend.candidateId === candidate.candidateId);
+    return source?.componentRoles === undefined ? candidate : {
+      ...candidate, componentRoles: clone(source.componentRoles),
+    };
+  }) : [];
+  const packetCandidates = rankingCandidates.filter((candidate, index, all) =>
+    all.findIndex(item => item.candidateId === candidate.candidateId) === index);
+  const topCandidate = packetCandidates[0] ?? null;
+  const alternatives = packetCandidates.slice(1, 3);
   const aggregatedWarnings = unique([
     ...ranking.contextWarnings,
     ...(topCandidate?.developerWarnings ?? []),
@@ -242,6 +328,16 @@ export function assembleExpertShadowRecommendation(
     evaluatedPairCount: ranking.evaluatedPairCount,
     availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
     scoreWeights: clone(ranking.scoreWeights),
+    jointRankingSnapshot: { rankingId: jointRequest.rankingId,
+      targetDepthRange: jointRequest.context.targetSummary.targetDepthRange === null ||
+        jointRequest.context.targetSummary.targetDepthRange === undefined ? null :
+        { ...jointRequest.context.targetSummary.targetDepthRange },
+      scoreWeights: clone(ranking.scoreWeights), blendCount: ranking.blendCount,
+      evaluatedPairCount: ranking.evaluatedPairCount,
+      availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
+      candidates: clone(rankingCandidates) },
+    builderStatus: null,
+    shadowOnly: true,
     employeeConfirmationChecklist: checklist,
     unresolvedItems: [...UNRESOLVED],
     employeeConfirmationRequired: true,

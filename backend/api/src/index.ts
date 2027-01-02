@@ -3,6 +3,7 @@ import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createApi } from "./app.js";
 import { createConsultationCase, getConsultationCase } from "./consultation-write.js";
+import { appendShadowCaseEvent, createShadowCase, listShadowCases, readShadowCase, readShadowCaseMetrics } from "./shadow-case-write.js";
 import { recordArtifactTranscriptionEvent } from "./evidence-artifact-transcription-write.js";
 import { recordArtifactTranscriptionReviewEvent } from "./evidence-artifact-transcription-review-write.js";
 import { createNeonAuthVerifier } from "./auth.js";
@@ -141,6 +142,13 @@ const app = createApi({
   ingestServiceCase: (subject, tenantId, caseId, key, fingerprint, policyVersion) =>
     ingestServiceCase(pool, subject, tenantId, caseId, key, fingerprint, policyVersion),
   readGlobalLearningInsights: () => readGlobalLearningInsights(pool),
+  createShadowCase: (subject,tenantId,consultationId,payload,key,requestFingerprint) =>
+    createShadowCase(pool,subject,tenantId,consultationId,payload,key,requestFingerprint),
+  appendShadowCaseEvent: (subject,tenantId,caseId,eventType,schemaVersion,payload,key,requestFingerprint,replacesEventId) =>
+    appendShadowCaseEvent(pool,subject,tenantId,caseId,eventType,schemaVersion,payload,key,requestFingerprint,replacesEventId),
+  readShadowCase: (subject,tenantId,caseId) => readShadowCase(pool,subject,tenantId,caseId),
+  listShadowCases: (subject,tenantId,limit) => listShadowCases(pool,subject,tenantId,limit),
+  readShadowCaseMetrics: (subject,tenantId) => readShadowCaseMetrics(pool,subject,tenantId),
   createConsultationCase: (subject, tenantId, input, key, fingerprint, policyVersion) =>
     createConsultationCase(pool, subject, tenantId, input, key, fingerprint, policyVersion),
   getConsultationCase: (subject, tenantId, consultationId) =>

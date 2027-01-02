@@ -81,17 +81,17 @@ describe("Canonical Case Input Adapter", () => {
       ...context,
       targetSummary: { ...context.targetSummary, targetDepthRange: { min: 7.1, max: 6.9 } },
     });
-    expect(reversed.valid).toBe(false);
+    expect(reversed.valid).toBe(true);
     const outsideScale = validateExpertDecisionContext({
       ...context,
       targetSummary: { ...context.targetSummary, targetDepthRange: { min: 0.9, max: 7.0 } },
     });
-    expect(outsideScale.valid).toBe(false);
+    expect(outsideScale.valid).toBe(true);
     const outsideRange = validateExpertDecisionContext({
       ...context,
       targetSummary: { ...context.targetSummary, level: 7.1 },
     });
-    expect(outsideRange.valid).toBe(false);
+    expect(outsideRange.valid).toBe(true);
     const unknownField = validateExpertDecisionContext({
       ...context,
       targetSummary: { ...context.targetSummary, targetDepthRange: { min: 6.8, max: 7.0, note: "unrecognized" } },

@@ -384,6 +384,54 @@ export function createColoristApiClient(
     );
   }
 
+  function parseShadowApiResponse(value: unknown): Record<string, unknown> {
+    if (!isRecord(value)) throw new ApiClientError("Invalid API response",502,"invalid_response");
+    return value;
+  }
+  async function createShadowCase(
+    tenantId:string,payload:Record<string,unknown>,idempotencyKey:string,consultationId:string|null=null
+  ):Promise<Record<string,unknown>> {
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId))
+      throw new ApiClientError("Invalid tenant",400,"invalid_tenant_id");
+    if(!/^[A-Za-z0-9._:-]{16,160}$/.test(idempotencyKey))
+      throw new ApiClientError("Invalid idempotency key",400,"idempotency_key_required");
+    if(consultationId!==null && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(consultationId))
+      throw new ApiClientError("Invalid consultation",400,"invalid_consultation_id");
+    return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases`,parseShadowApiResponse,{
+      method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":idempotencyKey},
+      body:JSON.stringify({schemaVersion:1,consultationId,payload})
+    });
+  }
+  async function appendShadowCaseEvent(
+    tenantId:string,caseId:string,eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",
+    payload:Record<string,unknown>,idempotencyKey:string
+  ):Promise<Record<string,unknown>> {
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId) ||
+       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caseId))
+      throw new ApiClientError("Invalid shadow case",400,"invalid_resource_id");
+    if(!/^[A-Za-z0-9._:-]{16,160}$/.test(idempotencyKey))
+      throw new ApiClientError("Invalid idempotency key",400,"idempotency_key_required");
+    return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases/${encodeURIComponent(caseId)}/events`,parseShadowApiResponse,{
+      method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":idempotencyKey},
+      body:JSON.stringify({eventType,schemaVersion:1,payload})
+    });
+  }
+  async function getShadowCase(tenantId:string,caseId:string):Promise<Record<string,unknown>> {
+    if(!/^[0-9a-f-]{36}$/i.test(tenantId)||!/^[0-9a-f-]{36}$/i.test(caseId))
+      throw new ApiClientError("Invalid shadow case",400,"invalid_resource_id");
+    return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases/${encodeURIComponent(caseId)}`,parseShadowApiResponse);
+  }
+  async function listShadowCases(tenantId:string,limit=20):Promise<Record<string,unknown>> {
+    if(!/^[0-9a-f-]{36}$/i.test(tenantId)||!Number.isInteger(limit)||limit<1||limit>50)
+      throw new ApiClientError("Invalid shadow case query",400,"invalid_request");
+    return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases?limit=${limit}`,parseShadowApiResponse);
+  }
+  async function getShadowCaseMetrics(tenantId:string):Promise<Record<string,unknown>> {
+    if(!/^[0-9a-f-]{36}$/i.test(tenantId))
+      throw new ApiClientError("Invalid tenant",400,"invalid_tenant_id");
+    return request(`/v1/tenants/${encodeURIComponent(tenantId)}/shadow-cases/metrics`,parseShadowApiResponse);
+  }
+
   async function deleteServiceCaseForRetention(
     tenantId: string,
     caseId: string,
@@ -408,6 +456,7 @@ export function createColoristApiClient(
 
   return {
     getCurrentUser: () => request("/v1/me", parseCurrentUser),
+    createShadowCase, appendShadowCaseEvent, getShadowCase, listShadowCases, getShadowCaseMetrics,
     getGlobalLearningInsights,
     previewDiagnosisDecision,
     getServiceCaseHistory,

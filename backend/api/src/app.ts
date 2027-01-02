@@ -14,6 +14,7 @@ import { registerTenantCatalogContextRoutes } from "./tenant-catalog-context-rou
 import { registerConsultationRoutes } from "./consultation-routes.js";
 import { registerEvidenceArtifactTranscriptionRoutes } from "./evidence-artifact-transcription-routes.js";
 import { registerEvidenceArtifactTranscriptionReviewRoutes } from "./evidence-artifact-transcription-review-routes.js";
+import { registerShadowCaseRoutes } from "./shadow-case-routes.js";
 
 export function createApi(dependencies: ApiDependencies) {
   const app = new Hono();
@@ -48,6 +49,7 @@ export function createApi(dependencies: ApiDependencies) {
   registerConsultationRoutes(app, dependencies);
   registerEvidenceArtifactTranscriptionRoutes(app, dependencies);
   registerEvidenceArtifactTranscriptionReviewRoutes(app, dependencies);
+  registerShadowCaseRoutes(app, dependencies);
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
   app.onError((error, context) => {

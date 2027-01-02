@@ -96,6 +96,40 @@ describe("V0.8.0 blend candidate builder", () => {
       expect(candidate.nominalLevel).toBeLessThanOrEqual(10);
     }
   });
+  it("gates candidate generation when the target depth range is absent", () => {
+    const value = context();
+    delete value.targetSummary.targetDepthRange;
+    const result = buildBlendCandidates({ context: value, targetAppearance: appearance,
+      serviceDecision, catalog, availableShadeCodes: catalog.map(item => item.code) });
+    expect(result.status).toBe("GATED");
+    expect(result.candidates).toEqual([]);
+    expect(result.warnings).toContain("TARGET_DEPTH_RANGE_ABSENT");
+  });
+  it("treats an explicit null target depth range as absent", () => {
+    const value = context();
+    value.targetSummary.targetDepthRange = null;
+    const result = buildBlendCandidates({ context: value, targetAppearance: appearance,
+      serviceDecision, catalog, availableShadeCodes: catalog.map(item => item.code) });
+    expect(result.status).toBe("GATED");
+    expect(result.candidates).toEqual([]);
+    expect(result.warnings).toEqual(["TARGET_DEPTH_RANGE_ABSENT"]);
+  });
+  it("gates reversed and out-of-bounds target depth ranges without normalizing them", () => {
+    const reversed = context();
+    reversed.targetSummary.targetDepthRange = { min: 7, max: 6 };
+    const reversedResult = buildBlendCandidates({ context: reversed, targetAppearance: appearance,
+      serviceDecision, catalog, availableShadeCodes: catalog.map(item => item.code) });
+    expect(reversedResult.status).toBe("GATED");
+    expect(reversedResult.candidates).toEqual([]);
+    expect(reversedResult.warnings).toContain("TARGET_DEPTH_RANGE_INVALID");
+    const outOfBounds = context();
+    outOfBounds.targetSummary.targetDepthRange = { min: 6, max: 10.1 };
+    const outOfBoundsResult = buildBlendCandidates({ context: outOfBounds, targetAppearance: appearance,
+      serviceDecision, catalog, availableShadeCodes: catalog.map(item => item.code) });
+    expect(outOfBoundsResult.status).toBe("GATED");
+    expect(outOfBoundsResult.candidates).toEqual([]);
+    expect(outOfBoundsResult.warnings).toContain("TARGET_DEPTH_RANGE_INVALID");
+  });
   it("classifies available 5/9 as incompatible with the current copper/beige target", () => {
     const result = run(appearance, ["5/4", "5/82", "5/38", "5/81", "5/0", "4/00", "5/9"]);
     expect(result.excludedIncompatible).toContain("5/9");

@@ -72,7 +72,7 @@ export type ExpertDecisionContextErrorCode =
 export interface ExpertDecisionConstraints {
   allowBleach: "YES" | "NO" | "UNDECIDED";
   allowPermanentColor: "YES" | "NO" | "UNDECIDED";
-  strandTestStatus: "PASSED" | "FAILED" | "NOT_DONE" | "UNKNOWN";
+  strandTestStatus: "PASSED" | "FAILED" | "NOT_DONE" | "NOT_APPLICABLE" | "UNKNOWN";
   maxProcessingMinutes: number | null;
 }
 
@@ -183,7 +183,7 @@ const GREY_STRATEGIES = [
   "UNDECIDED",
 ] as const;
 const PERMISSIONS = ["YES", "NO", "UNDECIDED"] as const;
-const STRAND_STATUSES = ["PASSED", "FAILED", "NOT_DONE", "UNKNOWN"] as const;
+const STRAND_STATUSES = ["PASSED", "FAILED", "NOT_DONE", "NOT_APPLICABLE", "UNKNOWN"] as const;
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const TIMESTAMP_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -270,7 +270,7 @@ function validateTarget(
       error.path === "root" ? "targetSummary" : error.path);
   }
   let depthRangeValid = true;
-  if (has(value, "targetDepthRange")) {
+  if (has(value, "targetDepthRange") && value.targetDepthRange !== null) {
     const range = value.targetDepthRange;
     if (!isRecord(range)) {
       add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange");
@@ -284,21 +284,14 @@ function validateTarget(
       }
       for (const key of ["min", "max"] as const) {
         const level = range[key];
-        if (typeof level !== "number" || !Number.isFinite(level) || level < 1 || level > 10) {
+        if (typeof level !== "number" || !Number.isFinite(level)) {
           add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange." + key);
           depthRangeValid = false;
         }
       }
-      if (typeof range.min === "number" && typeof range.max === "number" && range.min > range.max) {
-        add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.targetDepthRange");
-        depthRangeValid = false;
-      }
-      if (typeof value.level === "number" &&
-          (typeof range.min !== "number" || typeof range.max !== "number" ||
-            value.level < range.min || value.level > range.max)) {
-        add(errors, "INVALID_TARGET_SUMMARY", "targetSummary.level");
-        depthRangeValid = false;
-      }
+      // Preserve finite employee-entered ranges verbatim. Builder owns domain
+      // validation (1..10, min<=max, and consistency with target level) so invalid
+      // values produce an explicit GATED result rather than an early schema failure.
     }
   }
   let appearanceValid = true;

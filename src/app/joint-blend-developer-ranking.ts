@@ -30,6 +30,7 @@ export interface JointBlendInput {
   predictedLevel: number;
   naturalShare: number;
   blendScore: number;
+  componentRoles?: Array<{ shadeCode: string; percentage: number; role: "PRIMARY" | "SECONDARY" | "NATURAL" | "DEPTH_ANCHOR" }>;
 }
 export interface JointBlendDeveloperRankingRequest {
   schemaVersion: 1;
@@ -73,7 +74,8 @@ export interface JointBlendDeveloperRankingResult {
   candidates: JointBlendDeveloperCandidate[];
 }
 const ROOT = ["schemaVersion", "rankingId", "createdAt", "context", "blends", "availableVolumes", "maxCandidates"] as const;
-const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore"] as const;
+const BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore", "componentRoles"] as const;
+const REQUIRED_BLEND = ["candidateId", "components", "predictedLevel", "naturalShare", "blendScore"] as const;
 const COMPONENT = ["shadeCode", "percentage"] as const;
 const VOLUMES = [10, 20, 30, 40] as const;
 const IDENTIFIER = /^[A-Za-z0-9_-]+$/;
@@ -96,6 +98,25 @@ function keys(value: Obj, allowed: readonly string[], required: readonly string[
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
+function validComponentRoles(value:unknown,components:unknown,path:string,
+  errors:JointBlendDeveloperRankingError[]):boolean{
+  if(!Array.isArray(value)||!Array.isArray(components)){add(errors,"INVALID_TYPE",path);return false;}
+  let valid=true;
+  if(value.length!==components.length){add(errors,"NUMBER_OUT_OF_RANGE",path);valid=false;}
+  value.forEach((item,index)=>{
+    const itemPath=path+"."+index;
+    if(!record(item)){add(errors,"INVALID_TYPE",itemPath);valid=false;return;}
+    keys(item,["shadeCode","percentage","role"],["shadeCode","percentage","role"],itemPath,errors);
+    const component=components[index];
+    if(!record(component)||item.shadeCode!==component.shadeCode||item.percentage!==component.percentage){
+      add(errors,"INVALID_TYPE",itemPath);valid=false;
+    }
+    if(!["PRIMARY","SECONDARY","NATURAL","DEPTH_ANCHOR"].some(role=>role===item.role)){
+      add(errors,"INVALID_ENUM_VALUE",itemPath+".role");valid=false;
+    }
+  });
+  return valid;
+}
 function validComponents(value: unknown, path: string, errors: JointBlendDeveloperRankingError[]): value is JointBlendComponent[] {
   if (!Array.isArray(value)) { add(errors, "INVALID_TYPE", path); return false; }
   let valid = true;
@@ -106,7 +127,7 @@ function validComponents(value: unknown, path: string, errors: JointBlendDevelop
   value.forEach((item, index) => {
     const p = path + "." + index;
     if (!record(item)) { add(errors, "INVALID_TYPE", p); valid = false; totalValid = false; return; }
-    keys(item, COMPONENT, COMPONENT, p, errors);
+    keys(item, COMPONENT, ["shadeCode", "percentage"], p, errors);
     if (own(item, "shadeCode")) {
       if (typeof item.shadeCode !== "string") add(errors, "INVALID_TYPE", p + ".shadeCode");
       else if (!SHADE.test(item.shadeCode)) add(errors, "INVALID_SHADE_CODE", p + ".shadeCode");
@@ -157,7 +178,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
       input.blends.forEach((blend, index) => {
         const path = "blends." + index;
         if (!record(blend)) { add(errors, "INVALID_TYPE", path); return; }
-        keys(blend, BLEND, BLEND, path, errors);
+        keys(blend, BLEND, REQUIRED_BLEND, path, errors);
         if (own(blend, "candidateId")) {
           if (typeof blend.candidateId !== "string") add(errors, "INVALID_TYPE", path + ".candidateId");
           else if (!IDENTIFIER.test(blend.candidateId)) add(errors, "INVALID_IDENTIFIER", path + ".candidateId");
@@ -166,6 +187,7 @@ export function validateJointBlendDeveloperRankingRequest(input: unknown): Joint
         }
         let componentsValid = false;
         if (own(blend, "components")) componentsValid = validComponents(blend.components, path + ".components", errors);
+        if (componentsValid && own(blend, "componentRoles")) validComponentRoles(blend.componentRoles, blend.components, path + ".componentRoles", errors);
         if (componentsValid) {
           const signature = (blend.components as JointBlendComponent[]).map(c => c.shadeCode + ":" + c.percentage).sort().join("|");
           if (signatures.has(signature)) add(errors, "DUPLICATE_VALUE", path + ".components");
@@ -257,7 +279,7 @@ export function rankJointBlendDeveloperCandidates(
       createdAt: request.createdAt,
       context: request.context,
       blend: {
-        components: blend.components,
+        components: blend.components.map(({ shadeCode, percentage }) => ({ shadeCode, percentage })),
         predictedLevel: blend.predictedLevel,
         naturalShare: blend.naturalShare,
       },
