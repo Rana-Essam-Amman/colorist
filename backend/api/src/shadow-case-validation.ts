@@ -212,7 +212,8 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
      !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,payload.builderResult))return false;
   const rankedCandidates=[packet.topCandidate,...packet.alternatives];
-  if(!rankedCandidates.every((candidate,index)=>record(candidate)&&finite(candidate.rank,1,5)&&\n     Number.isInteger(candidate.rank)&&(index===0||Number(rankedCandidates[index-1]?.rank)<candidate.rank)))return false;
+  if(!rankedCandidates.every((candidate,index)=>record(candidate)&&finite(candidate.rank,1,5)&&
+     Number.isInteger(candidate.rank)&&(index===0||Number(rankedCandidates[index-1]?.rank)<candidate.rank)))return false;
   if(!record(packet.scoreWeights)||packet.scoreWeights.blend!==0.65||
      packet.scoreWeights.developer!==0.35||
      !finite(packet.candidateCount,1,100)||!Number.isInteger(packet.candidateCount)||
