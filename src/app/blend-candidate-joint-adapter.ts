@@ -45,6 +45,10 @@ export function adaptBlendCandidatesForJointRanking(
     components: candidate.components.map(component => ({
       shadeCode: component.shadeCode,
       percentage: component.percentage,
+    })),
+    componentRoles: candidate.components.map(component => ({
+      shadeCode: component.shadeCode,
+      percentage: component.percentage,
       role: component.role,
     })),
     predictedLevel: candidate.nominalLevel,
