@@ -243,11 +243,12 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
   if(packet.builderStatus!==null||
      (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||
-     payload.serviceDecision.blockerCodes.length!==0||
+     !Array.isArray(payload.serviceDecision.blockerCodes)||payload.serviceDecision.blockerCodes.length!==0||
      JSON.stringify(packet.contextBlockers)!==JSON.stringify(payload.serviceDecision.blockerCodes)||
      !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
      !Array.isArray(packet.contextWarnings)||!packet.contextWarnings.every(item=>typeof item==="string")||
      !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||
+     !Array.isArray(payload.builderResult.warnings)||
      !payload.builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
   return true;
 }
