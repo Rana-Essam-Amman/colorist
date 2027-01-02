@@ -17,7 +17,7 @@ describe("shadow case API gate",()=>{
       readShadowCase:async()=>null,
       listShadowCases:async()=>[],
       readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
-        meanLevelError:null,meanPrimaryReflectionError:null})
+        meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null})
     });
     const response=await app.request(
       "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",

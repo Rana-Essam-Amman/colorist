@@ -20,6 +20,7 @@ import {
   type TargetAppearance,
 } from "./target-appearance.js";
 import type { ExpertDecisionConstraints } from "./expert-decision-context.js";
+import { EXPERT_SHADOW_SERVICE_ROUTES } from "./expert-shadow-service-decision.js";
 import { assembleSalonShadowWorkflow } from "./salon-shadow-workflow.js";
 import catalogData from "../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 
@@ -132,14 +133,32 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
   const [maxMinutes,setMaxMinutes]=useState("");
   const [greyStrategy,setGreyStrategy]=useState<GreyStrategy>("UNDECIDED");
   const [caseKind,setCaseKind]=useState<"REAL_SALON"|"TEST_FIXTURE">("REAL_SALON");
+  const [baselineMode,setBaselineMode]=useState("");
+  const [baselineServiceRoute,setBaselineServiceRoute]=useState("");
+  const [baselineComponents,setBaselineComponents]=useState<Array<{shadeCode:string;percentage:string}>>([
+    {shadeCode:"",percentage:""},{shadeCode:"",percentage:""},{shadeCode:"",percentage:""},{shadeCode:"",percentage:""}
+  ]);
+  const [baselineDeveloperMode,setBaselineDeveloperMode]=useState("");
+  const [baselineDeveloperVolume,setBaselineDeveloperVolume]=useState("");
+  const [baselineExpectedLevel,setBaselineExpectedLevel]=useState("");
+  const [baselineConfidence,setBaselineConfidence]=useState("");
+  const [baselineSkipReason,setBaselineSkipReason]=useState("");
+  const [baselineSkipNote,setBaselineSkipNote]=useState("");
+  const [baselineLocked,setBaselineLocked]=useState(false);
+  const [pendingBaseline,setPendingBaseline]=useState<{payload:Record<string,unknown>;key:string}|null>(null);
+  const [packetRevealed,setPacketRevealed]=useState(false);
+  const [pendingReveal,setPendingReveal]=useState<{payload:Record<string,unknown>;key:string;workflow:ReturnType<typeof assembleSalonShadowWorkflow>}|null>(null);
   const [workflow,setWorkflow]=useState<ReturnType<typeof assembleSalonShadowWorkflow>|null>(null);
   const [error,setError]=useState("");
   const [caseId,setCaseId]=useState<string|null>(null);
   const [timeline,setTimeline]=useState<Record<string,unknown>|null>(null);
   const [metrics,setMetrics]=useState<Record<string,unknown>|null>(null);
-  const [decision,setDecision]=useState("ACCEPTED");
+  const [decision,setDecision]=useState("");
+  const [decisionReasonCode,setDecisionReasonCode]=useState("");
+  const [decisionReasonNote,setDecisionReasonNote]=useState("");
+  const [modifiedComponentsText,setModifiedComponentsText]=useState("");
   const [replacementId,setReplacementId]=useState("");
-  const [strandResult,setStrandResult]=useState("NOT_DONE");
+  const [strandResult,setStrandResult]=useState("");
   const [strandNotes,setStrandNotes]=useState("");
   const [actualLevel,setActualLevel]=useState("");
   const [actualReflections,setActualReflections]=useState("1");
@@ -149,7 +168,7 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
   const [actualOxidantGrams,setActualOxidantGrams]=useState("");
   const [busy,setBusy]=useState(false);
   const [savedCaseList,setSavedCaseList]=useState<unknown>(null);
-  const [pendingCreate,setPendingCreate]=useState<{payload:Record<string,unknown>;key:string}|null>(null);
+
   const [pendingEvent,setPendingEvent]=useState<{eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED";payload:Record<string,unknown>;key:string}|null>(null);
   const range=useMemo(()=>{
     const min=numberOrNull(targetRangeMin),max=numberOrNull(targetRangeMax);
@@ -184,59 +203,96 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       clientDiagnosis.strandTest==="notDone"?"NOT_DONE":
       clientDiagnosis.strandTest==="notApplicable"?"NOT_APPLICABLE":"UNKNOWN");
   };
-  const build=()=>{
-    setError("");setWorkflow(null);setPendingCreate(null);
+  const saveBaseline=async()=>{
+    setError("");
+    if(baselineLocked||!diagnosisConfirmed||!targetConfirmed||baselineMode===""){
+      setError("أكدي التشخيص والهدف واختاري تسجيل Baseline أو تخطيه صراحةً.");return;
+    }
+    let expertBaseline:Record<string,unknown>;
+    if(baselineMode==="SKIPPED"){
+      if(!member(["NO_INDEPENDENT_FORMULA","TIME_PRESSURE","TRAINING_CASE","OTHER"] as const,baselineSkipReason)){
+        setError("اختاري سبب تخطي Baseline.");return;
+      }
+      expertBaseline={mode:"SKIPPED",skipReason:baselineSkipReason,...(baselineSkipNote.trim()?{note:baselineSkipNote.trim()}:{})};
+    }else{
+      if(!member(EXPERT_SHADOW_SERVICE_ROUTES,baselineServiceRoute)||
+         !member(["HAS_DEVELOPER","NO_DEVELOPER"] as const,baselineDeveloperMode)){
+        setError("حددي مسار الخدمة ووجود المطور أو عدمه صراحةً.");return;
+      }
+      const components=baselineComponents.filter(item=>item.shadeCode.trim()!==""||item.percentage.trim()!=="")
+        .map(item=>({shadeCode:item.shadeCode.trim(),percentage:numberOrNull(item.percentage)}));
+      if(components.some(item=>item.shadeCode===""||item.percentage===null)||components.length>4||
+         (components.length>0&&components.reduce((sum,item)=>sum+(item.percentage??0),0)!==100)||
+         (components.length===0&&(baselineDeveloperMode==="HAS_DEVELOPER"||!["DEFER_SERVICE","UNDECIDED"].includes(baselineServiceRoute)))){
+        setError("أدخلي حتى أربعة مكونات مكتملة ومجموعها 100%، أو اتركيها فارغة فقط عند عدم وجود صيغة.");return;
+      }
+      const volume=baselineDeveloperMode==="NO_DEVELOPER"?null:numberOrNull(baselineDeveloperVolume);
+      const confidence=numberOrNull(baselineConfidence),expected=numberOrNull(baselineExpectedLevel);
+      if((baselineDeveloperMode==="HAS_DEVELOPER"&&(volume===null||![10,20,30,40].includes(volume)))||
+         confidence===null||!Number.isInteger(confidence)||confidence<1||confidence>5||
+         (baselineExpectedLevel.trim()!==""&&(expected===null||expected<1||expected>10))){
+        setError("تحققي من حجم المطور، والمستوى المتوقع، وثقة الخبيرة من 1 إلى 5.");return;
+      }
+      expertBaseline={mode:"BLIND_RECORDED",serviceRoute:baselineServiceRoute,
+        components:components.map(item=>({shadeCode:item.shadeCode,percentage:item.percentage??0})),
+        developerVolume:volume,...(expected===null?{}:{expectedLevel:expected}),confidence};
+    }
+    const payload=pendingBaseline?.payload??{caseKind,expertBaseline};
+    const key=pendingBaseline?.key??crypto.randomUUID().replace(/-/g,"");
+    setPendingBaseline({payload,key});setBusy(true);
     try{
-      if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
-      const now=new Date().toISOString();
-      const confirmedDiagnosis=createCurrentHairDiagnosis({...diagnosis,
-        createdAt:now,employeeConfirmed:true,confirmedAt:now});
-      const appearance=makeAppearance();
-      if(!appearance)throw new Error("أكملي عائلة الانعكاس الأساسي وشدته وجودة اللمعان.");
-      const confirmedObservation=createTargetObservation({...observation,createdAt:now,
-        targetAppearance:appearance,
-        confirmation:{...observation.confirmation,status:"CONFIRMED",confirmedAt:now}});
-      const constraints:ExpertDecisionConstraints={
-        allowBleach,allowPermanentColor,strandTestStatus:strandStatus,
-        maxProcessingMinutes:numberOrNull(maxMinutes)};
-      const result=assembleSalonShadowWorkflow({
-        diagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
-        targetAppearance:appearance,targetDepthRange:range,constraints,greyStrategy,
-        catalog,availableShadeCodes:catalog.filter(entry=>entry.entryType==="shade").map(entry=>entry.code),
-        recommendationId:"recommendation_"+crypto.randomUUID().replace(/-/g,""),
-        contextId:"context_"+crypto.randomUUID().replace(/-/g,""),
-        rankingId:"ranking_"+crypto.randomUUID().replace(/-/g,""),createdAt:now,
-      });
-      setDiagnosis(confirmedDiagnosis);setObservation(confirmedObservation);setWorkflow(result);
-      if(result.packet===null)setError(result.blockers.map(pretty).join("، ")||"المدخلات غير مكتملة.");
-    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر بناء Packet.");}
+      const response=await api.createShadowCase(tenantId,payload,key),id=responseCaseId(response);
+      if(!id)throw new Error("استجابة Baseline لا تحتوي معرف الحالة.");
+      setCaseId(id);setBaselineLocked(true);setPendingBaseline(null);
+      setTimeline(await api.getShadowCase(tenantId,id));
+      setMetrics(await api.getShadowCaseMetrics(tenantId));
+      setSavedCaseList(await api.listShadowCases(tenantId));
+    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر تسجيل Baseline.");}
+    finally{setBusy(false);}
   };
-  const save=async()=>{
-    if(!workflow?.packet||!workflow.finalServiceDecision||!workflow.builderResult||
-       workflow.packet.status==="GATED"||!workflow.coherent||caseId)return;
-    setBusy(true);setError("");
+  const build=async()=>{
+    setError("");
+    if(!baselineLocked||!caseId){setError("سجلي Baseline أو تخطيه قبل بناء Packet.");return;}
+    if(packetRevealed)return;
+    setBusy(true);
     try{
-      const payload=pendingCreate?.payload??{
-        caseKind,currentHairDiagnosis:diagnosis,targetObservation:observation,
-        chemicalHistorySnapshot:snapshotChemicalHistory(legacyAvailable?clientDiagnosis:null,diagnosis),
-        expertDecisionContext:workflow.context,
-        serviceDecision:workflow.finalServiceDecision,
-        serviceDecisionTrace:{initial:workflow.initialServiceDecision,final:workflow.finalServiceDecision},
-        builderResult:workflow.builderResult,packet:workflow.packet,
-      };
-      const key=pendingCreate?.key??crypto.randomUUID().replace(/-/g,"");
-      setPendingCreate({payload,key});
-      const response=await api.createShadowCase(tenantId,payload,key);
-      const id=responseCaseId(response);
-      if(!id)throw new Error("استجابة الحفظ لا تحتوي معرف الحالة.");
-      setCaseId(id);setPendingCreate(null);
-      const loaded=await api.getShadowCase(tenantId,id);
-      setTimeline(loaded);
-      const currentMetrics=await api.getShadowCaseMetrics(tenantId);
-      setMetrics(currentMetrics);
-      const list=await api.listShadowCases(tenantId);
-      setSavedCaseList(list);
-    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر حفظ الحالة.");}
+      let result:ReturnType<typeof assembleSalonShadowWorkflow>;
+      let revealPayload:Record<string,unknown>,revealKey:string;
+      if(pendingReveal){result=pendingReveal.workflow;revealPayload=pendingReveal.payload;revealKey=pendingReveal.key;}
+      else{
+        if(!diagnosisConfirmed||!targetConfirmed)throw new Error("أكدي التشخيص وملاحظة الهدف بشكل منفصل قبل بناء Packet.");
+        const now=new Date().toISOString();
+        const confirmedDiagnosis=createCurrentHairDiagnosis({...diagnosis,createdAt:now,employeeConfirmed:true,confirmedAt:now});
+        const appearance=makeAppearance();
+        if(!appearance)throw new Error("أكملي عائلة الانعكاس الأساسي وشدته وجودة اللمعان.");
+        const confirmedObservation=createTargetObservation({...observation,createdAt:now,targetAppearance:appearance,
+          confirmation:{...observation.confirmation,status:"CONFIRMED",confirmedAt:now}});
+        const constraints:ExpertDecisionConstraints={allowBleach,allowPermanentColor,strandTestStatus:strandStatus,
+          maxProcessingMinutes:numberOrNull(maxMinutes)};
+        result=assembleSalonShadowWorkflow({diagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
+          targetAppearance:appearance,targetDepthRange:range,constraints,greyStrategy,catalog,
+          availableShadeCodes:catalog.filter(entry=>entry.entryType==="shade").map(entry=>entry.code),
+          recommendationId:"recommendation_"+crypto.randomUUID().replace(/-/g,""),
+          contextId:"context_"+crypto.randomUUID().replace(/-/g,""),
+          rankingId:"ranking_"+crypto.randomUUID().replace(/-/g,""),createdAt:now});
+        setDiagnosis(confirmedDiagnosis);setObservation(confirmedObservation);
+        if(!result.packet||!result.finalServiceDecision||!result.builderResult||
+           result.packet.status==="GATED"||!result.coherent){
+          setWorkflow(result);setError(result.blockers.map(pretty).join("، ")||"تعذر إنشاء Packet صالح للمراجعة.");return;
+        }
+        revealPayload={caseKind,currentHairDiagnosis:confirmedDiagnosis,targetObservation:confirmedObservation,
+          chemicalHistorySnapshot:snapshotChemicalHistory(legacyAvailable?clientDiagnosis:null,confirmedDiagnosis),
+          expertDecisionContext:result.context,serviceDecision:result.finalServiceDecision,
+          serviceDecisionTrace:{initial:result.initialServiceDecision,final:result.finalServiceDecision},
+          builderResult:result.builderResult,packet:result.packet};
+        revealKey=crypto.randomUUID().replace(/-/g,"");
+        setPendingReveal({payload:revealPayload,key:revealKey,workflow:result});
+      }
+      await api.appendShadowCaseEvent(tenantId,caseId,"PACKET_REVEALED",revealPayload,revealKey);
+      setPendingReveal(null);setWorkflow(result);setPacketRevealed(true);
+      setTimeline(await api.getShadowCase(tenantId,caseId));
+      setMetrics(await api.getShadowCaseMetrics(tenantId));
+    }catch(cause){setError(cause instanceof Error?cause.message:"تعذر كشف Packet بعد تسجيل Baseline.");}
     finally{setBusy(false);}
   };
   const append=async(eventType:"EXPERT_DECISION_RECORDED"|"STRAND_RESULT_RECORDED"|"ACTUAL_OUTCOME_RECORDED"|"CASE_ABORTED",payload:Record<string,unknown>)=>{
@@ -260,7 +316,6 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
     finally{setBusy(false);}
   };
   const packet=workflow?.packet??null;
-  const isGated=packet?.status==="GATED";
   const updateHistory=(value:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][])=>{
     const normalized:(typeof CURRENT_HAIR_DIAGNOSIS_CHEMICAL_SERVICES)[number][]=
       value.includes("NONE")?["NONE"]:value.filter(item=>item!=="NONE");
@@ -347,7 +402,35 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       </div>
     </section>
     <section className="diagnosis-card">
-      <h3>03 · قيود قرار الخدمة</h3>
+      <h3>03 · Baseline الخبيرة — قبل كشف أي Packet</h3>
+      <p>لن يظهر أي مرشح أو ترتيب أو درجة قبل تسجيل هذا النموذج أو تخطيه صراحةً. بعد التسجيل تُقفل الحقول في هذه الجلسة.</p>
+      <label>حالة Baseline<select value={baselineMode} disabled={baselineLocked} onChange={e=>setBaselineMode(e.target.value)}>
+        <option value="">اختاري صراحةً</option><option value="BLIND_RECORDED">تسجيل صيغة مستقلة</option><option value="SKIPPED">تخطي Baseline</option></select></label>
+      {baselineMode==="BLIND_RECORDED"&&<>
+        <label>مسار الخدمة<select value={baselineServiceRoute} disabled={baselineLocked} onChange={e=>setBaselineServiceRoute(e.target.value)}>
+          <option value="">اختاري المسار</option>{EXPERT_SHADOW_SERVICE_ROUTES.map(route=><option key={route} value={route}>{pretty(route)}</option>)}</select></label>
+        <label>هل تستخدم الخدمة مطوراً؟<select value={baselineDeveloperMode} disabled={baselineLocked} onChange={e=>setBaselineDeveloperMode(e.target.value)}>
+          <option value="">اختاري صراحةً</option><option value="HAS_DEVELOPER">نعم</option><option value="NO_DEVELOPER">لا يوجد مطور لهذه الخدمة</option></select></label>
+        {baselineDeveloperMode==="HAS_DEVELOPER"&&<label>حجم المطور Vol<select value={baselineDeveloperVolume} disabled={baselineLocked} onChange={e=>setBaselineDeveloperVolume(e.target.value)}>
+          <option value="">اختاري الحجم</option>{[10,20,30,40].map(v=><option key={v} value={v}>{v} Vol</option>)}</select></label>}
+        <div className="diagnosis-fields">{baselineComponents.map((item,index)=><fieldset key={index}>
+          <legend>مكوّن {index+1}</legend>
+          <label>Shade Code<input value={item.shadeCode} disabled={baselineLocked} onChange={e=>setBaselineComponents(current=>current.map((part,i)=>i===index?{...part,shadeCode:e.target.value}:part))}/></label>
+          <label>النسبة %<input type="number" min="5" max="100" step="5" value={item.percentage} disabled={baselineLocked} onChange={e=>setBaselineComponents(current=>current.map((part,i)=>i===index?{...part,percentage:e.target.value}:part))}/></label>
+        </fieldset>)}</div>
+        <label>المستوى المتوقع — اختياري<input type="number" min="1" max="10" step="0.1" value={baselineExpectedLevel} disabled={baselineLocked} onChange={e=>setBaselineExpectedLevel(e.target.value)}/></label>
+        <label>ثقة الخبيرة 1–5<input type="number" min="1" max="5" step="1" value={baselineConfidence} disabled={baselineLocked} onChange={e=>setBaselineConfidence(e.target.value)}/></label>
+      </>}
+      {baselineMode==="SKIPPED"&&<>
+        <label>سبب التخطي<select value={baselineSkipReason} disabled={baselineLocked} onChange={e=>setBaselineSkipReason(e.target.value)}>
+          <option value="">اختاري السبب</option><option value="NO_INDEPENDENT_FORMULA">لا توجد صيغة مستقلة</option><option value="TIME_PRESSURE">ضيق الوقت</option><option value="TRAINING_CASE">حالة تدريب</option><option value="OTHER">سبب آخر</option></select></label>
+        <label>ملاحظة — اختيارية<textarea value={baselineSkipNote} disabled={baselineLocked} onChange={e=>setBaselineSkipNote(e.target.value)}/></label>
+      </>}
+      <button type="button" className="primary-button" disabled={busy||baselineLocked||baselineMode===""} onClick={()=>void saveBaseline()}>تسجيل Baseline وقفل التعديل</button>
+      {baselineLocked&&<p>تم تسجيل Baseline. أصبحت حقوله مقفلة؛ كشف Packet يتم بحدث مستقل.</p>}
+    </section>
+    <section className="diagnosis-card">
+      <h3>04 · قيود قرار الخدمة</h3>
       <div className="diagnosis-fields">
         <label>السماح بالتفتيح<select value={allowBleach} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowBleach(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>السماح بالصبغة الدائمة<select value={allowPermanentColor} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowPermanentColor(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
@@ -356,14 +439,14 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         <label>استراتيجية الشيب<select value={greyStrategy} onChange={e=>{const selected=e.target.value;if(member(GREY_STRATEGIES,selected))setGreyStrategy(selected);}}>{GREY_STRATEGIES.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>نوع الحالة<select value={caseKind} onChange={e=>setCaseKind(e.target.value==="TEST_FIXTURE"?"TEST_FIXTURE":"REAL_SALON")}><option value="REAL_SALON">حالة صالون حقيقية</option><option value="TEST_FIXTURE">حالة اختبار</option></select></label>
       </div>
-      <button type="button" className="primary-button" disabled={busy||pendingCreate!==null} onClick={build}>بناء Packet ظل</button>
+      <button type="button" className="primary-button" disabled={busy||!baselineLocked||packetRevealed} onClick={()=>void build()}>بناء وكشف Packet بعد Baseline</button>
       {error&&<p role="alert" className="assessment-boundary">{error}</p>}
       {workflow?.initialServiceDecision&&<p>القرار الأولي: {pretty(workflow.initialServiceDecision.serviceRoute)} · {pretty(workflow.initialServiceDecision.zoneStrategy)} · {pretty(workflow.initialServiceDecision.sessionPlan)}</p>}
       {workflow?.builderResult?.status==="GATED"&&<div className="assessment-boundary">الحظر: {workflow.builderResult.warnings.map(code=>pretty(code)+" ("+code+")").join("، ")}. أدخلي نطاق عمق صحيحاً قبل المتابعة.</div>}
       {workflow?.blockers.length&&<p>الموانع: {workflow.blockers.map(pretty).join("، ")}</p>}
     </section>
-    {packet&&<section className="diagnosis-card">
-      <h3>04 · Packet الخبيرة</h3>
+    {packetRevealed&&packet&&<section className="diagnosis-card">
+      <h3>05 · Packet الخبيرة</h3>
       <p>الحالة: {pretty(packet.status)} · المسار: {pretty(workflow?.finalServiceDecision?.serviceRoute)} · الاستراتيجية: {pretty(workflow?.finalServiceDecision?.zoneStrategy)} · الجلسة: {pretty(workflow?.finalServiceDecision?.sessionPlan)}</p>
       <p>مراجعة ظل فقط — الصيغة غير معتمدة، والغرامات غير مؤكدة، والتنفيذ مغلق.</p>
       <p>تحذيرات: {packet.aggregatedWarnings.map(code=>pretty(code)+" ("+code+")").join("، ")||"لا توجد"}</p>
@@ -379,16 +462,29 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         </article>;
       })}
       {!workflow?.coherent&&<p role="alert" className="assessment-boundary">تغيّر قرار الخدمة النهائي عن القرار الأولي؛ الحفظ متوقف للمراجعة.</p>}
-      <button type="button" className="primary-button" disabled={busy||!!caseId||isGated||!workflow?.coherent||!packet.topCandidate} onClick={save}>حفظ حالة الظل</button>
+
     </section>}
-    {caseId&&<section className="diagnosis-card">
+    {caseId&&packetRevealed&&<section className="diagnosis-card">
       <h3>05 · متابعة الحالة المحفوظة</h3><p>معرّف الحالة: <code>{caseId}</code></p>
       <label>معرّف الحدث الذي يصححه (اختياري)<input value={replacementId} onChange={e=>setReplacementId(e.target.value)}/></label>
-      <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="ACCEPTED">قبول للمراجعة</option><option value="REJECTED">رفض</option><option value="NEEDS_REVISION">تحتاج تعديل</option></select></label>
-      <button type="button" disabled={busy} onClick={()=>append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString()},...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل قرار الخبيرة</button>
-      <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
+      <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}>
+        <option value="">اختاري القرار صراحةً</option><option value="ACCEPTED">قبول</option><option value="MODIFIED">تعديل</option><option value="REJECTED">رفض</option></select></label>
+      {decision!==""&&decision!=="ACCEPTED"&&<>
+        <label>سبب القرار<select value={decisionReasonCode} onChange={e=>setDecisionReasonCode(e.target.value)}>
+          <option value="">اختاري السبب</option><option value="FORMULA_CHANGED">الصيغة مختلفة</option><option value="TARGET_MISMATCH">الهدف غير مطابق</option><option value="SAFETY_CONCERN">اعتبار سلامة</option><option value="SERVICE_MISMATCH">مسار الخدمة غير مناسب</option><option value="OTHER">سبب آخر</option></select></label>
+        <label>تفصيل السبب — اختياري<textarea value={decisionReasonNote} onChange={e=>setDecisionReasonNote(e.target.value)}/></label>
+      </>}
+      {decision==="MODIFIED"&&<label>الصيغة المعدلة بصيغة JSON (مكونات shadeCode وpercentage)<textarea value={modifiedComponentsText} onChange={e=>setModifiedComponentsText(e.target.value)}/></label>}
+      <button type="button" disabled={busy||decision===""||(decision!=="ACCEPTED"&&decisionReasonCode==="")} onClick={()=>{
+        let modifiedComponents:unknown;
+        if(decision==="MODIFIED"){try{modifiedComponents=JSON.parse(modifiedComponentsText);}catch{setError("صيغة JSON المعدلة غير صالحة.");return;}}
+        void append("EXPERT_DECISION_RECORDED",{decision:{outcome:decision,reviewedAt:new Date().toISOString(),
+          ...(decision==="ACCEPTED"?{}:{reasonCode:decisionReasonCode,...(decisionReasonNote.trim()?{reasonNote:decisionReasonNote.trim()}:{})}),
+          ...(decision==="MODIFIED"?{modifiedComponents}:{})},...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})});
+      }}>تسجيل قرار الخبيرة</button>
+      <label>نتيجة الخصلة<select value={strandResult} onChange={e=>setStrandResult(e.target.value)}><option value="">اختاري النتيجة صراحةً</option><option>PASS</option><option>FAIL</option><option>INCONCLUSIVE</option><option>NOT_APPLICABLE</option><option>UNKNOWN</option><option>NOT_DONE</option></select></label>
       <label>ملاحظات الخصلة<textarea value={strandNotes} onChange={e=>setStrandNotes(e.target.value)}/></label>
-      <button type="button" disabled={busy} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString(),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل نتيجة الخصلة</button>
+      <button type="button" disabled={busy||strandResult===""} onClick={()=>append("STRAND_RESULT_RECORDED",{result:strandResult,notes:strandNotes,testedAt:["NOT_DONE","NOT_APPLICABLE","UNKNOWN"].includes(strandResult)?null:new Date().toISOString(),...(replacementId.trim()?{replacesEventId:replacementId.trim()}:{})})}>تسجيل نتيجة الخصلة</button>
       <h4>النتيجة الفعلية</h4>
       <div className="diagnosis-fields">
         <label>المستوى الفعلي<input type="number" min="1" max="10" step="0.1" value={actualLevel} onChange={e=>setActualLevel(e.target.value)}/></label>

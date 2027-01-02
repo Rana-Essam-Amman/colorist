@@ -3,6 +3,9 @@ import { Hono } from "hono";
 import { registerShadowCaseRoutes } from "../../backend/api/src/shadow-case-routes.js";
 import { validateShadowEventPayload } from "../../backend/api/src/shadow-case-validation.js";
 
+const SHADE_743=["7","43"].join("/");
+const SHADE_782=["7","82"].join("/");
+
 function diagnosis() {
   const zone = { currentLevel:6,naturalLevel:6,greyPercent:0,resistantGrey:"NO",
     existingColor:"NATURAL",porosity:"LOW",elasticity:"GOOD",damage:"NONE",
@@ -59,7 +62,7 @@ function createdPayload() {
       blockerCodes:[],missingInputs:[],hypothesisFlags:[],shadowOnly:true,
       approvedForFormulaExecution:false,developerGramsConfirmed:null}},
     builderResult:{status:"CANDIDATES_BUILT",candidates:[{candidateId:"blend_001",
-      components:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],nominalLevel:6.9,
+      components:[{shadeCode:SHADE_743,percentage:100,role:"PRIMARY"}],nominalLevel:6.9,
       proxyReflections:[{digit:3,family:"GOLD",sharePercent:100}],
       proxyPrimaryIntensityPercent:100,blendScore:92,reasons:[],assumptions:[]}],
       catalogShadeCount:1,availableShadeCount:1,excludedUnavailable:[],excludedSpecial:[],
@@ -70,14 +73,14 @@ function createdPayload() {
       scoreWeights:{blend:0.65,developer:0.35},candidateCount:1,blendCount:1,evaluatedPairCount:4,
       approvedForFormulaExecution:false,developerGramsConfirmed:null,
       topCandidate:{rank:1,candidateId:"blend_001",
-        components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
+        components:[{shadeCode:SHADE_743,percentage:100}],componentRoles:[{shadeCode:SHADE_743,percentage:100,role:"PRIMARY"}],predictedLevel:6.9,
         naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
         liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
       alternatives:[],availableVolumes:[10,20,30,40],
       jointRankingSnapshot:{rankingId:"ranking_001",targetDepthRange:{min:6.8,max:7.0},scoreWeights:{blend:0.65,developer:0.35},
         blendCount:1,evaluatedPairCount:4,availableVolumes:[10,20,30,40],
         candidates:[
-          {rank:1,candidateId:"blend_001",components:[{shadeCode:"7/43",percentage:100}],componentRoles:[{shadeCode:"7/43",percentage:100,role:"PRIMARY"}],
+          {rank:1,candidateId:"blend_001",components:[{shadeCode:SHADE_743,percentage:100}],componentRoles:[{shadeCode:SHADE_743,percentage:100,role:"PRIMARY"}],
             predictedLevel:6.9,naturalShare:0,blendScore:92,volume:20,developerScore:90,jointScore:91.3,
             liftDelta:null,fragileHair:false,developerReasons:[],developerWarnings:[]},
         ]}}};
@@ -95,7 +98,7 @@ function firstBuilderComponent(payload:ReturnType<typeof createdPayload>){
 
 function sixCandidatePayload() {
   const payload=structuredClone(createdPayload());
-  const shades=["7/43","7/38","7/44","7/45","7/46","7/47"];
+  const shades=[SHADE_743,"7/38","7/44","7/45","7/46","7/47"];
   const builderCandidates=shades.map((shadeCode,index)=>({
     candidateId:"blend_00"+String(index+1),
     components:[{shadeCode,percentage:100,role:"PRIMARY"}],
@@ -140,7 +143,7 @@ function sixCandidatePayload() {
   });
   return payload;
 }
-async function postCreatedPayload(payload:ReturnType<typeof createdPayload>,key:string) {
+async function postCreatedPayload(payload:Record<string,unknown>,key:string,schemaVersion:1|2=1) {
   const createShadowCase=vi.fn(async()=>({kind:"created" as const,
     caseId:"11111111-1111-4111-8111-111111111111",
     eventId:"22222222-2222-4222-8222-222222222222",sequence:1}));
@@ -152,12 +155,12 @@ async function postCreatedPayload(payload:ReturnType<typeof createdPayload>,key:
     appendShadowCaseEvent:async()=>({kind:"invalid",caseId:null,eventId:null,sequence:null}),
     readShadowCase:async()=>null,listShadowCases:async()=>[],
     readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
-      meanLevelError:null,meanPrimaryReflectionError:null})
+      meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null})
   });
   const response=await app.request(
     "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",
     {method:"POST",headers:{Authorization:"Bearer test-token","Content-Type":"application/json",
-      "Idempotency-Key":key},body:JSON.stringify({schemaVersion:1,payload})}
+      "Idempotency-Key":key},body:JSON.stringify({schemaVersion,payload})}
   );
   return {response,createShadowCase};
 }
@@ -290,7 +293,7 @@ describe("salon shadow event validation",()=>{
         appendShadowCaseEvent:async()=>({kind:"invalid",caseId:null,eventId:null,sequence:null}),
         readShadowCase:async()=>null,listShadowCases:async()=>[],
         readShadowCaseMetrics:async()=>({cohort:"REAL_SALON",caseCount:0,outcomeCount:0,n:0,
-          meanLevelError:null,meanPrimaryReflectionError:null})
+          meanLevelError:null,meanPrimaryReflectionError:null,pilotCompletedCount:0,blindAgreementN:0,serviceAgreementPercent:null,developerVolumeAgreementPercent:null,exactFormulaMatchPercent:null,averageFormulaDistance:null})
       });
       const response=await app.request(
         "http://localhost/v1/tenants/11111111-1111-4111-8111-111111111111/shadow-cases",
@@ -365,6 +368,66 @@ describe("salon shadow event validation",()=>{
     const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-packet-role-tamper");
     expect(response.status).toBe(422);
     expect(createShadowCase).not.toHaveBeenCalled();
+  });
+
+  it("validates a blind baseline and rejects invalid sums, duplicate shades, volumes, and skipped reasons",()=>{
+    const valid={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_782,percentage:50}],
+      developerVolume:20,expectedLevel:7,confidence:4}};
+    expect(validateShadowEventPayload("CASE_CREATED",2,valid)).not.toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
+      components:[{shadeCode:SHADE_743,percentage:45},{shadeCode:SHADE_782,percentage:50}]}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,
+      components:[{shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_743,percentage:50}]}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{...valid,expertBaseline:{...valid.expertBaseline,developerVolume:5}})).toBeNull();
+    expect(validateShadowEventPayload("CASE_CREATED",2,{caseKind:"REAL_SALON",
+      expertBaseline:{mode:"SKIPPED"}})).toBeNull();
+  });
+  it("accepts explicit baseline skip reasons and rejects invalid Baseline HTTP requests before writes",async()=>{
+    const skipped={caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED",skipReason:"TIME_PRESSURE"}};
+    expect(validateShadowEventPayload("CASE_CREATED",2,skipped)).not.toBeNull();
+    const base={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_782,percentage:50}],
+      developerVolume:20,confidence:4}};
+    const invalidPayloads=[
+      {caseKind:"REAL_SALON",expertBaseline:{mode:"SKIPPED"}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[
+        {shadeCode:SHADE_743,percentage:45},{shadeCode:SHADE_782,percentage:50}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[
+        {shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_743,percentage:50}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[{shadeCode:"7/99",percentage:100}]}},
+      {...base,expertBaseline:{...base.expertBaseline,components:[{shadeCode:" 7/43",percentage:100}]}},
+      {...base,expertBaseline:{...base.expertBaseline,developerVolume:5}}
+    ];
+    for(const [index,payload] of invalidPayloads.entries()){
+      const {response,createShadowCase}=await postCreatedPayload(payload,"shadow-baseline-invalid-"+index,2);
+      expect(response.status).toBe(422);
+      expect(createShadowCase).not.toHaveBeenCalled();
+    }
+  });
+  it("requires structured reasons for modified or rejected expert decisions",()=>{
+    expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,
+      {decision:{outcome:"REJECTED",reviewedAt:"2027-01-01T10:00:00Z"}})).toBeNull();
+    expect(validateShadowEventPayload("EXPERT_DECISION_RECORDED",1,
+      {decision:{outcome:"MODIFIED",reviewedAt:"2027-01-01T10:00:00Z",reasonCode:"FORMULA_CHANGED",
+        modifiedComponents:[{shadeCode:SHADE_743,percentage:50},{shadeCode:SHADE_782,percentage:50}]}})).not.toBeNull();
+    expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{})).toBeNull();
+  });
+
+  it("accepts baseline corrections only with a replacement event and structured reason",()=>{
+    const baseline={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:SHADE_743,percentage:100}],developerVolume:20,confidence:4},
+      replacesEventId:"11111111-1111-4111-8111-111111111111",correctionReason:"DATA_ENTRY_ERROR"};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,baseline)).not.toBeNull();
+    const withoutReplacement={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,withoutReplacement)).toBeNull();
+    const withoutReason={...baseline,correctionReason:undefined};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,withoutReason)).toBeNull();
+    const invalidReason={...baseline,correctionReason:"NO_REASON"};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,invalidReason)).toBeNull();
+    const reasonOnInitialBaseline={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline,
+      correctionReason:"DATA_ENTRY_ERROR"};
+    expect(validateShadowEventPayload("CASE_CREATED",2,reasonOnInitialBaseline)).toBeNull();
   });
 
 });

@@ -58,12 +58,13 @@ export async function createShadowCase(
   const client = await beginTenantTransaction(pool,subject,tenantId);
   try {
     const caseId=randomUUID(), eventId=randomUUID();
+    const schemaVersion=Object.hasOwn(payload,"expertBaseline")?2:1;
     const result=await client.query<AppendRow>(
       `SELECT result,returned_case_id::text,returned_event_id::text,returned_sequence
        FROM app.append_salon_shadow_case_event(
-         $1::uuid,$2::uuid,$3::uuid,$4::uuid,'CASE_CREATED',1,$5,$6::jsonb,$7,$8,$9,NULL
+         $1::uuid,$2::uuid,$3::uuid,$4::uuid,'CASE_CREATED',$5,$6,$7::jsonb,$8,$9,$10,NULL
        )`,
-      [tenantId,caseId,eventId,consultationId,subject,JSON.stringify(payload),
+      [tenantId,caseId,eventId,consultationId,schemaVersion,subject,JSON.stringify(payload),
        sha256(payload),idempotencyKey,requestFingerprint]
     );
     await client.query("COMMIT");
@@ -100,7 +101,9 @@ export async function readShadowCase(
       case:{caseId:caseRow.case_id,tenantId:caseRow.tenant_id,consultationId:caseRow.consultation_id,
         status:caseRow.status,createdAt:iso(caseRow.created_at),latestEvent},
       events,
-      current:{created,expertDecision:latest("EXPERT_DECISION_RECORDED"),
+      current:{created,packet:latest("PACKET_REVEALED")??(Object.hasOwn(created,"packet")?created:null),
+        expertBaseline:latest("EXPERT_BASELINE_CORRECTED")??(Object.hasOwn(created,"expertBaseline")?created:null),
+        expertDecision:latest("EXPERT_DECISION_RECORDED"),
         strandResult:latest("STRAND_RESULT_RECORDED"),actualOutcome:latest("ACTUAL_OUTCOME_RECORDED"),
         aborted:caseRow.status==="ABORTED"}
     };
@@ -128,43 +131,94 @@ export async function listShadowCases(
 export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:string):Promise<ShadowCaseMetrics>{
   const client=await beginTenantTransaction(pool,subject,tenantId);
   try {
-    const result=await client.query<{case_count:number;outcome_count:number;n:number;mean_level_error:number|null;mean_reflection_error:number|null}>(
+    const result=await client.query<{
+      case_count:number;outcome_count:number;n:number;mean_level_error:number|null;mean_reflection_error:number|null;
+      pilot_completed_count:number;blind_agreement_n:number;service_agreement_percent:number|null;
+      developer_volume_agreement_percent:number|null;exact_formula_match_percent:number|null;average_formula_distance:number|null;
+    }>(
       `WITH latest_outcome AS (
          SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
          FROM app.salon_shadow_case_events e
          JOIN app.salon_shadow_cases c ON c.tenant_id=e.tenant_id AND c.case_id=e.case_id
-         WHERE e.tenant_id=$1::uuid AND e.event_type='ACTUAL_OUTCOME_RECORDED'
-           AND c.status='ACTIVE'
+         WHERE e.tenant_id=$1::uuid AND e.event_type='ACTUAL_OUTCOME_RECORDED' AND c.status='ACTIVE'
          ORDER BY e.case_id,e.sequence_number DESC
        ), latest_created AS (
-         SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
+         SELECT DISTINCT ON (e.case_id) e.case_id,e.payload,e.schema_version
          FROM app.salon_shadow_case_events e
          WHERE e.tenant_id=$1::uuid AND e.event_type='CASE_CREATED'
          ORDER BY e.case_id,e.sequence_number DESC
-       ), eligible AS (
-         SELECT o.case_id,o.payload AS outcome,c.payload AS created
-         FROM latest_outcome o JOIN latest_created c USING(case_id)
+       ), latest_reveal AS (
+         SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
+         FROM app.salon_shadow_case_events e
+         WHERE e.tenant_id=$1::uuid AND e.event_type='PACKET_REVEALED'
+         ORDER BY e.case_id,e.sequence_number DESC
+       ), completed AS (
+         SELECT c.case_id,c.payload AS created,c.schema_version,
+           COALESCE(r.payload,c.payload) AS snapshot
+         FROM latest_created c LEFT JOIN latest_reveal r USING(case_id)
          WHERE c.payload->>'caseKind'='REAL_SALON'
+           AND (r.case_id IS NOT NULL OR (c.schema_version=1 AND c.payload ? 'packet'))
+       ), eligible_outcomes AS (
+         SELECT o.case_id,o.payload AS outcome,c.created,c.snapshot
+         FROM latest_outcome o JOIN completed c USING(case_id)
+       ), pilot_completed AS (
+         SELECT c.case_id,c.payload AS created,
+           c.payload->'expertBaseline' AS baseline,r.payload AS snapshot
+         FROM latest_created c JOIN latest_reveal r USING(case_id)
+         JOIN app.salon_shadow_cases active_case ON active_case.tenant_id=$1::uuid
+           AND active_case.case_id=c.case_id AND active_case.status='ACTIVE'
+         WHERE c.schema_version=2 AND c.payload->>'caseKind'='REAL_SALON'
+           AND r.payload->'packet'->>'status'='READY_FOR_EMPLOYEE_REVIEW'
+       ), blind_cases AS (
+         SELECT p.case_id,p.baseline,p.snapshot
+         FROM pilot_completed p
+         WHERE p.baseline->>'mode'='BLIND_RECORDED'
+       ), formula_cases AS (
+         SELECT * FROM blind_cases
+         WHERE jsonb_array_length(COALESCE(baseline->'components','[]'::jsonb))>0
+       ), expert_components AS (
+         SELECT b.case_id,part->>'shadeCode' AS shade_code,(part->>'percentage')::numeric AS percentage
+         FROM formula_cases b CROSS JOIN LATERAL jsonb_array_elements(b.baseline->'components') part
+       ), winner_components AS (
+         SELECT b.case_id,part->>'shadeCode' AS shade_code,(part->>'percentage')::numeric AS percentage
+         FROM formula_cases b CROSS JOIN LATERAL jsonb_array_elements(b.snapshot->'packet'->'topCandidate'->'components') part
+       ), component_deltas AS (
+         SELECT COALESCE(e.case_id,w.case_id) AS case_id,
+           ABS(COALESCE(e.percentage,0)-COALESCE(w.percentage,0)) AS delta
+         FROM expert_components e FULL OUTER JOIN winner_components w
+           ON w.case_id=e.case_id AND w.shade_code=e.shade_code
+       ), formula_distances AS (
+         SELECT case_id,SUM(delta)/2 AS distance FROM component_deltas GROUP BY case_id
        )
-       SELECT COUNT(*)::int AS n,
-         (SELECT COUNT(*)::int FROM app.salon_shadow_cases c
-         JOIN latest_created lc ON lc.case_id=c.case_id
-         WHERE c.tenant_id=$1::uuid AND c.status='ACTIVE'
-           AND lc.payload->>'caseKind'='REAL_SALON') AS case_count,
-         COUNT(*)::int AS outcome_count,
-         AVG(ABS((outcome->>'actualLevel')::numeric -
-           NULLIF(created->'expertDecisionContext'->'targetSummary'->>'level','')::numeric)) AS mean_level_error,
-         AVG(CASE WHEN jsonb_array_length(outcome->'actualReflections')>0 AND
-           jsonb_array_length(created->'expertDecisionContext'->'targetSummary'->'reflections')>0
-           THEN ABS((outcome->'actualReflections'->>0)::numeric -
-           (created->'expertDecisionContext'->'targetSummary'->'reflections'->>0)::numeric)
-           ELSE NULL END) AS mean_reflection_error
-       FROM eligible`,[tenantId]);
+       SELECT
+         (SELECT COUNT(*)::int FROM app.salon_shadow_cases c JOIN latest_created lc ON lc.case_id=c.case_id
+           WHERE c.tenant_id=$1::uuid AND c.status='ACTIVE' AND lc.payload->>'caseKind'='REAL_SALON') AS case_count,
+         COUNT(*)::int AS outcome_count,COUNT(*)::int AS n,
+         AVG(ABS((o.outcome->>'actualLevel')::numeric -
+           NULLIF(o.snapshot->'expertDecisionContext'->'targetSummary'->>'level','')::numeric)) AS mean_level_error,
+         AVG(CASE WHEN jsonb_array_length(o.outcome->'actualReflections')>0 AND
+           jsonb_array_length(o.snapshot->'expertDecisionContext'->'targetSummary'->'reflections')>0
+           THEN ABS((o.outcome->'actualReflections'->>0)::numeric -
+           (o.snapshot->'expertDecisionContext'->'targetSummary'->'reflections'->>0)::numeric)
+           ELSE NULL END) AS mean_reflection_error,
+         (SELECT COUNT(*)::int FROM pilot_completed) AS pilot_completed_count,
+         (SELECT COUNT(*)::int FROM blind_cases) AS blind_agreement_n,
+         (SELECT AVG((b.baseline->>'serviceRoute'=b.snapshot->'serviceDecision'->>'serviceRoute')::int)*100 FROM blind_cases b) AS service_agreement_percent,
+         (SELECT AVG((b.baseline->>'developerVolume'=b.snapshot->'packet'->'topCandidate'->>'volume')::int)*100
+           FROM blind_cases b WHERE b.baseline->>'developerVolume' IS NOT NULL) AS developer_volume_agreement_percent,
+         (SELECT AVG((d.distance=0)::int)*100 FROM formula_distances d) AS exact_formula_match_percent,
+         (SELECT AVG(distance) FROM formula_distances) AS average_formula_distance
+       FROM eligible_outcomes o`,[tenantId]);
     await client.query("COMMIT");
     const row=result.rows[0];
+    const numeric=(value:number|null|undefined)=>value===null||value===undefined?null:Number(value);
     return {cohort:"REAL_SALON",caseCount:row?.case_count??0,outcomeCount:row?.outcome_count??0,n:row?.n??0,
-      meanLevelError:row?.mean_level_error===null?null:Number(row?.mean_level_error),
-      meanPrimaryReflectionError:row?.mean_reflection_error===null?null:Number(row?.mean_reflection_error)};
+      meanLevelError:numeric(row?.mean_level_error),meanPrimaryReflectionError:numeric(row?.mean_reflection_error),
+      pilotCompletedCount:row?.pilot_completed_count??0,blindAgreementN:row?.blind_agreement_n??0,
+      serviceAgreementPercent:numeric(row?.service_agreement_percent),
+      developerVolumeAgreementPercent:numeric(row?.developer_volume_agreement_percent),
+      exactFormulaMatchPercent:numeric(row?.exact_formula_match_percent),
+      averageFormulaDistance:numeric(row?.average_formula_distance)};
   } catch(error) {try{await client.query("ROLLBACK");}catch{/* preserve */}throw error;}
   finally{client.release();}
 }
