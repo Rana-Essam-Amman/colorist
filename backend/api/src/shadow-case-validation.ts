@@ -43,7 +43,7 @@ function roundedJointScore(blend:number,developer:number,blendWeight:number,deve
   return Math.max(0,Math.min(100,Math.floor(raw*10+0.5+Number.EPSILON)/10));
 }
 type PacketCandidateRecord=Record<string,unknown>&{components:Array<Record<string,unknown>>;componentRoles:Array<Record<string,unknown>>};
-function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
+function validCandidateFields(value:unknown):value is PacketCandidateRecord{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4)return false;
   let total=0;
   const shades=new Set<string>();
@@ -65,7 +65,7 @@ function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
        typeof roleComponent.role!=="string"||
        !COMPONENT_ROLES.some(role=>role===roleComponent.role))return false;
   }
-  return total===100&&finite(value.rank,1,5)&&Number.isInteger(value.rank)&&
+  return total===100&&finite(value.rank,1,Number.MAX_SAFE_INTEGER)&&Number.isInteger(value.rank)&&
     typeof value.candidateId==="string"&&finite(value.predictedLevel,1,10)&&
     finite(value.naturalShare,0,1)&&finite(value.blendScore,0,100)&&
     finite(value.developerScore,0,100)&&finite(value.jointScore,0,100)&&
@@ -73,6 +73,9 @@ function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
     Array.isArray(value.developerReasons)&&value.developerReasons.every(item=>typeof item==="string")&&
     Array.isArray(value.developerWarnings)&&value.developerWarnings.every(item=>typeof item==="string")&&
     typeof value.volume==="number"&&VOLUMES.some(volume=>volume===value.volume);
+}
+function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
+  return validCandidateFields(value)&&value.rank<=5;
 }
 function validBuilderCandidate(value:unknown):boolean{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4||
@@ -142,27 +145,27 @@ function jointRankIsOrdered(left:PacketCandidateRecord,right:PacketCandidateReco
 }
 function validJointRankingConsistency(packet:Record<string,unknown>,builder:Record<string,unknown>):boolean{
   if(!validPacketCandidate(packet.topCandidate)||!Array.isArray(packet.alternatives)||
-     !packet.alternatives.every(validPacketCandidate))return false;
+     packet.alternatives.length>4||!packet.alternatives.every(validPacketCandidate))return false;
   const snapshot=packet.jointRankingSnapshot;
   if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","targetDepthRange","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
      typeof snapshot.rankingId!=="string"||snapshot.rankingId!==packet.jointRankingId||
      !record(snapshot.targetDepthRange)||!finite(snapshot.targetDepthRange.min,1,10)||
      !finite(snapshot.targetDepthRange.max,1,10)||snapshot.targetDepthRange.min>snapshot.targetDepthRange.max||
      !record(snapshot.scoreWeights)||!Array.isArray(snapshot.availableVolumes)||
-     !Array.isArray(snapshot.candidates)||!snapshot.candidates.every(validPacketCandidate))return false;
+     !Array.isArray(snapshot.candidates)||snapshot.candidates.length<1||
+     !snapshot.candidates.every(validCandidateFields))return false;
   const builderCandidates=builder.candidates;
-  if(!Array.isArray(builderCandidates)||
-     !snapshot.candidates.every((candidate,index)=>candidate.rank===index+1))return false;
+  if(!Array.isArray(builderCandidates))return false;
+  for(let index=0;index<snapshot.candidates.length;index++){
+    const candidate=snapshot.candidates[index];
+    if(!candidate||candidate.rank!==index+1||!finite(candidate.rank,1,snapshot.candidates.length)||
+       !Number.isInteger(candidate.rank))return false;
+  }
   for(let index=1;index<snapshot.candidates.length;index++){
     const previous=snapshot.candidates[index-1],current=snapshot.candidates[index];
     if(!previous||!current||!jointRankIsOrdered(previous,current))return false;
   }
   const rankedPairIds=new Set<string>();
-  for(const candidate of snapshot.candidates){
-    const pairId=String(candidate.candidateId)+":"+String(candidate.volume);
-    if(rankedPairIds.has(pairId)||!snapshot.availableVolumes.some(volume=>volume===candidate.volume))return false;
-    rankedPairIds.add(pairId);
-  }
   const weights=snapshot.scoreWeights;
   if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
      !sameNumber(weights.blend+weights.developer,1)||
@@ -173,51 +176,50 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      snapshot.blendCount!==builderCandidates.length||
      !Array.isArray(packet.availableVolumes)||JSON.stringify(snapshot.availableVolumes)!==JSON.stringify(packet.availableVolumes)||
      snapshot.candidates.length!==packet.candidateCount||
-     snapshot.candidates.length<1||snapshot.candidates.length>5||
      !finite(snapshot.blendCount,1,100)||!finite(snapshot.evaluatedPairCount,1,10000)||
      snapshot.evaluatedPairCount!==snapshot.blendCount*snapshot.availableVolumes.length||
      !snapshot.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
-  const packetCandidates=[packet.topCandidate,...packet.alternatives];
-  const seenIds=new Set<unknown>();
-  const orderedUniqueSnapshot=snapshot.candidates.filter(item=>{
-    if(!record(item)||seenIds.has(item.candidateId))return false;
-    seenIds.add(item.candidateId);
-    return true;
-  }).slice(0,3);
-  if(packetCandidates.length>3||new Set(packetCandidates.map(item=>record(item)?item.candidateId:null)).size!==packetCandidates.length||
-     packetCandidates.length!==orderedUniqueSnapshot.length)return false;
-  for(let index=0;index<packetCandidates.length;index++){
-    const candidate=packetCandidates[index],ranked=orderedUniqueSnapshot[index];
-    if(!validPacketCandidate(candidate)||!validPacketCandidate(ranked)||candidate.rank!==ranked.rank||
-       candidate.candidateId!==ranked.candidateId||candidate.volume!==ranked.volume||
-       !sameNumber(candidate.developerScore,ranked.developerScore)||
-       !sameNumber(candidate.jointScore,ranked.jointScore)||
-       !sameNumber(candidate.blendScore,ranked.blendScore)||
-       !sameNumber(candidate.predictedLevel,ranked.predictedLevel)||
-       !sameNumber(candidate.naturalShare,ranked.naturalShare)||
-       JSON.stringify(candidate.components)!==JSON.stringify(ranked.components)||
-       JSON.stringify(candidate.componentRoles)!==JSON.stringify(ranked.componentRoles))return false;
+  for(const candidate of snapshot.candidates){
+    const pairId=String(candidate.candidateId)+":"+String(candidate.volume);
+    if(rankedPairIds.has(pairId)||!snapshot.availableVolumes.some(volume=>volume===candidate.volume))return false;
+    rankedPairIds.add(pairId);
     const source=builderCandidates.find(item=>record(item)&&item.candidateId===candidate.candidateId);
     if(!record(source)||!Array.isArray(source.components)||source.components.length!==candidate.components.length||
        !sameNumber(candidate.predictedLevel,source.nominalLevel)||
        !sameNumber(candidate.blendScore,source.blendScore))return false;
     let naturalPercent=0;
     for(let componentIndex=0;componentIndex<source.components.length;componentIndex++){
-      const fromBuilder=source.components[componentIndex],fromPacket=candidate.components[componentIndex];
-      if(!record(fromBuilder)||!record(fromPacket)||
-         fromBuilder.shadeCode!==fromPacket.shadeCode||
-         fromBuilder.percentage!==fromPacket.percentage)return false;
-      const fromPacketRole=candidate.componentRoles[componentIndex];
-      if(!record(fromPacketRole)||fromBuilder.shadeCode!==fromPacketRole.shadeCode||
-         fromBuilder.percentage!==fromPacketRole.percentage||
-         fromBuilder.role!==fromPacketRole.role)return false;
+      const fromBuilder=source.components[componentIndex],fromCandidate=candidate.components[componentIndex];
+      if(!record(fromBuilder)||!record(fromCandidate)||
+         fromBuilder.shadeCode!==fromCandidate.shadeCode||
+         fromBuilder.percentage!==fromCandidate.percentage)return false;
+      const fromCandidateRole=candidate.componentRoles[componentIndex];
+      if(!record(fromCandidateRole)||fromBuilder.shadeCode!==fromCandidateRole.shadeCode||
+         fromBuilder.percentage!==fromCandidateRole.percentage||
+         fromBuilder.role!==fromCandidateRole.role)return false;
       if(fromBuilder.role==="NATURAL")naturalPercent+=Number(fromBuilder.percentage);
     }
     if(!sameNumber(candidate.naturalShare,naturalPercent/100))return false;
     const expected=roundedJointScore(Number(candidate.blendScore),Number(candidate.developerScore),
       Number(weights.blend),Number(weights.developer));
     if(!sameNumber(candidate.jointScore,expected,JOINT_SCORE_TOLERANCE))return false;
-    if(!snapshot.availableVolumes.some(volume=>volume===candidate.volume))return false;
+  }
+  const packetCandidates=[packet.topCandidate,...packet.alternatives];
+  const expectedPacketCandidates=snapshot.candidates.slice(0,5);
+  if(packetCandidates.length!==Math.min(5,snapshot.candidates.length)||
+     new Set(packetCandidates.map(item=>item.candidateId)).size!==packetCandidates.length)return false;
+  for(let index=0;index<packetCandidates.length;index++){
+    const candidate=packetCandidates[index],ranked=expectedPacketCandidates[index];
+    if(!validPacketCandidate(candidate)||!ranked||candidate.rank!==index+1||
+       candidate.rank!==ranked.rank||candidate.candidateId!==ranked.candidateId||
+       candidate.volume!==ranked.volume||candidate.predictedLevel!==ranked.predictedLevel||
+       candidate.naturalShare!==ranked.naturalShare||candidate.blendScore!==ranked.blendScore||
+       candidate.developerScore!==ranked.developerScore||candidate.jointScore!==ranked.jointScore||
+       candidate.liftDelta!==ranked.liftDelta||candidate.fragileHair!==ranked.fragileHair||
+       JSON.stringify(candidate.developerReasons)!==JSON.stringify(ranked.developerReasons)||
+       JSON.stringify(candidate.developerWarnings)!==JSON.stringify(ranked.developerWarnings)||
+       JSON.stringify(candidate.components)!==JSON.stringify(ranked.components)||
+       JSON.stringify(candidate.componentRoles)!==JSON.stringify(ranked.componentRoles))return false;
   }
   return true;
 }
@@ -260,12 +262,12 @@ function validCreated(payload:Record<string,unknown>):boolean{
      packet.approvedForFormulaExecution!==false||packet.developerGramsConfirmed!==null||
      packet.builderStatus!==null||
      !validPacketCandidate(packet.topCandidate)||
-     !Array.isArray(packet.alternatives)||packet.alternatives.length>2||
+     !Array.isArray(packet.alternatives)||packet.alternatives.length>4||
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
      !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,builderResult))return false;
   const rankedCandidates=[packet.topCandidate,...packet.alternatives];
   if(!rankedCandidates.every((candidate,index)=>record(candidate)&&finite(candidate.rank,1,5)&&
-     Number.isInteger(candidate.rank)&&(index===0||Number(rankedCandidates[index-1]?.rank)<candidate.rank)))return false;
+     Number.isInteger(candidate.rank)&&candidate.rank===index+1))return false;
   if(!record(packet.scoreWeights)||packet.scoreWeights.blend!==0.65||
      packet.scoreWeights.developer!==0.35||
      !finite(packet.candidateCount,1,100)||!Number.isInteger(packet.candidateCount)||
