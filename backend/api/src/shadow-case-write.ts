@@ -128,7 +128,7 @@ export async function listShadowCases(
 export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:string):Promise<ShadowCaseMetrics>{
   const client=await beginTenantTransaction(pool,subject,tenantId);
   try {
-    const result=await client.query<{case_count:number;outcome_count:number;mean_level_error:number|null;mean_reflection_error:number|null}>(
+    const result=await client.query<{case_count:number;outcome_count:number;n:number;mean_level_error:number|null;mean_reflection_error:number|null}>(
       `WITH latest_outcome AS (
          SELECT DISTINCT ON (e.case_id) e.case_id,e.payload
          FROM app.salon_shadow_case_events e
