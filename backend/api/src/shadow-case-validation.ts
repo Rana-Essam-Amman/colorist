@@ -156,7 +156,7 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
      packetCandidates.length!==orderedUniqueSnapshot.length)return false;
   for(let index=0;index<packetCandidates.length;index++){
     const candidate=packetCandidates[index],ranked=orderedUniqueSnapshot[index];
-    if(!record(candidate)||!record(ranked)||candidate.rank!==ranked.rank||
+    if(!validPacketCandidate(candidate)||!validPacketCandidate(ranked)||candidate.rank!==ranked.rank||
        candidate.candidateId!==ranked.candidateId||candidate.volume!==ranked.volume||
        !sameNumber(candidate.developerScore,ranked.developerScore)||
        !sameNumber(candidate.jointScore,ranked.jointScore)||
@@ -211,7 +211,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(!record(trace.initial)||!record(trace.final)||
      trace.initial.serviceRoute!==trace.final.serviceRoute||
      trace.initial.zoneStrategy!==trace.final.zoneStrategy||
-     trace.initial.sessionPlan!==trace.final.sessionPlan)return false;
+     trace.initial.sessionPlan!==trace.final.sessionPlan||\n     JSON.stringify(trace.initial.blockerCodes)!==JSON.stringify(trace.final.blockerCodes))return false;
   if(packet.status==="GATED"||packet.shadowOnly!==true||
      packet.approvedForFormulaExecution!==false||packet.developerGramsConfirmed!==null||
      packet.builderStatus!=="CANDIDATES_BUILT"||
