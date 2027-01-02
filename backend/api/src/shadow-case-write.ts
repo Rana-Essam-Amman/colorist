@@ -172,7 +172,7 @@ export async function readShadowCaseMetrics(pool:Pool,subject:string,tenantId:st
          FROM latest_created c JOIN latest_reveal r USING(case_id)
          JOIN app.salon_shadow_cases active_case ON active_case.tenant_id=$1::uuid
            AND active_case.case_id=c.case_id AND active_case.status='ACTIVE'
-         LEFT JOIN latest_baseline_correction b USING(case_id)
+         LEFT JOIN latest_baseline_correction b ON b.case_id=c.case_id
          WHERE c.schema_version=2 AND c.payload->>'caseKind'='REAL_SALON'
            AND r.payload->'packet'->>'status'='READY_FOR_EMPLOYEE_REVIEW'
        ), blind_cases AS (
