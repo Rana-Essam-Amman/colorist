@@ -136,7 +136,7 @@ describe("expert shadow recommendation assembly", () => {
       { ...valid, builderResult: { ...builderResult, warnings: ["TARGET_DEPTH_RANGE_ABSENT", "TARGET_DEPTH_RANGE_INVALID"] } },
     ];
     for (const invalid of invalidInputs) {
-      expect(() => assembleExpertShadowRecommendation(invalid as never)).toThrow(
+      expect(() => Reflect.apply(assembleExpertShadowRecommendation, undefined, [invalid])).toThrow(
         "INVALID_BUILDER_GATE_REQUEST at root",
       );
     }
