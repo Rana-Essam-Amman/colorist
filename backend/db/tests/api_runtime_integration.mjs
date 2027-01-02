@@ -907,8 +907,11 @@ async function main() {
   const replayedBlindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
     "shadow-v082-blind-reveal-0001",2);
   assert.equal(replayedBlindReveal.status,200,"same reveal key and fingerprint must replay idempotently");
-  const alternateValidSnapshot={...blindSnapshot,currentHairDiagnosis:{
-    ...blindSnapshot.currentHairDiagnosis,global:{...blindSnapshot.currentHairDiagnosis.global,hairLength:"SHORT"}
+  const alternateValidSnapshot={...blindSnapshot,targetObservation:{
+    ...blindSnapshot.targetObservation,imageQuality:{
+      ...blindSnapshot.targetObservation.imageQuality,
+      hairCoveragePercent:blindSnapshot.targetObservation.imageQuality.hairCoveragePercent===99?98:99
+    }
   }};
   const changedSameKeyReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",alternateValidSnapshot,
     "shadow-v082-blind-reveal-0001",2);
