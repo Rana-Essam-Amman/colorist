@@ -100,32 +100,48 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await page.goto("/tests/e2e/workflow-harness.html");
   await page.getByRole("button",{name:"حالة ظل الخبيرة"}).click();
   await completeShadowInputs(page,false);
-  await page.getByRole("button",{name:"بناء Packet ظل"}).click();
+  await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toHaveCount(0);
+  await page.getByLabel("حالة Baseline").selectOption("BLIND_RECORDED");
+  await page.getByLabel("مسار الخدمة").selectOption("DIRECT_COLOR");
+  await page.getByLabel("هل تستخدم الخدمة مطوراً؟").selectOption("HAS_DEVELOPER");
+  await page.getByLabel("حجم المطور Vol").selectOption("20");
+  await page.getByLabel("Shade Code").nth(0).fill("7/43");
+  await page.getByLabel("النسبة %").nth(0).fill("50");
+  await page.getByLabel("Shade Code").nth(1).fill("7/82");
+  await page.getByLabel("النسبة %").nth(1).fill("50");
+  await page.getByLabel("ثقة الخبيرة 1–5").fill("4");
+  const baselineResponse=page.waitForResponse(response=>response.url().endsWith("/shadow-cases")&&response.request().method()==="POST");
+  await page.getByRole("button",{name:"تسجيل Baseline وقفل التعديل"}).click();
+  expect((await baselineResponse).status()).toBe(201);
+  await expect(page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"})).toBeEnabled();
+  await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
   await expect(shadow.locator(".assessment-boundary").filter({hasText:"TARGET_DEPTH_RANGE_ABSENT"})).toBeVisible();
-  await expect(page.getByRole("button",{name:"حفظ حالة الظل"})).toBeDisabled();
+  
 
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("7.1");
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("6.8");
-  await page.getByRole("button",{name:"بناء Packet ظل"}).click();
+  await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
   await expect(shadow.locator(".assessment-boundary").filter({hasText:"TARGET_DEPTH_RANGE_INVALID"})).toBeVisible();
-  await expect(page.getByRole("button",{name:"حفظ حالة الظل"})).toBeDisabled();
+  
 
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأدنى").fill("6.8");
   await shadow.getByLabel("نطاق عمق الهدف — الحد الأعلى").fill("7.0");
-  await page.getByRole("button",{name:"بناء Packet ظل"}).click();
-  await expect(page.getByRole("heading",{name:"04 · Packet الخبيرة"})).toBeVisible();
-  await expect(page.getByRole("button",{name:"حفظ حالة الظل"})).toBeEnabled();
-  const createResponse=page.waitForResponse(response=>response.url().endsWith("/shadow-cases")&&response.request().method()==="POST");
-  await page.getByRole("button",{name:"حفظ حالة الظل"}).click();
-  expect((await createResponse).status()).toBe(201);
+  await page.getByRole("button",{name:"بناء وكشف Packet بعد Baseline"}).click();
+  await expect(page.getByRole("heading",{name:"05 · Packet الخبيرة"})).toBeVisible();
+  
   expect(api.readPayload()).not.toBeNull();
-  const payload=api.readPayload();
-  expect(payload).toHaveProperty("payload.currentHairDiagnosis.zones.faceFrame");
-  expect(payload).toHaveProperty("payload.currentHairDiagnosis.global.previousChemicalServices");
-  expect(payload).toHaveProperty("payload.expertDecisionContext.targetSummary.targetDepthRange.min",6.8);
-  expect(payload).toHaveProperty("payload.packet.shadowOnly",true);
+  const baseline=api.readPayload();
+  expect(baseline).toHaveProperty("payload.expertBaseline.mode","BLIND_RECORDED");
+  expect(baseline).toHaveProperty("payload.expertBaseline.components");
+  expect(api.events[0]).toHaveProperty("eventType","PACKET_REVEALED");
+  expect(api.events[0]).toHaveProperty("payload.currentHairDiagnosis.zones.faceFrame");
+  expect(api.events[0]).toHaveProperty("payload.currentHairDiagnosis.global.previousChemicalServices");
+  expect(api.events[0]).toHaveProperty("payload.expertDecisionContext.targetSummary.targetDepthRange.min",6.8);
+  expect(api.events[0]).toHaveProperty("payload.packet.shadowOnly",true);
 
+  await page.getByLabel("قرار الخبيرة").selectOption("ACCEPTED");
   await page.getByRole("button",{name:"تسجيل قرار الخبيرة"}).click();
+  await page.getByLabel("نتيجة الخصلة").selectOption("NOT_DONE");
   await page.getByRole("button",{name:"تسجيل نتيجة الخصلة"}).click();
   await shadow.getByLabel("المستوى الفعلي").fill("7");
   await shadow.getByLabel("الانعكاسات الفعلية").fill("3");
@@ -135,5 +151,5 @@ test("salon shadow case gates missing depth, then saves packet and appends learn
   await shadow.getByLabel("غرامات الأكسجين الفعلية").fill("30");
   await page.getByRole("button",{name:"تسجيل النتيجة الفعلية وقياس الخطأ"}).click();
   await expect(page.getByText(/meanLevelError/)).toBeVisible();
-  expect(api.events.length).toBe(3);
+  expect(api.events.length).toBe(4);
 });
