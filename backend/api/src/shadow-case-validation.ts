@@ -129,6 +129,8 @@ function jointRankIsOrdered(left:PacketCandidateRecord,right:PacketCandidateReco
   return String(left.candidateId)<=String(right.candidateId);
 }
 function validJointRankingConsistency(packet:Record<string,unknown>,builder:Record<string,unknown>):boolean{
+  if(!validPacketCandidate(packet.topCandidate)||!Array.isArray(packet.alternatives)||
+     !packet.alternatives.every(validPacketCandidate))return false;
   const snapshot=packet.jointRankingSnapshot;
   if(!record(snapshot)||!onlyKeys(snapshot,["rankingId","targetDepthRange","scoreWeights","blendCount","evaluatedPairCount","availableVolumes","candidates"])||
      typeof snapshot.rankingId!=="string"||snapshot.rankingId!==packet.jointRankingId||
