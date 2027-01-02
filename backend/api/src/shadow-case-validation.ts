@@ -42,7 +42,7 @@ function roundedJointScore(blend:number,developer:number,blendWeight:number,deve
   const raw=blendWeight*blend+developerWeight*developer;
   return Math.max(0,Math.min(100,Math.floor(raw*10+0.5+Number.EPSILON)/10));
 }
-type PacketCandidateRecord=Record<string,unknown>&{components:Array<Record<string,unknown>>};
+type PacketCandidateRecord=Record<string,unknown>&{components:Array<Record<string,unknown>>;componentRoles:Array<Record<string,unknown>>};
 function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
   if(!record(value)||!Array.isArray(value.components)||value.components.length<1||value.components.length>4)return false;
   let total=0;
@@ -50,11 +50,20 @@ function validPacketCandidate(value:unknown):value is PacketCandidateRecord{
   for(const component of value.components){
     if(!record(component)||typeof component.shadeCode!=="string"||
        !/^[A-Za-z0-9/-]+$/.test(component.shadeCode)||
-       !finite(component.percentage,5,100)||component.percentage%5!==0||
-       typeof component.role!=="string"||!COMPONENT_ROLES.some(role=>role===component.role))return false;
+       !finite(component.percentage,5,100)||component.percentage%5!==0)return false;
     if(shades.has(component.shadeCode))return false;
     shades.add(component.shadeCode);
     total+=component.percentage;
+  }
+  if(!Array.isArray(value.componentRoles)||value.componentRoles.length!==value.components.length)return false;
+  for(let index=0;index<value.componentRoles.length;index++){
+    const roleComponent=value.componentRoles[index],component=value.components[index];
+    if(!record(roleComponent)||!record(component)||
+       !onlyKeys(roleComponent,["shadeCode","percentage","role"])||
+       roleComponent.shadeCode!==component.shadeCode||
+       roleComponent.percentage!==component.percentage||
+       typeof roleComponent.role!=="string"||
+       !COMPONENT_ROLES.some(role=>role===roleComponent.role))return false;
   }
   return total===100&&finite(value.rank,1,5)&&Number.isInteger(value.rank)&&
     typeof value.candidateId==="string"&&finite(value.predictedLevel,1,10)&&
@@ -180,7 +189,8 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
        !sameNumber(candidate.blendScore,ranked.blendScore)||
        !sameNumber(candidate.predictedLevel,ranked.predictedLevel)||
        !sameNumber(candidate.naturalShare,ranked.naturalShare)||
-       JSON.stringify(candidate.components)!==JSON.stringify(ranked.components))return false;
+       JSON.stringify(candidate.components)!==JSON.stringify(ranked.components)||
+       JSON.stringify(candidate.componentRoles)!==JSON.stringify(ranked.componentRoles))return false;
     const source=builderCandidates.find(item=>record(item)&&item.candidateId===candidate.candidateId);
     if(!record(source)||!Array.isArray(source.components)||source.components.length!==candidate.components.length||
        !sameNumber(candidate.predictedLevel,source.nominalLevel)||
@@ -190,8 +200,11 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
       const fromBuilder=source.components[componentIndex],fromPacket=candidate.components[componentIndex];
       if(!record(fromBuilder)||!record(fromPacket)||
          fromBuilder.shadeCode!==fromPacket.shadeCode||
-         fromBuilder.percentage!==fromPacket.percentage||
-         fromBuilder.role!==fromPacket.role)return false;
+         fromBuilder.percentage!==fromPacket.percentage)return false;
+      const fromPacketRole=candidate.componentRoles[componentIndex];
+      if(!record(fromPacketRole)||fromBuilder.shadeCode!==fromPacketRole.shadeCode||
+         fromBuilder.percentage!==fromPacketRole.percentage||
+         fromBuilder.role!==fromPacketRole.role)return false;
       if(fromBuilder.role==="NATURAL")naturalPercent+=Number(fromBuilder.percentage);
     }
     if(!sameNumber(candidate.naturalShare,naturalPercent/100))return false;
