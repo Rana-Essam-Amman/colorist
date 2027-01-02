@@ -189,9 +189,9 @@ describe("salon shadow event validation",()=>{
   it("returns HTTP 422 without any write for every Packet integrity attack",async()=>{
     const tamperCases:Array<(payload:ReturnType<typeof createdPayload>)=>void>=[
       payload=>{payload.packet.topCandidate.candidateId="not_in_builder";},
-      payload=>{payload.builderResult.candidates[0].components[0].percentage=95;},
-      payload=>{Object.assign(payload.builderResult.candidates[0].components[0],{role:"NATURAL"});},
-      payload=>{payload.builderResult.candidates[0].blendScore=91;},
+      payload=>{firstBuilderComponent(payload).percentage=95;},
+      payload=>{Object.assign(firstBuilderComponent(payload),{role:"NATURAL"});},
+      payload=>{firstBuilderCandidate(payload).blendScore=91;},
       payload=>{payload.packet.topCandidate.blendScore=91;},
       payload=>{payload.packet.topCandidate.developerScore=89;},
       payload=>{payload.packet.topCandidate.volume=30;},
@@ -203,7 +203,7 @@ describe("salon shadow event validation",()=>{
         const second={...structuredClone(first),rank:2,candidateId:"blend_002",
           components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],
           blendScore:90,developerScore:90,jointScore:90};
-        payload.builderResult.candidates.push({...structuredClone(payload.builderResult.candidates[0]),
+        payload.builderResult.candidates.push({...structuredClone(firstBuilderCandidate(payload)),
           candidateId:"blend_002",components:[{shadeCode:"7/38",percentage:100,role:"PRIMARY"}],blendScore:90});
         payload.packet.topCandidate={...second,rank:1};
         Object.assign(payload.packet,{alternatives:[{...first,rank:2}],blendCount:2,
