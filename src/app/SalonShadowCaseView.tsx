@@ -403,7 +403,35 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
       </div>
     </section>
     <section className="diagnosis-card">
-      <h3>03 · قيود قرار الخدمة</h3>
+      <h3>03 · Baseline الخبيرة — قبل كشف أي Packet</h3>
+      <p>لن يظهر أي مرشح أو ترتيب أو درجة قبل تسجيل هذا النموذج أو تخطيه صراحةً. بعد التسجيل تُقفل الحقول في هذه الجلسة.</p>
+      <label>حالة Baseline<select value={baselineMode} disabled={baselineLocked} onChange={e=>setBaselineMode(e.target.value)}>
+        <option value="">اختاري صراحةً</option><option value="BLIND_RECORDED">تسجيل صيغة مستقلة</option><option value="SKIPPED">تخطي Baseline</option></select></label>
+      {baselineMode==="BLIND_RECORDED"&&<>
+        <label>مسار الخدمة<select value={baselineServiceRoute} disabled={baselineLocked} onChange={e=>setBaselineServiceRoute(e.target.value)}>
+          <option value="">اختاري المسار</option>{EXPERT_SHADOW_SERVICE_ROUTES.map(route=><option key={route} value={route}>{pretty(route)}</option>)}</select></label>
+        <label>هل تستخدم الخدمة مطوراً؟<select value={baselineDeveloperMode} disabled={baselineLocked} onChange={e=>setBaselineDeveloperMode(e.target.value)}>
+          <option value="">اختاري صراحةً</option><option value="HAS_DEVELOPER">نعم</option><option value="NO_DEVELOPER">لا يوجد مطور لهذه الخدمة</option></select></label>
+        {baselineDeveloperMode==="HAS_DEVELOPER"&&<label>حجم المطور Vol<select value={baselineDeveloperVolume} disabled={baselineLocked} onChange={e=>setBaselineDeveloperVolume(e.target.value)}>
+          <option value="">اختاري الحجم</option>{[10,20,30,40].map(v=><option key={v} value={v}>{v} Vol</option>)}</select></label>}
+        <div className="diagnosis-fields">{baselineComponents.map((item,index)=><fieldset key={index}>
+          <legend>مكوّن {index+1}</legend>
+          <label>Shade Code<input value={item.shadeCode} disabled={baselineLocked} onChange={e=>setBaselineComponents(current=>current.map((part,i)=>i===index?{...part,shadeCode:e.target.value}:part))}/></label>
+          <label>النسبة %<input type="number" min="5" max="100" step="5" value={item.percentage} disabled={baselineLocked} onChange={e=>setBaselineComponents(current=>current.map((part,i)=>i===index?{...part,percentage:e.target.value}:part))}/></label>
+        </fieldset>)}</div>
+        <label>المستوى المتوقع — اختياري<input type="number" min="1" max="10" step="0.1" value={baselineExpectedLevel} disabled={baselineLocked} onChange={e=>setBaselineExpectedLevel(e.target.value)}/></label>
+        <label>ثقة الخبيرة 1–5<input type="number" min="1" max="5" step="1" value={baselineConfidence} disabled={baselineLocked} onChange={e=>setBaselineConfidence(e.target.value)}/></label>
+      </>}
+      {baselineMode==="SKIPPED"&&<>
+        <label>سبب التخطي<select value={baselineSkipReason} disabled={baselineLocked} onChange={e=>setBaselineSkipReason(e.target.value)}>
+          <option value="">اختاري السبب</option><option value="NO_INDEPENDENT_FORMULA">لا توجد صيغة مستقلة</option><option value="TIME_PRESSURE">ضيق الوقت</option><option value="TRAINING_CASE">حالة تدريب</option><option value="OTHER">سبب آخر</option></select></label>
+        <label>ملاحظة — اختيارية<textarea value={baselineSkipNote} disabled={baselineLocked} onChange={e=>setBaselineSkipNote(e.target.value)}/></label>
+      </>}
+      <button type="button" className="primary-button" disabled={busy||baselineLocked||baselineMode===""} onClick={()=>void saveBaseline()}>تسجيل Baseline وقفل التعديل</button>
+      {baselineLocked&&<p>تم تسجيل Baseline. أصبحت حقوله مقفلة؛ كشف Packet يتم بحدث مستقل.</p>}
+    </section>
+    <section className="diagnosis-card">
+      <h3>04 · قيود قرار الخدمة</h3>
       <div className="diagnosis-fields">
         <label>السماح بالتفتيح<select value={allowBleach} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowBleach(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>السماح بالصبغة الدائمة<select value={allowPermanentColor} onChange={e=>{const selected=e.target.value;if(member(PERMISSIONS,selected))setAllowPermanentColor(selected);}}>{PERMISSIONS.map(v=><option key={v}>{v}</option>)}</select></label>
@@ -412,14 +440,14 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         <label>استراتيجية الشيب<select value={greyStrategy} onChange={e=>{const selected=e.target.value;if(member(GREY_STRATEGIES,selected))setGreyStrategy(selected);}}>{GREY_STRATEGIES.map(v=><option key={v}>{v}</option>)}</select></label>
         <label>نوع الحالة<select value={caseKind} onChange={e=>setCaseKind(e.target.value==="TEST_FIXTURE"?"TEST_FIXTURE":"REAL_SALON")}><option value="REAL_SALON">حالة صالون حقيقية</option><option value="TEST_FIXTURE">حالة اختبار</option></select></label>
       </div>
-      <button type="button" className="primary-button" disabled={busy||pendingCreate!==null} onClick={build}>بناء Packet ظل</button>
+      <button type="button" className="primary-button" disabled={busy||!baselineLocked||packetRevealed} onClick={()=>void build()}>بناء وكشف Packet بعد Baseline</button>
       {error&&<p role="alert" className="assessment-boundary">{error}</p>}
       {workflow?.initialServiceDecision&&<p>القرار الأولي: {pretty(workflow.initialServiceDecision.serviceRoute)} · {pretty(workflow.initialServiceDecision.zoneStrategy)} · {pretty(workflow.initialServiceDecision.sessionPlan)}</p>}
       {workflow?.builderResult?.status==="GATED"&&<div className="assessment-boundary">الحظر: {workflow.builderResult.warnings.map(code=>pretty(code)+" ("+code+")").join("، ")}. أدخلي نطاق عمق صحيحاً قبل المتابعة.</div>}
       {workflow?.blockers.length&&<p>الموانع: {workflow.blockers.map(pretty).join("، ")}</p>}
     </section>
-    {packet&&<section className="diagnosis-card">
-      <h3>04 · Packet الخبيرة</h3>
+    {packetRevealed&&packet&&<section className="diagnosis-card">
+      <h3>05 · Packet الخبيرة</h3>
       <p>الحالة: {pretty(packet.status)} · المسار: {pretty(workflow?.finalServiceDecision?.serviceRoute)} · الاستراتيجية: {pretty(workflow?.finalServiceDecision?.zoneStrategy)} · الجلسة: {pretty(workflow?.finalServiceDecision?.sessionPlan)}</p>
       <p>مراجعة ظل فقط — الصيغة غير معتمدة، والغرامات غير مؤكدة، والتنفيذ مغلق.</p>
       <p>تحذيرات: {packet.aggregatedWarnings.map(code=>pretty(code)+" ("+code+")").join("، ")||"لا توجد"}</p>
@@ -435,9 +463,9 @@ export default function SalonShadowCaseView({api,tenantId,clientDiagnosis}:{api:
         </article>;
       })}
       {!workflow?.coherent&&<p role="alert" className="assessment-boundary">تغيّر قرار الخدمة النهائي عن القرار الأولي؛ الحفظ متوقف للمراجعة.</p>}
-      <button type="button" className="primary-button" disabled={busy||!!caseId||isGated||!workflow?.coherent||!packet.topCandidate} onClick={save}>حفظ حالة الظل</button>
+
     </section>}
-    {caseId&&<section className="diagnosis-card">
+    {caseId&&packetRevealed&&<section className="diagnosis-card">
       <h3>05 · متابعة الحالة المحفوظة</h3><p>معرّف الحالة: <code>{caseId}</code></p>
       <label>معرّف الحدث الذي يصححه (اختياري)<input value={replacementId} onChange={e=>setReplacementId(e.target.value)}/></label>
       <label>قرار الخبيرة<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="ACCEPTED">قبول للمراجعة</option><option value="REJECTED">رفض</option><option value="NEEDS_REVISION">تحتاج تعديل</option></select></label>
