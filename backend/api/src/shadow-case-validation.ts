@@ -31,6 +31,9 @@ function containsForbiddenPersonalData(value:unknown):boolean{
 }
 // Joint Ranking rounds to one decimal; half of the 0.1 step is the maximum accepted rounding drift.
 const JOINT_SCORE_TOLERANCE=0.05;
+function stringArray(value:unknown):value is string[]{
+  return Array.isArray(value)&&value.every(item=>typeof item==="string");
+}
 function sameNumber(left:unknown,right:unknown,tolerance=0):boolean{
   return typeof left==="number"&&typeof right==="number"&&Number.isFinite(left)&&
     Number.isFinite(right)&&Math.abs(left-right)<=tolerance;
@@ -142,7 +145,8 @@ function validJointRankingConsistency(packet:Record<string,unknown>,builder:Reco
   if(!Array.isArray(builderCandidates)||
      !snapshot.candidates.every((candidate,index)=>candidate.rank===index+1))return false;
   for(let index=1;index<snapshot.candidates.length;index++){
-    if(!jointRankIsOrdered(snapshot.candidates[index-1],snapshot.candidates[index]))return false;
+    const previous=snapshot.candidates[index-1],current=snapshot.candidates[index];
+    if(!previous||!current||!jointRankIsOrdered(previous,current))return false;
   }
   const weights=snapshot.scoreWeights;
   if(!finite(weights.blend,0,1)||!finite(weights.developer,0,1)||
@@ -212,6 +216,10 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(JSON.stringify(payload.expertDecisionContext.diagnosis)!==JSON.stringify(payload.currentHairDiagnosis)||
      JSON.stringify(payload.serviceDecisionTrace.final)!==JSON.stringify(payload.serviceDecision))return false;
   const packet=payload.packet;
+  const builderResult=payload.builderResult;
+  const serviceDecision=payload.serviceDecision;
+  if(!record(builderResult)||!record(serviceDecision)||
+     !stringArray(serviceDecision.blockerCodes)||!stringArray(builderResult.warnings))return false;
   const targetSummary=payload.expertDecisionContext.targetSummary;
   if(!record(targetSummary)||!record(targetSummary.targetDepthRange)||
      !finite(targetSummary.level,1,10))return false;
@@ -233,7 +241,7 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !validPacketCandidate(packet.topCandidate)||
      !Array.isArray(packet.alternatives)||packet.alternatives.length>2||
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
-     !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,payload.builderResult))return false;
+     !validDeveloper(packet.topCandidate)||!validJointRankingConsistency(packet,builderResult))return false;
   const rankedCandidates=[packet.topCandidate,...packet.alternatives];
   if(!rankedCandidates.every((candidate,index)=>record(candidate)&&finite(candidate.rank,1,5)&&
      Number.isInteger(candidate.rank)&&(index===0||Number(rankedCandidates[index-1]?.rank)<candidate.rank)))return false;
@@ -246,13 +254,11 @@ function validCreated(payload:Record<string,unknown>):boolean{
      !packet.availableVolumes.every(item=>typeof item==="number"&&VOLUMES.some(volume=>volume===item)))return false;
   if(packet.builderStatus!==null||
      (packet.status!=="READY_FOR_EMPLOYEE_REVIEW"&&packet.status!=="NEEDS_SERVICE_REVIEW")||
-     !Array.isArray(payload.serviceDecision.blockerCodes)||payload.serviceDecision.blockerCodes.length!==0||
-     JSON.stringify(packet.contextBlockers)!==JSON.stringify(payload.serviceDecision.blockerCodes)||
-     !Array.isArray(packet.aggregatedWarnings)||!packet.aggregatedWarnings.every(item=>typeof item==="string")||
-     !Array.isArray(packet.contextWarnings)||!packet.contextWarnings.every(item=>typeof item==="string")||
+     serviceDecision.blockerCodes.length!==0||
+     JSON.stringify(packet.contextBlockers)!==JSON.stringify(serviceDecision.blockerCodes)||
+     !stringArray(packet.aggregatedWarnings)||!stringArray(packet.contextWarnings)||
      !packet.contextWarnings.every(item=>packet.aggregatedWarnings.includes(item))||
-     !Array.isArray(payload.builderResult.warnings)||
-     !payload.builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
+     !builderResult.warnings.every(item=>packet.aggregatedWarnings.includes(item)))return false;
   return true;
 }
 function validExpertDecision(payload:Record<string,unknown>):boolean{
