@@ -1,7 +1,7 @@
 import { validateCurrentHairDiagnosis } from "../../../src/app/current-hair-diagnosis.js";
 import { validateTargetObservation } from "../../../src/app/target-observation.js";
 import { validateExpertDecisionContext } from "../../../src/app/expert-decision-context.js";
-import catalogData from "../../../src/data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
+import catalogData from "../../../data/elgon/italy/moda-styling.catalog.json" with { type: "json" };
 import {
   EXPERT_SHADOW_SERVICE_ROUTES,EXPERT_SHADOW_ZONE_STRATEGIES,
   EXPERT_SHADOW_STRAND_REQUIREMENTS,EXPERT_SHADOW_SESSION_PLANS,
