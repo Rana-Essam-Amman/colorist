@@ -211,10 +211,11 @@ function validCreated(payload:Record<string,unknown>):boolean{
   if(!record(trace.initial)||!record(trace.final)||
      trace.initial.serviceRoute!==trace.final.serviceRoute||
      trace.initial.zoneStrategy!==trace.final.zoneStrategy||
-     trace.initial.sessionPlan!==trace.final.sessionPlan||\n     JSON.stringify(trace.initial.blockerCodes)!==JSON.stringify(trace.final.blockerCodes))return false;
+     trace.initial.sessionPlan!==trace.final.sessionPlan||
+     JSON.stringify(trace.initial.blockerCodes)!==JSON.stringify(trace.final.blockerCodes))return false;
   if(packet.status==="GATED"||packet.shadowOnly!==true||
      packet.approvedForFormulaExecution!==false||packet.developerGramsConfirmed!==null||
-     packet.builderStatus!=="CANDIDATES_BUILT"||
+     packet.builderStatus!==null||
      !validPacketCandidate(packet.topCandidate)||
      !Array.isArray(packet.alternatives)||packet.alternatives.length>2||
      !packet.alternatives.every(item=>validPacketCandidate(item)&&validDeveloper(item))||
