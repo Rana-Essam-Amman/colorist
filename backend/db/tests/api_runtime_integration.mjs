@@ -891,6 +891,9 @@ async function main() {
   const blindBaseline={mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
     components:[{shadeCode:"7/43",percentage:50},{shadeCode:"7/82",percentage:50}],
     developerVolume:20,expectedLevel:7,confidence:4};
+  const revealWithoutCreatedCase=await appendShadow("99999999-9999-4999-8999-999999999999",
+    "PACKET_REVEALED",shadowCasePayload("REAL_SALON"),"shadow-v082-reveal-before-create-0001",2);
+  assert.equal(revealWithoutCreatedCase.status,404,"server must reject Packet reveal when no CASE_CREATED v2 exists");
   const blindCreated=await createBaseline("REAL_SALON",blindBaseline,"shadow-v082-blind-baseline-0001");
   assert.equal(blindCreated.status,201,"V0.8.2 blind baseline must be created before Packet reveal");
   const blindCase=await blindCreated.json();
@@ -898,6 +901,9 @@ async function main() {
   const blindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
     "shadow-v082-blind-reveal-0001",2);
   assert.equal(blindReveal.status,201,"server must append Packet reveal after baseline");
+  const secondBaselineAfterReveal=await appendShadow(blindCase.caseId,"CASE_CREATED",
+    {caseKind:"REAL_SALON",expertBaseline:blindBaseline},"shadow-v082-second-baseline-after-reveal-0001",2);
+  assert.equal(secondBaselineAfterReveal.status,400,"CASE_CREATED cannot be appended to an existing revealed case");
   const replayedBlindReveal=await appendShadow(blindCase.caseId,"PACKET_REVEALED",blindSnapshot,
     "shadow-v082-blind-reveal-0001",2);
   assert.equal(replayedBlindReveal.status,200,"same reveal key and fingerprint must replay idempotently");
