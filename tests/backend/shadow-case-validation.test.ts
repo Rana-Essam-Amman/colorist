@@ -403,4 +403,13 @@ describe("salon shadow event validation",()=>{
     expect(validateShadowEventPayload("STRAND_RESULT_RECORDED",1,{})).toBeNull();
   });
 
+  it("accepts baseline corrections only when they append a replacement event",()=>{
+    const baseline={caseKind:"REAL_SALON",expertBaseline:{mode:"BLIND_RECORDED",serviceRoute:"DIRECT_COLOR",
+      components:[{shadeCode:"7/43",percentage:100}],developerVolume:20,confidence:4},
+      replacesEventId:"11111111-1111-4111-8111-111111111111"};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,baseline)).not.toBeNull();
+    const withoutReplacement={caseKind:"REAL_SALON",expertBaseline:baseline.expertBaseline};
+    expect(validateShadowEventPayload("EXPERT_BASELINE_CORRECTED",2,withoutReplacement)).toBeNull();
+  });
+
 });

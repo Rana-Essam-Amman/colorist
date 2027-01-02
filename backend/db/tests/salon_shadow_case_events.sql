@@ -123,6 +123,17 @@ BEGIN
  IF decision_row.result<>'created' OR decision_row.returned_sequence<>3 THEN
   RAISE EXCEPTION 'post-reveal expert decision failed';
  END IF;
+ SELECT * INTO correction_row FROM app.append_salon_shadow_case_event(
+  'e1111111-1111-4111-8111-111111111111','eaaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'e12121212-1212-4121-8121-121212121212',NULL,'EXPERT_BASELINE_CORRECTED',2,'shadow-event-colorist',
+  '{"caseKind":"REAL_SALON","expertBaseline":{"mode":"BLIND_RECORDED","serviceRoute":"DIRECT_COLOR","components":[{"shadeCode":"7/43","percentage":100}],"developerVolume":20,"confidence":5},"replacesEventId":"ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}'::jsonb,
+  repeat('f',64),'shadow-baseline-correction-0001',repeat('1',64),'ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+ IF correction_row.result<>'created' OR correction_row.returned_sequence<>4 THEN
+  RAISE EXCEPTION 'append-only baseline correction failed';
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM app.salon_shadow_case_events WHERE event_id='ebbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') THEN
+  RAISE EXCEPTION 'original baseline event was rewritten or removed';
+ END IF;
 END $v082$;
 
 ROLLBACK;
