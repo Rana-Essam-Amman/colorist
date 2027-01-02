@@ -54,6 +54,10 @@ export interface ExpertShadowRecommendationValidation {
   valid: boolean;
   errors: ExpertShadowRecommendationError[];
 }
+type ExpertShadowPacketComponentRole = NonNullable<JointBlendDeveloperRankingRequest["blends"][number]["componentRoles"]>[number];
+type ExpertShadowPacketCandidate = JointBlendDeveloperCandidate & {
+  componentRoles?: ExpertShadowPacketComponentRole[];
+};
 export interface ExpertShadowRecommendationPacket {
   status: ExpertShadowRecommendationStatus;
   recommendationId: string;
@@ -62,8 +66,8 @@ export interface ExpertShadowRecommendationPacket {
   contextBlockers: string[];
   contextWarnings: string[];
   aggregatedWarnings: string[];
-  topCandidate: JointBlendDeveloperCandidate | null;
-  alternatives: JointBlendDeveloperCandidate[];
+  topCandidate: ExpertShadowPacketCandidate | null;
+  alternatives: ExpertShadowPacketCandidate[];
   candidateCount: number;
   blendCount: number;
   evaluatedPairCount: number;
@@ -71,7 +75,7 @@ export interface ExpertShadowRecommendationPacket {
   scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"] | null;
   jointRankingSnapshot: { rankingId: string; targetDepthRange: { min: number; max: number } | null; scoreWeights: JointBlendDeveloperRankingResult["scoreWeights"];
     blendCount: number; evaluatedPairCount: number; availableVolumes: DeveloperVolume[];
-    candidates: JointBlendDeveloperCandidate[] } | null;
+    candidates: ExpertShadowPacketCandidate[] } | null;
   builderStatus: BlendCandidateBuilderResult["status"] | null;
   shadowOnly: true;
   employeeConfirmationChecklist: string[];
@@ -292,8 +296,14 @@ export function assembleExpertShadowRecommendation(
   const ranking = dependencies.rankJointBlendDeveloperCandidates(jointRequest);
   const status = packetStatus(ranking);
   const ranked = ranking.status === "JOINT_CANDIDATES_RANKED";
-  const packetCandidates = ranked ? ranking.candidates.filter((candidate, index, all) =>
-    all.findIndex(item => item.candidateId === candidate.candidateId) === index) : [];
+  const rankingCandidates: ExpertShadowPacketCandidate[] = ranked ? ranking.candidates.map(candidate => {
+    const source = jointRequest.blends.find(blend => blend.candidateId === candidate.candidateId);
+    return source?.componentRoles === undefined ? candidate : {
+      ...candidate, componentRoles: clone(source.componentRoles),
+    };
+  }) : [];
+  const packetCandidates = rankingCandidates.filter((candidate, index, all) =>
+    all.findIndex(item => item.candidateId === candidate.candidateId) === index);
   const topCandidate = packetCandidates[0] ?? null;
   const alternatives = packetCandidates.slice(1, 3);
   const aggregatedWarnings = unique([
@@ -325,7 +335,7 @@ export function assembleExpertShadowRecommendation(
       scoreWeights: clone(ranking.scoreWeights), blendCount: ranking.blendCount,
       evaluatedPairCount: ranking.evaluatedPairCount,
       availableVolumes: [...(jointRequest.availableVolumes ?? DEFAULT_AVAILABLE_VOLUMES)],
-      candidates: clone(ranking.candidates) },
+      candidates: clone(rankingCandidates) },
     builderStatus: null,
     shadowOnly: true,
     employeeConfirmationChecklist: checklist,
